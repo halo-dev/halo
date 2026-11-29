@@ -26,7 +26,8 @@ import run.halo.app.infra.utils.ReactiveUtils;
  *
  * <p>Read notifications older than the configured retention period are deleted.
  *
- * <p>The cleanup is skipped entirely when {@link NotificationProperties#isEnabled()} is {@code false}.
+ * <p>The cleanup is skipped entirely when {@link NotificationProperties#isEnabled()} is {@code false} or the retention
+ * period is not positive.
  *
  * @author programmerloverun
  * @see RememberTokenCleaner the pattern this class follows
@@ -51,6 +52,12 @@ public class NotificationAutoCleanupTask {
         var properties = haloProperties.getNotification();
         if (!properties.isEnabled()) {
             log.debug("Notification auto-cleanup is disabled, skipping.");
+            return;
+        }
+        if (!properties.isRetentionByDaysEnabled()) {
+            log.info(
+                    "Notification retention by days is disabled because retention-days is {}, skipping.",
+                    properties.getRetentionDays());
             return;
         }
         log.info("Starting notification auto-cleanup job...");
