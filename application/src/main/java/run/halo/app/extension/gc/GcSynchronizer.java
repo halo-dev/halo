@@ -1,5 +1,6 @@
 package run.halo.app.extension.gc;
 
+import static run.halo.app.extension.index.query.Queries.greaterThan;
 import static run.halo.app.extension.index.query.Queries.isNull;
 import static run.halo.app.extension.index.query.Queries.not;
 
@@ -14,7 +15,11 @@ import run.halo.app.extension.router.selector.FieldSelector;
 
 class GcSynchronizer implements Synchronizer<GcRequest>, ApplicationListener<SchemeAddedEvent> {
 
+    private static final int DEFAULT_BATCH_SIZE = 1000;
+
     private final ExtensionClient client;
+
+    private final RequestQueue<GcRequest> queue;
 
     private final SchemeManager schemeManager;
 
@@ -26,6 +31,7 @@ class GcSynchronizer implements Synchronizer<GcRequest>, ApplicationListener<Sch
 
     GcSynchronizer(ExtensionClient client, RequestQueue<GcRequest> queue, SchemeManager schemeManager) {
         this.client = client;
+        this.queue = queue;
         this.schemeManager = schemeManager;
         this.watcher = new GcWatcher(queue);
     }
@@ -47,8 +53,7 @@ class GcSynchronizer implements Synchronizer<GcRequest>, ApplicationListener<Sch
     @Override
     public void onApplicationEvent(SchemeAddedEvent event) {
         if (started) {
-            var scheme = event.getScheme();
-            listDeleted(scheme.type()).forEach(watcher::onDelete);
+            listDeleted(event.getScheme());
         }
     }
 
@@ -59,14 +64,25 @@ class GcSynchronizer implements Synchronizer<GcRequest>, ApplicationListener<Sch
         }
         this.started = true;
         client.watch(watcher);
-        schemeManager.schemes().stream()
-                .map(Scheme::type)
-                .forEach(type -> listDeleted(type).forEach(watcher::onDelete));
+        schemeManager.schemes().forEach(this::listDeleted);
     }
 
-    <E extends Extension> List<E> listDeleted(Class<E> type) {
+    private void listDeleted(Scheme scheme) {
         var options = new ListOptions().setFieldSelector(FieldSelector.of(not(isNull("metadata.deletionTimestamp"))));
-        // TODO Refine with scrolling query
-        return client.listAll(type, options, Sort.by(Sort.Order.asc("metadata.creationTimestamp")));
+        var sort = Sort.by(Sort.Order.asc("metadata.name"));
+        var names = client.listTopNames(scheme.type(), options, sort, DEFAULT_BATCH_SIZE);
+        enqueue(scheme.groupVersionKind(), names);
+        while (names.size() == DEFAULT_BATCH_SIZE) {
+            var lastName = names.getLast();
+            var nextOptions = ListOptions.builder(options)
+                    .andQuery(greaterThan("metadata.name", lastName))
+                    .build();
+            names = client.listTopNames(scheme.type(), nextOptions, sort, DEFAULT_BATCH_SIZE);
+            enqueue(scheme.groupVersionKind(), names);
+        }
+    }
+
+    private void enqueue(GroupVersionKind gvk, List<String> names) {
+        names.forEach(name -> queue.addImmediately(new GcRequest(gvk, name)));
     }
 }
