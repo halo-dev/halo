@@ -19,6 +19,7 @@ vi.mock("@halo-dev/ui-shared", () => ({
   utils: { permission: { has: () => true } },
 }));
 vi.mock("../composables/use-plugin", () => ({
+  getPluginListRefetchInterval: () => false,
   usePluginBatchOperations: () => ({
     handleChangeStatusInBatch: vi.fn(),
     handleUninstallInBatch: vi.fn(),

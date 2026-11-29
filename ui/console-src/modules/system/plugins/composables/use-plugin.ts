@@ -14,17 +14,37 @@ import { computed, defineAsyncComponent, ref, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePluginModuleStore } from "@/stores/plugin";
 
+export function isPluginStarting(
+  enabled: boolean | undefined,
+  phase: PluginStatusPhaseEnum | undefined
+) {
+  return Boolean(
+    enabled &&
+    phase !== PluginStatusPhaseEnum.Started &&
+    phase !== PluginStatusPhaseEnum.Failed
+  );
+}
+
 export function getPluginStatusRefetchInterval(
   enabled: boolean | undefined,
   phase: PluginStatusPhaseEnum | undefined
 ) {
-  if (
-    enabled &&
-    phase !== PluginStatusPhaseEnum.Started &&
-    phase !== PluginStatusPhaseEnum.Failed
-  ) {
+  return isPluginStarting(enabled, phase) ? 1000 : false;
+}
+
+export function getPluginListRefetchInterval(plugins?: Plugin[]) {
+  if (plugins?.some((plugin) => plugin.metadata.deletionTimestamp)) {
     return 1000;
   }
+
+  if (
+    plugins?.some((plugin) =>
+      isPluginStarting(plugin.spec.enabled, plugin.status?.phase)
+    )
+  ) {
+    return 3000;
+  }
+
   return false;
 }
 
