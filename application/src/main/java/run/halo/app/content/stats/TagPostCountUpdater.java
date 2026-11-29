@@ -22,7 +22,6 @@ import run.halo.app.event.post.PostUpdatedEvent;
 import run.halo.app.extension.ExtensionClient;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.MetadataUtil;
-import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.extension.router.selector.FieldSelector;
 import run.halo.app.extension.router.selector.LabelSelector;
 import run.halo.app.infra.utils.JacksonUtils;
@@ -104,8 +103,7 @@ public class TagPostCountUpdater extends AbstractEventReconciler<TagPostCountUpd
             // Update post count
             var allPostOptions = new ListOptions();
             allPostOptions.setFieldSelector(FieldSelector.of(commonFieldQuery));
-            var result = client.listBy(Post.class, allPostOptions, PageRequestImpl.ofSize(1));
-            tag.getStatusOrDefault().setPostCount((int) result.getTotal());
+            tag.getStatusOrDefault().setPostCount((int) client.countBy(Post.class, allPostOptions));
 
             // Update visible post count
             var publicPostOptions = new ListOptions();
@@ -115,8 +113,7 @@ public class TagPostCountUpdater extends AbstractEventReconciler<TagPostCountUpd
                     commonFieldQuery,
                     equal("spec.deleted", "false"),
                     equal("spec.visible", Post.VisibleEnum.PUBLIC.name()))));
-            var publicPosts = client.listBy(Post.class, publicPostOptions, PageRequestImpl.ofSize(1));
-            tag.getStatusOrDefault().setVisiblePostCount((int) publicPosts.getTotal());
+            tag.getStatusOrDefault().setVisiblePostCount((int) client.countBy(Post.class, publicPostOptions));
 
             client.update(tag);
         });

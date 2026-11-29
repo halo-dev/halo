@@ -10,7 +10,6 @@ import reactor.core.publisher.Mono;
 import run.halo.app.core.extension.User;
 import run.halo.app.extension.ConfigMap;
 import run.halo.app.extension.ListOptions;
-import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.extension.router.selector.FieldSelector;
 import run.halo.app.extension.router.selector.LabelSelector;
@@ -53,6 +52,6 @@ public class DefaultInitializationStateGetter implements InitializationStateGett
         listOptions.setLabelSelector(
                 LabelSelector.builder().notEq(User.HIDDEN_USER_LABEL, "true").build());
         listOptions.setFieldSelector(FieldSelector.of(isNull("metadata.deletionTimestamp")));
-        return client.listBy(User.class, listOptions, PageRequestImpl.ofSize(1)).map(result -> result.getTotal() == 0);
+        return client.countBy(User.class, listOptions).map(count -> count == 0);
     }
 }

@@ -61,8 +61,7 @@ class CommentReconcilerTest {
 
         when(replyService.removeAllByComment(eq(comment.getMetadata().getName())))
                 .thenReturn(Mono.empty());
-        when(client.listBy(eq(Comment.class), any(ListOptions.class), isA(PageRequest.class)))
-                .thenReturn(ListResult.emptyResult());
+        when(client.countBy(eq(Comment.class), any(ListOptions.class))).thenReturn(0L);
 
         Reconciler.Result reconcile = commentReconciler.reconcile(new Reconciler.Request("test"));
         assertThat(reconcile.reEnqueue()).isFalse();

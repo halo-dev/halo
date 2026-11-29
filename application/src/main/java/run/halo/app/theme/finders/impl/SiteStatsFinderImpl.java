@@ -8,8 +8,6 @@ import run.halo.app.core.counter.CounterService;
 import run.halo.app.core.extension.content.Category;
 import run.halo.app.core.extension.content.Post;
 import run.halo.app.extension.ListOptions;
-import run.halo.app.extension.ListResult;
-import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.extension.router.selector.FieldSelector;
 import run.halo.app.extension.router.selector.LabelSelector;
@@ -52,12 +50,10 @@ public class SiteStatsFinderImpl implements SiteStatsFinder {
                 LabelSelector.builder().eq(Post.PUBLISHED_LABEL, "true").build());
         var fieldQuery = and(isNull("metadata.deletionTimestamp"), equal("spec.deleted", "false"));
         listOptions.setFieldSelector(FieldSelector.of(fieldQuery));
-        return client.listBy(Post.class, listOptions, PageRequestImpl.ofSize(1)).map(result -> (int) result.getTotal());
+        return client.countBy(Post.class, listOptions).map(Long::intValue);
     }
 
     Mono<Integer> categoryCount() {
-        return client.listBy(Category.class, new ListOptions(), PageRequestImpl.ofSize(1))
-                .map(ListResult::getTotal)
-                .map(Long::intValue);
+        return client.countBy(Category.class, new ListOptions()).map(Long::intValue);
     }
 }
