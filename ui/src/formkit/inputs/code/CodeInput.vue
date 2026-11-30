@@ -39,7 +39,7 @@ const editorHeight = computed(() => {
     return "calc(100vh - 3.5rem)";
   }
 
-  return "100%";
+  return (props.context.height as string) ?? "100%";
 });
 </script>
 
@@ -65,7 +65,6 @@ const editorHeight = computed(() => {
           v-bind="context.attrs"
           :height="editorHeight"
           :language="language"
-          class="block w-full"
           @change="onChange"
         />
 
