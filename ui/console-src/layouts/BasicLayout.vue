@@ -129,6 +129,8 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
       :menus="data?.menus || []"
       :minimenus="data?.minimenus || []"
       platform="console"
+      searchable
+      @search="globalSearchVisible = true"
     />
   </div>
   <GlobalSearchModal
