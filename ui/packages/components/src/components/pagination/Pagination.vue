@@ -245,43 +245,45 @@ watch([() => props.page, totalPages], clampPage);
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .pagination {
   @apply flex flex-1 items-center gap-2 bg-white;
 
-  &__total {
+  .pagination__total {
     @apply hidden text-sm text-gray-500 sm:block;
   }
 
-  &__controller {
+  .pagination__controller {
     @apply flex flex-1 items-center justify-end gap-2;
   }
 
-  &__nav {
-    @apply relative z-0 inline-flex -space-x-px rounded-base shadow-sm;
+  .pagination__nav {
+    @apply rounded-base relative z-0 inline-flex -space-x-px shadow-xs;
   }
 
-  &__btn {
-    @apply relative inline-flex h-8 cursor-pointer items-center rounded-base border border-gray-300 bg-white px-2 py-1.5 text-sm font-medium text-gray-500 outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary hover:enabled:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
+  .pagination__btn {
+    @apply rounded-base focus-visible:ring-primary relative inline-flex h-8 cursor-pointer items-center border border-gray-300 bg-white px-2 py-1.5 text-sm font-medium text-gray-500 outline-hidden focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset hover:enabled:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
 
-    &--prev {
+    &.pagination__btn--prev {
       @apply rounded-r-none;
     }
 
-    &--next {
+    &.pagination__btn--next {
       @apply rounded-l-none;
     }
   }
 
-  &__select-wrap {
+  .pagination__select-wrap {
     @apply inline-flex items-center gap-2;
   }
 
-  &__select {
-    @apply h-8 cursor-pointer rounded-base border border-solid border-gray-300 bg-white px-2 pr-10 text-sm text-gray-800 outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
+  .pagination__select {
+    @apply rounded-base focus:border-primary focus-visible:ring-primary h-8 cursor-pointer border border-solid border-gray-300 bg-white px-2 pr-10 text-sm text-gray-800 outline-hidden focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
   }
 
-  &__select-label {
+  .pagination__select-label {
     @apply text-sm text-gray-500;
   }
 }

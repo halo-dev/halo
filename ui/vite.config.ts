@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path, { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import VueI18n from "@intlify/unplugin-vue-i18n/vite";
+import tailwindcss from "@tailwindcss/vite";
 import Vue from "@vitejs/plugin-vue";
 import VueJsx from "@vitejs/plugin-vue-jsx";
 import Gzip from "rollup-plugin-gzip";
@@ -58,6 +59,7 @@ export default defineConfig(({ command, mode }) => ({
     },
   },
   plugins: [
+    tailwindcss(),
     Vue(),
     VueJsx(),
     Gzip(),

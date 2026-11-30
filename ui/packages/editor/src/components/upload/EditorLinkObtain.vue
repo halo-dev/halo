@@ -188,11 +188,11 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
       class="flex size-full cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50"
     >
       <div
-        class="flex flex-col items-center justify-center space-y-7 pb-6 pt-5"
+        class="flex flex-col items-center justify-center space-y-7 pt-5 pb-6"
       >
         <div
           v-if="$slots.icon"
-          class="flex h-14 w-14 items-center justify-center rounded-full bg-primary/20"
+          class="bg-primary/20 flex h-14 w-14 items-center justify-center rounded-full"
         >
           <slot name="icon"></slot>
         </div>

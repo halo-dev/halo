@@ -41,7 +41,7 @@ function save(event: Event) {
       type="button"
       :aria-label="i18n.global.t('editor.extensions.image.edit_alt')"
       :aria-expanded="shown"
-      class="text-grey-900 pointer-events-none flex size-8 cursor-pointer items-center justify-center rounded-md bg-white/90 transition-all hover:bg-white hover:text-black active:!bg-white/80 group-focus-within/actions:pointer-events-auto group-hover/image:pointer-events-auto [@media(hover:none)]:pointer-events-auto"
+      class="text-grey-900 pointer-events-none flex size-8 cursor-pointer items-center justify-center rounded-md bg-white/90 transition-all group-focus-within/actions:pointer-events-auto group-hover/image:pointer-events-auto hover:bg-white hover:text-black active:!bg-white/80 [@media(hover:none)]:pointer-events-auto"
       @click.stop
       @mousedown.stop
       @dragstart.stop.prevent

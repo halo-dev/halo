@@ -123,7 +123,7 @@ async function handleSave(config: StackWidgetConfig) {
     </TransitionGroup>
 
     <div
-      class="absolute bottom-2 left-0 right-0 z-10 flex justify-center opacity-0 transition-all duration-200 group-hover/stack-item:opacity-100"
+      class="absolute right-0 bottom-2 left-0 z-10 flex justify-center opacity-0 transition-all duration-200 group-hover/stack-item:opacity-100"
     >
       <IndexIndicator
         :index="index"

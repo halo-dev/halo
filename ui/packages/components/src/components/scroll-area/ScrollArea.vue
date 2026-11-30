@@ -130,28 +130,30 @@ defineExpose({
   </ScrollAreaRoot>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .v-scroll-area {
   --v-scroll-area-size: 10px;
 
   @apply relative overflow-hidden;
 
-  &__viewport {
+  .v-scroll-area__viewport {
     @apply h-full w-full;
   }
 
-  &__content {
+  .v-scroll-area__content {
     box-sizing: border-box;
     min-width: 0;
   }
 
-  &--horizontal &__content {
+  .v-scroll-area--horizontal .v-scroll-area__content {
     width: max-content;
     min-width: 100%;
   }
 
-  &__scrollbar {
-    @apply flex touch-none select-none p-0.5 transition-opacity duration-150;
+  .v-scroll-area__scrollbar {
+    @apply flex touch-none p-0.5 transition-opacity duration-150 select-none;
     z-index: 1;
 
     &[data-orientation="vertical"] {
@@ -168,7 +170,7 @@ defineExpose({
     }
   }
 
-  &__thumb {
+  .v-scroll-area__thumb {
     @apply relative flex-1 rounded-full bg-gray-400/60 transition-colors;
 
     &:hover {
@@ -176,8 +178,8 @@ defineExpose({
     }
   }
 
-  &__corner {
-    @apply absolute bottom-0 right-0;
+  .v-scroll-area__corner {
+    @apply absolute right-0 bottom-0;
   }
 }
 </style>

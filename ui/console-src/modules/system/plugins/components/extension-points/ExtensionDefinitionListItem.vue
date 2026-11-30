@@ -72,7 +72,7 @@ const pluginDetailModalVisible = ref(false);
       <VEntityField v-if="matchedPlugin">
         <template #description>
           <div
-            class="cursor-pointer rounded p-1 text-gray-600 transition-all hover:text-blue-600 group-hover:bg-gray-200/60"
+            class="cursor-pointer rounded p-1 text-gray-600 transition-all group-hover:bg-gray-200/60 hover:text-blue-600"
             @click.prevent="pluginDetailModalVisible = true"
           >
             <IconSettings />

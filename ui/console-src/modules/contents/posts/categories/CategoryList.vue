@@ -146,6 +146,8 @@ async function handleUpdatePosition() {
   </div>
 </template>
 <style scoped>
+@reference "../../../../../src/styles/tailwind.css";
+
 :deep(.vtlist-inner) {
   @apply divide-y divide-gray-100;
 }

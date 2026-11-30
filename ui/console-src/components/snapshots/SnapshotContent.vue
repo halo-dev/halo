@@ -52,7 +52,7 @@ const sanitizedContent = computed(() => {
   </VScrollArea>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 ::v-deep(.snapshot-content) {
   p {
     margin-top: 0.75em;

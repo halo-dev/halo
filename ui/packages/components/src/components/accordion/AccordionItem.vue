@@ -184,8 +184,10 @@ function onContentAnimationEnd() {
   </AccordionItemRoot>
 </template>
 
-<style lang="scss">
-// Item chrome per variant.
+<style>
+@reference "../../styles/tailwind.css";
+
+/* Item chrome per variant. */
 .v-accordion--bordered > .v-accordion-item:not(:first-child) {
   border-top: 1px solid #eaecf0;
 }
@@ -205,7 +207,7 @@ function onContentAnimationEnd() {
 
 .v-accordion--filled > .v-accordion-item,
 .v-accordion--separated > .v-accordion-item {
-  @apply overflow-hidden rounded-base;
+  @apply rounded-base overflow-hidden;
 }
 
 .v-accordion--filled > .v-accordion-item[data-state="open"] {
@@ -230,14 +232,14 @@ function onContentAnimationEnd() {
 }
 
 .v-accordion-trigger {
-  @apply flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-3 text-left text-sm font-medium text-gray-700 outline-none transition-colors;
+  @apply flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-3 text-left text-sm font-medium text-gray-700 outline-hidden transition-colors;
 
   &:hover {
     @apply bg-gray-100;
   }
 
   &:focus-visible {
-    @apply ring-2 ring-inset ring-primary;
+    @apply ring-primary ring-2 ring-inset;
   }
 
   &[data-state="open"] {
@@ -249,7 +251,7 @@ function onContentAnimationEnd() {
   }
 }
 
-// Bordered and default variants use the subtle gray on hover.
+/* Bordered and default variants use the subtle gray on hover. */
 .v-accordion--bordered .v-accordion-trigger,
 .v-accordion--default .v-accordion-trigger {
   &:hover {
@@ -257,8 +259,8 @@ function onContentAnimationEnd() {
   }
 }
 
-// Filled and separated items already carry a background; only darken closed
-// items so the open state stays visually stable.
+/* Filled and separated items already carry a background; only darken closed
+   items so the open state stays visually stable. */
 .v-accordion--filled .v-accordion-trigger[data-state="closed"],
 .v-accordion--separated .v-accordion-trigger[data-state="closed"] {
   &:hover {
@@ -286,8 +288,8 @@ function onContentAnimationEnd() {
   transition: transform var(--v-accordion-transition-duration, 200ms) ease;
 }
 
-// With the chevron on the left, the optional leading icon moves to the end so
-// the two sides stay balanced.
+/* With the chevron on the left, the optional leading icon moves to the end so
+   the two sides stay balanced. */
 .v-accordion-trigger[data-chevron-position="left"] {
   .v-accordion-chevron {
     order: 0;
@@ -322,10 +324,10 @@ function onContentAnimationEnd() {
 .v-accordion-content {
   @apply text-sm text-gray-700;
 
-  // Clip only while the height animation runs so popovers inside an open
-  // item are not cut off.
+  /* Clip only while the height animation runs so popovers inside an open
+     item are not cut off. */
   &[data-state="closed"],
-  &--animating {
+  &.v-accordion-content--animating {
     overflow: hidden;
   }
 
@@ -360,10 +362,10 @@ function onContentAnimationEnd() {
   }
 }
 
-// Match the reference spacing: the trigger carries 12px vertical padding, and
-// the content adds 4px above and 16px on the sides and bottom.
+/* Match the reference spacing: the trigger carries 12px vertical padding, and
+   the content adds 4px above and 16px on the sides and bottom. */
 .v-accordion-content-inner {
-  @apply px-4 pb-4 pt-1;
+  @apply px-4 pt-1 pb-4;
 }
 
 .v-accordion--plain .v-accordion-content-inner {

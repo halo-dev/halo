@@ -52,7 +52,7 @@ const panelId = computed(() => {
     v-show="isActive"
     :id="panelId"
     :aria-labelledby="tabId"
-    class="tabs-item-wrapper rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+    class="tabs-item-wrapper focus-visible:ring-primary rounded-xs focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
     role="tabpanel"
     tabindex="0"
   >

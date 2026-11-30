@@ -50,7 +50,7 @@ const emit = defineEmits<{
             <a
               target="_blank"
               :href="tag.status?.permalink"
-              class="text-gray-600 opacity-0 transition-all hover:text-gray-900 group-hover:opacity-100"
+              class="text-gray-600 opacity-0 transition-all group-hover:opacity-100 hover:text-gray-900"
             >
               <IconExternalLinkLine class="h-3.5 w-3.5" />
             </a>
@@ -77,7 +77,7 @@ const emit = defineEmits<{
       />
       <VEntityField>
         <template #description>
-          <span class="truncate text-xs tabular-nums text-gray-500">
+          <span class="truncate text-xs text-gray-500 tabular-nums">
             {{ utils.date.format(tag.metadata.creationTimestamp) }}
           </span>
         </template>

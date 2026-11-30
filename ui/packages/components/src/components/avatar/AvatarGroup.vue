@@ -16,7 +16,9 @@ provide(AvatarGroupContextInjectionKey, props);
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .avatar-group-wrapper {
   @apply inline-flex -space-x-2.5;
 

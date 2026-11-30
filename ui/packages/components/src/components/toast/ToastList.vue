@@ -52,7 +52,9 @@ onUnmounted(() => {
   />
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .toast-container {
   @apply fixed z-[9999] m-0 list-none p-0;
   --toast-edge: 1rem;

@@ -124,7 +124,9 @@ const placeholderText = computed(() => {
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .avatar-wrapper {
   @apply inline-flex items-center justify-center overflow-hidden bg-gray-100;
 

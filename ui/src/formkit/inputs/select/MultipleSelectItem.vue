@@ -7,7 +7,7 @@ const emit = defineEmits<{
 </script>
 <template>
   <div
-    class="inline-flex select-none items-center self-center rounded bg-gray-200 px-2 py-1 text-sm font-medium text-gray-800"
+    class="inline-flex items-center self-center rounded bg-gray-200 px-2 py-1 text-sm font-medium text-gray-800 select-none"
   >
     <slot></slot>
     <span @click.stop="emit('deleteSelectItem')">

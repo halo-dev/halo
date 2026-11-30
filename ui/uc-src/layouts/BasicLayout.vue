@@ -100,7 +100,9 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../src/styles/tailwind.css";
+
 .layout {
   display: flex;
   min-height: 100vh;
@@ -120,14 +122,14 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
     display: flex;
   }
 
-  &__logo-container {
+  .sidebar__logo-container {
     display: flex;
     justify-content: center;
     padding-top: 1.25rem;
     padding-bottom: 1.25rem;
   }
 
-  &__logo {
+  .sidebar__logo {
     cursor: pointer;
     user-select: none;
     transition: all;
@@ -137,12 +139,12 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
     }
   }
 
-  &__content {
+  .sidebar__content {
     flex: 1;
     min-height: 0;
   }
 
-  &__profile {
+  .sidebar__profile {
     flex: none;
   }
 }
@@ -161,18 +163,18 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
     padding-bottom: 0;
   }
 
-  &__footer {
+  .main-content__footer {
     margin-top: auto;
     padding: 1rem;
     text-align: center;
     font-size: 0.875rem;
   }
 
-  &__footer-text {
+  .main-content__footer-text {
     color: theme("colors.gray.600");
   }
 
-  &__footer-link {
+  .main-content__footer-link {
     &:hover {
       color: theme("colors.gray.600");
     }

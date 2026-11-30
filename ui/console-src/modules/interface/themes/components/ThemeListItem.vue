@@ -149,13 +149,16 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
 
 <template>
   <div
-    class="group relative flex grid-cols-1 flex-col overflow-hidden rounded bg-white p-0 shadow-sm transition-all duration-500 hover:shadow-md hover:ring-1 sm:grid sm:grid-cols-7 sm:p-2"
+    class="group relative flex grid-cols-1 flex-col overflow-hidden rounded bg-white p-0 shadow-xs transition-all duration-500 hover:shadow-md hover:ring-1 sm:grid sm:grid-cols-7 sm:p-2"
     :class="{ 'ring-1': isSelected }"
   >
     <div class="col-span-2">
       <div class="relative block">
-        <div class="aspect-h-9 aspect-w-16">
-          <div v-if="screenshot" class="overflow-hidden rounded bg-gray-100">
+        <div class="aspect-[16/9]">
+          <div
+            v-if="screenshot"
+            class="h-full w-full overflow-hidden rounded bg-gray-100"
+          >
             <img
               class="h-full w-full object-cover"
               :src="screenshot"
@@ -164,7 +167,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
           </div>
           <div
             v-else
-            class="transform-gpu rounded-none bg-cover bg-center bg-no-repeat sm:rounded"
+            class="h-full w-full transform-gpu rounded-none bg-cover bg-center bg-no-repeat sm:rounded"
             :style="{
               backgroundImage: logo ? `url(${logo})` : undefined,
             }"

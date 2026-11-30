@@ -158,7 +158,7 @@ const canViewAttachment = computed(() => {
       <!-- @vue-ignore -->
       <VDropdown
         ref="itemDropdown"
-        class="absolute right-1 top-1 inline-flex"
+        class="absolute top-1 right-1 inline-flex"
         :dispose-timeout="null"
         :auto-hide="openCustomLinkKey !== index"
       >
@@ -168,7 +168,7 @@ const canViewAttachment = computed(() => {
             class="inline-flex size-5 items-center justify-center rounded transition-all"
             :class="{
               'bg-primary opacity-100': shown,
-              'bg-primary/80 opacity-0 hover:bg-primary active:bg-primary/80 group-hover/attachment-item:opacity-100':
+              'bg-primary/80 hover:bg-primary active:bg-primary/80 opacity-0 group-hover/attachment-item:opacity-100':
                 !shown,
             }"
           >
@@ -213,10 +213,10 @@ const canViewAttachment = computed(() => {
     >
       <button
         type="button"
-        class="group/trigger inline-flex size-full items-center justify-center rounded-lg border border-dashed transition-colors hover:border-primary"
+        class="group/trigger hover:border-primary inline-flex size-full items-center justify-center rounded-lg border border-dashed transition-colors"
       >
         <IconAddCircle
-          class="text-gray-600 transition-colors group-hover/trigger:text-primary"
+          class="group-hover/trigger:text-primary text-gray-600 transition-colors"
         />
       </button>
       <template #popper>

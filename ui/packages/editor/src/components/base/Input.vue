@@ -54,14 +54,14 @@ watchEffect(() => {
       ref="inputRef"
       v-model.lazy.trim="modelValue"
       :type="type"
-      class="block size-full rounded-md bg-white px-3 text-sm text-gray-900 ring-1 ring-gray-100 transition-all placeholder:text-gray-400 focus:!ring-1 focus:!ring-primary"
+      class="focus:!ring-primary block size-full rounded-md bg-white px-3 text-sm text-gray-900 ring-1 ring-gray-100 transition-all placeholder:text-gray-400 focus:!ring-1"
       :placeholder="placeholder"
       @focus="emit('focus')"
     />
     <MingcuteInformationLine
       v-if="tooltip"
       v-tooltip="tooltip"
-      class="absolute right-2 top-1/2 size-4 -translate-y-1/2 text-gray-500 transition-colors hover:text-primary"
+      class="hover:text-primary absolute top-1/2 right-2 size-4 -translate-y-1/2 text-gray-500 transition-colors"
     />
     <span v-if="help" class="line-clamp-1 text-xs text-gray-500">
       {{ help }}

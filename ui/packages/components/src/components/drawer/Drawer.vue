@@ -812,9 +812,11 @@ defineExpose({
   </DialogRoot>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .drawer-overlay {
-  @apply fixed inset-0 z-[2000] bg-gray-500 bg-opacity-75;
+  @apply fixed inset-0 z-[2000] bg-gray-500/75;
 
   &[data-state="open"] {
     animation: drawer-overlay-in 200ms ease-out;
@@ -826,7 +828,7 @@ defineExpose({
 }
 
 .drawer-panel {
-  @apply fixed z-[2000] flex flex-col overflow-hidden bg-white shadow-xl outline-none;
+  @apply fixed z-[2000] flex flex-col overflow-hidden bg-white shadow-xl outline-hidden;
   --drawer-exit: 0px;
   max-width: 100vw;
   max-height: 100dvh;
@@ -836,8 +838,8 @@ defineExpose({
     0
   );
 
-  &--right {
-    @apply right-0 top-0 h-[100dvh];
+  &.drawer-panel--right {
+    @apply top-0 right-0 h-[100dvh];
 
     &[data-state="open"] {
       animation: drawer-in-right 240ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -848,8 +850,8 @@ defineExpose({
     }
   }
 
-  &--left {
-    @apply left-0 top-0 h-[100dvh];
+  &.drawer-panel--left {
+    @apply top-0 left-0 h-[100dvh];
 
     &[data-state="open"] {
       animation: drawer-in-left 240ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -860,8 +862,8 @@ defineExpose({
     }
   }
 
-  &--top {
-    @apply left-0 top-0 w-full rounded-b-base;
+  &.drawer-panel--top {
+    @apply rounded-b-base top-0 left-0 w-full;
 
     &[data-state="open"] {
       animation: drawer-in-top 240ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -872,8 +874,8 @@ defineExpose({
     }
   }
 
-  &--bottom {
-    @apply bottom-0 left-0 w-screen rounded-t-base;
+  &.drawer-panel--bottom {
+    @apply rounded-t-base bottom-0 left-0 w-screen;
 
     &[data-state="open"] {
       animation: drawer-in-bottom 240ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -885,7 +887,7 @@ defineExpose({
   }
 
   @media (min-width: 640px) {
-    &--inset {
+    &.drawer-panel--inset {
       --drawer-exit: 16px;
       border-radius: 8px;
 
@@ -924,7 +926,7 @@ defineExpose({
     }
   }
 
-  &--dragging {
+  &.drawer-panel--dragging {
     @apply cursor-grabbing select-none;
     will-change: transform;
 
@@ -933,7 +935,7 @@ defineExpose({
     }
   }
 
-  &--snapping {
+  &.drawer-panel--snapping {
     transition:
       transform 200ms cubic-bezier(0.32, 0.72, 0, 1),
       width 200ms cubic-bezier(0.32, 0.72, 0, 1),
@@ -941,7 +943,7 @@ defineExpose({
     will-change: transform, width, height;
   }
 
-  &--dismissing[data-state="closed"] {
+  &.drawer-panel--dismissing[data-state="closed"] {
     animation: none;
   }
 }
@@ -977,7 +979,7 @@ defineExpose({
 }
 
 .drawer-close {
-  @apply inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  @apply focus-visible:ring-primary inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden;
 }
 
 .drawer-body {

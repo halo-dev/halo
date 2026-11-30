@@ -100,7 +100,7 @@ defineExpose({
   <div
     role="listbox"
     :aria-label="i18n.global.t('editor.extensions.commands_menu.label')"
-    class="relative flex max-h-72 w-60 flex-col gap-1 overflow-y-auto overflow-x-hidden rounded-lg border bg-white p-1.5 shadow-md"
+    class="relative flex max-h-72 w-60 flex-col gap-1 overflow-x-hidden overflow-y-auto rounded-lg border bg-white p-1.5 shadow-md"
   >
     <template v-if="displayItems.length">
       <button

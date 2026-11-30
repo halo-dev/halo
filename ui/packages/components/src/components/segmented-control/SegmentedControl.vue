@@ -242,12 +242,14 @@ if (import.meta.env.DEV) {
     </RadioGroupItem>
   </RadioGroupRoot>
 </template>
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .segmented-control {
-  @apply relative isolate inline-flex w-max items-center gap-0.5 rounded-base bg-gray-100 p-0.5;
+  @apply rounded-base relative isolate inline-flex w-max items-center gap-0.5 bg-gray-100 p-0.5;
 
   .segmented-control-indicator {
-    @apply pointer-events-none absolute left-0 top-0 z-0 rounded-sm bg-white shadow-sm;
+    @apply pointer-events-none absolute top-0 left-0 z-0 rounded-xs bg-white shadow-xs;
   }
 
   &.is-indicator-ready .segmented-control-indicator {
@@ -273,7 +275,7 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item {
-    @apply relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-sm font-medium text-gray-600 transition-[color,background-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary;
+    @apply focus-visible:ring-primary relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xs font-medium whitespace-nowrap text-gray-600 transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
 
     &:not([data-disabled]):hover {
       @apply text-gray-900;

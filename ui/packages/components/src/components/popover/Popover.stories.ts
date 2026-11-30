@@ -26,7 +26,7 @@ const meta: Meta<typeof VPopover> = {
               <input
                 id="popover-name"
                 v-model="name"
-                class="block h-9 w-full rounded-md border border-gray-300 px-3 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                class="block h-9 w-full rounded-md border border-gray-300 px-3 text-sm text-gray-900 focus:border-primary focus:outline-hidden focus:ring-1 focus:ring-primary"
                 type="text"
               />
               <label class="flex items-center gap-2 text-sm text-gray-600">

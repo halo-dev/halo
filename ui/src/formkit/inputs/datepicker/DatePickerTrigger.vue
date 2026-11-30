@@ -45,7 +45,7 @@ const canClear = computed(
       v-bind="triggerAttrs"
       :class="[
         inputClass,
-        'flex h-full w-full items-center justify-between gap-2 bg-transparent pr-3 text-left text-sm text-gray-900 transition-colors focus:outline-none disabled:cursor-not-allowed disabled:text-gray-400',
+        'flex h-full w-full items-center justify-between gap-2 bg-transparent pr-3 text-left text-sm text-gray-900 transition-colors focus:outline-hidden disabled:cursor-not-allowed disabled:text-gray-400',
       ]"
       :disabled="disabled"
       aria-haspopup="dialog"
@@ -66,7 +66,7 @@ const canClear = computed(
     <button
       v-if="canClear"
       type="button"
-      class="absolute inset-y-0 right-8 my-auto flex h-4 w-4 items-center justify-center rounded text-gray-400 transition-colors hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      class="focus-visible:ring-primary absolute inset-y-0 right-8 my-auto flex h-4 w-4 items-center justify-center rounded text-gray-400 transition-colors hover:text-gray-600 focus-visible:ring-2 focus-visible:outline-hidden"
       :aria-label="clearLabel"
       @click.stop="emit('clear')"
     >

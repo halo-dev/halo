@@ -6,7 +6,7 @@ defineProps<{
 </script>
 <template>
   <div
-    class="flex h-full w-full flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-[#eaecf0]"
+    class="flex h-full w-full flex-col overflow-hidden rounded-lg bg-white shadow-xs ring-1 ring-[#eaecf0]"
   >
     <div
       v-if="title || $slots.title || $slots.actions"

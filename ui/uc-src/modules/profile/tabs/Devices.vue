@@ -66,7 +66,7 @@ function handleRevokeOtherDevices() {
   <VLoading v-if="isLoading" />
 
   <TransitionGroup v-else appear name="fade">
-    <div class="overflow-hidden rounded-base border">
+    <div class="rounded-base overflow-hidden border">
       <VEntityContainer>
         <DeviceListItem
           v-for="device in data"

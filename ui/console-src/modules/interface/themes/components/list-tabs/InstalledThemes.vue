@@ -264,7 +264,7 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
           <input
             v-model="selectedThemeNames"
             v-permission="['system:themes:manage']"
-            class="absolute right-1.5 top-1.5 opacity-0 group-hover:opacity-100"
+            class="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100"
             :class="{
               '!opacity-100': selectedThemeNames.length > 0,
             }"

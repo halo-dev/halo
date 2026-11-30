@@ -41,7 +41,7 @@ function handleClick(e: MouseEvent) {
       { 'px-3': !$slots.icon },
       { 'px-1.5': !!$slots.icon },
     ]"
-    class="dropdown-item group my-1.5 flex min-h-9 w-full cursor-pointer flex-row items-center gap-3 rounded py-1 text-left transition-colors first:mt-0 last:mb-0 focus-visible:bg-gray-100 focus-visible:outline-none"
+    class="dropdown-item group my-1.5 flex min-h-9 w-full cursor-pointer flex-row items-center gap-3 rounded py-1 text-left transition-colors first:mt-0 last:mb-0 focus-visible:bg-gray-100 focus-visible:outline-hidden"
     @click="handleClick"
   >
     <MingcuteCheckLine

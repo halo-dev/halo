@@ -1,8 +1,6 @@
-.halo-rich-text-editor {
-  $editorVerticalPadding: 15px;
-  $editorHorizontalPadding: 1rem;
-  $editorContentMaxWidth: 70rem;
+@reference "./tailwind.css";
 
+.halo-rich-text-editor {
   box-sizing: border-box;
   height: 100%;
   width: 100%;
@@ -31,9 +29,9 @@
       overflow-y: auto;
       background-color: theme("colors.white");
 
-      &-extra {
-        padding: $editorVerticalPadding $editorHorizontalPadding;
-        max-width: $editorContentMaxWidth;
+      .editor-main-extra {
+        padding: 15px 1rem;
+        max-width: 70rem;
         margin: 0 auto;
 
         @media (min-width: theme("screens.sm")) {
@@ -43,7 +41,7 @@
       }
     }
 
-    &-extra {
+    .editor-entry-extra {
       display: none;
       height: 100%;
       width: theme("width.72");
@@ -62,10 +60,10 @@
 
     .ProseMirror {
       outline: none !important;
-      padding-left: $editorHorizontalPadding;
-      padding-right: $editorHorizontalPadding;
-      padding-top: $editorVerticalPadding;
-      max-width: $editorContentMaxWidth;
+      padding-left: 1rem;
+      padding-right: 1rem;
+      padding-top: 15px;
+      max-width: 70rem;
       padding-bottom: 150px;
       margin: 0 auto;
 
@@ -120,7 +118,7 @@
 
       ul,
       ol {
-        list-style-type: revert-layer;
+        list-style-type: revert;
       }
 
       code br {

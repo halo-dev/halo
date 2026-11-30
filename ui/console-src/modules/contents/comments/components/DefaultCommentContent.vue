@@ -6,7 +6,7 @@ defineProps<{
 </script>
 <template>
   <div
-    class="comment-content markdown-body whitespace-pre-wrap rounded-lg !bg-transparent !text-sm !text-gray-900"
+    class="comment-content markdown-body rounded-lg !bg-transparent !text-sm whitespace-pre-wrap !text-gray-900"
     v-html="
       sanitizeHtml(content, {
         allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img']),
@@ -19,7 +19,7 @@ defineProps<{
   ></div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .comment-content :deep(ul) {
   list-style: disc !important;
 }

@@ -52,7 +52,7 @@ watch(
       >
         <span
           tabindex="-1"
-          class="select-item mr-1 inline-block cursor-default overflow-hidden truncate whitespace-pre"
+          class="select-item mr-1 inline-block cursor-default truncate overflow-hidden whitespace-pre"
         >
           {{ option.label }}
         </span>

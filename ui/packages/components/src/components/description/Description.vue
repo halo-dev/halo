@@ -86,7 +86,9 @@ const wrapperClasses = computed(() => ({
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .description {
   .description-header {
     @apply flex items-center justify-between gap-4 px-4 py-3 sm:px-6;
@@ -109,14 +111,56 @@ const wrapperClasses = computed(() => ({
       @apply sm:grid;
     }
 
-    @for $i from 1 through 12 {
-      &.description-wrapper--columns-#{$i} {
-        grid-template-columns: repeat(#{$i}, minmax(0, 1fr));
-      }
+    &.description-wrapper--columns-1 {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+
+    &.description-wrapper--columns-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &.description-wrapper--columns-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &.description-wrapper--columns-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    &.description-wrapper--columns-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    &.description-wrapper--columns-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    &.description-wrapper--columns-7 {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    &.description-wrapper--columns-8 {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    &.description-wrapper--columns-9 {
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+    }
+
+    &.description-wrapper--columns-10 {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+    }
+
+    &.description-wrapper--columns-11 {
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+    }
+
+    &.description-wrapper--columns-12 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
     }
 
     &.description-wrapper--bordered {
-      @apply overflow-hidden rounded-base border border-gray-100;
+      @apply rounded-base overflow-hidden border border-gray-100;
 
       > .description-item-wrapper:last-child {
         @apply border-b-0;

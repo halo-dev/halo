@@ -76,7 +76,7 @@ const commentText = computed(() => {
         <a
           target="_blank"
           :href="externalUrl"
-          class="text-gray-600 opacity-0 transition-all hover:text-gray-900 group-hover:opacity-100"
+          class="text-gray-600 opacity-0 transition-all group-hover:opacity-100 hover:text-gray-900"
         >
           <IconExternalLinkLine class="h-3.5 w-3.5" />
         </a>

@@ -39,12 +39,12 @@ const ariaLabel = computed(() => {
     <slot :aria-label="ariaLabel" />
     <template #popper>
       <div class="flex min-w-12 flex-col items-center gap-1 text-center">
-        <span class="text-xs font-normal leading-4 text-white/85">
+        <span class="text-xs leading-4 font-normal text-white/85">
           {{ title }}
         </span>
         <span
           v-if="shortcutText"
-          class="text-xs font-normal leading-4 text-white/85"
+          class="text-xs leading-4 font-normal text-white/85"
           aria-hidden="true"
         >
           {{ shortcutText }}

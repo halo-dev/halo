@@ -118,7 +118,7 @@ function handleDelete() {
     <template #start>
       <VEntityField v-if="post.post.spec.cover">
         <template #description>
-          <div class="aspect-h-2 aspect-w-3 w-20 overflow-hidden rounded-md">
+          <div class="aspect-[3/2] w-20 overflow-hidden rounded-md">
             <img
               class="h-full w-full object-cover"
               :src="
@@ -164,7 +164,7 @@ function handleDelete() {
             <a
               target="_blank"
               :href="externalUrl"
-              class="text-gray-600 opacity-0 transition-all hover:text-gray-900 group-hover:opacity-100"
+              class="text-gray-600 opacity-0 transition-all group-hover:opacity-100 hover:text-gray-900"
             >
               <IconExternalLinkLine class="h-3.5 w-3.5" />
             </a>

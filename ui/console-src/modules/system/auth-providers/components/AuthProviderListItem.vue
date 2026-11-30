@@ -56,7 +56,7 @@ const handleChangeStatus = async () => {
   <VEntity>
     <template #prepend>
       <div
-        class="drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all hover:bg-gray-200 group-hover:flex"
+        class="drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all group-hover:flex hover:bg-gray-200"
       >
         <IconList class="h-3.5 w-3.5" />
       </div>
@@ -113,7 +113,7 @@ const handleChangeStatus = async () => {
       <VEntityField>
         <template #description>
           <RouterLink
-            class="cursor-pointer rounded p-1 text-gray-600 transition-all hover:text-blue-600 group-hover:bg-gray-200/60"
+            class="cursor-pointer rounded p-1 text-gray-600 transition-all group-hover:bg-gray-200/60 hover:text-blue-600"
             :to="{
               name: 'AuthProviderDetail',
               params: { name: authProvider.name },

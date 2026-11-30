@@ -136,7 +136,9 @@ const handleChange = (id: string | number) => {
     </div>
   </div>
 </template>
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .tabs-wrapper {
   @apply flex;
 

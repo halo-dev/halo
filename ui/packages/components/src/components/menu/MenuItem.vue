@@ -89,13 +89,15 @@ function handleExpand() {
   </li>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .menu-item {
   @apply cursor-pointer;
 }
 
 .menu-item-title {
-  @apply relative flex select-none rounded-base px-2 py-[0.4rem] text-base font-normal transition-all;
+  @apply rounded-base relative flex px-2 py-[0.4rem] text-base font-normal transition-all select-none;
 
   &:hover,
   &.active {
@@ -148,8 +150,8 @@ function handleExpand() {
 .sub-menu-items {
   @apply my-1;
 
-  // Align child labels with the parent label text: px-2 + icon (1.2em) + mr-2.5,
-  // minus this row's own p-1.5.
+  /* Align child labels with the parent label text: px-2 + icon (1.2em) + mr-2.5,
+     minus this row's own p-1.5. */
   padding-left: calc(0.5rem + 1.2rem + 0.625rem - 0.375rem);
 
   .menu-item-title {

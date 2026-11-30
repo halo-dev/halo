@@ -37,7 +37,7 @@ function getMenuItemLabel(menuItem: MenuItem) {
         {{ getMenuItemLabel(menuItem) }}
       </span>
       <IconCheckboxCircle
-        class="h-5 w-5 text-primary opacity-0"
+        class="text-primary h-5 w-5 opacity-0"
         :class="{ 'opacity-100': selectedName === menuItem.metadata.name }"
       />
     </button>

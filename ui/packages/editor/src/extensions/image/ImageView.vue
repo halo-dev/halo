@@ -341,7 +341,7 @@ const isPercentageWidth = computed(() => {
 
         <div
           v-if="src"
-          class="absolute left-0 top-0 hidden w-full cursor-pointer justify-end gap-2 rounded-md bg-gradient-to-b from-gray-300 to-transparent p-2 ease-in-out group-hover:flex"
+          class="absolute top-0 left-0 hidden w-full cursor-pointer justify-end gap-2 rounded-md bg-gradient-to-b from-gray-300 to-transparent p-2 ease-in-out group-hover:flex"
         >
           <VButton
             v-if="
@@ -374,10 +374,7 @@ const isPercentageWidth = computed(() => {
           />
         </div>
 
-        <div
-          v-if="fileBase64"
-          class="absolute top-0 size-full bg-black bg-opacity-20"
-        >
+        <div v-if="fileBase64" class="absolute top-0 size-full bg-black/20">
           <div class="absolute top-[50%] w-full space-y-2 text-white">
             <template v-if="retryFlag">
               <div class="px-10">
@@ -386,7 +383,7 @@ const isPercentageWidth = computed(() => {
                 >
                   <div class="size-full bg-red-600"></div>
                   <div
-                    class="absolute left-[50%] top-0 -translate-x-[50%] text-xs leading-4 text-white"
+                    class="absolute top-0 left-[50%] -translate-x-[50%] text-xs leading-4 text-white"
                   >
                     {{ i18n.global.t("editor.extensions.upload.error") }}
                   </div>
@@ -405,13 +402,13 @@ const isPercentageWidth = computed(() => {
                   class="relative h-4 w-full overflow-hidden rounded-full bg-gray-200"
                 >
                   <div
-                    class="h-full bg-primary"
+                    class="bg-primary h-full"
                     :style="{
                       width: `${uploadProgress || 0}%`,
                     }"
                   ></div>
                   <div
-                    class="absolute left-[50%] top-0 -translate-x-[50%] text-xs leading-4 text-white"
+                    class="absolute top-0 left-[50%] -translate-x-[50%] text-xs leading-4 text-white"
                   >
                     {{
                       uploadProgress
@@ -447,7 +444,7 @@ const isPercentageWidth = computed(() => {
           @on-upload-abort="resetUpload"
         >
           <template #icon>
-            <IconImageAddLine class="text-xl text-primary" />
+            <IconImageAddLine class="text-primary text-xl" />
           </template>
         </EditorLinkObtain>
       </div>

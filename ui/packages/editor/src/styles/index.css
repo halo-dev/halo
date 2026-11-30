@@ -1,0 +1,25 @@
+@import "./base.css";
+@import "./resizer.css";
+@import "./table.css";
+@import "./draggable.css";
+@import "./columns.css";
+@import "./search.css";
+@import "./format-brush.css";
+@import "./gap-cursor.css";
+@import "./drop-cursor.css";
+@import "./node-select.css";
+@import "./range-selection.css";
+@import "./details.css";
+@import "./figure.css";
+
+.halo-rich-text-editor {
+  .ProseMirror {
+    :where(
+      * > :first-child,
+      * > .ProseMirror-gapcursor:first-child + *,
+      [data-editor-ui="true"] + *
+    ) {
+      margin-top: 0 !important;
+    }
+  }
+}

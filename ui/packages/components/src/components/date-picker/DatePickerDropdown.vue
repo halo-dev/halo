@@ -133,7 +133,7 @@ function onDraftClear() {
 }
 
 const footerButtonClasses =
-  "rounded py-1 text-sm text-gray-500 transition-colors hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  "rounded py-1 text-sm text-gray-500 transition-colors hover:text-gray-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary";
 </script>
 
 <template>
@@ -196,7 +196,7 @@ const footerButtonClasses =
         </button>
         <button
           type="button"
-          class="rounded bg-primary px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="bg-primary hover:bg-primary/90 focus-visible:ring-primary rounded px-3 py-1.5 text-sm font-medium text-white transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
           @click="onConfirm"
         >
           {{ confirmLabelText }}

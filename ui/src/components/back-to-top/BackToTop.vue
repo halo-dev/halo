@@ -18,7 +18,7 @@ useEventListener(window, "scroll", onWindowScroll);
 </script>
 <template>
   <button
-    class="fixed bottom-8 right-8 z-10 inline-flex size-10 items-center justify-center rounded-full bg-primary transition-all hover:bg-primary/80 hover:shadow active:scale-95 active:bg-primary"
+    class="bg-primary hover:bg-primary/80 active:bg-primary fixed right-8 bottom-8 z-10 inline-flex size-10 items-center justify-center rounded-full transition-all hover:shadow active:scale-95"
     :class="{
       'opacity-100': visible,
       'opacity-0': !visible,

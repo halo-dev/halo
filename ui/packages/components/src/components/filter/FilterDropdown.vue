@@ -888,28 +888,28 @@ defineExpose({
         :class="
           panelWidth
             ? 'max-w-[calc(100vw-2rem)]'
-            : 'w-max min-w-48 max-w-[min(20rem,calc(100vw-2rem))]'
+            : 'w-max max-w-[min(20rem,calc(100vw-2rem))] min-w-48'
         "
         :style="panelWidth ? { width: panelWidth } : undefined"
       >
         <div
           v-if="title"
-          class="border-b border-gray-100 px-4 pb-2 pt-3 text-sm font-semibold text-gray-900"
+          class="border-b border-gray-100 px-4 pt-3 pb-2 text-sm font-semibold text-gray-900"
         >
           {{ title }}
         </div>
         <div v-if="showSearch" class="border-b border-gray-100 p-3">
           <div
-            class="relative flex h-9 items-center rounded-md border border-gray-300 bg-white transition focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
+            class="focus-within:border-primary focus-within:ring-primary relative flex h-9 items-center rounded-md border border-gray-300 bg-white transition focus-within:ring-1"
           >
             <IconSearch
-              class="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+              class="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-gray-400"
             />
             <input
               ref="searchInputRef"
               v-model="keyword"
               type="text"
-              class="h-full w-full bg-transparent pl-8 pr-3 text-sm text-gray-900 outline-none"
+              class="h-full w-full bg-transparent pr-3 pl-8 text-sm text-gray-900 outline-hidden"
               :placeholder="searchPlaceholderText"
               :aria-label="searchPlaceholderText"
               role="combobox"
@@ -925,7 +925,7 @@ defineExpose({
         <div
           :id="listboxId"
           ref="listRef"
-          class="max-h-96 overflow-y-auto overscroll-contain p-1.5 outline-none"
+          class="max-h-96 overflow-y-auto overscroll-contain p-1.5 outline-hidden"
           :tabindex="showSearch ? -1 : 0"
           :role="hasTree ? 'tree' : 'listbox'"
           :aria-label="label"
@@ -936,7 +936,7 @@ defineExpose({
           <template v-for="row in visibleRows" :key="row.key">
             <div
               v-if="row.kind === 'group'"
-              class="px-2 pb-1 pt-2 text-xs font-medium text-gray-500"
+              class="px-2 pt-2 pb-1 text-xs font-medium text-gray-500"
               role="presentation"
             >
               {{ row.label }}
@@ -945,7 +945,7 @@ defineExpose({
               v-else
               :id="row.id"
               :data-option-id="row.id"
-              class="group relative flex min-h-8 w-full cursor-pointer select-none items-center gap-2 rounded py-1.5 pr-2 text-left transition-colors"
+              class="group relative flex min-h-8 w-full cursor-pointer items-center gap-2 rounded py-1.5 pr-2 text-left transition-colors select-none"
               :class="[
                 row.option.disabled
                   ? 'cursor-not-allowed opacity-70'
@@ -1004,7 +1004,7 @@ defineExpose({
               </slot>
               <span
                 v-if="isRowSelected(row)"
-                class="ml-auto flex h-5 w-5 shrink-0 items-center justify-center text-primary"
+                class="text-primary ml-auto flex h-5 w-5 shrink-0 items-center justify-center"
                 aria-hidden="true"
               >
                 <IconCheck class="h-4 w-4" />

@@ -153,7 +153,7 @@ watch(
       </VEmpty>
     </Transition>
     <Transition v-else appear name="fade">
-      <div class="overflow-hidden rounded-base border">
+      <div class="rounded-base overflow-hidden border">
         <VEntityContainer>
           <CommentListItem
             v-for="comment in comments.items"

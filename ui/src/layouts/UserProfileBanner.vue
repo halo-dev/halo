@@ -166,7 +166,9 @@ const actions = computed(() => {
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../styles/tailwind.css";
+
 .user-profile {
   height: 70px;
   display: flex;
@@ -175,20 +177,20 @@ const actions = computed(() => {
   background-color: theme("colors.white");
   padding: 0.75rem;
 
-  &__avatar {
+  .user-profile__avatar {
     display: flex;
     flex-shrink: 0;
     align-items: center;
     align-self: center;
   }
 
-  &__info {
+  .user-profile__info {
     flex: 1;
     align-self: center;
     overflow: hidden;
   }
 
-  &__name {
+  .user-profile__name {
     display: block;
     overflow: hidden;
     white-space: nowrap;
@@ -197,21 +199,21 @@ const actions = computed(() => {
     font-weight: 500;
   }
 
-  &__roles {
+  .user-profile__roles {
     display: flex;
     margin-top: 0.25rem;
   }
 
-  &__roles-dropdown {
+  .user-profile__roles-dropdown {
     display: flex;
     gap: 0.25rem;
   }
 
-  &__roles-popper {
+  .user-profile__roles-popper {
     padding: 0.25rem;
   }
 
-  &__roles-title {
+  .user-profile__roles-title {
     color: theme("colors.gray.600");
     font-size: 0.875rem;
     font-weight: 600;
@@ -219,14 +221,14 @@ const actions = computed(() => {
     padding-bottom: 0.375rem;
   }
 
-  &__roles-list {
+  .user-profile__roles-list {
     display: flex;
     gap: 0.5rem;
     flex-wrap: wrap;
     margin-top: 0.5rem;
   }
 
-  &__actions {
+  .user-profile__actions {
     display: flex;
     align-items: center;
     gap: 0.25rem;

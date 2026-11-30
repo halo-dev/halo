@@ -95,7 +95,7 @@ watch(
       <div
         v-for="virtualRow in virtualRows"
         :key="virtualRow.index"
-        class="absolute left-0 flex w-full cursor-pointer items-center justify-between gap-2 rounded-base border p-2 transition-all"
+        class="rounded-base absolute left-0 flex w-full cursor-pointer items-center justify-between gap-2 border p-2 transition-all"
         :class="{
           'border-primary': modelValue === results[virtualRow.index].item.key,
         }"

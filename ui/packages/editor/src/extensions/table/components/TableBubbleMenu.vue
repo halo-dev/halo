@@ -435,10 +435,10 @@ function colorLabel(color: (typeof backgroundColors)[number]) {
             />
           </TableMenuSegmentedControl>
           <div
-            class="table-menu-section flex flex-col gap-2 border-b px-1.5 pb-2.5 pt-2"
+            class="table-menu-section flex flex-col gap-2 border-b px-1.5 pt-2 pb-2.5"
           >
             <span
-              class="table-menu-section-label text-[0.6875rem] font-semibold leading-4 tracking-[0.02em]"
+              class="table-menu-section-label text-[0.6875rem] leading-4 font-semibold tracking-[0.02em]"
             >
               {{ i18n.global.t("editor.menus.table.background") }}
             </span>

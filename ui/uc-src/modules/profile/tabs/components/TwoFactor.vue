@@ -45,7 +45,7 @@ const totpDeletionModalVisible = ref(false);
 
 <template>
   <Transition v-if="!isLoading" appear name="fade">
-    <div class="overflow-hidden rounded-base border">
+    <div class="rounded-base overflow-hidden border">
       <div class="flex items-center justify-between bg-gray-50 px-4 py-3">
         <span class="text-sm font-semibold text-gray-900">
           {{ $t("core.uc_profile.2fa.methods.title") }}

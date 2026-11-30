@@ -1,5 +1,6 @@
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
 import Vue from "@vitejs/plugin-vue";
 import VueJsx from "@vitejs/plugin-vue-jsx";
 import Dts from "unplugin-dts/vite";
@@ -9,6 +10,7 @@ import { configDefaults } from "vite-plus";
 
 export default defineConfig({
   plugins: [
+    tailwindcss(),
     Vue(),
     VueJsx(),
     Icons({ compiler: "vue3" }),
@@ -20,6 +22,11 @@ export default defineConfig({
       insertTypesEntry: true,
     }) as Plugin,
   ],
+  css: {
+    postcss: {
+      plugins: [],
+    },
+  },
   define: {
     "process.env.NODE_ENV": '"production"',
   },

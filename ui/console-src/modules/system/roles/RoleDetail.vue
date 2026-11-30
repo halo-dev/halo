@@ -117,7 +117,7 @@ const handleUpdateRole = async () => {
       </template>
       <div v-if="tabActiveId === 'detail'">
         <div class="px-4 py-4 sm:px-6">
-          <h3 class="text-lg font-medium leading-6 text-gray-900">
+          <h3 class="text-lg leading-6 font-medium text-gray-900">
             {{ $t("core.role.detail.header.title") }}
           </h3>
           <p
@@ -218,7 +218,7 @@ const handleUpdateRole = async () => {
                 <ul class="space-y-2">
                   <li v-for="role in group.roles" :key="role.metadata.name">
                     <label
-                      class="inline-flex w-72 cursor-pointer flex-row items-center gap-4 rounded-base border p-5 hover:border-primary"
+                      class="rounded-base hover:border-primary inline-flex w-72 cursor-pointer flex-row items-center gap-4 border p-5"
                     >
                       <input
                         v-if="!isSuperRole"
