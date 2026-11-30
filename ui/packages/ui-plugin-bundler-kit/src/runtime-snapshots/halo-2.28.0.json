@@ -501,6 +501,7 @@
         "VPagination",
         "VPopover",
         "VScrollArea",
+        "VSegmentedControl",
         "VSkeleton",
         "VSkeletonText",
         "VSpace",

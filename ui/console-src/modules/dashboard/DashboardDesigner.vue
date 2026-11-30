@@ -13,7 +13,8 @@ import {
   VDropdown,
   VDropdownItem,
   VPageHeader,
-  VTabbar,
+  VSegmentedControl,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import {
   utils,
@@ -165,6 +166,16 @@ const deviceOptions = computed(() => {
     return optionIndex >= currentIndex;
   });
 });
+
+const breakpointControlOptions = computed<SegmentedControlOption<string>[]>(
+  () => {
+    return deviceOptions.value.map((option) => ({
+      value: option.id,
+      label: option.text,
+      icon: option.icon,
+    }));
+  }
+);
 
 const designContainerStyles = computed(() => {
   if (currentBreakpoint.value === "lg" && !selectBreakpoint.value) {
@@ -329,12 +340,12 @@ function handleCopyFromLayout(breakpoint: string) {
         class="hidden sm:block"
         :class="{ '!cursor-progress opacity-50': isLoading }"
       >
-        <VTabbar
-          :active-id="selectBreakpoint"
-          :items="deviceOptions"
-          type="outline"
+        <VSegmentedControl
+          :aria-label="$t('core.common.devices.label')"
+          :model-value="selectBreakpoint ?? ''"
+          :options="breakpointControlOptions"
           @change="handleBreakpointChange"
-        ></VTabbar>
+        />
       </div>
     </template>
     <template #actions>
