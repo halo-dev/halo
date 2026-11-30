@@ -224,7 +224,7 @@ const handleDownloadLogfile = () => {
           class="flex items-center justify-between bg-white px-4 py-4 sm:px-6"
         >
           <div>
-            <h3 class="text-lg font-medium leading-6 text-gray-900">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">
               {{ $t("core.overview.header.titles.general") }}
             </h3>
           </div>
@@ -252,7 +252,7 @@ const handleDownloadLogfile = () => {
               >
                 <template v-if="activatedTheme.spec.logo" #leftIcon>
                   <img
-                    class="rounded-sm"
+                    class="rounded-xs"
                     :src="activatedTheme.spec.logo"
                     :alt="activatedTheme.spec.displayName"
                   />
@@ -282,7 +282,7 @@ const handleDownloadLogfile = () => {
                 >
                   <template v-if="plugin.status?.logo" #leftIcon>
                     <img
-                      class="rounded-sm"
+                      class="rounded-xs"
                       :src="plugin.status?.logo"
                       :alt="plugin.spec.displayName"
                     />
@@ -301,7 +301,7 @@ const handleDownloadLogfile = () => {
           class="flex items-center justify-between bg-white px-4 py-4 sm:px-6"
         >
           <div>
-            <h3 class="text-lg font-medium leading-6 text-gray-900">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">
               {{ $t("core.overview.header.titles.environment") }}
             </h3>
           </div>

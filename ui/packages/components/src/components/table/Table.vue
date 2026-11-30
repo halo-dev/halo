@@ -801,7 +801,7 @@ defineExpose({
               :aria-sort="getAriaSort(header)"
               :style="getHeaderStyle(header)"
               :class="[
-                'relative whitespace-nowrap px-4 py-3 text-sm font-semibold text-gray-900',
+                'relative px-4 py-3 text-sm font-semibold whitespace-nowrap text-gray-900',
                 getAlignClass(header.column.columnDef.meta),
                 header.column.columnDef.meta?.thClass,
                 header.column.getIsPinned() ? 'z-20 bg-gray-50' : undefined,
@@ -843,7 +843,7 @@ defineExpose({
 
               <VDropdown
                 v-if="shouldRenderHeaderMenu(header)"
-                class="absolute right-2 top-1/2 z-10 -translate-y-1/2"
+                class="absolute top-1/2 right-2 z-10 -translate-y-1/2"
               >
                 <button
                   type="button"
@@ -923,11 +923,11 @@ defineExpose({
                 role="separator"
                 aria-orientation="vertical"
                 :aria-label="headerMenuLabels.resizeColumn"
-                class="absolute right-0 top-0 z-10 h-full w-1 cursor-col-resize touch-none select-none"
+                class="absolute top-0 right-0 z-10 h-full w-1 cursor-col-resize touch-none select-none"
                 :class="
                   header.column.getIsResizing()
                     ? 'bg-primary'
-                    : 'bg-transparent hover:bg-primary/30'
+                    : 'hover:bg-primary/30 bg-transparent'
                 "
                 @mousedown="header.getResizeHandler()($event)"
                 @touchstart="header.getResizeHandler()($event)"
@@ -978,7 +978,7 @@ defineExpose({
                 :key="cell.id"
                 :style="getColumnStyle(cell.column)"
                 :class="[
-                  'whitespace-nowrap px-4 py-3 align-middle text-sm text-gray-500',
+                  'px-4 py-3 align-middle text-sm whitespace-nowrap text-gray-500',
                   getAlignClass(cell.column.columnDef.meta),
                   cell.column.columnDef.meta?.tdClass,
                   cell.column.getIsPinned()

@@ -71,21 +71,23 @@ const bodyClasses = computed(() => [
     </div>
   </component>
 </template>
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .card-wrapper {
   --v-card-border-color: #eaecf0;
   --v-card-border-color-hover: #d0d5dd;
   --v-card-padding-x: 16px;
   --v-card-padding-y: 12px;
 
-  // `rounded-base` is the same token the flush tab bar uses for its top
-  // corners, so the card radius and the tab bar radius cannot drift apart.
-  @apply box-border flex flex-col rounded-base bg-white shadow-sm ring-1 ring-[color:var(--v-card-border-color)];
+  /* `rounded-base` is the same token the flush tab bar uses for its top
+     corners, so the card radius and the tab bar radius cannot drift apart. */
+  @apply rounded-base box-border flex flex-col bg-white shadow-xs ring-1 ring-[color:var(--v-card-border-color)];
 
-  // Only the card's own outer corners are rounded; an interior edge stays
-  // square. A radius on an interior edge clips the first or last row for no
-  // visual gain: a selected row's left indicator under a toolbar would get a
-  // rounded end.
+  /* Only the card's own outer corners are rounded; an interior edge stays
+     square. A radius on an interior edge clips the first or last row for no
+     visual gain: a selected row's left indicator under a toolbar would get a
+     rounded end. */
   > :first-child {
     border-top-left-radius: inherit;
     border-top-right-radius: inherit;
@@ -130,12 +132,12 @@ const bodyClasses = computed(() => [
     overflow: visible;
   }
 
-  // The toolbar, body and footer clip so full-bleed children (opaque panels,
-  // tables) cannot paint over the card corners; the clip follows the corner
-  // radius they inherit. `clip` applies the same clip as `hidden` without
-  // turning the region into a scroll container. The header does not clip: the
-  // only full-bleed child used there is a `VTabbar` with the `flush` variant,
-  // which carries the top corners itself.
+  /* The toolbar, body and footer clip so full-bleed children (opaque panels,
+     tables) cannot paint over the card corners; the clip follows the corner
+     radius they inherit. `clip` applies the same clip as `hidden` without
+     turning the region into a scroll container. The header does not clip: the
+     only full-bleed child used there is a `VTabbar` with the `flush` variant,
+     which carries the top corners itself. */
   .card-header {
     @apply flex justify-between;
     border-bottom: 1px solid var(--v-card-border-color);

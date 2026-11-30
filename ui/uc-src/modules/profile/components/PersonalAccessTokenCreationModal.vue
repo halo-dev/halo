@@ -235,7 +235,7 @@ function onSubmit() {
               <ul class="mt-3 space-y-2 text-sm text-gray-900">
                 <li v-for="(role, index) in availableRoles" :key="index">
                   <label
-                    class="inline-flex w-full cursor-pointer flex-row items-center gap-4 rounded-base border p-5 hover:border-primary"
+                    class="rounded-base hover:border-primary inline-flex w-full cursor-pointer flex-row items-center gap-4 border p-5"
                   >
                     <input
                       v-model="selectedRoles"
@@ -289,7 +289,7 @@ function onSubmit() {
                         :key="index"
                       >
                         <label
-                          class="inline-flex w-full cursor-pointer flex-row items-center gap-4 rounded-base border p-5 hover:border-primary"
+                          class="rounded-base hover:border-primary inline-flex w-full cursor-pointer flex-row items-center gap-4 border p-5"
                         >
                           <input
                             v-model="selectedRoleTemplates"

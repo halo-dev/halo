@@ -109,7 +109,7 @@ defineExpose({ focus });
         type="button"
         role="gridcell"
         tabindex="-1"
-        class="table-insert-grid-cell min-w-[1.15rem] rounded-[0.2rem] border [aspect-ratio:1] focus-visible:outline focus-visible:outline-1"
+        class="table-insert-grid-cell [aspect-ratio:1] min-w-[1.15rem] rounded-[0.2rem] border focus-visible:outline focus-visible:outline-1"
         :class="{
           'table-insert-grid-cell-selected':
             cell.row <= selectedRow && cell.column <= selectedColumn,

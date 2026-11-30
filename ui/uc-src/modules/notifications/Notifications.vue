@@ -882,7 +882,7 @@ function handleMarkAllAsRead() {
                   :key="row.notification.metadata.name"
                   :ref="measureElement"
                   :data-index="row.index"
-                  class="absolute left-0 top-0 w-full"
+                  class="absolute top-0 left-0 w-full"
                   :class="{ 'border-t border-gray-100': row.index > 0 }"
                   :style="{ transform: `translateY(${row.start}px)` }"
                   @click="handleItemClick(row.notification, row.index, $event)"

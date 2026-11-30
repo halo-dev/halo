@@ -164,7 +164,9 @@ async function handleSelectSearch() {
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../styles/tailwind.css";
+
 .mobile-nav {
   position: fixed;
   bottom: 0;
@@ -182,13 +184,11 @@ async function handleSelectSearch() {
     display: none;
   }
 
-  &__item {
-    &--active {
-      background-color: theme("colors.black");
-    }
+  .mobile-nav__item--active {
+    background-color: theme("colors.black");
   }
 
-  &__button {
+  .mobile-nav__button {
     display: flex;
     width: 100%;
     cursor: pointer;
@@ -198,7 +198,7 @@ async function handleSelectSearch() {
     color: theme("colors.white");
   }
 
-  &__icon-container {
+  .mobile-nav__icon-container {
     display: flex;
     height: 2.5rem;
     width: 2.5rem;
@@ -207,7 +207,7 @@ async function handleSelectSearch() {
     justify-content: center;
   }
 
-  &__icon {
+  .mobile-nav__icon {
     font-size: 1rem;
   }
 }
@@ -224,7 +224,7 @@ async function handleSelectSearch() {
   align-items: flex-end;
   justify-content: center;
 
-  &__overlay {
+  .drawer__overlay {
     position: absolute;
     left: 0;
     top: 0;
@@ -236,7 +236,7 @@ async function handleSelectSearch() {
     transition: opacity;
   }
 
-  &__content {
+  .drawer__content {
     position: relative;
     display: flex;
     height: 75%;
@@ -249,7 +249,7 @@ async function handleSelectSearch() {
     box-shadow: theme("boxShadow.xl");
   }
 
-  &__body {
+  .drawer__body {
     @apply flex min-h-0 flex-col overflow-hidden;
     flex: 1 1 auto;
 
@@ -259,7 +259,7 @@ async function handleSelectSearch() {
     }
   }
 
-  &__footer {
+  .drawer__footer {
     width: 100%;
     flex: none;
   }

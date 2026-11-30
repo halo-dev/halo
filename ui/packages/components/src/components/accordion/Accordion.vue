@@ -139,12 +139,14 @@ const style = computed(() => ({
   </AccordionRoot>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .v-accordion {
   @apply w-full;
 
-  &--bordered {
-    @apply overflow-hidden rounded-base bg-white;
+  &.v-accordion--bordered {
+    @apply rounded-base overflow-hidden bg-white;
     border: 1px solid #eaecf0;
   }
 }

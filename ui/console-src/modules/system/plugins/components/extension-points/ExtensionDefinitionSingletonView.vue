@@ -116,7 +116,7 @@ async function handleChange(value: string) {
     </Transition>
     <Transition v-else name="fade" appear>
       <div
-        class="overflow-hidden rounded-base border"
+        class="rounded-base overflow-hidden border"
         :class="{ 'pointer-events-none opacity-50': isSubmitting }"
       >
         <VEntityContainer>

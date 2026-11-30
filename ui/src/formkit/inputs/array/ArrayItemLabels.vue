@@ -29,7 +29,7 @@ const handleImageClick = (event: MouseEvent) => {
       v-if="itemLabel.type === 'image'"
       :href="linkImages === false ? undefined : itemLabel.value"
       :target="linkImages === false ? undefined : '_blank'"
-      class="block aspect-1 size-8 flex-none"
+      class="block size-8 flex-none"
       @click="handleImageClick"
     >
       <img

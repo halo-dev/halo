@@ -98,7 +98,7 @@ async function handleConfirm() {
 <template>
   <div class="flex items-start gap-3">
     <div
-      class="inline-flex items-center justify-center rounded-base border p-2"
+      class="rounded-base inline-flex items-center justify-center border p-2"
     >
       <IconifyIcon
         v-tooltip="iconName"

@@ -67,7 +67,7 @@ onBeforeUnmount(() => {
       ref="trigger"
       type="button"
       role="menuitem"
-      class="group flex w-full cursor-pointer items-center gap-3 rounded p-1.5 text-left hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-none"
+      class="group flex w-full cursor-pointer items-center gap-3 rounded p-1.5 text-left hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-hidden"
       :aria-label="title"
       :title="title"
       @click.stop

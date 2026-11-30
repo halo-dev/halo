@@ -80,7 +80,7 @@ const handleOpenCreateByParentModal = () => {
     <div class="min-w-0 flex-1 shrink">
       <div
         v-permission="['system:posts:manage']"
-        class="drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all hover:bg-gray-200 group-hover:flex"
+        class="drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all group-hover:flex hover:bg-gray-200"
       >
         <IconList class="h-3.5 w-3.5" />
       </div>
@@ -127,12 +127,12 @@ const handleOpenCreateByParentModal = () => {
           })
         }}
       </span>
-      <span class="truncate text-xs tabular-nums text-gray-500">
+      <span class="truncate text-xs text-gray-500 tabular-nums">
         {{ utils.date.format(category.metadata.creationTimestamp) }}
       </span>
       <VDropdown v-if="utils.permission.has(['system:posts:manage'])">
         <div
-          class="cursor-pointer rounded p-1 transition-all hover:text-blue-600 group-hover:bg-gray-200/60"
+          class="cursor-pointer rounded p-1 transition-all group-hover:bg-gray-200/60 hover:text-blue-600"
           @click.stop
         >
           <IconMore />

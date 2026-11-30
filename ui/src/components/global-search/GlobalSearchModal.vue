@@ -104,7 +104,7 @@ useEventListener("keydown", handleKeydown);
         ref="globalSearchInput"
         v-model="keyword"
         :placeholder="$t('core.components.global_search.placeholder')"
-        class="w-full px-0 py-1 text-base outline-none"
+        class="w-full px-0 py-1 text-base outline-hidden"
         autocomplete="off"
         autocorrect="off"
         spellcheck="false"
@@ -163,12 +163,12 @@ useEventListener("keydown", handleKeydown);
           {{ $t("core.components.global_search.buttons.select") }}
         </span>
         <kbd
-          class="mr-1 w-5 rounded border p-0.5 text-center text-[10px] text-gray-600 shadow-sm"
+          class="mr-1 w-5 rounded border p-0.5 text-center text-[10px] text-gray-600 shadow-xs"
         >
           ↑
         </kbd>
         <kbd
-          class="mr-5 w-5 rounded border p-0.5 text-center text-[10px] text-gray-600 shadow-sm"
+          class="mr-5 w-5 rounded border p-0.5 text-center text-[10px] text-gray-600 shadow-xs"
         >
           ↓
         </kbd>
@@ -176,14 +176,14 @@ useEventListener("keydown", handleKeydown);
           {{ $t("core.common.buttons.confirm") }}
         </span>
         <kbd
-          class="mr-5 rounded border p-0.5 text-[10px] text-gray-600 shadow-sm"
+          class="mr-5 rounded border p-0.5 text-[10px] text-gray-600 shadow-xs"
         >
           Enter
         </kbd>
         <span class="mr-1 text-xs text-gray-600">
           {{ $t("core.common.buttons.close") }}
         </span>
-        <kbd class="rounded border p-0.5 text-[10px] text-gray-600 shadow-sm">
+        <kbd class="rounded border p-0.5 text-[10px] text-gray-600 shadow-xs">
           Esc
         </kbd>
       </div>

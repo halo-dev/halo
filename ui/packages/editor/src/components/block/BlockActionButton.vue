@@ -35,15 +35,17 @@ withDefaults(
   </button>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .editor-block__actions-button {
   @apply inline-flex size-8 items-center justify-center rounded-md text-lg text-gray-600 hover:bg-gray-100 active:!bg-gray-200;
 
-  &--selected {
+  &.editor-block__actions-button--selected {
     @apply bg-gray-200;
   }
 
-  &--active {
+  &.editor-block__actions-button--active {
     @apply bg-gray-200;
   }
 }

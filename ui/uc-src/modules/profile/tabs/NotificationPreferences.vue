@@ -96,7 +96,7 @@ const {
   <VLoading v-if="isLoading" />
 
   <Transition v-else appear name="fade">
-    <div class="box-border h-full w-full overflow-auto rounded-base border">
+    <div class="rounded-base box-border h-full w-full overflow-auto border">
       <table class="min-w-full divide-y divide-gray-100">
         <thead class="bg-gray-50">
           <tr>
@@ -124,14 +124,14 @@ const {
             <HasPermission :permissions="reasonType.uiPermissions || []">
               <tr>
                 <td
-                  class="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900"
+                  class="px-4 py-3 text-sm font-medium whitespace-nowrap text-gray-900"
                 >
                   {{ reasonType.displayName }}
                 </td>
                 <td
                   v-for="(notifier, notifierIndex) in data?.notifiers"
                   :key="notifier.name"
-                  class="whitespace-nowrap px-4 py-3 text-sm text-gray-500"
+                  class="px-4 py-3 text-sm whitespace-nowrap text-gray-500"
                 >
                   <VSwitch
                     :model-value="data?.stateMatrix?.[index][notifierIndex]"

@@ -28,7 +28,7 @@ const { data: extensionDefinitions, isLoading } = useExtensionDefinitionFetch(
       ></VEmpty>
     </Transition>
     <Transition v-else name="fade" appear>
-      <div class="overflow-hidden rounded-base border">
+      <div class="rounded-base overflow-hidden border">
         <VEntityContainer>
           <ExtensionDefinitionListItem
             v-for="item in extensionDefinitions"

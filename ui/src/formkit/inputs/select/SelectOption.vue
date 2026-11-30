@@ -233,7 +233,7 @@ const handleMouseover = (event: MouseEvent) => {
     </div>
   </div>
 </template>
-<style lang="scss">
+<style>
 .select-option-item:has(+ .select-option-item:not(.selected))
   + .select-option-item.selected {
   border-end-start-radius: 0;

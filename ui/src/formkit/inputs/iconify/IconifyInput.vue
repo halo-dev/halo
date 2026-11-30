@@ -162,7 +162,7 @@ const editFormId = `icon-edit-form-${utils.id.uuid()}`;
             v-tooltip="$t('core.formkit.iconify.operations.edit')"
             type="button"
             :aria-label="$t('core.formkit.iconify.operations.edit')"
-            class="text-gray-500 opacity-0 transition-all hover:text-gray-900 group-hover/iconify-input:opacity-100"
+            class="text-gray-500 opacity-0 transition-all group-hover/iconify-input:opacity-100 hover:text-gray-900"
             :class="{ '!text-gray-900 !opacity-100': open }"
           >
             <RiCodeSSlashLine />
@@ -211,7 +211,7 @@ const editFormId = `icon-edit-form-${utils.id.uuid()}`;
         v-tooltip="$t('core.common.buttons.delete')"
         type="button"
         :aria-label="$t('core.common.buttons.delete')"
-        class="text-gray-500 opacity-0 transition-all hover:text-gray-900 group-hover/iconify-input:opacity-100"
+        class="text-gray-500 opacity-0 transition-all group-hover/iconify-input:opacity-100 hover:text-gray-900"
         @click="context.node.input(undefined)"
       >
         <IconClose />

@@ -88,9 +88,11 @@ const handleClose = () => {
   </div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
+@reference "../../styles/tailwind.css";
+
 .alert-wrapper {
-  @apply box-border flex items-start rounded-base border;
+  @apply rounded-base box-border flex items-start border;
   padding: 8px 12px;
 
   .alert-icon {
@@ -105,7 +107,7 @@ const handleClose = () => {
     @apply flex items-start gap-2;
 
     .alert-title {
-      @apply flex-1 text-sm font-semibold leading-5;
+      @apply flex-1 text-sm leading-5 font-semibold;
     }
 
     .alert-close {

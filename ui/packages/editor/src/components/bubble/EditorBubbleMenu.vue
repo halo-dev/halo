@@ -188,7 +188,7 @@ const sortBubbleMenuItems = (items: BubbleItemType[] | undefined) => {
     :get-referenced-virtual-element="bubbleMenu.getReferencedVirtualElement"
   >
     <div
-      class="bubble-menu flex max-w-[calc(100vw-30px)] items-center space-x-1 overflow-x-auto rounded-md border bg-white p-1 shadow [overscroll-behavior-inline:contain] [scrollbar-width:none]"
+      class="bubble-menu flex max-w-[calc(100vw-30px)] [scrollbar-width:none] items-center space-x-1 overflow-x-auto rounded-md border bg-white p-1 shadow [overscroll-behavior-inline:contain]"
     >
       <template v-if="bubbleMenu.items">
         <template

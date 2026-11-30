@@ -41,12 +41,12 @@ const { isActivated, isActivationKnown, handleActiveTheme } =
         <template #description>
           <div class="w-20">
             <div
-              class="group aspect-h-3 aspect-w-4 block w-full overflow-hidden rounded border bg-gray-100"
+              class="group block aspect-[4/3] w-full overflow-hidden rounded border bg-gray-100"
             >
               <UseImage
                 :src="previewImage"
                 :alt="theme.spec.displayName"
-                class="pointer-events-none object-cover group-hover:opacity-75"
+                class="pointer-events-none h-full w-full object-cover group-hover:opacity-75"
               >
                 <template #loading>
                   <div

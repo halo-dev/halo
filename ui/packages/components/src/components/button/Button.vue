@@ -161,109 +161,8 @@ function handleClick(event: MouseEvent) {
 }
 </script>
 
-<style lang="scss">
-@use "sass:map";
-$btn-sizes: (
-  xs: (
-    height: theme("spacing.6"),
-    padding-x: theme("spacing.2"),
-    font-size: theme("fontSize.xs"),
-    icon-size: theme("spacing.3"),
-    icon-gap: theme("spacing[1.5]"),
-  ),
-  sm: (
-    height: theme("spacing.8"),
-    padding-x: theme("spacing[2.5]"),
-    font-size: theme("fontSize.sm"),
-    icon-size: theme("spacing.4"),
-    icon-gap: theme("spacing[1.5]"),
-  ),
-  md: (
-    height: theme("spacing.9"),
-    padding-x: theme("spacing.3"),
-    font-size: theme("fontSize.sm"),
-    icon-size: theme("spacing.4"),
-    icon-gap: theme("spacing.2"),
-  ),
-  lg: (
-    height: theme("spacing.11"),
-    padding-x: theme("spacing.4"),
-    font-size: theme("fontSize.base"),
-    icon-size: 18px,
-    icon-gap: theme("spacing.2"),
-  ),
-);
-
-$btn-themes: (
-  default: (
-    bg: transparent,
-    color: inherit,
-    border: 1px solid #d9d9d9,
-    hover-bg: theme("colors.gray.100"),
-    active-bg: theme("colors.gray.200"),
-    icon-color: theme("colors.secondary"),
-    ghost-color: inherit,
-    ghost-hover-bg: theme("colors.gray.100"),
-    ghost-active-bg: theme("colors.gray.200"),
-    ghost-icon-color: theme("colors.secondary"),
-    soft-bg: theme("colors.gray.100"),
-    soft-hover-bg: theme("colors.gray.200"),
-    soft-active-bg: theme("colors.gray.300"),
-    soft-color: theme("colors.secondary"),
-    soft-icon-color: theme("colors.secondary"),
-  ),
-  primary: (
-    bg: theme("colors.primary"),
-    color: #fff,
-    border: none,
-    hover-bg: theme("colors.primary"),
-    active-bg: theme("colors.primary"),
-    icon-color: #fff,
-    ghost-color: theme("colors.primary"),
-    ghost-hover-bg: theme("colors.primary / 10%"),
-    ghost-active-bg: theme("colors.primary / 15%"),
-    ghost-icon-color: theme("colors.primary"),
-    soft-bg: theme("colors.primary / 10%"),
-    soft-hover-bg: theme("colors.primary / 15%"),
-    soft-active-bg: theme("colors.primary / 20%"),
-    soft-color: theme("colors.primary"),
-    soft-icon-color: theme("colors.primary"),
-  ),
-  secondary: (
-    bg: theme("colors.secondary"),
-    color: #fff,
-    border: none,
-    hover-bg: theme("colors.secondary"),
-    active-bg: theme("colors.secondary"),
-    icon-color: #fff,
-    ghost-color: theme("colors.secondary"),
-    ghost-hover-bg: theme("colors.secondary / 10%"),
-    ghost-active-bg: theme("colors.secondary / 15%"),
-    ghost-icon-color: theme("colors.secondary"),
-    soft-bg: theme("colors.secondary / 10%"),
-    soft-hover-bg: theme("colors.secondary / 15%"),
-    soft-active-bg: theme("colors.secondary / 20%"),
-    soft-color: theme("colors.secondary"),
-    soft-icon-color: theme("colors.secondary"),
-  ),
-  danger: (
-    bg: theme("colors.danger"),
-    color: #fff,
-    border: none,
-    hover-bg: theme("colors.danger"),
-    active-bg: theme("colors.danger"),
-    icon-color: #fff,
-    ghost-color: theme("colors.danger"),
-    ghost-hover-bg: theme("colors.danger / 10%"),
-    ghost-active-bg: theme("colors.danger / 15%"),
-    ghost-icon-color: theme("colors.danger"),
-    soft-bg: theme("colors.danger / 10%"),
-    soft-hover-bg: theme("colors.danger / 15%"),
-    soft-active-bg: theme("colors.danger / 20%"),
-    soft-color: theme("colors.danger"),
-    soft-icon-color: theme("colors.danger"),
-  ),
-);
+<style>
+@reference "../../styles/tailwind.css";
 
 .btn {
   display: inline-flex;
@@ -281,16 +180,19 @@ $btn-themes: (
   vertical-align: middle;
   outline-width: 0;
   border-style: none;
-  $md-config: map.get($btn-sizes, md);
-  min-height: map.get($md-config, height);
-  padding-left: map.get($md-config, padding-x);
-  padding-right: map.get($md-config, padding-x);
-  font-size: map.get($md-config, font-size);
+  min-height: var(--btn-height, theme("spacing.9"));
+  padding-left: var(--btn-padding-x, theme("spacing.3"));
+  padding-right: var(--btn-padding-x, theme("spacing.3"));
+  font-size: var(--btn-font-size, theme("fontSize.sm"));
   font-weight: 500;
-  gap: map.get($md-config, icon-gap);
+  gap: var(--btn-gap, theme("spacing.2"));
+  background-color: var(--btn-bg, transparent) !important;
+  color: var(--btn-color, inherit);
+  border: var(--btn-border, 1px solid #d9d9d9);
 
   &:hover {
     opacity: 0.9;
+    background-color: var(--btn-hover-bg, theme("colors.gray.100")) !important;
   }
 
   &:focus-visible {
@@ -300,6 +202,7 @@ $btn-themes: (
 
   &:not(:disabled):not([aria-disabled="true"]):not(.btn-loading):active {
     opacity: 1;
+    background-color: var(--btn-active-bg, theme("colors.gray.200")) !important;
   }
 
   &:disabled,
@@ -322,9 +225,9 @@ $btn-themes: (
   }
 
   .btn-icon {
-    height: map.get($md-config, icon-size);
-    width: map.get($md-config, icon-size);
-    color: #fff;
+    height: var(--btn-icon-size, theme("spacing.4"));
+    width: var(--btn-icon-size, theme("spacing.4"));
+    color: var(--btn-icon-color, #fff);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -340,96 +243,153 @@ $btn-themes: (
   }
 }
 
-@each $size, $config in $btn-sizes {
-  .btn-#{$size} {
-    min-height: map.get($config, height);
-    padding-left: map.get($config, padding-x);
-    padding-right: map.get($config, padding-x);
-    font-size: map.get($config, font-size);
-    gap: map.get($config, icon-gap);
-
-    .btn-icon {
-      height: map.get($config, icon-size);
-      width: map.get($config, icon-size);
-    }
-
-    &.btn-icon-only {
-      width: map.get($config, height);
-      padding-left: 0;
-      padding-right: 0;
-      gap: 0;
-    }
-
-    &.btn-circle {
-      width: map.get($config, height);
-      padding: 0;
-      border-radius: 9999px;
-    }
-  }
+.btn-xs {
+  --btn-height: theme("spacing.6");
+  --btn-padding-x: theme("spacing.2");
+  --btn-font-size: theme("fontSize.xs");
+  --btn-icon-size: theme("spacing.3");
+  --btn-gap: theme("spacing[1.5]");
 }
 
-@each $theme, $config in $btn-themes {
-  .btn-#{$theme} {
-    background-color: map.get($config, bg) !important;
-    color: map.get($config, color);
-    border: map.get($config, border);
+.btn-sm {
+  --btn-height: theme("spacing.8");
+  --btn-padding-x: theme("spacing[2.5]");
+  --btn-font-size: theme("fontSize.sm");
+  --btn-icon-size: theme("spacing.4");
+  --btn-gap: theme("spacing[1.5]");
+}
 
-    &:hover {
-      background-color: map.get($config, hover-bg) !important;
-    }
+.btn-md {
+  --btn-height: theme("spacing.9");
+  --btn-padding-x: theme("spacing.3");
+  --btn-font-size: theme("fontSize.sm");
+  --btn-icon-size: theme("spacing.4");
+  --btn-gap: theme("spacing.2");
+}
 
-    &:not(:disabled):not(.btn-loading):active {
-      background-color: map.get($config, active-bg) !important;
-    }
+.btn-lg {
+  --btn-height: theme("spacing.11");
+  --btn-padding-x: theme("spacing.4");
+  --btn-font-size: theme("fontSize.base");
+  --btn-icon-size: 18px;
+  --btn-gap: theme("spacing.2");
+}
 
-    .btn-icon {
-      color: map.get($config, icon-color);
-    }
-  }
+.btn-icon-only {
+  width: var(--btn-height, theme("spacing.9"));
+  padding-left: 0;
+  padding-right: 0;
+  gap: 0;
+}
+
+.btn-circle {
+  width: var(--btn-height, theme("spacing.9"));
+  padding: 0;
+  border-radius: 9999px;
+}
+
+.btn-default {
+  --btn-bg: transparent;
+  --btn-color: inherit;
+  --btn-border: 1px solid #d9d9d9;
+  --btn-hover-bg: theme("colors.gray.100");
+  --btn-active-bg: theme("colors.gray.200");
+  --btn-icon-color: theme("colors.secondary");
+}
+
+.btn-primary {
+  --btn-bg: theme("colors.primary");
+  --btn-color: #fff;
+  --btn-border: none;
+  --btn-hover-bg: theme("colors.primary");
+  --btn-active-bg: theme("colors.primary");
+  --btn-icon-color: #fff;
+}
+
+.btn-secondary {
+  --btn-bg: theme("colors.secondary");
+  --btn-color: #fff;
+  --btn-border: none;
+  --btn-hover-bg: theme("colors.secondary");
+  --btn-active-bg: theme("colors.secondary");
+  --btn-icon-color: #fff;
+}
+
+.btn-danger {
+  --btn-bg: theme("colors.danger");
+  --btn-color: #fff;
+  --btn-border: none;
+  --btn-hover-bg: theme("colors.danger");
+  --btn-active-bg: theme("colors.danger");
+  --btn-icon-color: #fff;
 }
 
 .btn-ghost {
   background-color: transparent !important;
-
-  @each $theme, $config in $btn-themes {
-    &.btn-#{$theme} {
-      color: map.get($config, ghost-color);
-      border: none;
-
-      &:hover {
-        background-color: map.get($config, ghost-hover-bg) !important;
-      }
-
-      &:not(:disabled):not(.btn-loading):active {
-        background-color: map.get($config, ghost-active-bg) !important;
-      }
-
-      .btn-icon {
-        color: map.get($config, ghost-icon-color);
-      }
-    }
-  }
+  border: none;
 }
 
-.btn-soft {
-  @each $theme, $config in $btn-themes {
-    &.btn-#{$theme} {
-      background-color: map.get($config, soft-bg) !important;
-      color: map.get($config, soft-color);
-      border: none;
+.btn-ghost.btn-default {
+  --btn-color: inherit;
+  --btn-hover-bg: theme("colors.gray.100");
+  --btn-active-bg: theme("colors.gray.200");
+  --btn-icon-color: theme("colors.secondary");
+}
 
-      &:hover {
-        background-color: map.get($config, soft-hover-bg) !important;
-      }
+.btn-ghost.btn-primary {
+  --btn-color: theme("colors.primary");
+  --btn-hover-bg: theme("colors.primary / 10%");
+  --btn-active-bg: theme("colors.primary / 15%");
+  --btn-icon-color: theme("colors.primary");
+}
 
-      &:not(:disabled):not(.btn-loading):active {
-        background-color: map.get($config, soft-active-bg) !important;
-      }
+.btn-ghost.btn-secondary {
+  --btn-color: theme("colors.secondary");
+  --btn-hover-bg: theme("colors.secondary / 10%");
+  --btn-active-bg: theme("colors.secondary / 15%");
+  --btn-icon-color: theme("colors.secondary");
+}
 
-      .btn-icon {
-        color: map.get($config, soft-icon-color);
-      }
-    }
-  }
+.btn-ghost.btn-danger {
+  --btn-color: theme("colors.danger");
+  --btn-hover-bg: theme("colors.danger / 10%");
+  --btn-active-bg: theme("colors.danger / 15%");
+  --btn-icon-color: theme("colors.danger");
+}
+
+.btn-soft.btn-default {
+  --btn-bg: theme("colors.gray.100");
+  --btn-color: theme("colors.secondary");
+  --btn-border: none;
+  --btn-hover-bg: theme("colors.gray.200");
+  --btn-active-bg: theme("colors.gray.300");
+  --btn-icon-color: theme("colors.secondary");
+}
+
+.btn-soft.btn-primary {
+  --btn-bg: theme("colors.primary / 10%");
+  --btn-color: theme("colors.primary");
+  --btn-border: none;
+  --btn-hover-bg: theme("colors.primary / 15%");
+  --btn-active-bg: theme("colors.primary / 20%");
+  --btn-icon-color: theme("colors.primary");
+}
+
+.btn-soft.btn-secondary {
+  --btn-bg: theme("colors.secondary / 10%");
+  --btn-color: theme("colors.secondary");
+  --btn-border: none;
+  --btn-hover-bg: theme("colors.secondary / 15%");
+  --btn-active-bg: theme("colors.secondary / 20%");
+  --btn-icon-color: theme("colors.secondary");
+}
+
+.btn-soft.btn-danger {
+  --btn-bg: theme("colors.danger / 10%");
+  --btn-color: theme("colors.danger");
+  --btn-border: none;
+  --btn-hover-bg: theme("colors.danger / 15%");
+  --btn-active-bg: theme("colors.danger / 20%");
+  --btn-icon-color: theme("colors.danger");
 }
 </style>

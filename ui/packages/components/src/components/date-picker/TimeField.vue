@@ -36,12 +36,12 @@ function onUpdate(value?: TimeValue) {
 }
 
 const segmentClasses =
-  "inline-flex min-w-5 items-center justify-center rounded px-0.5 text-center outline-none transition-colors focus:bg-primary/10 data-[disabled]:text-gray-400";
+  "inline-flex min-w-5 items-center justify-center rounded px-0.5 text-center outline-hidden transition-colors focus:bg-primary/10 data-[disabled]:text-gray-400";
 </script>
 
 <template>
   <div
-    class="inline-flex h-8 items-center rounded-md border border-gray-300 bg-white px-2 text-sm transition-colors focus-within:border-primary"
+    class="focus-within:border-primary inline-flex h-8 items-center rounded-md border border-gray-300 bg-white px-2 text-sm transition-colors"
     :class="disabled ? 'cursor-not-allowed bg-gray-50 opacity-60' : ''"
   >
     <TimeFieldRoot

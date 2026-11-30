@@ -147,7 +147,9 @@ const handleChange = () => {
     </button>
   </div>
 </template>
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .switch-wrapper {
   @apply box-border inline-flex items-center gap-2;
 

@@ -1,3 +1,62 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@plugin "@tailwindcss/forms";
+@plugin "@formkit/themes/tailwindcss";
+
+@theme {
+  --color-primary: #4ccba0;
+  --color-primary-ink: #0e7a5f;
+  --color-primary-soft: #e6f8f1;
+  --color-secondary: #0e1731;
+  --color-secondary-soft: #eef0f4;
+  --color-danger: #d71d1d;
+  --color-danger-ink: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-info: #3d5a80;
+  --color-info-soft: #e8eef5;
+
+  --radius-base: 4px;
+  --default-ring-width: 3px;
+  --animate-breath: breath 1s ease-in-out infinite;
+
+  @keyframes breath {
+    0% {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+
+    50% {
+      transform: scale(1.02);
+      opacity: 1;
+    }
+
+    100% {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+  }
+}
+
+/* Project baseline: keep gray borders and pointer cursors for controls. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  :disabled {
+    cursor: default;
+  }
+}

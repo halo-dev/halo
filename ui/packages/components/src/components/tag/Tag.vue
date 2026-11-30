@@ -275,32 +275,8 @@ function getRelativeLuminance(hex: string): number {
     </button>
   </div>
 </template>
-<style lang="scss">
-@use "sass:map";
-
-$tag-sizes: (
-  sm: (
-    height: theme("spacing.5"),
-    padding-x: theme("spacing.2"),
-    font-size: theme("fontSize.xs"),
-    icon-size: theme("spacing.3"),
-    gap: theme("spacing.1"),
-  ),
-  md: (
-    height: theme("spacing.6"),
-    padding-x: theme("spacing[2.5]"),
-    font-size: theme("fontSize.xs"),
-    icon-size: theme("spacing[3.5]"),
-    gap: theme("spacing.1"),
-  ),
-  lg: (
-    height: theme("spacing.7"),
-    padding-x: theme("spacing.3"),
-    font-size: theme("fontSize.sm"),
-    icon-size: theme("spacing.4"),
-    gap: theme("spacing[1.5]"),
-  ),
-);
+<style>
+@reference "../../styles/tailwind.css";
 
 .tag-wrapper {
   box-sizing: border-box;
@@ -330,23 +306,51 @@ $tag-sizes: (
     color 120ms ease,
     filter 120ms ease;
 
-  @each $size, $config in $tag-sizes {
-    &.tag-#{$size} {
-      min-block-size: map.get($config, height);
-      padding-inline: map.get($config, padding-x);
-      font-size: map.get($config, font-size);
-      gap: map.get($config, gap);
+  &.tag-sm {
+    min-block-size: theme("spacing.5");
+    padding-inline: theme("spacing.2");
+    font-size: theme("fontSize.xs");
+    gap: theme("spacing.1");
 
-      .tag-icon {
-        inline-size: map.get($config, icon-size);
-        block-size: map.get($config, icon-size);
+    .tag-icon {
+      inline-size: theme("spacing.3");
+      block-size: theme("spacing.3");
+    }
+  }
 
-        svg,
-        img {
-          inline-size: 100%;
-          block-size: 100%;
-          object-fit: contain;
-        }
+  &.tag-md {
+    min-block-size: theme("spacing.6");
+    padding-inline: theme("spacing[2.5]");
+    font-size: theme("fontSize.xs");
+    gap: theme("spacing.1");
+
+    .tag-icon {
+      inline-size: theme("spacing[3.5]");
+      block-size: theme("spacing[3.5]");
+    }
+  }
+
+  &.tag-lg {
+    min-block-size: theme("spacing.7");
+    padding-inline: theme("spacing.3");
+    font-size: theme("fontSize.sm");
+    gap: theme("spacing[1.5]");
+
+    .tag-icon {
+      inline-size: theme("spacing.4");
+      block-size: theme("spacing.4");
+    }
+  }
+
+  &.tag-sm,
+  &.tag-md,
+  &.tag-lg {
+    .tag-icon {
+      svg,
+      img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
       }
     }
   }

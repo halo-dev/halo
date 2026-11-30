@@ -168,7 +168,7 @@ function handleSwitchUser() {
       </VEntityField>
       <VEntityField>
         <template #description>
-          <span class="truncate text-xs tabular-nums text-gray-500">
+          <span class="truncate text-xs text-gray-500 tabular-nums">
             {{ utils.date.format(user.user.metadata.creationTimestamp) }}
           </span>
         </template>

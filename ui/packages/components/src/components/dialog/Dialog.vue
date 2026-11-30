@@ -291,9 +291,11 @@ defineExpose({
   </AlertDialogRoot>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .dialog-overlay {
-  @apply fixed inset-0 z-[2000] bg-gray-500 bg-opacity-75;
+  @apply fixed inset-0 z-[2000] bg-gray-500/75;
 
   &[data-state="open"] {
     animation: dialog-overlay-in 200ms ease-out;
@@ -305,7 +307,7 @@ defineExpose({
 }
 
 .dialog-content {
-  @apply fixed left-1/2 top-1/2 z-[2000] flex w-[calc(100vw-20px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-base bg-white shadow-xl outline-none;
+  @apply rounded-base fixed top-1/2 left-1/2 z-[2000] flex w-[calc(100vw-20px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden bg-white shadow-xl outline-hidden;
   max-height: calc(100dvh - 20px);
 
   &[data-state="open"] {
@@ -329,7 +331,7 @@ defineExpose({
 
 .dialog-body-content {
   height: 100%;
-  @apply px-4 pb-4 pt-5;
+  @apply px-4 pt-5 pb-4;
 }
 
 .dialog-header {
@@ -341,11 +343,11 @@ defineExpose({
 }
 
 .dialog-description {
-  @apply break-words text-sm text-gray-700;
+  @apply text-sm break-words text-gray-700;
 }
 
 .dialog-close {
-  @apply -mr-1 -mt-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50;
+  @apply focus-visible:ring-primary -mt-1 -mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .dialog-footer {
@@ -373,22 +375,22 @@ defineExpose({
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.95);
+    transform: scale(0.95);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
   }
 }
 
 @keyframes dialog-out {
   from {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.98);
+    transform: scale(0.98);
   }
 }
 

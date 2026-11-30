@@ -6,15 +6,15 @@ defineProps<{
 
 <template>
   <section
-    class="table-menu-segmented-control box-border flex w-full min-w-0 max-w-full flex-col gap-[0.4375rem] border-b px-1.5 pb-2.5 pt-2 last:border-b-0"
+    class="table-menu-segmented-control box-border flex w-full max-w-full min-w-0 flex-col gap-[0.4375rem] border-b px-1.5 pt-2 pb-2.5 last:border-b-0"
   >
     <span
-      class="table-menu-segmented-control-label text-xs font-semibold leading-4"
+      class="table-menu-segmented-control-label text-xs leading-4 font-semibold"
     >
       {{ label }}
     </span>
     <div
-      class="table-menu-segmented-control-options box-border flex w-full min-w-0 max-w-full gap-[0.1875rem] rounded-lg border p-[0.1875rem]"
+      class="table-menu-segmented-control-options box-border flex w-full max-w-full min-w-0 gap-[0.1875rem] rounded-lg border p-[0.1875rem]"
       role="group"
       :aria-label="label"
     >

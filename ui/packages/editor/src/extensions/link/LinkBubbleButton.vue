@@ -107,7 +107,7 @@ const handleLinkBubbleButton = () => {
           auto-focus
           :placeholder="i18n.global.t('editor.extensions.link.placeholder')"
         />
-        <label class="mr-2 mt-2 inline-flex items-center">
+        <label class="mt-2 mr-2 inline-flex items-center">
           <input v-model="target" type="checkbox" />
           <span class="ml-2 text-sm text-gray-500">
             {{ i18n.global.t("editor.extensions.link.open_in_new_window") }}

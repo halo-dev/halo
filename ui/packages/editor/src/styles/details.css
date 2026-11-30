@@ -1,3 +1,5 @@
+@reference "./tailwind.css";
+
 .halo-rich-text-editor {
   .details {
     display: flex;

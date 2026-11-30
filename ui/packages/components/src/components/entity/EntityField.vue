@@ -107,7 +107,9 @@ function handleTitleKeydown(event: KeyboardEvent) {
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .entity-field-wrapper {
   @apply inline-flex max-w-xs flex-col gap-1;
 
@@ -118,12 +120,12 @@ function handleTitleKeydown(event: KeyboardEvent) {
       @apply truncate text-sm font-medium text-gray-900;
 
       &.entity-field-title-clickable {
-        @apply cursor-pointer rounded-sm;
+        @apply cursor-pointer rounded-xs;
       }
 
       &:focus-visible,
       &:has(:focus-visible) {
-        @apply rounded-sm outline-none ring-2 ring-primary;
+        @apply ring-primary rounded-xs ring-2 outline-hidden;
       }
     }
   }

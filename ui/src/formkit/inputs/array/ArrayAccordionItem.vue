@@ -79,7 +79,7 @@ defineExpose({
           @click.stop
         />
         <span
-          class="line-clamp-1 flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap text-sm text-gray-900"
+          class="line-clamp-1 flex min-w-0 flex-1 items-center gap-2 text-sm whitespace-nowrap text-gray-900"
         >
           <ArrayItemLabels
             v-if="!isDraft"

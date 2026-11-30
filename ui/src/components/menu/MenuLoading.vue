@@ -10,7 +10,7 @@ const itemWidths = [52, 68, 44, 60, 48];
       <li
         v-for="x in 5"
         :key="x"
-        class="flex items-center rounded-base py-[0.4rem]"
+        class="rounded-base flex items-center py-[0.4rem]"
       >
         <VSkeleton class="mr-3 rounded-lg" width="1.2rem" height="1.2rem" />
         <VSkeleton

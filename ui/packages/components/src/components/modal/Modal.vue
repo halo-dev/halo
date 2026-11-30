@@ -399,7 +399,9 @@ const modalBodyClasses = computed(() => [
   </DialogRoot>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 @keyframes modal-layer-in {
   from {
     opacity: 0;
@@ -469,12 +471,12 @@ const modalBodyClasses = computed(() => [
 }
 
 .modal-wrapper {
-  @apply fixed left-0 top-0 flex h-full w-full flex-row items-start justify-center py-10;
+  @apply fixed top-0 left-0 flex h-full w-full flex-row items-start justify-center py-10;
   margin: 0 !important;
   z-index: 2000;
 
   .modal-layer {
-    @apply absolute left-0 top-0 h-full w-full flex-none bg-gray-500 bg-opacity-75;
+    @apply absolute top-0 left-0 h-full w-full flex-none bg-gray-500/75;
 
     &[data-state="open"] {
       animation: modal-layer-in 240ms ease-out;
@@ -486,7 +488,7 @@ const modalBodyClasses = computed(() => [
   }
 
   .modal-content {
-    @apply relative flex flex-col items-stretch rounded-base bg-white shadow-xl outline-none;
+    @apply rounded-base relative flex flex-col items-stretch bg-white shadow-xl outline-hidden;
     width: calc(100vw - 20px);
     max-height: calc(100vh - 5rem);
     transition: transform 300ms ease;

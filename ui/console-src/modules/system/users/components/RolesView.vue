@@ -20,7 +20,7 @@ const { roleTemplateGroups } = useRoleTemplateSelection(roleTemplates);
 </script>
 <template>
   <dl
-    class="divide-y divide-gray-100 overflow-hidden rounded-base border border-gray-100"
+    class="rounded-base divide-y divide-gray-100 overflow-hidden border border-gray-100"
   >
     <div
       v-for="(group, index) in roleTemplateGroups"
@@ -59,7 +59,7 @@ const { roleTemplateGroups } = useRoleTemplateSelection(roleTemplates);
         <ul class="space-y-2">
           <li v-for="role in group.roles" :key="role.metadata.name">
             <label
-              class="inline-flex w-72 cursor-pointer flex-row items-center gap-4 rounded-base border p-5 hover:border-primary"
+              class="rounded-base hover:border-primary inline-flex w-72 cursor-pointer flex-row items-center gap-4 border p-5"
             >
               <input type="checkbox" disabled checked />
               <div class="flex flex-1 flex-col gap-y-3">

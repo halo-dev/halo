@@ -24,7 +24,7 @@ const inputValue = ref("");
         type="text"
         :readonly="!searchable"
         autocomplete="off"
-        class="m-0 h-full w-full cursor-auto !appearance-none border-none bg-transparent p-0 pe-0 ps-0 text-base outline-none"
+        class="m-0 h-full w-full cursor-auto !appearance-none border-none bg-transparent p-0 ps-0 pe-0 text-base outline-hidden"
         :class="{
           '!cursor-pointer': !searchable,
         }"

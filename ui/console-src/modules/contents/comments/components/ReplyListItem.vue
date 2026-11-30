@@ -283,7 +283,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedReply>(
               >
                 {{ $t("core.comment.list.fields.private") }}
               </VTag>
-              <span class="whitespace-nowrap text-sm text-gray-900">
+              <span class="text-sm whitespace-nowrap text-gray-900">
                 {{ $t("core.comment.text.replied_below") }}
               </span>
             </div>
@@ -304,7 +304,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedReply>(
             <HasPermission :permissions="['system:comments:manage']">
               <div class="flex items-center gap-3 text-xs">
                 <span
-                  class="cursor-pointer select-none text-gray-700 hover:text-gray-900"
+                  class="cursor-pointer text-gray-700 select-none hover:text-gray-900"
                   @click="replyModal = true"
                 >
                   {{ $t("core.comment.operations.reply.button") }}

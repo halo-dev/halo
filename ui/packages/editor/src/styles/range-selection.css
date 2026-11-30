@@ -1,6 +1,4 @@
 .halo-rich-text-editor {
-  $editorRangeFakeSelection: Highlight;
-
   .ProseMirror-noderangeselection,
   .no-selection {
     *::selection {
@@ -25,7 +23,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background-color: $editorRangeFakeSelection;
+      background-color: Highlight;
       pointer-events: none;
       z-index: -1;
       caret-color: transparent;

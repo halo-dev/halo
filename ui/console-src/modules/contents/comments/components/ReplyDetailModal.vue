@@ -299,6 +299,8 @@ const replyEditingModalVisible = ref(false);
 </template>
 
 <style scoped>
+@reference "../../../../../src/styles/tailwind.css";
+
 :deep(.description-item__content) {
   @apply lg:col-span-5;
 }

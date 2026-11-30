@@ -252,7 +252,7 @@ useQuery({
               <template #end>
                 <VEntityField v-if="backupFile.lastModifiedTime">
                   <template #description>
-                    <span class="truncate text-xs tabular-nums text-gray-500">
+                    <span class="truncate text-xs text-gray-500 tabular-nums">
                       {{ utils.date.format(backupFile.lastModifiedTime) }}
                     </span>
                   </template>

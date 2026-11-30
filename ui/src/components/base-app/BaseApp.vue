@@ -84,7 +84,7 @@ window.addEventListener(
   <SudoConfirmModal />
 </template>
 
-<style lang="scss">
+<style>
 body {
   background: #eff4f9;
 }

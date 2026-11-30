@@ -95,7 +95,9 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 @keyframes toast-enter {
   from {
     opacity: 0;
@@ -187,11 +189,11 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
 }
 
 .toast-action {
-  @apply cursor-pointer rounded px-2 py-1 text-sm font-medium text-primary transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  @apply text-primary focus-visible:ring-primary cursor-pointer rounded px-2 py-1 text-sm font-medium transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:outline-hidden;
 }
 
 .toast-control {
-  @apply -my-0.5 -mr-1 flex shrink-0 cursor-pointer items-center justify-center rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  @apply focus-visible:ring-primary -my-0.5 -mr-1 flex shrink-0 cursor-pointer items-center justify-center rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden;
 
   svg {
     @apply h-4 w-4;
@@ -199,10 +201,10 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
 }
 
 .toast-count {
-  @apply absolute -right-1.5 -top-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-500 px-1;
+  @apply absolute -top-1.5 -right-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-500 px-1;
 
   span {
-    @apply text-[0.7rem] tabular-nums leading-none text-white;
+    @apply text-[0.7rem] leading-none text-white tabular-nums;
   }
 }
 

@@ -138,7 +138,7 @@ function handleMoveWidget(widget: SimpleWidget, direction: -1 | 1) {
         />
         <div class="flex flex-col gap-4 py-4">
           <label
-            class="formkit-label block text-sm font-medium text-gray-700 formkit-invalid:text-red-500"
+            class="formkit-label formkit-invalid:text-red-500 block text-sm font-medium text-gray-700"
           >
             {{
               $t(

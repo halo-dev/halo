@@ -184,7 +184,7 @@ const handleCreateOrUpdateRole = async () => {
                     :key="roleTemplate.metadata.name"
                   >
                     <label
-                      class="inline-flex w-full cursor-pointer flex-row items-center gap-4 rounded-base border p-5 hover:border-primary"
+                      class="rounded-base hover:border-primary inline-flex w-full cursor-pointer flex-row items-center gap-4 border p-5"
                     >
                       <input
                         v-model="selectedRoleTemplates"

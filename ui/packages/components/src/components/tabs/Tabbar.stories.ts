@@ -98,7 +98,7 @@ export const FlushCardHeader: Story = {
       return { activeId, items };
     },
     template: `
-      <div class="max-w-sm rounded-base bg-white shadow-sm ring-1 ring-[#eaecf0]">
+      <div class="max-w-sm rounded-base bg-white shadow-xs ring-1 ring-[#eaecf0]">
         <div class="flex border-b border-[#eaecf0]">
           <VTabbar
             v-model:activeId="activeId"

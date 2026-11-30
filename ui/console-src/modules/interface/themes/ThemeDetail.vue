@@ -101,7 +101,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-b-base">
+  <div class="rounded-b-base overflow-hidden">
     <div class="bg-white px-4 py-4 sm:px-6">
       <div class="flex items-center justify-between">
         <div class="flex flex-row items-center gap-3">
@@ -112,7 +112,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
             size="lg"
           />
           <div>
-            <h3 class="text-lg font-medium leading-6 text-gray-900">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">
               {{ selectedTheme?.spec.displayName }}
             </h3>
             <p class="mt-1 flex max-w-2xl items-center gap-2">
@@ -277,7 +277,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
             </p>
             <p
               v-if="pageLayoutDiagnostic"
-              class="break-all text-xs text-gray-500"
+              class="text-xs break-all text-gray-500"
             >
               {{ pageLayoutDiagnostic }}
             </p>

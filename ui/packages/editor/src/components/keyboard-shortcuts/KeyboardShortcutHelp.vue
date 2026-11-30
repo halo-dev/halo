@@ -181,34 +181,34 @@ onUnmounted(() => {
           </button>
         </header>
 
-        <div class="flex-none border-b border-gray-100 px-5 pb-4 pt-3">
+        <div class="flex-none border-b border-gray-100 px-5 pt-3 pb-4">
           <p class="mb-3 text-xs leading-5 text-gray-500">
             {{ i18n.global.t("editor.shortcuts.description") }}
           </p>
           <label
-            class="shortcut-search group relative block h-10 w-full rounded-lg bg-white shadow-sm ring-1 ring-gray-200 transition focus-within:!ring-2 focus-within:!ring-primary/30"
+            class="shortcut-search group focus-within:!ring-primary/30 relative block h-10 w-full rounded-lg bg-white shadow-xs ring-1 ring-gray-200 transition focus-within:!ring-2"
           >
             <span class="sr-only">
               {{ i18n.global.t("editor.shortcuts.search") }}
             </span>
             <MingcuteSearch2Line
-              class="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-primary"
+              class="group-focus-within:text-primary pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-gray-400 transition-colors"
             />
             <input
               ref="searchInput"
               v-model="query"
               type="text"
               role="searchbox"
-              class="shortcut-search-input block size-full rounded-lg bg-transparent !pl-9 !pr-20 text-sm text-gray-900 outline-none placeholder:text-gray-400"
+              class="shortcut-search-input block size-full rounded-lg bg-transparent !pr-20 !pl-9 text-sm text-gray-900 outline-hidden placeholder:text-gray-400"
               :placeholder="
                 i18n.global.t('editor.shortcuts.search_placeholder')
               "
             />
             <div
               v-if="query"
-              class="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5"
+              class="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1.5"
             >
-              <span class="text-xs tabular-nums text-gray-400">
+              <span class="text-xs text-gray-400 tabular-nums">
                 {{ filteredShortcuts.length }}
               </span>
               <button

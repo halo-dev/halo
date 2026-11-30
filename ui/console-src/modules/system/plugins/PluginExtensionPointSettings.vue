@@ -103,13 +103,13 @@ watch(
                   selectedExtensionPointDefinitionName ===
                   extensionPointDefinition.metadata.name
                 "
-                class="absolute inset-y-0 left-0 w-0.5 bg-primary"
+                class="bg-primary absolute inset-y-0 left-0 w-0.5"
               ></div>
               <div
                 class="flex flex-col space-y-1.5 px-4 py-2.5 hover:bg-gray-50"
               >
                 <h3
-                  class="line-clamp-1 break-words text-sm font-medium text-gray-900"
+                  class="line-clamp-1 text-sm font-medium break-words text-gray-900"
                 >
                   {{ extensionPointDefinition.spec.displayName }}
                 </h3>

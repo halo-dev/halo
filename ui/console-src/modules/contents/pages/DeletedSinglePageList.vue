@@ -297,9 +297,7 @@ watch(
             <template #start>
               <VEntityField v-if="singlePage.page.spec.cover">
                 <template #description>
-                  <div
-                    class="aspect-h-2 aspect-w-3 w-20 overflow-hidden rounded-md"
-                  >
+                  <div class="aspect-[3/2] w-20 overflow-hidden rounded-md">
                     <img
                       class="h-full w-full object-cover"
                       :src="

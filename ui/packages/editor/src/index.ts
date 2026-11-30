@@ -1,5 +1,5 @@
 import "github-markdown-css/github-markdown-light.css";
-import "./styles/index.scss";
+import "./styles/index.css";
 import "./styles/tailwind.css";
 
 export * from "./components";

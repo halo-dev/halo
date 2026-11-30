@@ -69,7 +69,7 @@ const creationModal = ref(false);
   </Transition>
 
   <Transition v-else appear name="fade">
-    <div class="overflow-hidden rounded-base border">
+    <div class="rounded-base overflow-hidden border">
       <VEntityContainer>
         <PersonalAccessTokenListItem
           v-for="token in pats"

@@ -140,7 +140,7 @@ const iconClass = computed(() => {
     <component :is="getIcon" :class="iconClass" />
     <span
       v-if="getExtname && displayExt"
-      class="select-none font-sans text-xs text-gray-500"
+      class="font-sans text-xs text-gray-500 select-none"
     >
       {{ getExtname }}
     </span>

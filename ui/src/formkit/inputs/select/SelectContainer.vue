@@ -267,7 +267,7 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
         the same distance below their field.
       -->
       <div
-        class="relative flex h-full min-h-7 items-center rounded-md pe-9 ps-3 text-sm"
+        class="relative flex h-full min-h-7 items-center rounded-md ps-3 pe-9 text-sm"
       >
         <component
           :is="multiple ? MultipleSelectSelector : SelectSelector"
@@ -298,7 +298,7 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
           v-if="hasClearable"
           type="button"
           :aria-label="$t('core.common.buttons.clear')"
-          class="hidden h-6 w-6 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary group-focus-within/select:inline-flex group-hover/select:inline-flex"
+          class="focus-visible:ring-primary hidden h-6 w-6 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors group-focus-within/select:inline-flex group-hover/select:inline-flex hover:text-gray-700 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
           @click.stop="clearAllSelectedOptions"
         >
           <IconCloseCircle class="h-4 w-4" aria-hidden="true" />

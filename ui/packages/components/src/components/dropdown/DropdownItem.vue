@@ -53,27 +53,29 @@ function onClick(e: MouseEvent) {
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .dropdown-item-wrapper {
   @apply flex w-full min-w-52 cursor-pointer items-center justify-between gap-1 rounded px-4 py-2 text-sm transition-colors;
 
-  &--default {
+  &.dropdown-item-wrapper--default {
     @apply text-gray-700 hover:bg-gray-100 hover:text-gray-900;
 
-    &--selected {
+    &.dropdown-item-wrapper--default--selected {
       @apply bg-gray-100 text-gray-900;
     }
   }
 
-  &--danger {
+  &.dropdown-item-wrapper--danger {
     @apply text-red-500 hover:bg-red-50 hover:text-red-700;
 
-    &--selected {
+    &.dropdown-item-wrapper--danger--selected {
       @apply bg-red-50 text-red-700;
     }
   }
 
-  &--disabled {
+  &.dropdown-item-wrapper--disabled {
     @apply cursor-not-allowed opacity-70;
   }
 }

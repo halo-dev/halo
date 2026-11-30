@@ -175,7 +175,7 @@ const hasAvatar = computed(() => {
       v-if="utils.permission.has(['system:users:manage']) || isCurrentUser"
     >
       <div
-        class="absolute left-0 right-0 top-0 hidden h-full w-full cursor-pointer items-center rounded-full border-0 bg-black/60 text-center transition-all duration-300 group-hover:flex"
+        class="absolute top-0 right-0 left-0 hidden h-full w-full cursor-pointer items-center rounded-full border-0 bg-black/60 text-center transition-all duration-300 group-hover:flex"
         :class="{
           '!flex': !hasAvatar,
         }"

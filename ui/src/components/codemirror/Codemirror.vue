@@ -136,5 +136,5 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
-  <div ref="wrapper" class="codemirror-wrapper contents"></div>
+  <div ref="wrapper" class="codemirror-wrapper w-full"></div>
 </template>
