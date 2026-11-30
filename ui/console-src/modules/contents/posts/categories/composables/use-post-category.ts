@@ -5,7 +5,7 @@ import {
 } from "@halo-dev/api-client";
 import { useQuery } from "@tanstack/vue-query";
 import { cloneDeep } from "es-toolkit";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { flattenCategoryTreeNodes } from "../utils";
 
 export function usePostCategory() {
@@ -19,7 +19,7 @@ export function usePostCategory() {
     categories.value = flattenCategoryTreeNodes(tree);
   }
 
-  const { isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ["post-categories"],
     queryFn: async () => {
       const { data } =
@@ -33,10 +33,17 @@ export function usePostCategory() {
       );
       return hasAbnormalCategory ? 1000 : false;
     },
-    onSuccess(data) {
-      setCategoriesTree(data);
-    },
   });
+
+  watch(
+    data,
+    (tree) => {
+      if (tree) {
+        setCategoriesTree(tree);
+      }
+    },
+    { immediate: true }
+  );
 
   return {
     categories,
