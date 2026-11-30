@@ -2,6 +2,8 @@ import type { Component } from "vue";
 
 export type SegmentedControlValue = string | number;
 
+export type SegmentedControlOrientation = "horizontal" | "vertical";
+
 export type SegmentedControlSize = "md" | "sm";
 
 export interface SegmentedControlOption<

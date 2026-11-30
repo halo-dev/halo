@@ -15,6 +15,7 @@ function mountControl(
   props: Partial<{
     modelValue: string | number;
     options: readonly SegmentedControlOption<never>[];
+    orientation: "horizontal" | "vertical";
     size: "md" | "sm";
     block: boolean;
     disabled: boolean;
@@ -166,6 +167,24 @@ describe("SegmentedControl", () => {
     wrapper.unmount();
   });
 
+  it("supports vertical orientation", async () => {
+    const wrapper = mountControl({ orientation: "vertical" });
+    const group = wrapper.get('[role="radiogroup"]');
+    const radios = wrapper.findAll('[role="radio"]');
+
+    expect(group.attributes("aria-orientation")).toBe("vertical");
+    expect(wrapper.classes()).toContain("is-vertical");
+
+    await nextTick();
+    await radios[0].trigger("keydown", { key: "ArrowDown" });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
+
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["published"]);
+    expect(document.activeElement).toBe(radios[1].element);
+    wrapper.unmount();
+  });
+
   it("supports icon-only options with an accessible name", () => {
     const wrapper = mountControl({
       options: [
@@ -221,10 +240,15 @@ describe("SegmentedControl", () => {
   });
 
   it("applies the size and block classes", () => {
-    const wrapper = mountControl({ size: "sm", block: true });
+    const wrapper = mountControl({
+      size: "sm",
+      block: true,
+      orientation: "vertical",
+    });
 
     expect(wrapper.classes()).toContain("segmented-control-sm");
     expect(wrapper.classes()).toContain("is-block");
+    expect(wrapper.classes()).toContain("is-vertical");
 
     wrapper.unmount();
   });

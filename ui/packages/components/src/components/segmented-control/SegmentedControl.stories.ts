@@ -35,6 +35,7 @@ const meta: Meta<typeof VSegmentedControl> = {
         :block="args.block"
         :disabled="args.disabled"
         :options="statusOptions"
+        :orientation="args.orientation"
         :size="args.size"
       />
     `,
@@ -43,6 +44,10 @@ const meta: Meta<typeof VSegmentedControl> = {
     size: {
       control: { type: "select" },
       options: ["md", "sm"],
+    },
+    orientation: {
+      control: { type: "select" },
+      options: ["horizontal", "vertical"],
     },
     block: {
       control: { type: "boolean" },
@@ -54,6 +59,7 @@ const meta: Meta<typeof VSegmentedControl> = {
   args: {
     modelValue: "",
     options: statusOptions,
+    orientation: "horizontal",
     size: "md",
     block: false,
     disabled: false,
@@ -78,6 +84,18 @@ export const Block: Story = {
   decorators: [
     () => ({
       template: '<div class="w-96"><story /></div>',
+    }),
+  ],
+};
+
+export const Vertical: Story = {
+  args: {
+    orientation: "vertical",
+    block: true,
+  },
+  decorators: [
+    () => ({
+      template: '<div class="w-48"><story /></div>',
     }),
   ],
 };

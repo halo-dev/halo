@@ -4,6 +4,7 @@ import { computed, watch } from "vue";
 import { vTooltip } from "../tooltip";
 import type {
   SegmentedControlOption,
+  SegmentedControlOrientation,
   SegmentedControlSize,
   SegmentedControlValue,
 } from "./types";
@@ -12,12 +13,14 @@ const props = withDefaults(
   defineProps<{
     modelValue: T;
     options: readonly SegmentedControlOption<T>[];
+    orientation?: SegmentedControlOrientation;
     size?: SegmentedControlSize;
     block?: boolean;
     disabled?: boolean;
     ariaLabel?: string;
   }>(),
   {
+    orientation: "horizontal",
     size: "md",
     block: false,
     disabled: false,
@@ -36,6 +39,7 @@ const classes = computed(() => {
     {
       "is-block": props.block,
       "is-disabled": props.disabled,
+      "is-vertical": props.orientation === "vertical",
     },
   ];
 });
@@ -96,7 +100,7 @@ if (import.meta.env.DEV) {
     :disabled="disabled"
     :model-value="modelValue ?? null"
     class="segmented-control"
-    orientation="horizontal"
+    :orientation="orientation"
     @update:model-value="handleUpdate"
   >
     <RadioGroupItem
@@ -134,9 +138,13 @@ if (import.meta.env.DEV) {
   &.is-block {
     @apply flex w-full;
 
-    .segmented-control-item {
+    &:not(.is-vertical) .segmented-control-item {
       @apply flex-1;
     }
+  }
+
+  &.is-vertical {
+    @apply flex-col items-stretch;
   }
 
   &.is-disabled {
