@@ -43,7 +43,7 @@ const meta: Meta<typeof VSegmentedControl> = {
   argTypes: {
     size: {
       control: { type: "select" },
-      options: ["md", "sm"],
+      options: ["xs", "sm", "md"],
     },
     orientation: {
       control: { type: "select" },
@@ -71,10 +71,60 @@ type Story = StoryObj<typeof VSegmentedControl>;
 
 export const Default: Story = {};
 
+export const ExtraSmall: Story = {
+  args: {
+    size: "xs",
+  },
+};
+
 export const Small: Story = {
   args: {
     size: "sm",
   },
+};
+
+export const Sizes: Story = {
+  render: () => ({
+    components: { VSegmentedControl },
+    setup() {
+      const xs = ref("");
+      const sm = ref("");
+      const md = ref("");
+
+      return { md, sm, statusOptions, xs };
+    },
+    template: `
+      <div class="flex flex-col items-start gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-8 text-xs text-gray-500">xs</span>
+          <VSegmentedControl
+            v-model="xs"
+            aria-label="内容状态（xs）"
+            :options="statusOptions"
+            size="xs"
+          />
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="w-8 text-xs text-gray-500">sm</span>
+          <VSegmentedControl
+            v-model="sm"
+            aria-label="内容状态（sm）"
+            :options="statusOptions"
+            size="sm"
+          />
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="w-8 text-xs text-gray-500">md</span>
+          <VSegmentedControl
+            v-model="md"
+            aria-label="内容状态（md）"
+            :options="statusOptions"
+            size="md"
+          />
+        </div>
+      </div>
+    `,
+  }),
 };
 
 export const Block: Story = {
@@ -101,17 +151,18 @@ export const Vertical: Story = {
 };
 
 export const WithIcons: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { VSegmentedControl },
     setup() {
       const value = ref("desktop");
-      return { deviceOptions, value };
+      return { args, deviceOptions, value };
     },
     template: `
       <VSegmentedControl
         v-model="value"
         aria-label="预览设备"
         :options="deviceOptions"
+        :size="args.size"
       />
     `,
   }),

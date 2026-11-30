@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { markRaw, nextTick } from "vue";
 import { IconComputer } from "../../../icons/icons";
 import { VSegmentedControl } from "../index";
@@ -16,7 +16,7 @@ function mountControl(
     modelValue: string | number;
     options: readonly SegmentedControlOption<never>[];
     orientation: "horizontal" | "vertical";
-    size: "md" | "sm";
+    size: "xs" | "sm" | "md";
     block: boolean;
     disabled: boolean;
     ariaLabel: string;
@@ -33,7 +33,66 @@ function mountControl(
   });
 }
 
+function mockControlOffsets(
+  orientation: "horizontal" | "vertical" = "horizontal"
+) {
+  const size = {
+    width: orientation === "horizontal" ? 64 : 196,
+    height: 32,
+  };
+  const getIndex = (element: HTMLElement) => {
+    const parent = element.parentElement;
+
+    if (!parent?.classList.contains("segmented-control")) {
+      return -1;
+    }
+
+    return Array.from(parent.querySelectorAll('[role="radio"]')).indexOf(
+      element
+    );
+  };
+
+  vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(
+    function (this: HTMLElement) {
+      const index = getIndex(this);
+
+      if (index < 0) {
+        return 0;
+      }
+
+      return orientation === "horizontal" ? 2 + index * 66 : 2;
+    }
+  );
+  vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(
+    function (this: HTMLElement) {
+      const index = getIndex(this);
+
+      if (index < 0) {
+        return 0;
+      }
+
+      return orientation === "horizontal" ? 2 : 2 + index * 34;
+    }
+  );
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(
+    function (this: HTMLElement) {
+      return getIndex(this) < 0 ? 0 : size.width;
+    }
+  );
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(
+    function (this: HTMLElement) {
+      return getIndex(this) < 0 ? 0 : size.height;
+    }
+  );
+
+  return size;
+}
+
 describe("SegmentedControl", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("renders a radiogroup with radio options", () => {
     const wrapper = mountControl();
     const group = wrapper.get('[role="radiogroup"]');
@@ -185,6 +244,75 @@ describe("SegmentedControl", () => {
     wrapper.unmount();
   });
 
+  it("positions the sliding indicator on the selected option", async () => {
+    mockControlOffsets();
+    const wrapper = mountControl();
+    await nextTick();
+    await nextTick();
+
+    const indicator = wrapper.get(".segmented-control-indicator")
+      .element as HTMLElement;
+
+    expect(indicator.getAttribute("aria-hidden")).toBe("true");
+    expect(indicator.style.width).toBe("64px");
+    expect(indicator.style.height).toBe("32px");
+    expect(indicator.style.transform).toContain("2px, 2px");
+
+    await wrapper.setProps({ modelValue: "published" });
+    await nextTick();
+    await nextTick();
+
+    expect(indicator.style.transform).toContain("68px, 2px");
+    wrapper.unmount();
+  });
+
+  it("positions the sliding indicator in vertical orientation", async () => {
+    mockControlOffsets("vertical");
+    const wrapper = mountControl({ orientation: "vertical" });
+    await nextTick();
+    await nextTick();
+
+    const indicator = wrapper.get(".segmented-control-indicator")
+      .element as HTMLElement;
+
+    expect(indicator.style.width).toBe("196px");
+    expect(indicator.style.transform).toContain("2px, 2px");
+
+    await wrapper.setProps({ modelValue: "draft" });
+    await nextTick();
+    await nextTick();
+
+    expect(indicator.style.transform).toContain("2px, 70px");
+    wrapper.unmount();
+  });
+
+  it("waits for a non-zero layout box before showing the indicator", async () => {
+    const size = mockControlOffsets();
+    size.width = 0;
+    size.height = 0;
+
+    const wrapper = mountControl();
+    await nextTick();
+    await nextTick();
+
+    const indicator = wrapper.get(".segmented-control-indicator")
+      .element as HTMLElement;
+
+    expect(indicator.style.opacity).toBe("0");
+
+    size.width = 64;
+    size.height = 32;
+
+    await wrapper.setProps({ modelValue: "published" });
+    await nextTick();
+    await nextTick();
+
+    expect(indicator.style.opacity).toBe("1");
+    expect(indicator.style.width).toBe("64px");
+    expect(indicator.style.height).toBe("32px");
+    wrapper.unmount();
+  });
+
   it("supports icon-only options with an accessible name", () => {
     const wrapper = mountControl({
       options: [
@@ -251,5 +379,9 @@ describe("SegmentedControl", () => {
     expect(wrapper.classes()).toContain("is-vertical");
 
     wrapper.unmount();
+
+    const extraSmall = mountControl({ size: "xs" });
+    expect(extraSmall.classes()).toContain("segmented-control-xs");
+    extraSmall.unmount();
   });
 });
