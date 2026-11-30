@@ -1,0 +1,343 @@
+<script lang="ts" setup generic="T extends SegmentedControlValue">
+import { RadioGroupItem, RadioGroupRoot } from "reka-ui";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  shallowRef,
+  watch,
+  type CSSProperties,
+  type ComponentPublicInstance,
+} from "vue";
+import { vTooltip } from "../tooltip";
+import type {
+  SegmentedControlOption,
+  SegmentedControlOrientation,
+  SegmentedControlSize,
+  SegmentedControlValue,
+} from "./types";
+
+const props = withDefaults(
+  defineProps<{
+    modelValue: T;
+    options: readonly SegmentedControlOption<T>[];
+    orientation?: SegmentedControlOrientation;
+    size?: SegmentedControlSize;
+    block?: boolean;
+    disabled?: boolean;
+    ariaLabel?: string;
+  }>(),
+  {
+    orientation: "horizontal",
+    size: "md",
+    block: false,
+    disabled: false,
+    ariaLabel: undefined,
+  }
+);
+
+const emit = defineEmits<{
+  (event: "update:modelValue", value: T): void;
+  (event: "change", value: T): void;
+}>();
+
+const itemRefs = new Map<T, HTMLElement>();
+const indicatorStyle = shallowRef<CSSProperties>({ opacity: 0 });
+const indicatorReady = shallowRef(false);
+
+let resizeObserver: ResizeObserver | undefined;
+let readyFrame: number | undefined;
+let isUnmounted = false;
+
+const classes = computed(() => {
+  return [
+    `segmented-control-${props.size}`,
+    {
+      "is-block": props.block,
+      "is-disabled": props.disabled,
+      "is-indicator-ready": indicatorReady.value,
+      "is-vertical": props.orientation === "vertical",
+    },
+  ];
+});
+
+function updateIndicator() {
+  if (isUnmounted) {
+    return;
+  }
+
+  const selected = itemRefs.get(props.modelValue);
+  const root = selected?.closest<HTMLElement>(".segmented-control");
+
+  if (
+    !selected ||
+    !root ||
+    selected.offsetWidth === 0 ||
+    selected.offsetHeight === 0
+  ) {
+    indicatorStyle.value = { opacity: 0 };
+    return;
+  }
+
+  indicatorStyle.value = {
+    width: `${selected.offsetWidth}px`,
+    height: `${selected.offsetHeight}px`,
+    transform: `translate3d(${selected.offsetLeft}px, ${selected.offsetTop}px, 0)`,
+    opacity: 1,
+  };
+
+  if (!indicatorReady.value && typeof requestAnimationFrame === "function") {
+    if (readyFrame !== undefined) {
+      cancelAnimationFrame(readyFrame);
+    }
+    readyFrame = requestAnimationFrame(() => {
+      indicatorReady.value = true;
+      readyFrame = undefined;
+    });
+  }
+}
+
+function scheduleIndicatorUpdate() {
+  void nextTick(updateIndicator);
+}
+
+function setItemRef(
+  value: T,
+  element: Element | ComponentPublicInstance | null
+) {
+  const previous = itemRefs.get(value);
+
+  if (previous && previous !== element) {
+    resizeObserver?.unobserve(previous);
+  }
+
+  if (element instanceof HTMLElement) {
+    itemRefs.set(value, element);
+    resizeObserver?.observe(element);
+  } else {
+    itemRefs.delete(value);
+  }
+}
+
+function handleUpdate(value: unknown) {
+  const next = value as T;
+
+  if (next === props.modelValue) {
+    return;
+  }
+
+  emit("update:modelValue", next);
+  emit("change", next);
+}
+
+function hasVisibleLabel(option: SegmentedControlOption<T>) {
+  return Boolean(option.label);
+}
+
+watch(
+  () => [
+    props.modelValue,
+    props.options,
+    props.orientation,
+    props.size,
+    props.block,
+  ],
+  scheduleIndicatorUpdate,
+  { flush: "post" }
+);
+
+onMounted(() => {
+  if (typeof ResizeObserver !== "undefined") {
+    resizeObserver = new ResizeObserver(scheduleIndicatorUpdate);
+    itemRefs.forEach((element) => resizeObserver?.observe(element));
+  }
+
+  scheduleIndicatorUpdate();
+});
+
+onBeforeUnmount(() => {
+  isUnmounted = true;
+  resizeObserver?.disconnect();
+  if (readyFrame !== undefined) {
+    cancelAnimationFrame(readyFrame);
+  }
+});
+
+if (import.meta.env.DEV) {
+  watch(
+    () => props.options.map((option) => option.value),
+    (values) => {
+      const seen = new Set<SegmentedControlValue>();
+      const duplicates = new Set<SegmentedControlValue>();
+
+      for (const value of values) {
+        if (seen.has(value)) {
+          duplicates.add(value);
+        }
+        seen.add(value);
+      }
+
+      if (duplicates.size > 0) {
+        console.warn(
+          `[VSegmentedControl] Duplicate option values: ${Array.from(
+            duplicates
+          ).join(", ")}`
+        );
+      }
+
+      for (const option of props.options) {
+        if (!option.label && option.icon && !option.ariaLabel) {
+          console.warn(
+            "[VSegmentedControl] An icon-only option must have an accessible name. Add `ariaLabel`."
+          );
+        }
+      }
+    },
+    { immediate: true }
+  );
+}
+</script>
+<template>
+  <RadioGroupRoot
+    :aria-label="ariaLabel"
+    :class="classes"
+    :disabled="disabled"
+    :model-value="modelValue ?? null"
+    class="segmented-control"
+    :orientation="orientation"
+    @update:model-value="handleUpdate"
+  >
+    <span
+      aria-hidden="true"
+      class="segmented-control-indicator"
+      :style="indicatorStyle"
+    />
+    <RadioGroupItem
+      v-for="option in options"
+      :key="option.value"
+      :aria-label="hasVisibleLabel(option) ? undefined : option.ariaLabel"
+      :disabled="option.disabled"
+      :value="option.value"
+      as-child
+    >
+      <button
+        :ref="(element) => setItemRef(option.value, element)"
+        v-tooltip="hasVisibleLabel(option) ? undefined : option.ariaLabel"
+        :class="{ 'is-icon-only': !hasVisibleLabel(option) }"
+        class="segmented-control-item"
+        type="button"
+      >
+        <span
+          v-if="option.icon"
+          aria-hidden="true"
+          class="segmented-control-item-icon"
+        >
+          <component :is="option.icon" />
+        </span>
+        <span v-if="option.label" class="segmented-control-item-label">
+          {{ option.label }}
+        </span>
+      </button>
+    </RadioGroupItem>
+  </RadioGroupRoot>
+</template>
+<style lang="scss">
+.segmented-control {
+  @apply relative isolate inline-flex w-max items-center gap-0.5 rounded-base bg-gray-100 p-0.5;
+
+  .segmented-control-indicator {
+    @apply pointer-events-none absolute left-0 top-0 z-0 rounded-sm bg-white shadow-sm;
+  }
+
+  &.is-indicator-ready .segmented-control-indicator {
+    @media (prefers-reduced-motion: no-preference) {
+      @apply transition-[transform,width,height] duration-200 ease-out;
+    }
+  }
+
+  &.is-block {
+    @apply flex w-full;
+
+    &:not(.is-vertical) .segmented-control-item {
+      @apply flex-1;
+    }
+  }
+
+  &.is-vertical {
+    @apply flex-col items-stretch;
+  }
+
+  &.is-disabled {
+    @apply opacity-60;
+  }
+
+  .segmented-control-item {
+    @apply relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-sm font-medium text-gray-600 transition-[color,background-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary;
+
+    &:not([data-disabled]):hover {
+      @apply text-gray-900;
+    }
+
+    &[data-state="checked"] {
+      @apply text-gray-900;
+    }
+
+    &[data-disabled] {
+      @apply cursor-not-allowed text-gray-400;
+    }
+  }
+
+  .segmented-control-item-icon {
+    @apply flex shrink-0 items-center justify-center;
+  }
+}
+
+.segmented-control-xs {
+  .segmented-control-item {
+    @apply h-5 px-2 text-xs;
+  }
+
+  .segmented-control-item.is-icon-only {
+    @apply min-w-7 px-2;
+  }
+
+  .segmented-control-item-icon svg {
+    @apply h-3 w-3;
+  }
+}
+
+.segmented-control-md {
+  .segmented-control-item {
+    @apply h-8 px-4 text-sm;
+  }
+
+  .segmented-control-item.is-icon-only {
+    @apply min-w-9 px-2.5;
+  }
+
+  .segmented-control-item-icon svg {
+    @apply h-4 w-4;
+  }
+}
+
+.segmented-control-sm {
+  .segmented-control-item {
+    @apply h-7 px-3 text-xs;
+  }
+
+  .segmented-control-item.is-icon-only {
+    @apply min-w-8 px-2;
+  }
+
+  .segmented-control-item-icon svg {
+    @apply h-3.5 w-3.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segmented-control .segmented-control-item {
+    @apply transition-none;
+  }
+}
+</style>

@@ -23,7 +23,9 @@ import {
   VLoading,
   VModal,
   VScrollArea,
+  VSegmentedControl,
   VTabbar,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { cloneDeep } from "es-toolkit";
@@ -218,22 +220,25 @@ const handleOpenSettings = (theme?: Theme) => {
 };
 
 // mock devices
-const mockDevices = [
+const mockDevices = computed<SegmentedControlOption<string>[]>(() => [
   {
-    id: "desktop",
+    value: "desktop",
     icon: markRaw(IconComputer),
+    ariaLabel: t("core.common.devices.desktop"),
   },
   {
-    id: "tablet",
+    value: "tablet",
     icon: markRaw(IconTablet),
+    ariaLabel: t("core.common.devices.tablet"),
   },
   {
-    id: "phone",
+    value: "phone",
     icon: markRaw(IconPhone),
+    ariaLabel: t("core.common.devices.phone"),
   },
-];
+]);
 
-const deviceActiveId = ref(mockDevices[0].id);
+const deviceActiveId = ref("desktop");
 
 const iframeClasses = computed(() => {
   if (deviceActiveId.value === "desktop") {
@@ -254,11 +259,11 @@ const iframeClasses = computed(() => {
     @close="emit('close')"
   >
     <template #center>
-      <VTabbar
-        v-model:active-id="deviceActiveId"
-        :items="mockDevices"
-        type="outline"
-      ></VTabbar>
+      <VSegmentedControl
+        v-model="deviceActiveId"
+        :aria-label="$t('core.common.devices.label')"
+        :options="mockDevices"
+      />
     </template>
     <template #actions>
       <VButton
