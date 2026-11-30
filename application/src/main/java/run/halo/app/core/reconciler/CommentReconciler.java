@@ -154,16 +154,14 @@ public class CommentReconciler implements Reconciler<Reconciler.Request> {
     int countTotalComments(Ref commentSubjectRef) {
         var totalListOptions = new ListOptions();
         totalListOptions.setFieldSelector(FieldSelector.of(getBaseQuery(commentSubjectRef)));
-        return (int) client.listBy(Comment.class, totalListOptions, PageRequestImpl.ofSize(1))
-                .getTotal();
+        return (int) client.countBy(Comment.class, totalListOptions);
     }
 
     int countApprovedComments(Ref commentSubjectRef) {
         var approvedListOptions = new ListOptions();
         approvedListOptions.setFieldSelector(
                 FieldSelector.of(and(getBaseQuery(commentSubjectRef), equal("spec.approved", BooleanUtils.TRUE))));
-        return (int) client.listBy(Comment.class, approvedListOptions, PageRequestImpl.ofSize(1))
-                .getTotal();
+        return (int) client.countBy(Comment.class, approvedListOptions);
     }
 
     private static Condition getBaseQuery(Ref commentSubjectRef) {
