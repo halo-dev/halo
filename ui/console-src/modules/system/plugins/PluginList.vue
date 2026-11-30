@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import {
-  PluginStatusPhaseEnum,
   consoleApiClient,
   paginate,
   type Plugin,
@@ -30,7 +29,10 @@ import { computed, provide, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import PluginInstallationModal from "./components/PluginInstallationModal.vue";
 import PluginListItem from "./components/PluginListItem.vue";
-import { usePluginBatchOperations } from "./composables/use-plugin";
+import {
+  getPluginListRefetchInterval,
+  usePluginBatchOperations,
+} from "./composables/use-plugin";
 
 const { t } = useI18n();
 
@@ -65,28 +67,7 @@ const { data, isLoading, isFetching, refetch } = useQuery({
     );
   },
   keepPreviousData: true,
-  refetchInterval: (data) => {
-    const hasDeletingData = data?.some(
-      (plugin) => !!plugin.metadata.deletionTimestamp
-    );
-
-    if (hasDeletingData) {
-      return 1000;
-    }
-
-    const hasStartingData = data?.some(
-      (plugin) =>
-        plugin.spec.enabled &&
-        plugin.status?.phase !==
-          (PluginStatusPhaseEnum.Started || PluginStatusPhaseEnum.Failed)
-    );
-
-    if (hasStartingData) {
-      return 3000;
-    }
-
-    return false;
-  },
+  refetchInterval: (data) => getPluginListRefetchInterval(data),
 });
 
 const { results } = useFuse(

@@ -14,18 +14,85 @@ import { computed, defineAsyncComponent, ref, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePluginModuleStore } from "@/stores/plugin";
 
+export function isPluginStarting(
+  enabled: boolean | undefined,
+  phase: PluginStatusPhaseEnum | undefined
+) {
+  return Boolean(
+    enabled &&
+    phase !== PluginStatusPhaseEnum.Started &&
+    phase !== PluginStatusPhaseEnum.Failed
+  );
+}
+
 export function getPluginStatusRefetchInterval(
   enabled: boolean | undefined,
   phase: PluginStatusPhaseEnum | undefined
 ) {
-  if (
-    enabled &&
-    phase !== PluginStatusPhaseEnum.Started &&
-    phase !== PluginStatusPhaseEnum.Failed
-  ) {
+  return isPluginStarting(enabled, phase) ? 1000 : false;
+}
+
+export function getPluginListRefetchInterval(plugins?: Plugin[]) {
+  if (plugins?.some((plugin) => plugin.metadata.deletionTimestamp)) {
     return 1000;
   }
+
+  if (
+    plugins?.some((plugin) =>
+      isPluginStarting(plugin.spec.enabled, plugin.status?.phase)
+    )
+  ) {
+    return 3000;
+  }
+
   return false;
+}
+
+export async function uninstallPlugin(name: string, deleteExtensions: boolean) {
+  const { data: plugin } = await coreApiClient.plugin.plugin.getPlugin({
+    name,
+  });
+
+  if (plugin.spec.enabled) {
+    await consoleApiClient.plugin.plugin.changePluginRunningState({
+      name,
+      pluginRunningStateRequest: {
+        enable: false,
+      },
+    });
+  }
+
+  await coreApiClient.plugin.plugin.deletePlugin({
+    name,
+  });
+
+  if (!deleteExtensions) {
+    return;
+  }
+
+  const { settingName, configMapName } = plugin.spec;
+
+  if (settingName) {
+    await coreApiClient.setting.deleteSetting(
+      {
+        name: settingName,
+      },
+      {
+        mute: true,
+      }
+    );
+  }
+
+  if (configMapName) {
+    await coreApiClient.configMap.deleteConfigMap(
+      {
+        name: configMapName,
+      },
+      {
+        mute: true,
+      }
+    );
+  }
 }
 
 export function usePluginLifeCycle(plugin?: Ref<Plugin | undefined>) {
@@ -183,43 +250,7 @@ export function usePluginLifeCycle(plugin?: Ref<Plugin | undefined>) {
       onConfirm: async () => {
         if (!plugin.value) return;
 
-        await consoleApiClient.plugin.plugin.changePluginRunningState({
-          name: plugin.value.metadata.name,
-          pluginRunningStateRequest: {
-            enable: false,
-          },
-        });
-
-        await coreApiClient.plugin.plugin.deletePlugin({
-          name: plugin.value.metadata.name,
-        });
-
-        // delete plugin setting and configMap
-        if (deleteExtensions) {
-          const { settingName, configMapName } = plugin.value.spec;
-
-          if (settingName) {
-            await coreApiClient.setting.deleteSetting(
-              {
-                name: settingName,
-              },
-              {
-                mute: true,
-              }
-            );
-          }
-
-          if (configMapName) {
-            await coreApiClient.configMap.deleteConfigMap(
-              {
-                name: configMapName,
-              },
-              {
-                mute: true,
-              }
-            );
-          }
-        }
+        await uninstallPlugin(plugin.value.metadata.name, !!deleteExtensions);
 
         Toast.success(t("core.common.toast.uninstall_success"));
 
@@ -257,48 +288,47 @@ export function usePluginBatchOperations(names: Ref<string[]>) {
       confirmText: t("core.common.buttons.uninstall"),
       cancelText: t("core.common.buttons.cancel"),
       onConfirm: async () => {
-        try {
-          for (let i = 0; i < names.value.length; i++) {
-            await coreApiClient.plugin.plugin.deletePlugin({
-              name: names.value[i],
-            });
+        const namesToUninstall = [...names.value];
+        const failedNames: string[] = [];
 
-            if (deleteExtensions) {
-              const { data: plugin } =
-                await coreApiClient.plugin.plugin.getPlugin({
-                  name: names.value[i],
-                });
-
-              const { settingName, configMapName } = plugin.spec;
-
-              if (settingName) {
-                await coreApiClient.setting.deleteSetting(
-                  {
-                    name: settingName,
-                  },
-                  {
-                    mute: true,
-                  }
-                );
-              }
-
-              if (configMapName) {
-                await coreApiClient.configMap.deleteConfigMap(
-                  {
-                    name: configMapName,
-                  },
-                  {
-                    mute: true,
-                  }
-                );
-              }
-            }
+        for (const name of namesToUninstall) {
+          try {
+            await uninstallPlugin(name, deleteExtensions);
+          } catch (e) {
+            failedNames.push(name);
+            console.error(`Failed to uninstall plugin ${name}`, e);
           }
-
-          window.location.reload();
-        } catch (e) {
-          console.error("Failed to uninstall plugin in batch", e);
         }
+
+        const successCount = namesToUninstall.length - failedNames.length;
+        const failedCount = failedNames.length;
+
+        if (failedCount === 0) {
+          Toast.success(
+            t("core.plugin.operations.uninstall_in_batch.toast_success", {
+              total: successCount,
+            })
+          );
+        } else if (successCount === 0) {
+          Toast.error(
+            t("core.plugin.operations.uninstall_in_batch.toast_failure", {
+              total: failedCount,
+            })
+          );
+        } else {
+          Toast.warning(
+            t(
+              "core.plugin.operations.uninstall_in_batch.toast_partial_failure",
+              {
+                success: successCount,
+                failed: failedCount,
+              }
+            )
+          );
+        }
+
+        names.value.length = 0;
+        window.location.reload();
       },
     });
   }
