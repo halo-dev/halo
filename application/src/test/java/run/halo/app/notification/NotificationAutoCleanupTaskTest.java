@@ -15,6 +15,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -66,6 +68,25 @@ class NotificationAutoCleanupTaskTest {
         task.cleanUp();
 
         verify(paginatedOperator, never()).deleteInitialBatch(any(), any());
+    }
+
+    @Nested
+    @DisplayName("Retention disabled")
+    class RetentionDisabledTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {0, -1})
+        @DisplayName("cleanUp() skips deleting when retentionDays is not positive")
+        void cleanUp_skips_whenRetentionDaysIsNotPositive(int retentionDays) {
+            var properties = new NotificationProperties();
+            properties.setEnabled(true);
+            properties.setRetentionDays(retentionDays);
+            when(haloProperties.getNotification()).thenReturn(properties);
+
+            task.cleanUp();
+
+            verify(paginatedOperator, never()).deleteInitialBatch(any(), any());
+        }
     }
 
     // -----------------------------------------------------------------------
