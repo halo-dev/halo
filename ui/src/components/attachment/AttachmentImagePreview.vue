@@ -3,7 +3,10 @@ import {
   GetThumbnailByUriSizeEnum,
   type Attachment,
 } from "@halo-dev/api-client";
-import { VTabbar } from "@halo-dev/components";
+import {
+  VSegmentedControl,
+  type SegmentedControlOption,
+} from "@halo-dev/components";
 import { THUMBNAIL_WIDTH_MAP } from "@halo-dev/ui-shared";
 import { UseImage } from "@vueuse/components";
 import { computed, ref, toRefs } from "vue";
@@ -52,19 +55,22 @@ const items = computed(
   }
 );
 
-const activeId = ref(items.value?.[0]?.id);
+const activeId = ref(items.value[0]?.id ?? "original");
+
+const sizeOptions = computed<SegmentedControlOption<string>[]>(() =>
+  items.value.map((item) => ({
+    value: item.id,
+    label: item.label,
+  }))
+);
 </script>
 <template>
-  <VTabbar
-    v-model:active-id="activeId"
-    :items="
-      items.map((item) => ({
-        id: item.id,
-        label: item.label,
-      }))
-    "
-    type="outline"
-  ></VTabbar>
+  <VSegmentedControl
+    v-model="activeId"
+    :aria-label="$t('core.attachment.detail_modal.fields.preview')"
+    :options="sizeOptions"
+    size="xs"
+  />
   <div class="mt-3">
     <a
       v-for="item in items"

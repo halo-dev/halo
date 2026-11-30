@@ -12,7 +12,8 @@ import {
   VLoading,
   VPageHeader,
   VScrollArea,
-  VTabbar,
+  VSegmentedControl,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import { stores } from "@halo-dev/ui-shared";
 import {
@@ -50,6 +51,17 @@ const { t } = useI18n();
 const { currentUser } = stores.currentUser();
 
 const activeTab = useRouteQuery("tab", "unread");
+
+const notificationTabs = computed<SegmentedControlOption<string>[]>(() => [
+  {
+    value: "unread",
+    label: t("core.uc_notification.tabs.unread"),
+  },
+  {
+    value: "read",
+    label: t("core.uc_notification.tabs.read"),
+  },
+]);
 
 type NotificationPage = {
   items: Notification[];
@@ -732,19 +744,15 @@ function handleMarkAllAsRead() {
         >
           <div class="sticky top-0 z-10 flex-none">
             <div class="flex items-center gap-2 pr-4">
-              <VTabbar
-                v-model:active-id="activeTab"
-                class="min-w-0 flex-1 !rounded-none"
-                :items="[
-                  {
-                    id: 'unread',
-                    label: $t('core.uc_notification.tabs.unread'),
-                  },
-                  { id: 'read', label: $t('core.uc_notification.tabs.read') },
-                ]"
-                type="outline"
+              <VSegmentedControl
+                v-model="activeTab"
+                class="min-w-0 flex-1"
+                :aria-label="$t('core.uc_notification.title')"
+                :options="notificationTabs"
+                size="sm"
+                block
                 @change="selectedNotificationName = undefined"
-              ></VTabbar>
+              />
 
               <div class="flex shrink-0 items-center gap-2">
                 <!-- Normal mode actions -->

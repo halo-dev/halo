@@ -1,6 +1,11 @@
 <script lang="ts" setup>
 import type { Attachment } from "@halo-dev/api-client";
-import { Toast, VButton, VTabbar } from "@halo-dev/components";
+import {
+  Toast,
+  VButton,
+  VSegmentedControl,
+  type SegmentedControlOption,
+} from "@halo-dev/components";
 import { stores } from "@halo-dev/ui-shared";
 import { useClipboard } from "@vueuse/core";
 import { computed, ref, toRefs } from "vue";
@@ -23,6 +28,19 @@ const { t } = useI18n();
 const { globalInfo } = stores.globalInfo();
 
 const activeId = ref<"relative" | "absolute">("relative");
+
+const permalinkModeOptions = computed<
+  SegmentedControlOption<"relative" | "absolute">[]
+>(() => [
+  {
+    value: "relative",
+    label: t("core.attachment.permalink_list.relative"),
+  },
+  {
+    value: "absolute",
+    label: t("core.attachment.permalink_list.absolute"),
+  },
+]);
 
 const mediaType = computed(() => {
   return attachment.value?.spec.mediaType;
@@ -119,21 +137,13 @@ const formats = computed(
 </script>
 
 <template>
-  <VTabbar
+  <VSegmentedControl
     v-if="isLocalAttachment"
-    v-model:active-id="activeId"
-    :items="[
-      {
-        label: $t('core.attachment.permalink_list.relative'),
-        id: 'relative',
-      },
-      {
-        label: $t('core.attachment.permalink_list.absolute'),
-        id: 'absolute',
-      },
-    ]"
-    type="outline"
-  ></VTabbar>
+    v-model="activeId"
+    :aria-label="$t('core.attachment.detail_modal.fields.permalink')"
+    :options="permalinkModeOptions"
+    size="sm"
+  />
   <ul class="mt-3 flex flex-col space-y-2">
     <li v-for="format in formats" :key="format.key">
       <div
