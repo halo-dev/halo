@@ -142,7 +142,7 @@ const formats = computed(
     v-model="activeId"
     :aria-label="$t('core.attachment.detail_modal.fields.permalink')"
     :options="permalinkModeOptions"
-    size="sm"
+    size="md"
   />
   <ul class="mt-3 flex flex-col space-y-2">
     <li v-for="format in formats" :key="format.key">

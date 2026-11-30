@@ -69,7 +69,7 @@ const sizeOptions = computed<SegmentedControlOption<string>[]>(() =>
     v-model="activeId"
     :aria-label="$t('core.attachment.detail_modal.fields.preview')"
     :options="sizeOptions"
-    size="xs"
+    size="md"
   />
   <div class="mt-3">
     <a
