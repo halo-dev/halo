@@ -1,8 +1,13 @@
 <script lang="ts" setup>
-import { IconMore, IconSearch, VMenu, VMenuItem } from "@halo-dev/components";
+import {
+  IconMore,
+  IconSearch,
+  VMenu,
+  VMenuItem,
+  VScrollArea,
+} from "@halo-dev/components";
 import type { MenuGroupType, MenuItemType } from "@halo-dev/ui-shared";
 import type { OverlayScrollbars } from "overlayscrollbars";
-import { OverlayScrollbarsComponent } from "overlayscrollbars-vue";
 import { inject, nextTick, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import RiArrowLeftLine from "~icons/ri/arrow-left-line";
@@ -116,12 +121,7 @@ async function handleSelectSearch() {
           appear
         >
           <div class="drawer__content">
-            <OverlayScrollbarsComponent
-              element="div"
-              :options="{ scrollbars: { autoHide: 'scroll' } }"
-              class="drawer__body"
-              defer
-            >
+            <VScrollArea class="drawer__body">
               <VMenu
                 v-if="searchable"
                 :aria-label="$t('core.sidebar.search.placeholder')"
@@ -153,7 +153,7 @@ async function handleSelectSearch() {
                 :menus="menus"
                 @select="moreMenuVisible = false"
               />
-            </OverlayScrollbarsComponent>
+            </VScrollArea>
             <div class="drawer__footer">
               <UserProfileBanner :platform="platform" />
             </div>
@@ -250,9 +250,13 @@ async function handleSelectSearch() {
   }
 
   &__body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
+    @apply flex min-h-0 flex-col overflow-hidden;
+    flex: 1 1 auto;
+
+    > .v-scroll-area__viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
   }
 
   &__footer {

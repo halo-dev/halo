@@ -32,7 +32,7 @@ function mountMobileMenu(options: { searchable?: boolean } = {}) {
         $t: (key: string) => key,
       },
       stubs: {
-        OverlayScrollbarsComponent: { template: "<div><slot /></div>" },
+        VScrollArea: { template: "<div><slot /></div>" },
         UserProfileBanner: true,
       },
     },
