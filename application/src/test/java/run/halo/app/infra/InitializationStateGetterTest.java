@@ -7,7 +7,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,9 +17,7 @@ import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.core.extension.User;
 import run.halo.app.extension.ConfigMap;
-import run.halo.app.extension.ListResult;
 import run.halo.app.extension.Metadata;
-import run.halo.app.extension.PageRequest;
 import run.halo.app.extension.ReactiveExtensionClient;
 
 /**
@@ -39,8 +36,7 @@ class InitializationStateGetterTest {
 
     @Test
     void setupRequiredForFreshInstallation() {
-        when(client.listBy(eq(User.class), any(), any(PageRequest.class)))
-                .thenReturn(Mono.just(new ListResult<>(List.of())));
+        when(client.countBy(eq(User.class), any())).thenReturn(Mono.just(0L));
         when(client.fetch(eq(ConfigMap.class), eq(SystemState.SYSTEM_STATES_CONFIGMAP)))
                 .thenReturn(Mono.empty());
 
@@ -73,13 +69,12 @@ class InitializationStateGetterTest {
                 .expectNext(true)
                 .verifyComplete();
         verify(client, times(2)).fetch(eq(ConfigMap.class), eq(SystemState.SYSTEM_STATES_CONFIGMAP));
-        verify(client, never()).listBy(eq(User.class), any(), any(PageRequest.class));
+        verify(client, never()).countBy(eq(User.class), any());
     }
 
     @Test
     void setupRequiredWhenConfigMapHasNoSetupState() {
-        when(client.listBy(eq(User.class), any(), any(PageRequest.class)))
-                .thenReturn(Mono.just(new ListResult<>(List.of())));
+        when(client.countBy(eq(User.class), any())).thenReturn(Mono.just(0L));
         ConfigMap configMap = new ConfigMap();
         configMap.setMetadata(new Metadata());
         configMap.getMetadata().setName(SystemState.SYSTEM_STATES_CONFIGMAP);
@@ -97,8 +92,7 @@ class InitializationStateGetterTest {
     @Test
     void setupNotRequiredForLegacyInstallationWithoutState() {
         when(client.fetch(ConfigMap.class, SystemState.SYSTEM_STATES_CONFIGMAP)).thenReturn(Mono.empty());
-        when(client.listBy(eq(User.class), any(), any(PageRequest.class)))
-                .thenReturn(Mono.just(new ListResult<>(List.of(new User()))));
+        when(client.countBy(eq(User.class), any())).thenReturn(Mono.just(1L));
 
         StepVerifier.create(initializationStateGetter.setupRequired())
                 .expectNext(false)
@@ -110,8 +104,7 @@ class InitializationStateGetterTest {
         var configMap = new ConfigMap();
         configMap.setData(Map.of("states", "{}"));
         when(client.fetch(ConfigMap.class, SystemState.SYSTEM_STATES_CONFIGMAP)).thenReturn(Mono.just(configMap));
-        when(client.listBy(eq(User.class), any(), any(PageRequest.class)))
-                .thenReturn(Mono.just(new ListResult<>(List.of(new User()))));
+        when(client.countBy(eq(User.class), any())).thenReturn(Mono.just(1L));
 
         StepVerifier.create(initializationStateGetter.setupRequired())
                 .expectNext(false)
@@ -121,8 +114,7 @@ class InitializationStateGetterTest {
     @Test
     void shouldPropagateUserLookupFailureWithoutAllowingSetup() {
         when(client.fetch(ConfigMap.class, SystemState.SYSTEM_STATES_CONFIGMAP)).thenReturn(Mono.empty());
-        when(client.listBy(eq(User.class), any(), any(PageRequest.class)))
-                .thenReturn(Mono.error(new IllegalStateException("Unavailable")));
+        when(client.countBy(eq(User.class), any())).thenReturn(Mono.error(new IllegalStateException("Unavailable")));
 
         StepVerifier.create(initializationStateGetter.setupRequired()).verifyError(IllegalStateException.class);
     }

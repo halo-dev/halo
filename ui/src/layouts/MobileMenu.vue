@@ -1,9 +1,14 @@
 <script lang="ts" setup>
-import { IconMore, VMenu, VMenuItem } from "@halo-dev/components";
+import {
+  IconMore,
+  IconSearch,
+  VMenu,
+  VMenuItem,
+  VScrollArea,
+} from "@halo-dev/components";
 import type { MenuGroupType, MenuItemType } from "@halo-dev/ui-shared";
 import type { OverlayScrollbars } from "overlayscrollbars";
-import { OverlayScrollbarsComponent } from "overlayscrollbars-vue";
-import { inject, ref, watch } from "vue";
+import { inject, nextTick, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import RiArrowLeftLine from "~icons/ri/arrow-left-line";
 import { RoutesMenu } from "@/components/menu/RoutesMenu";
@@ -13,11 +18,17 @@ defineProps<{
   platform?: "console" | "uc";
   menus: MenuGroupType[];
   minimenus: MenuItemType[];
+  searchable?: boolean;
+}>();
+
+const emit = defineEmits<{
+  (event: "search"): void;
 }>();
 
 const route = useRoute();
 
 const moreMenuVisible = ref(false);
+const moreMenuTrigger = ref<HTMLElement | null>(null);
 
 const bodyScrollInstance =
   inject<() => OverlayScrollbars | null>("bodyScrollInstance");
@@ -38,6 +49,17 @@ watch(
 function handleSelectHome() {
   window.open("/", "_blank");
 }
+
+function openMoreMenu() {
+  moreMenuVisible.value = true;
+}
+
+async function handleSelectSearch() {
+  moreMenuVisible.value = false;
+  await nextTick();
+  moreMenuTrigger.value?.focus();
+  emit("search");
+}
 </script>
 <template>
   <div v-if="minimenus" class="mobile-nav mobile-nav--fixed">
@@ -57,7 +79,16 @@ function handleSelectHome() {
       </div>
     </div>
 
-    <div class="mobile-nav__item" @click="moreMenuVisible = true">
+    <div
+      ref="moreMenuTrigger"
+      :aria-label="$t('core.common.buttons.more')"
+      class="mobile-nav__item"
+      role="button"
+      tabindex="0"
+      @click="openMoreMenu"
+      @keydown.enter.prevent="openMoreMenu"
+      @keydown.space.prevent="openMoreMenu"
+    >
       <div class="mobile-nav__button">
         <div class="mobile-nav__icon-container">
           <div class="mobile-nav__icon">
@@ -90,12 +121,22 @@ function handleSelectHome() {
           appear
         >
           <div class="drawer__content">
-            <OverlayScrollbarsComponent
-              element="div"
-              :options="{ scrollbars: { autoHide: 'scroll' } }"
-              class="drawer__body"
-              defer
-            >
+            <VScrollArea class="drawer__body">
+              <VMenu
+                v-if="searchable"
+                :aria-label="$t('core.sidebar.search.placeholder')"
+                class="!pb-1"
+              >
+                <VMenuItem
+                  id="global-search"
+                  :title="$t('core.sidebar.search.placeholder')"
+                  @select="handleSelectSearch"
+                >
+                  <template #icon>
+                    <IconSearch />
+                  </template>
+                </VMenuItem>
+              </VMenu>
               <VMenu aria-label="Home" class="!pb-1">
                 <VMenuItem
                   id="home"
@@ -112,7 +153,7 @@ function handleSelectHome() {
                 :menus="menus"
                 @select="moreMenuVisible = false"
               />
-            </OverlayScrollbarsComponent>
+            </VScrollArea>
             <div class="drawer__footer">
               <UserProfileBanner :platform="platform" />
             </div>
@@ -209,9 +250,13 @@ function handleSelectHome() {
   }
 
   &__body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
+    @apply flex min-h-0 flex-col overflow-hidden;
+    flex: 1 1 auto;
+
+    > .v-scroll-area__viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
   }
 
   &__footer {
