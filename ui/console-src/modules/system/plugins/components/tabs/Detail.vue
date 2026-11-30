@@ -127,8 +127,14 @@ const pluginUpgradeModalVisible = ref(false);
           @change="changeStatus()"
         />
         <VDropdown>
-          <VButton size="sm" variant="ghost">
-            <IconMore />
+          <VButton
+            :label="$t('core.common.buttons.more')"
+            size="sm"
+            variant="ghost"
+          >
+            <template #icon>
+              <IconMore />
+            </template>
           </VButton>
           <template #popper>
             <VDropdownItem
