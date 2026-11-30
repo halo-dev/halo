@@ -14,36 +14,79 @@ vi.mock("vue-i18n", () => ({
 
 enableAutoUnmount(afterEach);
 
+function mountMobileMenu(options: { searchable?: boolean } = {}) {
+  return mount(MobileMenu, {
+    attachTo: document.body,
+    props: {
+      menus: [
+        {
+          name: "",
+          items: [{ name: "Posts", path: "/posts" }],
+        },
+      ],
+      minimenus: [],
+      ...options,
+    },
+    global: {
+      mocks: {
+        $t: (key: string) => key,
+      },
+      stubs: {
+        OverlayScrollbarsComponent: { template: "<div><slot /></div>" },
+        UserProfileBanner: true,
+      },
+    },
+  });
+}
+
+async function openMoreMenu(wrapper: ReturnType<typeof mountMobileMenu>) {
+  await wrapper.get(".mobile-nav__item").trigger("click");
+  await nextTick();
+}
+
 describe("MobileMenu", () => {
   it("labels both navigation landmarks", async () => {
-    const wrapper = mount(MobileMenu, {
-      props: {
-        menus: [
-          {
-            name: "",
-            items: [{ name: "Posts", path: "/posts" }],
-          },
-        ],
-        minimenus: [],
-      },
-      global: {
-        mocks: {
-          $t: (key: string) => key,
-        },
-        stubs: {
-          OverlayScrollbarsComponent: { template: "<div><slot /></div>" },
-          UserProfileBanner: true,
-        },
-      },
-    });
+    const wrapper = mountMobileMenu();
 
-    await wrapper.get(".mobile-nav__item").trigger("click");
-    await nextTick();
+    await openMoreMenu(wrapper);
 
     const labels = Array.from(
       document.body.querySelectorAll('[role="navigation"]')
     ).map((element) => element.getAttribute("aria-label"));
 
     expect(labels).toEqual(["Home", "Main menu"]);
+  });
+
+  it("closes the drawer, restores focus and emits search when searchable", async () => {
+    const wrapper = mountMobileMenu({ searchable: true });
+
+    await openMoreMenu(wrapper);
+
+    const searchMenu = document.body.querySelector<HTMLElement>(
+      '[role="navigation"][aria-label="core.sidebar.search.placeholder"]'
+    );
+    expect(searchMenu).not.toBeNull();
+
+    searchMenu?.querySelector<HTMLElement>(".menu-item")?.click();
+    await nextTick();
+    await nextTick();
+
+    expect(wrapper.emitted("search")).toHaveLength(1);
+    expect(document.body.querySelector(".drawer")).toBeNull();
+    expect(document.activeElement).toBe(
+      wrapper.get('.mobile-nav__item[role="button"]').element
+    );
+  });
+
+  it("does not render search when searchable is not enabled", async () => {
+    const wrapper = mountMobileMenu();
+
+    await openMoreMenu(wrapper);
+
+    expect(
+      document.body.querySelector(
+        '[role="navigation"][aria-label="core.sidebar.search.placeholder"]'
+      )
+    ).toBeNull();
   });
 });
