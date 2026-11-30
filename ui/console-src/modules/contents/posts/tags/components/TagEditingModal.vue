@@ -14,7 +14,7 @@ import {
 } from "@halo-dev/components";
 import { FormType } from "@halo-dev/ui-shared";
 import { cloneDeep } from "es-toolkit";
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import SubmitButton from "@/components/button/SubmitButton.vue";
 import type AnnotationsForm from "@/components/form/AnnotationsForm.vue";
@@ -69,8 +69,7 @@ const modalTitle = computed(() => {
 const annotationsFormRef = ref<InstanceType<typeof AnnotationsForm>>();
 
 const handleSaveTag = async () => {
-  annotationsFormRef.value?.handleSubmit();
-  await nextTick();
+  await annotationsFormRef.value?.handleSubmit();
 
   const { customAnnotations, annotations, customFormInvalid, specFormInvalid } =
     annotationsFormRef.value || {};
@@ -170,14 +169,36 @@ async function slugUniqueValidation(node: FormKitNode) {
 }
 </script>
 <template>
-  <VModal ref="modal" :title="modalTitle" :width="700" @close="emit('close')">
+  <VModal
+    ref="modal"
+    :title="modalTitle"
+    :width="700"
+    :centered="false"
+    @close="emit('close')"
+  >
     <template #actions>
-      <span @click="emit('previous')">
-        <IconArrowLeft />
-      </span>
-      <span @click="emit('next')">
-        <IconArrowRight />
-      </span>
+      <VButton
+        :label="$t('core.common.buttons.previous')"
+        variant="ghost"
+        shape="circle"
+        size="sm"
+        @click="emit('previous')"
+      >
+        <template #icon>
+          <IconArrowLeft />
+        </template>
+      </VButton>
+      <VButton
+        :label="$t('core.common.buttons.next')"
+        variant="ghost"
+        shape="circle"
+        size="sm"
+        @click="emit('next')"
+      >
+        <template #icon>
+          <IconArrowRight />
+        </template>
+      </VButton>
     </template>
 
     <FormKit
@@ -196,7 +217,9 @@ async function slugUniqueValidation(node: FormKitNode) {
               </span>
             </div>
           </div>
-          <div class="mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0">
+          <div
+            class="formkit-stack mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0"
+          >
             <FormKit
               id="displayNameInput"
               v-model="formState.spec.displayName"

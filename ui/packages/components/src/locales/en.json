@@ -7,6 +7,7 @@
   "common.next": "Next page",
   "common.expand": "Expand",
   "common.collapse": "Collapse",
+  "entity.more_actions": "More actions",
   "pagination.page": "Page",
   "pagination.size": "Items per page",
   "pagination.total": "Total {total} items",
@@ -38,5 +39,8 @@
   "filter.all": "All",
   "filter.reset": "Reset filters",
   "drawer.label": "Drawer",
-  "empty.image": "Empty"
+  "modal.label": "Dialog",
+  "page_header.actions": "Page actions",
+  "toast.notification": "Notification",
+  "toast.notifications": "Notifications"
 }

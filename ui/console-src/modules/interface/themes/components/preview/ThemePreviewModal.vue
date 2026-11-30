@@ -22,12 +22,14 @@ import {
   VEmpty,
   VLoading,
   VModal,
+  VScrollArea,
+  VSegmentedControl,
   VTabbar,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { cloneDeep } from "es-toolkit";
 import { set } from "es-toolkit/compat";
-import { OverlayScrollbarsComponent } from "overlayscrollbars-vue";
 import { computed, markRaw, watch, ref, toRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import StickyBlock from "@/components/sticky-block/StickyBlock.vue";
@@ -218,22 +220,25 @@ const handleOpenSettings = (theme?: Theme) => {
 };
 
 // mock devices
-const mockDevices = [
+const mockDevices = computed<SegmentedControlOption<string>[]>(() => [
   {
-    id: "desktop",
+    value: "desktop",
     icon: markRaw(IconComputer),
+    ariaLabel: t("core.common.devices.desktop"),
   },
   {
-    id: "tablet",
+    value: "tablet",
     icon: markRaw(IconTablet),
+    ariaLabel: t("core.common.devices.tablet"),
   },
   {
-    id: "phone",
+    value: "phone",
     icon: markRaw(IconPhone),
+    ariaLabel: t("core.common.devices.phone"),
   },
-];
+]);
 
-const deviceActiveId = ref(mockDevices[0].id);
+const deviceActiveId = ref("desktop");
 
 const iframeClasses = computed(() => {
   if (deviceActiveId.value === "desktop") {
@@ -254,53 +259,77 @@ const iframeClasses = computed(() => {
     @close="emit('close')"
   >
     <template #center>
-      <!-- TODO: Reactor VTabbar component to support icon prop -->
-      <VTabbar
-        v-model:active-id="deviceActiveId"
-        :items="mockDevices as any"
-        type="outline"
-      ></VTabbar>
+      <VSegmentedControl
+        v-model="deviceActiveId"
+        :aria-label="$t('core.common.devices.label')"
+        :options="mockDevices"
+      />
     </template>
     <template #actions>
-      <span
+      <VButton
         v-tooltip="{
           content: $t('core.theme.empty.actions.switch'),
           delay: 300,
         }"
-        :class="{ 'bg-gray-200': themesVisible }"
+        :aria-label="$t('core.theme.empty.actions.switch')"
+        :class="{ '!bg-gray-200': themesVisible }"
+        variant="ghost"
+        shape="circle"
+        size="sm"
         @click="handleOpenThemes"
       >
-        <IconPalette />
-      </span>
-      <span
+        <template #icon>
+          <IconPalette />
+        </template>
+      </VButton>
+      <VButton
         v-tooltip="{
           content: $t('core.theme.preview_model.actions.setting'),
           delay: 300,
         }"
-        :class="{ 'bg-gray-200': settingsVisible }"
+        :aria-label="$t('core.theme.preview_model.actions.setting')"
+        :class="{ '!bg-gray-200': settingsVisible }"
+        variant="ghost"
+        shape="circle"
+        size="sm"
         @click="handleOpenSettings(undefined)"
       >
-        <IconSettings />
-      </span>
-      <span
+        <template #icon>
+          <IconSettings />
+        </template>
+      </VButton>
+      <VButton
         v-tooltip="{
           content: $t('core.common.buttons.refresh'),
           delay: 300,
         }"
+        :aria-label="$t('core.common.buttons.refresh')"
+        variant="ghost"
+        shape="circle"
+        size="sm"
         @click="handleRefresh()"
       >
-        <IconRefreshLine />
-      </span>
-      <span
+        <template #icon>
+          <IconRefreshLine />
+        </template>
+      </VButton>
+      <VButton
         v-tooltip="{
           content: $t('core.theme.preview_model.actions.open'),
           delay: 300,
         }"
+        as="a"
+        :aria-label="$t('core.theme.preview_model.actions.open')"
+        :href="previewUrl"
+        variant="ghost"
+        shape="circle"
+        size="sm"
+        target="_blank"
       >
-        <a :href="previewUrl" target="_blank">
+        <template #icon>
           <IconLink />
-        </a>
-      </span>
+        </template>
+      </VButton>
     </template>
     <div
       class="flex h-full items-center justify-center divide-x divide-gray-100 transition-all"
@@ -314,13 +343,10 @@ const iframeClasses = computed(() => {
         leave-to-class="-translate-x-full"
         appear
       >
-        <OverlayScrollbarsComponent
+        <VScrollArea
           v-if="themesVisible || settingsVisible"
-          element="div"
-          :options="{ scrollbars: { autoHide: 'scroll' } }"
           class="relative h-full w-96"
           :class="{ '!overflow-hidden': switching }"
-          defer
         >
           <transition
             enter-active-class="transform transition ease-in-out duration-300 delay-150"
@@ -401,7 +427,7 @@ const iframeClasses = computed(() => {
               />
             </VEntityContainer>
           </transition>
-        </OverlayScrollbarsComponent>
+        </VScrollArea>
       </transition>
       <div
         class="flex h-full flex-1 items-center justify-center transition-all duration-300"

@@ -14,7 +14,7 @@ import {
 } from "@halo-dev/api-client";
 import { Toast, VButton, VModal, VSpace } from "@halo-dev/components";
 import { cloneDeep } from "es-toolkit";
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import SubmitButton from "@/components/button/SubmitButton.vue";
 import type AnnotationsForm from "@/components/form/AnnotationsForm.vue";
@@ -83,8 +83,7 @@ const modalTitle = props.menuItem
 const annotationsFormRef = ref<InstanceType<typeof AnnotationsForm>>();
 
 const handleSaveMenuItem = async () => {
-  annotationsFormRef.value?.handleSubmit();
-  await nextTick();
+  await annotationsFormRef.value?.handleSubmit();
 
   const { customAnnotations, annotations, customFormInvalid, specFormInvalid } =
     annotationsFormRef.value || {};
@@ -353,7 +352,13 @@ onMounted(() => {
 });
 </script>
 <template>
-  <VModal ref="modal" :width="700" :title="modalTitle" @close="emit('close')">
+  <VModal
+    ref="modal"
+    :width="700"
+    :title="modalTitle"
+    :centered="false"
+    @close="emit('close')"
+  >
     <FormKit
       id="menuitem-form"
       name="menuitem-form"
@@ -371,7 +376,9 @@ onMounted(() => {
               </span>
             </div>
           </div>
-          <div class="mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0">
+          <div
+            class="formkit-stack mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0"
+          >
             <FormKit
               v-model="selectedParentMenuItem"
               :label="

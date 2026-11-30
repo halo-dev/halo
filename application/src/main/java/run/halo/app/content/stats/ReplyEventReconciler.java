@@ -73,30 +73,27 @@ public class ReplyEventReconciler implements Reconciler<ReplyEventReconciler.Com
                     status.setLastReplyTime(lastReplyTime);
 
                     // calculate visible reply count(only approved and not hidden)
-                    var visibleReplyPageResult = client.listBy(
+                    var visibleReplyCount = client.countBy(
                             Reply.class,
                             listOptionsWithFieldQuery(and(
                                     baseQuery,
                                     equal("spec.approved", BooleanUtils.TRUE),
-                                    equal("spec.hidden", BooleanUtils.FALSE))),
-                            pageRequest);
-                    status.setVisibleReplyCount((int) visibleReplyPageResult.getTotal());
+                                    equal("spec.hidden", BooleanUtils.FALSE))));
+                    status.setVisibleReplyCount((int) visibleReplyCount);
 
                     // calculate pending reply count(not approved yet)
-                    var pendingReplyPageResult = client.listBy(
+                    var pendingReplyCount = client.countBy(
                             Reply.class,
-                            listOptionsWithFieldQuery(and(baseQuery, equal("spec.approved", BooleanUtils.FALSE))),
-                            pageRequest);
-                    status.setPendingReplyCount((int) pendingReplyPageResult.getTotal());
+                            listOptionsWithFieldQuery(and(baseQuery, equal("spec.approved", BooleanUtils.FALSE))));
+                    status.setPendingReplyCount((int) pendingReplyCount);
 
                     // calculate unread reply count(after last read time)
                     var unReadQuery = Optional.ofNullable(comment.getSpec().getLastReadTime())
                             .map(lastReadTime ->
                                     and(baseQuery, greaterThan("spec.creationTime", lastReadTime.toString())))
                             .orElse(baseQuery);
-                    var unReadPageResult =
-                            client.listBy(Reply.class, listOptionsWithFieldQuery(unReadQuery), pageRequest);
-                    status.setUnreadReplyCount((int) unReadPageResult.getTotal());
+                    var unReadReplyCount = client.countBy(Reply.class, listOptionsWithFieldQuery(unReadQuery));
+                    status.setUnreadReplyCount((int) unReadReplyCount);
 
                     status.setHasNewReply(defaultIfNull(status.getUnreadReplyCount(), 0) > 0);
 

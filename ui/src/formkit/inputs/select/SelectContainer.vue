@@ -2,16 +2,10 @@
 import {
   IconArrowDownLine,
   IconCloseCircle,
-  VDropdown,
+  VPopover,
 } from "@halo-dev/components";
-import {
-  computed,
-  nextTick,
-  onMounted,
-  onUnmounted,
-  ref,
-  type PropType,
-} from "vue";
+import { useEventListener } from "@vueuse/core";
+import { computed, nextTick, onMounted, ref, watch, type PropType } from "vue";
 import MultipleSelectSelector from "./MultipleSelectSelector.vue";
 import SelectDropdownContainer from "./SelectDropdownContainer.vue";
 import SelectSelector from "./SelectSelector.vue";
@@ -72,6 +66,10 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  disabled: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits<{
@@ -84,6 +82,7 @@ const selectContainerRef = ref<HTMLElement>();
 const inputRef = ref<HTMLInputElement | null>();
 const searchKeyword = ref<string>("");
 const isDropdownVisible = ref<boolean>(false);
+const hasSuffix = ref<boolean>(false);
 const selectedOptions = computed({
   get: () => [...props.selected],
   set: (value) => {
@@ -94,6 +93,13 @@ const hasClearable = computed(
   () =>
     props.clearable && (selectedOptions.value.length > 0 || searchKeyword.value)
 );
+// The suffix is rendered as a sibling section, so the popover has to know
+// about it to span the whole field instead of only the select area.
+const popoverContentClass = computed(() =>
+  hasSuffix.value
+    ? "!p-0 overflow-hidden select-dropdown-with-suffix"
+    : "!p-0 overflow-hidden"
+);
 
 const getInputHTMLRef = () => {
   nextTick(() => {
@@ -101,24 +107,33 @@ const getInputHTMLRef = () => {
   });
 };
 
+const syncSuffix = () => {
+  hasSuffix.value = !!selectContainerRef.value?.parentElement?.querySelector(
+    "[data-select-suffix]"
+  );
+};
+
 onMounted(() => {
   getInputHTMLRef();
-  if (selectContainerRef.value) {
-    observer.observe(selectContainerRef.value);
+  syncSuffix();
+});
+
+// The non-modal popover moves focus to its content when it mounts, so return
+// the focus to the search input after the panel has rendered.
+watch(isDropdownVisible, async (visible) => {
+  if (!visible) {
+    return;
   }
-});
-
-onUnmounted(() => {
-  observer.disconnect();
-});
-
-// resolve the issue of the dropdown position when the container size changes
-// https://github.com/Akryum/floating-vue/issues/977#issuecomment-1651898070
-const observer = new ResizeObserver(() => {
-  window.dispatchEvent(new Event("resize"));
+  syncSuffix();
+  await nextTick();
+  await nextTick();
+  inputRef.value?.focus();
 });
 
 const handleOptionSelect = (option: SelectOption) => {
+  if (props.disabled) {
+    return;
+  }
   if (!props.multiple) {
     selectedOptions.value = [option];
     isDropdownVisible.value = false;
@@ -134,46 +149,23 @@ const handleOptionSelect = (option: SelectOption) => {
     selectedOptions.value = [...selectedOptions.value];
   }
   clearInputValue();
-};
-
-/**
- * When the search box loses focus due to option selection, check if the focus is on an option, and keep the focus if so.
- *
- * @param event FocusEvent
- */
-const handleSearchFocusout = (event: FocusEvent) => {
-  const target = event.relatedTarget as HTMLElement;
-  if (props.multiple && inputRef.value) {
-    if (
-      target &&
-      (target.closest("#select-option") || target.closest(".select-container"))
-    ) {
-      inputRef.value.focus();
-      return;
-    }
-  }
-  clearInputValue();
-  isDropdownVisible.value = false;
+  // Clicking an option moves the focus away from the search input, so put it
+  // back once the option has been selected.
+  nextTick(() => inputRef.value?.focus());
 };
 
 const handleDeleteSelectItem = (index: number) => {
+  if (props.disabled) {
+    return;
+  }
   selectedOptions.value.splice(index, 1);
   selectedOptions.value = [...selectedOptions.value];
 };
 
-const handleSearchClick = () => {
-  if (!isDropdownVisible.value && inputRef.value) {
-    inputRef.value.focus();
-    isDropdownVisible.value = true;
-    return;
-  }
-  if (isDropdownVisible.value) {
-    isDropdownVisible.value = false;
-    return;
-  }
-};
-
 const handleSearch = (value: string, event?: Event) => {
+  if (props.disabled) {
+    return;
+  }
   searchKeyword.value = value;
   if (!isDropdownVisible.value && !!value) {
     isDropdownVisible.value = true;
@@ -191,28 +183,63 @@ const clearInputValue = () => {
   inputRef.value.dispatchEvent(event);
 };
 
+let blockEscapeKeyup = false;
+
+// Escape closes the panel through the popover itself. The surrounding modal
+// also listens for Escape on keyup, so swallow that keyup once the panel has
+// handled the key.
+useEventListener(
+  window,
+  "keydown",
+  (event: KeyboardEvent) => {
+    if (event.key === "Escape" && isDropdownVisible.value) {
+      blockEscapeKeyup = true;
+    }
+  },
+  { capture: true }
+);
+
+useEventListener(
+  window,
+  "keyup",
+  (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !blockEscapeKeyup) {
+      return;
+    }
+    blockEscapeKeyup = false;
+    event.stopPropagation();
+  },
+  { capture: true }
+);
+
 const handleKeyDown = (event: KeyboardEvent) => {
+  if (props.disabled) {
+    return;
+  }
   const key = event.key;
+  if (key === "Escape") {
+    if (isDropdownVisible.value) {
+      clearInputValue();
+    }
+    return;
+  }
+
   if (key === "Enter" || key.startsWith("Arrow")) {
     if (!isDropdownVisible.value) {
       isDropdownVisible.value = true;
       event.stopPropagation();
     }
   }
-
-  if (key === "Escape" && isDropdownVisible.value) {
-    clearInputValue();
-    isDropdownVisible.value = false;
-  }
 };
 
 const clearAllSelectedOptions = () => {
-  if (!hasClearable.value) {
+  if (props.disabled || !hasClearable.value) {
     return;
   }
 
   selectedOptions.value = [];
   clearInputValue();
+  nextTick(() => inputRef.value?.focus());
 };
 
 const handleSortSelectedOptions = (options: SelectOption[]) => {
@@ -221,24 +248,27 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
 </script>
 
 <template>
-  <VDropdown
-    :triggers="[]"
-    :shown="isDropdownVisible"
-    auto-size
-    :auto-hide="false"
-    :distance="10"
-    container="body"
-    class="w-full"
-    popper-class="select-container-dropdown"
+  <VPopover
+    v-model:open="isDropdownVisible"
+    :disabled="disabled"
+    :arrow="false"
+    match-trigger-width
+    :offset="10"
+    :content-class="popoverContentClass"
   >
     <div
       ref="selectContainerRef"
-      tabindex="-1"
-      class="select-container relative items-center"
-      @focusout.stop="handleSearchFocusout"
-      @click.stop="handleSearchClick"
+      class="select-container relative w-full items-center"
+      :class="{ 'pointer-events-none opacity-60': disabled }"
     >
-      <div class="relative h-full items-center rounded-md pe-7 ps-3 text-sm">
+      <!--
+        The row keeps the same height as the tag and category triggers, so the
+        popover offset is measured from the same edge and the three panels sit
+        the same distance below their field.
+      -->
+      <div
+        class="relative flex h-full min-h-7 items-center rounded-md pe-9 ps-3 text-sm"
+      >
         <component
           :is="multiple ? MultipleSelectSelector : SelectSelector"
           v-bind="{
@@ -255,26 +285,28 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
         ></component>
       </div>
       <span
-        class="absolute inset-y-0 right-2.5 flex items-center text-gray-500 hover:text-gray-700"
+        class="absolute inset-y-0 right-2.5 flex items-center text-gray-500"
       >
         <IconArrowDownLine
           class="pointer-events-none"
           :class="{
-            'group-hover/select:hidden': hasClearable,
+            'group-focus-within/select:hidden group-hover/select:hidden':
+              hasClearable,
           }"
         />
-        <IconCloseCircle
-          class="hidden cursor-pointer"
-          :class="{
-            'group-hover/select:block': hasClearable,
-          }"
+        <button
+          v-if="hasClearable"
+          type="button"
+          :aria-label="$t('core.common.buttons.clear')"
+          class="hidden h-6 w-6 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary group-focus-within/select:inline-flex group-hover/select:inline-flex"
           @click.stop="clearAllSelectedOptions"
-        />
+        >
+          <IconCloseCircle class="h-4 w-4" aria-hidden="true" />
+        </button>
       </span>
     </div>
-    <template #popper>
+    <template #content>
       <SelectDropdownContainer
-        v-if="isDropdownVisible"
         :loading="loading"
         :next-loading="nextLoading"
         :options="options"
@@ -288,15 +320,12 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
         @load-more="emit('loadMore')"
       />
     </template>
-  </VDropdown>
+  </VPopover>
 </template>
-<style lang="scss">
-.select-container-dropdown {
-  .v-popper__arrow-container {
-    display: none;
-  }
-  .v-popper__inner {
-    padding: 0 !important;
-  }
+
+<style>
+.select-dropdown-with-suffix {
+  /* The suffix is 2.5rem wide, including its 1px divider. */
+  width: calc(var(--reka-popover-trigger-width) + 2.5rem) !important;
 }
 </style>

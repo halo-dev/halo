@@ -5,7 +5,7 @@ import { Toast, VButton, VModal, VSpace } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQueryClient } from "@tanstack/vue-query";
 import { cloneDeep } from "es-toolkit";
-import { nextTick, ref } from "vue";
+import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import SubmitButton from "@/components/button/SubmitButton.vue";
 import type AnnotationsForm from "@/components/form/AnnotationsForm.vue";
@@ -31,8 +31,7 @@ const isSubmitting = ref(false);
 const annotationsFormRef = ref<InstanceType<typeof AnnotationsForm>>();
 
 const handleUpdateUser = async () => {
-  annotationsFormRef.value?.handleSubmit();
-  await nextTick();
+  await annotationsFormRef.value?.handleSubmit();
 
   const { customAnnotations, annotations, customFormInvalid, specFormInvalid } =
     annotationsFormRef.value || {};
@@ -101,7 +100,9 @@ const handleUpdateUser = async () => {
               </span>
             </div>
           </div>
-          <div class="mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0">
+          <div
+            class="formkit-stack mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0"
+          >
             <FormKit
               id="userNameInput"
               v-model="formState.metadata.name"

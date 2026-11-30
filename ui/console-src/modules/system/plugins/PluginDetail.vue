@@ -11,7 +11,7 @@ const router = useRouter();
 
 const { name } = toRefs(route.params);
 
-const { plugin, setting, activeTab, tabs } = usePluginDetailTabs(
+const { plugin, pluginLoading, setting, activeTab, tabs } = usePluginDetailTabs(
   name as Ref<string | undefined>,
   true
 );
@@ -30,7 +30,7 @@ async function handleTabChange(id: string | number) {
 }
 </script>
 <template>
-  <VPageHeader :title="plugin?.spec?.displayName">
+  <VPageHeader :loading="pluginLoading" :title="plugin?.spec?.displayName">
     <template #icon>
       <VAvatar
         v-if="plugin"
@@ -42,12 +42,13 @@ async function handleTabChange(id: string | number) {
   </VPageHeader>
 
   <div class="m-0 md:m-4">
-    <VCard :body-class="['!p-0', '!overflow-visible']">
+    <VCard flush overflow="visible">
       <template #header>
         <VTabbar
           :active-id="activeTab"
           :items="tabs.map((item) => ({ id: item.id, label: item.label }))"
-          class="w-full !rounded-none"
+          flush
+          class="w-full"
           type="outline"
           @change="handleTabChange"
         ></VTabbar>

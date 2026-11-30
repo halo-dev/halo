@@ -7,6 +7,7 @@
   "common.next": "下一页",
   "common.expand": "展开",
   "common.collapse": "收起",
+  "entity.more_actions": "更多操作",
   "pagination.page": "页",
   "pagination.size": "条 / 页",
   "pagination.total": "共 {total} 项数据",
@@ -38,5 +39,8 @@
   "filter.all": "全部",
   "filter.reset": "重置筛选",
   "drawer.label": "抽屉",
-  "empty.image": "空状态"
+  "modal.label": "对话框",
+  "page_header.actions": "页面操作",
+  "toast.notification": "通知",
+  "toast.notifications": "通知"
 }

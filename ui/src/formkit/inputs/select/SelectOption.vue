@@ -43,6 +43,13 @@ const getSelectedIndex = () => {
 };
 
 const handleKeydown = (event: KeyboardEvent) => {
+  // Let buttons keep their native keyboard behavior (for example the clear
+  // button) instead of selecting the highlighted option.
+  const target = event.target;
+  if (target instanceof Element && target.closest("button")) {
+    return;
+  }
+
   if (selectOptionRef.value) {
     isCursorHidden.value = true;
   }
@@ -217,7 +224,7 @@ const handleMouseover = (event: MouseEvent) => {
             selectedValues && selectedValues.includes(option.value),
           'cursor-not-allowed opacity-25': isDisabled(option),
         }"
-        @mousedown.stop="handleSelected(index)"
+        @mousedown.stop.prevent="handleSelected(index)"
       >
       </SelectOptionItem>
     </template>

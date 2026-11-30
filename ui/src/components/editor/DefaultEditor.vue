@@ -16,6 +16,7 @@ import {
   VDropdown,
   VDropdownItem,
   VLoading,
+  VScrollArea,
   VTabItem,
   VTabs,
 } from "@halo-dev/components";
@@ -37,7 +38,6 @@ import {
 import { utils, type AttachmentLike } from "@halo-dev/ui-shared";
 import { useDebounceFn, useFileDialog, useLocalStorage } from "@vueuse/core";
 import type { AxiosRequestConfig } from "axios";
-import { OverlayScrollbarsComponent } from "overlayscrollbars-vue";
 import {
   inject,
   markRaw,
@@ -485,7 +485,11 @@ defineExpose({
             <div
               class="top-0 flex h-12 items-center justify-end gap-2 bg-gradient-to-b from-gray-300 to-transparent px-2 opacity-0 transition-all group-hover/cover:opacity-100"
             >
-              <VButton size="sm" ghost @click="expandedCover = !expandedCover">
+              <VButton
+                size="sm"
+                variant="ghost"
+                @click="expandedCover = !expandedCover"
+              >
                 <template #icon>
                   <MingcuteUnfoldVerticalLine v-if="!expandedCover" />
                   <MingcuteFoldVerticalLine v-else />
@@ -592,12 +596,7 @@ defineExpose({
         </div>
       </template>
       <template v-if="showSidebar && !compact" #extra>
-        <OverlayScrollbarsComponent
-          element="div"
-          :options="{ scrollbars: { autoHide: 'scroll' } }"
-          class="h-full border-l bg-white p-2"
-          defer
-        >
+        <VScrollArea class="h-full border-l bg-white" content-class="p-2">
           <VTabs v-model:active-id="extraActiveId" type="outline">
             <VTabItem
               id="toc"
@@ -782,7 +781,7 @@ defineExpose({
               </div>
             </VTabItem>
           </VTabs>
-        </OverlayScrollbarsComponent>
+        </VScrollArea>
       </template>
     </RichTextEditor>
   </div>

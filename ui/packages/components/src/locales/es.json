@@ -7,6 +7,7 @@
   "common.next": "Página siguiente",
   "common.expand": "Expandir",
   "common.collapse": "Contraer",
+  "entity.more_actions": "Más acciones",
   "pagination.page": "Página",
   "pagination.size": "Elementos por página",
   "pagination.total": "Total de {total} elementos",
@@ -38,5 +39,8 @@
   "filter.all": "Todos",
   "filter.reset": "Restablecer filtros",
   "drawer.label": "Cajón",
-  "empty.image": "Vacío"
+  "modal.label": "Diálogo",
+  "page_header.actions": "Acciones de la página",
+  "toast.notification": "Notificación",
+  "toast.notifications": "Notificaciones"
 }

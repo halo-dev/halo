@@ -4,11 +4,16 @@ import {
   IconLink,
   IconPhone,
   IconTablet,
+  VButton,
   VLoading,
   VModal,
-  VTabbar,
+  VSegmentedControl,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import { computed, markRaw, ref, toRefs } from "vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const props = withDefaults(
   defineProps<{
@@ -27,21 +32,24 @@ const emit = defineEmits<{
   (event: "close"): void;
 }>();
 
-const mockDevices = [
+const mockDevices = computed<SegmentedControlOption<string>[]>(() => [
   {
-    id: "desktop",
+    value: "desktop",
     icon: markRaw(IconComputer),
+    ariaLabel: t("core.common.devices.desktop"),
   },
   {
-    id: "tablet",
+    value: "tablet",
     icon: markRaw(IconTablet),
+    ariaLabel: t("core.common.devices.tablet"),
   },
   {
-    id: "phone",
+    value: "phone",
     icon: markRaw(IconPhone),
+    ariaLabel: t("core.common.devices.phone"),
   },
-];
-const deviceActiveId = ref(mockDevices[0].id);
+]);
+const deviceActiveId = ref("desktop");
 
 const iframeClasses = computed(() => {
   if (deviceActiveId.value === "desktop") {
@@ -62,20 +70,27 @@ const iframeClasses = computed(() => {
     @close="emit('close')"
   >
     <template #center>
-      <!-- TODO: Reactor VTabbar component to support icon prop -->
-      <VTabbar
-        v-model:active-id="deviceActiveId"
-        :items="mockDevices as any"
-        type="outline"
-      ></VTabbar>
+      <VSegmentedControl
+        v-model="deviceActiveId"
+        :aria-label="$t('core.common.devices.label')"
+        :options="mockDevices"
+      />
     </template>
     <template #actions>
       <slot name="actions"></slot>
-      <span>
-        <a :href="url" target="_blank">
+      <VButton
+        as="a"
+        :label="$t('core.common.buttons.open_in_new_window')"
+        :href="url"
+        variant="ghost"
+        shape="circle"
+        size="sm"
+        target="_blank"
+      >
+        <template #icon>
           <IconLink />
-        </a>
-      </span>
+        </template>
+      </VButton>
     </template>
     <div class="flex h-full items-center justify-center">
       <VLoading v-if="!url" />

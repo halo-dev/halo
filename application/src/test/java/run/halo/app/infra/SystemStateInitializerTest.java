@@ -9,7 +9,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,9 +20,7 @@ import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.core.extension.User;
 import run.halo.app.extension.ConfigMap;
-import run.halo.app.extension.ListResult;
 import run.halo.app.extension.Metadata;
-import run.halo.app.extension.PageRequest;
 import run.halo.app.extension.ReactiveExtensionClient;
 
 /**
@@ -45,8 +42,7 @@ class SystemStateInitializerTest {
     void shouldBackfillSystemStateForLegacyInstallation() {
         when(client.fetch(eq(ConfigMap.class), eq(SystemState.SYSTEM_STATES_CONFIGMAP)))
                 .thenReturn(Mono.empty());
-        when(client.listBy(eq(User.class), any(), any(PageRequest.class)))
-                .thenReturn(Mono.just(new ListResult<>(List.of(new User()))));
+        when(client.countBy(eq(User.class), any())).thenReturn(Mono.just(1L));
         when(client.create(any(ConfigMap.class))).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
         when(client.update(any(ConfigMap.class))).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
@@ -63,7 +59,7 @@ class SystemStateInitializerTest {
     void shouldNotBackfillForFreshInstallation() {
         when(client.fetch(eq(ConfigMap.class), eq(SystemState.SYSTEM_STATES_CONFIGMAP)))
                 .thenReturn(Mono.empty());
-        when(client.listBy(eq(User.class), any(), any(PageRequest.class))).thenReturn(Mono.empty());
+        when(client.countBy(eq(User.class), any())).thenReturn(Mono.just(0L));
 
         StepVerifier.create(systemStateInitializer.onApplicationEvent(mock(ExtensionInitializedEvent.class)))
                 .verifyComplete();
@@ -96,8 +92,7 @@ class SystemStateInitializerTest {
         existingState.setData(new HashMap<>(Map.of("states", "{\"isSetup\":false}")));
         when(client.fetch(eq(ConfigMap.class), eq(SystemState.SYSTEM_STATES_CONFIGMAP)))
                 .thenReturn(Mono.empty(), Mono.just(existingState));
-        when(client.listBy(eq(User.class), any(), any(PageRequest.class)))
-                .thenReturn(Mono.just(new ListResult<>(List.of(new User()))));
+        when(client.countBy(eq(User.class), any())).thenReturn(Mono.just(1L));
         when(client.update(any(ConfigMap.class))).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
         StepVerifier.create(systemStateInitializer.onApplicationEvent(mock(ExtensionInitializedEvent.class)))

@@ -19,7 +19,6 @@ import run.halo.app.event.post.PostUpdatedEvent;
 import run.halo.app.extension.ExtensionClient;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.MetadataUtil;
-import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.extension.index.query.Condition;
 import run.halo.app.extension.index.query.Queries;
 import run.halo.app.extension.router.selector.FieldSelector;
@@ -92,8 +91,7 @@ public class CategoryPostCountUpdater extends AbstractEventReconciler<CategoryPo
         private int countTotalPosts(String categoryName) {
             var postListOptions = new ListOptions();
             postListOptions.setFieldSelector(FieldSelector.of(basePostQuery(categoryName)));
-            return (int) client.listBy(Post.class, postListOptions, PageRequestImpl.ofSize(1))
-                    .getTotal();
+            return (int) client.countBy(Post.class, postListOptions);
         }
 
         private int countVisiblePosts(String categoryName) {
@@ -104,8 +102,7 @@ public class CategoryPostCountUpdater extends AbstractEventReconciler<CategoryPo
                     .build();
             postListOptions.setFieldSelector(FieldSelector.of(fieldQuery));
             postListOptions.setLabelSelector(labelSelector);
-            return (int) client.listBy(Post.class, postListOptions, PageRequestImpl.ofSize(1))
-                    .getTotal();
+            return (int) client.countBy(Post.class, postListOptions);
         }
 
         private static Condition basePostQuery(String categoryName) {

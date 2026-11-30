@@ -1,10 +1,14 @@
 <template>
-  <button
+  <component
+    :is="as"
+    v-tooltip="label"
     :aria-busy="loading ? 'true' : undefined"
-    :class="classes"
-    :disabled="disabled"
+    :aria-disabled="!isNativeButton && disabled ? 'true' : undefined"
+    :aria-label="label"
+    :class="classes()"
+    :disabled="isNativeButton ? disabled : undefined"
+    :type="isNativeButton ? 'button' : undefined"
     class="btn"
-    type="button"
     @click="handleClick"
   >
     <span v-if="$slots.icon || loading" aria-hidden="true" class="btn-icon">
@@ -32,60 +36,125 @@
       </svg>
       <slot v-else name="icon" />
     </span>
-    <span class="btn-content">
+    <span v-if="$slots.default" class="btn-content">
       <slot />
     </span>
-  </button>
+  </component>
 </template>
 
 <script lang="ts" setup>
-import { computed, inject } from "vue";
+import { computed, inject, useAttrs, useSlots, type Component } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 import { routerKey } from "vue-router";
-import type { ButtonSize, ButtonType } from "./types";
+import { vTooltip } from "../tooltip";
+import type {
+  ButtonShape,
+  ButtonSize,
+  ButtonType,
+  ButtonVariant,
+} from "./types";
 
 const props = withDefaults(
   defineProps<{
+    /** Semantic color of the button. */
     type?: ButtonType;
+    /** Visual weight of the button. */
+    variant?: ButtonVariant;
     size?: ButtonSize;
+    /**
+     * @deprecated Use `shape="circle"` instead.
+     */
     circle?: boolean;
+    shape?: ButtonShape;
+    /**
+     * @deprecated Use `variant="ghost"` instead.
+     */
+    ghost?: boolean;
+    /** Accessible name of the button, also used as the tooltip content. */
+    label?: string;
+    /** Element or component to render as, for example `"a"`. */
+    as?: string | Component;
     block?: boolean;
     disabled?: boolean;
     loading?: boolean;
+    /** Route to navigate to, only applies to native buttons. */
     route?: RouteLocationRaw | undefined;
-    ghost?: boolean;
   }>(),
   {
     type: "default",
+    variant: "solid",
     size: "md",
     circle: false,
+    shape: "default",
+    ghost: false,
+    label: undefined,
+    as: "button",
     block: false,
     disabled: false,
     loading: false,
     route: undefined,
-    ghost: false,
   }
 );
 
 const router = inject(routerKey, undefined);
+const slots = useSlots();
+const attrs = useAttrs();
 const emit = defineEmits<{
   (event: "click"): void;
 }>();
 
-const classes = computed(() => {
+const isNativeButton = computed(() => props.as === "button");
+
+const resolvedShape = computed<ButtonShape>(() =>
+  props.circle ? "circle" : props.shape
+);
+
+const resolvedVariant = computed<ButtonVariant>(() =>
+  props.ghost ? "ghost" : props.variant
+);
+
+let warnedMissingAccessibleName = false;
+
+function iconOnly() {
+  return !slots.default && !!(slots.icon || props.loading);
+}
+
+function classes() {
+  const isIconOnly = iconOnly();
+
+  if (
+    import.meta.env.DEV &&
+    isIconOnly &&
+    !warnedMissingAccessibleName &&
+    !props.label &&
+    !attrs["aria-label"] &&
+    !attrs["aria-labelledby"]
+  ) {
+    warnedMissingAccessibleName = true;
+    console.warn(
+      "[VButton] An icon-only button must have an accessible name. Add `label`, `aria-label` or `aria-labelledby`."
+    );
+  }
+
   return [
     `btn-${props.size}`,
     `btn-${props.type}`,
-    { "btn-circle": props.circle },
+    { "btn-circle": resolvedShape.value === "circle" },
+    { "btn-round": resolvedShape.value === "round" },
+    { "btn-icon-only": isIconOnly },
     { "btn-block": props.block },
     { "btn-loading": props.loading },
-    { "btn-ghost": props.ghost },
+    { "btn-ghost": resolvedVariant.value === "ghost" },
+    { "btn-soft": resolvedVariant.value === "soft" },
   ];
-});
+}
 
-function handleClick() {
-  if (props.disabled || props.loading) return;
-  if (props.route) {
+function handleClick(event: MouseEvent) {
+  if (props.disabled || props.loading) {
+    event.preventDefault();
+    return;
+  }
+  if (props.route && isNativeButton.value) {
     router?.push(props.route);
   }
   emit("click");
@@ -100,28 +169,28 @@ $btn-sizes: (
     padding-x: theme("spacing.2"),
     font-size: theme("fontSize.xs"),
     icon-size: theme("spacing.3"),
-    icon-margin: theme("spacing.2"),
+    icon-gap: theme("spacing[1.5]"),
   ),
   sm: (
-    height: theme("spacing.7"),
-    padding-x: theme("spacing.3"),
-    font-size: theme("fontSize.xs"),
-    icon-size: theme("spacing.3"),
-    icon-margin: theme("spacing.2"),
+    height: theme("spacing.8"),
+    padding-x: theme("spacing[2.5]"),
+    font-size: theme("fontSize.sm"),
+    icon-size: theme("spacing.4"),
+    icon-gap: theme("spacing[1.5]"),
   ),
   md: (
     height: theme("spacing.9"),
-    padding-x: theme("spacing.4"),
+    padding-x: theme("spacing.3"),
     font-size: theme("fontSize.sm"),
-    icon-size: theme("spacing.5"),
-    icon-margin: theme("spacing.3"),
+    icon-size: theme("spacing.4"),
+    icon-gap: theme("spacing.2"),
   ),
   lg: (
     height: theme("spacing.11"),
-    padding-x: theme("spacing.5"),
-    font-size: theme("fontSize.lg"),
-    icon-size: theme("spacing.5"),
-    icon-margin: theme("spacing.3"),
+    padding-x: theme("spacing.4"),
+    font-size: theme("fontSize.base"),
+    icon-size: 18px,
+    icon-gap: theme("spacing.2"),
   ),
 );
 
@@ -137,6 +206,11 @@ $btn-themes: (
     ghost-hover-bg: theme("colors.gray.100"),
     ghost-active-bg: theme("colors.gray.200"),
     ghost-icon-color: theme("colors.secondary"),
+    soft-bg: theme("colors.gray.100"),
+    soft-hover-bg: theme("colors.gray.200"),
+    soft-active-bg: theme("colors.gray.300"),
+    soft-color: theme("colors.secondary"),
+    soft-icon-color: theme("colors.secondary"),
   ),
   primary: (
     bg: theme("colors.primary"),
@@ -149,6 +223,11 @@ $btn-themes: (
     ghost-hover-bg: theme("colors.primary / 10%"),
     ghost-active-bg: theme("colors.primary / 15%"),
     ghost-icon-color: theme("colors.primary"),
+    soft-bg: theme("colors.primary / 10%"),
+    soft-hover-bg: theme("colors.primary / 15%"),
+    soft-active-bg: theme("colors.primary / 20%"),
+    soft-color: theme("colors.primary"),
+    soft-icon-color: theme("colors.primary"),
   ),
   secondary: (
     bg: theme("colors.secondary"),
@@ -161,6 +240,11 @@ $btn-themes: (
     ghost-hover-bg: theme("colors.secondary / 10%"),
     ghost-active-bg: theme("colors.secondary / 15%"),
     ghost-icon-color: theme("colors.secondary"),
+    soft-bg: theme("colors.secondary / 10%"),
+    soft-hover-bg: theme("colors.secondary / 15%"),
+    soft-active-bg: theme("colors.secondary / 20%"),
+    soft-color: theme("colors.secondary"),
+    soft-icon-color: theme("colors.secondary"),
   ),
   danger: (
     bg: theme("colors.danger"),
@@ -173,6 +257,11 @@ $btn-themes: (
     ghost-hover-bg: theme("colors.danger / 10%"),
     ghost-active-bg: theme("colors.danger / 15%"),
     ghost-icon-color: theme("colors.danger"),
+    soft-bg: theme("colors.danger / 10%"),
+    soft-hover-bg: theme("colors.danger / 15%"),
+    soft-active-bg: theme("colors.danger / 20%"),
+    soft-color: theme("colors.danger"),
+    soft-icon-color: theme("colors.danger"),
   ),
 );
 
@@ -181,7 +270,6 @@ $btn-themes: (
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  flex-wrap: wrap;
   cursor: pointer;
   user-select: none;
   appearance: none;
@@ -189,14 +277,17 @@ $btn-themes: (
   transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
   text-align: center;
   text-decoration: none;
+  white-space: nowrap;
   vertical-align: middle;
   outline-width: 0;
   border-style: none;
   $md-config: map.get($btn-sizes, md);
-  height: map.get($md-config, height);
+  min-height: map.get($md-config, height);
   padding-left: map.get($md-config, padding-x);
   padding-right: map.get($md-config, padding-x);
   font-size: map.get($md-config, font-size);
+  font-weight: 500;
+  gap: map.get($md-config, icon-gap);
 
   &:hover {
     opacity: 0.9;
@@ -207,11 +298,12 @@ $btn-themes: (
     outline-offset: 2px;
   }
 
-  &:not(:disabled):not(.btn-loading):active {
+  &:not(:disabled):not([aria-disabled="true"]):not(.btn-loading):active {
     opacity: 1;
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled="true"] {
     opacity: 0.5;
     cursor: not-allowed;
   }
@@ -232,7 +324,6 @@ $btn-themes: (
   .btn-icon {
     height: map.get($md-config, icon-size);
     width: map.get($md-config, icon-size);
-    margin-right: map.get($md-config, icon-margin);
     color: #fff;
     display: inline-flex;
     align-items: center;
@@ -243,19 +334,30 @@ $btn-themes: (
       width: 100%;
     }
   }
+
+  &.btn-round {
+    border-radius: 9999px;
+  }
 }
 
 @each $size, $config in $btn-sizes {
   .btn-#{$size} {
-    height: map.get($config, height);
+    min-height: map.get($config, height);
     padding-left: map.get($config, padding-x);
     padding-right: map.get($config, padding-x);
     font-size: map.get($config, font-size);
+    gap: map.get($config, icon-gap);
 
     .btn-icon {
       height: map.get($config, icon-size);
       width: map.get($config, icon-size);
-      margin-right: map.get($config, icon-margin);
+    }
+
+    &.btn-icon-only {
+      width: map.get($config, height);
+      padding-left: 0;
+      padding-right: 0;
+      gap: 0;
     }
 
     &.btn-circle {
@@ -304,6 +406,28 @@ $btn-themes: (
 
       .btn-icon {
         color: map.get($config, ghost-icon-color);
+      }
+    }
+  }
+}
+
+.btn-soft {
+  @each $theme, $config in $btn-themes {
+    &.btn-#{$theme} {
+      background-color: map.get($config, soft-bg) !important;
+      color: map.get($config, soft-color);
+      border: none;
+
+      &:hover {
+        background-color: map.get($config, soft-hover-bg) !important;
+      }
+
+      &:not(:disabled):not(.btn-loading):active {
+        background-color: map.get($config, soft-active-bg) !important;
+      }
+
+      .btn-icon {
+        color: map.get($config, soft-icon-color);
       }
     }
   }

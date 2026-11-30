@@ -1,4 +1,8 @@
-<script lang="ts" setup></script>
+<script lang="ts" setup>
+import { VSkeleton } from "@halo-dev/components";
+
+const itemWidths = [52, 68, 44, 60, 48];
+</script>
 
 <template>
   <div class="p-3">
@@ -6,15 +10,14 @@
       <li
         v-for="x in 5"
         :key="x"
-        class="flex h-[36.8px] items-center rounded-base py-[0.4rem]"
+        class="flex items-center rounded-base py-[0.4rem]"
       >
-        <div class="mr-3 size-5 animate-pulse rounded-lg bg-gray-200"></div>
-        <div
-          class="h-5 animate-pulse rounded-lg bg-gray-200"
-          :style="{
-            width: `${Math.random() * 50 + 10}%`,
-          }"
-        ></div>
+        <VSkeleton class="mr-3 rounded-lg" width="1.2rem" height="1.2rem" />
+        <VSkeleton
+          class="rounded-lg"
+          :width="`${itemWidths[x - 1]}%`"
+          height="1.5rem"
+        />
       </li>
     </ul>
   </div>

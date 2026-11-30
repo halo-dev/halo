@@ -107,8 +107,7 @@ const handlePublishClick = () => {
 const { mutateAsync: singlePageUpdateMutate } = usePageUpdateMutate();
 
 const handleSave = async () => {
-  annotationsFormRef.value?.handleSubmit();
-  await nextTick();
+  await annotationsFormRef.value?.handleSubmit();
 
   const { customAnnotations, annotations, customFormInvalid, specFormInvalid } =
     annotationsFormRef.value || {};
@@ -150,8 +149,7 @@ const handleSave = async () => {
 };
 
 const handlePublish = async () => {
-  annotationsFormRef.value?.handleSubmit();
-  await nextTick();
+  await annotationsFormRef.value?.handleSubmit();
 
   const { customAnnotations, annotations, customFormInvalid, specFormInvalid } =
     annotationsFormRef.value || {};
@@ -326,7 +324,9 @@ async function slugUniqueValidation(node: FormKitNode) {
               </span>
             </div>
           </div>
-          <div class="mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0">
+          <div
+            class="formkit-stack mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0"
+          >
             <FormKit
               v-model="formState.spec.title"
               :label="$t('core.page.settings.fields.title.label')"
@@ -406,7 +406,9 @@ async function slugUniqueValidation(node: FormKitNode) {
               </span>
             </div>
           </div>
-          <div class="mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0">
+          <div
+            class="formkit-stack mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0"
+          >
             <FormKit
               v-model="formState.spec.allowComment"
               name="allowComment"
@@ -507,7 +509,7 @@ async function slugUniqueValidation(node: FormKitNode) {
           "
           :loading="publishCanceling"
           type="danger"
-          ghost
+          variant="ghost"
           @click="handleUnpublish()"
         >
           {{ $t("core.common.buttons.cancel_publish") }}
