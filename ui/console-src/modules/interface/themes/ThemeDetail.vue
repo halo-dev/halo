@@ -6,6 +6,7 @@ import {
   IconMore,
   Toast,
   VAvatar,
+  VButton,
   VDescription,
   VDescriptionItem,
   VDropdown,
@@ -102,7 +103,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
 <template>
   <div class="overflow-hidden rounded-b-base">
     <div class="bg-white px-4 py-4 sm:px-6">
-      <div class="group flex items-center justify-between">
+      <div class="flex items-center justify-between">
         <div class="flex flex-row items-center gap-3">
           <VAvatar
             :key="selectedTheme?.metadata.name"
@@ -135,11 +136,15 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
           </div>
         </div>
         <VDropdown v-permission="['system:themes:manage']">
-          <div
-            class="cursor-pointer rounded p-1 transition-all hover:text-blue-600 group-hover:bg-gray-100"
+          <VButton
+            :label="$t('core.common.buttons.more')"
+            size="sm"
+            variant="ghost"
           >
-            <IconMore />
-          </div>
+            <template #icon>
+              <IconMore />
+            </template>
+          </VButton>
           <template #popper>
             <VDropdownItem @click="themesModal = true">
               {{ $t("core.common.buttons.upgrade") }}
