@@ -280,7 +280,7 @@ watch([() => props.page, totalPages], clampPage);
   }
 
   .pagination__select {
-    @apply rounded-base focus:border-primary focus-visible:ring-primary h-8 cursor-pointer border border-solid border-gray-300 bg-white px-2 pr-10 text-sm text-gray-800 outline-hidden focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
+    @apply rounded-base focus:border-primary focus-visible:ring-primary h-8 cursor-pointer border border-solid border-gray-300 bg-white px-2 py-0 pr-10 text-sm text-gray-800 outline-hidden focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
   }
 
   .pagination__select-label {

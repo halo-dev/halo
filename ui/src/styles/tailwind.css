@@ -62,26 +62,28 @@
 }
 
 /* override @tailwindcss/forms styles */
-input[type="text"],
-input[type="password"],
-input[type="email"],
-input[type="number"],
-input[type="url"],
-input[type="date"],
-input[type="datetime-local"],
-input[type="month"],
-input[type="week"],
-input[type="time"],
-input[type="search"],
-input[type="tel"],
-input:where(:not([type])),
-select,
-textarea {
-  @apply border-none py-0 outline-0 focus:ring-0 focus:outline-0;
-}
+@layer base {
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="number"],
+  input[type="url"],
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="week"],
+  input[type="time"],
+  input[type="search"],
+  input[type="tel"],
+  input:where(:not([type])),
+  select,
+  textarea {
+    @apply border-none outline-0 focus:ring-0 focus:outline-0;
+  }
 
-input[type="checkbox"] {
-  @apply rounded-xs border-gray-500 checked:border-transparent disabled:cursor-not-allowed disabled:border-gray-400 disabled:opacity-50 disabled:checked:border-none;
+  input[type="checkbox"] {
+    @apply rounded-xs border-gray-500 checked:border-transparent disabled:cursor-not-allowed disabled:border-gray-400 disabled:opacity-50 disabled:checked:border-none;
+  }
 }
 
 /* Vertical rhythm for a stack of FormKit fields.

@@ -3,7 +3,7 @@ const textClassification = {
   wrapper: "flex flex-col gap-1.5",
   inner:
     "bg-white inline-flex items-center w-full relative box-border border border-gray-300 formkit-invalid:border-red-500 h-9 rounded-base overflow-hidden focus-within:border-primary focus-within:shadow-xs sm:max-w-lg transition-all",
-  input: "resize-none w-full text-black block transition-all px-3 text-sm",
+  input: "resize-none w-full py-0 text-black block transition-all px-3 text-sm",
 };
 
 const boxClassification = {
@@ -27,6 +27,7 @@ const selectClassification = {
   wrapper: textClassification.wrapper,
   inner:
     "group/select min-h-[36px] inline-flex items-center w-full relative box-border border border-gray-300 formkit-invalid:border-red-500 rounded-base overflow-hidden focus-within:border-primary focus-within:shadow-xs sm:max-w-lg transition-all",
+  input: "py-0",
 };
 
 const theme: Record<string, Record<string, string>> = {
@@ -53,6 +54,7 @@ const theme: Record<string, Record<string, string>> = {
   },
   file: {
     ...textClassification,
+    input: "resize-none w-full text-black block transition-all px-3 text-sm",
     noFiles: "block text-gray-800 text-sm mb-1",
     fileItem: "block flex text-gray-800 text-sm mb-1",
     fileRemove: "ml-auto text-blue-500 text-sm",
@@ -97,18 +99,19 @@ const theme: Record<string, Record<string, string>> = {
   datepicker: {
     ...textClassification,
     input:
-      "flex h-full w-full items-center justify-between px-3 text-sm text-black transition-all",
+      "flex h-full w-full items-center justify-between px-3 py-0 text-sm text-black transition-all",
   },
   datetimepicker: {
     ...textClassification,
     input:
-      "flex h-full w-full items-center justify-between px-3 text-sm text-black transition-all",
+      "flex h-full w-full items-center justify-between px-3 py-0 text-sm text-black transition-all",
   },
   textarea: {
     ...textClassification,
     inner: textClassification.inner.replace("h-9", "h-full"),
-    input:
-      textClassification.input.replace("resize-none", "resize-y") + " py-2",
+    input: textClassification.input
+      .replace("resize-none", "resize-y")
+      .replace("py-0", "py-2"),
   },
   repeater: {
     label: textClassification.label,

@@ -909,7 +909,7 @@ defineExpose({
               ref="searchInputRef"
               v-model="keyword"
               type="text"
-              class="h-full w-full bg-transparent pr-3 pl-8 text-sm text-gray-900 outline-hidden"
+              class="h-full w-full bg-transparent py-0 pr-3 pl-8 text-sm text-gray-900 outline-hidden"
               :placeholder="searchPlaceholderText"
               :aria-label="searchPlaceholderText"
               role="combobox"
