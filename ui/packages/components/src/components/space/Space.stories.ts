@@ -100,7 +100,7 @@ export const Wrap: Story = {
           :key="item"
           :style="{
             padding: '4px 8px',
-            background: '#f3f4f6',
+            background: 'var(--ui-color-surface-muted)',
             borderRadius: '4px',
           }"
         >

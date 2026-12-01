@@ -21,7 +21,7 @@ const meta = {
       return { args, value };
     },
     template: `
-      <div class="inline-block rounded-lg border border-gray-200 bg-white shadow-xs">
+      <div class="inline-block rounded-lg border border-border bg-surface shadow-xs">
         <VDateTimeRangePickerPanel v-bind="args" v-model="value" />
       </div>
     `,

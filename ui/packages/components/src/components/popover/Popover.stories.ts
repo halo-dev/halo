@@ -20,16 +20,16 @@ const meta: Meta<typeof VPopover> = {
           <VButton>Rename</VButton>
           <template #content="{ close }">
             <div class="w-72 space-y-3 p-3">
-              <label class="block text-sm font-medium text-gray-900" for="popover-name">
+              <label class="block text-sm font-medium text-foreground" for="popover-name">
                 Display name
               </label>
               <input
                 id="popover-name"
                 v-model="name"
-                class="block h-9 w-full rounded-md border border-gray-300 px-3 text-sm text-gray-900 focus:border-ring focus:outline-hidden focus:ring-1 focus:ring-ring"
+                class="block h-9 w-full rounded-md border border-border-strong px-3 text-sm text-foreground focus:border-ring focus:outline-hidden focus:ring-1 focus:ring-ring"
                 type="text"
               />
-              <label class="flex items-center gap-2 text-sm text-gray-600">
+              <label class="flex items-center gap-2 text-sm text-foreground-secondary">
                 <input type="checkbox" />
                 Also update the slug
               </label>
@@ -85,7 +85,7 @@ export const MatchTriggerWidth: Story = {
             <VButton block>Choose an option</VButton>
           </div>
           <template #content>
-            <div class="p-2 text-sm text-gray-600">
+            <div class="p-2 text-sm text-foreground-secondary">
               The panel follows the trigger width.
             </div>
           </template>

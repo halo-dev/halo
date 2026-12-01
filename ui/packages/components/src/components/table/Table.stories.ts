@@ -205,7 +205,7 @@ export const Basic: Story = {
       return { columns, posts };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable :columns="columns" :data="posts" row-key="id" />
       </div>
     `,
@@ -220,7 +220,7 @@ export const Sortable: Story = {
       return { columns, posts, sorting };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable
           v-model:sorting="sorting"
           :columns="columns"
@@ -243,9 +243,9 @@ export const Selectable: Story = {
       return { columns, posts, rowSelection, selectedCount };
     },
     template: `
-      <div class="max-w-5xl overflow-hidden rounded border border-gray-100 bg-white">
-        <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-          <span class="text-sm text-gray-500">已选择 {{ selectedCount }} 项</span>
+      <div class="max-w-5xl overflow-hidden rounded border border-border bg-surface">
+        <div class="flex items-center justify-between border-b border-border px-4 py-3">
+          <span class="text-sm text-foreground-muted">已选择 {{ selectedCount }} 项</span>
           <VButton :disabled="selectedCount === 0" size="sm">批量删除</VButton>
         </div>
         <VTable
@@ -267,7 +267,7 @@ export const Expandable: Story = {
       return { columns, posts };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable
           :columns="columns"
           :data="posts"
@@ -276,8 +276,8 @@ export const Expandable: Story = {
         >
           <template #expanded="{ row }">
             <div class="grid gap-1">
-              <div class="text-xs text-gray-400">摘要</div>
-              <p class="text-sm text-gray-600">{{ row.original.summary }}</p>
+              <div class="text-xs text-foreground-subtle">摘要</div>
+              <p class="text-sm text-foreground-secondary">{{ row.original.summary }}</p>
             </div>
           </template>
         </VTable>
@@ -293,7 +293,7 @@ export const Loading: Story = {
       return { columns };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable :columns="columns" :data="[]" loading />
       </div>
     `,
@@ -307,7 +307,7 @@ export const Empty: Story = {
       return { columns };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable :columns="columns" :data="[]" />
       </div>
     `,
@@ -321,7 +321,7 @@ export const StickyHeader: Story = {
       return { columns, posts };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable
           :columns="columns"
           :data="posts"
@@ -341,7 +341,7 @@ export const StickyMultiLevelHeader: Story = {
       return { groupedColumns, posts };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable
           :columns="groupedColumns"
           :data="posts"
@@ -377,10 +377,10 @@ export const CustomCells: Story = {
       };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable :columns="customCellColumns" :data="posts" row-key="id">
           <template #cell-title="{ original }">
-            <a class="font-medium text-gray-900 hover:text-primary" href="#" @click.prevent>
+            <a class="font-medium text-foreground hover:text-primary" href="#" @click.prevent>
               {{ original.title }}
             </a>
           </template>
@@ -391,7 +391,7 @@ export const CustomCells: Story = {
             <VDropdown :unmount-on-hide="false">
               <button
                 aria-label="更多操作"
-                class="inline-flex cursor-pointer rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                class="inline-flex cursor-pointer rounded p-1 text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground"
                 type="button"
               >
                 <IconMore />
@@ -416,7 +416,7 @@ export const MultiLevelHeader: Story = {
       return { groupedColumns, posts };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable :columns="groupedColumns" :data="posts" row-key="id" />
       </div>
     `,
@@ -439,7 +439,7 @@ export const Resizable: Story = {
       return { columns, posts };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable
           :columns="columns"
           :data="posts"
@@ -463,7 +463,7 @@ export const PinnedColumns: Story = {
       return { columns, posts, columnPinning };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable
           v-model:column-pinning="columnPinning"
           :columns="columns"
@@ -485,7 +485,7 @@ export const HeaderMenu: Story = {
       return { columns, posts };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable
           :columns="columns"
           :data="posts"
@@ -505,7 +505,7 @@ export const Virtualized: Story = {
       return { columns, manyPosts };
     },
     template: `
-      <div class="max-w-5xl rounded border border-gray-100 bg-white">
+      <div class="max-w-5xl rounded border border-border bg-surface">
         <VTable
           :columns="columns"
           :data="manyPosts"

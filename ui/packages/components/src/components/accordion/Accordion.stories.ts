@@ -15,17 +15,17 @@ const meta: Meta<typeof VAccordion> = {
     template: `
       <VAccordion v-bind="args">
         <VAccordionItem value="general" title="通用设置">
-          <p class="text-sm text-gray-600">
+          <p class="text-sm text-foreground-secondary">
             在这里配置通用选项。
           </p>
         </VAccordionItem>
         <VAccordionItem value="publishing" title="发布设置">
-          <p class="text-sm text-gray-600">
+          <p class="text-sm text-foreground-secondary">
             在这里配置发布选项。
           </p>
         </VAccordionItem>
         <VAccordionItem value="advanced" title="高级设置">
-          <p class="text-sm text-gray-600">
+          <p class="text-sm text-foreground-secondary">
             在这里配置高级选项。
           </p>
         </VAccordionItem>
@@ -131,12 +131,12 @@ export const LeadingIcon: Story = {
     template: `
       <VAccordion v-bind="args">
         <VAccordionItem value="general" title="通用设置" :leading-icon="IconSettings">
-          <p class="text-sm text-gray-600">
+          <p class="text-sm text-foreground-secondary">
             左侧可以放置一个图标。
           </p>
         </VAccordionItem>
         <VAccordionItem value="publishing" title="发布设置" :leading-icon="IconSettings">
-          <p class="text-sm text-gray-600">
+          <p class="text-sm text-foreground-secondary">
             触发器、标签、图标和箭头都支持自定义。
           </p>
         </VAccordionItem>
@@ -161,12 +161,12 @@ export const CustomChevron: Story = {
           <span class="text-xs font-semibold text-primary">+</span>
         </template>
         <VAccordionItem value="general" title="通用设置">
-          <p class="text-sm text-gray-600">
+          <p class="text-sm text-foreground-secondary">
             在根组件定义一次箭头，所有子项都会复用。
           </p>
         </VAccordionItem>
         <VAccordionItem value="publishing" title="发布设置">
-          <p class="text-sm text-gray-600">
+          <p class="text-sm text-foreground-secondary">
             也可以在每个 VAccordionItem 上覆盖。
           </p>
         </VAccordionItem>
@@ -199,7 +199,7 @@ export const Plain: Story = {
       return { args, open };
     },
     template: `
-      <div class="max-w-xl rounded-base border border-[#eaecf0] bg-white p-4">
+      <div class="max-w-xl rounded-base border border-border bg-surface p-4">
         <VAccordion v-model="open" v-bind="args">
           <VAccordionItem value="custom" header-as="div">
             <template #trigger="{ open: isOpen }">
@@ -208,11 +208,11 @@ export const Plain: Story = {
               </span>
             </template>
             <div class="space-y-2">
-              <p class="text-sm text-gray-600">
+              <p class="text-sm text-foreground-secondary">
                 触发器可以渲染任意内容，收起后内容仍保持挂载。
               </p>
               <input
-                class="block h-9 w-full rounded-md border border-gray-300 px-3 text-sm text-gray-900"
+                class="block h-9 w-full rounded-md border border-border-strong px-3 text-sm text-foreground"
                 placeholder="自定义字段值"
               />
             </div>
@@ -259,7 +259,7 @@ export const AllVariants: Story = {
     template: `
       <div class="grid gap-6 md:grid-cols-2">
         <div v-for="variant in variants" :key="variant" class="space-y-2">
-          <div class="text-xs font-medium uppercase tracking-wide text-gray-500">
+          <div class="text-xs font-medium uppercase tracking-wide text-foreground-muted">
             {{ variant }}
           </div>
           <VAccordion
@@ -269,13 +269,13 @@ export const AllVariants: Story = {
             collapsible
           >
             <VAccordionItem value="first" title="通用设置">
-              <p class="text-sm text-gray-600">在这里配置通用选项。</p>
+              <p class="text-sm text-foreground-secondary">在这里配置通用选项。</p>
             </VAccordionItem>
             <VAccordionItem value="second" title="发布设置">
-              <p class="text-sm text-gray-600">在这里配置发布选项。</p>
+              <p class="text-sm text-foreground-secondary">在这里配置发布选项。</p>
             </VAccordionItem>
             <VAccordionItem value="third" title="高级设置">
-              <p class="text-sm text-gray-600">在这里配置高级选项。</p>
+              <p class="text-sm text-foreground-secondary">在这里配置高级选项。</p>
             </VAccordionItem>
           </VAccordion>
         </div>

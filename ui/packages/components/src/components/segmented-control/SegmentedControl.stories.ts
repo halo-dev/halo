@@ -96,7 +96,7 @@ export const Sizes: Story = {
     template: `
       <div class="flex flex-col items-start gap-4">
         <div class="flex items-center gap-3">
-          <span class="w-8 text-xs text-gray-500">xs</span>
+          <span class="w-8 text-xs text-foreground-muted">xs</span>
           <VSegmentedControl
             v-model="xs"
             aria-label="内容状态（xs）"
@@ -105,7 +105,7 @@ export const Sizes: Story = {
           />
         </div>
         <div class="flex items-center gap-3">
-          <span class="w-8 text-xs text-gray-500">sm</span>
+          <span class="w-8 text-xs text-foreground-muted">sm</span>
           <VSegmentedControl
             v-model="sm"
             aria-label="内容状态（sm）"
@@ -114,7 +114,7 @@ export const Sizes: Story = {
           />
         </div>
         <div class="flex items-center gap-3">
-          <span class="w-8 text-xs text-gray-500">md</span>
+          <span class="w-8 text-xs text-foreground-muted">md</span>
           <VSegmentedControl
             v-model="md"
             aria-label="内容状态（md）"

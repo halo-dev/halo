@@ -29,23 +29,23 @@ const meta: Meta<typeof VModal> = {
         :show-close="args.showClose"
       >
         <template #actions>
-          <button class="inline-flex h-7 w-7 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100">
+          <button class="inline-flex h-7 w-7 items-center justify-center rounded-full text-foreground-secondary hover:bg-surface-muted">
             <IconArrowLeft />
           </button>
-          <button class="inline-flex h-7 w-7 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100">
+          <button class="inline-flex h-7 w-7 items-center justify-center rounded-full text-foreground-secondary hover:bg-surface-muted">
             <IconArrowRight />
           </button>
         </template>
 
         <article class="space-y-4">
           <div>
-            <div class="text-xs font-medium uppercase text-gray-400">文章预览</div>
-            <h3 class="mt-2 text-lg font-semibold text-gray-900">Halo 主题开发工作流</h3>
-            <p class="mt-2 text-sm leading-6 text-gray-600">
+            <div class="text-xs font-medium uppercase text-foreground-subtle">文章预览</div>
+            <h3 class="mt-2 text-lg font-semibold text-foreground">Halo 主题开发工作流</h3>
+            <p class="mt-2 text-sm leading-6 text-foreground-secondary">
               这是一段用于预览弹窗排版的正文内容，展示标题、正文和操作区在中等宽度下的布局。
             </p>
           </div>
-          <div class="rounded bg-gray-50 p-4 text-sm text-gray-600">
+          <div class="rounded bg-surface-subtle p-4 text-sm text-foreground-secondary">
             当前预览不会改变文章状态，关闭弹窗后可以继续编辑草稿。
           </div>
         </article>
@@ -120,7 +120,7 @@ export const ConfirmBeforeClose: Story = {
         v-bind="args"
         :before-close="beforeClose"
       >
-        <p class="text-sm text-gray-600">
+        <p class="text-sm text-foreground-secondary">
           点击关闭按钮、遮罩或按 Esc 时都会先执行 beforeClose。
         </p>
         <template #footer>

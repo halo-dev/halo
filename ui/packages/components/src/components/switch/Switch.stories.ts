@@ -95,22 +95,22 @@ export const SettingsPanel: Story = {
           <div class="space-y-4">
             <div class="flex items-center justify-between gap-4">
               <div>
-                <div class="text-sm font-medium text-gray-900">评论审核</div>
-                <div class="mt-1 text-xs text-gray-500">新评论需要审核后才会展示。</div>
+                <div class="text-sm font-medium text-foreground">评论审核</div>
+                <div class="mt-1 text-xs text-foreground-muted">新评论需要审核后才会展示。</div>
               </div>
               <VSwitch v-model="commentReview" />
             </div>
             <div class="flex items-center justify-between gap-4">
               <div>
-                <div class="text-sm font-medium text-gray-900">邮件通知</div>
-                <div class="mt-1 text-xs text-gray-500">有新评论时通知站点管理员。</div>
+                <div class="text-sm font-medium text-foreground">邮件通知</div>
+                <div class="mt-1 text-xs text-foreground-muted">有新评论时通知站点管理员。</div>
               </div>
               <VSwitch v-model="emailNotice" />
             </div>
             <div class="flex items-center justify-between gap-4">
               <div>
-                <div class="text-sm font-medium text-gray-900">同步状态</div>
-                <div class="mt-1 text-xs text-gray-500">正在保存远程通知设置。</div>
+                <div class="text-sm font-medium text-foreground">同步状态</div>
+                <div class="mt-1 text-xs text-foreground-muted">正在保存远程通知设置。</div>
               </div>
               <VSwitch v-model="syncing" loading />
             </div>

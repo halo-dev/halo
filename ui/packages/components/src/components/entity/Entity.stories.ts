@@ -54,7 +54,7 @@ const meta: Meta<typeof VEntity> = {
       return { args, posts };
     },
     template: `
-      <div class="max-w-4xl rounded border border-gray-100 bg-white">
+      <div class="max-w-4xl rounded border border-border bg-surface">
         <VEntityContainer>
           <VEntity
             v-for="post in posts"
@@ -62,14 +62,14 @@ const meta: Meta<typeof VEntity> = {
             :is-selected="args.isSelected && post.selected"
           >
             <template #checkbox>
-              <input class="h-4 w-4 rounded border-gray-300 text-primary" type="checkbox" :checked="post.selected" />
+              <input class="h-4 w-4 rounded border-border-strong text-primary" type="checkbox" :checked="post.selected" />
             </template>
             <template #start>
               <VAvatar :alt="post.title" circle size="sm" />
               <VEntityField :title="post.title" :description="post.description" :max-width="260">
                 <template #title>
                   <div class="inline-flex min-w-0 items-center gap-2">
-                    <span class="truncate text-sm font-medium text-gray-900">
+                    <span class="truncate text-sm font-medium text-foreground">
                       {{ post.title }}
                     </span>
                     <VTag theme="secondary">{{ post.tag }}</VTag>
@@ -79,7 +79,7 @@ const meta: Meta<typeof VEntity> = {
             </template>
             <template #end>
               <VStatusDot :state="post.status" :text="post.statusText" />
-              <span class="hidden text-xs text-gray-400 md:inline">刚刚更新</span>
+              <span class="hidden text-xs text-foreground-subtle md:inline">刚刚更新</span>
             </template>
             <template #dropdownItems>
               <VDropdownItem>编辑</VDropdownItem>
@@ -124,7 +124,7 @@ export const WithFooter: Story = {
       return { args };
     },
     template: `
-      <div class="max-w-4xl rounded border border-gray-100 bg-white">
+      <div class="max-w-4xl rounded border border-border bg-surface">
         <VEntityContainer>
           <VEntity
             v-for="index in 3"
@@ -138,7 +138,7 @@ export const WithFooter: Story = {
               />
             </template>
             <template v-if="index === 3" #footer>
-              <div class="px-4 py-3 text-sm text-gray-500">共 3 条记录</div>
+              <div class="px-4 py-3 text-sm text-foreground-muted">共 3 条记录</div>
             </template>
           </VEntity>
         </VEntityContainer>

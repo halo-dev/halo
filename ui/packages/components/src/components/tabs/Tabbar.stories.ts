@@ -98,8 +98,8 @@ export const FlushCardHeader: Story = {
       return { activeId, items };
     },
     template: `
-      <div class="max-w-sm rounded-base bg-white shadow-xs ring-1 ring-[#eaecf0]">
-        <div class="flex border-b border-[#eaecf0]">
+      <div class="max-w-sm rounded-base bg-surface shadow-xs ring-1 ring-border">
+        <div class="flex border-b border-border">
           <VTabbar
             v-model:activeId="activeId"
             :items="items"
@@ -108,7 +108,7 @@ export const FlushCardHeader: Story = {
             type="outline"
           />
         </div>
-        <div class="p-4 text-sm text-gray-500">卡片内容</div>
+        <div class="p-4 text-sm text-foreground-muted">卡片内容</div>
       </div>
     `,
   }),

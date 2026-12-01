@@ -172,8 +172,8 @@ export const CustomOption: Story = {
           <template #option="{ option }">
             <VAvatar size="sm" circle aria-hidden="true" :alt="option.label" :src="'https://api.dicebear.com/9.x/bottts/svg?seed=' + option.value" />
             <div class="flex min-w-0 flex-1 flex-col">
-              <span class="truncate text-sm text-gray-700">{{ option.label }}</span>
-              <span class="truncate text-xs text-gray-500">{{ option.description }}</span>
+              <span class="truncate text-sm text-foreground-secondary">{{ option.label }}</span>
+              <span class="truncate text-xs text-foreground-muted">{{ option.description }}</span>
             </div>
           </template>
         </VFilterDropdown>
