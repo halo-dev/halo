@@ -503,7 +503,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-arrow {
-      @apply focus-visible:ring-primary pointer-events-auto mx-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden active:bg-gray-200;
+      @apply focus-visible:ring-primary border-border bg-surface pointer-events-auto mx-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border text-gray-500 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden active:bg-gray-200;
 
       svg {
         @apply h-4 w-4;
@@ -642,11 +642,11 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
       @apply rounded-xs px-6 py-1 text-gray-600;
 
       &.tabbar-item-active {
-        @apply bg-white text-gray-900 shadow-xs;
+        @apply bg-surface text-gray-900 shadow-xs;
       }
 
       &:not(.is-disabled):hover {
-        @apply bg-white;
+        @apply bg-surface;
       }
 
       &.is-disabled {

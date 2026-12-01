@@ -89,7 +89,7 @@ const handleSaveConfigMap = async (data: Record<string, unknown>) => {
 
     <HasPermission v-if="!isLoading" :permissions="['*']">
       <StickyBlock
-        class="rounded-b-base -mx-4 -mb-4 rounded-t-lg bg-white p-4 pt-5"
+        class="rounded-b-base bg-surface -mx-4 -mb-4 rounded-t-lg p-4 pt-5"
         position="bottom"
       >
         <VButton

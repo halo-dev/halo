@@ -202,7 +202,7 @@ const handleDiffScroll = () => {
         class="h-full w-full"
         @scroll="handleOldScroll"
       >
-        <div class="sticky top-0 border-b bg-white px-4 py-3">
+        <div class="bg-surface sticky top-0 border-b px-4 py-3">
           {{ $t("core.snapshots.diff_mode.old_version") }}
         </div>
         <div
@@ -216,7 +216,7 @@ const handleDiffScroll = () => {
         class="h-full w-full"
         @scroll="handleNewScroll"
       >
-        <div class="sticky top-0 border-b bg-white px-4 py-3">
+        <div class="bg-surface sticky top-0 border-b px-4 py-3">
           {{ $t("core.snapshots.diff_mode.new_version") }}
         </div>
         <div
@@ -230,7 +230,7 @@ const handleDiffScroll = () => {
         @scroll="handleDiffScroll"
       >
         <div
-          class="sticky top-0 flex items-center gap-2 border-b bg-white px-4 py-3"
+          class="bg-surface sticky top-0 flex items-center gap-2 border-b px-4 py-3"
         >
           <span>{{ $t("core.snapshots.diff_mode.diff") }}</span>
           <VTooltipComponent theme="dropdown" :triggers="['hover']">
@@ -238,13 +238,13 @@ const handleDiffScroll = () => {
             <template #popper>
               <div class="w-52">
                 <ul class="flex flex-col gap-2">
-                  <li class="rounded bg-[#ffe6e6] px-1 py-0.5 line-through">
+                  <li class="bg-danger-soft rounded px-1 py-0.5 line-through">
                     {{ $t("core.snapshots.diff_mode.legend.removed") }}
                   </li>
-                  <li class="rounded bg-[#e6ffe6] px-1 py-0.5">
+                  <li class="bg-success-soft rounded px-1 py-0.5">
                     {{ $t("core.snapshots.diff_mode.legend.added") }}
                   </li>
-                  <li class="rounded bg-[#e6f2ff] px-1 py-0.5">
+                  <li class="bg-info-soft rounded px-1 py-0.5">
                     {{ $t("core.snapshots.diff_mode.legend.modified") }}
                   </li>
                 </ul>
@@ -323,16 +323,16 @@ const handleDiffScroll = () => {
   }
 
   .vdd-removed {
-    background-color: #ffe6e6;
+    background-color: var(--ui-color-danger-soft);
     text-decoration: line-through;
   }
 
   .vdd-added {
-    background-color: #e6ffe6;
+    background-color: var(--ui-color-success-soft);
   }
 
   .vdd-modified {
-    background-color: #e6f2ff;
+    background-color: var(--ui-color-info-soft);
   }
 }
 </style>

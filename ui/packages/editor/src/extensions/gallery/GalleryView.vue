@@ -338,7 +338,7 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
                   )
                 "
                 aria-label="Delete"
-                class="text-grey-900 group pointer-events-none relative flex size-8 cursor-pointer items-center justify-center rounded-md bg-white/90 transition-all group-focus-within/actions:pointer-events-auto group-hover/image:pointer-events-auto hover:bg-white hover:text-black active:!bg-white/80 [@media(hover:none)]:pointer-events-auto"
+                class="text-foreground group bg-surface/90 hover:bg-surface active:!bg-surface/80 pointer-events-none relative flex size-8 cursor-pointer items-center justify-center rounded-md transition-all group-focus-within/actions:pointer-events-auto group-hover/image:pointer-events-auto [@media(hover:none)]:pointer-events-auto"
                 type="button"
                 @click.stop="removeImage(groupIndex * groupSize + imgIndex)"
               >

@@ -900,7 +900,7 @@ defineExpose({
         </div>
         <div v-if="showSearch" class="border-b border-gray-100 p-3">
           <div
-            class="focus-within:border-primary focus-within:ring-primary relative flex h-9 items-center rounded-md border border-gray-300 bg-white transition focus-within:ring-1"
+            class="focus-within:border-ring focus-within:ring-ring border-input bg-surface relative flex h-9 items-center rounded-md border transition focus-within:ring-1"
           >
             <IconSearch
               class="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-gray-400"
@@ -1004,7 +1004,7 @@ defineExpose({
               </slot>
               <span
                 v-if="isRowSelected(row)"
-                class="text-primary ml-auto flex h-5 w-5 shrink-0 items-center justify-center"
+                class="text-primary-strong ml-auto flex h-5 w-5 shrink-0 items-center justify-center"
                 aria-hidden="true"
               >
                 <IconCheck class="h-4 w-4" />

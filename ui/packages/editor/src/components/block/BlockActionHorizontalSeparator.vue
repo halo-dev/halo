@@ -6,7 +6,7 @@
 @reference "../../styles/tailwind.css";
 
 .editor-block__actions-horizontal-separator {
-  @apply my-1.5 w-full bg-slate-200;
+  @apply bg-border my-1.5 w-full;
   height: 1px;
 }
 </style>

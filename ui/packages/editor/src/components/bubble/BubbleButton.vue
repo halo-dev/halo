@@ -34,7 +34,7 @@ const onlyIcon = computed(() => {
     }"
     type="button"
     :class="[
-      { 'bg-gray-200 !text-black': isActive },
+      { 'bg-surface-muted !text-foreground': isActive },
       { 'size-8': onlyIcon },
       { 'h-8 gap-1 px-1': !onlyIcon },
     ]"

@@ -188,7 +188,7 @@ function handleClick(event: MouseEvent) {
   gap: var(--btn-gap, theme("spacing.2"));
   background-color: var(--btn-bg, transparent) !important;
   color: var(--btn-color, inherit);
-  border: var(--btn-border, 1px solid #d9d9d9);
+  border: var(--btn-border, 1px solid var(--ui-color-input));
 
   &:hover {
     opacity: 0.9;
@@ -196,7 +196,7 @@ function handleClick(event: MouseEvent) {
   }
 
   &:focus-visible {
-    outline: 2px solid theme("colors.primary");
+    outline: 2px solid theme("colors.ring");
     outline-offset: 2px;
   }
 
@@ -227,7 +227,7 @@ function handleClick(event: MouseEvent) {
   .btn-icon {
     height: var(--btn-icon-size, theme("spacing.4"));
     width: var(--btn-icon-size, theme("spacing.4"));
-    color: var(--btn-icon-color, #fff);
+    color: var(--btn-icon-color, currentColor);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -291,7 +291,7 @@ function handleClick(event: MouseEvent) {
 .btn-default {
   --btn-bg: transparent;
   --btn-color: inherit;
-  --btn-border: 1px solid #d9d9d9;
+  --btn-border: 1px solid var(--ui-color-input);
   --btn-hover-bg: theme("colors.gray.100");
   --btn-active-bg: theme("colors.gray.200");
   --btn-icon-color: theme("colors.secondary");
@@ -299,29 +299,29 @@ function handleClick(event: MouseEvent) {
 
 .btn-primary {
   --btn-bg: theme("colors.primary");
-  --btn-color: #fff;
+  --btn-color: theme("colors.primary-foreground");
   --btn-border: none;
   --btn-hover-bg: theme("colors.primary");
   --btn-active-bg: theme("colors.primary");
-  --btn-icon-color: #fff;
+  --btn-icon-color: theme("colors.primary-foreground");
 }
 
 .btn-secondary {
   --btn-bg: theme("colors.secondary");
-  --btn-color: #fff;
+  --btn-color: theme("colors.secondary-foreground");
   --btn-border: none;
   --btn-hover-bg: theme("colors.secondary");
   --btn-active-bg: theme("colors.secondary");
-  --btn-icon-color: #fff;
+  --btn-icon-color: theme("colors.secondary-foreground");
 }
 
 .btn-danger {
   --btn-bg: theme("colors.danger");
-  --btn-color: #fff;
+  --btn-color: theme("colors.danger-foreground");
   --btn-border: none;
   --btn-hover-bg: theme("colors.danger");
   --btn-active-bg: theme("colors.danger");
-  --btn-icon-color: #fff;
+  --btn-icon-color: theme("colors.danger-foreground");
 }
 
 .btn-ghost {
@@ -337,10 +337,10 @@ function handleClick(event: MouseEvent) {
 }
 
 .btn-ghost.btn-primary {
-  --btn-color: theme("colors.primary");
+  --btn-color: theme("colors.primary-strong");
   --btn-hover-bg: theme("colors.primary / 10%");
   --btn-active-bg: theme("colors.primary / 15%");
-  --btn-icon-color: theme("colors.primary");
+  --btn-icon-color: theme("colors.primary-strong");
 }
 
 .btn-ghost.btn-secondary {
@@ -367,12 +367,12 @@ function handleClick(event: MouseEvent) {
 }
 
 .btn-soft.btn-primary {
-  --btn-bg: theme("colors.primary / 10%");
-  --btn-color: theme("colors.primary");
+  --btn-bg: theme("colors.primary-soft");
+  --btn-color: theme("colors.primary-strong");
   --btn-border: none;
   --btn-hover-bg: theme("colors.primary / 15%");
   --btn-active-bg: theme("colors.primary / 20%");
-  --btn-icon-color: theme("colors.primary");
+  --btn-icon-color: theme("colors.primary-strong");
 }
 
 .btn-soft.btn-secondary {

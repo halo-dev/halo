@@ -249,7 +249,7 @@ watch([() => props.page, totalPages], clampPage);
 @reference "../../styles/tailwind.css";
 
 .pagination {
-  @apply flex flex-1 items-center gap-2 bg-white;
+  @apply bg-surface flex flex-1 items-center gap-2;
 
   .pagination__total {
     @apply hidden text-sm text-gray-500 sm:block;
@@ -264,7 +264,7 @@ watch([() => props.page, totalPages], clampPage);
   }
 
   .pagination__btn {
-    @apply rounded-base focus-visible:ring-primary relative inline-flex h-8 cursor-pointer items-center border border-gray-300 bg-white px-2 py-1.5 text-sm font-medium text-gray-500 outline-hidden focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset hover:enabled:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
+    @apply rounded-base focus-visible:ring-ring border-input bg-surface relative inline-flex h-8 cursor-pointer items-center border px-2 py-1.5 text-sm font-medium text-gray-500 outline-hidden focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset hover:enabled:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
 
     &.pagination__btn--prev {
       @apply rounded-r-none;
@@ -280,7 +280,7 @@ watch([() => props.page, totalPages], clampPage);
   }
 
   .pagination__select {
-    @apply rounded-base focus:border-primary focus-visible:ring-primary h-8 cursor-pointer border border-solid border-gray-300 bg-white px-2 py-0 pr-10 text-sm text-gray-800 outline-hidden focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
+    @apply rounded-base focus:border-ring focus-visible:ring-ring border-input bg-surface h-8 cursor-pointer border border-solid px-2 py-0 pr-10 text-sm text-gray-800 outline-hidden focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
   }
 
   .pagination__select-label {

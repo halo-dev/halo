@@ -150,7 +150,7 @@ const canViewAttachment = computed(() => {
       v-for="(item, index) in currentValue"
       :key="item"
       data-draggable="true"
-      class="group/attachment-item relative overflow-hidden rounded-lg border bg-white"
+      class="group/attachment-item bg-surface relative overflow-hidden rounded-lg border"
       :style="{ width: width, aspectRatio: aspectRatio }"
     >
       <AttachmentPreview :url="item" />
@@ -216,7 +216,7 @@ const canViewAttachment = computed(() => {
         class="group/trigger hover:border-primary inline-flex size-full items-center justify-center rounded-lg border border-dashed transition-colors"
       >
         <IconAddCircle
-          class="group-hover/trigger:text-primary text-gray-600 transition-colors"
+          class="group-hover/trigger:text-primary-strong text-gray-600 transition-colors"
         />
       </button>
       <template #popper>

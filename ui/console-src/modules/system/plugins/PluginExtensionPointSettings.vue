@@ -75,7 +75,7 @@ watch(
       <div class="flex h-full divide-x">
         <div class="w-72 flex-none">
           <div
-            class="sticky top-0 z-10 flex h-12 items-center border-b bg-white px-4"
+            class="bg-surface sticky top-0 z-10 flex h-12 items-center border-b px-4"
           >
             <h2 class="font-semibold text-gray-900">
               {{
@@ -122,7 +122,7 @@ watch(
         </div>
         <div class="flex min-w-0 flex-1 shrink flex-col overflow-auto">
           <div
-            class="sticky top-0 z-10 flex h-12 items-center space-x-3 border-b bg-white px-4"
+            class="bg-surface sticky top-0 z-10 flex h-12 items-center space-x-3 border-b px-4"
           >
             <h2 class="font-semibold text-gray-900">
               {{ selectedExtensionPointDefinition?.spec.displayName }}

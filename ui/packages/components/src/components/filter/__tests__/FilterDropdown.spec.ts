@@ -110,8 +110,9 @@ describe("FilterDropdown", () => {
     const button = wrapper.get("button");
 
     expect(button.classes()).toContain("border");
-    expect(button.classes()).toContain("bg-white");
-    expect(button.classes()).toContain("border-gray-300");
+    expect(button.classes()).toContain("border-input");
+    expect(button.classes()).toContain("bg-surface");
+    expect(button.classes()).not.toContain("border-gray-300");
   });
 
   it("highlights the trigger while the panel is open", async () => {

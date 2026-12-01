@@ -172,7 +172,7 @@ const handleScrollIntoView = () => {
         <div
           class="select-input box-border grid size-full cursor-pointer items-center rounded-md px-3 text-sm"
           :class="{
-            'bg-white': isFocus,
+            'bg-surface': isFocus,
             'border-[1px]': isFocus,
           }"
           @click.stop="inputRef?.focus()"
@@ -198,17 +198,17 @@ const handleScrollIntoView = () => {
     </div>
 
     <template #content>
-      <div class="bg-white">
+      <div class="bg-surface">
         <div ref="select" class="select max-h-64 cursor-pointer p-1">
           <template v-if="filterOptions && filterOptions.length > 0">
             <div
               v-for="(option, index) in filterOptions"
               :key="option.value"
               :index="index"
-              class="flex h-8 w-full items-center rounded-md px-3 py-1 text-base hover:bg-zinc-100"
+              class="hover:bg-surface-subtle flex h-8 w-full items-center rounded-md px-3 py-1 text-base"
               :class="{
-                'bg-zinc-200': option.value === value,
-                'bg-zinc-100': selectedIndex === index,
+                'bg-surface-muted': option.value === value,
+                'bg-surface-subtle': selectedIndex === index,
               }"
               @mousedown="handleSelectOption(option)"
             >

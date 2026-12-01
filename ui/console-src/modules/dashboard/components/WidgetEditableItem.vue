@@ -64,7 +64,7 @@ function handleSaveConfig(config: Record<string, unknown>) {
     >
       <ActionButton
         v-if="widgetDefinition?.configFormKitSchema"
-        class="bg-black"
+        class="bg-inverse"
         @click="configModalVisible = true"
       >
         <IconSettings />

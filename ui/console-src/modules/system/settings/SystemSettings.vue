@@ -102,7 +102,7 @@ provide<Ref<Setting | undefined>>("setting", setting);
           type="outline"
         ></VTabbar>
       </template>
-      <div class="rounded-b-base bg-white">
+      <div class="rounded-b-base bg-surface">
         <template v-for="tab in tabs" :key="tab.id">
           <component :is="tab.component" v-if="activeTab === tab.id" />
         </template>

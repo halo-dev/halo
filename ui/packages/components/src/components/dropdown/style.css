@@ -2,7 +2,19 @@
 
 .v-popper--theme-dropdown {
   .v-popper__inner {
+    background: var(--ui-color-surface);
+    color: var(--ui-color-foreground);
+    border-color: var(--ui-color-border);
+    box-shadow: var(--ui-shadow-lg);
     padding: theme("spacing[1.5]");
+  }
+
+  .v-popper__arrow-inner {
+    border-color: var(--ui-color-surface);
+  }
+
+  .v-popper__arrow-outer {
+    border-color: var(--ui-color-border);
   }
 }
 

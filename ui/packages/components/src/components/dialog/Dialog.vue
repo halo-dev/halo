@@ -295,7 +295,7 @@ defineExpose({
 @reference "../../styles/tailwind.css";
 
 .dialog-overlay {
-  @apply fixed inset-0 z-[2000] bg-gray-500/75;
+  @apply bg-overlay fixed inset-0 z-[2000];
 
   &[data-state="open"] {
     animation: dialog-overlay-in 200ms ease-out;
@@ -307,7 +307,7 @@ defineExpose({
 }
 
 .dialog-content {
-  @apply rounded-base fixed top-1/2 left-1/2 z-[2000] flex w-[calc(100vw-20px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden bg-white shadow-xl outline-hidden;
+  @apply rounded-base bg-surface fixed top-1/2 left-1/2 z-[2000] flex w-[calc(100vw-20px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden shadow-xl outline-hidden;
   max-height: calc(100dvh - 20px);
 
   &[data-state="open"] {

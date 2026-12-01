@@ -86,6 +86,7 @@
     "scroll-into-view-if-needed": "^3.1.0"
   },
   "devDependencies": {
+    "@halo-dev/design-tokens": "workspace:*",
     "@types/linkifyjs": "^2.1.7",
     "vitest": "catalog:"
   },

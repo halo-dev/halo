@@ -126,7 +126,7 @@ const editFormId = `icon-edit-form-${utils.id.uuid()}`;
       <button
         v-tooltip="$t('core.formkit.iconify.placeholder')"
         type="button"
-        class="inline-flex h-9 items-center justify-center rounded-lg border bg-white px-2 transition-all hover:bg-gray-50 hover:shadow active:bg-gray-100"
+        class="bg-surface inline-flex h-9 items-center justify-center rounded-lg border px-2 transition-all hover:bg-gray-50 hover:shadow active:bg-gray-100"
         :aria-label="$t('core.formkit.iconify.placeholder')"
       >
         <div

@@ -289,8 +289,8 @@ function getRelativeLuminance(hex: string): number {
   min-inline-size: 0;
   max-inline-size: min(var(--tag-max-width, 12rem), 100%);
   padding-inline: 8px;
-  border: 1px solid #d9d9d9;
-  border-radius: theme("borderRadius.base");
+  border: 1px solid var(--ui-color-input);
+  border-radius: var(--ui-radius);
   background: transparent;
   color: inherit;
   font-size: 12px;
@@ -356,7 +356,7 @@ function getRelativeLuminance(hex: string): number {
   }
 
   &.tag-rounded {
-    border-radius: theme("borderRadius.full");
+    border-radius: 9999px;
   }
 
   .tag-content {
@@ -412,131 +412,131 @@ function getRelativeLuminance(hex: string): number {
 
   &.tag-default {
     background: transparent;
-    border-color: #d9d9d9;
+    border-color: var(--ui-color-input);
     color: inherit;
   }
 
   &.tag-primary {
-    background: theme("colors.primary");
-    border-color: theme("colors.primary");
-    color: theme("colors.secondary");
+    background: var(--ui-color-primary);
+    border-color: var(--ui-color-primary);
+    color: var(--ui-color-primary-foreground);
   }
 
   &.tag-secondary {
-    background: theme("colors.secondary");
-    border-color: theme("colors.secondary");
-    color: #fff;
+    background: var(--ui-color-secondary);
+    border-color: var(--ui-color-secondary);
+    color: var(--ui-color-secondary-foreground);
   }
 
   &.tag-danger {
-    background: theme("colors.danger");
-    border-color: theme("colors.danger");
-    color: #fff;
+    background: var(--ui-color-danger);
+    border-color: var(--ui-color-danger);
+    color: var(--ui-color-danger-foreground);
   }
 
   &.tag-success {
-    background: theme("colors.success");
-    border-color: theme("colors.success");
-    color: #fff;
+    background: var(--ui-color-success);
+    border-color: var(--ui-color-success);
+    color: var(--ui-color-success-foreground);
   }
 
   &.tag-warning {
-    background: theme("colors.warning");
-    border-color: theme("colors.warning");
-    color: #fff;
+    background: var(--ui-color-warning);
+    border-color: var(--ui-color-warning);
+    color: var(--ui-color-warning-foreground);
   }
 
   &.tag-info {
-    background: theme("colors.info");
-    border-color: theme("colors.info");
-    color: #fff;
+    background: var(--ui-color-info);
+    border-color: var(--ui-color-info);
+    color: var(--ui-color-info-foreground);
   }
 
   &.tag-soft {
     &.tag-default {
-      background: theme("colors.gray.100");
-      border-color: theme("colors.gray.100");
-      color: theme("colors.gray.700");
+      background: var(--ui-color-surface-muted);
+      border-color: var(--ui-color-surface-muted);
+      color: var(--ui-color-foreground-secondary);
     }
 
     &.tag-primary {
-      background: theme("colors.primary-soft");
-      border-color: theme("colors.primary-soft");
-      color: theme("colors.secondary");
+      background: var(--ui-color-primary-soft);
+      border-color: var(--ui-color-primary-soft);
+      color: var(--ui-color-primary-strong);
     }
 
     &.tag-secondary {
-      background: theme("colors.secondary-soft");
-      border-color: theme("colors.secondary-soft");
-      color: theme("colors.secondary");
+      background: var(--ui-color-secondary-soft);
+      border-color: var(--ui-color-secondary-soft);
+      color: var(--ui-color-secondary-strong);
     }
 
     &.tag-danger {
-      background: theme("colors.danger-soft");
-      border-color: theme("colors.danger-soft");
-      color: theme("colors.danger-ink");
+      background: var(--ui-color-danger-soft);
+      border-color: var(--ui-color-danger-soft);
+      color: var(--ui-color-danger-strong);
     }
 
     &.tag-success {
-      background: theme("colors.success-soft");
-      border-color: theme("colors.success-soft");
-      color: theme("colors.success");
+      background: var(--ui-color-success-soft);
+      border-color: var(--ui-color-success-soft);
+      color: var(--ui-color-success-strong);
     }
 
     &.tag-warning {
-      background: theme("colors.warning-soft");
-      border-color: theme("colors.warning-soft");
-      color: theme("colors.warning");
+      background: var(--ui-color-warning-soft);
+      border-color: var(--ui-color-warning-soft);
+      color: var(--ui-color-warning-strong);
     }
 
     &.tag-info {
-      background: theme("colors.info-soft");
-      border-color: theme("colors.info-soft");
-      color: theme("colors.info");
+      background: var(--ui-color-info-soft);
+      border-color: var(--ui-color-info-soft);
+      color: var(--ui-color-info-strong);
     }
   }
 
   &.tag-checked {
     &.tag-default {
-      background: theme("colors.gray.600");
-      border-color: theme("colors.gray.600");
-      color: #fff;
+      background: var(--ui-color-secondary);
+      border-color: var(--ui-color-secondary);
+      color: var(--ui-color-secondary-foreground);
     }
 
     &.tag-primary {
-      background: theme("colors.primary");
-      border-color: theme("colors.primary");
-      color: theme("colors.secondary");
+      background: var(--ui-color-primary);
+      border-color: var(--ui-color-primary);
+      color: var(--ui-color-primary-foreground);
     }
 
     &.tag-secondary {
-      background: theme("colors.secondary");
-      border-color: theme("colors.secondary");
-      color: #fff;
+      background: var(--ui-color-secondary);
+      border-color: var(--ui-color-secondary);
+      color: var(--ui-color-secondary-foreground);
     }
 
     &.tag-danger {
-      background: theme("colors.danger");
-      border-color: theme("colors.danger");
-      color: #fff;
+      background: var(--ui-color-danger);
+      border-color: var(--ui-color-danger);
+      color: var(--ui-color-danger-foreground);
     }
 
     &.tag-success {
-      background: theme("colors.success");
-      border-color: theme("colors.success");
-      color: #fff;
+      background: var(--ui-color-success);
+      border-color: var(--ui-color-success);
+      color: var(--ui-color-success-foreground);
     }
 
     &.tag-warning {
-      background: theme("colors.warning");
-      border-color: theme("colors.warning");
-      color: #fff;
+      background: var(--ui-color-warning);
+      border-color: var(--ui-color-warning);
+      color: var(--ui-color-warning-foreground);
     }
 
     &.tag-info {
-      background: theme("colors.info");
-      border-color: theme("colors.info");
-      color: #fff;
+      background: var(--ui-color-info);
+      border-color: var(--ui-color-info);
+      color: var(--ui-color-info-foreground);
     }
   }
 
@@ -548,7 +548,11 @@ function getRelativeLuminance(hex: string): number {
 
   &.tag-custom.tag-checked {
     box-shadow: inset 0 0 0 2px
-      color-mix(in srgb, var(--tag-custom-fg, #fff) 45%, transparent);
+      color-mix(
+        in srgb,
+        var(--tag-custom-fg, var(--ui-color-foreground-inverse)) 45%,
+        transparent
+      );
   }
 
   &.tag-interactive {
@@ -559,8 +563,8 @@ function getRelativeLuminance(hex: string): number {
     }
 
     &.tag-default:hover {
-      background: theme("colors.gray.100");
-      border-color: theme("colors.gray.400");
+      background: var(--ui-color-surface-muted);
+      border-color: var(--ui-color-foreground-muted);
       filter: none;
     }
 
@@ -569,7 +573,7 @@ function getRelativeLuminance(hex: string): number {
     }
 
     &:focus-visible {
-      outline: 2px solid theme("colors.primary-ink");
+      outline: 2px solid var(--ui-color-ring);
       outline-offset: 2px;
     }
   }

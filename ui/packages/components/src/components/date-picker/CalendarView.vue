@@ -90,7 +90,7 @@ function onUpdate(value: DateValue | undefined) {
 const navButtonClasses =
   "inline-flex h-7 w-7 items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40";
 const dayClasses =
-  "inline-flex h-8 w-8 items-center justify-center whitespace-nowrap rounded-md text-sm font-normal text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary data-[today]:font-semibold data-[outside-view]:text-gray-300 data-[disabled]:pointer-events-none data-[disabled]:text-gray-300 data-[unavailable]:text-gray-300 data-[selected]:bg-primary data-[selected]:text-white data-[selected]:hover:bg-primary";
+  "inline-flex h-8 w-8 items-center justify-center whitespace-nowrap rounded-md text-sm font-normal text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary data-[today]:font-semibold data-[outside-view]:text-gray-300 data-[disabled]:pointer-events-none data-[disabled]:text-gray-300 data-[unavailable]:text-gray-300 data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary";
 </script>
 
 <template>

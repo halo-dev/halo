@@ -444,7 +444,7 @@ const isPercentageWidth = computed(() => {
           @on-upload-abort="resetUpload"
         >
           <template #icon>
-            <IconImageAddLine class="text-primary text-xl" />
+            <IconImageAddLine class="text-primary-strong text-xl" />
           </template>
         </EditorLinkObtain>
       </div>

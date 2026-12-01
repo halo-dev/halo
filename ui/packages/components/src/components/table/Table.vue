@@ -936,7 +936,7 @@ defineExpose({
           </template>
         </tr>
       </thead>
-      <tbody class="divide-y divide-gray-100 bg-white" :class="ui.tbody">
+      <tbody class="bg-surface divide-y divide-gray-100" :class="ui.tbody">
         <template v-if="rows.length === 0">
           <tr>
             <td
@@ -986,7 +986,7 @@ defineExpose({
                         'sticky z-[1]',
                         row.getIsSelected()
                           ? 'bg-gray-100'
-                          : 'bg-white group-hover:bg-gray-50',
+                          : 'bg-surface group-hover:bg-gray-50',
                       ]
                     : undefined,
                   getPinBorderClass(cell.column),

@@ -1,0 +1,509 @@
+/*
+ * Halo design tokens
+ *
+ * Public API:
+ * - Components consume semantic tokens (`--ui-color-*`, `--ui-radius-*`) or
+ *   their Tailwind aliases (`bg-surface`, `text-foreground`, `rounded-base`).
+ * - Themes override semantic tokens only. Raw values never leave this file.
+ * - Halo 2.28 ships light mode. Setting `data-theme="dark"` enables the
+ *   pre-built dark palette for development and future adoption.
+ */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --ui-color-background: #eff4f9;
+  --ui-color-surface: #ffffff;
+  --ui-color-surface-subtle: #f9fafb;
+  --ui-color-surface-muted: #f3f4f6;
+  --ui-color-overlay: rgb(15 23 42 / 0.55);
+
+  --ui-color-foreground: #111827;
+  --ui-color-foreground-secondary: #4b5563;
+  --ui-color-foreground-muted: #6b7280;
+  --ui-color-foreground-subtle: #9ca3af;
+  --ui-color-foreground-inverse: #f9fafb;
+  --ui-color-inverse: #111827;
+
+  --ui-color-border: #e5e7eb;
+  --ui-color-border-strong: #d1d5db;
+  --ui-color-input: #d1d5db;
+  --ui-color-ring: #0e7a5f;
+
+  --ui-color-primary: #4ccba0;
+  --ui-color-primary-foreground: #062d23;
+
+  --ui-color-secondary: #0e1731;
+  --ui-color-secondary-foreground: #ffffff;
+
+  --ui-color-danger: #d71d1d;
+  --ui-color-danger-foreground: #ffffff;
+
+  --ui-color-success: #15803d;
+  --ui-color-success-foreground: #ffffff;
+
+  --ui-color-warning: #b45309;
+  --ui-color-warning-foreground: #ffffff;
+
+  --ui-color-info: #3d5a80;
+  --ui-color-info-foreground: #ffffff;
+
+  --ui-color-mix: #000000;
+
+  --ui-radius: 4px;
+  --ui-radius-xs: calc(var(--ui-radius) * 0.5);
+  --ui-radius-sm: var(--ui-radius);
+  --ui-radius-md: calc(var(--ui-radius) * 1.5);
+  --ui-radius-lg: calc(var(--ui-radius) * 2);
+  --ui-radius-xl: calc(var(--ui-radius) * 3);
+  --ui-radius-2xl: calc(var(--ui-radius) * 4);
+  --ui-radius-3xl: calc(var(--ui-radius) * 6);
+
+  --ui-font-sans:
+    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --ui-font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+
+  --ui-shadow-2xs: 0 1px rgb(0 0 0 / 0.05);
+  --ui-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --ui-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --ui-shadow-md:
+    0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --ui-shadow-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --ui-shadow-xl:
+    0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --ui-shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+
+  --ui-focus-ring-width: 2px;
+  --ui-focus-ring-offset: 2px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ui-color-background: #0b1220;
+  --ui-color-surface: #111827;
+  --ui-color-surface-subtle: #172033;
+  --ui-color-surface-muted: #1f2937;
+  --ui-color-overlay: rgb(0 0 0 / 0.7);
+
+  --ui-color-foreground: #f3f4f6;
+  --ui-color-foreground-secondary: #d1d5db;
+  --ui-color-foreground-muted: #9ca3af;
+  --ui-color-foreground-subtle: #6b7280;
+  --ui-color-foreground-inverse: #111827;
+  --ui-color-inverse: #f3f4f6;
+
+  --ui-color-border: #2b3648;
+  --ui-color-border-strong: #3f4b60;
+  --ui-color-input: #3f4b60;
+  --ui-color-ring: #a7f3d8;
+
+  --ui-color-primary: #5ddbb0;
+  --ui-color-primary-foreground: #04231b;
+
+  --ui-color-secondary: #cbd5e1;
+  --ui-color-secondary-foreground: #0e1731;
+
+  --ui-color-danger: #f87171;
+  --ui-color-danger-foreground: #450a0a;
+
+  --ui-color-success: #4ade80;
+  --ui-color-success-foreground: #052e16;
+
+  --ui-color-warning: #fbbf24;
+  --ui-color-warning-foreground: #451a03;
+
+  --ui-color-info: #93c5fd;
+  --ui-color-info-foreground: #172554;
+
+  --ui-color-mix: #ffffff;
+
+  --ui-shadow-2xs: 0 1px rgb(0 0 0 / 0.4);
+  --ui-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.45);
+  --ui-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.5), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+  --ui-shadow-md:
+    0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+  --ui-shadow-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+  --ui-shadow-xl:
+    0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
+  --ui-shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.65);
+}
+
+/*
+ * Derived tokens are declared on every theme scope so a nested
+ * `data-theme="dark"` (for example the Storybook playground) recomputes them
+ * from that scope's base colors instead of inheriting light-mode results.
+ */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --ui-color-primary-soft: color-mix(
+    in oklab,
+    var(--ui-color-primary) 12%,
+    var(--ui-color-surface)
+  );
+  --ui-color-primary-strong: color-mix(
+    in oklab,
+    var(--ui-color-primary) 60%,
+    var(--ui-color-foreground)
+  );
+  --ui-color-primary-hover: color-mix(
+    in oklab,
+    var(--ui-color-primary) 90%,
+    var(--ui-color-mix)
+  );
+  --ui-color-primary-active: color-mix(
+    in oklab,
+    var(--ui-color-primary) 82%,
+    var(--ui-color-mix)
+  );
+
+  --ui-color-secondary-soft: color-mix(
+    in oklab,
+    var(--ui-color-secondary) 12%,
+    var(--ui-color-surface)
+  );
+  --ui-color-secondary-strong: color-mix(
+    in oklab,
+    var(--ui-color-secondary) 60%,
+    var(--ui-color-foreground)
+  );
+  --ui-color-secondary-hover: color-mix(
+    in oklab,
+    var(--ui-color-secondary) 90%,
+    var(--ui-color-mix)
+  );
+  --ui-color-secondary-active: color-mix(
+    in oklab,
+    var(--ui-color-secondary) 82%,
+    var(--ui-color-mix)
+  );
+
+  --ui-color-danger-soft: color-mix(
+    in oklab,
+    var(--ui-color-danger) 12%,
+    var(--ui-color-surface)
+  );
+  --ui-color-danger-strong: color-mix(
+    in oklab,
+    var(--ui-color-danger) 60%,
+    var(--ui-color-foreground)
+  );
+  --ui-color-danger-hover: color-mix(
+    in oklab,
+    var(--ui-color-danger) 90%,
+    var(--ui-color-mix)
+  );
+  --ui-color-danger-active: color-mix(
+    in oklab,
+    var(--ui-color-danger) 82%,
+    var(--ui-color-mix)
+  );
+
+  --ui-color-success-soft: color-mix(
+    in oklab,
+    var(--ui-color-success) 12%,
+    var(--ui-color-surface)
+  );
+  --ui-color-success-strong: color-mix(
+    in oklab,
+    var(--ui-color-success) 60%,
+    var(--ui-color-foreground)
+  );
+
+  --ui-color-warning-soft: color-mix(
+    in oklab,
+    var(--ui-color-warning) 12%,
+    var(--ui-color-surface)
+  );
+  --ui-color-warning-strong: color-mix(
+    in oklab,
+    var(--ui-color-warning) 60%,
+    var(--ui-color-foreground)
+  );
+
+  --ui-color-info-soft: color-mix(
+    in oklab,
+    var(--ui-color-info) 12%,
+    var(--ui-color-surface)
+  );
+  --ui-color-info-strong: color-mix(
+    in oklab,
+    var(--ui-color-info) 60%,
+    var(--ui-color-foreground)
+  );
+
+  --ui-color-link: var(--ui-color-primary-strong);
+  --ui-color-link-hover: var(--ui-color-primary);
+  --ui-color-link-soft: var(--ui-color-primary-soft);
+}
+
+@supports (color: contrast-color(red)) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    --ui-color-primary-foreground: contrast-color(var(--ui-color-primary));
+    --ui-color-secondary-foreground: contrast-color(var(--ui-color-secondary));
+    --ui-color-danger-foreground: contrast-color(var(--ui-color-danger));
+    --ui-color-success-foreground: contrast-color(var(--ui-color-success));
+    --ui-color-warning-foreground: contrast-color(var(--ui-color-warning));
+    --ui-color-info-foreground: contrast-color(var(--ui-color-info));
+  }
+}
+
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  accent-color: var(--ui-color-primary);
+  scrollbar-color: var(--ui-color-foreground-subtle) transparent;
+}
+
+::selection {
+  color: var(--ui-color-foreground);
+  background-color: var(--ui-color-primary-soft);
+}
+
+/*
+ * Map the public variables to Tailwind CSS v4's theme namespace. `inline` is
+ * required so utilities emit `var(--ui-*)` instead of a build-time value.
+ */
+@theme inline {
+  --color-background: var(--ui-color-background);
+  --color-surface: var(--ui-color-surface);
+  --color-surface-subtle: var(--ui-color-surface-subtle);
+  --color-surface-muted: var(--ui-color-surface-muted);
+  --color-overlay: var(--ui-color-overlay);
+  --color-inverse: var(--ui-color-inverse);
+
+  --color-foreground: var(--ui-color-foreground);
+  --color-foreground-secondary: var(--ui-color-foreground-secondary);
+  --color-foreground-muted: var(--ui-color-foreground-muted);
+  --color-foreground-subtle: var(--ui-color-foreground-subtle);
+  --color-foreground-inverse: var(--ui-color-foreground-inverse);
+
+  --color-border: var(--ui-color-border);
+  --color-border-strong: var(--ui-color-border-strong);
+  --color-input: var(--ui-color-input);
+  --color-ring: var(--ui-color-ring);
+
+  --color-primary: var(--ui-color-primary);
+  --color-primary-foreground: var(--ui-color-primary-foreground);
+  --color-primary-soft: var(--ui-color-primary-soft);
+  --color-primary-strong: var(--ui-color-primary-strong);
+  --color-primary-hover: var(--ui-color-primary-hover);
+  --color-primary-active: var(--ui-color-primary-active);
+
+  --color-secondary: var(--ui-color-secondary);
+  --color-secondary-foreground: var(--ui-color-secondary-foreground);
+  --color-secondary-soft: var(--ui-color-secondary-soft);
+  --color-secondary-strong: var(--ui-color-secondary-strong);
+  --color-secondary-hover: var(--ui-color-secondary-hover);
+  --color-secondary-active: var(--ui-color-secondary-active);
+
+  --color-danger: var(--ui-color-danger);
+  --color-danger-foreground: var(--ui-color-danger-foreground);
+  --color-danger-soft: var(--ui-color-danger-soft);
+  --color-danger-strong: var(--ui-color-danger-strong);
+  --color-danger-hover: var(--ui-color-danger-hover);
+  --color-danger-active: var(--ui-color-danger-active);
+
+  --color-success: var(--ui-color-success);
+  --color-success-foreground: var(--ui-color-success-foreground);
+  --color-success-soft: var(--ui-color-success-soft);
+  --color-success-strong: var(--ui-color-success-strong);
+
+  --color-warning: var(--ui-color-warning);
+  --color-warning-foreground: var(--ui-color-warning-foreground);
+  --color-warning-soft: var(--ui-color-warning-soft);
+  --color-warning-strong: var(--ui-color-warning-strong);
+
+  --color-info: var(--ui-color-info);
+  --color-info-foreground: var(--ui-color-info-foreground);
+  --color-info-soft: var(--ui-color-info-soft);
+  --color-info-strong: var(--ui-color-info-strong);
+
+  --color-link: var(--ui-color-link);
+  --color-link-hover: var(--ui-color-link-hover);
+  --color-link-soft: var(--ui-color-link-soft);
+
+  --radius-xs: var(--ui-radius-xs);
+  --radius-sm: var(--ui-radius-sm);
+  --radius-md: var(--ui-radius-md);
+  --radius-lg: var(--ui-radius-lg);
+  --radius-xl: var(--ui-radius-xl);
+  --radius-2xl: var(--ui-radius-2xl);
+  --radius-3xl: var(--ui-radius-3xl);
+  --radius-base: var(--ui-radius);
+
+  --font-sans: var(--ui-font-sans);
+  --font-mono: var(--ui-font-mono);
+
+  --shadow-2xs: var(--ui-shadow-2xs);
+  --shadow-xs: var(--ui-shadow-xs);
+  --shadow-sm: var(--ui-shadow-sm);
+  --shadow-md: var(--ui-shadow-md);
+  --shadow-lg: var(--ui-shadow-lg);
+  --shadow-xl: var(--ui-shadow-xl);
+  --shadow-2xl: var(--ui-shadow-2xl);
+
+  /*
+   * Neutral and state palettes are aliases, not a second theme API. This keeps
+   * legacy `gray-*` and state utilities inside the same theme without requiring
+   * every page to be migrated before runtime theming and dark mode work.
+   */
+  --color-gray-50: var(--ui-color-surface-subtle);
+  --color-gray-100: var(--ui-color-surface-muted);
+  --color-gray-200: var(--ui-color-border);
+  --color-gray-300: var(--ui-color-border-strong);
+  --color-gray-400: var(--ui-color-foreground-subtle);
+  --color-gray-500: var(--ui-color-foreground-muted);
+  --color-gray-600: var(--ui-color-foreground-secondary);
+  --color-gray-700: var(--ui-color-foreground-secondary);
+  --color-gray-800: var(--ui-color-foreground);
+  --color-gray-900: var(--ui-color-foreground);
+  --color-gray-950: var(--ui-color-foreground);
+
+  --color-green-50: var(--ui-color-success-soft);
+  --color-green-100: var(--ui-color-success-soft);
+  --color-green-200: color-mix(
+    in oklab,
+    var(--ui-color-success) 30%,
+    var(--ui-color-surface)
+  );
+  --color-green-300: color-mix(
+    in oklab,
+    var(--ui-color-success) 45%,
+    var(--ui-color-surface)
+  );
+  --color-green-400: color-mix(
+    in oklab,
+    var(--ui-color-success) 65%,
+    var(--ui-color-surface)
+  );
+  --color-green-500: var(--ui-color-success);
+  --color-green-600: var(--ui-color-success);
+  --color-green-700: var(--ui-color-success-strong);
+  --color-green-800: var(--ui-color-success-strong);
+  --color-green-900: var(--ui-color-success-strong);
+  --color-green-950: var(--ui-color-success-strong);
+
+  --color-red-50: var(--ui-color-danger-soft);
+  --color-red-100: var(--ui-color-danger-soft);
+  --color-red-200: color-mix(
+    in oklab,
+    var(--ui-color-danger) 30%,
+    var(--ui-color-surface)
+  );
+  --color-red-300: color-mix(
+    in oklab,
+    var(--ui-color-danger) 45%,
+    var(--ui-color-surface)
+  );
+  --color-red-400: color-mix(
+    in oklab,
+    var(--ui-color-danger) 65%,
+    var(--ui-color-surface)
+  );
+  --color-red-500: var(--ui-color-danger);
+  --color-red-600: var(--ui-color-danger);
+  --color-red-700: var(--ui-color-danger-strong);
+  --color-red-800: var(--ui-color-danger-strong);
+  --color-red-900: var(--ui-color-danger-strong);
+  --color-red-950: var(--ui-color-danger-strong);
+
+  --color-orange-50: var(--ui-color-warning-soft);
+  --color-orange-100: var(--ui-color-warning-soft);
+  --color-orange-200: color-mix(
+    in oklab,
+    var(--ui-color-warning) 30%,
+    var(--ui-color-surface)
+  );
+  --color-orange-300: color-mix(
+    in oklab,
+    var(--ui-color-warning) 45%,
+    var(--ui-color-surface)
+  );
+  --color-orange-400: color-mix(
+    in oklab,
+    var(--ui-color-warning) 65%,
+    var(--ui-color-surface)
+  );
+  --color-orange-500: var(--ui-color-warning);
+  --color-orange-600: var(--ui-color-warning);
+  --color-orange-700: var(--ui-color-warning-strong);
+  --color-orange-800: var(--ui-color-warning-strong);
+  --color-orange-900: var(--ui-color-warning-strong);
+  --color-orange-950: var(--ui-color-warning-strong);
+
+  --color-yellow-50: var(--ui-color-warning-soft);
+  --color-yellow-100: var(--ui-color-warning-soft);
+  --color-yellow-200: color-mix(
+    in oklab,
+    var(--ui-color-warning) 30%,
+    var(--ui-color-surface)
+  );
+  --color-yellow-500: var(--ui-color-warning);
+  --color-yellow-600: var(--ui-color-warning);
+  --color-yellow-700: var(--ui-color-warning-strong);
+  --color-yellow-800: var(--ui-color-warning-strong);
+  --color-yellow-900: var(--ui-color-warning-strong);
+
+  --color-sky-50: var(--ui-color-info-soft);
+  --color-sky-100: var(--ui-color-info-soft);
+  --color-sky-200: color-mix(
+    in oklab,
+    var(--ui-color-info) 30%,
+    var(--ui-color-surface)
+  );
+  --color-sky-300: color-mix(
+    in oklab,
+    var(--ui-color-info) 45%,
+    var(--ui-color-surface)
+  );
+  --color-sky-400: color-mix(
+    in oklab,
+    var(--ui-color-info) 65%,
+    var(--ui-color-surface)
+  );
+  --color-sky-500: var(--ui-color-info);
+  --color-sky-600: var(--ui-color-info);
+  --color-sky-700: var(--ui-color-info-strong);
+  --color-sky-800: var(--ui-color-info-strong);
+  --color-sky-900: var(--ui-color-info-strong);
+
+  --color-blue-50: var(--ui-color-link-soft);
+  --color-blue-100: var(--ui-color-link-soft);
+  --color-blue-200: color-mix(
+    in oklab,
+    var(--ui-color-link) 30%,
+    var(--ui-color-surface)
+  );
+  --color-blue-300: color-mix(
+    in oklab,
+    var(--ui-color-link) 45%,
+    var(--ui-color-surface)
+  );
+  --color-blue-400: color-mix(
+    in oklab,
+    var(--ui-color-link) 65%,
+    var(--ui-color-surface)
+  );
+  --color-blue-500: var(--ui-color-link);
+  --color-blue-600: var(--ui-color-link);
+  --color-blue-700: var(--ui-color-link-hover);
+  --color-blue-800: var(--ui-color-link-hover);
+  --color-blue-900: var(--ui-color-link-hover);
+
+  --color-teal-50: var(--ui-color-primary-soft);
+  --color-teal-500: var(--ui-color-primary);
+  --color-teal-600: var(--ui-color-primary-strong);
+  --color-teal-700: var(--ui-color-primary-strong);
+}

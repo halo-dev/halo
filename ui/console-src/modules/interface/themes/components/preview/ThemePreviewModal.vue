@@ -368,7 +368,7 @@ const iframeClasses = computed(() => {
                 class="w-full !rounded-none"
                 type="outline"
               ></VTabbar>
-              <div class="bg-white p-3">
+              <div class="bg-surface p-3">
                 <FormKit
                   v-if="
                     activeSettingTab && formSchema && currentConfigMapGroupData
@@ -388,7 +388,7 @@ const iframeClasses = computed(() => {
                 </FormKit>
                 <StickyBlock
                   v-permission="['system:themes:manage']"
-                  class="rounded-b-base -mx-4 -mr-3 -mb-4 rounded-t-lg bg-white p-4 pt-5"
+                  class="rounded-b-base bg-surface -mx-4 -mr-3 -mb-4 rounded-t-lg p-4 pt-5"
                   position="bottom"
                 >
                   <VButton

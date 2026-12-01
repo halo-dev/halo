@@ -55,7 +55,7 @@ function handleClick(e: MouseEvent) {
       v-if="$slots.icon"
       class="size-7 flex-none rounded bg-gray-100 p-1.5 [&>svg]:size-full"
       :class="{
-        'group-hover:bg-white': !disabled,
+        'group-hover:bg-surface': !disabled,
       }"
     >
       <slot name="icon" />

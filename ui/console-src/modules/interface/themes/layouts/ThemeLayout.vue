@@ -288,7 +288,7 @@ watch(
               @change="handleTabChange"
             ></VTabbar>
           </template>
-          <div class="rounded-b-base bg-white">
+          <div class="rounded-b-base bg-surface">
             <VEmpty
               v-if="settingError && !setting"
               :title="$t('core.common.status.loading_error')"

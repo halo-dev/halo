@@ -56,7 +56,7 @@ const onSelect = (childCategory: CategoryTreeNode) => {
       </span>
 
       <IconCheckboxCircle
-        class="text-primary opacity-0"
+        class="text-primary-strong opacity-0"
         :class="{ 'opacity-100': isSelected?.(category) }"
       />
     </div>

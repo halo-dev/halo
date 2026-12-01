@@ -15,7 +15,7 @@ const emit = defineEmits<{
 
 <template>
   <div
-    class="flex items-center gap-4 rounded-full bg-white p-1 transition-all hover:shadow"
+    class="bg-surface flex items-center gap-4 rounded-full p-1 transition-all hover:shadow"
   >
     <button
       v-if="total > 1"

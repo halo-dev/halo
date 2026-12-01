@@ -100,7 +100,7 @@ defineExpose({
   <div
     role="listbox"
     :aria-label="i18n.global.t('editor.extensions.commands_menu.label')"
-    class="relative flex max-h-72 w-60 flex-col gap-1 overflow-x-hidden overflow-y-auto rounded-lg border bg-white p-1.5 shadow-md"
+    class="bg-surface relative flex max-h-72 w-60 flex-col gap-1 overflow-x-hidden overflow-y-auto rounded-lg border p-1.5 shadow-md"
   >
     <template v-if="displayItems.length">
       <button
@@ -115,8 +115,8 @@ defineExpose({
         @click="handleSelectItem(index)"
       >
         <div
-          class="size-6 flex-none rounded bg-gray-100 p-1 group-hover:bg-white"
-          :class="{ '!bg-white': index === selectedIndex }"
+          class="group-hover:bg-surface size-6 flex-none rounded bg-gray-100 p-1"
+          :class="{ '!bg-surface': index === selectedIndex }"
         >
           <component :is="item.icon" class="size-full" />
         </div>

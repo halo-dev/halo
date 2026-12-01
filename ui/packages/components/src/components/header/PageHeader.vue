@@ -142,7 +142,7 @@ onMounted(updateStuck);
 @reference "../../styles/tailwind.css";
 
 .page-header {
-  --page-header-bg: theme("colors.white");
+  --page-header-bg: theme("colors.surface");
   --page-header-text: theme("colors.gray.800");
   --page-header-subtle: theme("colors.gray.500");
   --page-header-border: theme("colors.gray.200");

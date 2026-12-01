@@ -19,10 +19,10 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
     state.selected ? "font-semibold" : "",
     state.variant === "outline"
       ? [
-          "border bg-white px-3",
+          "border border-input bg-surface px-3",
           state.open
-            ? "border-primary"
-            : "border-gray-300 hover:border-gray-400 hover:text-gray-900",
+            ? "border-ring"
+            : "hover:border-foreground-muted hover:text-foreground",
         ]
       : [
           "px-2 active:bg-gray-200",

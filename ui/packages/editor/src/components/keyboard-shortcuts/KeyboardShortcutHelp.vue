@@ -160,7 +160,7 @@ onUnmounted(() => {
         ref="panel"
         role="complementary"
         :aria-label="i18n.global.t('editor.shortcuts.title')"
-        class="fixed inset-y-0 right-0 z-[1000] flex w-[min(30rem,calc(100vw-1rem))] flex-col border-l border-gray-200 bg-white shadow-[-8px_0_28px_rgba(15,23,42,0.12)]"
+        class="border-border bg-surface fixed inset-y-0 right-0 z-[1000] flex w-[min(30rem,calc(100vw-1rem))] flex-col border-l shadow-[-8px_0_28px_rgba(15,23,42,0.12)]"
       >
         <header
           class="flex min-h-14 flex-none items-center justify-between border-b border-gray-100 px-5"
@@ -186,13 +186,13 @@ onUnmounted(() => {
             {{ i18n.global.t("editor.shortcuts.description") }}
           </p>
           <label
-            class="shortcut-search group focus-within:!ring-primary/30 relative block h-10 w-full rounded-lg bg-white shadow-xs ring-1 ring-gray-200 transition focus-within:!ring-2"
+            class="shortcut-search group focus-within:!ring-ring/30 bg-surface ring-input relative block h-10 w-full rounded-lg shadow-xs ring-1 transition focus-within:!ring-2"
           >
             <span class="sr-only">
               {{ i18n.global.t("editor.shortcuts.search") }}
             </span>
             <MingcuteSearch2Line
-              class="group-focus-within:text-primary pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-gray-400 transition-colors"
+              class="group-focus-within:text-primary-strong pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-gray-400 transition-colors"
             />
             <input
               ref="searchInput"

@@ -49,7 +49,7 @@ const modal = useTemplateRef<InstanceType<typeof VModal> | null>("modal");
       <slot name="actions"></slot>
     </template>
     <div>
-      <div class="overflow-hidden bg-white">
+      <div class="bg-surface overflow-hidden">
         <VDescription>
           <VDescriptionItem
             :label="$t('core.uc_attachment.detail_modal.fields.preview')"

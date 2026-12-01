@@ -110,7 +110,7 @@ const showDisplayNameForm = ref(false);
     </template>
     <div>
       <VLoading v-if="isLoading" />
-      <div v-else class="overflow-hidden bg-white">
+      <div v-else class="bg-surface overflow-hidden">
         <VDescription>
           <VDescriptionItem
             :label="$t('core.attachment.detail_modal.fields.preview')"

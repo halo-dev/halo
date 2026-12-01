@@ -34,7 +34,7 @@ const emit = defineEmits<{
     <template #start>
       <VEntityField>
         <template #description>
-          <div class="h-10 w-10 rounded border bg-white p-1 hover:shadow-xs">
+          <div class="bg-surface h-10 w-10 rounded border p-1 hover:shadow-xs">
             <AttachmentFileTypeIcon
               :display-ext="false"
               :file-name="attachment.spec.displayName"

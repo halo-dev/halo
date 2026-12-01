@@ -127,11 +127,11 @@ const style = computed((): CSSProperties | undefined => {
   }
 
   &.status-dot-info {
-    --status-dot-color: theme("colors.blue.600");
+    --status-dot-color: theme("colors.info");
   }
 
   &.status-dot-processing {
-    --status-dot-color: theme("colors.blue.600");
+    --status-dot-color: theme("colors.info");
   }
 }
 

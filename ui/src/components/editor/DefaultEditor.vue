@@ -562,7 +562,7 @@ const expandedCover = ref(false);
         </div>
       </template>
       <template v-if="showSidebar" #extra>
-        <VScrollArea class="h-full border-l bg-white" content-class="p-2">
+        <VScrollArea class="bg-surface h-full border-l" content-class="p-2">
           <VTabs v-model:active-id="extraActiveId" type="outline">
             <VTabItem
               id="toc"
@@ -586,10 +586,10 @@ const expandedCover = ref(false);
                   >
                     <component
                       :is="headingIcons[node.level]"
-                      class="h-4 w-4 rounded-xs bg-gray-100 p-0.5 group-hover:bg-white"
+                      class="group-hover:bg-surface h-4 w-4 rounded-xs bg-gray-100 p-0.5"
                       :class="[
                         {
-                          '!bg-white': node.id === selectedHeadingNode?.id,
+                          '!bg-surface': node.id === selectedHeadingNode?.id,
                         },
                       ]"
                     />

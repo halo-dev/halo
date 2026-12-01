@@ -146,8 +146,8 @@ const style = computed(() => ({
   @apply w-full;
 
   &.v-accordion--bordered {
-    @apply rounded-base overflow-hidden bg-white;
-    border: 1px solid #eaecf0;
+    @apply rounded-base bg-surface overflow-hidden;
+    border: 1px solid var(--ui-color-border);
   }
 }
 </style>

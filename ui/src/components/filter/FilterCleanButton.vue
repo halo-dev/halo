@@ -8,7 +8,7 @@ import { IconDeleteBin } from "@halo-dev/components";
   >
     <div class="h-4 w-4 rounded-full transition-all">
       <IconDeleteBin
-        class="h-full w-full text-gray-200 transition-all group-hover:text-white"
+        class="text-primary-foreground/70 group-hover:text-primary-foreground h-full w-full transition-all"
       />
     </div>
   </div>

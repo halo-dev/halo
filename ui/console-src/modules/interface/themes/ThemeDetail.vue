@@ -102,7 +102,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
 
 <template>
   <div class="rounded-b-base overflow-hidden">
-    <div class="bg-white px-4 py-4 sm:px-6">
+    <div class="bg-surface px-4 py-4 sm:px-6">
       <div class="flex items-center justify-between">
         <div class="flex flex-row items-center gap-3">
           <VAvatar

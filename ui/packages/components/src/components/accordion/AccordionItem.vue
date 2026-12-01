@@ -189,11 +189,11 @@ function onContentAnimationEnd() {
 
 /* Item chrome per variant. */
 .v-accordion--bordered > .v-accordion-item:not(:first-child) {
-  border-top: 1px solid #eaecf0;
+  border-top: 1px solid var(--ui-color-border);
 }
 
 .v-accordion--default > .v-accordion-item:not(:last-child) {
-  border-bottom: 1px solid #eaecf0;
+  border-bottom: 1px solid var(--ui-color-border);
 }
 
 .v-accordion--bordered > .v-accordion-item,
@@ -220,7 +220,7 @@ function onContentAnimationEnd() {
 }
 
 .v-accordion--separated > .v-accordion-item[data-state="open"] {
-  @apply border-gray-100 bg-white;
+  @apply border-border bg-surface;
 }
 
 .v-accordion--separated > .v-accordion-item + .v-accordion-item {

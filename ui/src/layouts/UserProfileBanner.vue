@@ -174,7 +174,7 @@ const actions = computed(() => {
   display: flex;
   width: 100%;
   gap: 0.75rem;
-  background-color: theme("colors.white");
+  background-color: theme("colors.surface");
   padding: 0.75rem;
 
   .user-profile__avatar {

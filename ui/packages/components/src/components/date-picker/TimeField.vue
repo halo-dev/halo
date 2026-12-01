@@ -41,7 +41,7 @@ const segmentClasses =
 
 <template>
   <div
-    class="focus-within:border-primary inline-flex h-8 items-center rounded-md border border-gray-300 bg-white px-2 text-sm transition-colors"
+    class="focus-within:border-ring border-input bg-surface inline-flex h-8 items-center rounded-md border px-2 text-sm transition-colors"
     :class="disabled ? 'cursor-not-allowed bg-gray-50 opacity-60' : ''"
   >
     <TimeFieldRoot

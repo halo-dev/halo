@@ -174,9 +174,9 @@ async function handleSelectSearch() {
   right: 0;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  border-top: 2px solid theme("colors.black");
-  background-color: theme("colors.secondary");
-  box-shadow: theme("dropShadow.2xl");
+  border-top: 2px solid theme("colors.inverse");
+  background-color: theme("colors.inverse");
+  box-shadow: theme("boxShadow.lg");
   margin-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 
@@ -185,7 +185,11 @@ async function handleSelectSearch() {
   }
 
   .mobile-nav__item--active {
-    background-color: theme("colors.black");
+    background-color: theme("colors.primary");
+
+    .mobile-nav__button {
+      color: theme("colors.primary-foreground");
+    }
   }
 
   .mobile-nav__button {
@@ -195,7 +199,7 @@ async function handleSelectSearch() {
     align-items: center;
     justify-content: center;
     padding: 0.25rem;
-    color: theme("colors.white");
+    color: theme("colors.foreground-inverse");
   }
 
   .mobile-nav__icon-container {
@@ -231,8 +235,7 @@ async function handleSelectSearch() {
     height: 100%;
     width: 100%;
     flex: none;
-    background-color: theme("colors.gray.500");
-    opacity: 0.75;
+    background-color: theme("colors.overlay");
     transition: opacity;
   }
 
@@ -243,9 +246,9 @@ async function handleSelectSearch() {
     width: 100vw;
     flex-direction: column;
     align-items: stretch;
-    border-top-left-radius: 0.75rem;
-    border-top-right-radius: 0.75rem;
-    background-color: theme("colors.white");
+    border-top-left-radius: theme("borderRadius.xl");
+    border-top-right-radius: theme("borderRadius.xl");
+    background-color: theme("colors.surface");
     box-shadow: theme("boxShadow.xl");
   }
 

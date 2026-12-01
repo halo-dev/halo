@@ -816,7 +816,7 @@ defineExpose({
 @reference "../../styles/tailwind.css";
 
 .drawer-overlay {
-  @apply fixed inset-0 z-[2000] bg-gray-500/75;
+  @apply bg-overlay fixed inset-0 z-[2000];
 
   &[data-state="open"] {
     animation: drawer-overlay-in 200ms ease-out;
@@ -828,7 +828,7 @@ defineExpose({
 }
 
 .drawer-panel {
-  @apply fixed z-[2000] flex flex-col overflow-hidden bg-white shadow-xl outline-hidden;
+  @apply bg-surface fixed z-[2000] flex flex-col overflow-hidden shadow-xl outline-hidden;
   --drawer-exit: 0px;
   max-width: 100vw;
   max-height: 100dvh;
@@ -889,7 +889,7 @@ defineExpose({
   @media (min-width: 640px) {
     &.drawer-panel--inset {
       --drawer-exit: 16px;
-      border-radius: 8px;
+      border-radius: theme("borderRadius.lg");
 
       &.drawer-panel--right,
       &.drawer-panel--left {

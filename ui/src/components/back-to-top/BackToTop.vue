@@ -25,6 +25,6 @@ useEventListener(window, "scroll", onWindowScroll);
     }"
     @click="handleScrollToTop"
   >
-    <IconArrowUpLine class="size-6 text-white" />
+    <IconArrowUpLine class="text-primary-foreground size-6" />
   </button>
 </template>

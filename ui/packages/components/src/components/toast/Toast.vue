@@ -161,7 +161,7 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
 }
 
 .toast-body {
-  @apply flex items-start gap-2.5 rounded-lg bg-white px-3.5 py-2.5 text-sm shadow-lg ring-1 ring-black/5;
+  @apply bg-surface ring-border flex items-start gap-2.5 rounded-lg px-3.5 py-2.5 text-sm shadow-lg ring-1;
 }
 
 .toast-icon {
@@ -189,7 +189,7 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
 }
 
 .toast-action {
-  @apply text-primary focus-visible:ring-primary cursor-pointer rounded px-2 py-1 text-sm font-medium transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:outline-hidden;
+  @apply text-primary-strong focus-visible:ring-ring cursor-pointer rounded px-2 py-1 text-sm font-medium transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:outline-hidden;
 }
 
 .toast-control {
@@ -204,7 +204,7 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
   @apply absolute -top-1.5 -right-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-500 px-1;
 
   span {
-    @apply text-[0.7rem] leading-none text-white tabular-nums;
+    @apply text-danger-foreground text-[0.7rem] leading-none tabular-nums;
   }
 }
 

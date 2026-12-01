@@ -25,7 +25,7 @@ const emit = defineEmits<{
 </script>
 <template>
   <div
-    class="group rounded-base relative inline-flex cursor-pointer flex-col overflow-hidden bg-white ring-1 ring-gray-100 transition-all hover:shadow"
+    class="group rounded-base bg-surface ring-border relative inline-flex cursor-pointer flex-col overflow-hidden ring-1 transition-all hover:shadow"
     :class="{
       '!ring-primary': isSelected,
       '!ring-red-600': attachment.metadata.deletionTimestamp,
@@ -100,7 +100,7 @@ const emit = defineEmits<{
       <slot name="actions" />
       <IconCheckboxFill
         :class="{
-          '!text-primary': isSelected,
+          '!text-primary-strong': isSelected,
         }"
         class="hover:text-primary mt-1 mr-1 h-6 w-6 cursor-pointer text-white transition-all"
         @click.stop="emit('select')"

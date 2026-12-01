@@ -17,7 +17,7 @@ const router = useRouter();
 </script>
 
 <template>
-  <div class="grid h-screen place-content-center bg-white px-4">
+  <div class="bg-surface grid h-screen place-content-center px-4">
     <div class="text-center">
       <h1 class="text-8xl font-black text-gray-200">
         {{ code }}

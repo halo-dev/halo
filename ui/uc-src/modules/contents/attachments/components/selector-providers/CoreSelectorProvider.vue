@@ -295,7 +295,7 @@ function onUploaded(response: UppyUploadSuccessResponse) {
               :key="item.name"
               v-tooltip="`${item.tooltip}`"
               :class="{
-                'bg-gray-200 font-bold text-black': viewType === item.name,
+                'text-foreground bg-gray-200 font-bold': viewType === item.name,
               }"
               class="cursor-pointer rounded p-1 hover:bg-gray-200"
               @click="viewType = item.name"

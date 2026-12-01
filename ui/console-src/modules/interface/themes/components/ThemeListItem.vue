@@ -149,7 +149,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
 
 <template>
   <div
-    class="group relative flex grid-cols-1 flex-col overflow-hidden rounded bg-white p-0 shadow-xs transition-all duration-500 hover:shadow-md hover:ring-1 sm:grid sm:grid-cols-7 sm:p-2"
+    class="group bg-surface relative flex grid-cols-1 flex-col overflow-hidden rounded p-0 shadow-xs transition-all duration-500 hover:shadow-md hover:ring-1 sm:grid sm:grid-cols-7 sm:p-2"
     :class="{ 'ring-1': isSelected }"
   >
     <div class="col-span-2">
@@ -193,7 +193,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="inline-flex items-center gap-2">
             <div
-              class="relative block cursor-pointer text-sm font-medium text-black transition-all hover:text-gray-600 hover:underline sm:text-base"
+              class="text-foreground relative block cursor-pointer text-sm font-medium transition-all hover:text-gray-600 hover:underline sm:text-base"
               @click="emit('select', theme)"
             >
               {{ theme.spec.displayName }}

@@ -513,7 +513,7 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
   }
 
   .v-accordion-item[data-state="open"] {
-    @apply bg-white;
+    @apply bg-surface;
   }
 
   .v-accordion-trigger {

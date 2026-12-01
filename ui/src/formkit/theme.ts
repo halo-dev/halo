@@ -1,52 +1,54 @@
 const textClassification = {
-  label: "block text-sm font-medium text-gray-700 formkit-invalid:text-red-500",
+  label:
+    "block text-sm font-medium text-foreground-secondary formkit-invalid:text-danger",
   wrapper: "flex flex-col gap-1.5",
   inner:
-    "bg-white inline-flex items-center w-full relative box-border border border-gray-300 formkit-invalid:border-red-500 h-9 rounded-base overflow-hidden focus-within:border-primary focus-within:shadow-xs sm:max-w-lg transition-all",
-  input: "resize-none w-full py-0 text-black block transition-all px-3 text-sm",
+    "bg-surface inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger h-9 rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
+  input:
+    "resize-none w-full py-0 text-foreground block transition-all px-3 text-sm placeholder:text-foreground-subtle",
 };
 
 const boxClassification = {
   label: textClassification.label,
   legend: `${textClassification.label} px-2`,
   fieldset:
-    "group border border-gray-300 rounded-base px-2 py-2 focus-within:border-primary max-w-lg",
+    "group border border-input rounded-base px-2 py-2 focus-within:border-ring max-w-lg",
   wrapper: "flex items-center cursor-pointer group-[.formkit-fieldset]:px-2",
-  input: "form-check-input mr-2",
+  input: "form-check-input mr-2 bg-surface border-border-strong",
   inner: "flex items-center",
 };
 
 const buttonClassification = {
   wrapper: "mb-1",
   input:
-    "bg-blue-500 hover:bg-blue-700 text-white text-sm font-normal py-3 px-5 rounded",
+    "bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-normal py-3 px-5 rounded",
 };
 
 const selectClassification = {
   label: textClassification.label,
   wrapper: textClassification.wrapper,
   inner:
-    "group/select min-h-[36px] inline-flex items-center w-full relative box-border border border-gray-300 formkit-invalid:border-red-500 rounded-base overflow-hidden focus-within:border-primary focus-within:shadow-xs sm:max-w-lg transition-all",
+    "group/select min-h-[36px] inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
   input: "py-0",
 };
 
 const theme: Record<string, Record<string, string>> = {
   global: {
-    form: "formkit-stack divide-y divide-gray-100",
+    form: "formkit-stack divide-y divide-border",
     outer:
       "formkit-disabled:opacity-70 formkit-disabled:cursor-not-allowed formkit-disabled:pointer-events-none min-w-0 transition-all",
-    help: "text-xs mt-1 text-gray-500",
+    help: "text-xs mt-1 text-foreground-muted",
     messages:
       "formkit-messages list-none p-0 mt-1.5 mb-0 space-y-1 transition-all",
-    message: "text-red-500 text-xs",
-    verificationForm: "formkit-stack pt-4 divide-y divide-gray-100",
+    message: "text-danger text-xs",
+    verificationForm: "formkit-stack pt-4 divide-y divide-border",
   },
   button: buttonClassification,
   color: {
     ...textClassification,
     inner: "inline-flex items-center gap-1",
     input:
-      "w-16 h-8 appearance-none cursor-pointer border border-gray-300 rounded-md p-1",
+      "w-16 h-8 appearance-none cursor-pointer border border-input rounded-md p-1",
   },
   iconify: {
     ...textClassification,
@@ -54,10 +56,11 @@ const theme: Record<string, Record<string, string>> = {
   },
   file: {
     ...textClassification,
-    input: "resize-none w-full text-black block transition-all px-3 text-sm",
-    noFiles: "block text-gray-800 text-sm mb-1",
-    fileItem: "block flex text-gray-800 text-sm mb-1",
-    fileRemove: "ml-auto text-blue-500 text-sm",
+    input:
+      "resize-none w-full text-foreground block transition-all px-3 text-sm",
+    noFiles: "block text-foreground text-sm mb-1",
+    fileItem: "block flex text-foreground text-sm mb-1",
+    fileRemove: "ml-auto text-link text-sm",
   },
   checkbox: {
     ...boxClassification,
@@ -79,7 +82,7 @@ const theme: Record<string, Record<string, string>> = {
     ...textClassification,
     inner: "w-full sm:max-w-lg",
     input:
-      "form-range appearance-none w-full h-2 p-0 bg-gray-200 rounded-full focus:outline-hidden focus:ring-0 focus:shadow-none",
+      "form-range appearance-none w-full h-2 p-0 bg-surface-muted rounded-full focus:outline-hidden focus:ring-0 focus:shadow-none",
   },
   search: textClassification,
   select: selectClassification,
@@ -99,12 +102,12 @@ const theme: Record<string, Record<string, string>> = {
   datepicker: {
     ...textClassification,
     input:
-      "flex h-full w-full items-center justify-between px-3 py-0 text-sm text-black transition-all",
+      "flex h-full w-full items-center justify-between px-3 py-0 text-sm text-foreground transition-all",
   },
   datetimepicker: {
     ...textClassification,
     input:
-      "flex h-full w-full items-center justify-between px-3 py-0 text-sm text-black transition-all",
+      "flex h-full w-full items-center justify-between px-3 py-0 text-sm text-foreground transition-all",
   },
   textarea: {
     ...textClassification,
@@ -121,12 +124,12 @@ const theme: Record<string, Record<string, string>> = {
     help: "px-2 mb-2",
     inner: "flex flex-col gap-4",
     items: "flex flex-col w-full gap-2 rounded-base",
-    item: "border rounded-base grid grid-cols-12 focus-within:border-primary transition-all overflow-visible focus-within:shadow-xs",
-    content: "formkit-stack flex-1 p-2 col-span-11 divide-y divide-gray-100",
+    item: "border border-border rounded-base grid grid-cols-12 focus-within:border-ring transition-all overflow-visible focus-within:shadow-xs",
+    content: "formkit-stack flex-1 p-2 col-span-11 divide-y divide-border",
     controls:
-      "flex flex-col items-center justify-center gap-1.5 py-2 bg-gray-200 col-span-1 flex items-center justify-center",
+      "flex flex-col items-center justify-center gap-1.5 py-2 bg-surface-muted col-span-1 flex items-center justify-center",
     control:
-      "cursor-pointer text-gray-500 transition-all hover:text-primary disabled:!cursor-not-allowed disabled:opacity-50 disabled:hover:!text-gray-500",
+      "cursor-pointer text-foreground-muted transition-all hover:text-primary-strong disabled:!cursor-not-allowed disabled:opacity-50 disabled:hover:!text-foreground-muted",
   },
   array: {
     label: textClassification.label,
@@ -150,11 +153,11 @@ const theme: Record<string, Record<string, string>> = {
     help: "px-2 mb-2",
     inner: "flex flex-col gap-4 px-2",
     items: "flex flex-col w-full gap-2 rounded-base",
-    item: "grid grid-cols-12 focus-within:border-primary transition-all gap-1.5 overflow-visible",
-    content: "formkit-stack flex-1 col-span-9 divide-y divide-gray-100",
+    item: "grid grid-cols-12 focus-within:border-ring transition-all gap-1.5 overflow-visible",
+    content: "formkit-stack flex-1 col-span-9 divide-y divide-border",
     controls: "flex items-center justify-center gap-1 col-span-3",
     control:
-      "cursor-pointer text-gray-500 transition-all hover:text-primary disabled:!cursor-not-allowed disabled:opacity-50 disabled:hover:!text-gray-500",
+      "cursor-pointer text-foreground-muted transition-all hover:text-primary-strong disabled:!cursor-not-allowed disabled:opacity-50 disabled:hover:!text-foreground-muted",
     up: "flex",
     remove: "flex",
     insert: "flex",
@@ -166,7 +169,7 @@ const theme: Record<string, Record<string, string>> = {
     fieldset: boxClassification.fieldset,
     wrapper: boxClassification.wrapper,
     help: "px-2 mb-2",
-    inner: "formkit-stack flex flex-col px-2 divide-y divide-gray-100",
+    inner: "formkit-stack flex flex-col px-2 divide-y divide-border",
   },
   tagSelect: {
     ...textClassification,
@@ -176,7 +179,7 @@ const theme: Record<string, Record<string, string>> = {
     "post-tags": "flex w-full flex-wrap items-center",
     "post-tag-wrapper": "inline-flex items-center p-1",
     "post-tags-button": "inline-flex h-full cursor-pointer items-center px-1",
-    "dropdown-wrapper": "max-h-96 w-full overflow-auto bg-white",
+    "dropdown-wrapper": "max-h-96 w-full overflow-auto bg-surface",
   },
   categorySelect: {
     ...textClassification,
@@ -186,7 +189,7 @@ const theme: Record<string, Record<string, string>> = {
     "post-categories": "flex w-full flex-wrap items-center",
     "post-categories-button":
       "inline-flex h-full cursor-pointer items-center px-1",
-    "dropdown-wrapper": "max-h-96 w-full overflow-auto bg-white",
+    "dropdown-wrapper": "max-h-96 w-full overflow-auto bg-surface",
   },
   secret: {
     inner: "w-full sm:max-w-lg",

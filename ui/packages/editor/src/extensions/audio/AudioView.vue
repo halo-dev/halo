@@ -176,7 +176,7 @@ const isPercentageWidth = computed(() => {
           @on-upload-abort="resetUpload"
         >
           <template #icon>
-            <MingcuteMusic2Line class="text-primary text-xl" />
+            <MingcuteMusic2Line class="text-primary-strong text-xl" />
           </template>
           <template #uploading="{ progress }">
             <div class="absolute top-0 size-full bg-black/20">

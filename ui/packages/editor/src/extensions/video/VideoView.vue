@@ -175,7 +175,7 @@ const alignItems = computed(() => {
           @on-upload-abort="resetUpload"
         >
           <template #icon>
-            <MingcuteVideoLine class="text-primary text-xl" />
+            <MingcuteVideoLine class="text-primary-strong text-xl" />
           </template>
           <template #uploading="{ progress }">
             <div class="absolute top-0 size-full bg-black/20">

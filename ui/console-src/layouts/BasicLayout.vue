@@ -151,7 +151,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
   position: fixed;
   width: theme("width.64");
   height: 100%;
-  background-color: theme("colors.white");
+  background-color: theme("colors.surface");
   box-shadow: theme("boxShadow.DEFAULT");
   overflow-y: auto;
   display: none;

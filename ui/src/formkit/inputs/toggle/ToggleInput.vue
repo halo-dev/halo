@@ -116,7 +116,7 @@ const gap = computed(() => {
           class="flex items-center justify-center rounded-md p-1 text-base font-medium"
           :class="
             isSelected(option.value)
-              ? 'text-primary'
+              ? 'text-primary-strong'
               : 'text-gray-600 group-hover/item:text-gray-900'
           "
         >

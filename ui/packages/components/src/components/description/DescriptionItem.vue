@@ -141,7 +141,7 @@ const contentStyles = computed<CSSProperties>(() => {
 @reference "../../styles/tailwind.css";
 
 .description-item-wrapper {
-  @apply bg-white;
+  @apply bg-surface;
 
   .description-item__label {
     @apply text-sm font-medium text-gray-900;

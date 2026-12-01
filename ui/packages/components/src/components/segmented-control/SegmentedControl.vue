@@ -249,7 +249,7 @@ if (import.meta.env.DEV) {
   @apply rounded-base relative isolate inline-flex w-max items-center gap-0.5 bg-gray-100 p-0.5;
 
   .segmented-control-indicator {
-    @apply pointer-events-none absolute top-0 left-0 z-0 rounded-xs bg-white shadow-xs;
+    @apply bg-surface pointer-events-none absolute top-0 left-0 z-0 rounded-xs shadow-xs;
   }
 
   &.is-indicator-ready .segmented-control-indicator {
