@@ -75,7 +75,7 @@
       p.is-empty::before {
         content: attr(data-placeholder);
         float: left;
-        color: #adb5bd;
+        color: var(--ui-color-foreground-muted);
         pointer-events: none;
         height: 0;
       }

@@ -27,23 +27,12 @@
 }
 
 .table-menu-popper {
-  --halo-table-menu-background: var(--ui-color-surface-elevated);
-  --halo-table-menu-border: var(--ui-color-border);
-  --halo-table-menu-text: var(--ui-color-foreground-secondary);
-  --halo-table-menu-text-active: var(--ui-color-foreground);
-  --halo-table-menu-muted: var(--ui-color-foreground-muted);
-  --halo-table-menu-hover: var(--ui-color-surface-muted);
-  --halo-table-menu-segment-background: var(--ui-color-surface-muted);
-  --halo-table-menu-segment-hover: var(--ui-color-surface);
-  --halo-table-menu-segment-active-border: var(--ui-color-border);
-  --halo-table-control-active: var(--ui-color-primary);
-
   .v-popper__inner {
     overflow: hidden;
-    border-color: var(--halo-table-menu-border) !important;
+    border-color: var(--ui-color-border) !important;
     border-radius: 0.5rem !important;
-    background: var(--halo-table-menu-background) !important;
-    color: var(--halo-table-menu-text);
+    background: var(--ui-color-surface-elevated) !important;
+    color: var(--ui-color-foreground-secondary);
     padding: 0 !important;
   }
 }
@@ -58,15 +47,6 @@
   --halo-table-selection: var(--ui-color-primary);
   --halo-table-selection-soft: var(--ui-color-primary-soft);
   --halo-table-resize-handle: var(--ui-color-primary);
-  --halo-table-menu-background: var(--ui-color-surface-elevated);
-  --halo-table-menu-border: var(--ui-color-border);
-  --halo-table-menu-text: var(--ui-color-foreground-secondary);
-  --halo-table-menu-text-active: var(--ui-color-foreground);
-  --halo-table-menu-muted: var(--ui-color-foreground-muted);
-  --halo-table-menu-hover: var(--ui-color-surface-muted);
-  --halo-table-menu-segment-background: var(--ui-color-surface-muted);
-  --halo-table-menu-segment-hover: var(--ui-color-surface);
-  --halo-table-menu-segment-active-border: var(--ui-color-border);
 
   .ProseMirror {
     .halo-table-wrapper {

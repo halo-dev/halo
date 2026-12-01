@@ -60,9 +60,26 @@ if (problems.length) {
 }
 
 const uiRoot = fileURLToPath(new URL("../../../", import.meta.url));
-const sourceRoots = ["console-src", "uc-src", "src", "packages/components/src"];
+const sourceRoots = [
+  "console-src",
+  "uc-src",
+  "src",
+  "packages/components/src",
+  "packages/editor/src",
+];
 const sourceExtensions = new Set([".css", ".mts", ".ts", ".vue"]);
+// These files carry user content colors or color-picker defaults, not UI chrome.
 const allowedFiles = new Set([
+  "packages/editor/src/components/common/ColorPickerDropdown.vue",
+  "packages/editor/src/extensions/color/index.ts",
+  "packages/editor/src/extensions/highlight/HighlightBubbleItem.vue",
+  "packages/editor/src/extensions/highlight/HighlightToolbarItem.vue",
+  "packages/editor/src/extensions/highlight/index.ts",
+  "packages/editor/src/extensions/table/components/TableBubbleMenu.vue",
+  "packages/editor/src/extensions/table/table-cell.ts",
+  "packages/editor/src/extensions/table/table-header.ts",
+  "packages/editor/src/extensions/text-style/index.ts",
+  "packages/editor/src/styles/search.css",
   "packages/components/src/components/switch/Switch.vue",
   "packages/components/src/components/tabs/Tabbar.vue",
   "packages/components/src/components/tag/Tag.vue",

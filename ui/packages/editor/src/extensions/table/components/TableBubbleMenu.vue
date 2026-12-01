@@ -552,26 +552,26 @@ function colorLabel(color: (typeof backgroundColors)[number]) {
 
 <style scoped>
 .table-toolbar-divider {
-  background: var(--halo-table-menu-border, rgb(229 231 235));
+  background: var(--ui-color-border);
 }
 
 .table-menu-divider,
 .table-menu-section {
-  border-color: var(--halo-table-menu-border, rgb(229 231 235));
+  border-color: var(--ui-color-border);
 }
 
 .table-menu-section-label {
-  color: var(--halo-table-menu-muted, rgb(107 114 128));
+  color: var(--ui-color-foreground-muted);
 }
 
 .table-color-swatch {
-  border-color: var(--halo-table-menu-border, rgb(209 213 219));
+  border-color: var(--ui-color-border);
 }
 
 .table-color-swatch-active {
   box-shadow:
-    0 0 0 2px var(--halo-table-menu-background, #fff),
-    0 0 0 4px var(--halo-table-control-active, rgb(37 132 255));
+    0 0 0 2px var(--ui-color-surface-elevated),
+    0 0 0 4px var(--ui-color-primary);
 }
 
 .table-color-swatch:first-child {
@@ -585,6 +585,6 @@ function colorLabel(color: (typeof backgroundColors)[number]) {
 }
 
 .table-color-swatch:focus-visible {
-  outline-color: var(--halo-table-control-active, rgb(37 132 255));
+  outline-color: var(--ui-color-ring);
 }
 </style>
