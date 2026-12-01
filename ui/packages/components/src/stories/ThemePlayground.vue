@@ -154,10 +154,18 @@ const foregroundFields: Array<{
   },
 ];
 
-const presets = [
+type ThemePreset = {
+  label: string;
+  primary: string;
+  secondary: string;
+  primaryForeground?: string;
+};
+
+const presets: ThemePreset[] = [
   {
     label: "Halo",
-    primary: "oklch(0.517 0.0991 169.79)",
+    primary: "oklch(0.7603 0.1288 167.1)",
+    primaryForeground: "oklch(1 0 0)",
     secondary: "oklch(0.2123 0.053 267.42)",
   },
   {
@@ -468,10 +476,16 @@ function reset() {
   palettes.dark = { ...defaultPalettes.dark };
 }
 
-function applyPreset(preset: (typeof presets)[number]) {
+function applyPreset(preset: ThemePreset) {
   palette.value.primary = preset.primary;
   palette.value.secondary = preset.secondary;
-  syncForeground("primary");
+
+  if (preset.primaryForeground) {
+    palette.value.primaryForeground = preset.primaryForeground;
+  } else {
+    syncForeground("primary");
+  }
+
   syncForeground("secondary");
 }
 
@@ -496,7 +510,7 @@ function updateForeground(key: ThemeForegroundKey, event: Event) {
   palette.value[key] = (event.target as HTMLInputElement).value;
 }
 
-function isPresetActive(preset: (typeof presets)[number]) {
+function isPresetActive(preset: ThemePreset) {
   return (
     palette.value.primary.toLowerCase() === preset.primary.toLowerCase() &&
     palette.value.secondary.toLowerCase() === preset.secondary.toLowerCase()
