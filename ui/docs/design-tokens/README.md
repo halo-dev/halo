@@ -61,9 +61,11 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 | `-strong` | 浅色背景上的文字、链接和图标 |
 | `-hover` / `-active` | 悬停与按下 |
 
-示例：`bg-primary` 搭配 `text-primary-foreground`；`bg-primary-soft` 搭配 `text-primary-strong`。不要在白底上直接使用低对比度的 `text-primary`。
+示例：`bg-primary` 搭配 `text-primary-foreground`；`bg-primary-soft` 搭配 `text-primary-strong`。浅色主题的 `primary` 使用深 Halo 绿 `#0e7a5f` 配白色前景，深色主题使用亮薄荷绿配深色前景。
 
 `--ui-color-primary-foreground` 等前景色使用显式值，不依赖 `contrast-color()`。这样同一主题在不同浏览器中的表现一致，也可以为主题保留精调后的前景色。
+
+主题覆盖状态色时必须成对提供前景色。调参台会在修改底色时自动计算一个满足对比度的前景，并允许手动覆盖；导出的 CSS 会同时包含 `-foreground`。
 
 ### 旧调色板
 
@@ -142,7 +144,7 @@ Halo 2.28 默认只启用浅色模式。`data-theme="dark"` 已具备完整调�
 - 圆角统一使用 `rounded-base` / `rounded-*`，不要写死像素值。
 - 组件内部变量以 `--v-*` 命名，只处理组件状态，不作为主题 API。
 - 旧页面中的 `bg-white` 应迁移为 `bg-surface`；开关滑块等刻意保持白色的控件除外，图片和视频遮罩使用 `bg-scrim`。
-- 标签底色来自用户内容，`Tag.vue` 的前景色由其亮度计算，属于颜色字面量的显式例外。
+- 标签底色来自用户内容，前景色由 `utils/color.ts` 的 WCAG 对比度工具计算，属于颜色字面量的显式例外。
 - 用户内容颜色或取色器预设确实需要字面量时，在对应行尾添加 `design-token-allow` 注释；扫描只跳过该行，不允许整文件豁免。
 
 ## 调参台
@@ -153,7 +155,7 @@ Halo 2.28 默认只启用浅色模式。`data-theme="dark"` 已具备完整调�
 pnpm storybook
 ```
 
-打开 `Design Tokens/Theme Playground`，可以实时调整明暗模式、状态色、中性色和圆角，并导出对应的 CSS 变量覆盖。
+打开 `Design Tokens/Theme Playground`，可以实时调整明暗模式、状态色、状态色前景、中性色和圆角，并导出成对的 CSS 变量覆盖。
 
 ## 验证
 

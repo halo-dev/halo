@@ -62,6 +62,7 @@ import {
   IconRefreshLine,
   IconSettings,
 } from "../icons/icons";
+import { getContrastColor, getContrastRatio } from "../utils/color";
 
 type ThemeMode = "light" | "dark";
 
@@ -78,11 +79,22 @@ type ThemeKey =
   | "border"
   | "input";
 
-type ThemePalette = Record<ThemeKey, string> & {
-  radius: string;
-};
+type ThemeForegroundKey =
+  | "primaryForeground"
+  | "secondaryForeground"
+  | "dangerForeground"
+  | "successForeground"
+  | "warningForeground"
+  | "infoForeground";
 
-type ThemeStyle = Record<`--${string}`, string>;
+type ThemePalette = Record<ThemeKey, string> &
+  Record<ThemeForegroundKey, string> & {
+    radius: string;
+  };
+
+type ThemeVariable = `--${string}`;
+
+type ThemeStyle = Record<ThemeVariable, string>;
 
 const colorFields: Array<{ key: ThemeKey; label: string }> = [
   { key: "primary", label: "主色" },
@@ -98,10 +110,54 @@ const colorFields: Array<{ key: ThemeKey; label: string }> = [
   { key: "input", label: "控件边框" },
 ];
 
+const foregroundFields: Array<{
+  key: ThemeForegroundKey;
+  baseKey: ThemeKey;
+  variable: ThemeVariable;
+  label: string;
+}> = [
+  {
+    key: "primaryForeground",
+    baseKey: "primary",
+    variable: "--ui-color-primary-foreground",
+    label: "主色",
+  },
+  {
+    key: "secondaryForeground",
+    baseKey: "secondary",
+    variable: "--ui-color-secondary-foreground",
+    label: "辅助色",
+  },
+  {
+    key: "dangerForeground",
+    baseKey: "danger",
+    variable: "--ui-color-danger-foreground",
+    label: "危险色",
+  },
+  {
+    key: "successForeground",
+    baseKey: "success",
+    variable: "--ui-color-success-foreground",
+    label: "成功色",
+  },
+  {
+    key: "warningForeground",
+    baseKey: "warning",
+    variable: "--ui-color-warning-foreground",
+    label: "警告色",
+  },
+  {
+    key: "infoForeground",
+    baseKey: "info",
+    variable: "--ui-color-info-foreground",
+    label: "信息色",
+  },
+];
+
 const presets = [
   {
     label: "Halo",
-    primary: "#4ccba0",
+    primary: "#0e7a5f",
     secondary: "#0e1731",
   },
   {
@@ -234,11 +290,17 @@ const triggerClass =
 function emptyPalette(): ThemePalette {
   return {
     primary: "#000000",
+    primaryForeground: "#000000",
     secondary: "#000000",
+    secondaryForeground: "#000000",
     danger: "#000000",
+    dangerForeground: "#000000",
     success: "#000000",
+    successForeground: "#000000",
     warning: "#000000",
+    warningForeground: "#000000",
     info: "#000000",
+    infoForeground: "#000000",
     background: "#000000",
     surface: "#000000",
     foreground: "#000000",
@@ -276,6 +338,30 @@ const palettes = reactive<Record<ThemeMode, ThemePalette>>({
 
 const palette = computed(() => palettes[mode.value]);
 
+const foregroundByBaseKey: Partial<Record<ThemeKey, ThemeForegroundKey>> = {
+  primary: "primaryForeground",
+  secondary: "secondaryForeground",
+  danger: "dangerForeground",
+  success: "successForeground",
+  warning: "warningForeground",
+  info: "infoForeground",
+};
+
+const foregroundContrast = computed<
+  Record<ThemeForegroundKey, number | undefined>
+>(() => {
+  const result = {} as Record<ThemeForegroundKey, number | undefined>;
+
+  for (const field of foregroundFields) {
+    result[field.key] = getContrastRatio(
+      palette.value[field.baseKey],
+      palette.value[field.key]
+    );
+  }
+
+  return result;
+});
+
 const themeStyle = computed<ThemeStyle>(() => {
   const current = palette.value;
   const style: ThemeStyle = {
@@ -284,6 +370,10 @@ const themeStyle = computed<ThemeStyle>(() => {
 
   for (const field of colorFields) {
     style[`--ui-color-${field.key}`] = current[field.key];
+  }
+
+  for (const field of foregroundFields) {
+    style[field.variable] = current[field.key];
   }
 
   return style;
@@ -301,6 +391,9 @@ const exportedCss = computed(() => {
     [
       ...colorFields.map(
         (field) => `  --ui-color-${field.key}: ${current[field.key]};`
+      ),
+      ...foregroundFields.map(
+        (field) => `  ${field.variable}: ${current[field.key]};`
       ),
       `  --ui-radius: ${current.radius};`,
     ].join("\n");
@@ -342,11 +435,17 @@ function readPalette(theme: ThemeMode): ThemePalette {
 
   const result: ThemePalette = {
     primary: read("--ui-color-primary"),
+    primaryForeground: read("--ui-color-primary-foreground"),
     secondary: read("--ui-color-secondary"),
+    secondaryForeground: read("--ui-color-secondary-foreground"),
     danger: read("--ui-color-danger"),
+    dangerForeground: read("--ui-color-danger-foreground"),
     success: read("--ui-color-success"),
+    successForeground: read("--ui-color-success-foreground"),
     warning: read("--ui-color-warning"),
+    warningForeground: read("--ui-color-warning-foreground"),
     info: read("--ui-color-info"),
+    infoForeground: read("--ui-color-info-foreground"),
     background: read("--ui-color-background"),
     surface: read("--ui-color-surface"),
     foreground: read("--ui-color-foreground"),
@@ -372,6 +471,29 @@ function reset() {
 function applyPreset(preset: (typeof presets)[number]) {
   palette.value.primary = preset.primary;
   palette.value.secondary = preset.secondary;
+  syncForeground("primary");
+  syncForeground("secondary");
+}
+
+function syncForeground(key: ThemeKey) {
+  const foregroundKey = foregroundByBaseKey[key];
+  if (!foregroundKey) {
+    return;
+  }
+
+  const foreground = getContrastColor(palette.value[key]);
+  if (foreground) {
+    palette.value[foregroundKey] = foreground;
+  }
+}
+
+function updateBaseColor(key: ThemeKey, event: Event) {
+  palette.value[key] = (event.target as HTMLInputElement).value;
+  syncForeground(key);
+}
+
+function updateForeground(key: ThemeForegroundKey, event: Event) {
+  palette.value[key] = (event.target as HTMLInputElement).value;
 }
 
 function isPresetActive(preset: (typeof presets)[number]) {
@@ -528,14 +650,55 @@ watch([mode, themeStyle], applyRootTheme);
                   {{ field.label }}
                 </span>
                 <input
-                  v-model="palette[field.key]"
                   :aria-label="field.label"
+                  :value="palette[field.key]"
                   class="border-input bg-surface h-7 w-9 cursor-pointer rounded-sm border p-0.5"
                   type="color"
+                  @input="updateBaseColor(field.key, $event)"
                 />
                 <code class="text-foreground-muted w-16 text-right text-[11px]">
                   {{ palette[field.key] }}
                 </code>
+              </label>
+            </div>
+          </section>
+
+          <section class="rounded-base border-border bg-surface border p-4">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-sm font-semibold">前景色</h2>
+              <span class="text-foreground-muted text-[11px]">
+                自动计算 · ≥4.5 通过 AA
+              </span>
+            </div>
+            <div class="mt-3 flex flex-col gap-1">
+              <label
+                v-for="field in foregroundFields"
+                :key="field.key"
+                class="hover:bg-surface-subtle flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
+              >
+                <span class="text-foreground-secondary flex-1">
+                  {{ field.label }}上的文字
+                </span>
+                <input
+                  :aria-label="`${field.label}上的文字`"
+                  :value="palette[field.key]"
+                  class="border-input bg-surface h-7 w-9 cursor-pointer rounded-sm border p-0.5"
+                  type="color"
+                  @input="updateForeground(field.key, $event)"
+                />
+                <code class="text-foreground-muted w-16 text-right text-[11px]">
+                  {{ palette[field.key] }}
+                </code>
+                <span
+                  class="w-12 text-right text-[11px] tabular-nums"
+                  :class="
+                    (foregroundContrast[field.key] ?? 0) >= 4.5
+                      ? 'text-success'
+                      : 'text-danger'
+                  "
+                >
+                  {{ foregroundContrast[field.key]?.toFixed(2) ?? "—" }}
+                </span>
               </label>
             </div>
           </section>

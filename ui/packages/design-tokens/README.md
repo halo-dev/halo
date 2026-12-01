@@ -46,10 +46,16 @@ export default defineConfig({
 ## 运行时主题
 
 ```ts
-document.documentElement.style.setProperty("--ui-color-primary", "#7c5cff");
+document.documentElement.style.setProperty("--ui-color-primary", "#6d28d9");
+document.documentElement.style.setProperty(
+  "--ui-color-primary-foreground",
+  "#ffffff"
+);
 document.documentElement.style.setProperty("--ui-radius", "8px");
 document.documentElement.dataset.theme = "dark";
 ```
+
+覆盖状态色时请同时设置对应的 `-foreground`，否则实心按钮和标签可能沿用不匹配的默认前景色。
 
 工具类会在使用处用 `color-mix(...)` 重新计算派生色，因此覆盖可以写在任意容器上。手写 CSS 直接读取 `--ui-color-primary-soft` 时仍受根作用域预计算值限制。不要覆盖组件内部变量（如 `--v-card-*`），主题只修改语义 token。
 

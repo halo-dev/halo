@@ -3,6 +3,7 @@ import type { CSSProperties } from "vue";
 import { computed, onBeforeUnmount, onMounted, onUpdated, ref } from "vue";
 import { IconClose } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
+import { getContrastColor } from "../../utils/color";
 import { vTooltip } from "../tooltip";
 import type { TagSize, TagTheme, TagVariant } from "./types";
 
@@ -28,7 +29,7 @@ const props = withDefaults(
     title?: string;
     /**
      * Custom background color. The foreground color is derived from its
-     * luminance, falling back to the CSS `contrast-color()` function.
+     * WCAG contrast, falling back to the CSS `contrast-color()` function.
      */
     color?: string;
     /**
@@ -201,41 +202,6 @@ function handleKeydown(event: KeyboardEvent) {
     event.preventDefault();
     rootRef.value?.click();
   }
-}
-
-function getContrastColor(color: string): string | undefined {
-  const hex = normalizeHex(color);
-  if (!hex) {
-    return undefined;
-  }
-
-  // The tag background comes from user content, so its foreground cannot use
-  // theme tokens. Keep the contrast pair explicit and documented.
-  return getRelativeLuminance(hex) > 0.179 ? "#0e1731" : "#ffffff"; // design-token-allow
-}
-
-function normalizeHex(color: string): string | undefined {
-  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
-  if (!match) {
-    return undefined;
-  }
-
-  const value = match[1];
-  return value.length === 3
-    ? value
-        .split("")
-        .map((char) => char + char)
-        .join("")
-    : value;
-}
-
-function getRelativeLuminance(hex: string): number {
-  const channels = [0, 2, 4].map((offset) => {
-    const value = parseInt(hex.slice(offset, offset + 2), 16) / 255;
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-
-  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
 }
 </script>
 <template>
