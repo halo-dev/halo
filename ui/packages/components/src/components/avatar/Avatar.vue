@@ -154,7 +154,7 @@ const placeholderText = computed(() => {
   }
 
   &.avatar-sm {
-    @apply h-8 w-8;
+    @apply h-7 w-7;
 
     .avatar-placeholder {
       @apply text-xs;
@@ -162,11 +162,27 @@ const placeholderText = computed(() => {
   }
 
   &.avatar-md {
-    @apply h-10 w-10;
+    @apply h-8 w-8;
+
+    .avatar-placeholder {
+      @apply text-sm;
+    }
   }
 
   &.avatar-lg {
-    @apply h-12 w-12;
+    @apply h-9 w-9;
+
+    .avatar-placeholder {
+      @apply text-base;
+    }
+  }
+
+  &.avatar-xl {
+    @apply h-10 w-10;
+
+    .avatar-placeholder {
+      @apply text-lg;
+    }
   }
 }
 </style>

@@ -51,6 +51,24 @@ describe("Button", () => {
     });
   });
 
+  it("should work with color prop", () => {
+    ["default", "primary", "secondary", "danger"].forEach((color) => {
+      const button = mount(VButton, { props: { color } });
+
+      expect(button.find(".btn").classes()).toContain(`btn-${color}`);
+      button.unmount();
+    });
+  });
+
+  it("should prefer color over the deprecated type prop", () => {
+    const button = mount(VButton, {
+      props: { color: "danger", type: "primary" },
+    });
+
+    expect(button.find(".btn").classes()).toContain("btn-danger");
+    expect(button.find(".btn").classes()).not.toContain("btn-primary");
+  });
+
   it("should work with size prop", async () => {
     // default button size is md
     expect(mount(VButton).find(".btn").classes()).toContain("btn-md");

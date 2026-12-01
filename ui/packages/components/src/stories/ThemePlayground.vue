@@ -190,6 +190,8 @@ const modes = [
   { value: "dark", label: "深色" },
 ] as const;
 
+const sizeSteps = ["xs", "sm", "md", "lg", "xl"] as const;
+
 const statusOptions = [
   { value: "all", label: "全部" },
   { value: "published", label: "已发布" },
@@ -781,6 +783,7 @@ watch([mode, themeStyle], applyRootTheme);
               <VButton size="sm">小号</VButton>
               <VButton size="md">中号</VButton>
               <VButton size="lg">大号</VButton>
+              <VButton size="xl">特大</VButton>
               <VButton disabled>禁用</VButton>
               <VButton loading>加载中</VButton>
             </div>
@@ -795,6 +798,31 @@ watch([mode, themeStyle], applyRootTheme);
             </div>
           </VCard>
 
+          <VCard class="xl:col-span-2" title="尺寸阶梯">
+            <div class="grid gap-x-4 gap-y-3 sm:grid-cols-[3rem_1fr]">
+              <template v-for="size in sizeSteps" :key="size">
+                <div class="text-foreground-muted pt-1.5 font-mono text-xs">
+                  {{ size }}
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <VButton :size="size">按钮</VButton>
+                  <input
+                    :placeholder="`输入框 ${size}`"
+                    :style="{
+                      height: `var(--ui-control-height-${size})`,
+                      paddingInline: `var(--ui-control-padding-x-${size})`,
+                      fontSize: `var(--ui-control-font-size-${size})`,
+                      lineHeight: `var(--ui-control-line-height-${size})`,
+                    }"
+                    class="rounded-base border-input bg-surface text-foreground placeholder:text-foreground-muted focus:border-ring focus:ring-ring/30 w-40 border outline-hidden focus:ring-2"
+                    type="text"
+                  />
+                  <VTag :size="size">标签</VTag>
+                </div>
+              </template>
+            </div>
+          </VCard>
+
           <VCard title="表单控件">
             <div class="flex flex-col gap-4">
               <label class="flex flex-col gap-1.5 text-sm">
@@ -802,7 +830,7 @@ watch([mode, themeStyle], applyRootTheme);
                   站点名称
                 </span>
                 <input
-                  class="rounded-base border-input bg-surface text-foreground placeholder:text-foreground-muted focus:border-ring focus:ring-ring/30 h-9 border px-3 text-sm outline-hidden focus:ring-2"
+                  class="rounded-base border-input bg-surface text-foreground placeholder:text-foreground-muted focus:border-ring focus:ring-ring/30 h-[var(--ui-control-height-md)] border px-[var(--ui-control-padding-x-md)] text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] outline-hidden focus:ring-2"
                   placeholder="Halo"
                   type="text"
                 />
@@ -812,7 +840,7 @@ watch([mode, themeStyle], applyRootTheme);
                   语言
                 </span>
                 <select
-                  class="rounded-base border-input bg-surface text-foreground focus:border-ring focus:ring-ring/30 h-9 border px-3 text-sm outline-hidden focus:ring-2"
+                  class="rounded-base border-input bg-surface text-foreground focus:border-ring focus:ring-ring/30 h-[var(--ui-control-height-md)] border px-[var(--ui-control-padding-x-md)] text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] outline-hidden focus:ring-2"
                 >
                   <option>简体中文</option>
                   <option>English</option>
@@ -824,7 +852,7 @@ watch([mode, themeStyle], applyRootTheme);
                   站点描述
                 </span>
                 <textarea
-                  class="rounded-base border-input bg-surface text-foreground placeholder:text-foreground-muted focus:border-ring focus:ring-ring/30 min-h-20 border px-3 py-2 text-sm outline-hidden focus:ring-2"
+                  class="rounded-base border-input bg-surface text-foreground placeholder:text-foreground-muted focus:border-ring focus:ring-ring/30 min-h-20 border px-[var(--ui-control-padding-x-md)] py-2 text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] outline-hidden focus:ring-2"
                   placeholder="用一句话介绍这个站点"
                 ></textarea>
               </label>
@@ -870,37 +898,39 @@ watch([mode, themeStyle], applyRootTheme);
                 :closable="false"
                 description="设置已更新。"
                 title="保存成功"
-                type="success"
+                color="success"
               />
               <VAlert
                 :closable="false"
                 description="正在拉取远程附件。"
                 title="同步中"
-                type="info"
+                color="info"
               />
               <VAlert
                 :closable="false"
                 description="部分内容需要重新索引。"
                 title="需要注意"
-                type="warning"
+                color="warning"
               />
               <VAlert
                 :closable="false"
                 description="插件启用时发生异常。"
                 title="操作失败"
-                type="error"
+                color="error"
               />
             </div>
           </VCard>
 
           <VCard title="标签与头像">
             <div class="flex flex-wrap items-center gap-2">
-              <VTag theme="primary">默认</VTag>
-              <VTag theme="success" variant="soft">正常</VTag>
-              <VTag size="sm" theme="warning" variant="soft">待处理</VTag>
-              <VTag size="lg" theme="danger" variant="soft">失败</VTag>
-              <VTag rounded theme="info">草稿</VTag>
-              <VTag theme="secondary" variant="soft">已归档</VTag>
+              <VTag color="primary">默认</VTag>
+              <VTag color="success" variant="soft">正常</VTag>
+              <VTag size="xs" color="info" variant="soft">超小</VTag>
+              <VTag size="sm" color="warning" variant="soft">待处理</VTag>
+              <VTag size="lg" color="danger" variant="soft">失败</VTag>
+              <VTag size="xl" color="primary" variant="soft">特大</VTag>
+              <VTag rounded color="info">草稿</VTag>
+              <VTag color="secondary" variant="soft">已归档</VTag>
             </div>
             <div class="mt-5 flex flex-wrap items-center gap-4">
               <VAvatar alt="Halo Admin" size="lg" />
@@ -1015,7 +1045,7 @@ watch([mode, themeStyle], applyRootTheme);
                         docs / theme-development · {{ post.views }} 次浏览
                       </p>
                     </div>
-                    <VTag size="sm" theme="secondary">
+                    <VTag size="sm" color="secondary">
                       {{ post.status }}
                     </VTag>
                   </div>
@@ -1212,7 +1242,7 @@ watch([mode, themeStyle], applyRootTheme);
                           >
                             {{ item.title }}
                           </span>
-                          <VTag size="sm" theme="secondary">
+                          <VTag size="sm" color="secondary">
                             {{ item.tag }}
                           </VTag>
                         </div>

@@ -264,7 +264,12 @@ watch([() => props.page, totalPages], clampPage);
   }
 
   .pagination__btn {
-    @apply rounded-base focus-visible:ring-ring border-input bg-surface relative inline-flex h-8 cursor-pointer items-center border px-2 py-1.5 text-sm font-medium text-gray-500 outline-hidden focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset hover:enabled:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
+    @apply rounded-base focus-visible:ring-ring border-input bg-surface relative inline-flex cursor-pointer items-center border py-0 font-medium text-gray-500 outline-hidden focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset hover:enabled:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
+
+    height: var(--ui-control-height-md);
+    padding-inline: var(--ui-control-padding-x-md);
+    font-size: var(--ui-control-font-size-md);
+    line-height: var(--ui-control-line-height-md);
 
     &.pagination__btn--prev {
       @apply rounded-r-none;
@@ -280,7 +285,12 @@ watch([() => props.page, totalPages], clampPage);
   }
 
   .pagination__select {
-    @apply rounded-base focus:border-ring focus-visible:ring-ring border-input bg-surface h-8 cursor-pointer border border-solid px-2 py-0 pr-10 text-sm text-gray-800 outline-hidden focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
+    @apply rounded-base focus:border-ring focus-visible:ring-ring border-input bg-surface cursor-pointer border border-solid py-0 pr-10 text-gray-800 outline-hidden focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
+
+    height: var(--ui-control-height-md);
+    padding-inline-start: var(--ui-control-padding-x-md);
+    font-size: var(--ui-control-font-size-md);
+    line-height: var(--ui-control-line-height-md);
   }
 
   .pagination__select-label {

@@ -7,6 +7,8 @@ export type TagTheme =
   | "warning"
   | "info";
 
-export type TagSize = "sm" | "md" | "lg";
+export type TagColor = TagTheme;
+
+export type TagSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 export type TagVariant = "solid" | "soft";

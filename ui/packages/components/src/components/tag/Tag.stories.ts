@@ -14,6 +14,8 @@ const meta: Meta<typeof VTag> = {
     },
     template: `
       <VTag
+        :color="args.color"
+        :custom-color="args.customColor"
         :theme="args.theme"
         :size="args.size"
         :variant="args.variant"
@@ -23,7 +25,6 @@ const meta: Meta<typeof VTag> = {
         :clickable="args.clickable"
         :checkable="args.checkable"
         :max-width="args.maxWidth"
-        :color="args.color"
         :title="args.title"
       >
         <template v-if="args.withIcon" #leftIcon>
@@ -34,7 +35,7 @@ const meta: Meta<typeof VTag> = {
     `,
   }),
   argTypes: {
-    theme: {
+    color: {
       control: { type: "select" },
       options: [
         "default",
@@ -46,9 +47,22 @@ const meta: Meta<typeof VTag> = {
         "info",
       ],
     },
+    theme: {
+      control: { type: "select" },
+      options: [
+        "default",
+        "primary",
+        "secondary",
+        "danger",
+        "success",
+        "warning",
+        "info",
+      ],
+      description: "Deprecated: use color instead.",
+    },
     size: {
       control: { type: "select" },
-      options: ["sm", "md", "lg"],
+      options: ["xs", "sm", "md", "lg", "xl"],
     },
     variant: {
       control: { type: "select" },
@@ -72,7 +86,7 @@ const meta: Meta<typeof VTag> = {
     maxWidth: {
       control: { type: "text" },
     },
-    color: {
+    customColor: {
       control: { type: "color" },
     },
     title: {
@@ -84,8 +98,9 @@ const meta: Meta<typeof VTag> = {
   },
   args: {
     label: "默认",
-    theme: "default",
-    size: "sm",
+    color: "default",
+    theme: undefined,
+    size: "md",
     variant: "solid",
     rounded: false,
     closable: false,
@@ -93,7 +108,7 @@ const meta: Meta<typeof VTag> = {
     clickable: false,
     checkable: false,
     maxWidth: "12rem",
-    color: undefined,
+    customColor: undefined,
     title: undefined,
     withIcon: false,
   },
@@ -111,21 +126,21 @@ export const Themes: Story = {
       <VSpace direction="column" align="start" spacing="sm">
         <VSpace spacing="sm">
           <VTag>草稿</VTag>
-          <VTag theme="primary">已发布</VTag>
-          <VTag theme="secondary">置顶</VTag>
-          <VTag theme="danger">审核失败</VTag>
-          <VTag theme="success">运行中</VTag>
-          <VTag theme="warning">待审核</VTag>
-          <VTag theme="info">计划发布</VTag>
+          <VTag color="primary">已发布</VTag>
+          <VTag color="secondary">置顶</VTag>
+          <VTag color="danger">审核失败</VTag>
+          <VTag color="success">运行中</VTag>
+          <VTag color="warning">待审核</VTag>
+          <VTag color="info">计划发布</VTag>
         </VSpace>
         <VSpace spacing="sm">
           <VTag variant="soft">草稿</VTag>
-          <VTag theme="primary" variant="soft">已发布</VTag>
-          <VTag theme="secondary" variant="soft">置顶</VTag>
-          <VTag theme="danger" variant="soft">审核失败</VTag>
-          <VTag theme="success" variant="soft">运行中</VTag>
-          <VTag theme="warning" variant="soft">待审核</VTag>
-          <VTag theme="info" variant="soft">计划发布</VTag>
+          <VTag color="primary" variant="soft">已发布</VTag>
+          <VTag color="secondary" variant="soft">置顶</VTag>
+          <VTag color="danger" variant="soft">审核失败</VTag>
+          <VTag color="success" variant="soft">运行中</VTag>
+          <VTag color="warning" variant="soft">待审核</VTag>
+          <VTag color="info" variant="soft">计划发布</VTag>
         </VSpace>
       </VSpace>
     `,
@@ -143,15 +158,15 @@ export const Sizes: Story = {
           <VTag size="lg">大尺寸</VTag>
         </VSpace>
         <VSpace align="center" spacing="sm">
-          <VTag size="sm" theme="primary">
+          <VTag size="sm" color="primary">
             <template #leftIcon><IconSettings /></template>
             默认尺寸
           </VTag>
-          <VTag size="md" theme="primary">
+          <VTag size="md" color="primary">
             <template #leftIcon><IconSettings /></template>
             中等尺寸
           </VTag>
-          <VTag size="lg" theme="primary">
+          <VTag size="lg" color="primary">
             <template #leftIcon><IconSettings /></template>
             大尺寸
           </VTag>
@@ -168,7 +183,7 @@ export const LongText: Story = {
       <VSpace direction="column" align="start" spacing="sm">
         <VTag max-width="8rem">一个非常非常长的文章标签名称会撑破布局</VTag>
         <VTag max-width="16rem">一个非常非常长的文章标签名称会撑破布局</VTag>
-        <VTag max-width="8rem" theme="primary">一个非常非常长的文章标签名称会撑破布局</VTag>
+        <VTag max-width="8rem" color="primary">一个非常非常长的文章标签名称会撑破布局</VTag>
       </VSpace>
     `,
   }),
@@ -182,14 +197,14 @@ export const States: Story = {
         <VSpace align="center" spacing="sm">
           <VTag clickable>可点击</VTag>
           <VTag closable>可关闭</VTag>
-          <VTag closable theme="primary">可关闭</VTag>
+          <VTag closable color="primary">可关闭</VTag>
           <VTag disabled>不可用</VTag>
-          <VTag rounded theme="secondary">圆角</VTag>
+          <VTag rounded color="secondary">圆角</VTag>
         </VSpace>
         <VSpace align="center" spacing="sm">
           <VTag checkable>未选中</VTag>
           <VTag checkable default-checked>已选中</VTag>
-          <VTag checkable default-checked theme="success" variant="soft">已选中</VTag>
+          <VTag checkable default-checked color="success" variant="soft">已选中</VTag>
         </VSpace>
       </VSpace>
     `,
@@ -201,9 +216,9 @@ export const CustomColor: Story = {
     components: { VSpace, VTag },
     template: `
       <VSpace spacing="sm">
-        <VTag color="#FDE68A">浅色背景</VTag>
-        <VTag color="#312E81">深色背景</VTag>
-        <VTag color="#4CCBA0" rounded>品牌色</VTag>
+        <VTag custom-color="#FDE68A">浅色背景</VTag>
+        <VTag custom-color="#312E81">深色背景</VTag>
+        <VTag custom-color="#4CCBA0" rounded>品牌色</VTag>
       </VSpace>
     `,
   }),
@@ -212,7 +227,7 @@ export const CustomColor: Story = {
 export const RoundedWithIcon: Story = {
   args: {
     label: "系统设置",
-    theme: "primary",
+    color: "primary",
     rounded: true,
     withIcon: true,
   },

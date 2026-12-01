@@ -5,12 +5,34 @@ import { IconClose } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
 import { getContrastColor } from "../../utils/color";
 import { vTooltip } from "../tooltip";
-import type { TagSize, TagTheme, TagVariant } from "./types";
+import type { TagColor, TagSize, TagTheme, TagVariant } from "./types";
 
 type TagStyle = CSSProperties & Record<`--${string}`, string>;
 
+const tagColors = new Set<TagColor>([
+  "default",
+  "primary",
+  "secondary",
+  "danger",
+  "success",
+  "warning",
+  "info",
+]);
+
+function isTagColor(value: string): value is TagColor {
+  return tagColors.has(value as TagColor);
+}
+
 const props = withDefaults(
   defineProps<{
+    /**
+     * Semantic color, or a custom background color for backward compatibility.
+     * Use `customColor` for new custom colors.
+     */
+    color?: TagColor | string;
+    /**
+     * @deprecated Use `color` instead. Kept for compatibility until 2.31.
+     */
     theme?: TagTheme;
     size?: TagSize;
     variant?: TagVariant;
@@ -31,15 +53,16 @@ const props = withDefaults(
      * Custom background color. The foreground color is derived from its
      * WCAG contrast, falling back to the CSS `contrast-color()` function.
      */
-    color?: string;
+    customColor?: string;
     /**
      * @deprecated Use the native `style` attribute or the `color` prop instead.
      */
     styles?: CSSProperties;
   }>(),
   {
-    theme: "default",
-    size: "sm",
+    color: undefined,
+    theme: undefined,
+    size: "md",
     variant: "solid",
     rounded: false,
     closable: false,
@@ -49,7 +72,7 @@ const props = withDefaults(
     checked: undefined,
     defaultChecked: false,
     maxWidth: "12rem",
-    color: undefined,
+    customColor: undefined,
     title: undefined,
     styles: () => {
       return {};
@@ -71,6 +94,23 @@ const labelRef = ref<HTMLElement>();
 
 const innerChecked = ref(props.defaultChecked);
 
+const resolvedColor = computed<TagColor>(() => {
+  if (props.color && isTagColor(props.color)) {
+    return props.color;
+  }
+  return props.theme ?? "default";
+});
+
+const resolvedCustomColor = computed(() => {
+  if (props.customColor) {
+    return props.customColor;
+  }
+  if (props.color && !isTagColor(props.color)) {
+    return props.color;
+  }
+  return undefined;
+});
+
 const isChecked = computed(() => {
   return props.checked ?? innerChecked.value;
 });
@@ -80,15 +120,15 @@ const isInteractive = computed(() => {
 
 const classes = computed(() => {
   return [
-    `tag-${props.theme}`,
+    `tag-${resolvedColor.value}`,
     `tag-${props.size}`,
     {
-      "tag-soft": props.variant === "soft" && !props.color,
+      "tag-soft": props.variant === "soft" && !resolvedCustomColor.value,
       "tag-rounded": props.rounded,
       "tag-interactive": isInteractive.value && !props.disabled,
       "tag-checked": props.checkable && isChecked.value,
       "tag-disabled": props.disabled,
-      "tag-custom": Boolean(props.color),
+      "tag-custom": Boolean(resolvedCustomColor.value),
     },
   ];
 });
@@ -99,9 +139,9 @@ const rootStyle = computed<TagStyle>(() => {
     "--tag-max-width": props.maxWidth,
   };
 
-  if (props.color) {
-    style["--tag-custom-bg"] = props.color;
-    const foreground = getContrastColor(props.color);
+  if (resolvedCustomColor.value) {
+    style["--tag-custom-bg"] = resolvedCustomColor.value;
+    const foreground = getContrastColor(resolvedCustomColor.value);
     if (foreground) {
       style["--tag-custom-fg"] = foreground;
     }
@@ -253,17 +293,18 @@ function handleKeydown(event: KeyboardEvent) {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-block-size: 20px;
+  min-block-size: var(--ui-tag-height-md);
   min-inline-size: 0;
   max-inline-size: min(var(--tag-max-width, 12rem), 100%);
-  padding-inline: 8px;
+  padding-inline: var(--ui-tag-padding-x-md);
   border: 1px solid var(--ui-color-input);
   border-radius: var(--ui-radius);
   background: transparent;
   color: inherit;
-  font-size: 12px;
+  font-size: var(--ui-tag-font-size-md);
   font-weight: 500;
-  line-height: 1;
+  line-height: var(--ui-tag-line-height-md);
+  gap: var(--ui-tag-gap-md);
   text-align: center;
   vertical-align: middle;
   white-space: nowrap;
@@ -274,45 +315,83 @@ function handleKeydown(event: KeyboardEvent) {
     color 120ms ease,
     filter 120ms ease;
 
-  &.tag-sm {
-    min-block-size: theme("spacing.5");
-    padding-inline: theme("spacing.2");
-    font-size: theme("fontSize.xs");
-    gap: theme("spacing.1");
+  &.tag-xs {
+    min-block-size: var(--ui-tag-height-xs);
+    padding-inline: var(--ui-tag-padding-x-xs);
+    font-size: var(--ui-tag-font-size-xs);
+    line-height: var(--ui-tag-line-height-xs);
+    gap: var(--ui-tag-gap-xs);
 
     .tag-icon {
-      inline-size: theme("spacing.3");
-      block-size: theme("spacing.3");
+      inline-size: var(--ui-tag-icon-size-xs);
+      block-size: var(--ui-tag-icon-size-xs);
+    }
+
+    .tag-close {
+      inline-size: var(--ui-tag-icon-size-xs);
+      block-size: var(--ui-tag-icon-size-xs);
     }
   }
 
-  &.tag-md {
-    min-block-size: theme("spacing.6");
-    padding-inline: theme("spacing[2.5]");
-    font-size: theme("fontSize.xs");
-    gap: theme("spacing.1");
+  &.tag-sm {
+    min-block-size: var(--ui-tag-height-sm);
+    padding-inline: var(--ui-tag-padding-x-sm);
+    font-size: var(--ui-tag-font-size-sm);
+    line-height: var(--ui-tag-line-height-sm);
+    gap: var(--ui-tag-gap-sm);
 
     .tag-icon {
-      inline-size: theme("spacing[3.5]");
-      block-size: theme("spacing[3.5]");
+      inline-size: var(--ui-tag-icon-size-sm);
+      block-size: var(--ui-tag-icon-size-sm);
+    }
+
+    .tag-close {
+      inline-size: var(--ui-tag-icon-size-sm);
+      block-size: var(--ui-tag-icon-size-sm);
     }
   }
 
   &.tag-lg {
-    min-block-size: theme("spacing.7");
-    padding-inline: theme("spacing.3");
-    font-size: theme("fontSize.sm");
-    gap: theme("spacing[1.5]");
+    min-block-size: var(--ui-tag-height-lg);
+    padding-inline: var(--ui-tag-padding-x-lg);
+    font-size: var(--ui-tag-font-size-lg);
+    line-height: var(--ui-tag-line-height-lg);
+    gap: var(--ui-tag-gap-lg);
 
     .tag-icon {
-      inline-size: theme("spacing.4");
-      block-size: theme("spacing.4");
+      inline-size: var(--ui-tag-icon-size-lg);
+      block-size: var(--ui-tag-icon-size-lg);
+    }
+
+    .tag-close {
+      inline-size: var(--ui-tag-icon-size-lg);
+      block-size: var(--ui-tag-icon-size-lg);
     }
   }
 
+  &.tag-xl {
+    min-block-size: var(--ui-tag-height-xl);
+    padding-inline: var(--ui-tag-padding-x-xl);
+    font-size: var(--ui-tag-font-size-xl);
+    line-height: var(--ui-tag-line-height-xl);
+    gap: var(--ui-tag-gap-xl);
+
+    .tag-icon {
+      inline-size: var(--ui-tag-icon-size-xl);
+      block-size: var(--ui-tag-icon-size-xl);
+    }
+
+    .tag-close {
+      inline-size: var(--ui-tag-icon-size-xl);
+      block-size: var(--ui-tag-icon-size-xl);
+    }
+  }
+
+  &.tag-xs,
   &.tag-sm,
   &.tag-md,
-  &.tag-lg {
+  &.tag-lg,
+  &.tag-xl {
     .tag-icon {
       svg,
       img {
@@ -339,6 +418,8 @@ function handleKeydown(event: KeyboardEvent) {
     flex: none;
     align-items: center;
     justify-content: center;
+    inline-size: var(--ui-tag-icon-size-md);
+    block-size: var(--ui-tag-icon-size-md);
   }
 
   .tag-close {
@@ -346,8 +427,8 @@ function handleKeydown(event: KeyboardEvent) {
     flex: none;
     align-items: center;
     justify-content: center;
-    inline-size: theme("spacing[3.5]");
-    block-size: theme("spacing[3.5]");
+    inline-size: var(--ui-tag-icon-size-md);
+    block-size: var(--ui-tag-icon-size-md);
     margin-inline-end: -2px;
     padding: 0;
     border: 0;

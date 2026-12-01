@@ -110,7 +110,7 @@ export const Detail: Story = {
             </div>
           </template>
           <template #tags>
-            <VTag theme="primary">已启用</VTag>
+            <VTag color="primary">已启用</VTag>
           </template>
           <template #actions>
             <VButton size="sm">

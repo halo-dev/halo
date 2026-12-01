@@ -90,6 +90,53 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 | `shadow-xs` 到 `shadow-2xl` | `--ui-shadow-*` | 阴影层级 |
 | `shadow-up` | `--ui-shadow-up` | 底部吸附栏等向上投射的阴影 |
 
+## 尺寸与间距
+
+控件尺寸采用与 Nuxt UI 一致的五档阶梯，默认使用 `md`。按钮、输入框、选择器在同一档位下保持相同高度，避免并排时出现 2–4px 的错位。
+
+| 档位 | 控件高度 | 水平内边距 | 内容间距 | 字号 / 行高 | 图标 |
+| --- | --- | --- | --- | --- | --- |
+| `xs` | `24px` | `8px` | `4px` | `12px / 16px` | `16px` |
+| `sm` | `28px` | `10px` | `6px` | `12px / 16px` | `16px` |
+| `md` | `32px` | `10px` | `6px` | `14px / 20px` | `20px` |
+| `lg` | `36px` | `12px` | `8px` | `14px / 20px` | `20px` |
+| `xl` | `40px` | `12px` | `8px` | `16px / 24px` | `24px` |
+
+对应变量：
+
+| 变量组 | 示例 |
+| --- | --- |
+| 高度 | `--ui-control-height-xs` 到 `--ui-control-height-xl` |
+| 水平内边距 | `--ui-control-padding-x-xs` 到 `--ui-control-padding-x-xl` |
+| 内容间距 | `--ui-control-gap-xs` 到 `--ui-control-gap-xl` |
+| 字号 | `--ui-control-font-size-xs` 到 `--ui-control-font-size-xl` |
+| 行高 | `--ui-control-line-height-xs` 到 `--ui-control-line-height-xl` |
+| 图标 | `--ui-control-icon-size-xs` 到 `--ui-control-icon-size-xl` |
+
+标签使用更紧凑的独立阶梯，默认 `md`：
+
+| 档位 | 标签高度 | 水平内边距 | 字号 / 行高 |
+| --- | --- | --- | --- |
+| `xs` | `16px` | `4px` | `8px / 12px` |
+| `sm` | `20px` | `6px` | `10px / 12px` |
+| `md` | `24px` | `8px` | `12px / 16px` |
+| `lg` | `28px` | `8px` | `14px / 20px` |
+| `xl` | `32px` | `10px` | `16px / 24px` |
+
+标签变量使用 `--ui-tag-height-*`、`--ui-tag-padding-x-*`、`--ui-tag-gap-*`、`--ui-tag-font-size-*`、`--ui-tag-line-height-*` 和 `--ui-tag-icon-size-*`。
+
+页面布局间距继续使用 Tailwind 默认的 4px 阶梯（`1 = 4px`、`2 = 8px`、`3 = 12px`、`4 = 16px`、`6 = 24px`、`8 = 32px`）。组件内部不要再写死 `h-9`、`px-3` 这类与控件尺寸相关的值，统一引用上面的变量。插件里可以直接使用 CSS 变量，也可以在 Tailwind 中写成任意值：
+
+```html
+<button
+  class="h-[var(--ui-control-height-md)] px-[var(--ui-control-padding-x-md)] gap-[var(--ui-control-gap-md)] text-[length:var(--ui-control-font-size-md)]"
+>
+  保存
+</button>
+```
+
+需要整体调整界面密度时，覆盖对应档位的变量即可；如果只改高度，应同时检查字号和行高是否仍然协调。
+
 ## Tailwind CSS
 
 在样式入口中先引入 Tailwind，再引入 token：
@@ -148,10 +195,23 @@ Halo 2.28 默认只启用浅色模式。`data-theme="dark"` 已具备完整调�
 - 浅色背景上的彩色文字使用 `*-strong`，不要使用低对比度的 `*-500` 级颜色。
 - 可交互边界使用 `border-input`，键盘焦点使用 `ring-ring` 和 `ring-offset-surface`，不要用低对比度的 `ring-primary` 充当焦点环。
 - 圆角统一使用 `rounded-base` / `rounded-*`，不要写死像素值。
+- 控件尺寸统一使用 `xs` / `sm` / `md` / `lg` / `xl` 五档，并引用 `--ui-control-*` 变量；标签引用 `--ui-tag-*` 变量。
 - 组件内部变量以 `--v-*` 命名，只处理组件状态，不作为主题 API。
 - 旧页面中的 `bg-white` 应迁移为 `bg-surface`；开关滑块等刻意保持白色的控件除外，图片和视频遮罩使用 `bg-scrim`。
 - 标签底色来自用户内容，前景色由 `utils/color.ts` 的 WCAG 对比度工具计算（支持 hex 与不透明 `oklch()`），属于颜色字面量的显式例外。
 - 用户内容颜色或取色器预设确实需要字面量时，在对应行尾添加 `design-token-allow` 注释；扫描会拒绝 hex、rgb 和 oklch 字面量，只跳过带注释的行，不允许整文件豁免。
+
+## Props 迁移
+
+2.28 开始统一使用 `color` 表达语义颜色，同时保留旧的 props 一个迁移周期。新旧写法同时存在时，新 prop 优先。计划在 2.31 移除旧 props。
+
+| 组件 | 新写法 | 兼容写法 | 说明 |
+| --- | --- | --- | --- |
+| `VButton` | `color` | `type` | `type` 继续表示语义颜色；移除后才会释放给原生按钮 |
+| `VTag` | `color`、`customColor` | `theme`、`color` 传 CSS 颜色 | `theme` 表示语义颜色；`color` 传非语义值时按自定义色处理 |
+| `VAlert` | `color` | `type` | 取值仍为 `default`、`success`、`info`、`warning`、`error` |
+
+新代码不要继续使用兼容 props。旧代码不需要立即改动，升级到 2.31 之前会持续可用。
 
 ## 调参台
 

@@ -385,7 +385,7 @@ export const CustomCells: Story = {
             </a>
           </template>
           <template #cell-status="{ value }">
-            <VTag :theme="statusTheme(value)">{{ statusText(value) }}</VTag>
+            <VTag :color="statusTheme(value)">{{ statusText(value) }}</VTag>
           </template>
           <template #cell-actions>
             <VDropdown :unmount-on-hide="false">

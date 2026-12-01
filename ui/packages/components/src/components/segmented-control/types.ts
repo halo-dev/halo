@@ -4,7 +4,7 @@ export type SegmentedControlValue = string | number;
 
 export type SegmentedControlOrientation = "horizontal" | "vertical";
 
-export type SegmentedControlSize = "xs" | "sm" | "md";
+export type SegmentedControlSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 export interface SegmentedControlOption<
   T extends SegmentedControlValue = SegmentedControlValue,

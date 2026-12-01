@@ -576,7 +576,12 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   .tabbar-item {
-    @apply focus-visible:ring-ring inline-flex h-9 cursor-pointer justify-center gap-2 self-center text-sm whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+    @apply focus-visible:ring-ring inline-flex cursor-pointer justify-center self-center whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+
+    height: var(--ui-control-height-md);
+    gap: var(--ui-control-gap-md);
+    font-size: var(--ui-control-font-size-md);
+    line-height: var(--ui-control-line-height-md);
 
     .tabbar-item-label,
     .tabbar-item-icon {
@@ -612,9 +617,10 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item {
-      @apply border-b-gray-100 px-5 py-1;
+      @apply border-b-gray-100;
 
       border-bottom-width: var(--tabbar-line-width);
+      padding-inline: var(--ui-control-padding-x-md);
 
       &.tabbar-item-active {
         @apply border-b-secondary text-secondary;
@@ -632,7 +638,9 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item {
-      @apply rounded-base px-6 py-1 text-gray-600;
+      @apply rounded-base text-gray-600;
+
+      padding-inline: var(--ui-control-padding-x-md);
 
       &.tabbar-item-active {
         @apply bg-gray-100 text-gray-900;
@@ -656,7 +664,9 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item {
-      @apply rounded-xs px-6 py-1 text-gray-600;
+      @apply rounded-xs text-gray-600;
+
+      padding-inline: var(--ui-control-padding-x-md);
 
       &.tabbar-item-active {
         @apply bg-surface text-gray-900 shadow-xs;

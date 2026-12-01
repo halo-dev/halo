@@ -900,7 +900,7 @@ defineExpose({
         </div>
         <div v-if="showSearch" class="border-b border-gray-100 p-3">
           <div
-            class="focus-within:border-ring focus-within:ring-ring border-input bg-surface relative flex h-9 items-center rounded-md border transition focus-within:ring-1"
+            class="focus-within:border-ring focus-within:ring-ring border-input bg-surface relative flex h-[var(--ui-control-height-md)] items-center rounded-md border transition focus-within:ring-1"
           >
             <IconSearch
               class="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-gray-400"

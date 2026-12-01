@@ -3,9 +3,9 @@ const textClassification = {
     "block text-sm font-medium text-foreground-secondary formkit-invalid:text-danger",
   wrapper: "flex flex-col gap-1.5",
   inner:
-    "bg-surface inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger h-9 rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
+    "bg-surface inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger h-[var(--ui-control-height-md)] rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
   input:
-    "resize-none w-full py-0 text-foreground block transition-all px-3 text-sm placeholder:text-foreground-muted",
+    "resize-none w-full py-0 text-foreground block transition-all px-[var(--ui-control-padding-x-md)] text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] placeholder:text-foreground-muted",
 };
 
 const boxClassification = {
@@ -21,14 +21,14 @@ const boxClassification = {
 const buttonClassification = {
   wrapper: "mb-1",
   input:
-    "bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-normal py-3 px-5 rounded",
+    "bg-primary hover:bg-primary-hover text-primary-foreground text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] font-medium h-[var(--ui-control-height-md)] px-[var(--ui-control-padding-x-md)] rounded-base",
 };
 
 const selectClassification = {
   label: textClassification.label,
   wrapper: textClassification.wrapper,
   inner:
-    "group/select min-h-[36px] inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
+    "group/select min-h-[var(--ui-control-height-md)] inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
   input: "py-0",
 };
 
@@ -57,7 +57,7 @@ const theme: Record<string, Record<string, string>> = {
   file: {
     ...textClassification,
     input:
-      "resize-none w-full text-foreground block transition-all px-3 text-sm",
+      "resize-none w-full text-foreground block transition-all px-[var(--ui-control-padding-x-md)] text-[length:var(--ui-control-font-size-md)]",
     noFiles: "block text-foreground text-sm mb-1",
     fileItem: "block flex text-foreground text-sm mb-1",
     fileRemove: "ml-auto text-link text-sm",
@@ -102,16 +102,19 @@ const theme: Record<string, Record<string, string>> = {
   datepicker: {
     ...textClassification,
     input:
-      "flex h-full w-full items-center justify-between px-3 py-0 text-sm text-foreground transition-all",
+      "flex h-full w-full items-center justify-between px-[var(--ui-control-padding-x-md)] py-0 text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] text-foreground transition-all",
   },
   datetimepicker: {
     ...textClassification,
     input:
-      "flex h-full w-full items-center justify-between px-3 py-0 text-sm text-foreground transition-all",
+      "flex h-full w-full items-center justify-between px-[var(--ui-control-padding-x-md)] py-0 text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] text-foreground transition-all",
   },
   textarea: {
     ...textClassification,
-    inner: textClassification.inner.replace("h-9", "h-full"),
+    inner: textClassification.inner.replace(
+      "h-[var(--ui-control-height-md)]",
+      "h-full"
+    ),
     input: textClassification.input
       .replace("resize-none", "resize-y")
       .replace("py-0", "py-2"),
@@ -173,8 +176,8 @@ const theme: Record<string, Record<string, string>> = {
   },
   tagSelect: {
     ...textClassification,
-    inner: `${textClassification.inner} !overflow-visible !h-auto min-h-[2.25rem]`,
-    input: `w-0 flex-grow bg-transparent py-1 px-3 block transition-all text-sm`,
+    inner: `${textClassification.inner} !overflow-visible !h-auto min-h-[var(--ui-control-height-md)]`,
+    input: `w-0 flex-grow bg-transparent py-1 px-[var(--ui-control-padding-x-md)] block transition-all text-[length:var(--ui-control-font-size-md)]`,
     "post-tags-wrapper": "flex min-h-7 w-full items-center",
     "post-tags": "flex w-full flex-wrap items-center",
     "post-tag-wrapper": "inline-flex items-center p-1",
@@ -183,8 +186,8 @@ const theme: Record<string, Record<string, string>> = {
   },
   categorySelect: {
     ...textClassification,
-    inner: `${textClassification.inner} !overflow-visible !h-auto min-h-[2.25rem]`,
-    input: `w-0 flex-grow bg-transparent py-1 px-3 block transition-all text-sm`,
+    inner: `${textClassification.inner} !overflow-visible !h-auto min-h-[var(--ui-control-height-md)]`,
+    input: `w-0 flex-grow bg-transparent py-1 px-[var(--ui-control-padding-x-md)] block transition-all text-[length:var(--ui-control-font-size-md)]`,
     "post-categories-wrapper": "flex min-h-7 w-full items-center",
     "post-categories": "flex w-full flex-wrap items-center",
     "post-categories-button":

@@ -19,7 +19,7 @@ const meta: Meta<typeof VDescription> = {
           </VDescriptionItem>
           <VDescriptionItem label="运行状态" vertical-center>
             <VSpace spacing="sm">
-              <VTag theme="primary">运行中</VTag>
+              <VTag color="primary">运行中</VTag>
               <span class="text-foreground-muted">最近检查于 2 分钟前</span>
             </VSpace>
           </VDescriptionItem>
@@ -49,7 +49,7 @@ export const PluginRelease: Story = {
           <VDescriptionItem label="插件" content="Sitemap 生成器" />
           <VDescriptionItem label="版本" content="1.4.2" />
           <VDescriptionItem label="兼容范围">
-            <VTag theme="secondary">Halo 2.20+</VTag>
+            <VTag color="secondary">Halo 2.20+</VTag>
           </VDescriptionItem>
           <VDescriptionItem
             label="发布说明"

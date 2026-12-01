@@ -48,7 +48,7 @@ const meta: Meta<typeof VCard> = {
 
           <template #footer>
             <VSpace spacing="sm">
-              <VTag theme="primary">生产环境</VTag>
+              <VTag color="primary">生产环境</VTag>
               <VTag>Halo 2.24</VTag>
             </VSpace>
           </template>

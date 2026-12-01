@@ -156,7 +156,12 @@ function onNestedTriggerKeydown(event: KeyboardEvent) {
 @reference "../../styles/tailwind.css";
 
 .dropdown-item-wrapper {
-  @apply flex w-full min-w-52 cursor-pointer items-center justify-between gap-1 rounded px-4 py-2 text-sm transition-colors;
+  @apply flex w-full min-w-52 cursor-pointer items-center justify-between gap-1 rounded py-0 text-sm transition-colors;
+
+  min-height: var(--ui-control-height-md);
+  padding-inline: var(--ui-control-padding-x-md);
+  font-size: var(--ui-control-font-size-md);
+  line-height: var(--ui-control-line-height-md);
 
   &:focus-visible {
     @apply ring-ring ring-2 outline-hidden ring-inset;

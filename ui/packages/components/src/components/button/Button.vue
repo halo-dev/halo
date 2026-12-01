@@ -48,6 +48,7 @@ import type { RouteLocationRaw } from "vue-router";
 import { routerKey } from "vue-router";
 import { vTooltip } from "../tooltip";
 import type {
+  ButtonColor,
   ButtonShape,
   ButtonSize,
   ButtonType,
@@ -56,7 +57,11 @@ import type {
 
 const props = withDefaults(
   defineProps<{
-    /** Semantic color of the button. */
+    /** Semantic color of the button. Takes precedence over `type`. */
+    color?: ButtonColor;
+    /**
+     * @deprecated Use `color` instead. Kept for compatibility until 2.31.
+     */
     type?: ButtonType;
     /** Visual weight of the button. */
     variant?: ButtonVariant;
@@ -81,7 +86,8 @@ const props = withDefaults(
     route?: RouteLocationRaw | undefined;
   }>(),
   {
-    type: "default",
+    color: undefined,
+    type: undefined,
     variant: "solid",
     size: "md",
     circle: false,
@@ -104,6 +110,10 @@ const emit = defineEmits<{
 }>();
 
 const isNativeButton = computed(() => props.as === "button");
+
+const resolvedColor = computed<ButtonColor>(
+  () => props.color ?? props.type ?? "default"
+);
 
 const resolvedShape = computed<ButtonShape>(() =>
   props.circle ? "circle" : props.shape
@@ -138,7 +148,7 @@ function classes() {
 
   return [
     `btn-${props.size}`,
-    `btn-${props.type}`,
+    `btn-${resolvedColor.value}`,
     { "btn-circle": resolvedShape.value === "circle" },
     { "btn-round": resolvedShape.value === "round" },
     { "btn-icon-only": isIconOnly },
@@ -180,12 +190,13 @@ function handleClick(event: MouseEvent) {
   vertical-align: middle;
   outline-width: 0;
   border-style: none;
-  min-height: var(--btn-height, theme("spacing.9"));
-  padding-left: var(--btn-padding-x, theme("spacing.3"));
-  padding-right: var(--btn-padding-x, theme("spacing.3"));
-  font-size: var(--btn-font-size, theme("fontSize.sm"));
+  min-height: var(--btn-height, var(--ui-control-height-md));
+  padding-left: var(--btn-padding-x, var(--ui-control-padding-x-md));
+  padding-right: var(--btn-padding-x, var(--ui-control-padding-x-md));
+  font-size: var(--btn-font-size, var(--ui-control-font-size-md));
+  line-height: var(--btn-line-height, var(--ui-control-line-height-md));
   font-weight: 500;
-  gap: var(--btn-gap, theme("spacing.2"));
+  gap: var(--btn-gap, var(--ui-control-gap-md));
   background-color: var(--btn-bg, transparent) !important;
   color: var(--btn-color, inherit);
   border: var(--btn-border, 1px solid var(--ui-color-input));
@@ -228,8 +239,8 @@ function handleClick(event: MouseEvent) {
   }
 
   .btn-icon {
-    height: var(--btn-icon-size, theme("spacing.4"));
-    width: var(--btn-icon-size, theme("spacing.4"));
+    height: var(--btn-icon-size, var(--ui-control-icon-size-md));
+    width: var(--btn-icon-size, var(--ui-control-icon-size-md));
     color: var(--btn-icon-color, currentColor);
     display: inline-flex;
     align-items: center;
@@ -247,46 +258,59 @@ function handleClick(event: MouseEvent) {
 }
 
 .btn-xs {
-  --btn-height: theme("spacing.6");
-  --btn-padding-x: theme("spacing.2");
-  --btn-font-size: theme("fontSize.xs");
-  --btn-icon-size: theme("spacing.3");
-  --btn-gap: theme("spacing[1.5]");
+  --btn-height: var(--ui-control-height-xs);
+  --btn-padding-x: var(--ui-control-padding-x-xs);
+  --btn-font-size: var(--ui-control-font-size-xs);
+  --btn-line-height: var(--ui-control-line-height-xs);
+  --btn-icon-size: var(--ui-control-icon-size-xs);
+  --btn-gap: var(--ui-control-gap-xs);
 }
 
 .btn-sm {
-  --btn-height: theme("spacing.8");
-  --btn-padding-x: theme("spacing[2.5]");
-  --btn-font-size: theme("fontSize.sm");
-  --btn-icon-size: theme("spacing.4");
-  --btn-gap: theme("spacing[1.5]");
+  --btn-height: var(--ui-control-height-sm);
+  --btn-padding-x: var(--ui-control-padding-x-sm);
+  --btn-font-size: var(--ui-control-font-size-sm);
+  --btn-line-height: var(--ui-control-line-height-sm);
+  --btn-icon-size: var(--ui-control-icon-size-sm);
+  --btn-gap: var(--ui-control-gap-sm);
 }
 
 .btn-md {
-  --btn-height: theme("spacing.9");
-  --btn-padding-x: theme("spacing.3");
-  --btn-font-size: theme("fontSize.sm");
-  --btn-icon-size: theme("spacing.4");
-  --btn-gap: theme("spacing.2");
+  --btn-height: var(--ui-control-height-md);
+  --btn-padding-x: var(--ui-control-padding-x-md);
+  --btn-font-size: var(--ui-control-font-size-md);
+  --btn-line-height: var(--ui-control-line-height-md);
+  --btn-icon-size: var(--ui-control-icon-size-md);
+  --btn-gap: var(--ui-control-gap-md);
 }
 
 .btn-lg {
-  --btn-height: theme("spacing.11");
-  --btn-padding-x: theme("spacing.4");
-  --btn-font-size: theme("fontSize.base");
-  --btn-icon-size: 18px;
-  --btn-gap: theme("spacing.2");
+  --btn-height: var(--ui-control-height-lg);
+  --btn-padding-x: var(--ui-control-padding-x-lg);
+  --btn-font-size: var(--ui-control-font-size-lg);
+  --btn-line-height: var(--ui-control-line-height-lg);
+  --btn-icon-size: var(--ui-control-icon-size-lg);
+  --btn-gap: var(--ui-control-gap-lg);
+}
+
+.btn-xl {
+  --btn-height: var(--ui-control-height-xl);
+  --btn-padding-x: var(--ui-control-padding-x-xl);
+  --btn-font-size: var(--ui-control-font-size-xl);
+  --btn-line-height: var(--ui-control-line-height-xl);
+  --btn-icon-size: var(--ui-control-icon-size-xl);
+  --btn-gap: var(--ui-control-gap-xl);
 }
 
 .btn-icon-only {
-  width: var(--btn-height, theme("spacing.9"));
+  width: var(--btn-height, var(--ui-control-height-md));
   padding-left: 0;
   padding-right: 0;
   gap: 0;
 }
 
 .btn-circle {
-  width: var(--btn-height, theme("spacing.9"));
+  width: var(--btn-height, var(--ui-control-height-md));
   padding: 0;
   border-radius: 9999px;
 }

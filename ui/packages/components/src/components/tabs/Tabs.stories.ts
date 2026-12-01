@@ -135,10 +135,10 @@ export const DisabledAndPersistent: Story = {
             <VAlert title="切换 tab 后本面板保持挂载" :closable="false" />
           </VTabItem>
           <VTabItem id="advanced" label="高级设置" disabled>
-            <VAlert title="不可访问" type="warning" :closable="false" />
+            <VAlert title="不可访问" color="warning" :closable="false" />
           </VTabItem>
           <VTabItem id="seo" label="SEO">
-            <VAlert title="SEO 设置" type="success" :closable="false" />
+            <VAlert title="SEO 设置" color="success" :closable="false" />
           </VTabItem>
         </VTabs>
       </div>

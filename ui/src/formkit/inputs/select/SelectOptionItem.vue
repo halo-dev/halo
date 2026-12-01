@@ -12,7 +12,9 @@ const handleIconLoadError = (event: Event) => {
 </script>
 
 <template>
-  <div class="flex min-h-8 w-full items-center gap-3 rounded px-3 py-1.5">
+  <div
+    class="flex min-h-[var(--ui-control-height-md)] w-full items-center gap-3 rounded px-[var(--ui-control-padding-x-md)] py-1.5"
+  >
     <img
       v-if="option.icon"
       :src="option.icon"

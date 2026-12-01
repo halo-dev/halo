@@ -201,7 +201,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
             <span class="text-xs text-gray-500 sm:text-sm">
               {{ theme.spec.version }}
             </span>
-            <VTag v-if="isActivated" theme="primary">
+            <VTag v-if="isActivated" color="primary">
               {{ $t("core.common.status.activated") }}
             </VTag>
           </div>

@@ -43,7 +43,7 @@ const meta: Meta<typeof VSegmentedControl> = {
   argTypes: {
     size: {
       control: { type: "select" },
-      options: ["xs", "sm", "md"],
+      options: ["xs", "sm", "md", "lg", "xl"],
     },
     orientation: {
       control: { type: "select" },
@@ -90,8 +90,10 @@ export const Sizes: Story = {
       const xs = ref("");
       const sm = ref("");
       const md = ref("");
+      const lg = ref("");
+      const xl = ref("");
 
-      return { md, sm, statusOptions, xs };
+      return { lg, md, sm, statusOptions, xl, xs };
     },
     template: `
       <div class="flex flex-col items-start gap-4">
@@ -120,6 +122,24 @@ export const Sizes: Story = {
             aria-label="内容状态（md）"
             :options="statusOptions"
             size="md"
+          />
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="w-8 text-xs text-foreground-muted">lg</span>
+          <VSegmentedControl
+            v-model="lg"
+            aria-label="内容状态（lg）"
+            :options="statusOptions"
+            size="lg"
+          />
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="w-8 text-xs text-foreground-muted">xl</span>
+          <VSegmentedControl
+            v-model="xl"
+            aria-label="内容状态（xl）"
+            :options="statusOptions"
+            size="xl"
           />
         </div>
       </div>

@@ -9,7 +9,7 @@ import {
   IconInformation,
 } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
-import type { AlertType } from "./types";
+import type { AlertColor, AlertType } from "./types";
 
 const TypeIcons: Record<AlertType, Raw<FunctionalComponent<SVGAttributes>>> = {
   success: markRaw(IconCheckboxCircle),
@@ -21,13 +21,19 @@ const TypeIcons: Record<AlertType, Raw<FunctionalComponent<SVGAttributes>>> = {
 
 const props = withDefaults(
   defineProps<{
+    /** Semantic color of the alert. Takes precedence over `type`. */
+    color?: AlertColor;
+    /**
+     * @deprecated Use `color` instead. Kept for compatibility until 2.31.
+     */
     type?: AlertType;
     title?: string;
     description?: string;
     closable?: boolean;
   }>(),
   {
-    type: "default",
+    color: undefined,
+    type: undefined,
     title: "",
     description: "",
     closable: true,
@@ -40,8 +46,12 @@ const emit = defineEmits<{
 
 const { t } = useComponentsI18n();
 
+const resolvedColor = computed<AlertColor>(
+  () => props.color ?? props.type ?? "default"
+);
+
 const classes = computed(() => {
-  return [`alert-${props.type}`];
+  return [`alert-${resolvedColor.value}`];
 });
 
 const handleClose = () => {
@@ -53,7 +63,7 @@ const handleClose = () => {
   <div :class="classes" class="alert-wrapper">
     <div class="alert-icon">
       <slot name="icon">
-        <component :is="TypeIcons[type]" aria-hidden="true" />
+        <component :is="TypeIcons[resolvedColor]" aria-hidden="true" />
       </slot>
     </div>
     <div class="alert-content">

@@ -14,6 +14,7 @@ const meta: Meta<typeof VButton> = {
     },
     template: `
       <VButton
+        :color="args.color"
         :type="args.type"
         :variant="args.variant"
         :size="args.size"
@@ -31,9 +32,14 @@ const meta: Meta<typeof VButton> = {
     `,
   }),
   argTypes: {
+    color: {
+      control: { type: "select" },
+      options: ["default", "primary", "secondary", "danger"],
+    },
     type: {
       control: { type: "select" },
       options: ["default", "primary", "secondary", "danger"],
+      description: "Deprecated: use color instead.",
     },
     variant: {
       control: { type: "select" },
@@ -41,7 +47,7 @@ const meta: Meta<typeof VButton> = {
     },
     size: {
       control: { type: "select" },
-      options: ["lg", "md", "sm", "xs"],
+      options: ["xs", "sm", "md", "lg", "xl"],
     },
     shape: {
       control: { type: "select" },
@@ -56,7 +62,8 @@ const meta: Meta<typeof VButton> = {
   },
   args: {
     text: "发布文章",
-    type: "primary",
+    color: "primary",
+    type: undefined,
     variant: "solid",
     size: "md",
     shape: "default",
@@ -146,6 +153,7 @@ export const Sizes: Story = {
           <VButton size="md" type="primary">新建页面</VButton>
           <VButton size="sm" type="primary">新建页面</VButton>
           <VButton size="xs" type="primary">新建页面</VButton>
+          <VButton size="xl" type="primary">新建页面</VButton>
         </VSpace>
         <VSpace align="center" spacing="sm">
           <VButton size="lg" type="primary">
@@ -161,6 +169,10 @@ export const Sizes: Story = {
             新建页面
           </VButton>
           <VButton size="xs" type="primary">
+            <template #icon><IconAddCircle /></template>
+            新建页面
+          </VButton>
+          <VButton size="xl" type="primary">
             <template #icon><IconAddCircle /></template>
             新建页面
           </VButton>
@@ -188,6 +200,9 @@ export const IconOnly: Story = {
           <VButton label="新建" size="xs" type="primary">
             <template #icon><IconAddCircle /></template>
           </VButton>
+          <VButton label="新建" size="xl" type="primary">
+            <template #icon><IconAddCircle /></template>
+          </VButton>
         </VSpace>
         <VSpace align="center" spacing="sm">
           <VButton label="新建" shape="circle" size="lg" type="primary">
@@ -200,6 +215,9 @@ export const IconOnly: Story = {
             <template #icon><IconAddCircle /></template>
           </VButton>
           <VButton label="新建" shape="circle" size="xs" type="primary">
+            <template #icon><IconAddCircle /></template>
+          </VButton>
+          <VButton label="新建" shape="circle" size="xl" type="primary">
             <template #icon><IconAddCircle /></template>
           </VButton>
         </VSpace>

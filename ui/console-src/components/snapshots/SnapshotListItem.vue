@@ -99,7 +99,7 @@ const isBase = computed(() => {
         {{ utils.date.timeAgo(snapshot.metadata.creationTimestamp) }}
       </div>
       <div class="inline-flex flex-none items-center space-x-3">
-        <VTag v-if="isReleased" theme="primary">
+        <VTag v-if="isReleased" color="primary">
           {{ $t("core.snapshots.status.released") }}
         </VTag>
         <VTag v-if="isHead">

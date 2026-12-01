@@ -7,7 +7,7 @@ describe("Tag", () => {
     const tag = mount(VTag, { slots: { default: "草稿" } });
 
     expect(tag.classes()).toContain("tag-default");
-    expect(tag.classes()).toContain("tag-sm");
+    expect(tag.classes()).toContain("tag-md");
     expect(tag.classes()).not.toContain("tag-soft");
     expect(tag.text()).toBe("草稿");
   });
@@ -30,8 +30,35 @@ describe("Tag", () => {
     });
   });
 
+  it("should work with color prop", () => {
+    (
+      [
+        "default",
+        "primary",
+        "secondary",
+        "danger",
+        "success",
+        "warning",
+        "info",
+      ] as const
+    ).forEach((color) => {
+      const tag = mount(VTag, { props: { color } });
+      expect(tag.classes()).toContain(`tag-${color}`);
+      tag.unmount();
+    });
+  });
+
+  it("should prefer a semantic color over the deprecated theme prop", () => {
+    const tag = mount(VTag, {
+      props: { color: "danger", theme: "primary" },
+    });
+
+    expect(tag.classes()).toContain("tag-danger");
+    expect(tag.classes()).not.toContain("tag-primary");
+  });
+
   it("should work with size prop", () => {
-    (["sm", "md", "lg"] as const).forEach((size) => {
+    (["xs", "sm", "md", "lg", "xl"] as const).forEach((size) => {
       const tag = mount(VTag, { props: { size } });
       expect(tag.classes()).toContain(`tag-${size}`);
       tag.unmount();
@@ -52,6 +79,20 @@ describe("Tag", () => {
 
     expect(tag.classes()).not.toContain("tag-soft");
     expect(tag.classes()).toContain("tag-custom");
+  });
+
+  it("should support customColor and keep the legacy color overload", () => {
+    const current = mount(VTag, { props: { customColor: "#4CCBA0" } });
+    expect(current.element.style.getPropertyValue("--tag-custom-bg")).toBe(
+      "#4CCBA0"
+    );
+    expect(current.classes()).toContain("tag-custom");
+
+    const legacy = mount(VTag, { props: { color: "#FDE68A" } });
+    expect(legacy.element.style.getPropertyValue("--tag-custom-bg")).toBe(
+      "#FDE68A"
+    );
+    expect(legacy.classes()).toContain("tag-custom");
   });
 
   it("should render icon slots", () => {
