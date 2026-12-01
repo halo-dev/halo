@@ -514,6 +514,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   .tabbar-items {
     @apply overflow-x-auto overscroll-x-contain py-0.5 focus-visible:outline-hidden;
     scrollbar-width: none;
+    --tabbar-fade-mask: #000; /* design-token-allow */
 
     &::-webkit-scrollbar {
       display: none;
@@ -523,42 +524,42 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
       -webkit-mask-image: linear-gradient(
         to right,
         transparent,
-        #000 4rem
-      ); /* design-token-allow */
+        var(--tabbar-fade-mask) 4rem
+      );
       mask-image: linear-gradient(
         to right,
         transparent,
-        #000 4rem
-      ); /* design-token-allow */
+        var(--tabbar-fade-mask) 4rem
+      );
     }
 
     &.is-fade-right {
       -webkit-mask-image: linear-gradient(
         to left,
         transparent,
-        #000 4rem
-      ); /* design-token-allow */
+        var(--tabbar-fade-mask) 4rem
+      );
       mask-image: linear-gradient(
         to left,
         transparent,
-        #000 4rem
-      ); /* design-token-allow */
+        var(--tabbar-fade-mask) 4rem
+      );
     }
 
     &.is-fade-left.is-fade-right {
       -webkit-mask-image: linear-gradient(
         to right,
         transparent,
-        #000 4rem,
-        /* design-token-allow */ #000 calc(100% - 4rem),
-        /* design-token-allow */ transparent
+        var(--tabbar-fade-mask) 4rem,
+        var(--tabbar-fade-mask) calc(100% - 4rem),
+        transparent
       );
       mask-image: linear-gradient(
         to right,
         transparent,
-        #000 4rem,
-        /* design-token-allow */ #000 calc(100% - 4rem),
-        /* design-token-allow */ transparent
+        var(--tabbar-fade-mask) 4rem,
+        var(--tabbar-fade-mask) calc(100% - 4rem),
+        transparent
       );
     }
   }
