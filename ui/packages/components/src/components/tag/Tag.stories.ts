@@ -7,6 +7,9 @@ const meta: Meta<typeof VTag> = {
   title: "Components/Tag",
   component: VTag,
   tags: ["autodocs"],
+  parameters: {
+    controls: { exclude: ["theme", "checked", "defaultChecked", "styles"] },
+  },
   render: (args) => ({
     components: { IconSettings, VTag },
     setup() {
@@ -16,7 +19,6 @@ const meta: Meta<typeof VTag> = {
       <VTag
         :color="args.color"
         :custom-color="args.customColor"
-        :theme="args.theme"
         :size="args.size"
         :variant="args.variant"
         :rounded="args.rounded"
@@ -46,19 +48,6 @@ const meta: Meta<typeof VTag> = {
         "warning",
         "info",
       ],
-    },
-    theme: {
-      control: { type: "select" },
-      options: [
-        "default",
-        "primary",
-        "secondary",
-        "danger",
-        "success",
-        "warning",
-        "info",
-      ],
-      description: "Deprecated: use color instead.",
     },
     size: {
       control: { type: "select" },
@@ -99,7 +88,6 @@ const meta: Meta<typeof VTag> = {
   args: {
     label: "默认",
     color: "default",
-    theme: undefined,
     size: "md",
     variant: "solid",
     rounded: false,
@@ -118,6 +106,21 @@ export default meta;
 type Story = StoryObj<typeof VTag>;
 
 export const Default: Story = {};
+
+export const LegacyTheme: Story = {
+  parameters: {
+    controls: { disable: true },
+  },
+  render: () => ({
+    components: { VSpace, VTag },
+    template: `
+      <VSpace align="center" spacing="sm">
+        <VTag theme="primary">旧版 theme</VTag>
+        <VTag theme="success">旧版 theme</VTag>
+      </VSpace>
+    `,
+  }),
+};
 
 export const Themes: Story = {
   render: () => ({

@@ -295,7 +295,7 @@ const demoEntities: DemoEntity[] = [
 ];
 
 const triggerClass =
-  "rounded-base border-input bg-surface text-foreground hover:border-border-strong focus-visible:border-ring focus-visible:ring-ring/30 flex h-9 w-full items-center justify-between gap-2 border px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-hidden";
+  "rounded-base border-input bg-surface text-foreground hover:border-border-strong focus-visible:border-ring focus-visible:ring-ring/30 flex h-[var(--ui-control-height-md)] w-full items-center justify-between gap-2 border px-[var(--ui-control-padding-x-md)] text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] transition-colors focus-visible:ring-2 focus-visible:outline-hidden";
 
 function emptyPalette(): ThemePalette {
   return {
@@ -1336,7 +1336,7 @@ watch([mode, themeStyle], applyRootTheme);
                     <input
                       id="playground-popover-name"
                       v-model="popoverName"
-                      class="rounded-base border-input bg-surface text-foreground focus:border-ring focus:ring-ring/30 h-9 w-full border px-3 text-sm outline-hidden focus:ring-2"
+                      class="rounded-base border-input bg-surface text-foreground focus:border-ring focus:ring-ring/30 h-[var(--ui-control-height-md)] w-full border px-[var(--ui-control-padding-x-md)] text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] outline-hidden focus:ring-2"
                       type="text"
                     />
                     <div class="flex justify-end gap-2">

@@ -50,7 +50,7 @@ const editorHeight = computed(() => {
         ref="codeInputWrapperRef"
         :style="{ height }"
         :class="{ 'bg-surface !fixed inset-0 z-[99999] !block': fullscreen }"
-        class="group relative h-9 w-full"
+        class="group relative h-[var(--ui-control-height-md)] w-full"
       >
         <VPageHeader v-if="fullscreen" :title="context.label" class="border-b">
           <template #actions>

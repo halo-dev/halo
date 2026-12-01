@@ -292,7 +292,6 @@ function handleKeydown(event: KeyboardEvent) {
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 4px;
   min-block-size: var(--ui-tag-height-md);
   min-inline-size: 0;
   max-inline-size: min(var(--tag-max-width, 12rem), 100%);

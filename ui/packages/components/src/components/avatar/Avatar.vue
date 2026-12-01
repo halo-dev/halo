@@ -146,7 +146,8 @@ const placeholderText = computed(() => {
   }
 
   &.avatar-xs {
-    @apply h-6 w-6;
+    width: var(--ui-control-height-xs);
+    height: var(--ui-control-height-xs);
 
     .avatar-placeholder {
       @apply text-xs;
@@ -154,7 +155,8 @@ const placeholderText = computed(() => {
   }
 
   &.avatar-sm {
-    @apply h-7 w-7;
+    width: var(--ui-control-height-sm);
+    height: var(--ui-control-height-sm);
 
     .avatar-placeholder {
       @apply text-xs;
@@ -162,7 +164,8 @@ const placeholderText = computed(() => {
   }
 
   &.avatar-md {
-    @apply h-8 w-8;
+    width: var(--ui-control-height-md);
+    height: var(--ui-control-height-md);
 
     .avatar-placeholder {
       @apply text-sm;
@@ -170,7 +173,8 @@ const placeholderText = computed(() => {
   }
 
   &.avatar-lg {
-    @apply h-9 w-9;
+    width: var(--ui-control-height-lg);
+    height: var(--ui-control-height-lg);
 
     .avatar-placeholder {
       @apply text-base;
@@ -178,7 +182,8 @@ const placeholderText = computed(() => {
   }
 
   &.avatar-xl {
-    @apply h-10 w-10;
+    width: var(--ui-control-height-xl);
+    height: var(--ui-control-height-xl);
 
     .avatar-placeholder {
       @apply text-lg;

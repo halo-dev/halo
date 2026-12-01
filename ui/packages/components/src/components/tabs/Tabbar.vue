@@ -13,9 +13,6 @@ import { IconArrowLeft, IconArrowRight } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
 import type { TabbarItem, TabsDirection, TabsType } from "./types";
 
-// Matches the arrow button width (2rem) plus its horizontal margin (0.25rem × 2).
-const ARROW_OFFSET = 40;
-
 const props = withDefaults(
   defineProps<{
     activeId?: number | string;
@@ -142,6 +139,22 @@ const tabbarTrackRef = useTemplateRef<HTMLElement>("tabbarTrackRef");
 const leftArrowRef = useTemplateRef<HTMLButtonElement>("leftArrowRef");
 const rightArrowRef = useTemplateRef<HTMLButtonElement>("rightArrowRef");
 const scrollLeft = shallowRef(0);
+
+function getArrowOffset() {
+  const arrow = leftArrowRef.value;
+  if (!arrow) {
+    return 40;
+  }
+
+  const style = window.getComputedStyle(arrow);
+  const marginStart = Number.parseFloat(style.marginInlineStart) || 0;
+  const marginEnd = Number.parseFloat(style.marginInlineEnd) || 0;
+  const width = arrow.getBoundingClientRect().width;
+
+  // JSDOM has no layout, so fall back to the default md arrow width.
+  return width > 0 ? width + marginStart + marginEnd : 40;
+}
+
 const { width: tabbarWidth, height: tabbarHeight } =
   useElementSize(tabbarItemsRef);
 const { width: tabbarContentWidth, height: tabbarContentHeight } =
@@ -270,7 +283,7 @@ async function scrollTabIntoView(index: number, behavior: ScrollBehavior) {
     return;
   }
 
-  const arrowOffset = ARROW_OFFSET;
+  const arrowOffset = getArrowOffset();
   const visibleLeft =
     containerRect.left + (canScrollLeft.value ? arrowOffset : 0);
   const visibleRight =
@@ -503,7 +516,10 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-arrow {
-      @apply focus-visible:ring-ring border-border bg-surface focus-visible:ring-offset-surface pointer-events-auto mx-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border text-gray-500 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden active:bg-gray-200;
+      @apply focus-visible:ring-ring border-border bg-surface focus-visible:ring-offset-surface pointer-events-auto mx-1 flex shrink-0 cursor-pointer items-center justify-center rounded-full border text-gray-500 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden active:bg-gray-200;
+
+      width: var(--ui-control-height-md);
+      height: var(--ui-control-height-md);
 
       svg {
         @apply h-4 w-4;

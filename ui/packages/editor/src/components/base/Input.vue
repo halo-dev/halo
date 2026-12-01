@@ -43,7 +43,10 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="group relative h-11 w-full" :class="{ 'mt-2': !!label }">
+  <div
+    class="group relative h-[var(--ui-control-height-lg)] w-full"
+    :class="{ 'mt-2': !!label }"
+  >
     <label
       v-if="label"
       class="bg-surface absolute -top-2 left-2 inline-block rounded-md px-1 text-xs text-gray-500 group-focus-within:text-gray-900"
@@ -54,7 +57,7 @@ watchEffect(() => {
       ref="inputRef"
       v-model.lazy.trim="modelValue"
       :type="type"
-      class="focus:!ring-ring bg-surface text-foreground ring-input placeholder:text-foreground-muted block size-full rounded-md px-3 text-sm ring-1 transition-all focus:!ring-1"
+      class="focus:!ring-ring bg-surface text-foreground ring-input placeholder:text-foreground-muted block size-full rounded-md px-[var(--ui-control-padding-x-lg)] text-[length:var(--ui-control-font-size-lg)] leading-[var(--ui-control-line-height-lg)] ring-1 transition-all focus:!ring-1"
       :placeholder="placeholder"
       @focus="emit('focus')"
     />

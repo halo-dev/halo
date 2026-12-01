@@ -7,6 +7,9 @@ const meta: Meta<typeof VAlert> = {
   title: "Components/Alert",
   component: VAlert,
   tags: ["autodocs"],
+  parameters: {
+    controls: { exclude: ["type"] },
+  },
   render: (args) => ({
     components: { VAlert, VButton, VSpace },
     setup() {

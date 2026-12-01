@@ -7,6 +7,11 @@ const meta: Meta<typeof VButton> = {
   title: "Components/Button",
   component: VButton,
   tags: ["autodocs"],
+  parameters: {
+    controls: {
+      exclude: ["type", "circle", "ghost", "label", "as", "route"],
+    },
+  },
   render: (args) => ({
     components: { IconAddCircle, VButton },
     setup() {
@@ -15,7 +20,6 @@ const meta: Meta<typeof VButton> = {
     template: `
       <VButton
         :color="args.color"
-        :type="args.type"
         :variant="args.variant"
         :size="args.size"
         :shape="args.shape"
@@ -35,11 +39,6 @@ const meta: Meta<typeof VButton> = {
     color: {
       control: { type: "select" },
       options: ["default", "primary", "secondary", "danger"],
-    },
-    type: {
-      control: { type: "select" },
-      options: ["default", "primary", "secondary", "danger"],
-      description: "Deprecated: use color instead.",
     },
     variant: {
       control: { type: "select" },
@@ -63,7 +62,6 @@ const meta: Meta<typeof VButton> = {
   args: {
     text: "发布文章",
     color: "primary",
-    type: undefined,
     variant: "solid",
     size: "md",
     shape: "default",
@@ -79,6 +77,21 @@ export default meta;
 type Story = StoryObj<typeof VButton>;
 
 export const Default: Story = {};
+
+export const LegacyType: Story = {
+  parameters: {
+    controls: { disable: true },
+  },
+  render: () => ({
+    components: { VButton, VSpace },
+    template: `
+      <VSpace align="center" spacing="sm">
+        <VButton type="primary">旧版 type</VButton>
+        <VButton type="secondary">旧版 type</VButton>
+      </VSpace>
+    `,
+  }),
+};
 
 export const Variants: Story = {
   render: () => ({
