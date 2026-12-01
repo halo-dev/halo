@@ -463,4 +463,49 @@ describe("Modal", () => {
       }
     );
   });
+
+  // @vue/test-utils replaces Teleport with a stub that remounts its children
+  // whenever its parent renders. Reka UI 2.10+ reads forwarded element refs
+  // during DialogContent unmount, so the dialog must survive that remount
+  // without recursively updating; otherwise every plugin test that stubs
+  // Teleport fails with "Maximum recursive updates exceeded".
+  describe("teleport stub", () => {
+    it.each([false, true])(
+      "opens after mounting closed with mountToBody=%s",
+      async (mountToBody) => {
+        const errors: unknown[] = [];
+        const wrapper = mount(VModal, {
+          props: { title: "Modal title", visible: false, mountToBody },
+          slots: { default: "<p>Content</p>" },
+          global: {
+            stubs: { teleport: true },
+            config: {
+              errorHandler: (error) => {
+                errors.push(error);
+              },
+            },
+          },
+        });
+
+        await wrapper.setProps({ visible: true });
+        await nextTick();
+        await flushPromises();
+
+        expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+          "open"
+        );
+        expect(errors).toEqual([]);
+
+        await wrapper.setProps({ visible: false });
+        await wrapper.setProps({ visible: true });
+        await nextTick();
+        await flushPromises();
+
+        expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+          "open"
+        );
+        expect(errors).toEqual([]);
+      }
+    );
+  });
 });
