@@ -88,6 +88,7 @@ const moreGroups = computed(() => {
             <VDropdownItem
               v-for="value in moreGroups"
               :key="value.metadata.name"
+              checkable
               :selected="value.metadata.name === modelValue"
               @click="modelValue = value.metadata.name"
             >

@@ -855,6 +855,7 @@ defineExpose({
                 <template #popper>
                   <VDropdownItem
                     v-if="header.column.getCanSort()"
+                    checkable
                     :selected="header.column.getIsSorted() === 'asc'"
                     @click="header.column.toggleSorting(false)"
                   >
@@ -862,6 +863,7 @@ defineExpose({
                   </VDropdownItem>
                   <VDropdownItem
                     v-if="header.column.getCanSort()"
+                    checkable
                     :selected="header.column.getIsSorted() === 'desc'"
                     @click="header.column.toggleSorting(true)"
                   >

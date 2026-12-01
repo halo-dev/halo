@@ -135,8 +135,9 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
             </p>
           </div>
         </div>
-        <VDropdown v-permission="['system:themes:manage']">
+        <VDropdown>
           <VButton
+            v-permission="['system:themes:manage']"
             :label="$t('core.common.buttons.more')"
             size="sm"
             variant="ghost"

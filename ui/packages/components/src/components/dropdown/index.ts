@@ -1,9 +1,6 @@
-export {
-  Dropdown as VDropdown,
-  vClosePopper,
-  type Placement as VDropdownPlacement,
-} from "floating-vue";
+export { default as VDropdown } from "./Dropdown.vue";
 export { default as VDropdownDivider } from "./DropdownDivider.vue";
 export { default as VDropdownItem } from "./DropdownItem.vue";
-import "floating-vue/dist/style.css";
+export { vClosePopper } from "./closePopper";
+export type { VDropdownPlacement } from "./types";
 import "./style.css";

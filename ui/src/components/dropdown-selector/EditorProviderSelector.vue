@@ -54,6 +54,7 @@ fetchEditorProviders();
             'core.components.editor_provider_selector.tooltips.disallow'
           ),
         }"
+        checkable
         :selected="provider?.name === editorProvider.name"
         :disabled="
           !allowForcedSelect &&
