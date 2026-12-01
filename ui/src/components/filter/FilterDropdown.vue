@@ -57,6 +57,7 @@ function handleSelect(item: {
       <VDropdownItem
         v-for="(item, index) in items"
         :key="index"
+        checkable
         :selected="item.value === modelValue"
         @click="handleSelect(item)"
       >

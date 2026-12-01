@@ -1,5 +1,9 @@
-<script lang="ts" setup></script>
+<script lang="ts" setup>
+import { DropdownMenuSeparator } from "reka-ui";
+
+defineOptions({ name: "VDropdownDivider" });
+</script>
 
 <template>
-  <div class="my-1 h-[1px] w-full bg-gray-100"></div>
+  <DropdownMenuSeparator class="my-1 h-[1px] w-full bg-gray-100" />
 </template>
