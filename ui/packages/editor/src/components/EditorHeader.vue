@@ -282,7 +282,7 @@ onUpdated(ensureToolbarTabStop);
           <div
             :id="toolboxMenuId()"
             class="relative max-h-96 w-56 overflow-hidden overflow-y-auto"
-            role="menu"
+            role="group"
             :aria-label="
               i18n.global.t('editor.components.editor_header.insert_content')
             "
@@ -335,7 +335,7 @@ onUpdated(ensureToolbarTabStop);
               <div
                 :id="toolbarMenuId(index)"
                 class="relative max-h-96 w-56 overflow-hidden overflow-y-auto"
-                role="menu"
+                role="group"
                 :aria-label="item.props.title"
                 @keydown="handleMenuKeydown"
               >

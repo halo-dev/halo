@@ -3,6 +3,7 @@ import {
   Comment,
   defineComponent,
   Fragment,
+  getCurrentInstance,
   mergeProps,
   onBeforeUnmount,
   onMounted,
@@ -21,15 +22,15 @@ interface EventBinding {
 }
 
 function resolveElement(
-  value: HTMLElement | ComponentPublicInstance | null
-): HTMLElement | null {
-  if (value instanceof HTMLElement) {
+  value: Element | ComponentPublicInstance | null
+): Element | null {
+  if (value instanceof Element) {
     return value;
   }
 
   const element = value?.$el;
 
-  return element instanceof HTMLElement ? element : null;
+  return element instanceof Element ? element : null;
 }
 
 function toHandlers(value: unknown): NativeEventHandler[] {
@@ -84,14 +85,37 @@ export default defineComponent({
   name: "VDropdownTriggerTarget",
   inheritAttrs: false,
   setup(_, { attrs, slots }) {
-    const target = ref<HTMLElement | ComponentPublicInstance | null>(null);
+    const instance = getCurrentInstance();
+    const target = ref<Element | ComponentPublicInstance | null>(null);
 
     let cleanup = () => {};
+    let observer: MutationObserver | null = null;
+
+    /**
+     * Slot components may render their interactive element asynchronously or
+     * through a fragment. Bind trigger listeners to the stable dropdown root so
+     * events bubbling from the actual trigger element are never lost.
+     */
+    function resolveRootElement(): HTMLElement | null {
+      const node = instance?.vnode.el;
+
+      if (!(node instanceof Node)) {
+        return null;
+      }
+
+      const element = node instanceof Element ? node : node.parentElement;
+
+      return element?.closest<HTMLElement>(".v-dropdown-root") ?? null;
+    }
+
+    function resolveEventTarget(): Element | null {
+      return resolveElement(target.value) ?? resolveRootElement();
+    }
 
     function bindEvents() {
       cleanup();
 
-      const element = resolveElement(target.value);
+      const element = resolveEventTarget();
 
       if (!element) {
         return;
@@ -111,11 +135,23 @@ export default defineComponent({
       );
 
       cleanup = () => listeners.forEach((remove) => remove());
+
+      if (!observer && typeof MutationObserver !== "undefined") {
+        const root = resolveRootElement();
+
+        if (root) {
+          observer = new MutationObserver(bindEvents);
+          observer.observe(root, { childList: true, subtree: true });
+        }
+      }
     }
 
     onMounted(bindEvents);
     onUpdated(bindEvents);
-    onBeforeUnmount(() => cleanup());
+    onBeforeUnmount(() => {
+      observer?.disconnect();
+      cleanup();
+    });
 
     return () => {
       const vnode = getSingleVNode(slots.default?.() ?? []);

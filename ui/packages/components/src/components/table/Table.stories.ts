@@ -388,7 +388,7 @@ export const CustomCells: Story = {
             <VTag :theme="statusTheme(value)">{{ statusText(value) }}</VTag>
           </template>
           <template #cell-actions>
-            <VDropdown :dispose-timeout="null">
+            <VDropdown :unmount-on-hide="false">
               <button
                 aria-label="更多操作"
                 class="inline-flex cursor-pointer rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"

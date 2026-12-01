@@ -1,3 +1,4 @@
+/* eslint-disable vue/one-component-per-file -- Test-local trigger hosts keep the async and tooltip cases isolated. */
 import { mount } from "@vue/test-utils";
 import {
   afterEach,
@@ -7,8 +8,18 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { h, nextTick, withDirectives, withModifiers } from "vue";
+import {
+  defineComponent,
+  h,
+  nextTick,
+  onMounted,
+  ref,
+  Teleport,
+  withDirectives,
+  withModifiers,
+} from "vue";
 import { VButton } from "../../button";
+import { VTooltipComponent } from "../../tooltip";
 import { vClosePopper } from "../closePopper";
 import { VDropdown, VDropdownItem } from "../index";
 
@@ -34,10 +45,24 @@ async function flushTimers() {
   await settle();
 }
 
+function isHidden(element: HTMLElement) {
+  let current: HTMLElement | null = element;
+
+  while (current) {
+    if (current.style.display === "none") {
+      return true;
+    }
+
+    current = current.parentElement;
+  }
+
+  return false;
+}
+
 function getMenus() {
   return Array.from(
     document.body.querySelectorAll<HTMLElement>("[role='menu']")
-  );
+  ).filter((element) => !isHidden(element));
 }
 
 function getItems(role = "menuitem") {
@@ -211,6 +236,173 @@ describe("Dropdown", () => {
     document.body.removeEventListener("click", bodyClick);
   }, 15_000);
 
+  it("opens when the trigger stops click propagation", async () => {
+    const wrapper = mount(VDropdown, {
+      slots: {
+        default: () =>
+          h(
+            "button",
+            {
+              type: "button",
+              "data-testid": "trigger",
+              onClick: withModifiers(() => undefined, ["stop"]),
+            },
+            "Open"
+          ),
+        popper: () => [
+          h(VDropdownItem, { onClick: () => undefined }, () => "Action"),
+        ],
+      },
+      attachTo: document.body,
+    });
+
+    await openDropdown(wrapper);
+
+    expect(
+      wrapper.get("[data-testid='trigger']").attributes("aria-expanded")
+    ).toBe("true");
+    expect(getMenus()).toHaveLength(1);
+
+    wrapper.unmount();
+  }, 15_000);
+
+  it("opens from a component trigger wrapped in a tooltip", async () => {
+    const TooltipTrigger = defineComponent({
+      inheritAttrs: false,
+      setup(_, { attrs }) {
+        return () =>
+          h(
+            VTooltipComponent,
+            { title: "Tooltip" },
+            {
+              default: () =>
+                h(
+                  "button",
+                  {
+                    ...attrs,
+                    type: "button",
+                    "data-testid": "tooltip-trigger",
+                  },
+                  "Open"
+                ),
+            }
+          );
+      },
+    });
+
+    const wrapper = mount(VDropdown, {
+      slots: {
+        default: () => h(TooltipTrigger),
+        popper: () => [
+          h(VDropdownItem, { onClick: () => undefined }, () => "Action"),
+        ],
+      },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get("[data-testid='tooltip-trigger']");
+
+    await trigger.trigger("click");
+    await settle();
+    await flushTimers();
+
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    expect(getMenus()).toHaveLength(1);
+
+    wrapper.unmount();
+  }, 15_000);
+
+  it("opens from a component whose root is an SVG element", async () => {
+    const SvgTrigger = defineComponent({
+      inheritAttrs: false,
+      setup(_, { attrs }) {
+        return () =>
+          h(
+            "svg",
+            {
+              ...attrs,
+              "data-testid": "svg-trigger",
+              viewBox: "0 0 10 10",
+            },
+            [h("path", { d: "M0 0h10v10H0z" })]
+          );
+      },
+    });
+
+    const wrapper = mount(VDropdown, {
+      slots: {
+        default: () =>
+          h(SvgTrigger, {
+            onClick: withModifiers(() => undefined, ["stop"]),
+          }),
+        popper: () => [
+          h(VDropdownItem, { onClick: () => undefined }, () => "Action"),
+        ],
+      },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get("[data-testid='svg-trigger']");
+
+    await trigger.trigger("click");
+    await settle();
+    await flushTimers();
+
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    expect(getMenus()).toHaveLength(1);
+
+    wrapper.unmount();
+  }, 15_000);
+
+  it("opens when the trigger element is rendered after mount", async () => {
+    const DelayedTrigger = defineComponent({
+      inheritAttrs: false,
+      setup(_, { attrs }) {
+        const ready = ref(false);
+
+        onMounted(() => {
+          setTimeout(() => {
+            ready.value = true;
+          }, 0);
+        });
+
+        return () =>
+          ready.value
+            ? h(
+                "button",
+                {
+                  ...attrs,
+                  type: "button",
+                  "data-testid": "delayed-trigger",
+                },
+                "Open"
+              )
+            : h("span", "Loading");
+      },
+    });
+
+    const wrapper = mount(VDropdown, {
+      slots: {
+        default: () => h(DelayedTrigger),
+        popper: () => [
+          h(VDropdownItem, { onClick: () => undefined }, () => "Action"),
+        ],
+      },
+      attachTo: document.body,
+    });
+
+    await flushTimers();
+
+    const trigger = wrapper.get("[data-testid='delayed-trigger']");
+
+    await trigger.trigger("click");
+    await settle();
+    await flushTimers();
+
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    expect(getMenus()).toHaveLength(1);
+
+    wrapper.unmount();
+  }, 15_000);
+
   it("emits apply-show after the menu content mounts", async () => {
     const menuCounts: number[] = [];
     const wrapper = mount(VDropdown, {
@@ -354,6 +546,108 @@ describe("Dropdown", () => {
     await settle();
 
     expect(document.activeElement).toBe(items[0]);
+
+    wrapper.unmount();
+  }, 15_000);
+
+  it("moves focus between plain menu items rendered by consumers", async () => {
+    const wrapper = mount(VDropdown, {
+      slots: {
+        default: () =>
+          h("button", { type: "button", "data-testid": "trigger" }, "Open"),
+        popper: () => [
+          h("button", { role: "menuitem", type: "button" }, "First"),
+          h("button", { role: "menuitem", type: "button" }, "Second"),
+          h("button", { role: "menuitem", type: "button" }, "Third"),
+        ],
+      },
+      attachTo: document.body,
+    });
+
+    await openDropdown(wrapper);
+
+    const menu = getMenus()[0];
+    const items = getItems();
+
+    dispatchKeydown(menu, "ArrowDown");
+    await settle();
+    expect(document.activeElement).toBe(items[0]);
+
+    dispatchKeydown(items[0], "ArrowDown");
+    await settle();
+    expect(document.activeElement).toBe(items[1]);
+
+    dispatchKeydown(items[1], "End");
+    await settle();
+    expect(document.activeElement).toBe(items[2]);
+
+    dispatchKeydown(items[2], "Home");
+    await settle();
+    expect(document.activeElement).toBe(items[0]);
+
+    dispatchKeydown(items[0], "ArrowUp");
+    await settle();
+    expect(document.activeElement).toBe(items[2]);
+
+    wrapper.unmount();
+  }, 15_000);
+
+  it("navigates and activates plain buttons rendered by consumers", async () => {
+    const clicks: string[] = [];
+    const wrapper = mount(VDropdown, {
+      slots: {
+        default: () =>
+          h("button", { type: "button", "data-testid": "trigger" }, "Open"),
+        popper: () => [
+          h(
+            "button",
+            {
+              type: "button",
+              "data-testid": "first-button",
+              onClick: () => clicks.push("first"),
+            },
+            "First"
+          ),
+          h(
+            "button",
+            {
+              type: "button",
+              "data-testid": "second-button",
+              onClick: () => clicks.push("second"),
+            },
+            "Second"
+          ),
+        ],
+      },
+      attachTo: document.body,
+    });
+
+    await openDropdown(wrapper);
+
+    const menu = getMenus()[0];
+    const items = getItems("menuitem");
+    const buttons = Array.from(menu.querySelectorAll("button"));
+
+    expect(items).toHaveLength(0);
+    expect(buttons).toHaveLength(2);
+
+    dispatchKeydown(menu, "ArrowDown");
+    await settle();
+    expect(document.activeElement).toBe(buttons[0]);
+
+    dispatchKeydown(buttons[0], "ArrowDown");
+    await settle();
+    expect(document.activeElement).toBe(buttons[1]);
+
+    dispatchKeydown(buttons[1], "Enter");
+    await settle();
+    expect(clicks).toEqual(["second"]);
+
+    dispatchKeydown(buttons[1], "ArrowUp");
+    await settle();
+    dispatchKeydown(buttons[0], " ", "Space");
+    await settle();
+    expect(clicks).toEqual(["second", "first"]);
 
     wrapper.unmount();
   }, 15_000);
@@ -682,4 +976,198 @@ describe("Dropdown", () => {
 
     wrapper.unmount();
   }, 20_000);
+
+  it("keeps popper content and its state when unmount on hide is disabled", async () => {
+    const Counter = defineComponent({
+      name: "DropdownCounter",
+      setup() {
+        const count = ref(0);
+
+        return () =>
+          h(
+            "button",
+            {
+              type: "button",
+              "data-testid": "counter",
+              onClick: () => count.value++,
+            },
+            String(count.value)
+          );
+      },
+    });
+
+    const wrapper = mount(VDropdown, {
+      props: { unmountOnHide: false },
+      slots: {
+        default: () =>
+          h("button", { type: "button", "data-testid": "trigger" }, "Open"),
+        popper: () => h(Counter),
+      },
+      attachTo: document.body,
+    });
+
+    const trigger = wrapper.get("[data-testid='trigger']");
+
+    await trigger.trigger("click");
+    await settle();
+    await flushTimers();
+
+    const counter = document.body.querySelector<HTMLElement>(
+      "[data-testid='counter']"
+    );
+
+    expect(counter).not.toBeNull();
+    await clickElement(counter as HTMLElement);
+    expect(counter?.textContent).toBe("1");
+
+    await trigger.trigger("click");
+    await settle();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await settle();
+
+    expect(getMenus()).toHaveLength(0);
+    expect(
+      document.body.querySelector("[data-testid='counter']")
+    ).not.toBeNull();
+
+    await trigger.trigger("click");
+    await settle();
+    await flushTimers();
+
+    expect(
+      document.body.querySelector("[data-testid='counter']")?.textContent
+    ).toBe("1");
+
+    wrapper.unmount();
+  }, 15_000);
+
+  it("keeps a dialog opened from a menu item mounted when unmount on hide is disabled", async () => {
+    const DialogHost = defineComponent({
+      name: "DropdownDialogHost",
+      setup() {
+        const visible = ref(false);
+
+        return () => [
+          h(
+            VDropdownItem,
+            { onClick: () => (visible.value = true) },
+            () => "Sync"
+          ),
+          visible.value
+            ? h(
+                Teleport,
+                { to: "body" },
+                h("div", { "data-testid": "dialog" }, "Dialog")
+              )
+            : null,
+        ];
+      },
+    });
+
+    const wrapper = mount(VDropdown, {
+      props: { unmountOnHide: false },
+      slots: {
+        default: () =>
+          h("button", { type: "button", "data-testid": "trigger" }, "Open"),
+        popper: () => h(DialogHost),
+      },
+      attachTo: document.body,
+    });
+
+    const trigger = wrapper.get("[data-testid='trigger']");
+
+    await trigger.trigger("click");
+    await settle();
+    await flushTimers();
+
+    const item = document.body.querySelector<HTMLElement>("[role='menuitem']");
+
+    expect(item).not.toBeNull();
+    await clickElement(item as HTMLElement);
+    await settle();
+
+    expect(getMenus()).toHaveLength(0);
+    expect(
+      document.body.querySelector("[data-testid='dialog']")
+    ).not.toBeNull();
+
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await settle();
+
+    expect(
+      document.body.querySelector("[data-testid='dialog']")
+    ).not.toBeNull();
+
+    await trigger.trigger("click");
+    await settle();
+    await flushTimers();
+
+    expect(
+      document.body.querySelector("[data-testid='dialog']")
+    ).not.toBeNull();
+
+    wrapper.unmount();
+
+    expect(document.body.querySelector("[data-testid='dialog']")).toBeNull();
+  }, 15_000);
+
+  it("unmounts popper content by default", async () => {
+    const Counter = defineComponent({
+      name: "DropdownCounter",
+      setup() {
+        const count = ref(0);
+
+        return () =>
+          h(
+            "button",
+            {
+              type: "button",
+              "data-testid": "counter",
+              onClick: () => count.value++,
+            },
+            String(count.value)
+          );
+      },
+    });
+
+    const wrapper = mount(VDropdown, {
+      slots: {
+        default: () =>
+          h("button", { type: "button", "data-testid": "trigger" }, "Open"),
+        popper: () => h(Counter),
+      },
+      attachTo: document.body,
+    });
+
+    const trigger = wrapper.get("[data-testid='trigger']");
+
+    await trigger.trigger("click");
+    await settle();
+    await flushTimers();
+
+    const counter = document.body.querySelector<HTMLElement>(
+      "[data-testid='counter']"
+    );
+
+    expect(counter).not.toBeNull();
+    await clickElement(counter as HTMLElement);
+    expect(counter?.textContent).toBe("1");
+
+    await trigger.trigger("click");
+    await settle();
+    await flushTimers();
+
+    expect(getMenus()).toHaveLength(0);
+    expect(document.body.querySelector("[data-testid='counter']")).toBeNull();
+
+    await trigger.trigger("click");
+    await settle();
+    await flushTimers();
+
+    expect(
+      document.body.querySelector("[data-testid='counter']")?.textContent
+    ).toBe("0");
+
+    wrapper.unmount();
+  }, 15_000);
 });

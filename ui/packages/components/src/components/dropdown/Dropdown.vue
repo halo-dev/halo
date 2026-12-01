@@ -44,8 +44,20 @@ const props = withDefaults(
      */
     arrow?: boolean;
     /**
-     * Accepted for compatibility with floating-vue. The menu content is
-     * unmounted immediately by Reka, so there is no dispose timeout.
+     * Whether to unmount the popper content when the menu closes. Defaults to
+     * `true`, matching Reka's default behavior. Set it to `false` when the
+     * popper hosts dialogs or other stateful components that must outlive the
+     * menu.
+     */
+    unmountOnHide?: boolean;
+    /**
+     * @deprecated Use `unmountOnHide` instead. Kept for floating-vue API
+     * compatibility.
+     *
+     * Its dispose timeout only detached the popper DOM node; the component
+     * tree always stayed mounted, which consumers rely on to keep dialogs and
+     * other stateful components inside the popper alive. Reka has no
+     * equivalent DOM detach, so this value does not change behavior.
      */
     disposeTimeout?: number | null;
   }>(),
@@ -58,7 +70,8 @@ const props = withDefaults(
     distance: 5,
     popperClass: undefined,
     arrow: true,
-    disposeTimeout: undefined,
+    unmountOnHide: true,
+    disposeTimeout: 150,
   }
 );
 
@@ -75,6 +88,22 @@ const parentDropdown = inject<VDropdownRootContext | null>(
 );
 
 const isOpen = ref(props.shown ?? false);
+
+const rootRef = ref<HTMLElement | null>(null);
+const contentInnerRef = ref<HTMLElement | null>(null);
+const contentMounted = ref(false);
+
+let restoreFocusOnClose = false;
+
+function getTriggerElement() {
+  return rootRef.value?.firstElementChild as HTMLElement | null;
+}
+
+function getContentElement() {
+  return (
+    contentInnerRef.value?.closest<HTMLElement>(".v-dropdown-content") ?? null
+  );
+}
 
 watch(
   () => props.shown,
@@ -103,6 +132,59 @@ watch(isOpen, async (value) => {
   }
 });
 
+/**
+ * Reka unmounts the menu as soon as it closes. Keep the content mounted after
+ * the first open instead, which is what consumers rely on when a popper hosts
+ * a dialog or another component that must outlive the menu.
+ */
+watch(
+  isOpen,
+  (value) => {
+    if (value) {
+      const alreadyMounted = contentMounted.value;
+
+      contentMounted.value = true;
+
+      /**
+       * Reka focuses the content when it mounts. A kept-alive content is not
+       * remounted, so do it manually to keep keyboard navigation working when
+       * the menu is opened again.
+       */
+      if (alreadyMounted) {
+        nextTick(() => {
+          if (isOpen.value) {
+            contentInnerRef.value?.focus({ preventScroll: true });
+          }
+        });
+      }
+
+      return;
+    }
+
+    if (!contentMounted.value) {
+      return;
+    }
+
+    if (restoreFocusOnClose) {
+      restoreFocusOnClose = false;
+
+      nextTick(() => {
+        const active = document.activeElement as HTMLElement | null;
+        const content = getContentElement();
+
+        if (!active || active === document.body || content?.contains(active)) {
+          getTriggerElement()?.focus({ preventScroll: true });
+        }
+      });
+    }
+
+    if (props.unmountOnHide) {
+      contentMounted.value = false;
+    }
+  },
+  { immediate: true }
+);
+
 const sideAndAlign = computed(() => {
   const [placement, align] = props.placement.split("-");
   const side = placement === "auto" ? "bottom" : placement;
@@ -123,6 +205,13 @@ const programmaticOnly = computed(() => props.triggers.length === 0);
 function onOpenUpdate(value: boolean) {
   if (value === isOpen.value) {
     return;
+  }
+
+  if (!value) {
+    const active = document.activeElement as HTMLElement | null;
+    const content = getContentElement();
+
+    restoreFocusOnClose = Boolean(active && content?.contains(active));
   }
 
   isOpen.value = value;
@@ -165,6 +254,101 @@ function onTriggerKeydown(event: KeyboardEvent) {
   }
 }
 
+/**
+ * Reka only manages focus for its own menu items. Some consumers, such as the
+ * editor toolbar and drag handle, render plain menu items or buttons inside the
+ * popper. Keep arrow/Home/End navigation and Enter/Space activation working
+ * for those elements as well.
+ */
+function onContentKeydown(event: KeyboardEvent) {
+  if (event.key === "Escape" && !event.defaultPrevented) {
+    event.stopPropagation();
+    hide();
+    return;
+  }
+
+  const navigationKeys = ["ArrowDown", "ArrowUp", "Home", "End"];
+  const activationKeys = ["Enter", " "];
+
+  if (![...navigationKeys, ...activationKeys].includes(event.key)) {
+    return;
+  }
+
+  const content = event.currentTarget as HTMLElement | null;
+  const active = document.activeElement as HTMLElement | null;
+
+  if (!content || active?.closest("[data-reka-collection-item]")) {
+    return;
+  }
+
+  if (activationKeys.includes(event.key)) {
+    const target = (event.target as Element | null)?.closest<HTMLElement>(
+      'button, [role="menuitem"], [role="menuitemradio"], [role="button"]'
+    );
+
+    if (
+      !target ||
+      target === content ||
+      !content.contains(target) ||
+      target.matches(":disabled") ||
+      target.getAttribute("aria-disabled") === "true"
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    target.click();
+    return;
+  }
+
+  const menuItems = Array.from(
+    content.querySelectorAll<HTMLElement>(
+      '[role="menuitem"]:not([aria-disabled="true"]):not([disabled]), [role="menuitemradio"]:not([aria-disabled="true"]):not([disabled])'
+    )
+  );
+  const nativeButtons = Array.from(
+    content.querySelectorAll<HTMLElement>(
+      'button:not([aria-disabled="true"]):not([disabled])'
+    )
+  ).filter(
+    (element) =>
+      !element.closest("[data-reka-collection-item]") &&
+      !element.closest(
+        '[role="group"], [role="radiogroup"], [role="toolbar"], [role="tablist"]'
+      )
+  );
+  const items = [...new Set([...menuItems, ...nativeButtons])];
+
+  if (!items.length) {
+    return;
+  }
+
+  const currentIndex = active ? items.indexOf(active) : -1;
+  let target: HTMLElement | undefined;
+
+  if (event.key === "Home") {
+    target = items[0];
+  } else if (event.key === "End") {
+    target = items.at(-1);
+  } else if (event.key === "ArrowDown") {
+    target =
+      currentIndex < 0 ? items[0] : items[(currentIndex + 1) % items.length];
+  } else {
+    target =
+      currentIndex < 0
+        ? items.at(-1)
+        : items[(currentIndex - 1 + items.length) % items.length];
+  }
+
+  if (!target) {
+    return;
+  }
+
+  event.preventDefault();
+  target.focus();
+}
+
 defineExpose({
   show,
   hide,
@@ -173,12 +357,12 @@ defineExpose({
 
 <template>
   <!-- A single root element keeps directives such as v-permission working. -->
-  <div class="v-dropdown-root">
+  <div ref="rootRef" class="v-dropdown-root">
     <!--
       The menu is non-modal to match the previous floating-vue dropdowns:
       clicking outside closes it, while `auto-hide="false"` can prevent that.
-      Reka still handles nested dismissable layers and restores focus to the
-      trigger when the menu closes.
+      Reka still handles nested dismissable layers. Focus is restored manually
+      because the content stays mounted after closing.
     -->
     <DropdownMenuRoot :open="isOpen" :modal="false" @update:open="onOpenUpdate">
       <DropdownMenuTrigger
@@ -194,17 +378,23 @@ defineExpose({
       </DropdownMenuTrigger>
       <DropdownMenuPortal>
         <DropdownMenuContent
+          v-if="contentMounted"
+          v-show="isOpen"
+          force-mount
           :class="['v-dropdown-content', 'v-popper__popper', popperClass]"
           aria-hidden="false"
           :side="sideAndAlign.side"
           :align="sideAndAlign.align"
           :side-offset="distance"
           :loop="true"
+          @keydown="onContentKeydown"
           @interact-outside="onInteractOutside"
         >
           <VDropdownMenuScope>
             <div
+              ref="contentInnerRef"
               class="v-dropdown-content-inner v-popper__inner"
+              tabindex="-1"
               @v-dropdown-close="hide"
             >
               <slot name="popper" :shown="isOpen" :hide="hide" />

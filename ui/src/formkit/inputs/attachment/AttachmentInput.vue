@@ -159,7 +159,7 @@ const canViewAttachment = computed(() => {
       <VDropdown
         ref="itemDropdown"
         class="absolute top-1 right-1 inline-flex"
-        :dispose-timeout="null"
+        :unmount-on-hide="false"
         :auto-hide="openCustomLinkKey !== index"
       >
         <template #default="{ shown }">
@@ -208,7 +208,7 @@ const canViewAttachment = computed(() => {
       ref="addDropdown"
       class="inline-flex"
       :style="{ width: width, aspectRatio: aspectRatio }"
-      :dispose-timeout="null"
+      :unmount-on-hide="false"
       :auto-hide="openCustomLinkKey !== 'add'"
     >
       <button
