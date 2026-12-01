@@ -155,7 +155,7 @@ async function handleUpdatePosition() {
   box-sizing: border-box;
   height: 60px;
   width: 100%;
-  border: 1px dashed #00d9ff;
-  background: #ddf2f9;
+  border: 1px dashed var(--ui-color-primary);
+  background: var(--ui-color-primary-soft);
 }
 </style>

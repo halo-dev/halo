@@ -51,6 +51,6 @@ useResizeObserver(resizeTarget, computeSticky);
 }
 
 .sticky-shadow {
-  box-shadow: 0px -5px 10px -5px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--ui-shadow-up);
 }
 </style>

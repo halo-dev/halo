@@ -70,7 +70,7 @@ const style = computed((): CSSProperties | undefined => {
 @reference "../../styles/tailwind.css";
 
 .status-dot-wrapper {
-  --status-dot-color: theme("colors.gray.600");
+  --status-dot-color: var(--ui-color-foreground-secondary);
 
   @apply inline-flex items-center gap-2;
 
@@ -111,27 +111,27 @@ const style = computed((): CSSProperties | undefined => {
   }
 
   &.status-dot-default {
-    --status-dot-color: theme("colors.gray.600");
+    --status-dot-color: var(--ui-color-foreground-secondary);
   }
 
   &.status-dot-success {
-    --status-dot-color: theme("colors.green.600");
+    --status-dot-color: var(--ui-color-success);
   }
 
   &.status-dot-warning {
-    --status-dot-color: theme("colors.yellow.700");
+    --status-dot-color: var(--ui-color-warning-strong);
   }
 
   &.status-dot-error {
-    --status-dot-color: theme("colors.red.600");
+    --status-dot-color: var(--ui-color-danger);
   }
 
   &.status-dot-info {
-    --status-dot-color: theme("colors.info");
+    --status-dot-color: var(--ui-color-info);
   }
 
   &.status-dot-processing {
-    --status-dot-color: theme("colors.info");
+    --status-dot-color: var(--ui-color-info);
   }
 }
 

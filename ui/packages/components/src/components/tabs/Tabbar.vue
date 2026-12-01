@@ -503,7 +503,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-arrow {
-      @apply focus-visible:ring-primary border-border bg-surface pointer-events-auto mx-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border text-gray-500 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden active:bg-gray-200;
+      @apply focus-visible:ring-ring border-border bg-surface focus-visible:ring-offset-surface pointer-events-auto mx-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border text-gray-500 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden active:bg-gray-200;
 
       svg {
         @apply h-4 w-4;
@@ -550,7 +550,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   /* The edge fade is a mask on the scroller, which would fade its focus ring
      too. Draw the ring on the wrapper so it stays whole while the list scrolls. */
   &:has(> .tabbar-items:focus-visible) {
-    outline: 2px solid theme("colors.primary");
+    outline: 2px solid var(--ui-color-primary);
     outline-offset: -2px;
   }
 
@@ -559,7 +559,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   .tabbar-item {
-    @apply focus-visible:ring-primary inline-flex h-9 cursor-pointer justify-center gap-2 self-center text-sm whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+    @apply focus-visible:ring-ring inline-flex h-9 cursor-pointer justify-center gap-2 self-center text-sm whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
 
     .tabbar-item-label,
     .tabbar-item-icon {

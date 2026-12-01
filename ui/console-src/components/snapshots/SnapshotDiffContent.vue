@@ -270,12 +270,12 @@ const handleDiffScroll = () => {
   }
 
   pre {
-    background: #0d0d0d;
+    background: var(--ui-color-code-background);
     padding: 0.75rem 1rem;
     margin: 0;
 
     code {
-      color: #ccc;
+      color: var(--ui-color-code-foreground);
       background: none;
       font-size: 0.8rem;
       padding: 0 !important;

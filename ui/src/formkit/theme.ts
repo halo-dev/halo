@@ -5,7 +5,7 @@ const textClassification = {
   inner:
     "bg-surface inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger h-9 rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
   input:
-    "resize-none w-full py-0 text-foreground block transition-all px-3 text-sm placeholder:text-foreground-subtle",
+    "resize-none w-full py-0 text-foreground block transition-all px-3 text-sm placeholder:text-foreground-muted",
 };
 
 const boxClassification = {

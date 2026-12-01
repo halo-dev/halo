@@ -160,7 +160,7 @@ onUnmounted(() => {
         ref="panel"
         role="complementary"
         :aria-label="i18n.global.t('editor.shortcuts.title')"
-        class="border-border bg-surface fixed inset-y-0 right-0 z-[1000] flex w-[min(30rem,calc(100vw-1rem))] flex-col border-l shadow-[-8px_0_28px_rgba(15,23,42,0.12)]"
+        class="border-border bg-surface fixed inset-y-0 right-0 z-[1000] flex w-[min(30rem,calc(100vw-1rem))] flex-col border-l shadow-lg"
       >
         <header
           class="flex min-h-14 flex-none items-center justify-between border-b border-gray-100 px-5"
@@ -199,7 +199,7 @@ onUnmounted(() => {
               v-model="query"
               type="text"
               role="searchbox"
-              class="shortcut-search-input block size-full rounded-lg bg-transparent !pr-20 !pl-9 text-sm text-gray-900 outline-hidden placeholder:text-gray-400"
+              class="shortcut-search-input placeholder:text-foreground-muted block size-full rounded-lg bg-transparent !pr-20 !pl-9 text-sm text-gray-900 outline-hidden"
               :placeholder="
                 i18n.global.t('editor.shortcuts.search_placeholder')
               "

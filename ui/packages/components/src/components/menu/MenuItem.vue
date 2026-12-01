@@ -111,7 +111,7 @@ function handleExpand() {
     width: 3px;
     height: 26px;
     content: "";
-    background: theme("colors.secondary");
+    background: var(--ui-color-secondary);
     border-radius: 6px;
   }
 }

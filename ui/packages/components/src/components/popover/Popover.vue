@@ -292,7 +292,7 @@ defineExpose({
         :side-offset="offset"
         :class="[
           'v-popover-content z-[10000] max-w-[calc(100vw-2rem)]',
-          'border-border bg-surface text-foreground rounded-md border p-1.5 shadow-lg outline-hidden',
+          'border-border bg-surface-elevated text-foreground rounded-md border p-1.5 shadow-lg outline-hidden',
           { 'w-[var(--reka-popover-trigger-width)]': matchTriggerWidth },
           contentClass,
         ]"

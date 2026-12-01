@@ -1,0 +1,130 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import presetHaloDesignTokens from "./unocss.mjs";
+
+const normalize = (value) =>
+  value
+    .replace(/\s+/g, " ")
+    .replace(/\(\s+/g, "(")
+    .replace(/\s+\)/g, ")")
+    .trim();
+
+const flatten = (value, prefix = "", result = new Map()) => {
+  for (const [key, entry] of Object.entries(value)) {
+    const name =
+      key === "DEFAULT" ? prefix : [prefix, key].filter(Boolean).join("-");
+
+    if (typeof entry === "object") {
+      flatten(entry, name, result);
+    } else {
+      result.set(name, normalize(entry));
+    }
+  }
+
+  return result;
+};
+
+const css = readFileSync(new URL("./tailwind.css", import.meta.url), "utf8");
+const tailwind = new Map();
+const declaration = /--color-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
+let match;
+
+while ((match = declaration.exec(css))) {
+  tailwind.set(match[1], normalize(match[2]));
+}
+
+const unocss = flatten(presetHaloDesignTokens().theme.colors);
+const problems = [];
+
+for (const [name, value] of tailwind) {
+  if (!unocss.has(name)) {
+    problems.push(`missing in UnoCSS: ${name}`);
+  } else if (unocss.get(name) !== value) {
+    problems.push(
+      `value mismatch for ${name}:\n  tailwind: ${value}\n  unocss: ${unocss.get(name)}`
+    );
+  }
+}
+
+for (const name of unocss.keys()) {
+  if (!tailwind.has(name)) {
+    problems.push(`missing in Tailwind: ${name}`);
+  }
+}
+
+if (problems.length) {
+  console.error("Design token mappings are out of sync:\n");
+  console.error(problems.join("\n"));
+  process.exit(1);
+}
+
+const uiRoot = fileURLToPath(new URL("../../../", import.meta.url));
+const sourceRoots = ["console-src", "uc-src", "src", "packages/components/src"];
+const sourceExtensions = new Set([".css", ".mts", ".ts", ".vue"]);
+const allowedFiles = new Set([
+  "packages/components/src/components/switch/Switch.vue",
+  "packages/components/src/components/tabs/Tabbar.vue",
+  "packages/components/src/components/tag/Tag.vue",
+  "src/formkit/inputs/color/ColorInput.vue",
+]);
+const banned = [
+  { pattern: /\bbg-white\b/, message: "use bg-surface instead of bg-white" },
+  {
+    pattern: /\bring-white\b/,
+    message: "use ring-surface instead of ring-white",
+  },
+  {
+    pattern: /#(?:[0-9a-f]{3}|[0-9a-f]{6})\b/i,
+    message: "use a design token instead of a raw hex color",
+  },
+];
+const violations = [];
+
+const walk = (root) => {
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    if (
+      ["dist", "node_modules", "stories", "storybook-static"].includes(
+        entry.name
+      )
+    ) {
+      continue;
+    }
+
+    const path = join(root, entry.name);
+    if (entry.isDirectory()) {
+      walk(path);
+      continue;
+    }
+
+    if (
+      !sourceExtensions.has(entry.name.slice(entry.name.lastIndexOf("."))) ||
+      entry.name.endsWith(".spec.ts") ||
+      entry.name.endsWith(".stories.ts")
+    ) {
+      continue;
+    }
+
+    const file = relative(uiRoot, path).replaceAll("\\", "/");
+    if (allowedFiles.has(file)) {
+      continue;
+    }
+
+    const contents = readFileSync(path, "utf8");
+    for (const rule of banned) {
+      if (rule.pattern.test(contents)) {
+        violations.push(`${file}: ${rule.message}`);
+      }
+    }
+  }
+};
+
+for (const root of sourceRoots) {
+  walk(join(uiRoot, root));
+}
+
+if (violations.length) {
+  console.error("Design token policy violations:\n");
+  console.error(violations.join("\n"));
+  process.exit(1);
+}

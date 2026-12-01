@@ -112,8 +112,8 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
   position: fixed;
   width: theme("width.64");
   height: 100%;
-  background-color: theme("colors.surface");
-  box-shadow: theme("boxShadow.DEFAULT");
+  background-color: var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-sm);
   overflow-y: auto;
   display: none;
   flex-direction: column;
@@ -171,12 +171,12 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
   }
 
   .main-content__footer-text {
-    color: theme("colors.gray.600");
+    color: var(--ui-color-foreground-secondary);
   }
 
   .main-content__footer-link {
     &:hover {
-      color: theme("colors.gray.600");
+      color: var(--ui-color-foreground-secondary);
     }
   }
 }

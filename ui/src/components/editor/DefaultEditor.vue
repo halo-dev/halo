@@ -442,7 +442,7 @@ const expandedCover = ref(false);
             />
             <div
               v-if="uploadProgress"
-              class="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white"
+              class="bg-scrim-strong absolute inset-0 flex flex-col items-center justify-center text-white"
             >
               <VLoading class="!py-3" />
               <span class="text-sm">{{ uploadProgress }}%</span>

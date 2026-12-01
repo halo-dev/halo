@@ -126,7 +126,7 @@ watch(
               ref="searchInput"
               v-model="searchTerm"
               type="text"
-              class="focus:!ring-ring bg-surface text-foreground ring-input placeholder:text-foreground-subtle block size-full h-9 rounded-md px-3 text-sm ring-1 transition-all focus:!ring-1"
+              class="focus:!ring-ring bg-surface text-foreground ring-input placeholder:text-foreground-muted block size-full h-9 rounded-md px-3 text-sm ring-1 transition-all focus:!ring-1"
               :placeholder="
                 i18n.global.t(
                   'editor.extensions.search_and_replace.search_placeholder'
@@ -229,7 +229,7 @@ watch(
             <input
               v-model="replaceTerm"
               type="text"
-              class="focus:!ring-ring bg-surface text-foreground ring-input placeholder:text-foreground-subtle block size-full h-9 rounded-md px-3 text-sm ring-1 transition-all focus:!ring-1"
+              class="focus:!ring-ring bg-surface text-foreground ring-input placeholder:text-foreground-muted block size-full h-9 rounded-md px-3 text-sm ring-1 transition-all focus:!ring-1"
               :placeholder="
                 i18n.global.t(
                   'editor.extensions.search_and_replace.replace_placeholder'

@@ -21,13 +21,15 @@
   ],
   "type": "module",
   "exports": {
-    "./theme.css": "./src/theme.css",
+    "./tokens.css": "./src/tokens.css",
+    "./tailwind.css": "./src/tailwind.css",
+    "./base.css": "./src/base.css",
     "./unocss": {
       "types": "./src/unocss.d.mts",
       "import": "./src/unocss.mjs"
     }
   },
   "scripts": {
-    "build": "node --check src/unocss.mjs"
+    "build": "node --check src/unocss.mjs && node src/check-sync.mjs"
   }
 }

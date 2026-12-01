@@ -621,7 +621,7 @@ watch([mode, themeStyle], applyRootTheme);
                   站点名称
                 </span>
                 <input
-                  class="rounded-base border-input bg-surface text-foreground placeholder:text-foreground-subtle focus:border-ring focus:ring-ring/30 h-9 border px-3 text-sm outline-hidden focus:ring-2"
+                  class="rounded-base border-input bg-surface text-foreground placeholder:text-foreground-muted focus:border-ring focus:ring-ring/30 h-9 border px-3 text-sm outline-hidden focus:ring-2"
                   placeholder="Halo"
                   type="text"
                 />
@@ -643,7 +643,7 @@ watch([mode, themeStyle], applyRootTheme);
                   站点描述
                 </span>
                 <textarea
-                  class="rounded-base border-input bg-surface text-foreground placeholder:text-foreground-subtle focus:border-ring focus:ring-ring/30 min-h-20 border px-3 py-2 text-sm outline-hidden focus:ring-2"
+                  class="rounded-base border-input bg-surface text-foreground placeholder:text-foreground-muted focus:border-ring focus:ring-ring/30 min-h-20 border px-3 py-2 text-sm outline-hidden focus:ring-2"
                   placeholder="用一句话介绍这个站点"
                 ></textarea>
               </label>

@@ -26,13 +26,17 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 | `bg-surface` | `--ui-color-surface` | 卡片、弹层、输入框表面 |
 | `bg-surface-subtle` | `--ui-color-surface-subtle` | 次级表面、表头、悬停 |
 | `bg-surface-muted` | `--ui-color-surface-muted` | 选中态、分段控件轨道 |
+| `bg-surface-elevated` | `--ui-color-surface-elevated` | Modal、Dialog、Drawer、Popover 等浮层表面 |
 | `bg-overlay` | `--ui-color-overlay` | 模态遮罩 |
+| `bg-scrim` / `bg-scrim-strong` | `--ui-color-scrim` / `--ui-color-scrim-strong` | 图片、视频上的暗色遮罩 |
 | `bg-inverse` | `--ui-color-inverse` | 反色表面 |
 | `text-foreground` | `--ui-color-foreground` | 正文 |
 | `text-foreground-secondary` | `--ui-color-foreground-secondary` | 次级文字 |
 | `text-foreground-muted` | `--ui-color-foreground-muted` | 辅助文字 |
-| `text-foreground-subtle` | `--ui-color-foreground-subtle` | 占位符、弱提示 |
+| `text-foreground-subtle` | `--ui-color-foreground-subtle` | 图标、装饰和禁用态，不用于正文或占位符 |
 | `text-foreground-inverse` | `--ui-color-foreground-inverse` | 反色表面上的文字 |
+
+占位符使用 `text-foreground-muted`，不要用 `text-foreground-subtle` 承担需要阅读的文字。
 
 ### 边界与焦点
 
@@ -59,11 +63,13 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 
 示例：`bg-primary` 搭配 `text-primary-foreground`；`bg-primary-soft` 搭配 `text-primary-strong`。不要在白底上直接使用低对比度的 `text-primary`。
 
-`--ui-color-primary-foreground` 等前景色在支持 `contrast-color()` 的浏览器中会根据填充色自动取黑或白；同时保留静态回退值，运行时只改状态色也能保持可读性。
+`--ui-color-primary-foreground` 等前景色使用显式值，不依赖 `contrast-color()`。这样同一主题在不同浏览器中的表现一致，也可以为主题保留精调后的前景色。
 
 ### 旧调色板
 
-`gray`、`green`、`red`、`orange`、`yellow`、`sky`、`blue`、`teal` 已映射到语义 token，历史页面中的这些工具类会跟随主题变化。新代码优先使用语义名称，不要继续扩散旧调色板。
+`gray`、`green`、`red`、`orange`、`yellow`、`sky`、`blue`、`teal` 已映射到语义 token，历史页面中的这些工具类会跟随主题变化。它们只作为 2.28 的兼容层保留，新代码必须使用语义名称，后续版本会移除。
+
+兼容层保留了相邻色阶的差异（例如 `gray-600` 与 `gray-700`、`red-500` 与 `red-600`），因此历史页面里的 hover 状态不会退化成无变化。
 
 ## 圆角、字体与阴影
 
@@ -74,6 +80,7 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 | `font-sans` | `--ui-font-sans` | 无衬线字体 |
 | `font-mono` | `--ui-font-mono` | 等宽字体 |
 | `shadow-xs` 到 `shadow-2xl` | `--ui-shadow-*` | 阴影层级 |
+| `shadow-up` | `--ui-shadow-up` | 底部吸附栏等向上投射的阴影 |
 
 ## Tailwind CSS
 
@@ -81,10 +88,14 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 
 ```css
 @import "tailwindcss";
-@import "@halo-dev/design-tokens/theme.css";
+@import "@halo-dev/design-tokens/tokens.css";
+@import "@halo-dev/design-tokens/tailwind.css";
+@import "@halo-dev/design-tokens/base.css";
 ```
 
-`theme.css` 中的 `@theme inline` 会把 `--ui-*` 映射为 Tailwind 工具类。工具类编译结果是 `var(--ui-*)`，因此运行时修改变量不需要重新构建。
+`tokens.css` 只声明变量，由宿主引入；`tailwind.css` 提供 Tailwind 映射和 `dark:` 变体；`base.css` 提供共享的 base layer 和基础动画。插件只引入 `tailwind.css`，变量由宿主注入；独立运行的环境需要同时引入 `tokens.css` 和 `base.css`。
+
+`@theme inline` 会把状态色按使用处展开为 `color-mix(...)`，因此运行时覆盖 `--ui-color-primary` 后，`bg-primary-soft`、`text-primary-strong` 也会一起变化，不需要重新构建。
 
 ## UnoCSS
 
@@ -103,22 +114,20 @@ export default defineConfig({
 
 ## 运行时主题
 
-主题只覆盖语义变量，并且把覆盖写在同时声明了 `data-theme` 的作用域上：
+主题只覆盖语义变量。工具类会在使用处重新计算派生色，因此覆盖可以写在任意容器上：
 
 ```css
-:root {
+.theme-violet {
   --ui-color-primary: #7c5cff;
   --ui-radius: 8px;
-}
-
-[data-theme="dark"] {
-  --ui-color-primary: #a78bfa;
 }
 ```
 
 ```ts
 document.documentElement.dataset.theme = "dark";
 ```
+
+手写 CSS 如果直接读取 `--ui-color-primary-soft` 这类派生变量，仍会受到根作用域预计算值的限制；组件优先使用 Tailwind 工具类，确需手写时直接使用 `color-mix(...)`。
 
 Halo 2.28 默认只启用浅色模式。`data-theme="dark"` 已具备完整调色板，用于开发和后续版本接入；切换器不属于本版本验收范围。
 
@@ -129,10 +138,11 @@ Halo 2.28 默认只启用浅色模式。`data-theme="dark"` 已具备完整调�
 - 组件样式只使用语义 token 或组件状态变量，不新增颜色字面量。
 - 实心按钮、标签等填充组件必须显式配对 `*-foreground`。
 - 浅色背景上的彩色文字使用 `*-strong`，不要使用低对比度的 `*-500` 级颜色。
-- 可交互边界使用 `border-input`，焦点状态使用 `ring-ring`。
+- 可交互边界使用 `border-input`，键盘焦点使用 `ring-ring` 和 `ring-offset-surface`，不要用低对比度的 `ring-primary` 充当焦点环。
 - 圆角统一使用 `rounded-base` / `rounded-*`，不要写死像素值。
 - 组件内部变量以 `--v-*` 命名，只处理组件状态，不作为主题 API。
-- 旧页面中的 `bg-white` 应迁移为 `bg-surface`；开关滑块、图片遮罩等刻意保持白色的控件除外。
+- 旧页面中的 `bg-white` 应迁移为 `bg-surface`；开关滑块等刻意保持白色的控件除外，图片和视频遮罩使用 `bg-scrim`。
+- 标签底色来自用户内容，`Tag.vue` 的前景色由其亮度计算，属于颜色字面量的显式例外。
 
 ## 调参台
 
@@ -152,5 +162,7 @@ pnpm -C ui --filter @halo-dev/components build
 pnpm -C ui typecheck
 pnpm -C ui test:unit
 ```
+
+`@halo-dev/design-tokens` 的 build 会校验 `tailwind.css` 与 UnoCSS 预设的颜色键和值完全一致。
 
 涉及界面改动时，还需要在真实浏览器中检查浅色、暗色变量切换以及主色和圆角变化。

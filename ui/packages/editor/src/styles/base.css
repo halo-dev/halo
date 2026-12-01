@@ -27,7 +27,7 @@
       flex: 1 1 0%;
       flex-shrink: 1;
       overflow-y: auto;
-      background-color: theme("colors.white");
+      background-color: var(--ui-color-surface);
 
       .editor-main-extra {
         padding: 15px 1rem;

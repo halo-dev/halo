@@ -27,16 +27,16 @@
 }
 
 .table-menu-popper {
-  --halo-table-menu-background: #fff;
-  --halo-table-menu-border: #d1d5db;
-  --halo-table-menu-text: #4b5563;
-  --halo-table-menu-text-active: #111827;
-  --halo-table-menu-muted: #6b7280;
-  --halo-table-menu-hover: #f3f4f6;
-  --halo-table-menu-segment-background: #f3f4f6;
-  --halo-table-menu-segment-hover: rgb(255 255 255 / 72%);
-  --halo-table-menu-segment-active-border: #d1d5db;
-  --halo-table-control-active: #2584ff;
+  --halo-table-menu-background: var(--ui-color-surface-elevated);
+  --halo-table-menu-border: var(--ui-color-border);
+  --halo-table-menu-text: var(--ui-color-foreground-secondary);
+  --halo-table-menu-text-active: var(--ui-color-foreground);
+  --halo-table-menu-muted: var(--ui-color-foreground-muted);
+  --halo-table-menu-hover: var(--ui-color-surface-muted);
+  --halo-table-menu-segment-background: var(--ui-color-surface-muted);
+  --halo-table-menu-segment-hover: var(--ui-color-surface);
+  --halo-table-menu-segment-active-border: var(--ui-color-border);
+  --halo-table-control-active: var(--ui-color-primary);
 
   .v-popper__inner {
     overflow: hidden;
@@ -49,24 +49,24 @@
 }
 
 .halo-rich-text-editor {
-  --halo-table-border-color: #d8d8d8;
-  --halo-table-header-background: #f6f8fa;
-  --halo-table-cell-background: #fff;
-  --halo-table-control-background: #e5e7eb;
-  --halo-table-control-active: #2584ff;
-  --halo-table-control-active-soft: rgb(37 132 255 / 16%);
-  --halo-table-selection: #0065ff;
-  --halo-table-selection-soft: #dbeafe;
-  --halo-table-resize-handle: #adf;
-  --halo-table-menu-background: #fff;
-  --halo-table-menu-border: #d1d5db;
-  --halo-table-menu-text: #4b5563;
-  --halo-table-menu-text-active: #111827;
-  --halo-table-menu-muted: #6b7280;
-  --halo-table-menu-hover: #f3f4f6;
-  --halo-table-menu-segment-background: #f3f4f6;
-  --halo-table-menu-segment-hover: rgb(255 255 255 / 72%);
-  --halo-table-menu-segment-active-border: #d1d5db;
+  --halo-table-border-color: var(--ui-color-border);
+  --halo-table-header-background: var(--ui-color-surface-subtle);
+  --halo-table-cell-background: var(--ui-color-surface);
+  --halo-table-control-background: var(--ui-color-surface-muted);
+  --halo-table-control-active: var(--ui-color-primary);
+  --halo-table-control-active-soft: var(--ui-color-primary-soft);
+  --halo-table-selection: var(--ui-color-primary);
+  --halo-table-selection-soft: var(--ui-color-primary-soft);
+  --halo-table-resize-handle: var(--ui-color-primary);
+  --halo-table-menu-background: var(--ui-color-surface-elevated);
+  --halo-table-menu-border: var(--ui-color-border);
+  --halo-table-menu-text: var(--ui-color-foreground-secondary);
+  --halo-table-menu-text-active: var(--ui-color-foreground);
+  --halo-table-menu-muted: var(--ui-color-foreground-muted);
+  --halo-table-menu-hover: var(--ui-color-surface-muted);
+  --halo-table-menu-segment-background: var(--ui-color-surface-muted);
+  --halo-table-menu-segment-hover: var(--ui-color-surface);
+  --halo-table-menu-segment-active-border: var(--ui-color-border);
 
   .ProseMirror {
     .halo-table-wrapper {

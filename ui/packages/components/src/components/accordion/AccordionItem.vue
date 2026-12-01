@@ -239,7 +239,7 @@ function onContentAnimationEnd() {
   }
 
   &:focus-visible {
-    @apply ring-primary ring-2 ring-inset;
+    @apply ring-ring ring-2 ring-inset;
   }
 
   &[data-state="open"] {

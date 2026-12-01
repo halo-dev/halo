@@ -4,14 +4,25 @@ Halo UI 的运行时设计变量与主题接入。完整规范见 [设计 Token]
 
 ## Tailwind CSS
 
+宿主同时引入变量、映射和基础层：
+
 ```css
 @import "tailwindcss";
-@import "@halo-dev/design-tokens/theme.css";
+@import "@halo-dev/design-tokens/tokens.css";
+@import "@halo-dev/design-tokens/tailwind.css";
+@import "@halo-dev/design-tokens/base.css";
 ```
 
-导入后可以使用 `bg-surface`、`text-foreground`、`border-border`、`bg-primary`、`rounded-base` 等工具类。Halo 宿主已经全局注入变量，插件只需要在自己的构建入口引入这份映射。
+插件只需要引入映射，变量由 Halo 宿主在运行时注入：
 
-`theme.css` 同时提供 `dark:` 变体，作用域为 `[data-theme="dark"]` 及其子树：
+```css
+@import "tailwindcss";
+@import "@halo-dev/design-tokens/tailwind.css";
+```
+
+导入后可以使用 `bg-surface`、`text-foreground`、`border-border`、`bg-primary`、`rounded-base` 等工具类。
+
+`tailwind.css` 提供 `dark:` 变体，作用域为 `[data-theme="dark"]` 及其子树：
 
 ```html
 <html data-theme="dark">
@@ -40,13 +51,15 @@ document.documentElement.style.setProperty("--ui-radius", "8px");
 document.documentElement.dataset.theme = "dark";
 ```
 
-主题变量需要写在同时声明了 `data-theme` 的元素上，这样嵌套主题才能重新计算派生前景色和状态色。不要覆盖组件内部变量（如 `--v-card-*`），主题只修改语义 token。
+工具类会在使用处用 `color-mix(...)` 重新计算派生色，因此覆盖可以写在任意容器上。手写 CSS 直接读取 `--ui-color-primary-soft` 时仍受根作用域预计算值限制。不要覆盖组件内部变量（如 `--v-card-*`），主题只修改语义 token。
 
 ## 导出
 
 ```json
 {
-  "./theme.css": "./src/theme.css",
+  "./tokens.css": "./src/tokens.css",
+  "./tailwind.css": "./src/tailwind.css",
+  "./base.css": "./src/base.css",
   "./unocss": {
     "types": "./src/unocss.d.mts",
     "import": "./src/unocss.mjs"
@@ -54,4 +67,4 @@ document.documentElement.dataset.theme = "dark";
 }
 ```
 
-`src/theme.css` 是唯一的变量来源，Tailwind 映射和 UnoCSS 预设都从同一套 `--ui-*` 变量派生。
+`src/tokens.css` 是唯一的变量来源，`src/tailwind.css` 和 `src/unocss.mjs` 是两套编译器映射。两者的颜色键和值由 `src/check-sync.mjs` 在 build 时校验，避免出现漂移。

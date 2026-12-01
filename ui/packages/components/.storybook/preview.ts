@@ -7,6 +7,7 @@ import {
   routerKey,
   START_LOCATION,
 } from "vue-router";
+import "@halo-dev/design-tokens/tokens.css";
 import "../src/styles/tailwind.css";
 
 const router = createRouter({

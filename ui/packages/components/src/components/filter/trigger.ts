@@ -14,7 +14,7 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
   const highlighted = state.selected || state.open;
 
   return [
-    "inline-flex h-8 cursor-pointer select-none items-center whitespace-nowrap rounded-md text-sm transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex h-8 cursor-pointer select-none items-center whitespace-nowrap rounded-md text-sm transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
     highlighted ? "text-gray-900" : "text-gray-700",
     state.selected ? "font-semibold" : "",
     state.variant === "outline"

@@ -1,50 +1,66 @@
 const color = (name) => `var(--ui-color-${name})`;
+const mix = (name, percent, base) =>
+  `color-mix(in oklab, ${color(name)} ${percent}%, ${base})`;
 
-const stateColor = (name) => ({
+const surface = color("surface");
+const foreground = color("foreground");
+const mixColor = color("mix");
+
+const stateColor = (name, strongPercent = 60) => ({
   DEFAULT: color(name),
   foreground: color(`${name}-foreground`),
-  soft: color(`${name}-soft`),
-  strong: color(`${name}-strong`),
+  soft: mix(name, 12, surface),
+  strong: mix(name, strongPercent, foreground),
+  hover: mix(name, 90, mixColor),
+  active: mix(name, 82, mixColor),
 });
 
-const interactiveStateColor = (name) => ({
-  ...stateColor(name),
-  hover: color(`${name}-hover`),
-  active: color(`${name}-active`),
-});
-
-const palette = (name) => ({
-  50: color(`${name}-soft`),
-  100: color(`${name}-soft`),
-  200: `color-mix(in oklab, ${color(name)} 30%, ${color("surface")})`,
-  300: `color-mix(in oklab, ${color(name)} 45%, ${color("surface")})`,
-  400: `color-mix(in oklab, ${color(name)} 65%, ${color("surface")})`,
+const legacyState = (name) => ({
+  50: mix(name, 12, surface),
+  100: mix(name, 12, surface),
+  200: mix(name, 30, surface),
+  300: mix(name, 45, surface),
+  400: mix(name, 65, surface),
   500: color(name),
-  600: color(name),
-  700: color(`${name}-strong`),
-  800: color(`${name}-strong`),
-  900: color(`${name}-strong`),
-  950: color(`${name}-strong`),
+  600: mix(name, 88, foreground),
+  700: mix(name, 60, foreground),
+  800: mix(name, 50, foreground),
+  900: mix(name, 42, foreground),
+  950: mix(name, 36, foreground),
 });
 
-const linkPalette = {
-  50: color("link-soft"),
-  100: color("link-soft"),
-  200: `color-mix(in oklab, ${color("link")} 30%, ${color("surface")})`,
-  300: `color-mix(in oklab, ${color("link")} 45%, ${color("surface")})`,
-  400: `color-mix(in oklab, ${color("link")} 65%, ${color("surface")})`,
-  500: color("link"),
-  600: color("link"),
-  700: color("link-hover"),
-  800: color("link-hover"),
-  900: color("link-hover"),
+const legacyGray = {
+  50: color("surface-subtle"),
+  100: color("surface-muted"),
+  200: color("border"),
+  300: color("border-strong"),
+  400: color("foreground-subtle"),
+  500: color("foreground-muted"),
+  600: `color-mix(in oklab, ${color("foreground-secondary")} 88%, ${foreground})`,
+  700: color("foreground-secondary"),
+  800: `color-mix(in oklab, ${foreground} 88%, ${color("foreground-secondary")})`,
+  900: foreground,
+  950: foreground,
+};
+
+const legacyLink = {
+  50: mix("primary", 12, surface),
+  100: mix("primary", 12, surface),
+  200: mix("primary", 30, surface),
+  300: mix("primary", 45, surface),
+  400: mix("primary", 65, surface),
+  500: color("primary"),
+  600: mix("primary", 88, foreground),
+  700: mix("primary", 52, foreground),
+  800: mix("primary", 46, foreground),
+  900: mix("primary", 40, foreground),
 };
 
 /**
  * UnoCSS preset for Halo plugin UIs.
  *
- * The Halo host already defines the CSS variables globally. Import
- * `@halo-dev/design-tokens/theme.css` only when rendering outside the host,
+ * The Halo host defines the CSS variables globally. Import
+ * `@halo-dev/design-tokens/tokens.css` only when rendering outside the host,
  * for example in a standalone documentation site or visual test.
  */
 export default function presetHaloDesignTokens() {
@@ -54,14 +70,19 @@ export default function presetHaloDesignTokens() {
       colors: {
         background: color("background"),
         surface: {
-          DEFAULT: color("surface"),
+          DEFAULT: surface,
           subtle: color("surface-subtle"),
           muted: color("surface-muted"),
+          elevated: color("surface-elevated"),
         },
         overlay: color("overlay"),
+        scrim: {
+          DEFAULT: color("scrim"),
+          strong: color("scrim-strong"),
+        },
         inverse: color("inverse"),
         foreground: {
-          DEFAULT: color("foreground"),
+          DEFAULT: foreground,
           secondary: color("foreground-secondary"),
           muted: color("foreground-muted"),
           subtle: color("foreground-subtle"),
@@ -73,36 +94,34 @@ export default function presetHaloDesignTokens() {
         },
         input: color("input"),
         ring: color("ring"),
-        primary: interactiveStateColor("primary"),
-        secondary: interactiveStateColor("secondary"),
-        danger: interactiveStateColor("danger"),
+        code: {
+          DEFAULT: color("code-background"),
+          foreground: color("code-foreground"),
+        },
+        primary: stateColor("primary", 52),
+        secondary: stateColor("secondary"),
+        danger: stateColor("danger"),
         success: stateColor("success"),
         warning: stateColor("warning"),
         info: stateColor("info"),
         link: {
-          DEFAULT: color("link"),
-          hover: color("link-hover"),
-          soft: color("link-soft"),
+          DEFAULT: mix("primary", 52, foreground),
+          hover: color("primary"),
+          soft: mix("primary", 12, surface),
         },
-        gray: {
-          50: color("surface-subtle"),
-          100: color("surface-muted"),
-          200: color("border"),
-          300: color("border-strong"),
-          400: color("foreground-subtle"),
-          500: color("foreground-muted"),
-          600: color("foreground-secondary"),
-          700: color("foreground-secondary"),
-          800: color("foreground"),
-          900: color("foreground"),
-          950: color("foreground"),
+        gray: legacyGray,
+        green: legacyState("success"),
+        red: legacyState("danger"),
+        orange: legacyState("warning"),
+        yellow: legacyState("warning"),
+        sky: legacyState("info"),
+        blue: legacyLink,
+        teal: {
+          50: mix("primary", 12, surface),
+          500: color("primary"),
+          600: mix("primary", 88, foreground),
+          700: mix("primary", 52, foreground),
         },
-        green: palette("success"),
-        red: palette("danger"),
-        orange: palette("warning"),
-        yellow: palette("warning"),
-        sky: palette("info"),
-        blue: linkPalette,
       },
       borderRadius: {
         xs: "var(--ui-radius-xs)",
@@ -126,6 +145,7 @@ export default function presetHaloDesignTokens() {
         lg: "var(--ui-shadow-lg)",
         xl: "var(--ui-shadow-xl)",
         "2xl": "var(--ui-shadow-2xl)",
+        up: "var(--ui-shadow-up)",
       },
     },
   };

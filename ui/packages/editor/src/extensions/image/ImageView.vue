@@ -374,7 +374,7 @@ const isPercentageWidth = computed(() => {
           />
         </div>
 
-        <div v-if="fileBase64" class="absolute top-0 size-full bg-black/20">
+        <div v-if="fileBase64" class="bg-scrim absolute top-0 size-full">
           <div class="absolute top-[50%] w-full space-y-2 text-white">
             <template v-if="retryFlag">
               <div class="px-10">

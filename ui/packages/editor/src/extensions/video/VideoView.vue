@@ -178,7 +178,7 @@ const alignItems = computed(() => {
             <MingcuteVideoLine class="text-primary-strong text-xl" />
           </template>
           <template #uploading="{ progress }">
-            <div class="absolute top-0 size-full bg-black/20">
+            <div class="bg-scrim absolute top-0 size-full">
               <div class="absolute top-[50%] w-full space-y-2 text-white">
                 <div class="px-10">
                   <div
@@ -212,7 +212,7 @@ const alignItems = computed(() => {
             </div>
           </template>
           <template #error>
-            <div class="absolute top-0 size-full bg-black/20">
+            <div class="bg-scrim absolute top-0 size-full">
               <div class="absolute top-[50%] w-full space-y-2 text-white">
                 <div class="px-10">
                   <div

@@ -29,7 +29,7 @@ function handleClick() {
     >
       <div>
         <span
-          class="inline-flex rounded-lg bg-teal-50 p-3 text-teal-700 ring-4 ring-white"
+          class="ring-surface inline-flex rounded-lg bg-teal-50 p-3 text-teal-700 ring-4"
         >
           <component :is="item.icon"></component>
         </span>

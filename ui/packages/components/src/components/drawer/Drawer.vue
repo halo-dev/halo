@@ -828,7 +828,7 @@ defineExpose({
 }
 
 .drawer-panel {
-  @apply bg-surface fixed z-[2000] flex flex-col overflow-hidden shadow-xl outline-hidden;
+  @apply bg-surface-elevated fixed z-[2000] flex flex-col overflow-hidden shadow-xl outline-hidden;
   --drawer-exit: 0px;
   max-width: 100vw;
   max-height: 100dvh;
@@ -889,7 +889,7 @@ defineExpose({
   @media (min-width: 640px) {
     &.drawer-panel--inset {
       --drawer-exit: 16px;
-      border-radius: theme("borderRadius.lg");
+      border-radius: var(--ui-radius-lg);
 
       &.drawer-panel--right,
       &.drawer-panel--left {
@@ -979,7 +979,7 @@ defineExpose({
 }
 
 .drawer-close {
-  @apply focus-visible:ring-primary inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden;
+  @apply focus-visible:ring-ring inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden;
 }
 
 .drawer-body {

@@ -193,7 +193,7 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
 }
 
 .toast-control {
-  @apply focus-visible:ring-primary -my-0.5 -mr-1 flex shrink-0 cursor-pointer items-center justify-center rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden;
+  @apply focus-visible:ring-ring -my-0.5 -mr-1 flex shrink-0 cursor-pointer items-center justify-center rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden;
 
   svg {
     @apply h-4 w-4;

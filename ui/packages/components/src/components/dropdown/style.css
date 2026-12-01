@@ -2,7 +2,7 @@
 
 .v-popper--theme-dropdown {
   .v-popper__inner {
-    background: var(--ui-color-surface);
+    background: var(--ui-color-surface-elevated);
     color: var(--ui-color-foreground);
     border-color: var(--ui-color-border);
     box-shadow: var(--ui-shadow-lg);
@@ -10,7 +10,7 @@
   }
 
   .v-popper__arrow-inner {
-    border-color: var(--ui-color-surface);
+    border-color: var(--ui-color-surface-elevated);
   }
 
   .v-popper__arrow-outer {

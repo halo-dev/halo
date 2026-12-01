@@ -275,7 +275,7 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item {
-    @apply focus-visible:ring-primary relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xs font-medium whitespace-nowrap text-gray-600 transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+    @apply focus-visible:ring-ring relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xs font-medium whitespace-nowrap text-gray-600 transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
 
     &:not([data-disabled]):hover {
       @apply text-gray-900;

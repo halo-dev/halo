@@ -174,9 +174,9 @@ async function handleSelectSearch() {
   right: 0;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  border-top: 2px solid theme("colors.inverse");
-  background-color: theme("colors.inverse");
-  box-shadow: theme("boxShadow.lg");
+  border-top: 2px solid var(--ui-color-inverse);
+  background-color: var(--ui-color-inverse);
+  box-shadow: var(--ui-shadow-lg);
   margin-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 
@@ -185,10 +185,10 @@ async function handleSelectSearch() {
   }
 
   .mobile-nav__item--active {
-    background-color: theme("colors.primary");
+    background-color: var(--ui-color-primary);
 
     .mobile-nav__button {
-      color: theme("colors.primary-foreground");
+      color: var(--ui-color-primary-foreground);
     }
   }
 
@@ -199,7 +199,7 @@ async function handleSelectSearch() {
     align-items: center;
     justify-content: center;
     padding: 0.25rem;
-    color: theme("colors.foreground-inverse");
+    color: var(--ui-color-foreground-inverse);
   }
 
   .mobile-nav__icon-container {
@@ -235,7 +235,7 @@ async function handleSelectSearch() {
     height: 100%;
     width: 100%;
     flex: none;
-    background-color: theme("colors.overlay");
+    background-color: var(--ui-color-overlay);
     transition: opacity;
   }
 
@@ -246,10 +246,10 @@ async function handleSelectSearch() {
     width: 100vw;
     flex-direction: column;
     align-items: stretch;
-    border-top-left-radius: theme("borderRadius.xl");
-    border-top-right-radius: theme("borderRadius.xl");
-    background-color: theme("colors.surface");
-    box-shadow: theme("boxShadow.xl");
+    border-top-left-radius: var(--ui-radius-xl);
+    border-top-right-radius: var(--ui-radius-xl);
+    background-color: var(--ui-color-surface);
+    box-shadow: var(--ui-shadow-xl);
   }
 
   .drawer__body {

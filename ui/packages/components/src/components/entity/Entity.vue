@@ -117,7 +117,7 @@ const dropdownOpen = ref(false);
   }
 
   .entity-dropdown-trigger {
-    @apply focus-visible:ring-primary inline-flex cursor-pointer items-center justify-center rounded p-1 transition-colors hover:text-blue-600 focus-visible:ring-2 focus-visible:outline-hidden;
+    @apply focus-visible:ring-ring inline-flex cursor-pointer items-center justify-center rounded p-1 transition-colors hover:text-blue-600 focus-visible:ring-2 focus-visible:outline-hidden;
   }
 }
 </style>

@@ -174,7 +174,7 @@ const actions = computed(() => {
   display: flex;
   width: 100%;
   gap: 0.75rem;
-  background-color: theme("colors.surface");
+  background-color: var(--ui-color-surface);
   padding: 0.75rem;
 
   .user-profile__avatar {
@@ -214,10 +214,10 @@ const actions = computed(() => {
   }
 
   .user-profile__roles-title {
-    color: theme("colors.gray.600");
+    color: var(--ui-color-foreground-secondary);
     font-size: 0.875rem;
     font-weight: 600;
-    border-bottom: 1px solid theme("colors.gray.100");
+    border-bottom: 1px solid var(--ui-color-surface-muted);
     padding-bottom: 0.375rem;
   }
 

@@ -1,47 +1,6 @@
 @import "tailwindcss";
-@import "@halo-dev/design-tokens/theme.css";
+@import "@halo-dev/design-tokens/tailwind.css";
+@import "@halo-dev/design-tokens/base.css";
 
 @plugin "@tailwindcss/forms";
 @plugin "@formkit/themes/tailwindcss";
-
-@theme {
-  --default-ring-width: 3px;
-  --animate-breath: breath 1s ease-in-out infinite;
-
-  @keyframes breath {
-    0% {
-      transform: scale(1);
-      opacity: 0.8;
-    }
-
-    50% {
-      transform: scale(1.02);
-      opacity: 1;
-    }
-
-    100% {
-      transform: scale(1);
-      opacity: 0.8;
-    }
-  }
-}
-
-/* Project baseline: keep gray borders and pointer cursors for controls. */
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--ui-color-border, currentColor);
-  }
-
-  button,
-  [role="button"] {
-    cursor: pointer;
-  }
-
-  :disabled {
-    cursor: default;
-  }
-}

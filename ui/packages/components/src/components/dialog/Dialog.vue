@@ -307,7 +307,7 @@ defineExpose({
 }
 
 .dialog-content {
-  @apply rounded-base bg-surface fixed top-1/2 left-1/2 z-[2000] flex w-[calc(100vw-20px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden shadow-xl outline-hidden;
+  @apply rounded-base bg-surface-elevated fixed top-1/2 left-1/2 z-[2000] flex w-[calc(100vw-20px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden shadow-xl outline-hidden;
   max-height: calc(100dvh - 20px);
 
   &[data-state="open"] {
@@ -347,7 +347,7 @@ defineExpose({
 }
 
 .dialog-close {
-  @apply focus-visible:ring-primary -mt-1 -mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50;
+  @apply focus-visible:ring-ring -mt-1 -mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .dialog-footer {

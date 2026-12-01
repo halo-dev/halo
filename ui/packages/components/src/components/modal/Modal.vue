@@ -488,7 +488,7 @@ const modalBodyClasses = computed(() => [
   }
 
   .modal-content {
-    @apply rounded-base bg-surface relative flex flex-col items-stretch shadow-xl outline-hidden;
+    @apply rounded-base bg-surface-elevated relative flex flex-col items-stretch shadow-xl outline-hidden;
     width: calc(100vw - 20px);
     max-height: calc(100vh - 5rem);
     transition: transform 300ms ease;
