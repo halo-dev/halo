@@ -571,7 +571,7 @@ function colorLabel(color: (typeof backgroundColors)[number]) {
 .table-color-swatch-active {
   box-shadow:
     0 0 0 2px var(--ui-color-surface-elevated),
-    0 0 0 4px var(--ui-color-primary);
+    0 0 0 4px var(--ui-color-primary-strong);
 }
 
 .table-color-swatch:first-child {

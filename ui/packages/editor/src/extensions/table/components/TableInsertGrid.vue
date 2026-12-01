@@ -154,7 +154,7 @@ defineExpose({ focus });
 .table-insert-grid-cell:hover,
 .table-insert-grid-cell:focus-visible,
 .table-insert-grid-cell-selected {
-  border-color: var(--ui-color-primary);
+  border-color: var(--ui-color-primary-strong);
   background: var(--ui-color-primary-soft);
 }
 
