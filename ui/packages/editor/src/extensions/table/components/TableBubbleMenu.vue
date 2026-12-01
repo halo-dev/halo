@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { VDropdown } from "@halo-dev/components";
-import { computed, shallowRef } from "vue";
+import {
+  VDropdown,
+  VSegmentedControl,
+  type SegmentedControlOption,
+} from "@halo-dev/components";
+import { computed, markRaw, shallowRef } from "vue";
 import MdiArrowDown from "~icons/mdi/arrow-down";
 import MdiArrowExpandHorizontal from "~icons/mdi/arrow-expand-horizontal";
 import MdiArrowLeft from "~icons/mdi/arrow-left";
@@ -29,7 +33,6 @@ import MingcuteDelete2Line from "@/components/icon/MingcuteDelete2Line.vue";
 import { i18n } from "@/locales";
 import type { Editor } from "@/tiptap";
 import TableMenuButton from "./TableMenuButton.vue";
-import TableMenuSegmentedControl from "./TableMenuSegmentedControl.vue";
 import { useTableCommands } from "./useTableCommands";
 
 const props = defineProps<{
@@ -87,11 +90,9 @@ const backgroundColors = [
   { label: "purple", value: "#f3e8ff" },
 ] as const;
 
-const verticalAlignOptions = [
-  { value: "top", icon: MdiFormatVerticalAlignTop },
-  { value: "middle", icon: MdiFormatVerticalAlignCenter },
-  { value: "bottom", icon: MdiFormatVerticalAlignBottom },
-] as const;
+type HorizontalAlign = "left" | "center" | "right";
+type VerticalAlign = "top" | "middle" | "bottom";
+type RowHeightValue = "auto" | number;
 
 const rowHeightOptions = [null, 40, 60, 80, 120] as const;
 
@@ -101,16 +102,86 @@ function rowHeightLabel(height: (typeof rowHeightOptions)[number]) {
     : `${height}px`;
 }
 
+const horizontalAlignOptions = computed<
+  SegmentedControlOption<HorizontalAlign>[]
+>(() => [
+  {
+    value: "left",
+    icon: markRaw(MdiFormatAlignLeft),
+    ariaLabel: i18n.global.t("editor.menus.table.align_left"),
+  },
+  {
+    value: "center",
+    icon: markRaw(MdiFormatAlignCenter),
+    ariaLabel: i18n.global.t("editor.menus.table.align_center"),
+  },
+  {
+    value: "right",
+    icon: markRaw(MdiFormatAlignRight),
+    ariaLabel: i18n.global.t("editor.menus.table.align_right"),
+  },
+]);
+
+const verticalAlignOptions = computed<SegmentedControlOption<VerticalAlign>[]>(
+  () => [
+    {
+      value: "top",
+      icon: markRaw(MdiFormatVerticalAlignTop),
+      ariaLabel: i18n.global.t("editor.menus.table.vertical_top"),
+    },
+    {
+      value: "middle",
+      icon: markRaw(MdiFormatVerticalAlignCenter),
+      ariaLabel: i18n.global.t("editor.menus.table.vertical_middle"),
+    },
+    {
+      value: "bottom",
+      icon: markRaw(MdiFormatVerticalAlignBottom),
+      ariaLabel: i18n.global.t("editor.menus.table.vertical_bottom"),
+    },
+  ]
+);
+
+const rowHeightControlOptions = computed<
+  SegmentedControlOption<RowHeightValue>[]
+>(() =>
+  rowHeightOptions.map((height): SegmentedControlOption<RowHeightValue> => ({
+    value: height === null ? "auto" : height,
+    label: rowHeightLabel(height),
+  }))
+);
+
 function command(action: () => boolean) {
   action();
   openMenu.value = null;
   props.editor.commands.focus();
 }
 
-function setCellAlign(alignment: "left" | "center" | "right" | null) {
+function setCellAlign(alignment: HorizontalAlign) {
   props.editor.chain().focus().setCellAttribute("align", alignment).run();
   openMenu.value = null;
 }
+
+const horizontalAlignValue = computed<HorizontalAlign>({
+  get: () => horizontalAlign.value ?? "left",
+  set: setCellAlign,
+});
+
+const verticalAlignValue = computed<VerticalAlign>({
+  get: () => verticalAlign.value ?? "top",
+  set: (value) => {
+    command(() => props.editor.commands.setTableCellVerticalAlign(value));
+  },
+});
+
+const rowHeightValue = computed<RowHeightValue>({
+  get: () => rowHeight.value ?? "auto",
+  set: (value) => {
+    command(() =>
+      props.editor.commands.setTableRowHeight(value === "auto" ? null : value)
+    );
+  },
+});
 
 function menuVisibility(menu: MenuKey) {
   return computed({
@@ -123,10 +194,6 @@ function menuVisibility(menu: MenuKey) {
       }
     },
   });
-}
-
-function verticalAlignLabel(alignment: "top" | "middle" | "bottom") {
-  return i18n.global.t(`editor.menus.table.vertical_${alignment}`);
 }
 
 function colorLabel(color: (typeof backgroundColors)[number]) {
@@ -200,7 +267,7 @@ function colorLabel(color: (typeof backgroundColors)[number]) {
       />
       <template #popper>
         <div
-          class="table-menu-panel flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-0.5 p-1.5"
+          class="table-menu-panel flex w-[19rem] max-w-[calc(100vw-2rem)] flex-col gap-0.5 p-1.5"
           role="group"
           :aria-label="i18n.global.t('editor.menus.table.row')"
         >
@@ -248,20 +315,22 @@ function colorLabel(color: (typeof backgroundColors)[number]) {
             :disabled="!can.toggleHeaderRow.value"
             @activate="command(() => editor.commands.toggleHeaderRow())"
           />
-          <TableMenuSegmentedControl
-            :label="i18n.global.t('editor.menus.table.row_height')"
+          <div
+            class="table-menu-section flex flex-col gap-2 border-b px-1.5 pt-2 pb-2.5"
           >
-            <TableMenuButton
-              v-for="height in rowHeightOptions"
-              :key="String(height)"
-              variant="segment"
-              :label="rowHeightLabel(height)"
-              :active="rowHeight === height"
-              @activate="
-                command(() => editor.commands.setTableRowHeight(height))
-              "
+            <span
+              class="table-menu-section-label text-[0.6875rem] leading-4 font-semibold tracking-[0.02em]"
+            >
+              {{ i18n.global.t("editor.menus.table.row_height") }}
+            </span>
+            <VSegmentedControl
+              v-model="rowHeightValue"
+              block
+              size="sm"
+              :aria-label="i18n.global.t('editor.menus.table.row_height')"
+              :options="rowHeightControlOptions"
             />
-          </TableMenuSegmentedControl>
+          </div>
           <TableMenuButton
             :label="i18n.global.t('editor.menus.table.delete_row')"
             :icon="MingcuteDelete2Line"
@@ -388,52 +457,38 @@ function colorLabel(color: (typeof backgroundColors)[number]) {
           role="group"
           :aria-label="i18n.global.t('editor.menus.table.format')"
         >
-          <TableMenuSegmentedControl
-            :label="i18n.global.t('editor.menus.table.horizontal_align')"
+          <div
+            class="table-menu-section flex flex-col gap-2 border-b px-1.5 pt-2 pb-2.5"
           >
-            <TableMenuButton
-              variant="segment"
-              icon-only
-              :label="i18n.global.t('editor.menus.table.align_left')"
-              :icon="MdiFormatAlignLeft"
-              :active="(horizontalAlign ?? 'left') === 'left'"
-              @activate="setCellAlign('left')"
+            <span
+              class="table-menu-section-label text-[0.6875rem] leading-4 font-semibold tracking-[0.02em]"
+            >
+              {{ i18n.global.t("editor.menus.table.horizontal_align") }}
+            </span>
+            <VSegmentedControl
+              v-model="horizontalAlignValue"
+              block
+              size="sm"
+              :aria-label="i18n.global.t('editor.menus.table.horizontal_align')"
+              :options="horizontalAlignOptions"
             />
-            <TableMenuButton
-              variant="segment"
-              icon-only
-              :label="i18n.global.t('editor.menus.table.align_center')"
-              :icon="MdiFormatAlignCenter"
-              :active="horizontalAlign === 'center'"
-              @activate="setCellAlign('center')"
-            />
-            <TableMenuButton
-              variant="segment"
-              icon-only
-              :label="i18n.global.t('editor.menus.table.align_right')"
-              :icon="MdiFormatAlignRight"
-              :active="horizontalAlign === 'right'"
-              @activate="setCellAlign('right')"
-            />
-          </TableMenuSegmentedControl>
-          <TableMenuSegmentedControl
-            :label="i18n.global.t('editor.menus.table.vertical_align')"
+          </div>
+          <div
+            class="table-menu-section flex flex-col gap-2 border-b px-1.5 pt-2 pb-2.5"
           >
-            <TableMenuButton
-              v-for="option in verticalAlignOptions"
-              :key="option.value"
-              variant="segment"
-              icon-only
-              :label="verticalAlignLabel(option.value)"
-              :icon="option.icon"
-              :active="(verticalAlign ?? 'top') === option.value"
-              @activate="
-                command(() =>
-                  editor.commands.setTableCellVerticalAlign(option.value)
-                )
-              "
+            <span
+              class="table-menu-section-label text-[0.6875rem] leading-4 font-semibold tracking-[0.02em]"
+            >
+              {{ i18n.global.t("editor.menus.table.vertical_align") }}
+            </span>
+            <VSegmentedControl
+              v-model="verticalAlignValue"
+              block
+              size="sm"
+              :aria-label="i18n.global.t('editor.menus.table.vertical_align')"
+              :options="verticalAlignOptions"
             />
-          </TableMenuSegmentedControl>
+          </div>
           <div
             class="table-menu-section flex flex-col gap-2 border-b px-1.5 pt-2 pb-2.5"
           >
