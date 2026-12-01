@@ -41,16 +41,16 @@ const { isActivated, isActivationKnown, handleActiveTheme } =
         <template #description>
           <div class="w-20">
             <div
-              class="group block aspect-[4/3] w-full overflow-hidden rounded border bg-gray-100"
+              class="group relative block aspect-[4/3] w-full overflow-hidden rounded border bg-gray-100"
             >
               <UseImage
                 :src="previewImage"
                 :alt="theme.spec.displayName"
-                class="pointer-events-none h-full w-full object-cover group-hover:opacity-75"
+                class="pointer-events-none absolute inset-0 size-full object-cover group-hover:opacity-75"
               >
                 <template #loading>
                   <div
-                    class="flex h-full items-center justify-center object-cover"
+                    class="absolute inset-0 flex items-center justify-center"
                   >
                     <span class="text-xs text-gray-400">
                       {{ $t("core.common.status.loading") }}...
@@ -59,7 +59,7 @@ const { isActivated, isActivationKnown, handleActiveTheme } =
                 </template>
                 <template #error>
                   <div
-                    class="flex h-full items-center justify-center object-cover"
+                    class="absolute inset-0 flex items-center justify-center"
                   >
                     <span class="text-xs text-red-400">
                       {{ $t("core.common.status.loading_error") }}

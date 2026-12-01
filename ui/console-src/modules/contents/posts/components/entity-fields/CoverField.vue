@@ -17,9 +17,9 @@ withDefaults(
 <template>
   <VEntityField v-if="post.post.spec.cover">
     <template #description>
-      <div class="aspect-[3/2] w-20 overflow-hidden rounded-md">
+      <div class="relative aspect-[3/2] w-20 overflow-hidden rounded-md">
         <img
-          class="h-full w-full object-cover"
+          class="absolute inset-0 size-full object-cover"
           :src="
             utils.attachment.getThumbnailUrl(
               post.post.spec.cover,
