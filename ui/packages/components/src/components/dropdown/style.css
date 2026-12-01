@@ -1,26 +1,50 @@
 @reference "../../styles/tailwind.css";
 
-.v-popper--theme-dropdown {
-  .v-popper__inner {
-    background: var(--ui-color-surface-elevated);
-    color: var(--ui-color-foreground);
-    border-color: var(--ui-color-border);
-    box-shadow: var(--ui-shadow-lg);
-    padding: theme("spacing[1.5]");
+/* Keep directives on the component root without adding a layout box. */
+.v-dropdown-root {
+  display: contents;
+}
+
+.v-dropdown-content {
+  z-index: 10000;
+  outline: none;
+  animation: v-dropdown-fade-in 150ms ease-out;
+}
+
+.v-dropdown-content-inner {
+  box-sizing: border-box;
+  max-height: var(
+    --reka-dropdown-menu-content-available-height,
+    calc(100vh - 2rem)
+  );
+  max-width: calc(100vw - 2rem);
+  overflow-y: auto;
+  border: 1px solid var(--ui-color-border);
+  border-radius: 6px;
+  background: var(--ui-color-surface-elevated);
+  padding: 6px;
+  color: var(--ui-color-foreground);
+  box-shadow: var(--ui-shadow-lg);
+}
+
+.v-dropdown-arrow {
+  /* Keep the arrow fill over the panel border, matching the popover arrow. */
+  transform: translateY(-1px);
+  @apply fill-surface-elevated stroke-border;
+}
+
+@keyframes v-dropdown-fade-in {
+  from {
+    opacity: 0;
   }
 
-  .v-popper__arrow-inner {
-    border-color: var(--ui-color-surface-elevated);
-  }
-
-  .v-popper__arrow-outer {
-    border-color: var(--ui-color-border);
+  to {
+    opacity: 1;
   }
 }
 
-/* Reka UI sets pointer-events: none on <body> while a modal is open. Dropdown
-   poppers are teleported to <body>, so restore pointer events on the popper
-   itself or clicks fall through to the modal content underneath. */
-.v-popper--theme-dropdown.v-popper__popper--shown {
-  pointer-events: auto;
+@media (prefers-reduced-motion: reduce) {
+  .v-dropdown-content {
+    animation: none;
+  }
 }

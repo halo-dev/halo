@@ -51,7 +51,7 @@ const dropdownOpen = ref(false);
         <slot name="end" />
         <div v-if="$slots.dropdownItems" class="entity-dropdown">
           <!-- @vue-ignore -->
-          <VDropdown v-model:shown="dropdownOpen" :dispose-timeout="null">
+          <VDropdown v-model:shown="dropdownOpen" :unmount-on-hide="false">
             <button
               type="button"
               class="entity-dropdown-trigger group-hover:bg-gray-200/60 active:!bg-gray-300/60"

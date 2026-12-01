@@ -491,7 +491,7 @@ const modalBodyClasses = computed(() => [
     @apply rounded-base bg-surface-elevated relative flex flex-col items-stretch shadow-xl outline-hidden;
     width: calc(100vw - 20px);
     max-height: calc(100vh - 5rem);
-    transition: transform 300ms ease;
+    transition: scale 300ms ease;
 
     &[data-state="open"] {
       animation: modal-content-in 280ms cubic-bezier(0.32, 0.72, 0, 1);

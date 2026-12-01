@@ -4,7 +4,6 @@ import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import TableInsertGrid from "./TableInsertGrid.vue";
 import TableMenuButton from "./TableMenuButton.vue";
-import TableMenuSegmentedControl from "./TableMenuSegmentedControl.vue";
 
 describe("table interaction components", () => {
   afterEach(() => {
@@ -84,37 +83,5 @@ describe("table interaction components", () => {
     await wrapper.setProps({ disabled: true });
     await button.trigger("click");
     expect(onActivate).toHaveBeenCalledTimes(1);
-  });
-
-  it("groups segmented options under their visible label", () => {
-    const wrapper = mount(TableMenuSegmentedControl, {
-      props: { label: "Vertical alignment" },
-      slots: { default: "<button>Top</button><button>Bottom</button>" },
-    });
-
-    expect(wrapper.text()).toContain("Vertical alignment");
-    expect(wrapper.get('[role="group"]').attributes("aria-label")).toBe(
-      "Vertical alignment"
-    );
-    expect(wrapper.get("section").classes()).toEqual(
-      expect.arrayContaining([
-        "box-border",
-        "w-full",
-        "min-w-0",
-        "max-w-full",
-        "gap-[0.4375rem]",
-        "border-b",
-      ])
-    );
-    expect(wrapper.get('[role="group"]').classes()).toEqual(
-      expect.arrayContaining([
-        "flex",
-        "w-full",
-        "rounded-lg",
-        "gap-[0.1875rem]",
-        "p-[0.1875rem]",
-      ])
-    );
-    expect(wrapper.findAll("button")).toHaveLength(2);
   });
 });

@@ -277,8 +277,8 @@ catalogs:
       specifier: 5.1.1
       version: 5.1.1
     reka-ui:
-      specifier: 2.11.0
-      version: 2.11.0
+      specifier: 2.12.0
+      version: 2.12.0
     vite:
       specifier: npm:@voidzero-dev/vite-plus-core@8.3.8001
       version: 8.3.8001
@@ -737,7 +737,7 @@ importers:
         version: 5.2.2(vue@3.5.41)
       reka-ui:
         specifier: 'catalog:'
-        version: 2.11.0(vue@3.5.41)
+        version: 2.12.0(vue@3.5.41)
       vue:
         specifier: ^3.5.x
         version: 3.5.41(typescript@6.0.3)
@@ -7206,10 +7206,10 @@ packages:
     resolution: {integrity: sha512-NZQZdC5wOE/H3UT28fVGL+ikOZcEzfMGk/c3iN9UGxzWHMa1op7274oyiUVrAG4B2EuFhus8SvkaYnhvW92p9Q==}
     hasBin: true
 
-  reka-ui@2.11.0:
-    resolution: {integrity: sha512-ilkpm4bIAol4jwzm4tpm3WVcffyGOpqksNZL1k1qO9QmIwAA+q8jroxjkUGLEn/GddfdExFfvofWfQiKZszUeQ==}
+  reka-ui@2.12.0:
+    resolution: {integrity: sha512-MRH1Pn913Ddh/3z9AklI5AykWAkeCCkNcBBDRomCF6jW4liVlXUWwXLFYi8IgXWt7OAPO1wmOBMEvuO2Rgp9cw==}
     peerDependencies:
-      vue: '>= 3.4.0'
+      vue: '>= 3.5.22'
 
   relateurl@0.2.7:
     resolution: {integrity: sha512-G08Dxvm4iDN3MLM0EsP62EDV9IuhXPR6blNz6Utcp7zyV3tr4HVNINt6MpaRWbxoOHT3Q7YN2P+jaHX8vUbgog==}
@@ -14627,7 +14627,7 @@ snapshots:
     dependencies:
       jsesc: 3.1.0
 
-  reka-ui@2.11.0(vue@3.5.41):
+  reka-ui@2.12.0(vue@3.5.41):
     dependencies:
       '@floating-ui/vue': 2.0.1(vue@3.5.41)
       '@internationalized/date': 3.12.4

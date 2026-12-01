@@ -1,7 +1,26 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { h, nextTick } from "vue";
 import { VTable, createTableColumnHelper } from "../index";
+
+class ResizeObserverMock {
+  constructor(readonly callback: ResizeObserverCallback) {}
+
+  observe() {
+    this.callback([], this as unknown as ResizeObserver);
+  }
+
+  unobserve() {}
+
+  disconnect() {}
+}
 
 interface Row {
   id: number;
@@ -67,6 +86,14 @@ function getBodyText(wrapper: ReturnType<typeof mountTable>, index = 0) {
 }
 
 describe("Table", () => {
+  beforeEach(() => {
+    vi.stubGlobal("ResizeObserver", ResizeObserverMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("renders headers and rows with a fallback for empty values", () => {
     const wrapper = mountTable();
 
