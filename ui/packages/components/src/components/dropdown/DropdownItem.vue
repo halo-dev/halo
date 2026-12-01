@@ -159,7 +159,7 @@ function onNestedTriggerKeydown(event: KeyboardEvent) {
   @apply flex w-full min-w-52 cursor-pointer items-center justify-between gap-1 rounded px-4 py-2 text-sm transition-colors;
 
   &:focus-visible {
-    @apply ring-primary ring-2 outline-hidden ring-inset;
+    @apply ring-ring ring-2 outline-hidden ring-inset;
   }
 
   &.dropdown-item-wrapper--default {
