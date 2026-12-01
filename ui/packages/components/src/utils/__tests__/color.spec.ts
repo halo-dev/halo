@@ -14,9 +14,24 @@ describe("color contrast", () => {
     expect(getContrastColor("#000")).toBe("#ffffff");
   });
 
+  it("supports OKLCH colors", () => {
+    expect(getContrastColor("oklch(0.7603 0.1288 167.1)")).toBe("#0e1731");
+    expect(getContrastColor("oklch(0.517 0.0991 169.79)")).toBe("#ffffff");
+    expect(getContrastColor("oklch(51.7% 0.0991 169.79deg)")).toBe("#ffffff");
+    expect(
+      getContrastRatio("oklch(0.517 0.0991 169.79)", "oklch(1 0 0)")
+    ).toBeCloseTo(5.29, 1);
+  });
+
   it("returns undefined for unsupported colors", () => {
     expect(getContrastColor("rgb(0, 0, 0)")).toBeUndefined();
     expect(getContrastColor("not-a-color")).toBeUndefined();
+  });
+
+  it("returns undefined for translucent colors", () => {
+    expect(
+      getContrastRatio("oklch(0.517 0.0991 169.79 / 0.5)", "#ffffff")
+    ).toBeUndefined();
   });
 
   it("computes WCAG contrast ratios", () => {

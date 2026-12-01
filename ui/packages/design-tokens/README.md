@@ -46,18 +46,21 @@ export default defineConfig({
 ## 运行时主题
 
 ```ts
-document.documentElement.style.setProperty("--ui-color-primary", "#6d28d9");
+document.documentElement.style.setProperty(
+  "--ui-color-primary",
+  "oklch(0.55 0.15 285)"
+);
 document.documentElement.style.setProperty(
   "--ui-color-primary-foreground",
-  "#ffffff"
+  "oklch(0.99 0 0)"
 );
 document.documentElement.style.setProperty("--ui-radius", "8px");
 document.documentElement.dataset.theme = "dark";
 ```
 
-覆盖状态色时请同时设置对应的 `-foreground`，否则实心按钮和标签可能沿用不匹配的默认前景色。
+基础色盘以 OKLCH 编写；覆盖时也可以继续使用 hex、rgb 或其他 CSS 颜色，变量不限制格式。覆盖状态色时请同时设置对应的 `-foreground`，否则实心按钮和标签可能沿用不匹配的默认前景色。
 
-工具类会在使用处用 `color-mix(...)` 重新计算派生色，因此覆盖可以写在任意容器上。手写 CSS 直接读取 `--ui-color-primary-soft` 时仍受根作用域预计算值限制。不要覆盖组件内部变量（如 `--v-card-*`），主题只修改语义 token。
+工具类会在使用处用 `color-mix(in oklab, ...)` 重新计算派生色，因此覆盖可以写在任意容器上。手写 CSS 直接读取 `--ui-color-primary-soft` 时仍受根作用域预计算值限制。不要覆盖组件内部变量（如 `--v-card-*`），主题只修改语义 token。
 
 ## 导出
 

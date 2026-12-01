@@ -61,11 +61,17 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 | `-strong` | 浅色背景上的文字、链接和图标 |
 | `-hover` / `-active` | 悬停与按下 |
 
-示例：`bg-primary` 搭配 `text-primary-foreground`；`bg-primary-soft` 搭配 `text-primary-strong`。浅色主题的 `primary` 使用深 Halo 绿 `#0e7a5f` 配白色前景，深色主题使用亮薄荷绿配深色前景。
+示例：`bg-primary` 搭配 `text-primary-foreground`；`bg-primary-soft` 搭配 `text-primary-strong`。浅色主题的 `primary` 使用深 Halo 绿 `oklch(0.517 0.0991 169.79)`（约 `#0e7a5f`）配白色前景，深色主题使用亮薄荷绿配深色前景。
 
 `--ui-color-primary-foreground` 等前景色使用显式值，不依赖 `contrast-color()`。这样同一主题在不同浏览器中的表现一致，也可以为主题保留精调后的前景色。
 
 主题覆盖状态色时必须成对提供前景色。调参台会在修改底色时自动计算一个满足对比度的前景，并允许手动覆盖；导出的 CSS 会同时包含 `-foreground`。
+
+### 色彩格式
+
+基础色盘在 `tokens.css` 中以 OKLCH 编写，例如浅色主题的 `primary` 是 `oklch(0.517 0.0991 169.79)`。OKLCH 的 L/C/H 更适合做主题微调，也让明暗模式可以保持相同的色相和彩度。
+
+主题覆盖仍可使用 hex、rgb 或其他 CSS 颜色，变量本身不限制格式。派生色统一使用 `color-mix(in oklab, ...)`，不要改成 `oklch` 混合；OKLab 的直角坐标插值更稳定。overlay 和 scrim 使用 OKLCH 加透明度；阴影仍使用 sRGB 合成值，因为它们不是色盘的一部分。
 
 ### 旧调色板
 
@@ -144,8 +150,8 @@ Halo 2.28 默认只启用浅色模式。`data-theme="dark"` 已具备完整调�
 - 圆角统一使用 `rounded-base` / `rounded-*`，不要写死像素值。
 - 组件内部变量以 `--v-*` 命名，只处理组件状态，不作为主题 API。
 - 旧页面中的 `bg-white` 应迁移为 `bg-surface`；开关滑块等刻意保持白色的控件除外，图片和视频遮罩使用 `bg-scrim`。
-- 标签底色来自用户内容，前景色由 `utils/color.ts` 的 WCAG 对比度工具计算，属于颜色字面量的显式例外。
-- 用户内容颜色或取色器预设确实需要字面量时，在对应行尾添加 `design-token-allow` 注释；扫描只跳过该行，不允许整文件豁免。
+- 标签底色来自用户内容，前景色由 `utils/color.ts` 的 WCAG 对比度工具计算（支持 hex 与不透明 `oklch()`），属于颜色字面量的显式例外。
+- 用户内容颜色或取色器预设确实需要字面量时，在对应行尾添加 `design-token-allow` 注释；扫描会拒绝 hex、rgb 和 oklch 字面量，只跳过带注释的行，不允许整文件豁免。
 
 ## 调参台
 

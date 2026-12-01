@@ -8,55 +8,59 @@
  *   and rely on the host-provided variables at runtime.
  * - Halo 2.28 ships light mode. Setting `data-theme="dark"` enables the
  *   pre-built dark palette for development and future adoption.
+ * - Base palette colors are authored in OKLCH so lightness and chroma stay
+ *   predictable across themes. Derived states are mixed in OKLab, and
+ *   shadows stay in sRGB because they are compositing values rather than
+ *   palette colors.
  */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  --ui-color-background: #eff4f9;
-  --ui-color-surface: #ffffff;
-  --ui-color-surface-subtle: #f9fafb;
-  --ui-color-surface-muted: #f3f4f6;
-  --ui-color-surface-elevated: #ffffff;
-  --ui-color-overlay: rgb(15 23 42 / 0.55);
-  --ui-color-scrim: rgb(0 0 0 / 0.4);
-  --ui-color-scrim-strong: rgb(0 0 0 / 0.6);
+  --ui-color-background: oklch(0.9648 0.0086 247.91);
+  --ui-color-surface: oklch(1 0 0);
+  --ui-color-surface-subtle: oklch(0.9846 0.0017 247.84);
+  --ui-color-surface-muted: oklch(0.967 0.0029 264.54);
+  --ui-color-surface-elevated: oklch(1 0 0);
+  --ui-color-overlay: oklch(0.2077 0.0398 265.75 / 0.55);
+  --ui-color-scrim: oklch(0 0 0 / 0.4);
+  --ui-color-scrim-strong: oklch(0 0 0 / 0.6);
 
-  --ui-color-foreground: #111827;
-  --ui-color-foreground-secondary: #4b5563;
-  --ui-color-foreground-muted: #656c7a;
-  --ui-color-foreground-subtle: #7a818e;
-  --ui-color-foreground-inverse: #f9fafb;
-  --ui-color-inverse: #111827;
+  --ui-color-foreground: oklch(0.2101 0.0318 264.66);
+  --ui-color-foreground-secondary: oklch(0.4461 0.0263 256.8);
+  --ui-color-foreground-muted: oklch(0.5302 0.0236 264.35);
+  --ui-color-foreground-subtle: oklch(0.6018 0.0214 262.95);
+  --ui-color-foreground-inverse: oklch(0.9846 0.0017 247.84);
+  --ui-color-inverse: oklch(0.2101 0.0318 264.66);
 
-  --ui-color-border: #e5e7eb;
-  --ui-color-border-strong: #d1d5db;
-  --ui-color-input: #d1d5db;
-  --ui-color-ring: #0e7a5f;
+  --ui-color-border: oklch(0.9276 0.0058 264.53);
+  --ui-color-border-strong: oklch(0.8717 0.0093 258.34);
+  --ui-color-input: oklch(0.8717 0.0093 258.34);
+  --ui-color-ring: oklch(0.517 0.0991 169.79);
 
-  --ui-color-primary: #0e7a5f;
-  --ui-color-primary-foreground: #ffffff;
+  --ui-color-primary: oklch(0.517 0.0991 169.79);
+  --ui-color-primary-foreground: oklch(1 0 0);
 
-  --ui-color-secondary: #0e1731;
-  --ui-color-secondary-foreground: #ffffff;
+  --ui-color-secondary: oklch(0.2123 0.053 267.42);
+  --ui-color-secondary-foreground: oklch(1 0 0);
 
-  --ui-color-danger: #d71d1d;
-  --ui-color-danger-foreground: #ffffff;
+  --ui-color-danger: oklch(0.5623 0.2163 27.9);
+  --ui-color-danger-foreground: oklch(1 0 0);
 
-  --ui-color-success: #15803d;
-  --ui-color-success-foreground: #ffffff;
+  --ui-color-success: oklch(0.5273 0.1371 150.07);
+  --ui-color-success-foreground: oklch(1 0 0);
 
-  --ui-color-warning: #b45309;
-  --ui-color-warning-foreground: #ffffff;
+  --ui-color-warning: oklch(0.5553 0.1455 49);
+  --ui-color-warning-foreground: oklch(1 0 0);
 
-  --ui-color-info: #3d5a80;
-  --ui-color-info-foreground: #ffffff;
+  --ui-color-info: oklch(0.462 0.0713 255.54);
+  --ui-color-info-foreground: oklch(1 0 0);
 
-  --ui-color-code-background: #0d0d0d;
-  --ui-color-code-foreground: #cccccc;
+  --ui-color-code-background: oklch(0.1591 0 0);
+  --ui-color-code-foreground: oklch(0.8452 0 0);
 
-  --ui-color-mix: #000000;
+  --ui-color-mix: oklch(0 0 0);
 
   --ui-radius: 4px;
   --ui-radius-xs: calc(var(--ui-radius) * 0.5);
@@ -93,49 +97,49 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --ui-color-background: #0b1220;
-  --ui-color-surface: #111827;
-  --ui-color-surface-subtle: #172033;
-  --ui-color-surface-muted: #1f2937;
-  --ui-color-surface-elevated: #172033;
-  --ui-color-overlay: rgb(0 0 0 / 0.7);
-  --ui-color-scrim: rgb(0 0 0 / 0.55);
-  --ui-color-scrim-strong: rgb(0 0 0 / 0.7);
+  --ui-color-background: oklch(0.1831 0.0309 263.38);
+  --ui-color-surface: oklch(0.2101 0.0318 264.66);
+  --ui-color-surface-subtle: oklch(0.2449 0.0388 264.35);
+  --ui-color-surface-muted: oklch(0.2781 0.0296 256.85);
+  --ui-color-surface-elevated: oklch(0.2449 0.0388 264.35);
+  --ui-color-overlay: oklch(0 0 0 / 0.7);
+  --ui-color-scrim: oklch(0 0 0 / 0.55);
+  --ui-color-scrim-strong: oklch(0 0 0 / 0.7);
 
-  --ui-color-foreground: #f3f4f6;
-  --ui-color-foreground-secondary: #d1d5db;
-  --ui-color-foreground-muted: #9ca3af;
-  --ui-color-foreground-subtle: #7a818e;
-  --ui-color-foreground-inverse: #111827;
-  --ui-color-inverse: #f3f4f6;
+  --ui-color-foreground: oklch(0.967 0.0029 264.54);
+  --ui-color-foreground-secondary: oklch(0.8717 0.0093 258.34);
+  --ui-color-foreground-muted: oklch(0.7137 0.0192 261.32);
+  --ui-color-foreground-subtle: oklch(0.6018 0.0214 262.95);
+  --ui-color-foreground-inverse: oklch(0.2101 0.0318 264.66);
+  --ui-color-inverse: oklch(0.967 0.0029 264.54);
 
-  --ui-color-border: #2b3648;
-  --ui-color-border-strong: #3f4b60;
-  --ui-color-input: #3f4b60;
-  --ui-color-ring: #a7f3d8;
+  --ui-color-border: oklch(0.3309 0.0354 260.12);
+  --ui-color-border-strong: oklch(0.411 0.0386 261.5);
+  --ui-color-input: oklch(0.411 0.0386 261.5);
+  --ui-color-ring: oklch(0.907 0.084 170.18);
 
-  --ui-color-primary: #5ddbb0;
-  --ui-color-primary-foreground: #04231b;
+  --ui-color-primary: oklch(0.8088 0.1289 167.65);
+  --ui-color-primary-foreground: oklch(0.2305 0.0399 172.46);
 
-  --ui-color-secondary: #cbd5e1;
-  --ui-color-secondary-foreground: #0e1731;
+  --ui-color-secondary: oklch(0.869 0.0198 252.89);
+  --ui-color-secondary-foreground: oklch(0.2123 0.053 267.42);
 
-  --ui-color-danger: #f87171;
-  --ui-color-danger-foreground: #450a0a;
+  --ui-color-danger: oklch(0.7106 0.1661 22.22);
+  --ui-color-danger-foreground: oklch(0.2575 0.0886 26.04);
 
-  --ui-color-success: #4ade80;
-  --ui-color-success-foreground: #052e16;
+  --ui-color-success: oklch(0.8003 0.1821 151.71);
+  --ui-color-success-foreground: oklch(0.2664 0.0628 152.93);
 
-  --ui-color-warning: #fbbf24;
-  --ui-color-warning-foreground: #451a03;
+  --ui-color-warning: oklch(0.8369 0.1644 84.43);
+  --ui-color-warning-foreground: oklch(0.2791 0.0742 45.64);
 
-  --ui-color-info: #93c5fd;
-  --ui-color-info-foreground: #172554;
+  --ui-color-info: oklch(0.8091 0.0956 251.81);
+  --ui-color-info-foreground: oklch(0.2823 0.0874 267.94);
 
-  --ui-color-code-background: #0d0d0d;
-  --ui-color-code-foreground: #cccccc;
+  --ui-color-code-background: oklch(0.1591 0 0);
+  --ui-color-code-foreground: oklch(0.8452 0 0);
 
-  --ui-color-mix: #ffffff;
+  --ui-color-mix: oklch(1 0 0);
 
   --ui-shadow-2xs: 0 1px rgb(0 0 0 / 0.4);
   --ui-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.45);

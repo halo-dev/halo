@@ -97,6 +97,11 @@ const banned = [
     message:
       "use a design token instead of a raw rgb color, or mark user content with design-token-allow",
   },
+  {
+    pattern: /\boklch\(\s*[\d.]/i,
+    message:
+      "use a design token instead of a raw oklch color, or mark user content with design-token-allow",
+  },
 ];
 const violations = [];
 

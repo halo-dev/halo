@@ -157,23 +157,23 @@ const foregroundFields: Array<{
 const presets = [
   {
     label: "Halo",
-    primary: "#0e7a5f",
-    secondary: "#0e1731",
+    primary: "oklch(0.517 0.0991 169.79)",
+    secondary: "oklch(0.2123 0.053 267.42)",
   },
   {
     label: "Ocean",
-    primary: "#2563eb",
-    secondary: "#0f172a",
+    primary: "oklch(0.5461 0.2152 262.88)",
+    secondary: "oklch(0.2077 0.0398 265.75)",
   },
   {
     label: "Violet",
-    primary: "#7c5cff",
-    secondary: "#2e1065",
+    primary: "oklch(0.599 0.2299 286.2)",
+    secondary: "oklch(0.2827 0.1351 291.09)",
   },
   {
     label: "Ember",
-    primary: "#f97316",
-    secondary: "#431407",
+    primary: "oklch(0.7049 0.1867 47.6)",
+    secondary: "oklch(0.2659 0.0762 36.26)",
   },
 ];
 
@@ -612,7 +612,7 @@ watch([mode, themeStyle], applyRootTheme);
         </div>
       </header>
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <aside class="flex flex-col gap-4">
           <section class="rounded-base border-border bg-surface border p-4">
             <h2 class="text-sm font-semibold">预设</h2>
@@ -656,7 +656,9 @@ watch([mode, themeStyle], applyRootTheme);
                   type="color"
                   @input="updateBaseColor(field.key, $event)"
                 />
-                <code class="text-foreground-muted w-16 text-right text-[11px]">
+                <code
+                  class="text-foreground-muted w-28 text-left text-[10px] leading-tight break-words"
+                >
                   {{ palette[field.key] }}
                 </code>
               </label>
@@ -686,11 +688,13 @@ watch([mode, themeStyle], applyRootTheme);
                   type="color"
                   @input="updateForeground(field.key, $event)"
                 />
-                <code class="text-foreground-muted w-16 text-right text-[11px]">
+                <code
+                  class="text-foreground-muted w-28 text-left text-[10px] leading-tight break-words"
+                >
                   {{ palette[field.key] }}
                 </code>
                 <span
-                  class="w-12 text-right text-[11px] tabular-nums"
+                  class="w-10 text-right text-[11px] tabular-nums"
                   :class="
                     (foregroundContrast[field.key] ?? 0) >= 4.5
                       ? 'text-success'
