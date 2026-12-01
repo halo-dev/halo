@@ -88,22 +88,7 @@ const parentDropdown = inject<VDropdownRootContext | null>(
 );
 
 const isOpen = ref(props.shown ?? false);
-
-const rootRef = ref<HTMLElement | null>(null);
-const contentInnerRef = ref<HTMLElement | null>(null);
-const contentMounted = ref(false);
-
-let restoreFocusOnClose = false;
-
-function getTriggerElement() {
-  return rootRef.value?.firstElementChild as HTMLElement | null;
-}
-
-function getContentElement() {
-  return (
-    contentInnerRef.value?.closest<HTMLElement>(".v-dropdown-content") ?? null
-  );
-}
+const hasOpened = ref(isOpen.value);
 
 watch(
   () => props.shown,
@@ -118,6 +103,7 @@ watch(
 
 watch(isOpen, async (value) => {
   if (value) {
+    hasOpened.value = true;
     emit("show");
   } else {
     emit("hide");
@@ -133,56 +119,13 @@ watch(isOpen, async (value) => {
 });
 
 /**
- * Reka unmounts the menu as soon as it closes. Keep the content mounted after
- * the first open instead, which is what consumers rely on when a popper hosts
- * a dialog or another component that must outlive the menu.
+ * Reka mounts content eagerly while `unmountOnHide` is false. Keep the initial
+ * mount lazy so closed menus do not render on page load, then delegate the
+ * hide lifecycle to Reka, which also unregisters the hidden layer so it no
+ * longer intercepts Escape from an enclosing modal.
  */
-watch(
-  isOpen,
-  (value) => {
-    if (value) {
-      const alreadyMounted = contentMounted.value;
-
-      contentMounted.value = true;
-
-      /**
-       * Reka focuses the content when it mounts. A kept-alive content is not
-       * remounted, so do it manually to keep keyboard navigation working when
-       * the menu is opened again.
-       */
-      if (alreadyMounted) {
-        nextTick(() => {
-          if (isOpen.value) {
-            contentInnerRef.value?.focus({ preventScroll: true });
-          }
-        });
-      }
-
-      return;
-    }
-
-    if (!contentMounted.value) {
-      return;
-    }
-
-    if (restoreFocusOnClose) {
-      restoreFocusOnClose = false;
-
-      nextTick(() => {
-        const active = document.activeElement as HTMLElement | null;
-        const content = getContentElement();
-
-        if (!active || active === document.body || content?.contains(active)) {
-          getTriggerElement()?.focus({ preventScroll: true });
-        }
-      });
-    }
-
-    if (props.unmountOnHide) {
-      contentMounted.value = false;
-    }
-  },
-  { immediate: true }
+const rootUnmountOnHide = computed(
+  () => props.unmountOnHide || !hasOpened.value
 );
 
 const sideAndAlign = computed(() => {
@@ -205,13 +148,6 @@ const programmaticOnly = computed(() => props.triggers.length === 0);
 function onOpenUpdate(value: boolean) {
   if (value === isOpen.value) {
     return;
-  }
-
-  if (!value) {
-    const active = document.activeElement as HTMLElement | null;
-    const content = getContentElement();
-
-    restoreFocusOnClose = Boolean(active && content?.contains(active));
   }
 
   isOpen.value = value;
@@ -357,14 +293,19 @@ defineExpose({
 
 <template>
   <!-- A single root element keeps directives such as v-permission working. -->
-  <div ref="rootRef" class="v-dropdown-root">
+  <div class="v-dropdown-root">
     <!--
       The menu is non-modal to match the previous floating-vue dropdowns:
       clicking outside closes it, while `auto-hide="false"` can prevent that.
-      Reka still handles nested dismissable layers. Focus is restored manually
-      because the content stays mounted after closing.
+      Reka handles nested dismissable layers and restores focus when a kept
+      menu is closed.
     -->
-    <DropdownMenuRoot :open="isOpen" :modal="false" @update:open="onOpenUpdate">
+    <DropdownMenuRoot
+      :open="isOpen"
+      :modal="false"
+      :unmount-on-hide="rootUnmountOnHide"
+      @update:open="onOpenUpdate"
+    >
       <DropdownMenuTrigger
         v-bind="$attrs"
         as-child
@@ -378,11 +319,7 @@ defineExpose({
       </DropdownMenuTrigger>
       <DropdownMenuPortal>
         <DropdownMenuContent
-          v-if="contentMounted"
-          v-show="isOpen"
-          force-mount
           :class="['v-dropdown-content', 'v-popper__popper', popperClass]"
-          aria-hidden="false"
           :side="sideAndAlign.side"
           :align="sideAndAlign.align"
           :side-offset="distance"
@@ -392,7 +329,6 @@ defineExpose({
         >
           <VDropdownMenuScope>
             <div
-              ref="contentInnerRef"
               class="v-dropdown-content-inner v-popper__inner"
               tabindex="-1"
               @v-dropdown-close="hide"

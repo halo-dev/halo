@@ -19,6 +19,7 @@ import {
   withModifiers,
 } from "vue";
 import { VButton } from "../../button";
+import { VModal } from "../../modal";
 import { VTooltipComponent } from "../../tooltip";
 import { vClosePopper } from "../closePopper";
 import { VDropdown, VDropdownItem } from "../index";
@@ -193,9 +194,7 @@ describe("Dropdown", () => {
     expect(getMenus()).toHaveLength(1);
     expect(getItems()).toHaveLength(3);
     expect(getItems()[0].getAttribute("role")).toBe("menuitem");
-    expect(
-      document.body.querySelector(".v-popper__popper[aria-hidden='false']")
-    ).not.toBeNull();
+    expect(getMenus()[0].classList).toContain("v-dropdown-content");
 
     wrapper.unmount();
   }, 15_000);
@@ -1041,6 +1040,45 @@ describe("Dropdown", () => {
     wrapper.unmount();
   }, 15_000);
 
+  it("returns focus to the trigger when kept content closes", async () => {
+    const wrapper = mount(VDropdown, {
+      props: { unmountOnHide: false },
+      slots: {
+        default: () =>
+          h("button", { type: "button", "data-testid": "trigger" }, "Open"),
+        popper: () => [
+          h(VDropdownItem, { onClick: () => undefined }, () => "Action"),
+        ],
+      },
+      attachTo: document.body,
+    });
+
+    await openDropdown(wrapper);
+
+    const item = document.body.querySelector<HTMLElement>("[role='menuitem']");
+
+    expect(item).not.toBeNull();
+    item?.focus();
+
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        code: "Escape",
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+    await settle();
+    await flushTimers();
+
+    expect(getMenus()).toHaveLength(0);
+    expect(document.activeElement).toBe(
+      wrapper.get("[data-testid='trigger']").element
+    );
+
+    wrapper.unmount();
+  }, 15_000);
+
   it("keeps a dialog opened from a menu item mounted when unmount on hide is disabled", async () => {
     const DialogHost = defineComponent({
       name: "DropdownDialogHost",
@@ -1170,4 +1208,95 @@ describe("Dropdown", () => {
 
     wrapper.unmount();
   }, 15_000);
+
+  for (const unmountOnHide of [true, false]) {
+    it(`lets Escape close the enclosing modal after a menu was opened (unmountOnHide: ${unmountOnHide})`, async () => {
+      const modalUpdates: boolean[] = [];
+      const Host = defineComponent({
+        name: "DropdownInModal",
+        setup() {
+          return () =>
+            h(
+              VModal,
+              {
+                visible: true,
+                title: "Dropdown",
+                "onUpdate:visible": (value: boolean) =>
+                  modalUpdates.push(value),
+              },
+              {
+                default: () =>
+                  h(
+                    VDropdown,
+                    { unmountOnHide },
+                    {
+                      default: () =>
+                        h(
+                          "button",
+                          {
+                            type: "button",
+                            "data-testid": "modal-trigger",
+                          },
+                          "Open"
+                        ),
+                      popper: () => [
+                        h(
+                          VDropdownItem,
+                          { onClick: () => undefined },
+                          () => "Item"
+                        ),
+                      ],
+                    }
+                  ),
+              }
+            );
+        },
+      });
+
+      const wrapper = mount(Host, { attachTo: document.body });
+
+      await settle();
+      await flushTimers();
+
+      const trigger = document.body.querySelector<HTMLElement>(
+        "[data-testid='modal-trigger']"
+      );
+
+      expect(trigger).not.toBeNull();
+      trigger?.click();
+      await settle();
+      await flushTimers();
+
+      expect(getMenus()).toHaveLength(1);
+
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          code: "Escape",
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+      await settle();
+      await flushTimers();
+
+      expect(getMenus()).toHaveLength(0);
+      expect(modalUpdates).toHaveLength(0);
+
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          code: "Escape",
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await settle();
+
+      expect(modalUpdates).toEqual([false]);
+
+      wrapper.unmount();
+    }, 20_000);
+  }
 });
