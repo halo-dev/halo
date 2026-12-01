@@ -168,7 +168,7 @@ const handleKeydown = (event: KeyboardEvent) => {
     }
 
     .switch-indicator {
-      @apply pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out;
+      @apply pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out; /* design-token-allow */
 
       &[data-state="unchecked"] {
         @apply translate-x-0;

@@ -179,7 +179,11 @@
     var(--ui-color-primary) 52%,
     var(--ui-color-foreground)
   );
-  --color-link-hover: var(--ui-color-primary);
+  --color-link-hover: color-mix(
+    in oklab,
+    var(--ui-color-primary) 40%,
+    var(--ui-color-foreground)
+  );
   --color-link-soft: color-mix(
     in oklab,
     var(--ui-color-primary) 12%,
@@ -219,8 +223,8 @@
   --color-gray-500: var(--ui-color-foreground-muted);
   --color-gray-600: color-mix(
     in oklab,
-    var(--ui-color-foreground-secondary) 88%,
-    var(--ui-color-foreground)
+    var(--ui-color-foreground-muted) 50%,
+    var(--ui-color-foreground-secondary)
   );
   --color-gray-700: var(--ui-color-foreground-secondary);
   --color-gray-800: color-mix(
@@ -519,22 +523,22 @@
   --color-blue-500: var(--ui-color-primary);
   --color-blue-600: color-mix(
     in oklab,
-    var(--ui-color-primary) 88%,
+    var(--ui-color-primary) 52%,
     var(--ui-color-foreground)
   );
   --color-blue-700: color-mix(
     in oklab,
-    var(--ui-color-primary) 52%,
+    var(--ui-color-primary) 40%,
     var(--ui-color-foreground)
   );
   --color-blue-800: color-mix(
     in oklab,
-    var(--ui-color-primary) 46%,
+    var(--ui-color-primary) 36%,
     var(--ui-color-foreground)
   );
   --color-blue-900: color-mix(
     in oklab,
-    var(--ui-color-primary) 40%,
+    var(--ui-color-primary) 32%,
     var(--ui-color-foreground)
   );
 
@@ -546,12 +550,12 @@
   --color-teal-500: var(--ui-color-primary);
   --color-teal-600: color-mix(
     in oklab,
-    var(--ui-color-primary) 88%,
+    var(--ui-color-primary) 52%,
     var(--ui-color-foreground)
   );
   --color-teal-700: color-mix(
     in oklab,
-    var(--ui-color-primary) 52%,
+    var(--ui-color-primary) 40%,
     var(--ui-color-foreground)
   );
 }

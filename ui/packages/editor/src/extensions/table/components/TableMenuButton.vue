@@ -102,7 +102,7 @@ const emit = defineEmits<{
   border-color: var(--ui-color-border);
   background: var(--ui-color-surface-elevated);
   box-shadow:
-    0 1px 2px rgb(15 23 42 / 8%),
+    var(--ui-shadow-xs),
     0 0 0 1px
       color-mix(in oklab, var(--ui-color-foreground-inverse) 48%, transparent)
       inset;

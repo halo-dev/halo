@@ -75,14 +75,10 @@ const allowedFiles = new Set([
   "packages/editor/src/extensions/highlight/HighlightBubbleItem.vue",
   "packages/editor/src/extensions/highlight/HighlightToolbarItem.vue",
   "packages/editor/src/extensions/highlight/index.ts",
-  "packages/editor/src/extensions/table/components/TableBubbleMenu.vue",
   "packages/editor/src/extensions/table/table-cell.ts",
   "packages/editor/src/extensions/table/table-header.ts",
   "packages/editor/src/extensions/text-style/index.ts",
   "packages/editor/src/styles/search.css",
-  "packages/components/src/components/switch/Switch.vue",
-  "packages/components/src/components/tabs/Tabbar.vue",
-  "packages/components/src/components/tag/Tag.vue",
   "src/formkit/inputs/color/ColorInput.vue",
 ]);
 const banned = [
@@ -93,7 +89,13 @@ const banned = [
   },
   {
     pattern: /#(?:[0-9a-f]{3}|[0-9a-f]{6})\b/i,
-    message: "use a design token instead of a raw hex color",
+    message:
+      "use a design token instead of a raw hex color, or mark user content with design-token-allow",
+  },
+  {
+    pattern: /\brgba?\(\s*\d/,
+    message:
+      "use a design token instead of a raw rgb color, or mark user content with design-token-allow",
   },
 ];
 const violations = [];
@@ -127,10 +129,16 @@ const walk = (root) => {
       continue;
     }
 
-    const contents = readFileSync(path, "utf8");
-    for (const rule of banned) {
-      if (rule.pattern.test(contents)) {
-        violations.push(`${file}: ${rule.message}`);
+    const lines = readFileSync(path, "utf8").split("\n");
+    for (const [index, line] of lines.entries()) {
+      if (line.includes("design-token-allow")) {
+        continue;
+      }
+
+      for (const rule of banned) {
+        if (rule.pattern.test(line)) {
+          violations.push(`${file}:${index + 1}: ${rule.message}`);
+        }
       }
     }
   }

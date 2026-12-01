@@ -211,7 +211,7 @@ function getContrastColor(color: string): string | undefined {
 
   // The tag background comes from user content, so its foreground cannot use
   // theme tokens. Keep the contrast pair explicit and documented.
-  return getRelativeLuminance(hex) > 0.179 ? "#0e1731" : "#ffffff";
+  return getRelativeLuminance(hex) > 0.179 ? "#0e1731" : "#ffffff"; // design-token-allow
 }
 
 function normalizeHex(color: string): string | undefined {

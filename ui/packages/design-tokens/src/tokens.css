@@ -286,7 +286,11 @@
   );
 
   --ui-color-link: var(--ui-color-primary-strong);
-  --ui-color-link-hover: var(--ui-color-primary);
+  --ui-color-link-hover: color-mix(
+    in oklab,
+    var(--ui-color-primary) 40%,
+    var(--ui-color-foreground)
+  );
   --ui-color-link-soft: var(--ui-color-primary-soft);
 
   accent-color: var(--ui-color-primary);

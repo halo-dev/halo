@@ -520,13 +520,29 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     &.is-fade-left {
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 4rem);
-      mask-image: linear-gradient(to right, transparent, #000 4rem);
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 4rem
+      ); /* design-token-allow */
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 4rem
+      ); /* design-token-allow */
     }
 
     &.is-fade-right {
-      -webkit-mask-image: linear-gradient(to left, transparent, #000 4rem);
-      mask-image: linear-gradient(to left, transparent, #000 4rem);
+      -webkit-mask-image: linear-gradient(
+        to left,
+        transparent,
+        #000 4rem
+      ); /* design-token-allow */
+      mask-image: linear-gradient(
+        to left,
+        transparent,
+        #000 4rem
+      ); /* design-token-allow */
     }
 
     &.is-fade-left.is-fade-right {
@@ -534,15 +550,15 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
         to right,
         transparent,
         #000 4rem,
-        #000 calc(100% - 4rem),
-        transparent
+        /* design-token-allow */ #000 calc(100% - 4rem),
+        /* design-token-allow */ transparent
       );
       mask-image: linear-gradient(
         to right,
         transparent,
         #000 4rem,
-        #000 calc(100% - 4rem),
-        transparent
+        /* design-token-allow */ #000 calc(100% - 4rem),
+        /* design-token-allow */ transparent
       );
     }
   }

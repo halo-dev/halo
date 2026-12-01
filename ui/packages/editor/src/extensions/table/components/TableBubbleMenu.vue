@@ -81,13 +81,13 @@ const tableMenuPopperClass = "table-menu-popper";
 
 const backgroundColors = [
   { label: "transparent", value: null },
-  { label: "gray", value: "#f3f4f6" },
-  { label: "red", value: "#fee2e2" },
-  { label: "orange", value: "#ffedd5" },
-  { label: "yellow", value: "#fef9c3" },
-  { label: "green", value: "#dcfce7" },
-  { label: "blue", value: "#dbeafe" },
-  { label: "purple", value: "#f3e8ff" },
+  { label: "gray", value: "#f3f4f6" }, // design-token-allow
+  { label: "red", value: "#fee2e2" }, // design-token-allow
+  { label: "orange", value: "#ffedd5" }, // design-token-allow
+  { label: "yellow", value: "#fef9c3" }, // design-token-allow
+  { label: "green", value: "#dcfce7" }, // design-token-allow
+  { label: "blue", value: "#dbeafe" }, // design-token-allow
+  { label: "purple", value: "#f3e8ff" }, // design-token-allow
 ] as const;
 
 type HorizontalAlign = "left" | "center" | "right";
@@ -578,8 +578,8 @@ function colorLabel(color: (typeof backgroundColors)[number]) {
   background-image: linear-gradient(
     135deg,
     transparent 45%,
-    rgb(239 68 68) 46%,
-    rgb(239 68 68) 54%,
+    var(--ui-color-danger) 46%,
+    var(--ui-color-danger) 54%,
     transparent 55%
   );
 }

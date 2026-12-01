@@ -72,13 +72,17 @@
       &.table-right-shadow::after {
         right: 0;
         float: right;
-        background: linear-gradient(90deg, transparent, rgb(0 0 0 / 8%));
+        background: linear-gradient(90deg, transparent, var(--ui-color-border));
       }
 
       &.table-left-shadow::before {
         left: 0;
         float: left;
-        background: linear-gradient(-90deg, transparent, rgb(0 0 0 / 8%));
+        background: linear-gradient(
+          -90deg,
+          transparent,
+          var(--ui-color-border)
+        );
       }
     }
 
@@ -171,7 +175,8 @@
       }
 
       &:focus-visible {
-        box-shadow: 0 0 0 2px rgb(37 132 255 / 30%);
+        box-shadow: 0 0 0 2px
+          color-mix(in oklab, var(--ui-color-ring) 30%, transparent);
       }
     }
 

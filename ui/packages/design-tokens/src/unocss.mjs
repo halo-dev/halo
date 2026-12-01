@@ -36,7 +36,7 @@ const legacyGray = {
   300: color("border-strong"),
   400: color("foreground-subtle"),
   500: color("foreground-muted"),
-  600: `color-mix(in oklab, ${color("foreground-secondary")} 88%, ${foreground})`,
+  600: mix("foreground-muted", 50, color("foreground-secondary")),
   700: color("foreground-secondary"),
   800: `color-mix(in oklab, ${foreground} 88%, ${color("foreground-secondary")})`,
   900: foreground,
@@ -50,10 +50,10 @@ const legacyLink = {
   300: mix("primary", 45, surface),
   400: mix("primary", 65, surface),
   500: color("primary"),
-  600: mix("primary", 88, foreground),
-  700: mix("primary", 52, foreground),
-  800: mix("primary", 46, foreground),
-  900: mix("primary", 40, foreground),
+  600: mix("primary", 52, foreground),
+  700: mix("primary", 40, foreground),
+  800: mix("primary", 36, foreground),
+  900: mix("primary", 32, foreground),
 };
 
 /**
@@ -106,7 +106,7 @@ export default function presetHaloDesignTokens() {
         info: stateColor("info"),
         link: {
           DEFAULT: mix("primary", 52, foreground),
-          hover: color("primary"),
+          hover: mix("primary", 40, foreground),
           soft: mix("primary", 12, surface),
         },
         gray: legacyGray,
@@ -119,8 +119,8 @@ export default function presetHaloDesignTokens() {
         teal: {
           50: mix("primary", 12, surface),
           500: color("primary"),
-          600: mix("primary", 88, foreground),
-          700: mix("primary", 52, foreground),
+          600: mix("primary", 52, foreground),
+          700: mix("primary", 40, foreground),
         },
       },
       borderRadius: {
