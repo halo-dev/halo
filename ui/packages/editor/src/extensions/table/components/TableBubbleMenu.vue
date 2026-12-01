@@ -447,7 +447,7 @@ function colorLabel(color: (typeof backgroundColors)[number]) {
                 v-for="color in backgroundColors"
                 :key="color.label"
                 type="button"
-                class="table-color-swatch size-6 rounded-md border transition-[box-shadow,transform] duration-[120ms,120ms] hover:-translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+                class="table-color-swatch size-6 rounded-md border transition-[box-shadow,translate] duration-[120ms,120ms] hover:-translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
                 :class="{
                   'table-color-swatch-active': backgroundColor === color.value,
                 }"
