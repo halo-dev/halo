@@ -17,7 +17,6 @@ const messages = {
   "core.formkit.array.new_item": "New item",
   "core.common.buttons.add": "Add",
   "core.common.buttons.cancel": "Cancel",
-  "core.common.buttons.cancel_and_shortcut": "Cancel (Esc)",
   "core.common.buttons.delete": "Delete",
   "core.common.buttons.save": "Save",
   "core.common.buttons.submit": "Submit",
