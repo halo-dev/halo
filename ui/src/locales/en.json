@@ -451,6 +451,7 @@
   "core.uc_attachment.filters.sort.items.size_asc": "Ascending order by file size",
   "core.uc_attachment.filters.sort.items.display_name_asc": "Ascending order by display name",
   "core.uc_attachment.filters.sort.items.display_name_desc": "Descending order by display name",
+  "core.uc_attachment.filters.view_type.label": "View",
   "core.uc_attachment.filters.view_type.items.grid": "Grid Mode",
   "core.uc_attachment.filters.view_type.items.list": "List Mode",
   "core.uc_attachment.detail_modal.title": "Attachment: {display_name}",

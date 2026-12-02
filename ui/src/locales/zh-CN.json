@@ -458,6 +458,7 @@
   "core.uc_attachment.filters.sort.items.size_asc": "文件大小升序",
   "core.uc_attachment.filters.sort.items.display_name_asc": "文件名升序",
   "core.uc_attachment.filters.sort.items.display_name_desc": "文件名降序",
+  "core.uc_attachment.filters.view_type.label": "视图",
   "core.uc_attachment.filters.view_type.items.grid": "网格模式",
   "core.uc_attachment.filters.view_type.items.list": "列表模式",
   "core.uc_attachment.detail_modal.title": "附件：{display_name}",

@@ -18,13 +18,15 @@ import {
   VFilterDropdownGroup,
   VLoading,
   VPagination,
+  VSegmentedControl,
   VSpace,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import type { AttachmentLike } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
 import { useLocalStorage } from "@vueuse/core";
 import { throttle } from "es-toolkit/compat";
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, markRaw, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import AttachmentGridListItem from "@/components/attachment/AttachmentGridListItem.vue";
 import type { UppyUploadSuccessResponse } from "@/components/upload/types";
@@ -144,18 +146,18 @@ const handleSelect = async (attachment: Attachment | undefined) => {
 };
 
 // View type
-const viewTypes = [
+const viewTypes = computed<SegmentedControlOption<string>[]>(() => [
   {
-    name: "list",
-    tooltip: t("core.uc_attachment.filters.view_type.items.list"),
-    icon: IconList,
+    value: "list",
+    icon: markRaw(IconList),
+    ariaLabel: t("core.uc_attachment.filters.view_type.items.list"),
   },
   {
-    name: "grid",
-    tooltip: t("core.uc_attachment.filters.view_type.items.grid"),
-    icon: IconGrid,
+    value: "grid",
+    icon: markRaw(IconGrid),
+    ariaLabel: t("core.uc_attachment.filters.view_type.items.grid"),
   },
-];
+]);
 
 const viewType = useLocalStorage("attachment-selector-view-type", "grid");
 
@@ -289,20 +291,12 @@ function onUploaded(response: UppyUploadSuccessResponse) {
             />
           </VFilterDropdownGroup>
 
-          <div class="flex flex-row gap-2">
-            <div
-              v-for="item in viewTypes"
-              :key="item.name"
-              v-tooltip="`${item.tooltip}`"
-              :class="{
-                'text-foreground bg-gray-200 font-bold': viewType === item.name,
-              }"
-              class="cursor-pointer rounded p-1 hover:bg-gray-200"
-              @click="viewType = item.name"
-            >
-              <component :is="item.icon" class="h-4 w-4" />
-            </div>
-          </div>
+          <VSegmentedControl
+            v-model="viewType"
+            :aria-label="$t('core.uc_attachment.filters.view_type.label')"
+            :options="viewTypes"
+            size="sm"
+          />
 
           <div class="flex flex-row gap-2">
             <VButton
