@@ -58,7 +58,7 @@ const handleChangeStatus = async () => {
   <VEntity>
     <template #prepend>
       <div
-        class="drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all hover:bg-gray-200 group-hover:flex"
+        class="drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all hover:bg-gray-200 group-hover:!flex [@media(hover:none)]:!flex"
       >
         <IconList class="h-3.5 w-3.5" />
       </div>
