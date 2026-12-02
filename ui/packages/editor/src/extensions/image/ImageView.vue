@@ -310,7 +310,7 @@ const isPercentageWidth = computed(() => {
       ref="resizeRef"
       class="group relative inline-block max-w-full overflow-hidden rounded-md text-center"
       :class="{
-        'rounded ring-2': selected,
+        'ring-primary rounded ring-2': selected,
         'resize-container': !!src || !!fileBase64,
       }"
       :style="{

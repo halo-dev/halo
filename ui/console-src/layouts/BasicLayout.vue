@@ -206,7 +206,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
   .sidebar__search-icon {
     margin-right: 0.5rem;
-    font-size: var(--ui-control-icon-size-md);
+    font-size: var(--ui-control-font-size-md);
   }
 
   .sidebar__search-text {

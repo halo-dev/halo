@@ -24,12 +24,12 @@ function handleClick() {
 <template>
   <template v-if="utils.permission.has(item.permissions || [])">
     <div
-      class="group relative cursor-pointer rounded-lg bg-gray-50 p-4 transition-all hover:bg-gray-100"
+      class="group bg-surface-subtle hover:bg-surface-muted relative cursor-pointer rounded-lg p-4 transition-all"
       @click="handleClick"
     >
       <div>
         <span
-          class="ring-surface inline-flex rounded-lg bg-teal-50 p-3 text-teal-700 ring-4"
+          class="ring-surface bg-surface-muted text-foreground-secondary inline-flex rounded-lg p-3 ring-4"
         >
           <component :is="item.icon"></component>
         </span>

@@ -275,7 +275,7 @@ onUpdated(ensureToolbarTabStop);
               i18n.global.t('editor.components.editor_header.insert_content')
             "
           >
-            <MingcuteAddCircleFill class="text-primary-strong" />
+            <MingcuteAddCircleFill class="text-primary" />
           </button>
         </template>
         <template #popper>

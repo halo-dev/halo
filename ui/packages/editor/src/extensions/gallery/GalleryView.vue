@@ -187,12 +187,12 @@ function handleDragEnter(index: number, event: DragEvent) {
   event.preventDefault();
   dragOverIndex.value = index;
   const target = event.currentTarget as HTMLElement;
-  target.classList.add("ring-2", "ring-blue-500");
+  target.classList.add("ring-2", "ring-primary");
 }
 
 function handleDragLeave(event: DragEvent) {
   const target = event.currentTarget as HTMLElement;
-  target.classList.remove("ring-2", "ring-blue-500");
+  target.classList.remove("ring-2", "ring-primary");
 }
 
 function handleDrop(targetIndex: number, event: DragEvent) {
@@ -200,7 +200,7 @@ function handleDrop(targetIndex: number, event: DragEvent) {
   event.stopPropagation();
 
   const target = event.currentTarget as HTMLElement;
-  target.classList.remove("ring-2", "ring-blue-500");
+  target.classList.remove("ring-2", "ring-primary");
 
   if (draggedIndex.value === null || draggedIndex.value === targetIndex) {
     return;
@@ -240,7 +240,7 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
     as="div"
     class="mt-2 p-0.5"
     :class="{
-      'rounded ring-2': selected,
+      'ring-primary rounded ring-2': selected,
     }"
     @click="handleSetFocus"
   >

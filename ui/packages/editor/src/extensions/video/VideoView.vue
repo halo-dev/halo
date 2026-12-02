@@ -107,7 +107,7 @@ const alignItems = computed(() => {
     <div
       class="relative inline-block h-full max-w-full overflow-hidden rounded-md text-center transition-all"
       :class="{
-        'rounded ring-2': selected,
+        'ring-primary rounded ring-2': selected,
       }"
       :style="{
         width: initialization ? '100%' : node.attrs.width,

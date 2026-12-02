@@ -174,12 +174,11 @@ async function handleSelectSearch() {
   right: 0;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 0.25rem;
+  gap: 0.125rem;
   border-top: 1px solid var(--ui-color-border);
   background-color: var(--ui-color-surface);
-  box-shadow: var(--ui-shadow-up);
   margin-top: env(safe-area-inset-top);
-  padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
+  padding: 0.125rem 0.25rem calc(0.125rem + env(safe-area-inset-bottom));
 
   @media (min-width: theme("screens.md")) {
     display: none;
@@ -206,8 +205,8 @@ async function handleSelectSearch() {
 
   .mobile-nav__icon-container {
     display: flex;
-    height: 2.5rem;
-    width: 2.5rem;
+    height: 2.25rem;
+    width: 2.25rem;
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -251,7 +250,7 @@ async function handleSelectSearch() {
     border-top-left-radius: var(--ui-radius-xl);
     border-top-right-radius: var(--ui-radius-xl);
     background-color: var(--ui-color-surface);
-    box-shadow: var(--ui-shadow-xl);
+    box-shadow: var(--ui-shadow-sm);
   }
 
   .drawer__body {
