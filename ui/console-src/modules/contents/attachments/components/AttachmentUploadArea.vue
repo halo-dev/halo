@@ -38,7 +38,7 @@ const finalGroupName = computed(() => {
 });
 </script>
 <template>
-  <VTabs v-model:active-id="activeTab" type="outline">
+  <VTabs v-model:active-id="activeTab" variant="outline">
     <VTabItem
       id="upload"
       :label="$t('core.attachment.upload_modal.upload_options.local_upload')"

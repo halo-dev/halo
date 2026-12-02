@@ -136,7 +136,7 @@ onMounted(async () => {
           return { label: tab.label, id: tab.id };
         })
       "
-      type="outline"
+      variant="outline"
     />
 
     <div class="mt-2">

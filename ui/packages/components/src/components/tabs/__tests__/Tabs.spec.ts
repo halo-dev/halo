@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { Fragment, defineComponent, h, markRaw } from "vue";
-import { VTabItem, VTabs } from "../index";
+import { VTabItem, VTabs, type TabsType, type TabsVariant } from "../index";
 
 describe("Tabs", () => {
   it("should render", () => {
@@ -188,6 +188,33 @@ describe("Tabs", () => {
     });
 
     expect(wrapper.get(".tabbar-wrapper").classes()).toContain("is-flush");
+  });
+
+  it("resolves the tab bar variant from variant or the deprecated type prop", () => {
+    const mountTabs = (props: { type?: TabsType; variant?: TabsVariant }) =>
+      mount(VTabs, {
+        props: { activeId: "basic", ...props },
+        slots: {
+          default: () => [
+            h(VTabItem, { id: "basic", label: "Basic" }, () => "Basic panel"),
+          ],
+        },
+      });
+
+    expect(
+      mountTabs({ variant: "pills" }).get(".tabbar-wrapper").classes()
+    ).toContain("tabbar-pills");
+    expect(
+      mountTabs({ type: "pills" }).get(".tabbar-wrapper").classes()
+    ).toContain("tabbar-pills");
+
+    const preferred = mountTabs({ type: "pills", variant: "outline" });
+    expect(preferred.get(".tabbar-wrapper").classes()).toContain(
+      "tabbar-outline"
+    );
+    expect(preferred.get(".tabbar-wrapper").classes()).not.toContain(
+      "tabbar-pills"
+    );
   });
 
   it("treats a bare disabled attribute as disabled", () => {

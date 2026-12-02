@@ -366,7 +366,7 @@ const iframeClasses = computed(() => {
                 v-model:active-id="activeSettingTab"
                 :items="settingTabs"
                 class="w-full !rounded-none"
-                type="outline"
+                variant="outline"
               ></VTabbar>
               <div class="bg-surface p-3">
                 <FormKit

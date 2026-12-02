@@ -81,7 +81,7 @@ const groupWidgetDefinitionsKeys = computed(() => {
           return { id: group, label: $t(group, group) };
         }),
       ]"
-      type="outline"
+      variant="outline"
     ></VTabbar>
     <div class="-m-2 mt-4 flex flex-col gap-5">
       <div

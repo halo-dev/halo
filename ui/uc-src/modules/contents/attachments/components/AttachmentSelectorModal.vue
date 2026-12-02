@@ -128,7 +128,7 @@ const confirmCountMessage = computed(() => {
         }))
       "
       class="w-full"
-      type="outline"
+      variant="outline"
     ></VTabbar>
 
     <div class="mt-2">
