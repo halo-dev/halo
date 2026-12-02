@@ -12,6 +12,7 @@ import {
   VTabbar,
   type TabbarItem,
   type TabsDirection,
+  type TabsSize,
   type TabsType,
 } from "../index";
 
@@ -68,6 +69,7 @@ async function mountTabbar(
     direction?: TabsDirection;
     flush?: boolean;
     items?: TabbarItem[];
+    size?: TabsSize;
     type?: TabsType;
   } = {}
 ) {
@@ -547,5 +549,16 @@ describe("Tabbar", () => {
     expect(wrapper.get(".tabbar-items").attributes("aria-label")).toBe(
       "Tab list"
     );
+  });
+
+  it("applies the default and explicit sizes", async () => {
+    const { wrapper } = await mountTabbar();
+    await flushPromises();
+
+    expect(wrapper.classes()).toContain("tabbar-size-md");
+
+    await wrapper.setProps({ size: "sm" });
+
+    expect(wrapper.classes()).toContain("tabbar-size-sm");
   });
 });

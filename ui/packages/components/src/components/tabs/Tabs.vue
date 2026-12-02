@@ -10,12 +10,13 @@ import {
   watch,
 } from "vue";
 import { VTabbar } from "./index";
-import type { TabbarItem, TabsDirection, TabsType } from "./types";
+import type { TabbarItem, TabsDirection, TabsSize, TabsType } from "./types";
 
 const props = withDefaults(
   defineProps<{
     activeId?: number | string;
     type?: TabsType;
+    size?: TabsSize;
     direction?: TabsDirection;
     idKey?: string;
     labelKey?: string;
@@ -24,6 +25,7 @@ const props = withDefaults(
   {
     activeId: undefined,
     type: "default",
+    size: "md",
     direction: "row",
     idKey: "id",
     labelKey: "label",
@@ -127,6 +129,7 @@ const handleChange = (id: string | number) => {
         :direction="direction"
         :flush="flush"
         :items="tabItems"
+        :size="size"
         :type="type"
         @change="handleChange"
       />

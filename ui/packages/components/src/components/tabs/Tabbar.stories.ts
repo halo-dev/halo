@@ -29,6 +29,7 @@ const meta: Meta<typeof VTabbar> = {
           :direction="args.direction"
           :flush="args.flush"
           :items="items"
+          :size="args.size"
           :type="args.type"
         />
       </div>
@@ -46,10 +47,15 @@ const meta: Meta<typeof VTabbar> = {
       control: { type: "select" },
       options: ["default", "pills", "outline"],
     },
+    size: {
+      control: { type: "select" },
+      options: ["xs", "sm", "md", "lg", "xl"],
+    },
   },
   args: {
     direction: "row",
     flush: false,
+    size: "md",
     type: "default",
   },
 };
@@ -58,6 +64,31 @@ export default meta;
 type Story = StoryObj<typeof VTabbar>;
 
 export const Default: Story = {};
+
+export const Sizes: Story = {
+  render: () => ({
+    components: { VTabbar },
+    setup() {
+      const activeId = shallowRef("general");
+      const sizes = ["xs", "sm", "md", "lg", "xl"] as const;
+      const items = [
+        { id: "general", label: "基础设置" },
+        { id: "post", label: "文章设置" },
+        { id: "seo", label: "SEO 设置" },
+      ];
+
+      return { activeId, items, sizes };
+    },
+    template: `
+      <div class="max-w-2xl space-y-4">
+        <div v-for="size in sizes" :key="size">
+          <div class="mb-1 text-xs text-foreground-muted">{{ size }}</div>
+          <VTabbar v-model:activeId="activeId" :items="items" :size="size" />
+        </div>
+      </div>
+    `,
+  }),
+};
 
 const overflowDecorator = () => ({
   template: '<div class="w-72"><story /></div>',

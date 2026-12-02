@@ -19,6 +19,7 @@ const meta: Meta<typeof VTabs> = {
         <VTabs
           v-model:activeId="activeId"
           :type="args.type"
+          :size="args.size"
           :direction="args.direction"
         >
           <VTabItem id="general" label="基础设置">
@@ -58,9 +59,14 @@ const meta: Meta<typeof VTabs> = {
       control: { type: "select" },
       options: ["default", "pills", "outline"],
     },
+    size: {
+      control: { type: "select" },
+      options: ["xs", "sm", "md", "lg", "xl"],
+    },
   },
   args: {
     direction: "row",
+    size: "md",
     type: "default",
   },
 };
