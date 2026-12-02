@@ -267,7 +267,7 @@ watch(
       </VButton>
       <VButton
         v-permission="['system:attachments:manage']"
-        type="secondary"
+        color="primary"
         @click="uploadVisible = true"
       >
         <template #icon>
@@ -302,7 +302,7 @@ watch(
                   v-model="keyword"
                 />
                 <VSpace v-else>
-                  <VButton type="danger" @click="handleDeleteInBatch">
+                  <VButton color="danger" @click="handleDeleteInBatch">
                     {{ $t("core.common.buttons.delete") }}
                   </VButton>
                   <VButton @click="selectedAttachmentNames.clear()">
@@ -459,7 +459,7 @@ watch(
                   </VButton>
                   <VButton
                     v-permission="['system:attachments:manage']"
-                    type="secondary"
+                    color="primary"
                     @click="uploadVisible = true"
                   >
                     <template #icon>

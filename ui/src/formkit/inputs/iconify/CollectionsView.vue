@@ -48,7 +48,7 @@ const onSelect = (icon: IconifyValue) => {
 </script>
 <template>
   <div
-    class="rounded-base flex h-[350px] divide-x border border-gray-200 bg-white sm:h-[500px] sm:w-[700px]"
+    class="rounded-base border-border bg-surface flex h-[350px] divide-x border sm:h-[500px] sm:w-[700px]"
   >
     <div
       class="flex h-full w-28 flex-none flex-col gap-2 overflow-auto p-1.5 sm:w-56"

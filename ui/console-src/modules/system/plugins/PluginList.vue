@@ -200,7 +200,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
 
       <VButton
         v-permission="['system:plugins:manage']"
-        type="secondary"
+        color="primary"
         @click="pluginInstallationModalVisible = true"
       >
         <template #icon>
@@ -237,7 +237,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                 {{ $t("core.common.buttons.inactivate") }}
               </VButton>
               <VDropdown>
-                <VButton type="danger">
+                <VButton color="danger">
                   {{ $t("core.common.buttons.uninstall") }}
                 </VButton>
                 <template #popper>
@@ -366,7 +366,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
               </VButton>
               <VButton
                 v-permission="['system:plugins:manage']"
-                type="secondary"
+                color="primary"
                 @click="pluginInstallationModalVisible = true"
               >
                 <template #icon>

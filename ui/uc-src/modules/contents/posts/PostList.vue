@@ -101,7 +101,7 @@ const {
       <IconBookRead />
     </template>
     <template #actions>
-      <VButton :route="{ name: 'PostEditor' }" type="secondary">
+      <VButton :route="{ name: 'PostEditor' }" color="primary">
         <template #icon>
           <IconAddCircle />
         </template>
@@ -166,7 +166,7 @@ const {
               <VButton
                 v-permission="['system:posts:manage']"
                 :route="{ name: 'PostEditor' }"
-                type="secondary"
+                color="primary"
               >
                 <template #icon>
                   <IconAddCircle />

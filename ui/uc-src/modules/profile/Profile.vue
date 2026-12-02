@@ -130,7 +130,7 @@ const activeTab = useRouteQuery<string>("tab", tabs.value[0].id, {
     @close="passwordChangeModal = false"
   />
 
-  <header class="bg-white">
+  <header class="bg-surface">
     <div class="p-4">
       <div class="flex items-center justify-between gap-4">
         <div class="flex min-w-0 flex-row items-center gap-5">
@@ -151,7 +151,7 @@ const activeTab = useRouteQuery<string>("tab", tabs.value[0].id, {
         </div>
         <div class="shrink-0">
           <VDropdown>
-            <VButton type="default">
+            <VButton color="neutral">
               {{ $t("core.common.buttons.edit") }}
             </VButton>
             <template #popper>
@@ -167,7 +167,7 @@ const activeTab = useRouteQuery<string>("tab", tabs.value[0].id, {
       </div>
     </div>
   </header>
-  <section class="bg-white p-4">
+  <section class="bg-surface p-4">
     <VTabbar
       v-model:active-id="activeTab"
       :items="tabbarItems"

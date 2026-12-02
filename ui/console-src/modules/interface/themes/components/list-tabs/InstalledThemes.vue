@@ -186,7 +186,7 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
             sync
           />
           <VDropdown v-else>
-            <VButton type="danger">{{
+            <VButton color="danger">{{
               $t("core.common.buttons.uninstall")
             }}</VButton>
             <template #popper>
@@ -234,7 +234,7 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
             </VButton>
             <VButton
               v-permission="['system:themes:manage']"
-              type="secondary"
+              color="primary"
               @click="activeTabId = 'local-upload'"
             >
               <template #icon>

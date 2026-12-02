@@ -142,11 +142,11 @@ onMounted(updateStuck);
 @reference "../../styles/tailwind.css";
 
 .page-header {
-  --page-header-bg: theme("colors.white");
-  --page-header-text: theme("colors.gray.800");
-  --page-header-subtle: theme("colors.gray.500");
-  --page-header-border: theme("colors.gray.200");
-  --page-header-hover: theme("colors.gray.100");
+  --page-header-bg: var(--ui-color-surface);
+  --page-header-text: var(--ui-color-foreground);
+  --page-header-subtle: var(--ui-color-foreground-muted);
+  --page-header-border: var(--ui-color-border);
+  --page-header-hover: var(--ui-color-surface-muted);
 
   box-sizing: border-box;
   display: flex;
@@ -171,7 +171,7 @@ onMounted(updateStuck);
   }
 
   &.page-header--stuck {
-    box-shadow: 0 8px 18px -12px rgba(16, 24, 40, 0.35);
+    box-shadow: var(--ui-shadow-md);
   }
 
   .page-header__leading {

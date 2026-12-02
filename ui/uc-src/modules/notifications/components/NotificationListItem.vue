@@ -46,12 +46,14 @@ const content = computed(() => {
         v-if="isSelectMode"
         class="flex h-4 w-4 flex-none items-center justify-center rounded border transition-colors"
         :class="
-          isChecked ? 'border-primary bg-primary' : 'border-gray-300 bg-white'
+          isChecked
+            ? 'border-primary bg-primary'
+            : 'border-border-strong bg-surface'
         "
       >
         <svg
           v-if="isChecked"
-          class="h-3 w-3 text-white"
+          class="text-primary-foreground h-3 w-3"
           viewBox="0 0 12 12"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"

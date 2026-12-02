@@ -169,13 +169,13 @@ const hasAvatar = computed(() => {
       circle
       width="100%"
       height="100%"
-      class="shadow-xl ring-4 ring-white"
+      class="ring-surface shadow-xl ring-4"
     />
     <VDropdown
       v-if="utils.permission.has(['system:users:manage']) || isCurrentUser"
     >
       <div
-        class="absolute top-0 right-0 left-0 hidden h-full w-full cursor-pointer items-center rounded-full border-0 bg-black/60 text-center transition-all duration-300 group-hover:flex"
+        class="bg-scrim-strong absolute top-0 right-0 left-0 hidden h-full w-full cursor-pointer items-center rounded-full border-0 text-center transition-all duration-300 group-hover:flex"
         :class="{
           '!flex': !hasAvatar,
         }"
@@ -217,7 +217,7 @@ const hasAvatar = computed(() => {
         <VButton
           v-if="visibleCropperModal"
           :loading="uploadSaving"
-          type="secondary"
+          color="primary"
           @click="handleUploadAvatar"
         >
           {{ $t("core.common.buttons.submit") }}

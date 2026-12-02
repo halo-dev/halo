@@ -1,65 +1,10 @@
 @import "tailwindcss";
+@import "@halo-dev/design-tokens/tokens.css";
+@import "@halo-dev/design-tokens/tailwind.css";
+@import "@halo-dev/design-tokens/base.css";
 
 @plugin "@tailwindcss/forms";
 @plugin "@formkit/themes/tailwindcss";
-
-@theme {
-  --color-primary: #4ccba0;
-  --color-primary-ink: #0e7a5f;
-  --color-primary-soft: #e6f8f1;
-  --color-secondary: #0e1731;
-  --color-secondary-soft: #eef0f4;
-  --color-danger: #d71d1d;
-  --color-danger-ink: #b91c1c;
-  --color-danger-soft: #fee2e2;
-  --color-success: #15803d;
-  --color-success-soft: #dcfce7;
-  --color-warning: #b45309;
-  --color-warning-soft: #fef3c7;
-  --color-info: #3d5a80;
-  --color-info-soft: #e8eef5;
-
-  --radius-base: 4px;
-  --default-ring-width: 3px;
-  --animate-breath: breath 1s ease-in-out infinite;
-
-  @keyframes breath {
-    0% {
-      transform: scale(1);
-      opacity: 0.8;
-    }
-
-    50% {
-      transform: scale(1.02);
-      opacity: 1;
-    }
-
-    100% {
-      transform: scale(1);
-      opacity: 0.8;
-    }
-  }
-}
-
-/* Project baseline: keep gray borders and pointer cursors for controls. */
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
-  }
-
-  button,
-  [role="button"] {
-    cursor: pointer;
-  }
-
-  :disabled {
-    cursor: default;
-  }
-}
 
 /* override @tailwindcss/forms styles */
 @layer base {
@@ -78,11 +23,36 @@
   input:where(:not([type])),
   select,
   textarea {
-    @apply border-none outline-0 focus:ring-0 focus:outline-0;
+    @apply border-none bg-transparent outline-0 focus:ring-0 focus:outline-0;
   }
 
   input[type="checkbox"] {
-    @apply rounded-xs border-gray-500 checked:border-transparent disabled:cursor-not-allowed disabled:border-gray-400 disabled:opacity-50 disabled:checked:border-none;
+    @apply border-border-strong bg-surface text-primary disabled:border-border rounded-xs checked:border-transparent disabled:cursor-not-allowed disabled:opacity-50 disabled:checked:border-none;
+
+    &:checked,
+    &:indeterminate {
+      background-color: currentColor;
+      border-color: transparent;
+    }
+
+    &:focus,
+    &:focus-visible {
+      --tw-ring-color: var(--ui-color-primary);
+    }
+  }
+
+  input[type="radio"] {
+    @apply border-border-strong bg-surface text-primary disabled:border-border disabled:cursor-not-allowed disabled:opacity-50;
+
+    &:checked {
+      background-color: currentColor;
+      border-color: transparent;
+    }
+
+    &:focus,
+    &:focus-visible {
+      --tw-ring-color: var(--ui-color-primary);
+    }
   }
 }
 

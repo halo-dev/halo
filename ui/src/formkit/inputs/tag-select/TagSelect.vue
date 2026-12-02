@@ -415,7 +415,10 @@ const handleDelete = () => {
             <div class="inline-flex items-center overflow-hidden">
               <PostTag :tag="tag" />
             </div>
-            <IconCheckboxCircle v-if="isSelected(tag)" class="text-primary" />
+            <IconCheckboxCircle
+              v-if="isSelected(tag)"
+              class="text-primary-strong"
+            />
           </li>
         </ul>
       </div>

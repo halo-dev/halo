@@ -243,7 +243,7 @@ onUpdated(ensureToolbarTabStop);
 </script>
 <template>
   <div
-    class="editor-header space-x-1 overflow-auto border-b bg-white px-1 py-1 text-center shadow-xs"
+    class="editor-header bg-surface space-x-1 overflow-auto border-b px-1 py-1 text-center shadow-xs"
   >
     <div
       ref="toolbar"

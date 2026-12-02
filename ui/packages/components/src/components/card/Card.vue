@@ -75,14 +75,14 @@ const bodyClasses = computed(() => [
 @reference "../../styles/tailwind.css";
 
 .card-wrapper {
-  --v-card-border-color: #eaecf0;
-  --v-card-border-color-hover: #d0d5dd;
+  --v-card-border-color: var(--ui-color-border);
+  --v-card-border-color-hover: var(--ui-color-border-strong);
   --v-card-padding-x: 16px;
   --v-card-padding-y: 12px;
 
   /* `rounded-base` is the same token the flush tab bar uses for its top
      corners, so the card radius and the tab bar radius cannot drift apart. */
-  @apply rounded-base box-border flex flex-col bg-white shadow-xs ring-1 ring-[color:var(--v-card-border-color)];
+  @apply rounded-base bg-surface box-border flex flex-col shadow-xs ring-1 ring-[color:var(--v-card-border-color)];
 
   /* Only the card's own outer corners are rounded; an interior edge stays
      square. A radius on an interior edge clips the first or last row for no
@@ -143,7 +143,7 @@ const bodyClasses = computed(() => [
     border-bottom: 1px solid var(--v-card-border-color);
 
     .card-header-title {
-      @apply min-w-0 flex-1 self-center truncate text-base font-medium text-gray-900;
+      @apply text-foreground min-w-0 flex-1 self-center truncate text-base font-medium;
       padding: var(--v-card-padding-y) var(--v-card-padding-x);
     }
 
@@ -154,7 +154,7 @@ const bodyClasses = computed(() => [
   }
 
   .card-toolbar {
-    @apply block w-full bg-gray-50 px-4 py-3;
+    @apply bg-surface-subtle block w-full px-4 py-3;
     overflow: clip;
     border-bottom: 1px solid var(--v-card-border-color);
   }

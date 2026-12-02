@@ -23,13 +23,13 @@ const meta: Meta<typeof VPagination> = {
     template: `
       <div class="max-w-3xl">
         <VCard title="文章列表">
-          <div class="divide-y divide-gray-100">
+          <div class="divide-y divide-border">
             <div v-for="index in 4" :key="index" class="flex items-center justify-between py-3">
               <div>
-                <div class="text-sm font-medium text-gray-900">示例文章 {{ index + (page - 1) * size }}</div>
-                <div class="mt-1 text-xs text-gray-500">展示范围 {{ rangeText }}，共 {{ args.total }} 条</div>
+                <div class="text-sm font-medium text-foreground">示例文章 {{ index + (page - 1) * size }}</div>
+                <div class="mt-1 text-xs text-foreground-muted">展示范围 {{ rangeText }}，共 {{ args.total }} 条</div>
               </div>
-              <div class="text-xs text-gray-400">已发布</div>
+              <div class="text-xs text-foreground-subtle">已发布</div>
             </div>
           </div>
           <template #footer>

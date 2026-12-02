@@ -201,7 +201,7 @@ const handleDelete = async (role: Role) => {
     <template #actions>
       <VButton
         v-permission="['system:roles:manage']"
-        type="secondary"
+        color="primary"
         @click="editingModal = true"
       >
         <template #icon>

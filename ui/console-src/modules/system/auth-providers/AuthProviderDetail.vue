@@ -210,7 +210,7 @@ const description = computed(() => {
           type="outline"
         ></VTabbar>
       </template>
-      <div class="bg-white">
+      <div class="bg-surface">
         <div v-if="activeTab === 'detail'">
           <VDescription>
             <VDescriptionItem
@@ -263,7 +263,7 @@ const description = computed(() => {
             />
           </VDescription>
         </div>
-        <div v-if="activeTab === 'setting'" class="bg-white p-4">
+        <div v-if="activeTab === 'setting'" class="bg-surface p-4">
           <div>
             <FormKit
               v-if="settingGroup && formSchema && configMapData"
@@ -284,7 +284,7 @@ const description = computed(() => {
             <div class="flex justify-start">
               <VButton
                 :loading="isSubmitting"
-                type="secondary"
+                color="primary"
                 @click="$formkit.submit(settingGroup || '')"
               >
                 {{ $t("core.common.buttons.save") }}

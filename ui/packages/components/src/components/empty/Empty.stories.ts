@@ -30,7 +30,7 @@ const meta: Meta<typeof VEmpty> = {
               </template>
               清空筛选
             </VButton>
-            <VButton type="primary">
+            <VButton color="primary">
               <template #icon>
                 <IconAddCircle />
               </template>

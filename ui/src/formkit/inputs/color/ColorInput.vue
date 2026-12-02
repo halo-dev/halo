@@ -77,7 +77,7 @@ function onEditFormSubmit({ value }: { value: string }) {
       <button
         type="button"
         aria-label="Choose color"
-        class="inline-flex h-8 items-center justify-center rounded-lg bg-white px-2 transition-all hover:opacity-80 hover:shadow active:opacity-70"
+        class="bg-surface inline-flex h-8 items-center justify-center rounded-lg px-2 transition-all hover:opacity-80 hover:shadow active:opacity-70"
         :style="{
           backgroundColor: context._value,
         }"
@@ -124,7 +124,7 @@ function onEditFormSubmit({ value }: { value: string }) {
             </FormKit>
             <div class="mt-4">
               <VButton
-                type="secondary"
+                color="primary"
                 @click="$formkit.submit('color-edit-form')"
               >
                 {{ $t("core.common.buttons.save") }}

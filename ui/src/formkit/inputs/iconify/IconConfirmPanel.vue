@@ -140,11 +140,7 @@ async function handleConfirm() {
         </FormKit>
       </FormKit>
       <div class="mt-5">
-        <VButton
-          type="secondary"
-          :loading="isFetching"
-          @click="handleConfirm()"
-        >
+        <VButton color="primary" :loading="isFetching" @click="handleConfirm()">
           {{ $t("core.common.buttons.confirm") }}
         </VButton>
       </div>

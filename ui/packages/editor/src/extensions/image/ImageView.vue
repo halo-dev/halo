@@ -310,7 +310,7 @@ const isPercentageWidth = computed(() => {
       ref="resizeRef"
       class="group relative inline-block max-w-full overflow-hidden rounded-md text-center"
       :class="{
-        'rounded ring-2': selected,
+        'ring-primary rounded ring-2': selected,
         'resize-container': !!src || !!fileBase64,
       }"
       :style="{
@@ -374,7 +374,7 @@ const isPercentageWidth = computed(() => {
           />
         </div>
 
-        <div v-if="fileBase64" class="absolute top-0 size-full bg-black/20">
+        <div v-if="fileBase64" class="bg-scrim absolute top-0 size-full">
           <div class="absolute top-[50%] w-full space-y-2 text-white">
             <template v-if="retryFlag">
               <div class="px-10">
@@ -444,7 +444,7 @@ const isPercentageWidth = computed(() => {
           @on-upload-abort="resetUpload"
         >
           <template #icon>
-            <IconImageAddLine class="text-primary text-xl" />
+            <IconImageAddLine class="text-primary-strong text-xl" />
           </template>
         </EditorLinkObtain>
       </div>

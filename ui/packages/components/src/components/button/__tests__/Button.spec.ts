@@ -39,16 +39,79 @@ describe("Button", () => {
   });
 
   it("should work with type prop", () => {
-    // default button type is default
-    expect(mount(VButton).find(".btn").classes()).toContain("btn-default");
+    const defaultButton = mount(VButton).find(".btn");
+    expect(defaultButton.classes()).toContain("btn-neutral");
+    expect(defaultButton.classes()).toContain("btn-outline");
 
-    ["primary", "secondary", "danger"].forEach((type) => {
+    (
+      [
+        ["primary", "primary", "btn-solid"],
+        ["secondary", "neutral", "btn-solid"],
+        ["danger", "danger", "btn-solid"],
+        ["default", "neutral", "btn-outline"],
+      ] as const
+    ).forEach(([type, color, variant]) => {
       const button = mount(VButton, { props: { type } });
 
       expect(button.html()).toMatchSnapshot();
-      expect(button.find(".btn").classes()).toContain(`btn-${type}`);
+      expect(button.find(".btn").classes()).toContain(`btn-${color}`);
+      expect(button.find(".btn").classes()).toContain(variant);
       button.unmount();
     });
+  });
+
+  it("should work with color prop", () => {
+    ["primary", "success", "warning", "info", "danger"].forEach((color) => {
+      const button = mount(VButton, { props: { color } });
+
+      expect(button.find(".btn").classes()).toContain(`btn-${color}`);
+      expect(button.find(".btn").classes()).toContain("btn-solid");
+      button.unmount();
+    });
+
+    const legacyDefault = mount(VButton, { props: { color: "default" } });
+    expect(legacyDefault.find(".btn").classes()).toContain("btn-neutral");
+    expect(legacyDefault.find(".btn").classes()).toContain("btn-outline");
+
+    const legacySecondary = mount(VButton, { props: { color: "secondary" } });
+    expect(legacySecondary.find(".btn").classes()).toContain("btn-neutral");
+    expect(legacySecondary.find(".btn").classes()).toContain("btn-solid");
+  });
+
+  it("should resolve the default variant from the color", () => {
+    ["primary", "danger", "success", "warning", "info", "secondary"].forEach(
+      (color) => {
+        const button = mount(VButton, { props: { color } });
+        expect(button.find(".btn").classes()).toContain("btn-solid");
+        button.unmount();
+      }
+    );
+
+    ["neutral", "default"].forEach((color) => {
+      const button = mount(VButton, { props: { color } });
+      expect(button.find(".btn").classes()).toContain("btn-outline");
+      button.unmount();
+    });
+  });
+
+  it("should keep explicit variants", () => {
+    ["solid", "outline", "soft", "ghost"].forEach((variant) => {
+      const button = mount(VButton, {
+        props: { color: "primary", variant },
+      });
+
+      expect(button.find(".btn").classes()).toContain(`btn-${variant}`);
+      button.unmount();
+    });
+  });
+
+  it("should prefer color over the deprecated type prop", () => {
+    const button = mount(VButton, {
+      props: { color: "danger", type: "primary" },
+    });
+
+    expect(button.find(".btn").classes()).toContain("btn-danger");
+    expect(button.find(".btn").classes()).not.toContain("btn-primary");
   });
 
   it("should work with size prop", async () => {
@@ -99,8 +162,18 @@ describe("Button", () => {
   it("should work with variant prop", async () => {
     const button = mount(VButton);
 
+    expect(button.find(".btn").classes()).toContain("btn-outline");
+    expect(button.find(".btn").classes()).not.toContain("btn-solid");
     expect(button.find(".btn").classes()).not.toContain("btn-ghost");
     expect(button.find(".btn").classes()).not.toContain("btn-soft");
+
+    await button.setProps({ variant: "solid" });
+    expect(button.find(".btn").classes()).toContain("btn-solid");
+    expect(button.find(".btn").classes()).not.toContain("btn-outline");
+
+    await button.setProps({ variant: "outline" });
+    expect(button.find(".btn").classes()).toContain("btn-outline");
+    expect(button.find(".btn").classes()).not.toContain("btn-solid");
 
     await button.setProps({ variant: "soft" });
     expect(button.find(".btn").classes()).toContain("btn-soft");

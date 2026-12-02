@@ -298,7 +298,7 @@ defineExpose({
           <slot name="footer">
             <VButton
               :loading="loading"
-              :type="confirmType"
+              :color="confirmType"
               data-dialog-confirm
               @click="handleConfirm"
             >
@@ -307,7 +307,7 @@ defineExpose({
             <AlertDialogCancel
               v-if="showCancel"
               :disabled="loading"
-              class="btn btn-md btn-default"
+              class="btn btn-md btn-neutral btn-outline"
               data-dialog-cancel
               type="button"
             >
@@ -324,7 +324,7 @@ defineExpose({
 @reference "../../styles/tailwind.css";
 
 .dialog-overlay {
-  @apply fixed inset-0 z-[2000] bg-gray-500/75;
+  @apply bg-overlay fixed inset-0 z-[2000];
 
   &[data-state="open"] {
     animation: dialog-overlay-in 200ms ease-out;
@@ -336,7 +336,7 @@ defineExpose({
 }
 
 .dialog-content {
-  @apply rounded-base fixed top-1/2 left-1/2 z-[2000] flex w-[calc(100vw-20px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden bg-white shadow-xl outline-hidden;
+  @apply rounded-base bg-surface-elevated fixed top-1/2 left-1/2 z-[2000] flex w-[calc(100vw-20px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden shadow-xl outline-hidden;
   max-height: calc(100dvh - 20px);
   transition: scale 300ms ease;
 
@@ -381,7 +381,7 @@ defineExpose({
 }
 
 .dialog-close {
-  @apply focus-visible:ring-primary -mt-1 -mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50;
+  @apply focus-visible:ring-ring -mt-1 -mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .dialog-footer {

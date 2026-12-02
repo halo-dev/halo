@@ -487,7 +487,7 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
       <VButton
         v-if="isUpdateMode"
         size="sm"
-        type="default"
+        color="neutral"
         @click="
           $router.push({
             name: 'SinglePageSnapshots',
@@ -502,7 +502,7 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
       </VButton>
       <VButton
         size="sm"
-        type="default"
+        color="neutral"
         :loading="previewPending"
         @click="handlePreview"
       >
@@ -511,7 +511,7 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
         </template>
         {{ $t("core.common.buttons.preview") }}
       </VButton>
-      <VButton :loading="saving" size="sm" type="default" @click="handleSave">
+      <VButton :loading="saving" size="sm" color="neutral" @click="handleSave">
         <template #icon>
           <IconSave />
         </template>
@@ -520,7 +520,7 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
       <VButton
         v-if="isUpdateMode"
         size="sm"
-        type="default"
+        color="neutral"
         @click="handleOpenSettingModal"
       >
         <template #icon>
@@ -529,7 +529,7 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
         {{ $t("core.common.buttons.setting") }}
       </VButton>
       <VButton
-        type="secondary"
+        color="primary"
         :loading="publishing"
         @click="handlePublishClick"
       >

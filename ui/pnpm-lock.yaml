@@ -376,6 +376,9 @@ importers:
       '@halo-dev/console-shared':
         specifier: workspace:*
         version: link:packages/console-shared
+      '@halo-dev/design-tokens':
+        specifier: workspace:*
+        version: link:packages/design-tokens
       '@halo-dev/richtext-editor':
         specifier: workspace:*
         version: link:packages/editor
@@ -742,6 +745,9 @@ importers:
         specifier: ~5.1.0
         version: 5.1.0(@rspack/core@2.1.9)(@voidzero-dev/vite-plus-core@8.3.8001)(@vue/compiler-sfc@3.5.41)(esbuild@0.28.2)(pinia@4.0.3)(rolldown@1.2.1)(rollup@4.43.0)(vue@3.5.41)(webpack@5.99.9)
     devDependencies:
+      '@halo-dev/design-tokens':
+        specifier: workspace:*
+        version: link:../design-tokens
       '@storybook/addon-a11y':
         specifier: ^10.5.7
         version: 10.6.9(storybook@10.6.2)
@@ -777,6 +783,8 @@ importers:
         version: 1.8.0(@types/node@24.13.3)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(@volar/typescript@2.4.28)(@vue/language-core@3.3.9)(esbuild@0.28.2)(jiti@2.6.1)(jsdom@27.2.0)(less@4.2.0)(sass-embedded@1.102.0)(sass@1.102.0)(svelte@5.57.3)(terser@5.51.4)(typescript@6.0.3)(vue-tsc@3.3.9)(yaml@2.9.0)
 
   packages/console-shared: {}
+
+  packages/design-tokens: {}
 
   packages/editor:
     dependencies:
@@ -925,6 +933,9 @@ importers:
         specifier: ^3.5.x
         version: 3.5.41(typescript@6.0.3)
     devDependencies:
+      '@halo-dev/design-tokens':
+        specifier: workspace:*
+        version: link:../design-tokens
       '@types/linkifyjs':
         specifier: ^2.1.7
         version: 2.1.7

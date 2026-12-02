@@ -9,25 +9,37 @@ import {
   IconInformation,
 } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
-import type { AlertType } from "./types";
+import { warnDeprecatedProp } from "../../utils/deprecated";
+import type { SemanticColor } from "../color";
+import type { AlertColor, AlertType } from "./types";
 
-const TypeIcons: Record<AlertType, Raw<FunctionalComponent<SVGAttributes>>> = {
+const TypeIcons: Record<
+  SemanticColor,
+  Raw<FunctionalComponent<SVGAttributes>>
+> = {
+  primary: markRaw(IconInformation),
+  neutral: markRaw(IconInformation),
+  danger: markRaw(IconCloseCircle),
   success: markRaw(IconCheckboxCircle),
-  info: markRaw(IconInformation),
-  default: markRaw(IconInformation),
   warning: markRaw(IconErrorWarning),
-  error: markRaw(IconCloseCircle),
+  info: markRaw(IconInformation),
 };
 
 const props = withDefaults(
   defineProps<{
+    /** Semantic color of the alert. Takes precedence over `type`. */
+    color?: AlertColor;
+    /**
+     * @deprecated Use `color` instead. Kept for compatibility until 2.31.
+     */
     type?: AlertType;
     title?: string;
     description?: string;
     closable?: boolean;
   }>(),
   {
-    type: "default",
+    color: undefined,
+    type: undefined,
     title: "",
     description: "",
     closable: true,
@@ -38,10 +50,38 @@ const emit = defineEmits<{
   (event: "close"): void;
 }>();
 
+if (props.type !== undefined) {
+  warnDeprecatedProp("VAlert", 'the "type" prop', 'Use "color" instead.');
+}
+if (props.color === "error" || props.type === "error") {
+  warnDeprecatedProp("VAlert", 'color="error"', 'Use color="danger" instead.');
+}
+if (props.color === "default" || props.type === "default") {
+  warnDeprecatedProp(
+    "VAlert",
+    'color="default"',
+    'Use color="neutral" instead.'
+  );
+}
+
 const { t } = useComponentsI18n();
 
+const resolvedColor = computed<SemanticColor>(() => {
+  const color = props.color ?? props.type ?? "neutral";
+
+  if (color === "default") {
+    return "neutral";
+  }
+
+  if (color === "error") {
+    return "danger";
+  }
+
+  return color;
+});
+
 const classes = computed(() => {
-  return [`alert-${props.type}`];
+  return [`alert-${resolvedColor.value}`];
 });
 
 const handleClose = () => {
@@ -53,7 +93,7 @@ const handleClose = () => {
   <div :class="classes" class="alert-wrapper">
     <div class="alert-icon">
       <slot name="icon">
-        <component :is="TypeIcons[type]" aria-hidden="true" />
+        <component :is="TypeIcons[resolvedColor]" aria-hidden="true" />
       </slot>
     </div>
     <div class="alert-content">
@@ -94,6 +134,9 @@ const handleClose = () => {
 .alert-wrapper {
   @apply rounded-base box-border flex items-start border;
   padding: 8px 12px;
+  border-color: var(--alert-border, var(--ui-color-border));
+  background: var(--alert-bg, var(--ui-color-surface-muted));
+  color: var(--alert-color, var(--ui-color-foreground-secondary));
 
   .alert-icon {
     @apply mr-2 flex h-5 flex-shrink-0 items-center text-base;
@@ -111,10 +154,10 @@ const handleClose = () => {
     }
 
     .alert-close {
-      @apply ml-auto flex h-5 w-5 flex-shrink-0 cursor-pointer items-center justify-center rounded text-sm text-gray-400;
+      @apply text-foreground-subtle ml-auto flex h-5 w-5 flex-shrink-0 cursor-pointer items-center justify-center rounded text-sm;
 
       &:hover {
-        @apply text-gray-600 transition-colors;
+        @apply text-foreground-secondary transition-colors;
       }
     }
   }
@@ -131,54 +174,60 @@ const handleClose = () => {
     @apply mt-2 flex flex-wrap gap-2 border-t pt-2;
   }
 
-  &.alert-default {
-    @apply border-gray-200 bg-gray-50;
+  &.alert-neutral {
+    --alert-border: var(--ui-color-border);
+    --alert-bg: var(--ui-color-surface-muted);
+    --alert-color: var(--ui-color-foreground-secondary);
+  }
 
-    .alert-icon,
-    .alert-description,
-    .alert-title {
-      @apply text-gray-600;
-    }
+  &.alert-primary {
+    --alert-border: color-mix(
+      in oklab,
+      var(--ui-color-primary) 30%,
+      var(--ui-color-surface)
+    );
+    --alert-bg: var(--ui-color-primary-soft);
+    --alert-color: var(--ui-color-primary-strong);
   }
 
   &.alert-success {
-    @apply border-green-200 bg-green-50;
-
-    .alert-icon,
-    .alert-description,
-    .alert-title {
-      @apply text-green-600;
-    }
+    --alert-border: color-mix(
+      in oklab,
+      var(--ui-color-success) 30%,
+      var(--ui-color-surface)
+    );
+    --alert-bg: var(--ui-color-success-soft);
+    --alert-color: var(--ui-color-success-strong);
   }
 
   &.alert-info {
-    @apply border-sky-200 bg-sky-50;
-
-    .alert-icon,
-    .alert-description,
-    .alert-title {
-      @apply text-sky-600;
-    }
+    --alert-border: color-mix(
+      in oklab,
+      var(--ui-color-info) 30%,
+      var(--ui-color-surface)
+    );
+    --alert-bg: var(--ui-color-info-soft);
+    --alert-color: var(--ui-color-info-strong);
   }
 
   &.alert-warning {
-    @apply border-orange-200 bg-orange-50;
-
-    .alert-icon,
-    .alert-description,
-    .alert-title {
-      @apply text-orange-600;
-    }
+    --alert-border: color-mix(
+      in oklab,
+      var(--ui-color-warning) 30%,
+      var(--ui-color-surface)
+    );
+    --alert-bg: var(--ui-color-warning-soft);
+    --alert-color: var(--ui-color-warning-strong);
   }
 
-  &.alert-error {
-    @apply border-red-200 bg-red-50;
-
-    .alert-icon,
-    .alert-description,
-    .alert-title {
-      @apply text-red-600;
-    }
+  &.alert-danger {
+    --alert-border: color-mix(
+      in oklab,
+      var(--ui-color-danger) 30%,
+      var(--ui-color-surface)
+    );
+    --alert-bg: var(--ui-color-danger-soft);
+    --alert-color: var(--ui-color-danger-strong);
   }
 }
 </style>

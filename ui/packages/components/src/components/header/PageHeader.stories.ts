@@ -20,7 +20,7 @@ const meta: Meta<typeof VPageHeader> = {
       return { args };
     },
     template: `
-      <div class="max-w-4xl overflow-hidden rounded border border-gray-100 bg-white">
+      <div class="max-w-4xl overflow-hidden rounded border border-border bg-surface">
         <VPageHeader
           :bordered="args.bordered"
           :loading="args.loading"
@@ -39,7 +39,7 @@ const meta: Meta<typeof VPageHeader> = {
               </template>
               刷新
             </VButton>
-            <VButton size="sm" type="primary">
+            <VButton size="sm" color="primary">
               <template #icon>
                 <IconAddCircle />
               </template>
@@ -47,8 +47,8 @@ const meta: Meta<typeof VPageHeader> = {
             </VButton>
           </template>
         </VPageHeader>
-        <div class="min-h-40 bg-gray-50 p-4">
-          <div class="h-24 rounded-base border border-gray-100 bg-white"></div>
+        <div class="min-h-40 bg-surface-subtle p-4">
+          <div class="h-24 rounded-base border border-border bg-surface"></div>
         </div>
       </div>
     `,
@@ -75,13 +75,13 @@ export const WithoutIcon: Story = {
       return { args };
     },
     template: `
-      <div class="max-w-4xl overflow-hidden rounded border border-gray-100 bg-white">
+      <div class="max-w-4xl overflow-hidden rounded border border-border bg-surface">
         <VPageHeader :bordered="args.bordered" :title="args.title">
           <template #actions>
-            <VButton size="sm" type="primary">新建文章</VButton>
+            <VButton size="sm" color="primary">新建文章</VButton>
           </template>
         </VPageHeader>
-        <div class="min-h-40 bg-gray-50 p-4"></div>
+        <div class="min-h-40 bg-surface-subtle p-4"></div>
       </div>
     `,
   }),
@@ -98,7 +98,7 @@ export const Detail: Story = {
       return { args };
     },
     template: `
-      <div class="max-w-4xl overflow-hidden rounded border border-gray-100 bg-white">
+      <div class="max-w-4xl overflow-hidden rounded border border-border bg-surface">
         <VPageHeader
           :bordered="args.bordered"
           :subtitle="args.subtitle"
@@ -110,7 +110,7 @@ export const Detail: Story = {
             </div>
           </template>
           <template #tags>
-            <VTag theme="primary">已启用</VTag>
+            <VTag color="primary">已启用</VTag>
           </template>
           <template #actions>
             <VButton size="sm">
@@ -122,8 +122,8 @@ export const Detail: Story = {
             <VButton size="sm">停用</VButton>
           </template>
         </VPageHeader>
-        <div class="min-h-40 bg-gray-50 p-4">
-          <div class="h-24 rounded-base border border-gray-100 bg-white"></div>
+        <div class="min-h-40 bg-surface-subtle p-4">
+          <div class="h-24 rounded-base border border-border bg-surface"></div>
         </div>
       </div>
     `,
@@ -163,7 +163,7 @@ export const Sticky: Story = {
       return { args };
     },
     template: `
-      <div class="max-w-4xl rounded border border-gray-100 bg-white">
+      <div class="max-w-4xl rounded border border-border bg-surface">
         <VPageHeader
           :bordered="args.bordered"
           :sticky="args.sticky"
@@ -174,7 +174,7 @@ export const Sticky: Story = {
             <IconBookRead />
           </template>
           <template #actions>
-            <VButton size="sm" type="primary">
+            <VButton size="sm" color="primary">
               <template #icon>
                 <IconAddCircle />
               </template>
@@ -182,11 +182,11 @@ export const Sticky: Story = {
             </VButton>
           </template>
         </VPageHeader>
-        <div class="space-y-3 bg-gray-50 p-4">
+        <div class="space-y-3 bg-surface-subtle p-4">
           <div
             v-for="index in 12"
             :key="index"
-            class="h-10 rounded-base border border-gray-100 bg-white"
+            class="h-10 rounded-base border border-border bg-surface"
           ></div>
         </div>
       </div>

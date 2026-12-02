@@ -23,7 +23,7 @@ provide(AvatarGroupContextInjectionKey, props);
   @apply inline-flex -space-x-2.5;
 
   > * {
-    @apply ring-2 ring-white transition-all hover:z-10;
+    @apply ring-surface ring-2 transition-all hover:z-10;
   }
 }
 </style>

@@ -93,11 +93,20 @@ function handleExpand() {
 @reference "../../styles/tailwind.css";
 
 .menu-item {
-  @apply cursor-pointer;
+  @apply cursor-pointer outline-hidden;
+
+  &:focus-visible .menu-item-title {
+    outline: 2px solid var(--ui-color-primary);
+    outline-offset: -2px;
+  }
 }
 
 .menu-item-title {
-  @apply rounded-base relative flex px-2 py-[0.4rem] text-base font-normal transition-all select-none;
+  @apply rounded-base relative flex px-2 font-normal transition-all select-none;
+
+  min-height: var(--ui-control-height-md);
+  font-size: var(--ui-control-font-size-md);
+  line-height: var(--ui-control-line-height-md);
 
   &:hover,
   &.active {
@@ -111,7 +120,7 @@ function handleExpand() {
     width: 3px;
     height: 26px;
     content: "";
-    background: theme("colors.secondary");
+    background: var(--ui-color-neutral);
     border-radius: 6px;
   }
 }
@@ -155,7 +164,11 @@ function handleExpand() {
   padding-left: calc(0.5rem + 1.2rem + 0.625rem - 0.375rem);
 
   .menu-item-title {
-    @apply p-1.5 text-sm;
+    @apply px-1.5;
+
+    min-height: var(--ui-control-height-sm);
+    font-size: var(--ui-control-font-size-md);
+    line-height: var(--ui-control-line-height-md);
   }
 }
 </style>

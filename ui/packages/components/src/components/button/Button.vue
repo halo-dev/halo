@@ -46,8 +46,10 @@
 import { computed, inject, useAttrs, useSlots, type Component } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 import { routerKey } from "vue-router";
+import { warnDeprecatedProp } from "../../utils/deprecated";
 import { vTooltip } from "../tooltip";
 import type {
+  ButtonColor,
   ButtonShape,
   ButtonSize,
   ButtonType,
@@ -56,7 +58,11 @@ import type {
 
 const props = withDefaults(
   defineProps<{
-    /** Semantic color of the button. */
+    /** Semantic color of the button. Takes precedence over `type`. */
+    color?: ButtonColor;
+    /**
+     * @deprecated Use `color` instead. Kept for compatibility until 2.31.
+     */
     type?: ButtonType;
     /** Visual weight of the button. */
     variant?: ButtonVariant;
@@ -81,8 +87,9 @@ const props = withDefaults(
     route?: RouteLocationRaw | undefined;
   }>(),
   {
-    type: "default",
-    variant: "solid",
+    color: undefined,
+    type: undefined,
+    variant: undefined,
     size: "md",
     circle: false,
     shape: "default",
@@ -103,15 +110,74 @@ const emit = defineEmits<{
   (event: "click"): void;
 }>();
 
+if (props.type !== undefined) {
+  warnDeprecatedProp("VButton", 'the "type" prop', 'Use "color" instead.');
+}
+if (props.circle) {
+  warnDeprecatedProp(
+    "VButton",
+    'the "circle" prop',
+    'Use shape="circle" instead.'
+  );
+}
+if (props.ghost) {
+  warnDeprecatedProp(
+    "VButton",
+    'the "ghost" prop',
+    'Use variant="ghost" instead.'
+  );
+}
+if (props.color === "secondary" || props.type === "secondary") {
+  warnDeprecatedProp(
+    "VButton",
+    'color="secondary"',
+    'Use color="neutral" instead.'
+  );
+}
+if (props.color === "default" || props.type === "default") {
+  warnDeprecatedProp(
+    "VButton",
+    'color="default"',
+    'Use color="neutral" instead.'
+  );
+}
+
 const isNativeButton = computed(() => props.as === "button");
+
+const requestedColor = computed<ButtonColor | "neutral">(
+  () => props.color ?? props.type ?? "neutral"
+);
+
+const resolvedColor = computed<ButtonColor | "neutral">(() => {
+  if (requestedColor.value === "default") {
+    return "neutral";
+  }
+
+  if (requestedColor.value === "secondary") {
+    return "neutral";
+  }
+
+  return requestedColor.value;
+});
 
 const resolvedShape = computed<ButtonShape>(() =>
   props.circle ? "circle" : props.shape
 );
 
-const resolvedVariant = computed<ButtonVariant>(() =>
-  props.ghost ? "ghost" : props.variant
-);
+const resolvedVariant = computed<ButtonVariant>(() => {
+  if (props.ghost) {
+    return "ghost";
+  }
+
+  if (props.variant) {
+    return props.variant;
+  }
+
+  return requestedColor.value === "neutral" ||
+    requestedColor.value === "default"
+    ? "outline"
+    : "solid";
+});
 
 let warnedMissingAccessibleName = false;
 
@@ -138,12 +204,14 @@ function classes() {
 
   return [
     `btn-${props.size}`,
-    `btn-${props.type}`,
+    `btn-${resolvedColor.value}`,
     { "btn-circle": resolvedShape.value === "circle" },
     { "btn-round": resolvedShape.value === "round" },
     { "btn-icon-only": isIconOnly },
     { "btn-block": props.block },
     { "btn-loading": props.loading },
+    { "btn-outline": resolvedVariant.value === "outline" },
+    { "btn-solid": resolvedVariant.value === "solid" },
     { "btn-ghost": resolvedVariant.value === "ghost" },
     { "btn-soft": resolvedVariant.value === "soft" },
   ];
@@ -172,7 +240,7 @@ function handleClick(event: MouseEvent) {
   cursor: pointer;
   user-select: none;
   appearance: none;
-  border-radius: theme("borderRadius.base");
+  border-radius: var(--ui-radius);
   transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
   text-align: center;
   text-decoration: none;
@@ -180,29 +248,33 @@ function handleClick(event: MouseEvent) {
   vertical-align: middle;
   outline-width: 0;
   border-style: none;
-  min-height: var(--btn-height, theme("spacing.9"));
-  padding-left: var(--btn-padding-x, theme("spacing.3"));
-  padding-right: var(--btn-padding-x, theme("spacing.3"));
-  font-size: var(--btn-font-size, theme("fontSize.sm"));
+  min-height: var(--btn-height, var(--ui-control-height-md));
+  padding-left: var(--btn-padding-x, var(--ui-control-padding-x-md));
+  padding-right: var(--btn-padding-x, var(--ui-control-padding-x-md));
+  font-size: var(--btn-font-size, var(--ui-control-font-size-md));
+  line-height: var(--btn-line-height, var(--ui-control-line-height-md));
   font-weight: 500;
-  gap: var(--btn-gap, theme("spacing.2"));
+  gap: var(--btn-gap, var(--ui-control-gap-md));
   background-color: var(--btn-bg, transparent) !important;
   color: var(--btn-color, inherit);
-  border: var(--btn-border, 1px solid #d9d9d9);
+  border: var(--btn-border, 1px solid var(--ui-color-input));
 
   &:hover {
     opacity: 0.9;
-    background-color: var(--btn-hover-bg, theme("colors.gray.100")) !important;
+    background-color: var(
+      --btn-hover-bg,
+      var(--ui-color-surface-muted)
+    ) !important;
   }
 
   &:focus-visible {
-    outline: 2px solid theme("colors.primary");
+    outline: 2px solid var(--ui-color-ring);
     outline-offset: 2px;
   }
 
   &:not(:disabled):not([aria-disabled="true"]):not(.btn-loading):active {
     opacity: 1;
-    background-color: var(--btn-active-bg, theme("colors.gray.200")) !important;
+    background-color: var(--btn-active-bg, var(--ui-color-border)) !important;
   }
 
   &:disabled,
@@ -225,9 +297,9 @@ function handleClick(event: MouseEvent) {
   }
 
   .btn-icon {
-    height: var(--btn-icon-size, theme("spacing.4"));
-    width: var(--btn-icon-size, theme("spacing.4"));
-    color: var(--btn-icon-color, #fff);
+    height: var(--btn-icon-size, var(--ui-control-icon-size-md));
+    width: var(--btn-icon-size, var(--ui-control-icon-size-md));
+    color: var(--btn-icon-color, currentColor);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -244,152 +316,196 @@ function handleClick(event: MouseEvent) {
 }
 
 .btn-xs {
-  --btn-height: theme("spacing.6");
-  --btn-padding-x: theme("spacing.2");
-  --btn-font-size: theme("fontSize.xs");
-  --btn-icon-size: theme("spacing.3");
-  --btn-gap: theme("spacing[1.5]");
+  --btn-height: var(--ui-control-height-xs);
+  --btn-padding-x: var(--ui-control-padding-x-xs);
+  --btn-font-size: var(--ui-control-font-size-xs);
+  --btn-line-height: var(--ui-control-line-height-xs);
+  --btn-icon-size: var(--ui-control-icon-size-xs);
+  --btn-gap: var(--ui-control-gap-xs);
 }
 
 .btn-sm {
-  --btn-height: theme("spacing.8");
-  --btn-padding-x: theme("spacing[2.5]");
-  --btn-font-size: theme("fontSize.sm");
-  --btn-icon-size: theme("spacing.4");
-  --btn-gap: theme("spacing[1.5]");
+  --btn-height: var(--ui-control-height-sm);
+  --btn-padding-x: var(--ui-control-padding-x-sm);
+  --btn-font-size: var(--ui-control-font-size-sm);
+  --btn-line-height: var(--ui-control-line-height-sm);
+  --btn-icon-size: var(--ui-control-icon-size-sm);
+  --btn-gap: var(--ui-control-gap-sm);
 }
 
 .btn-md {
-  --btn-height: theme("spacing.9");
-  --btn-padding-x: theme("spacing.3");
-  --btn-font-size: theme("fontSize.sm");
-  --btn-icon-size: theme("spacing.4");
-  --btn-gap: theme("spacing.2");
+  --btn-height: var(--ui-control-height-md);
+  --btn-padding-x: var(--ui-control-padding-x-md);
+  --btn-font-size: var(--ui-control-font-size-md);
+  --btn-line-height: var(--ui-control-line-height-md);
+  --btn-icon-size: var(--ui-control-icon-size-md);
+  --btn-gap: var(--ui-control-gap-md);
 }
 
 .btn-lg {
-  --btn-height: theme("spacing.11");
-  --btn-padding-x: theme("spacing.4");
-  --btn-font-size: theme("fontSize.base");
-  --btn-icon-size: 18px;
-  --btn-gap: theme("spacing.2");
+  --btn-height: var(--ui-control-height-lg);
+  --btn-padding-x: var(--ui-control-padding-x-lg);
+  --btn-font-size: var(--ui-control-font-size-lg);
+  --btn-line-height: var(--ui-control-line-height-lg);
+  --btn-icon-size: var(--ui-control-icon-size-lg);
+  --btn-gap: var(--ui-control-gap-lg);
+}
+
+.btn-xl {
+  --btn-height: var(--ui-control-height-xl);
+  --btn-padding-x: var(--ui-control-padding-x-xl);
+  --btn-font-size: var(--ui-control-font-size-xl);
+  --btn-line-height: var(--ui-control-line-height-xl);
+  --btn-icon-size: var(--ui-control-icon-size-xl);
+  --btn-gap: var(--ui-control-gap-xl);
 }
 
 .btn-icon-only {
-  width: var(--btn-height, theme("spacing.9"));
+  width: var(--btn-height, var(--ui-control-height-md));
   padding-left: 0;
   padding-right: 0;
   gap: 0;
 }
 
 .btn-circle {
-  width: var(--btn-height, theme("spacing.9"));
+  width: var(--btn-height, var(--ui-control-height-md));
   padding: 0;
   border-radius: 9999px;
 }
 
-.btn-default {
-  --btn-bg: transparent;
-  --btn-color: inherit;
-  --btn-border: 1px solid #d9d9d9;
-  --btn-hover-bg: theme("colors.gray.100");
-  --btn-active-bg: theme("colors.gray.200");
-  --btn-icon-color: theme("colors.secondary");
+.btn-neutral,
+.btn-secondary {
+  --btn-solid-bg: var(--ui-color-neutral);
+  --btn-solid-fg: var(--ui-color-neutral-foreground);
+  --btn-accent: var(--ui-color-neutral);
+  --btn-outline-border: var(--ui-color-input);
+  --btn-outline-fg: var(--ui-color-foreground);
+  --btn-soft-bg: var(--ui-color-surface-muted);
+  --btn-soft-fg: var(--ui-color-foreground-secondary);
+  --btn-ghost-fg: var(--ui-color-foreground);
 }
 
 .btn-primary {
-  --btn-bg: theme("colors.primary");
-  --btn-color: #fff;
-  --btn-border: none;
-  --btn-hover-bg: theme("colors.primary");
-  --btn-active-bg: theme("colors.primary");
-  --btn-icon-color: #fff;
-}
-
-.btn-secondary {
-  --btn-bg: theme("colors.secondary");
-  --btn-color: #fff;
-  --btn-border: none;
-  --btn-hover-bg: theme("colors.secondary");
-  --btn-active-bg: theme("colors.secondary");
-  --btn-icon-color: #fff;
+  --btn-solid-bg: var(--ui-color-primary);
+  --btn-solid-fg: var(--ui-color-primary-foreground);
+  --btn-accent: var(--ui-color-primary);
+  --btn-outline-border: var(--ui-color-primary);
+  --btn-outline-fg: var(--ui-color-primary-strong);
+  --btn-soft-bg: var(--ui-color-primary-soft);
+  --btn-soft-fg: var(--ui-color-primary-strong);
+  --btn-ghost-fg: var(--ui-color-primary-strong);
 }
 
 .btn-danger {
-  --btn-bg: theme("colors.danger");
-  --btn-color: #fff;
+  --btn-solid-bg: var(--ui-color-danger);
+  --btn-solid-fg: var(--ui-color-danger-foreground);
+  --btn-accent: var(--ui-color-danger);
+  --btn-outline-border: var(--ui-color-danger);
+  --btn-outline-fg: var(--ui-color-danger-strong);
+  --btn-soft-bg: var(--ui-color-danger-soft);
+  --btn-soft-fg: var(--ui-color-danger-strong);
+  --btn-ghost-fg: var(--ui-color-danger-strong);
+}
+
+.btn-success {
+  --btn-solid-bg: var(--ui-color-success);
+  --btn-solid-fg: var(--ui-color-success-foreground);
+  --btn-accent: var(--ui-color-success);
+  --btn-outline-border: var(--ui-color-success);
+  --btn-outline-fg: var(--ui-color-success-strong);
+  --btn-soft-bg: var(--ui-color-success-soft);
+  --btn-soft-fg: var(--ui-color-success-strong);
+  --btn-ghost-fg: var(--ui-color-success-strong);
+}
+
+.btn-warning {
+  --btn-solid-bg: var(--ui-color-warning);
+  --btn-solid-fg: var(--ui-color-warning-foreground);
+  --btn-accent: var(--ui-color-warning);
+  --btn-outline-border: var(--ui-color-warning);
+  --btn-outline-fg: var(--ui-color-warning-strong);
+  --btn-soft-bg: var(--ui-color-warning-soft);
+  --btn-soft-fg: var(--ui-color-warning-strong);
+  --btn-ghost-fg: var(--ui-color-warning-strong);
+}
+
+.btn-info {
+  --btn-solid-bg: var(--ui-color-info);
+  --btn-solid-fg: var(--ui-color-info-foreground);
+  --btn-accent: var(--ui-color-info);
+  --btn-outline-border: var(--ui-color-info);
+  --btn-outline-fg: var(--ui-color-info-strong);
+  --btn-soft-bg: var(--ui-color-info-soft);
+  --btn-soft-fg: var(--ui-color-info-strong);
+  --btn-ghost-fg: var(--ui-color-info-strong);
+}
+
+.btn-neutral,
+.btn-secondary,
+.btn-primary,
+.btn-danger,
+.btn-success,
+.btn-warning,
+.btn-info {
+  --btn-bg: var(--btn-solid-bg);
+  --btn-color: var(--btn-solid-fg);
   --btn-border: none;
-  --btn-hover-bg: theme("colors.danger");
-  --btn-active-bg: theme("colors.danger");
-  --btn-icon-color: #fff;
+  --btn-icon-color: var(--btn-solid-fg);
+  --btn-hover-bg: color-mix(
+    in oklab,
+    var(--btn-accent) 90%,
+    var(--ui-color-mix)
+  );
+  --btn-active-bg: color-mix(
+    in oklab,
+    var(--btn-accent) 82%,
+    var(--ui-color-mix)
+  );
+}
+
+.btn-outline {
+  --btn-bg: transparent;
+  --btn-color: var(--btn-outline-fg, inherit);
+  --btn-border: 1px solid var(--btn-outline-border, var(--ui-color-input));
+  --btn-icon-color: var(--btn-outline-fg, inherit);
+  --btn-hover-bg: color-mix(in oklab, var(--btn-accent) 10%, transparent);
+  --btn-active-bg: color-mix(in oklab, var(--btn-accent) 16%, transparent);
+}
+
+.btn-outline.btn-neutral,
+.btn-outline.btn-secondary {
+  --btn-hover-bg: var(--ui-color-surface-muted);
+  --btn-active-bg: var(--ui-color-border);
+}
+
+.btn-soft {
+  --btn-bg: var(--btn-soft-bg);
+  --btn-color: var(--btn-soft-fg);
+  --btn-border: none;
+  --btn-icon-color: var(--btn-soft-fg);
+  --btn-hover-bg: color-mix(in oklab, var(--btn-accent) 15%, transparent);
+  --btn-active-bg: color-mix(in oklab, var(--btn-accent) 20%, transparent);
+}
+
+.btn-soft.btn-neutral,
+.btn-soft.btn-secondary {
+  --btn-hover-bg: var(--ui-color-border);
+  --btn-active-bg: var(--ui-color-border-strong);
 }
 
 .btn-ghost {
   background-color: transparent !important;
   border: none;
+  --btn-bg: transparent;
+  --btn-color: var(--btn-ghost-fg, inherit);
+  --btn-icon-color: var(--btn-ghost-fg, inherit);
+  --btn-hover-bg: color-mix(in oklab, var(--btn-accent) 10%, transparent);
+  --btn-active-bg: color-mix(in oklab, var(--btn-accent) 15%, transparent);
 }
 
-.btn-ghost.btn-default {
-  --btn-color: inherit;
-  --btn-hover-bg: theme("colors.gray.100");
-  --btn-active-bg: theme("colors.gray.200");
-  --btn-icon-color: theme("colors.secondary");
-}
-
-.btn-ghost.btn-primary {
-  --btn-color: theme("colors.primary");
-  --btn-hover-bg: theme("colors.primary / 10%");
-  --btn-active-bg: theme("colors.primary / 15%");
-  --btn-icon-color: theme("colors.primary");
-}
-
+.btn-ghost.btn-neutral,
 .btn-ghost.btn-secondary {
-  --btn-color: theme("colors.secondary");
-  --btn-hover-bg: theme("colors.secondary / 10%");
-  --btn-active-bg: theme("colors.secondary / 15%");
-  --btn-icon-color: theme("colors.secondary");
-}
-
-.btn-ghost.btn-danger {
-  --btn-color: theme("colors.danger");
-  --btn-hover-bg: theme("colors.danger / 10%");
-  --btn-active-bg: theme("colors.danger / 15%");
-  --btn-icon-color: theme("colors.danger");
-}
-
-.btn-soft.btn-default {
-  --btn-bg: theme("colors.gray.100");
-  --btn-color: theme("colors.secondary");
-  --btn-border: none;
-  --btn-hover-bg: theme("colors.gray.200");
-  --btn-active-bg: theme("colors.gray.300");
-  --btn-icon-color: theme("colors.secondary");
-}
-
-.btn-soft.btn-primary {
-  --btn-bg: theme("colors.primary / 10%");
-  --btn-color: theme("colors.primary");
-  --btn-border: none;
-  --btn-hover-bg: theme("colors.primary / 15%");
-  --btn-active-bg: theme("colors.primary / 20%");
-  --btn-icon-color: theme("colors.primary");
-}
-
-.btn-soft.btn-secondary {
-  --btn-bg: theme("colors.secondary / 10%");
-  --btn-color: theme("colors.secondary");
-  --btn-border: none;
-  --btn-hover-bg: theme("colors.secondary / 15%");
-  --btn-active-bg: theme("colors.secondary / 20%");
-  --btn-icon-color: theme("colors.secondary");
-}
-
-.btn-soft.btn-danger {
-  --btn-bg: theme("colors.danger / 10%");
-  --btn-color: theme("colors.danger");
-  --btn-border: none;
-  --btn-hover-bg: theme("colors.danger / 15%");
-  --btn-active-bg: theme("colors.danger / 20%");
-  --btn-icon-color: theme("colors.danger");
+  --btn-hover-bg: var(--ui-color-surface-muted);
+  --btn-active-bg: var(--ui-color-border);
 }
 </style>

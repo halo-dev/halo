@@ -204,14 +204,14 @@ watch(
           v-if="selectedTheme && isActivationKnown && !isActivated"
           v-permission="['system:themes:manage']"
           size="sm"
-          type="primary"
+          color="primary"
           @click="handleActiveTheme(true)"
         >
           {{ $t("core.common.buttons.activate") }}
         </VButton>
         <VButton
           v-if="selectedTheme"
-          type="default"
+          color="neutral"
           size="sm"
           @click="previewModal = true"
         >
@@ -220,7 +220,7 @@ watch(
           </template>
           {{ $t("core.common.buttons.preview") }}
         </VButton>
-        <VButton type="secondary" @click="themesModal = true">
+        <VButton color="primary" @click="themesModal = true">
           <template #icon>
             <IconListSettings />
           </template>
@@ -266,7 +266,7 @@ watch(
             <VButton @click="themesModal = true">
               {{ $t("core.theme.common.buttons.install") }}
             </VButton>
-            <VButton type="secondary" @click="themesModal = true">
+            <VButton color="primary" @click="themesModal = true">
               <template #icon>
                 <IconExchange />
               </template>
@@ -288,7 +288,7 @@ watch(
               @change="handleTabChange"
             ></VTabbar>
           </template>
-          <div class="rounded-b-base bg-white">
+          <div class="rounded-b-base bg-surface">
             <VEmpty
               v-if="settingError && !setting"
               :title="$t('core.common.status.loading_error')"

@@ -507,7 +507,7 @@ onMounted(() => {
       <VSpace>
         <SubmitButton
           :loading="saving"
-          type="secondary"
+          color="primary"
           :text="$t('core.common.buttons.submit')"
           @submit="$formkit.submit('menuitem-form')"
         >

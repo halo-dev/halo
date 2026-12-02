@@ -69,7 +69,7 @@ async function onSubmit({ displayName }: { displayName: string }) {
   </FormKit>
   <VSpace class="mt-4">
     <VButton
-      type="secondary"
+      color="primary"
       @click="$formkit.submit('attachment-display-name-form')"
     >
       {{ $t("core.common.buttons.save") }}

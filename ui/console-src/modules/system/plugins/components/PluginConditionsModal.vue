@@ -57,7 +57,7 @@ const modal = ref();
           </th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-gray-100 bg-white">
+      <tbody class="bg-surface divide-y divide-gray-100">
         <tr
           v-for="(condition, index) in plugin?.status?.conditions"
           :key="index"

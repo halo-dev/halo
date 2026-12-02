@@ -80,47 +80,49 @@ const emit = defineEmits<{
 
 <style scoped>
 .table-menu-button {
-  color: var(--halo-table-menu-text, rgb(75 85 99));
+  color: var(--ui-color-foreground-secondary);
 }
 
 .table-menu-button-segment {
-  color: var(--halo-table-menu-muted, rgb(107 114 128));
+  color: var(--ui-color-foreground-muted);
 }
 
 .table-menu-button:hover:not(:disabled),
 .table-menu-button-active {
-  background: var(--halo-table-menu-hover, rgb(243 244 246));
-  color: var(--halo-table-menu-text-active, rgb(17 24 39));
+  background: var(--ui-color-surface-muted);
+  color: var(--ui-color-foreground);
 }
 
 .table-menu-button-segment:hover:not(:disabled) {
-  background: var(--halo-table-menu-segment-hover, rgb(255 255 255 / 72%));
-  color: var(--halo-table-menu-text-active, rgb(17 24 39));
+  background: var(--ui-color-surface);
+  color: var(--ui-color-foreground);
 }
 
 .table-menu-button-segment.table-menu-button-active {
-  border-color: var(--halo-table-menu-segment-active-border, rgb(209 213 219));
-  background: var(--halo-table-menu-background, #fff);
+  border-color: var(--ui-color-border);
+  background: var(--ui-color-surface-elevated);
   box-shadow:
-    0 1px 2px rgb(15 23 42 / 8%),
-    0 0 0 1px rgb(255 255 255 / 48%) inset;
-  color: var(--halo-table-control-active, rgb(37 132 255));
+    var(--ui-shadow-xs),
+    0 0 0 1px
+      color-mix(in oklab, var(--ui-color-foreground-inverse) 48%, transparent)
+      inset;
+  color: var(--ui-color-primary-strong);
 }
 
 .table-menu-button-menu:hover:not(:disabled) .table-menu-button-icon-frame,
 .table-menu-button-menu.table-menu-button-active .table-menu-button-icon-frame {
-  background: var(--halo-table-menu-background, rgb(255 255 255));
+  background: var(--ui-color-surface-elevated);
 }
 
 .table-menu-button:focus-visible {
-  outline-color: var(--halo-table-control-active, rgb(37 132 255));
+  outline-color: var(--ui-color-ring);
 }
 
 .table-menu-button-menu .table-menu-button-icon-frame {
-  background: var(--halo-table-menu-hover, rgb(243 244 246));
+  background: var(--ui-color-surface-muted);
 }
 
 .table-menu-button-check {
-  color: var(--halo-table-control-active, rgb(37 132 255));
+  color: var(--ui-color-primary-strong);
 }
 </style>

@@ -256,7 +256,7 @@ const availableItems = computed(() => {
     <template #footer>
       <VSpace>
         <VButton
-          type="secondary"
+          color="primary"
           @click="$formkit.submit('quick-action-widget-config')"
         >
           {{ $t("core.common.buttons.save") }}

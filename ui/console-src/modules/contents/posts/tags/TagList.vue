@@ -160,7 +160,7 @@ watch(selectedTagNames, (newVal) => {
     <template #actions>
       <VButton
         v-permission="['system:posts:manage']"
-        type="secondary"
+        color="primary"
         @click="editingModal = true"
       >
         <template #icon>
@@ -187,7 +187,7 @@ watch(selectedTagNames, (newVal) => {
           </HasPermission>
           <div class="flex w-full flex-1 items-center sm:w-auto">
             <VSpace v-if="selectedTagNames.length > 0">
-              <VButton type="danger" @click="handleDeleteTagInBatch">
+              <VButton color="danger" @click="handleDeleteTagInBatch">
                 {{ $t("core.common.buttons.delete") }}
               </VButton>
             </VSpace>
@@ -260,7 +260,7 @@ watch(selectedTagNames, (newVal) => {
               <VButton @click="() => handleFetchTags">
                 {{ $t("core.common.buttons.refresh") }}
               </VButton>
-              <VButton type="secondary" @click="editingModal = true">
+              <VButton color="primary" @click="editingModal = true">
                 <template #icon>
                   <IconAddCircle />
                 </template>

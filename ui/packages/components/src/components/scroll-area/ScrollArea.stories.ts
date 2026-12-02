@@ -13,9 +13,9 @@ const meta: Meta<typeof VScrollArea> = {
       return { args, rows };
     },
     template: `
-      <VScrollArea v-bind="args" class="h-64 w-full rounded-base border border-gray-200">
-        <ul class="divide-y divide-gray-100">
-          <li v-for="row in rows" :key="row" class="px-4 py-2 text-sm text-gray-700">
+      <VScrollArea v-bind="args" class="h-64 w-full rounded-base border border-border">
+        <ul class="divide-y divide-border">
+          <li v-for="row in rows" :key="row" class="px-4 py-2 text-sm text-foreground-secondary">
             {{ row }}
           </li>
         </ul>
@@ -56,12 +56,12 @@ export const Horizontal: Story = {
       return { args };
     },
     template: `
-      <VScrollArea v-bind="args" orientation="horizontal" class="w-full rounded-base border border-gray-200">
+      <VScrollArea v-bind="args" orientation="horizontal" class="w-full rounded-base border border-border">
         <div class="flex gap-3 p-4">
           <div
             v-for="index in 12"
             :key="index"
-            class="flex h-16 w-32 flex-none items-center justify-center rounded-base bg-gray-50 text-sm text-gray-600"
+            class="flex h-16 w-32 flex-none items-center justify-center rounded-base bg-surface-subtle text-sm text-foreground-secondary"
           >
             Cell {{ index }}
           </div>

@@ -158,7 +158,7 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
     @close="onGrantPermissionModalClose"
   />
 
-  <header class="bg-white">
+  <header class="bg-surface">
     <div class="p-4">
       <div class="flex items-center justify-between gap-4">
         <div class="flex min-w-0 flex-row items-center gap-5">
@@ -190,13 +190,13 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
         <div class="inline-flex shrink-0 items-center gap-2">
           <VButton
             v-if="currentUser?.user.metadata.name === user?.user.metadata.name"
-            type="primary"
+            color="primary"
             @click="handleRouteToUC"
           >
             {{ $t("core.user.detail.actions.profile.title") }}
           </VButton>
           <VDropdown v-if="utils.permission.has(['system:users:manage'])">
-            <VButton type="default">
+            <VButton color="neutral">
               {{ $t("core.common.buttons.edit") }}
             </VButton>
             <template #popper>
@@ -267,7 +267,7 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
       </div>
     </div>
   </header>
-  <section class="bg-white p-4">
+  <section class="bg-surface p-4">
     <VTabbar
       v-model:active-id="activeTab"
       :items="tabbarItems"

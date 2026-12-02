@@ -384,7 +384,7 @@ const handleSetPrimaryMenu = async (menu: Menu) => {
       </VEntityContainer>
     </Transition>
     <template v-if="utils.permission.has(['system:menus:manage'])" #footer>
-      <VButton block type="secondary" @click="handleOpenEditingModal()">
+      <VButton block color="primary" @click="handleOpenEditingModal()">
         {{ $t("core.common.buttons.new") }}
       </VButton>
     </template>

@@ -77,7 +77,7 @@ function onColorChange(color: Payload) {
           v-for="item in getColors()"
           :key="item.color"
           :style="{ backgroundColor: item.color }"
-          class="size-5 cursor-pointer rounded-xs ring-gray-300 ring-offset-1 hover:ring-1"
+          class="ring-offset-surface size-5 cursor-pointer rounded-xs ring-gray-300 ring-offset-1 hover:ring-1"
           :title="item.name"
           @click="handleSetColor(item.color)"
         ></div>

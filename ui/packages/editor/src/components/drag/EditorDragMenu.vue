@@ -29,7 +29,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="flex min-w-60 flex-col gap-0.5 bg-white">
+  <div class="bg-surface flex min-w-60 flex-col gap-0.5">
     <EditorDragButtonItem
       v-for="(item, index) in items"
       :key="item.key || String(index)"

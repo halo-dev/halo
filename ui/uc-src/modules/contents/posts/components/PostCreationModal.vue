@@ -174,7 +174,7 @@ async function onSubmit(data: PostFormState) {
       <VSpace>
         <VButton
           :loading="isLoading"
-          type="secondary"
+          color="primary"
           @click="$formkit.submit('post-setting-form')"
         >
           {{
@@ -183,7 +183,7 @@ async function onSubmit(data: PostFormState) {
               : $t("core.common.buttons.save")
           }}
         </VButton>
-        <VButton type="default" @click="modal?.close()">
+        <VButton color="neutral" @click="modal?.close()">
           {{ $t("core.common.buttons.close") }}
         </VButton>
       </VSpace>

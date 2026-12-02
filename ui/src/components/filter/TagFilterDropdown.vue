@@ -74,7 +74,8 @@ function handleUpdate(value?: FilterDropdownValue) {
       <span
         class="h-2.5 w-2.5 shrink-0 rounded-full"
         :style="{
-          backgroundColor: getTag(option)?.spec.color || '#d9d9d9',
+          backgroundColor:
+            getTag(option)?.spec.color || 'var(--ui-color-border-strong)',
         }"
       />
       <div class="flex min-w-0 flex-1 flex-col">

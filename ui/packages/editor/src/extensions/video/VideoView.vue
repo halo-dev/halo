@@ -107,7 +107,7 @@ const alignItems = computed(() => {
     <div
       class="relative inline-block h-full max-w-full overflow-hidden rounded-md text-center transition-all"
       :class="{
-        'rounded ring-2': selected,
+        'ring-primary rounded ring-2': selected,
       }"
       :style="{
         width: initialization ? '100%' : node.attrs.width,
@@ -175,10 +175,10 @@ const alignItems = computed(() => {
           @on-upload-abort="resetUpload"
         >
           <template #icon>
-            <MingcuteVideoLine class="text-primary text-xl" />
+            <MingcuteVideoLine class="text-primary-strong text-xl" />
           </template>
           <template #uploading="{ progress }">
-            <div class="absolute top-0 size-full bg-black/20">
+            <div class="bg-scrim absolute top-0 size-full">
               <div class="absolute top-[50%] w-full space-y-2 text-white">
                 <div class="px-10">
                   <div
@@ -212,7 +212,7 @@ const alignItems = computed(() => {
             </div>
           </template>
           <template #error>
-            <div class="absolute top-0 size-full bg-black/20">
+            <div class="bg-scrim absolute top-0 size-full">
               <div class="absolute top-[50%] w-full space-y-2 text-white">
                 <div class="px-10">
                   <div

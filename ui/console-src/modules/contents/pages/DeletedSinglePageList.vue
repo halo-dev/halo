@@ -207,7 +207,7 @@ watch(
       <VButton
         v-permission="['system:singlepages:manage']"
         :route="{ name: 'SinglePageEditor' }"
-        type="secondary"
+        color="primary"
       >
         <template #icon>
           <IconAddCircle />
@@ -235,10 +235,10 @@ watch(
           <div class="flex w-full flex-1 items-center sm:w-auto">
             <SearchInput v-if="!selectedPageNames.length" v-model="keyword" />
             <VSpace v-else>
-              <VButton type="danger" @click="handleDeletePermanentlyInBatch">
+              <VButton color="danger" @click="handleDeletePermanentlyInBatch">
                 {{ $t("core.common.buttons.delete_permanently") }}
               </VButton>
-              <VButton type="default" @click="handleRecoveryInBatch">
+              <VButton color="neutral" @click="handleRecoveryInBatch">
                 {{ $t("core.common.buttons.restore") }}
               </VButton>
             </VSpace>
@@ -269,7 +269,7 @@ watch(
               <VButton
                 v-permission="['system:singlepages:view']"
                 :route="{ name: 'SinglePages' }"
-                type="secondary"
+                color="primary"
               >
                 {{ $t("core.common.buttons.back") }}
               </VButton>

@@ -4,7 +4,7 @@
       margin-top: 0.75em;
 
       .column {
-        border: 1px solid #e7e9e8;
+        border: 1px solid var(--ui-color-border);
         border-radius: 6px;
         position: relative;
         padding: 16px;

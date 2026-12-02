@@ -139,30 +139,30 @@ defineExpose({ focus });
 
 <style scoped>
 .table-insert-grid {
-  background: var(--halo-table-menu-background, white);
+  background: var(--ui-color-surface-elevated);
 }
 
 .table-insert-grid:focus-visible {
-  outline-color: var(--halo-table-control-active, rgb(37 132 255));
+  outline-color: var(--ui-color-ring);
 }
 
 .table-insert-grid-cell {
-  border-color: var(--halo-table-menu-border, rgb(209 213 219));
-  background: var(--halo-table-menu-background, white);
+  border-color: var(--ui-color-border);
+  background: var(--ui-color-surface-elevated);
 }
 
 .table-insert-grid-cell:hover,
 .table-insert-grid-cell:focus-visible,
 .table-insert-grid-cell-selected {
-  border-color: var(--halo-table-control-active, rgb(37 132 255));
-  background: var(--halo-table-selection-soft, rgb(219 234 254));
+  border-color: var(--ui-color-primary);
+  background: var(--ui-color-primary-soft);
 }
 
 .table-insert-grid-cell:focus-visible {
-  outline-color: var(--halo-table-control-active, rgb(37 132 255));
+  outline-color: var(--ui-color-ring);
 }
 
 .table-insert-grid-status {
-  color: var(--halo-table-menu-text, rgb(75 85 99));
+  color: var(--ui-color-foreground-secondary);
 }
 </style>

@@ -486,19 +486,19 @@ async function slugUniqueValidation(node: FormKitNode) {
               formState.metadata.labels?.[singlePageLabels.PUBLISHED] !== 'true'
             "
             :loading="publishing"
-            type="secondary"
+            color="primary"
             @click="handlePublishClick()"
           >
             {{ $t("core.common.buttons.publish") }}
           </VButton>
           <VButton
             :loading="isSubmitting"
-            type="secondary"
+            color="primary"
             @click="handleSaveClick"
           >
             {{ $t("core.common.buttons.save") }}
           </VButton>
-          <VButton type="default" @click="modal?.close()">
+          <VButton color="neutral" @click="modal?.close()">
             {{ $t("core.common.buttons.close") }}
           </VButton>
         </VSpace>
@@ -508,7 +508,7 @@ async function slugUniqueValidation(node: FormKitNode) {
             formState.metadata.labels?.[singlePageLabels.PUBLISHED] === 'true'
           "
           :loading="publishCanceling"
-          type="danger"
+          color="danger"
           variant="ghost"
           @click="handleUnpublish()"
         >

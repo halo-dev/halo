@@ -33,7 +33,7 @@ const policyTemplate = computed(() => {
 <template>
   <button
     type="button"
-    class="inline-flex h-full w-full items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-gray-50 hover:shadow-xs"
+    class="border-border bg-surface inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-gray-50 hover:shadow-xs"
     :class="{ '!bg-gray-100 shadow-xs': isSelected }"
   >
     <div class="inline-flex w-full flex-1 flex-col space-y-0.5 text-left">
@@ -50,7 +50,7 @@ const policyTemplate = computed(() => {
     <div class="flex-none">
       <IconCheckboxCircle
         v-if="isSelected && features.checkIcon"
-        class="text-primary"
+        class="text-primary-strong"
       />
       <slot name="actions" />
     </div>

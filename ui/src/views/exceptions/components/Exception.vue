@@ -17,7 +17,7 @@ const router = useRouter();
 </script>
 
 <template>
-  <div class="grid h-screen place-content-center bg-white px-4">
+  <div class="bg-surface grid h-screen place-content-center px-4">
     <div class="text-center">
       <h1 class="text-8xl font-black text-gray-200">
         {{ code }}
@@ -34,7 +34,7 @@ const router = useRouter();
           <VButton @click="router.back()">
             {{ $t("core.common.buttons.back") }}
           </VButton>
-          <VButton type="secondary" :route="{ path: '/' }">
+          <VButton color="primary" :route="{ path: '/' }">
             {{ $t("core.exception.actions.home") }}
           </VButton>
         </VSpace>

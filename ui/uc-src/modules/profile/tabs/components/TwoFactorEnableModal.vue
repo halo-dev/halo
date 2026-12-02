@@ -63,7 +63,7 @@ function onSubmit(data: { password: string; totpCode?: string }) {
       <VSpace>
         <VButton
           :loading="isLoading"
-          type="secondary"
+          color="primary"
           @click="$formkit.submit('password-validation-form')"
         >
           {{ $t("core.common.buttons.enable") }}

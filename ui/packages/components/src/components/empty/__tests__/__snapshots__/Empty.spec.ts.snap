@@ -5,7 +5,7 @@ exports[`Empty > should match snapshot 1`] = `
   <div class="empty-image"><img src="./Empty.svg" alt=""></div>
   <div class="empty-title">Not found</div>
   <div class="empty-message">No posts found</div>
-  <div class="empty-actions"><button class="btn-md btn-primary btn" type="button">
+  <div class="empty-actions"><button class="btn-md btn-primary btn-solid btn" type="button">
       <!--v-if--><span class="btn-content">New Post</span>
     </button></div>
 </div>"

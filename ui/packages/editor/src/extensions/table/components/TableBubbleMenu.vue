@@ -81,13 +81,13 @@ const tableMenuPopperClass = "table-menu-popper";
 
 const backgroundColors = [
   { label: "transparent", value: null },
-  { label: "gray", value: "#f3f4f6" },
-  { label: "red", value: "#fee2e2" },
-  { label: "orange", value: "#ffedd5" },
-  { label: "yellow", value: "#fef9c3" },
-  { label: "green", value: "#dcfce7" },
-  { label: "blue", value: "#dbeafe" },
-  { label: "purple", value: "#f3e8ff" },
+  { label: "gray", value: "#f3f4f6" }, // design-token-allow
+  { label: "red", value: "#fee2e2" }, // design-token-allow
+  { label: "orange", value: "#ffedd5" }, // design-token-allow
+  { label: "yellow", value: "#fef9c3" }, // design-token-allow
+  { label: "green", value: "#dcfce7" }, // design-token-allow
+  { label: "blue", value: "#dbeafe" }, // design-token-allow
+  { label: "purple", value: "#f3e8ff" }, // design-token-allow
 ] as const;
 
 type HorizontalAlign = "left" | "center" | "right";
@@ -552,39 +552,39 @@ function colorLabel(color: (typeof backgroundColors)[number]) {
 
 <style scoped>
 .table-toolbar-divider {
-  background: var(--halo-table-menu-border, rgb(229 231 235));
+  background: var(--ui-color-border);
 }
 
 .table-menu-divider,
 .table-menu-section {
-  border-color: var(--halo-table-menu-border, rgb(229 231 235));
+  border-color: var(--ui-color-border);
 }
 
 .table-menu-section-label {
-  color: var(--halo-table-menu-muted, rgb(107 114 128));
+  color: var(--ui-color-foreground-muted);
 }
 
 .table-color-swatch {
-  border-color: var(--halo-table-menu-border, rgb(209 213 219));
+  border-color: var(--ui-color-border);
 }
 
 .table-color-swatch-active {
   box-shadow:
-    0 0 0 2px var(--halo-table-menu-background, #fff),
-    0 0 0 4px var(--halo-table-control-active, rgb(37 132 255));
+    0 0 0 2px var(--ui-color-surface-elevated),
+    0 0 0 4px var(--ui-color-primary-strong);
 }
 
 .table-color-swatch:first-child {
   background-image: linear-gradient(
     135deg,
     transparent 45%,
-    rgb(239 68 68) 46%,
-    rgb(239 68 68) 54%,
+    var(--ui-color-danger) 46%,
+    var(--ui-color-danger) 54%,
     transparent 55%
   );
 }
 
 .table-color-swatch:focus-visible {
-  outline-color: var(--halo-table-control-active, rgb(37 132 255));
+  outline-color: var(--ui-color-ring);
 }
 </style>

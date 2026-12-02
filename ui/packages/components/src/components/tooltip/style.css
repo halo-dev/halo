@@ -1,3 +1,12 @@
-.v-popper--theme-tooltip {
+.v-popper__popper.v-popper--theme-tooltip {
   pointer-events: none;
+
+  .v-popper__inner {
+    background: var(--ui-color-inverse);
+    color: var(--ui-color-foreground-inverse);
+  }
+
+  .v-popper__arrow-outer {
+    border-color: var(--ui-color-inverse);
+  }
 }

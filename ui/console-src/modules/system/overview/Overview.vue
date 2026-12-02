@@ -219,9 +219,9 @@ const handleDownloadLogfile = () => {
 
   <div class="m-0 flex flex-col gap-4 md:m-4">
     <VCard flush>
-      <div class="bg-white">
+      <div class="bg-surface">
         <div
-          class="flex items-center justify-between bg-white px-4 py-4 sm:px-6"
+          class="bg-surface flex items-center justify-between px-4 py-4 sm:px-6"
         >
           <div>
             <h3 class="text-lg leading-6 font-medium text-gray-900">
@@ -296,9 +296,9 @@ const handleDownloadLogfile = () => {
       </div>
     </VCard>
     <VCard v-if="info" flush>
-      <div class="bg-white">
+      <div class="bg-surface">
         <div
-          class="flex items-center justify-between bg-white px-4 py-4 sm:px-6"
+          class="bg-surface flex items-center justify-between px-4 py-4 sm:px-6"
         >
           <div>
             <h3 class="text-lg leading-6 font-medium text-gray-900">

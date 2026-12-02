@@ -6,11 +6,11 @@ defineProps<{
 </script>
 <template>
   <div
-    class="flex h-full w-full flex-col overflow-hidden rounded-lg bg-white shadow-xs ring-1 ring-[#eaecf0]"
+    class="bg-surface ring-border flex h-full w-full flex-col overflow-hidden rounded-lg shadow-xs ring-1"
   >
     <div
       v-if="title || $slots.title || $slots.actions"
-      class="flex h-10 flex-none items-center justify-between border-b border-[#eaecf0] px-4"
+      class="border-border flex h-10 flex-none items-center justify-between border-b px-4"
     >
       <slot name="title">
         <div class="flex-1 shrink text-base font-medium">

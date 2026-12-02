@@ -49,7 +49,7 @@ const modal = useTemplateRef<InstanceType<typeof VModal> | null>("modal");
       <slot name="actions"></slot>
     </template>
     <div>
-      <div class="overflow-hidden bg-white">
+      <div class="bg-surface overflow-hidden">
         <VDescription>
           <VDescriptionItem
             :label="$t('core.uc_attachment.detail_modal.fields.preview')"
@@ -119,7 +119,7 @@ const modal = useTemplateRef<InstanceType<typeof VModal> | null>("modal");
 
     <template #footer>
       <VSpace>
-        <VButton type="default" @click="modal?.close()">
+        <VButton color="neutral" @click="modal?.close()">
           {{ $t("core.common.buttons.close_and_shortcut") }}
         </VButton>
         <slot name="footer" />

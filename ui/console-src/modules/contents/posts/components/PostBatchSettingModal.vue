@@ -341,7 +341,7 @@ function onSubmit(data: FormData) {
     <template #footer>
       <VSpace>
         <VButton
-          type="secondary"
+          color="primary"
           :loading="isLoading"
           @click="$formkit.submit('post-batch-settings-form')"
         >

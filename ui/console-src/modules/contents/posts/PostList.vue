@@ -392,7 +392,7 @@ watch(
       <VButton
         v-permission="['system:posts:manage']"
         :route="{ name: 'PostEditor' }"
-        type="secondary"
+        color="primary"
       >
         <template #icon>
           <IconAddCircle />
@@ -430,7 +430,7 @@ watch(
               <VButton @click="handleOpenBatchSettingModal">
                 {{ $t("core.post.operations.batch_setting.button") }}
               </VButton>
-              <VButton type="danger" @click="handleDeleteInBatch">
+              <VButton color="danger" @click="handleDeleteInBatch">
                 {{ $t("core.common.buttons.delete") }}
               </VButton>
             </VSpace>
@@ -565,7 +565,7 @@ watch(
               <VButton
                 v-permission="['system:posts:manage']"
                 :route="{ name: 'PostEditor' }"
-                type="secondary"
+                color="primary"
               >
                 <template #icon>
                   <IconAddCircle />

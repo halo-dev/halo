@@ -22,9 +22,9 @@ const meta: Meta<typeof VSpace> = {
         :spacing="args.spacing"
         :wrap="args.wrap"
       >
-        <VButton type="primary">保存</VButton>
+        <VButton color="primary">保存</VButton>
         <VButton>预览</VButton>
-        <VButton type="danger" ghost>删除</VButton>
+        <VButton color="danger" ghost>删除</VButton>
       </VSpace>
     `,
   }),
@@ -100,7 +100,7 @@ export const Wrap: Story = {
           :key="item"
           :style="{
             padding: '4px 8px',
-            background: '#f3f4f6',
+            background: 'var(--ui-color-surface-muted)',
             borderRadius: '4px',
           }"
         >
@@ -133,7 +133,7 @@ export const Justify: Story = {
         <span>标题</span>
         <VSpace :spacing="args.spacing">
           <VButton>取消</VButton>
-          <VButton type="primary">保存</VButton>
+          <VButton color="primary">保存</VButton>
         </VSpace>
       </VSpace>
     `,

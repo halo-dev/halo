@@ -66,7 +66,7 @@ const canClear = computed(
     <button
       v-if="canClear"
       type="button"
-      class="focus-visible:ring-primary absolute inset-y-0 right-8 my-auto flex h-4 w-4 items-center justify-center rounded text-gray-400 transition-colors hover:text-gray-600 focus-visible:ring-2 focus-visible:outline-hidden"
+      class="focus-visible:ring-ring absolute inset-y-0 right-8 my-auto flex h-4 w-4 items-center justify-center rounded text-gray-400 transition-colors hover:text-gray-600 focus-visible:ring-2 focus-visible:outline-hidden"
       :aria-label="clearLabel"
       @click.stop="emit('clear')"
     >

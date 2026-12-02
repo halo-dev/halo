@@ -70,7 +70,7 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
         i18n.global.t('editor.extensions.upload.operations.replace.button')
       "
       :aria-expanded="shown"
-      class="text-grey-900 flex size-8 cursor-pointer items-center justify-center rounded-md bg-white/90 transition-all hover:bg-white hover:text-black active:!bg-white/80"
+      class="text-foreground bg-surface/90 hover:bg-surface active:!bg-surface/80 flex size-8 cursor-pointer items-center justify-center rounded-md transition-all"
     >
       <MingcuteRefresh2Line class="size-4" />
     </button>

@@ -93,13 +93,13 @@ async function handleSave(config: StackWidgetConfig) {
   </WidgetCard>
   <div
     v-else
-    class="group/stack-item relative h-full w-full overflow-hidden rounded-lg bg-white"
+    class="group/stack-item bg-surface relative h-full w-full overflow-hidden rounded-lg"
     @mouseenter="stopAutoPlay"
     @mouseleave="startAutoPlay"
   >
     <div
       v-if="editMode || previewMode"
-      class="absolute inset-0 z-10 flex h-10 flex-none items-center justify-between rounded-t-lg border-b border-[#eaecf0] bg-white px-4"
+      class="border-border bg-surface absolute inset-0 z-10 flex h-10 flex-none items-center justify-between rounded-t-lg border-b px-4"
     >
       <div class="inline-flex items-center gap-2">
         <div class="flex-1 shrink text-base font-medium">

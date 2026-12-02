@@ -20,7 +20,7 @@ function handleChange() {
 
 <template>
   <div
-    class="group flex h-full cursor-pointer items-center px-3 transition-all"
+    class="group flex h-full cursor-pointer items-center px-[var(--ui-control-padding-x-md)] transition-all"
     @click="handleChange"
   >
     <IconEye

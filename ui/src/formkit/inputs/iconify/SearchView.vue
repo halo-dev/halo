@@ -36,7 +36,9 @@ const onSelect = (icon: IconifyValue) => {
 };
 </script>
 <template>
-  <div class="flex h-[350px] flex-col gap-2 bg-white sm:h-[500px] sm:w-[500px]">
+  <div
+    class="bg-surface flex h-[350px] flex-col gap-2 sm:h-[500px] sm:w-[500px]"
+  >
     <div class="flex-none">
       <SearchInput v-model="keyword" />
     </div>

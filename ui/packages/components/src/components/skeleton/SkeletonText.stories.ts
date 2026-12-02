@@ -11,7 +11,7 @@ const meta: Meta<typeof VSkeletonText> = {
       return { args };
     },
     template: `
-      <div class="max-w-xl rounded border border-gray-100 bg-white p-6">
+      <div class="max-w-xl rounded border border-border bg-surface p-6">
         <VSkeletonText v-bind="args" />
       </div>
     `,

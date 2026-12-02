@@ -27,7 +27,7 @@
       flex: 1 1 0%;
       flex-shrink: 1;
       overflow-y: auto;
-      background-color: theme("colors.white");
+      background-color: var(--ui-color-surface);
 
       .editor-main-extra {
         padding: 15px 1rem;
@@ -75,7 +75,7 @@
       p.is-empty::before {
         content: attr(data-placeholder);
         float: left;
-        color: #adb5bd;
+        color: var(--ui-color-foreground-muted);
         pointer-events: none;
         height: 0;
       }

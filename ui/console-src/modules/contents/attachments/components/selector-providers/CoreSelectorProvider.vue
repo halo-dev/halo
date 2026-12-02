@@ -265,7 +265,7 @@ function handleToggleUploadView() {
               :key="item.name"
               v-tooltip="`${item.tooltip}`"
               :class="{
-                'bg-gray-200 font-bold text-black': viewType === item.name,
+                'text-foreground bg-gray-200 font-bold': viewType === item.name,
               }"
               class="cursor-pointer rounded p-1 hover:bg-gray-200"
               @click="viewType = item.name"
@@ -356,7 +356,7 @@ function handleToggleUploadView() {
         <VButton @click="handleFetchAttachments">
           {{ $t("core.common.buttons.refresh") }}
         </VButton>
-        <VButton type="secondary" @click="handleToggleUploadView">
+        <VButton color="primary" @click="handleToggleUploadView">
           <template #icon>
             <IconUpload />
           </template>

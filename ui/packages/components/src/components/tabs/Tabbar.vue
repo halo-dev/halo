@@ -13,9 +13,6 @@ import { IconArrowLeft, IconArrowRight } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
 import type { TabbarItem, TabsDirection, TabsType } from "./types";
 
-// Matches the arrow button width (2rem) plus its horizontal margin (0.25rem × 2).
-const ARROW_OFFSET = 40;
-
 const props = withDefaults(
   defineProps<{
     activeId?: number | string;
@@ -142,6 +139,22 @@ const tabbarTrackRef = useTemplateRef<HTMLElement>("tabbarTrackRef");
 const leftArrowRef = useTemplateRef<HTMLButtonElement>("leftArrowRef");
 const rightArrowRef = useTemplateRef<HTMLButtonElement>("rightArrowRef");
 const scrollLeft = shallowRef(0);
+
+function getArrowOffset() {
+  const arrow = leftArrowRef.value;
+  if (!arrow) {
+    return 40;
+  }
+
+  const style = window.getComputedStyle(arrow);
+  const marginStart = Number.parseFloat(style.marginInlineStart) || 0;
+  const marginEnd = Number.parseFloat(style.marginInlineEnd) || 0;
+  const width = arrow.getBoundingClientRect().width;
+
+  // JSDOM has no layout, so fall back to the default md arrow width.
+  return width > 0 ? width + marginStart + marginEnd : 40;
+}
+
 const { width: tabbarWidth, height: tabbarHeight } =
   useElementSize(tabbarItemsRef);
 const { width: tabbarContentWidth, height: tabbarContentHeight } =
@@ -270,7 +283,7 @@ async function scrollTabIntoView(index: number, behavior: ScrollBehavior) {
     return;
   }
 
-  const arrowOffset = ARROW_OFFSET;
+  const arrowOffset = getArrowOffset();
   const visibleLeft =
     containerRect.left + (canScrollLeft.value ? arrowOffset : 0);
   const visibleRight =
@@ -503,7 +516,10 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-arrow {
-      @apply focus-visible:ring-primary pointer-events-auto mx-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden active:bg-gray-200;
+      @apply focus-visible:ring-ring border-border bg-surface focus-visible:ring-offset-surface pointer-events-auto mx-1 flex shrink-0 cursor-pointer items-center justify-center rounded-full border text-gray-500 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden active:bg-gray-200;
+
+      width: var(--ui-control-height-md);
+      height: var(--ui-control-height-md);
 
       svg {
         @apply h-4 w-4;
@@ -514,34 +530,51 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   .tabbar-items {
     @apply overflow-x-auto overscroll-x-contain py-0.5 focus-visible:outline-hidden;
     scrollbar-width: none;
+    --tabbar-fade-mask: #000; /* design-token-allow */
 
     &::-webkit-scrollbar {
       display: none;
     }
 
     &.is-fade-left {
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 4rem);
-      mask-image: linear-gradient(to right, transparent, #000 4rem);
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent,
+        var(--tabbar-fade-mask) 4rem
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        var(--tabbar-fade-mask) 4rem
+      );
     }
 
     &.is-fade-right {
-      -webkit-mask-image: linear-gradient(to left, transparent, #000 4rem);
-      mask-image: linear-gradient(to left, transparent, #000 4rem);
+      -webkit-mask-image: linear-gradient(
+        to left,
+        transparent,
+        var(--tabbar-fade-mask) 4rem
+      );
+      mask-image: linear-gradient(
+        to left,
+        transparent,
+        var(--tabbar-fade-mask) 4rem
+      );
     }
 
     &.is-fade-left.is-fade-right {
       -webkit-mask-image: linear-gradient(
         to right,
         transparent,
-        #000 4rem,
-        #000 calc(100% - 4rem),
+        var(--tabbar-fade-mask) 4rem,
+        var(--tabbar-fade-mask) calc(100% - 4rem),
         transparent
       );
       mask-image: linear-gradient(
         to right,
         transparent,
-        #000 4rem,
-        #000 calc(100% - 4rem),
+        var(--tabbar-fade-mask) 4rem,
+        var(--tabbar-fade-mask) calc(100% - 4rem),
         transparent
       );
     }
@@ -550,7 +583,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   /* The edge fade is a mask on the scroller, which would fade its focus ring
      too. Draw the ring on the wrapper so it stays whole while the list scrolls. */
   &:has(> .tabbar-items:focus-visible) {
-    outline: 2px solid theme("colors.primary");
+    outline: 2px solid var(--ui-color-primary);
     outline-offset: -2px;
   }
 
@@ -559,7 +592,12 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   .tabbar-item {
-    @apply focus-visible:ring-primary inline-flex h-9 cursor-pointer justify-center gap-2 self-center text-sm whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+    @apply focus-visible:ring-ring inline-flex cursor-pointer justify-center self-center whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+
+    height: var(--ui-control-height-md);
+    gap: var(--ui-control-gap-md);
+    font-size: var(--ui-control-font-size-md);
+    line-height: var(--ui-control-line-height-md);
 
     .tabbar-item-label,
     .tabbar-item-icon {
@@ -595,12 +633,13 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item {
-      @apply border-b-gray-100 px-5 py-1;
+      @apply border-b-gray-100;
 
       border-bottom-width: var(--tabbar-line-width);
+      padding-inline: var(--ui-control-padding-x-md);
 
       &.tabbar-item-active {
-        @apply border-b-secondary text-secondary;
+        @apply border-b-neutral text-neutral;
       }
 
       &.is-disabled.tabbar-item-active {
@@ -615,7 +654,9 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item {
-      @apply rounded-base px-6 py-1 text-gray-600;
+      @apply rounded-base text-gray-600;
+
+      padding-inline: var(--ui-control-padding-x-md);
 
       &.tabbar-item-active {
         @apply bg-gray-100 text-gray-900;
@@ -639,14 +680,16 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item {
-      @apply rounded-xs px-6 py-1 text-gray-600;
+      @apply rounded-xs text-gray-600;
+
+      padding-inline: var(--ui-control-padding-x-md);
 
       &.tabbar-item-active {
-        @apply bg-white text-gray-900 shadow-xs;
+        @apply bg-surface text-gray-900 shadow-xs;
       }
 
       &:not(.is-disabled):hover {
-        @apply bg-white;
+        @apply bg-surface;
       }
 
       &.is-disabled {

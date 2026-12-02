@@ -17,7 +17,7 @@ function handleExit() {
   <VAlert
     v-if="currentUser?.impersonator"
     class="m-4"
-    type="warning"
+    color="warning"
     :closable="false"
     :title="
       t('core.impersonation.banner.text', {

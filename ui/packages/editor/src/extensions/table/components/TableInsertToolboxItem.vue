@@ -73,7 +73,7 @@ onBeforeUnmount(() => {
       @click.stop
     >
       <span
-        class="size-7 flex-none rounded bg-gray-100 p-1.5 group-hover:bg-white"
+        class="group-hover:bg-surface size-7 flex-none rounded bg-gray-100 p-1.5"
       >
         <component :is="icon" class="size-full" />
       </span>

@@ -273,7 +273,7 @@ function onSubmit() {
                 <div
                   v-for="(group, groupIndex) in roleTemplateGroups"
                   :key="group.module || groupIndex"
-                  class="flex flex-col gap-3 bg-white py-5 first:pt-0"
+                  class="bg-surface flex flex-col gap-3 py-5 first:pt-0"
                 >
                   <dt class="text-sm font-medium text-gray-900">
                     <div>
@@ -351,7 +351,7 @@ function onSubmit() {
       <VSpace>
         <SubmitButton
           :loading="isPending"
-          type="secondary"
+          color="primary"
           :text="$t('core.common.buttons.submit')"
           @submit="$formkit.submit('pat-creation-form')"
         />

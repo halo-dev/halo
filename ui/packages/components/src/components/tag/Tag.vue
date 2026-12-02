@@ -1,15 +1,47 @@
 <script lang="ts" setup>
 import type { CSSProperties } from "vue";
-import { computed, onBeforeUnmount, onMounted, onUpdated, ref } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  onUpdated,
+  ref,
+  watch,
+} from "vue";
 import { IconClose } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
+import { getContrastColor } from "../../utils/color";
+import { warnDeprecatedProp } from "../../utils/deprecated";
 import { vTooltip } from "../tooltip";
-import type { TagSize, TagTheme, TagVariant } from "./types";
+import type { TagColor, TagSize, TagTheme, TagVariant } from "./types";
 
 type TagStyle = CSSProperties & Record<`--${string}`, string>;
 
+const tagColors = new Set<TagColor>([
+  "default",
+  "primary",
+  "neutral",
+  "secondary",
+  "danger",
+  "success",
+  "warning",
+  "info",
+]);
+
+function isTagColor(value: string): value is TagColor {
+  return tagColors.has(value as TagColor);
+}
+
 const props = withDefaults(
   defineProps<{
+    /**
+     * Semantic color, or a custom background color for backward compatibility.
+     * Use `customColor` for new custom colors.
+     */
+    color?: TagColor | (string & {});
+    /**
+     * @deprecated Use `color` instead. Kept for compatibility until 2.31.
+     */
     theme?: TagTheme;
     size?: TagSize;
     variant?: TagVariant;
@@ -28,18 +60,19 @@ const props = withDefaults(
     title?: string;
     /**
      * Custom background color. The foreground color is derived from its
-     * luminance, falling back to the CSS `contrast-color()` function.
+     * WCAG contrast, falling back to the CSS `contrast-color()` function.
      */
-    color?: string;
+    customColor?: string;
     /**
      * @deprecated Use the native `style` attribute or the `color` prop instead.
      */
     styles?: CSSProperties;
   }>(),
   {
-    theme: "default",
-    size: "sm",
-    variant: "solid",
+    color: undefined,
+    theme: undefined,
+    size: "md",
+    variant: undefined,
     rounded: false,
     closable: false,
     disabled: false,
@@ -48,7 +81,7 @@ const props = withDefaults(
     checked: undefined,
     defaultChecked: false,
     maxWidth: "12rem",
-    color: undefined,
+    customColor: undefined,
     title: undefined,
     styles: () => {
       return {};
@@ -63,12 +96,98 @@ const emit = defineEmits<{
   (event: "change", checked: boolean): void;
 }>();
 
+if (props.theme !== undefined) {
+  warnDeprecatedProp("VTag", 'the "theme" prop', 'Use "color" instead.');
+}
+if (Object.keys(props.styles).length > 0) {
+  warnDeprecatedProp(
+    "VTag",
+    'the "styles" prop',
+    'Use the native "style" attribute instead.'
+  );
+}
+if (props.color === "secondary") {
+  warnDeprecatedProp(
+    "VTag",
+    'color="secondary"',
+    'Use color="neutral" instead.'
+  );
+}
+if (props.color === "default") {
+  warnDeprecatedProp("VTag", 'color="default"', 'Use color="neutral" instead.');
+}
+
 const { t } = useComponentsI18n();
 
 const rootRef = ref<HTMLElement>();
 const labelRef = ref<HTMLElement>();
 
 const innerChecked = ref(props.defaultChecked);
+
+const requestedColor = computed<TagColor>(() => {
+  if (props.color && isTagColor(props.color)) {
+    return props.color;
+  }
+  return props.theme ?? "neutral";
+});
+
+const resolvedColor = computed<TagColor>(() => {
+  const color = requestedColor.value;
+  return color === "default" || color === "secondary" ? "neutral" : color;
+});
+
+const resolvedCustomColor = computed(() => {
+  if (props.customColor) {
+    return props.customColor;
+  }
+  if (props.color && !isTagColor(props.color)) {
+    return props.color;
+  }
+  return undefined;
+});
+
+const resolvedVariant = computed<TagVariant>(() => {
+  if (props.variant) {
+    return props.variant;
+  }
+
+  if (resolvedCustomColor.value) {
+    return "solid";
+  }
+
+  return requestedColor.value === "default" ||
+    requestedColor.value === "neutral"
+    ? "outline"
+    : "solid";
+});
+
+let warnedInvalidColor = false;
+
+watch(
+  () => props.color,
+  (color) => {
+    if (
+      !import.meta.env.DEV ||
+      !color ||
+      isTagColor(color) ||
+      typeof CSS === "undefined" ||
+      typeof CSS.supports !== "function" ||
+      CSS.supports("color", color)
+    ) {
+      return;
+    }
+
+    if (warnedInvalidColor) {
+      return;
+    }
+
+    warnedInvalidColor = true;
+    console.warn(
+      `[VTag] "${color}" is not a semantic color or a valid CSS color. Use customColor for custom colors.`
+    );
+  },
+  { immediate: true }
+);
 
 const isChecked = computed(() => {
   return props.checked ?? innerChecked.value;
@@ -79,15 +198,20 @@ const isInteractive = computed(() => {
 
 const classes = computed(() => {
   return [
-    `tag-${props.theme}`,
+    `tag-${resolvedColor.value}`,
     `tag-${props.size}`,
     {
-      "tag-soft": props.variant === "soft" && !props.color,
+      "tag-outline":
+        resolvedVariant.value === "outline" && !resolvedCustomColor.value,
+      "tag-soft":
+        resolvedVariant.value === "soft" && !resolvedCustomColor.value,
+      "tag-solid":
+        resolvedVariant.value === "solid" && !resolvedCustomColor.value,
       "tag-rounded": props.rounded,
       "tag-interactive": isInteractive.value && !props.disabled,
       "tag-checked": props.checkable && isChecked.value,
       "tag-disabled": props.disabled,
-      "tag-custom": Boolean(props.color),
+      "tag-custom": Boolean(resolvedCustomColor.value),
     },
   ];
 });
@@ -98,9 +222,9 @@ const rootStyle = computed<TagStyle>(() => {
     "--tag-max-width": props.maxWidth,
   };
 
-  if (props.color) {
-    style["--tag-custom-bg"] = props.color;
-    const foreground = getContrastColor(props.color);
+  if (resolvedCustomColor.value) {
+    style["--tag-custom-bg"] = resolvedCustomColor.value;
+    const foreground = getContrastColor(resolvedCustomColor.value);
     if (foreground) {
       style["--tag-custom-fg"] = foreground;
     }
@@ -202,39 +326,6 @@ function handleKeydown(event: KeyboardEvent) {
     rootRef.value?.click();
   }
 }
-
-function getContrastColor(color: string): string | undefined {
-  const hex = normalizeHex(color);
-  if (!hex) {
-    return undefined;
-  }
-
-  return getRelativeLuminance(hex) > 0.179 ? "#0e1731" : "#ffffff";
-}
-
-function normalizeHex(color: string): string | undefined {
-  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
-  if (!match) {
-    return undefined;
-  }
-
-  const value = match[1];
-  return value.length === 3
-    ? value
-        .split("")
-        .map((char) => char + char)
-        .join("")
-    : value;
-}
-
-function getRelativeLuminance(hex: string): number {
-  const channels = [0, 2, 4].map((offset) => {
-    const value = parseInt(hex.slice(offset, offset + 2), 16) / 255;
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-
-  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
-}
 </script>
 <template>
   <div
@@ -284,18 +375,18 @@ function getRelativeLuminance(hex: string): number {
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-block-size: 20px;
+  min-block-size: var(--ui-tag-height-md);
   min-inline-size: 0;
   max-inline-size: min(var(--tag-max-width, 12rem), 100%);
-  padding-inline: 8px;
-  border: 1px solid #d9d9d9;
-  border-radius: theme("borderRadius.base");
+  padding-inline: var(--ui-tag-padding-x-md);
+  border: 1px solid var(--ui-color-input);
+  border-radius: var(--ui-radius);
   background: transparent;
   color: inherit;
-  font-size: 12px;
+  font-size: var(--ui-tag-font-size-md);
   font-weight: 500;
-  line-height: 1;
+  line-height: var(--ui-tag-line-height-md);
+  gap: var(--ui-tag-gap-md);
   text-align: center;
   vertical-align: middle;
   white-space: nowrap;
@@ -306,45 +397,83 @@ function getRelativeLuminance(hex: string): number {
     color 120ms ease,
     filter 120ms ease;
 
-  &.tag-sm {
-    min-block-size: theme("spacing.5");
-    padding-inline: theme("spacing.2");
-    font-size: theme("fontSize.xs");
-    gap: theme("spacing.1");
+  &.tag-xs {
+    min-block-size: var(--ui-tag-height-xs);
+    padding-inline: var(--ui-tag-padding-x-xs);
+    font-size: var(--ui-tag-font-size-xs);
+    line-height: var(--ui-tag-line-height-xs);
+    gap: var(--ui-tag-gap-xs);
 
     .tag-icon {
-      inline-size: theme("spacing.3");
-      block-size: theme("spacing.3");
+      inline-size: var(--ui-tag-icon-size-xs);
+      block-size: var(--ui-tag-icon-size-xs);
+    }
+
+    .tag-close {
+      inline-size: var(--ui-tag-icon-size-xs);
+      block-size: var(--ui-tag-icon-size-xs);
     }
   }
 
-  &.tag-md {
-    min-block-size: theme("spacing.6");
-    padding-inline: theme("spacing[2.5]");
-    font-size: theme("fontSize.xs");
-    gap: theme("spacing.1");
+  &.tag-sm {
+    min-block-size: var(--ui-tag-height-sm);
+    padding-inline: var(--ui-tag-padding-x-sm);
+    font-size: var(--ui-tag-font-size-sm);
+    line-height: var(--ui-tag-line-height-sm);
+    gap: var(--ui-tag-gap-sm);
 
     .tag-icon {
-      inline-size: theme("spacing[3.5]");
-      block-size: theme("spacing[3.5]");
+      inline-size: var(--ui-tag-icon-size-sm);
+      block-size: var(--ui-tag-icon-size-sm);
+    }
+
+    .tag-close {
+      inline-size: var(--ui-tag-icon-size-sm);
+      block-size: var(--ui-tag-icon-size-sm);
     }
   }
 
   &.tag-lg {
-    min-block-size: theme("spacing.7");
-    padding-inline: theme("spacing.3");
-    font-size: theme("fontSize.sm");
-    gap: theme("spacing[1.5]");
+    min-block-size: var(--ui-tag-height-lg);
+    padding-inline: var(--ui-tag-padding-x-lg);
+    font-size: var(--ui-tag-font-size-lg);
+    line-height: var(--ui-tag-line-height-lg);
+    gap: var(--ui-tag-gap-lg);
 
     .tag-icon {
-      inline-size: theme("spacing.4");
-      block-size: theme("spacing.4");
+      inline-size: var(--ui-tag-icon-size-lg);
+      block-size: var(--ui-tag-icon-size-lg);
+    }
+
+    .tag-close {
+      inline-size: var(--ui-tag-icon-size-lg);
+      block-size: var(--ui-tag-icon-size-lg);
     }
   }
 
+  &.tag-xl {
+    min-block-size: var(--ui-tag-height-xl);
+    padding-inline: var(--ui-tag-padding-x-xl);
+    font-size: var(--ui-tag-font-size-xl);
+    line-height: var(--ui-tag-line-height-xl);
+    gap: var(--ui-tag-gap-xl);
+
+    .tag-icon {
+      inline-size: var(--ui-tag-icon-size-xl);
+      block-size: var(--ui-tag-icon-size-xl);
+    }
+
+    .tag-close {
+      inline-size: var(--ui-tag-icon-size-xl);
+      block-size: var(--ui-tag-icon-size-xl);
+    }
+  }
+
+  &.tag-xs,
   &.tag-sm,
   &.tag-md,
-  &.tag-lg {
+  &.tag-lg,
+  &.tag-xl {
     .tag-icon {
       svg,
       img {
@@ -356,7 +485,7 @@ function getRelativeLuminance(hex: string): number {
   }
 
   &.tag-rounded {
-    border-radius: theme("borderRadius.full");
+    border-radius: 9999px;
   }
 
   .tag-content {
@@ -371,6 +500,8 @@ function getRelativeLuminance(hex: string): number {
     flex: none;
     align-items: center;
     justify-content: center;
+    inline-size: var(--ui-tag-icon-size-md);
+    block-size: var(--ui-tag-icon-size-md);
   }
 
   .tag-close {
@@ -378,8 +509,8 @@ function getRelativeLuminance(hex: string): number {
     flex: none;
     align-items: center;
     justify-content: center;
-    inline-size: theme("spacing[3.5]");
-    block-size: theme("spacing[3.5]");
+    inline-size: var(--ui-tag-icon-size-md);
+    block-size: var(--ui-tag-icon-size-md);
     margin-inline-end: -2px;
     padding: 0;
     border: 0;
@@ -410,133 +541,151 @@ function getRelativeLuminance(hex: string): number {
     }
   }
 
-  &.tag-default {
-    background: transparent;
-    border-color: #d9d9d9;
-    color: inherit;
+  &.tag-neutral {
+    background: var(--ui-color-neutral);
+    border-color: var(--ui-color-neutral);
+    color: var(--ui-color-neutral-foreground);
   }
 
   &.tag-primary {
-    background: theme("colors.primary");
-    border-color: theme("colors.primary");
-    color: theme("colors.secondary");
-  }
-
-  &.tag-secondary {
-    background: theme("colors.secondary");
-    border-color: theme("colors.secondary");
-    color: #fff;
+    background: var(--ui-color-primary);
+    border-color: var(--ui-color-primary);
+    color: var(--ui-color-primary-foreground);
   }
 
   &.tag-danger {
-    background: theme("colors.danger");
-    border-color: theme("colors.danger");
-    color: #fff;
+    background: var(--ui-color-danger);
+    border-color: var(--ui-color-danger);
+    color: var(--ui-color-danger-foreground);
   }
 
   &.tag-success {
-    background: theme("colors.success");
-    border-color: theme("colors.success");
-    color: #fff;
+    background: var(--ui-color-success);
+    border-color: var(--ui-color-success);
+    color: var(--ui-color-success-foreground);
   }
 
   &.tag-warning {
-    background: theme("colors.warning");
-    border-color: theme("colors.warning");
-    color: #fff;
+    background: var(--ui-color-warning);
+    border-color: var(--ui-color-warning);
+    color: var(--ui-color-warning-foreground);
   }
 
   &.tag-info {
-    background: theme("colors.info");
-    border-color: theme("colors.info");
-    color: #fff;
+    background: var(--ui-color-info);
+    border-color: var(--ui-color-info);
+    color: var(--ui-color-info-foreground);
+  }
+
+  &.tag-outline {
+    background: transparent;
+    border-color: var(--tag-outline-border, var(--ui-color-input));
+    color: var(--tag-outline-color, inherit);
+  }
+
+  &.tag-outline.tag-neutral {
+    --tag-outline-border: var(--ui-color-input);
+    --tag-outline-color: var(--ui-color-foreground);
+  }
+
+  &.tag-outline.tag-primary {
+    --tag-outline-border: var(--ui-color-primary);
+    --tag-outline-color: var(--ui-color-primary-strong);
+  }
+
+  &.tag-outline.tag-danger {
+    --tag-outline-border: var(--ui-color-danger);
+    --tag-outline-color: var(--ui-color-danger-strong);
+  }
+
+  &.tag-outline.tag-success {
+    --tag-outline-border: var(--ui-color-success);
+    --tag-outline-color: var(--ui-color-success-strong);
+  }
+
+  &.tag-outline.tag-warning {
+    --tag-outline-border: var(--ui-color-warning);
+    --tag-outline-color: var(--ui-color-warning-strong);
+  }
+
+  &.tag-outline.tag-info {
+    --tag-outline-border: var(--ui-color-info);
+    --tag-outline-color: var(--ui-color-info-strong);
   }
 
   &.tag-soft {
-    &.tag-default {
-      background: theme("colors.gray.100");
-      border-color: theme("colors.gray.100");
-      color: theme("colors.gray.700");
+    &.tag-neutral {
+      background: var(--ui-color-surface-muted);
+      border-color: var(--ui-color-surface-muted);
+      color: var(--ui-color-foreground-secondary);
     }
 
     &.tag-primary {
-      background: theme("colors.primary-soft");
-      border-color: theme("colors.primary-soft");
-      color: theme("colors.secondary");
-    }
-
-    &.tag-secondary {
-      background: theme("colors.secondary-soft");
-      border-color: theme("colors.secondary-soft");
-      color: theme("colors.secondary");
+      background: var(--ui-color-primary-soft);
+      border-color: var(--ui-color-primary-soft);
+      color: var(--ui-color-primary-strong);
     }
 
     &.tag-danger {
-      background: theme("colors.danger-soft");
-      border-color: theme("colors.danger-soft");
-      color: theme("colors.danger-ink");
+      background: var(--ui-color-danger-soft);
+      border-color: var(--ui-color-danger-soft);
+      color: var(--ui-color-danger-strong);
     }
 
     &.tag-success {
-      background: theme("colors.success-soft");
-      border-color: theme("colors.success-soft");
-      color: theme("colors.success");
+      background: var(--ui-color-success-soft);
+      border-color: var(--ui-color-success-soft);
+      color: var(--ui-color-success-strong);
     }
 
     &.tag-warning {
-      background: theme("colors.warning-soft");
-      border-color: theme("colors.warning-soft");
-      color: theme("colors.warning");
+      background: var(--ui-color-warning-soft);
+      border-color: var(--ui-color-warning-soft);
+      color: var(--ui-color-warning-strong);
     }
 
     &.tag-info {
-      background: theme("colors.info-soft");
-      border-color: theme("colors.info-soft");
-      color: theme("colors.info");
+      background: var(--ui-color-info-soft);
+      border-color: var(--ui-color-info-soft);
+      color: var(--ui-color-info-strong);
     }
   }
 
   &.tag-checked {
-    &.tag-default {
-      background: theme("colors.gray.600");
-      border-color: theme("colors.gray.600");
-      color: #fff;
+    &.tag-neutral {
+      background: var(--ui-color-neutral);
+      border-color: var(--ui-color-neutral);
+      color: var(--ui-color-neutral-foreground);
     }
 
     &.tag-primary {
-      background: theme("colors.primary");
-      border-color: theme("colors.primary");
-      color: theme("colors.secondary");
-    }
-
-    &.tag-secondary {
-      background: theme("colors.secondary");
-      border-color: theme("colors.secondary");
-      color: #fff;
+      background: var(--ui-color-primary);
+      border-color: var(--ui-color-primary);
+      color: var(--ui-color-primary-foreground);
     }
 
     &.tag-danger {
-      background: theme("colors.danger");
-      border-color: theme("colors.danger");
-      color: #fff;
+      background: var(--ui-color-danger);
+      border-color: var(--ui-color-danger);
+      color: var(--ui-color-danger-foreground);
     }
 
     &.tag-success {
-      background: theme("colors.success");
-      border-color: theme("colors.success");
-      color: #fff;
+      background: var(--ui-color-success);
+      border-color: var(--ui-color-success);
+      color: var(--ui-color-success-foreground);
     }
 
     &.tag-warning {
-      background: theme("colors.warning");
-      border-color: theme("colors.warning");
-      color: #fff;
+      background: var(--ui-color-warning);
+      border-color: var(--ui-color-warning);
+      color: var(--ui-color-warning-foreground);
     }
 
     &.tag-info {
-      background: theme("colors.info");
-      border-color: theme("colors.info");
-      color: #fff;
+      background: var(--ui-color-info);
+      border-color: var(--ui-color-info);
+      color: var(--ui-color-info-foreground);
     }
   }
 
@@ -548,7 +697,11 @@ function getRelativeLuminance(hex: string): number {
 
   &.tag-custom.tag-checked {
     box-shadow: inset 0 0 0 2px
-      color-mix(in srgb, var(--tag-custom-fg, #fff) 45%, transparent);
+      color-mix(
+        in srgb,
+        var(--tag-custom-fg, var(--ui-color-foreground-inverse)) 45%,
+        transparent
+      );
   }
 
   &.tag-interactive {
@@ -558,9 +711,9 @@ function getRelativeLuminance(hex: string): number {
       filter: brightness(0.96);
     }
 
-    &.tag-default:hover {
-      background: theme("colors.gray.100");
-      border-color: theme("colors.gray.400");
+    &.tag-neutral:hover {
+      background: var(--ui-color-surface-muted);
+      border-color: var(--ui-color-foreground-muted);
       filter: none;
     }
 
@@ -569,7 +722,7 @@ function getRelativeLuminance(hex: string): number {
     }
 
     &:focus-visible {
-      outline: 2px solid theme("colors.primary-ink");
+      outline: 2px solid var(--ui-color-ring);
       outline-offset: 2px;
     }
   }

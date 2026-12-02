@@ -1,6 +1,6 @@
 import type { InjectionKey } from "vue";
 
-export type AvatarSize = "lg" | "md" | "sm" | "xs";
+export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 export interface AvatarProps {
   src?: string;

@@ -1,0 +1,35 @@
+{
+  "name": "@halo-dev/design-tokens",
+  "version": "2.28.0",
+  "description": "Halo UI design tokens and theme integrations",
+  "homepage": "https://github.com/halo-dev/halo/tree/main/ui/packages/design-tokens#readme",
+  "bugs": {
+    "url": "https://github.com/halo-dev/halo/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "@halo-dev",
+    "url": "https://github.com/halo-dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/halo-dev/halo.git",
+    "directory": "ui/packages/design-tokens"
+  },
+  "files": [
+    "src"
+  ],
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./tailwind.css": "./src/tailwind.css",
+    "./base.css": "./src/base.css",
+    "./unocss": {
+      "types": "./src/unocss.d.mts",
+      "import": "./src/unocss.mjs"
+    }
+  },
+  "scripts": {
+    "build": "node --check src/unocss.mjs && node src/check-sync.mjs"
+  }
+}

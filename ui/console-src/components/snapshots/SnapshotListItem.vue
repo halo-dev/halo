@@ -99,7 +99,7 @@ const isBase = computed(() => {
         {{ utils.date.timeAgo(snapshot.metadata.creationTimestamp) }}
       </div>
       <div class="inline-flex flex-none items-center space-x-3">
-        <VTag v-if="isReleased" theme="primary">
+        <VTag v-if="isReleased" color="primary">
           {{ $t("core.snapshots.status.released") }}
         </VTag>
         <VTag v-if="isHead">
@@ -127,7 +127,7 @@ const isBase = computed(() => {
         <VButton v-if="!isHead" size="xs" @click="handleRestore()">
           {{ $t("core.snapshots.operations.revert.button") }}
         </VButton>
-        <VButton v-if="!isBase" size="xs" type="danger" @click="handleDelete">
+        <VButton v-if="!isBase" size="xs" color="danger" @click="handleDelete">
           {{ $t("core.common.buttons.delete") }}
         </VButton>
       </div>

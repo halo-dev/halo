@@ -246,7 +246,7 @@ function onCreationModalClose() {
         v-permission="['system:roles:view']"
         :route="{ name: 'Roles' }"
         size="sm"
-        type="default"
+        color="neutral"
       >
         <template #icon>
           <IconShieldUser />
@@ -254,7 +254,7 @@ function onCreationModalClose() {
         {{ $t("core.user.actions.roles") }}
       </VButton>
       <HasPermission :permissions="['*']">
-        <VButton :route="{ name: 'AuthProviders' }" size="sm" type="default">
+        <VButton :route="{ name: 'AuthProviders' }" size="sm" color="neutral">
           <template #icon>
             <IconLockPasswordLine />
           </template>
@@ -263,7 +263,7 @@ function onCreationModalClose() {
       </HasPermission>
       <VButton
         v-permission="['system:users:manage']"
-        type="secondary"
+        color="primary"
         @click="creationModal = true"
       >
         <template #icon>
@@ -304,7 +304,7 @@ function onCreationModalClose() {
               </VButton>
               <VButton
                 v-permission="['*']"
-                type="danger"
+                color="danger"
                 @click="handleDeleteInBatch"
               >
                 {{ $t("core.common.buttons.delete") }}
@@ -400,7 +400,7 @@ function onCreationModalClose() {
               </VButton>
               <VButton
                 v-permission="['system:users:manage']"
-                type="secondary"
+                color="primary"
                 @click="creationModal = true"
               >
                 <template #icon>

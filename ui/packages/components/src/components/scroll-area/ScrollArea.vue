@@ -140,6 +140,11 @@ defineExpose({
 
   .v-scroll-area__viewport {
     @apply h-full w-full;
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-color-primary);
+      outline-offset: -2px;
+    }
   }
 
   .v-scroll-area__content {

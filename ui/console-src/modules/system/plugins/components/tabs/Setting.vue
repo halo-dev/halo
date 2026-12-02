@@ -90,7 +90,7 @@ const handleSaveConfigMap = async (data: object) => {
 };
 </script>
 <template>
-  <div class="rounded-b-base bg-white p-4">
+  <div class="rounded-b-base bg-surface p-4">
     <div>
       <FormKit
         v-if="group && formSchema && currentConfigMapGroupData"
@@ -111,12 +111,12 @@ const handleSaveConfigMap = async (data: object) => {
 
     <StickyBlock
       v-permission="['system:plugins:manage']"
-      class="rounded-b-base -mx-4 -mb-4 rounded-t-lg bg-white p-4 pt-5"
+      class="rounded-b-base bg-surface -mx-4 -mb-4 rounded-t-lg p-4 pt-5"
       position="bottom"
     >
       <VButton
         :loading="saving"
-        type="secondary"
+        color="primary"
         @click="$formkit.submit(group || '')"
       >
         {{ $t("core.common.buttons.save") }}

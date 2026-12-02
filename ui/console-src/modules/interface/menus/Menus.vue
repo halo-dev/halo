@@ -249,7 +249,6 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
                   <VButton
                     v-permission="['system:menus:manage']"
                     size="xs"
-                    type="default"
                     @click="menuItemEditingModal = true"
                   >
                     {{ $t("core.common.buttons.new") }}
@@ -271,7 +270,7 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
                   </VButton>
                   <VButton
                     v-permission="['system:menus:manage']"
-                    type="secondary"
+                    color="primary"
                     @click="menuItemEditingModal = true"
                   >
                     <template #icon>
