@@ -19,6 +19,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VSpace,
 } from "@halo-dev/components";
@@ -181,37 +182,39 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
     @close="pluginInstallationModalVisible = false"
   />
 
-  <VPageHeader :title="$t('core.plugin.title')">
-    <template #icon>
-      <IconPlug />
-    </template>
-    <template #actions>
-      <HasPermission :permissions="['*']">
-        <VButton
-          size="sm"
-          @click="$router.push({ name: 'PluginExtensionPointSettings' })"
-        >
-          <template #icon>
-            <IconSettings />
-          </template>
-          {{ $t("core.plugin.actions.extension-point-settings") }}
-        </VButton>
-      </HasPermission>
-
-      <VButton
-        v-permission="['system:plugins:manage']"
-        color="primary"
-        @click="pluginInstallationModalVisible = true"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.plugin.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconPlug />
         </template>
-        {{ $t("core.common.buttons.install") }}
-      </VButton>
-    </template>
-  </VPageHeader>
+        <template #actions>
+          <HasPermission :permissions="['*']">
+            <VButton
+              size="sm"
+              @click="$router.push({ name: 'PluginExtensionPointSettings' })"
+            >
+              <template #icon>
+                <IconSettings />
+              </template>
+              {{ $t("core.plugin.actions.extension-point-settings") }}
+            </VButton>
+          </HasPermission>
 
-  <div class="m-0 md:m-4">
+          <VButton
+            v-permission="['system:plugins:manage']"
+            color="primary"
+            @click="pluginInstallationModalVisible = true"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.install") }}
+          </VButton>
+        </template>
+      </VPageHeader>
+    </template>
+
     <VCard flush>
       <template #toolbar>
         <div
@@ -402,5 +405,5 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
         </div>
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

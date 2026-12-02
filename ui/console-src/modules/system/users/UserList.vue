@@ -16,6 +16,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
@@ -237,44 +238,50 @@ function onCreationModalClose() {
 <template>
   <UserCreationModal v-if="creationModal" @close="onCreationModalClose" />
 
-  <VPageHeader :title="$t('core.user.title')">
-    <template #icon>
-      <IconUserSettings />
-    </template>
-    <template #actions>
-      <VButton
-        v-permission="['system:roles:view']"
-        :route="{ name: 'Roles' }"
-        size="sm"
-        color="neutral"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.user.title')">
         <template #icon>
-          <IconShieldUser />
+          <IconUserSettings />
         </template>
-        {{ $t("core.user.actions.roles") }}
-      </VButton>
-      <HasPermission :permissions="['*']">
-        <VButton :route="{ name: 'AuthProviders' }" size="sm" color="neutral">
-          <template #icon>
-            <IconLockPasswordLine />
-          </template>
-          {{ $t("core.user.actions.identity_authentication") }}
-        </VButton>
-      </HasPermission>
-      <VButton
-        v-permission="['system:users:manage']"
-        color="primary"
-        @click="creationModal = true"
-      >
-        <template #icon>
-          <IconAddCircle />
+        <template #actions>
+          <VButton
+            v-permission="['system:roles:view']"
+            :route="{ name: 'Roles' }"
+            size="sm"
+            color="neutral"
+          >
+            <template #icon>
+              <IconShieldUser />
+            </template>
+            {{ $t("core.user.actions.roles") }}
+          </VButton>
+          <HasPermission :permissions="['*']">
+            <VButton
+              :route="{ name: 'AuthProviders' }"
+              size="sm"
+              color="neutral"
+            >
+              <template #icon>
+                <IconLockPasswordLine />
+              </template>
+              {{ $t("core.user.actions.identity_authentication") }}
+            </VButton>
+          </HasPermission>
+          <VButton
+            v-permission="['system:users:manage']"
+            color="primary"
+            @click="creationModal = true"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.new") }}
+          </VButton>
         </template>
-        {{ $t("core.common.buttons.new") }}
-      </VButton>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -445,5 +452,5 @@ function onCreationModalClose() {
         />
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

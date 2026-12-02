@@ -9,6 +9,7 @@ import {
   IconSettings,
   VButton,
   VCard,
+  VPageShell,
   VPageHeader,
 } from "@halo-dev/components";
 import { useQuery } from "@tanstack/vue-query";
@@ -59,19 +60,21 @@ watch(
 </script>
 
 <template>
-  <VPageHeader :title="$t('core.plugin.extension-settings.title')">
-    <template #icon>
-      <IconSettings />
+  <VPageShell fill>
+    <template #header>
+      <VPageHeader :title="$t('core.plugin.extension-settings.title')">
+        <template #icon>
+          <IconSettings />
+        </template>
+        <template #actions>
+          <VButton size="sm" @click="$router.back()">
+            {{ $t("core.common.buttons.back") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-    <template #actions>
-      <VButton size="sm" @click="$router.back()">
-        {{ $t("core.common.buttons.back") }}
-      </VButton>
-    </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
-    <VCard style="height: calc(100vh - 5.5rem)" flush :body-class="['h-full']">
+    <VCard full-height flush :body-class="['h-full']">
       <div class="flex h-full divide-x">
         <div class="w-72 flex-none">
           <div
@@ -144,5 +147,5 @@ watch(
         </div>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

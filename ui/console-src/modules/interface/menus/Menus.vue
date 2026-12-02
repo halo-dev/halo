@@ -14,6 +14,7 @@ import {
   VDropdownItem,
   VEmpty,
   VLoading,
+  VPageShell,
   VPageHeader,
   VSpace,
   VStatusDot,
@@ -223,14 +224,17 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
     @close="onMenuItemEditingModalClose"
     @saved="onMenuItemSaved"
   />
-  <VPageHeader :title="$t('core.menu.title')">
-    <template #icon>
-      <IconListSettings />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.menu.title')">
+        <template #icon>
+          <IconListSettings />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
-  <div class="m-0 md:m-4">
+
     <div class="flex flex-col gap-4 sm:flex-row">
-      <div class="w-96 flex-none">
+      <div class="w-full flex-none sm:w-96">
         <MenuList v-model:selected-menu="selectedMenu" />
       </div>
       <div class="min-w-0 flex-1 shrink">
@@ -372,7 +376,7 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
         </VCard>
       </div>
     </div>
-  </div>
+  </VPageShell>
 </template>
 <style scoped>
 @reference "../../../../src/styles/tailwind.css";

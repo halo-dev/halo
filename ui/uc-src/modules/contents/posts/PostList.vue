@@ -11,6 +11,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
@@ -96,21 +97,23 @@ const {
 </script>
 
 <template>
-  <VPageHeader :title="$t('core.uc_post.title')">
-    <template #icon>
-      <IconBookRead />
-    </template>
-    <template #actions>
-      <VButton :route="{ name: 'PostEditor' }" color="primary">
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.uc_post.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconBookRead />
         </template>
-        {{ $t("core.common.buttons.new") }}
-      </VButton>
+        <template #actions>
+          <VButton :route="{ name: 'PostEditor' }" color="primary">
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.new") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -196,5 +199,5 @@ const {
         />
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

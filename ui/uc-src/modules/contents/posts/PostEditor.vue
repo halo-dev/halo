@@ -11,6 +11,7 @@ import {
   IconSettings,
   Toast,
   VButton,
+  VPageShell,
   VPageHeader,
 } from "@halo-dev/components";
 import type { EditorProvider } from "@halo-dev/ui-shared";
@@ -510,68 +511,73 @@ useSessionKeepAlive();
 </script>
 
 <template>
-  <VPageHeader :title="$t('core.post.title')">
-    <template #icon>
-      <IconBookRead />
+  <VPageShell fill bleed>
+    <template #header>
+      <VPageHeader :title="$t('core.post.title')">
+        <template #icon>
+          <IconBookRead />
+        </template>
+        <template #actions>
+          <EditorProviderSelector
+            v-if="editorProviders.length > 1"
+            :provider="currentEditorProvider"
+            :allow-forced-select="!isUpdateMode"
+            @select="handleChangeEditorProvider"
+          />
+          <VButton
+            size="sm"
+            :loading="isSaving && !isPublishing"
+            @click="handleSaveClick"
+          >
+            <template #icon>
+              <IconSave />
+            </template>
+            {{ $t("core.common.buttons.save") }}
+          </VButton>
+          <VButton
+            v-if="isUpdateMode"
+            size="sm"
+            @click="handleOpenPostSettingEditModal"
+          >
+            <template #icon>
+              <IconSettings />
+            </template>
+            {{ $t("core.common.buttons.setting") }}
+          </VButton>
+          <HasPermission :permissions="['uc:posts:publish']">
+            <VButton
+              :loading="isPublishing"
+              color="primary"
+              @click="handlePublishClick"
+            >
+              <template #icon>
+                <IconSendPlaneFill />
+              </template>
+              {{ $t("core.common.buttons.publish") }}
+            </VButton>
+          </HasPermission>
+        </template>
+      </VPageHeader>
     </template>
-    <template #actions>
-      <EditorProviderSelector
-        v-if="editorProviders.length > 1"
-        :provider="currentEditorProvider"
-        :allow-forced-select="!isUpdateMode"
-        @select="handleChangeEditorProvider"
+
+    <div class="editor h-full overflow-hidden border-t">
+      <component
+        :is="currentEditorProvider.component"
+        v-if="currentEditorProvider"
+        v-model:raw="content.raw"
+        v-model:content="content.content"
+        v-model:title="formState.spec.title"
+        v-model:cover="formState.spec.cover"
+        :upload="canManageAttachments ? handleUpload : undefined"
+        :upload-image="handleUploadImage"
+        :match-attachment-permalinks="
+          canManageAttachments ? handleMatchAttachmentPermalinks : undefined
+        "
+        class="h-full"
+        @update="handleSetContentCache"
       />
-      <VButton
-        size="sm"
-        :loading="isSaving && !isPublishing"
-        @click="handleSaveClick"
-      >
-        <template #icon>
-          <IconSave />
-        </template>
-        {{ $t("core.common.buttons.save") }}
-      </VButton>
-      <VButton
-        v-if="isUpdateMode"
-        size="sm"
-        @click="handleOpenPostSettingEditModal"
-      >
-        <template #icon>
-          <IconSettings />
-        </template>
-        {{ $t("core.common.buttons.setting") }}
-      </VButton>
-      <HasPermission :permissions="['uc:posts:publish']">
-        <VButton
-          :loading="isPublishing"
-          color="primary"
-          @click="handlePublishClick"
-        >
-          <template #icon>
-            <IconSendPlaneFill />
-          </template>
-          {{ $t("core.common.buttons.publish") }}
-        </VButton>
-      </HasPermission>
-    </template>
-  </VPageHeader>
-  <div class="editor border-t" style="height: calc(100vh - 3.5rem)">
-    <component
-      :is="currentEditorProvider.component"
-      v-if="currentEditorProvider"
-      v-model:raw="content.raw"
-      v-model:content="content.content"
-      v-model:title="formState.spec.title"
-      v-model:cover="formState.spec.cover"
-      :upload="canManageAttachments ? handleUpload : undefined"
-      :upload-image="handleUploadImage"
-      :match-attachment-permalinks="
-        canManageAttachments ? handleMatchAttachmentPermalinks : undefined
-      "
-      class="h-full"
-      @update="handleSetContentCache"
-    />
-  </div>
+    </div>
+  </VPageShell>
 
   <PostCreationModal
     v-if="postPublishModal"

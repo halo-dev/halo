@@ -3,6 +3,7 @@ import {
   IconDashboard,
   IconSettings,
   VButton,
+  VPageShell,
   VPageHeader,
 } from "@halo-dev/components";
 import type { DashboardWidgetDefinition } from "@halo-dev/ui-shared";
@@ -33,42 +34,50 @@ provide<ComputedRef<DashboardWidgetDefinition[]>>(
 );
 </script>
 <template>
-  <VPageHeader :title="$t('core.dashboard.title')">
-    <template #icon>
-      <IconDashboard />
-    </template>
-    <template #actions>
-      <VButton
-        color="primary"
-        @click="$router.push({ name: 'DashboardDesigner' })"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.dashboard.title')">
         <template #icon>
-          <IconSettings />
+          <IconDashboard />
         </template>
-        {{ $t("core.dashboard.actions.setting") }}
-      </VButton>
+        <template #actions>
+          <VButton
+            color="primary"
+            @click="$router.push({ name: 'DashboardDesigner' })"
+          >
+            <template #icon>
+              <IconSettings />
+            </template>
+            {{ $t("core.dashboard.actions.setting") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="dashboard m-4">
-    <grid-layout
-      :layout="toRaw(data?.layout || [])"
-      :responsive-layouts="data?.layouts"
-      :col-num="12"
-      :is-draggable="false"
-      :is-resizable="false"
-      :margin="[10, 10]"
-      :responsive="true"
-      :row-height="30"
-      :use-css-transforms="true"
-      :vertical-compact="true"
-      :breakpoints="{ lg: 1200, md: 996, sm: 768, xs: 480 }"
-      :cols="{ lg: 12, md: 12, sm: 6, xs: 4 }"
-      @breakpoint-changed="breakpointChangedEvent"
-    >
-      <WidgetViewItem v-for="item in data?.layout" :key="item.i" :item="item" />
-    </grid-layout>
-  </div>
+    <div class="dashboard">
+      <grid-layout
+        :layout="toRaw(data?.layout || [])"
+        :responsive-layouts="data?.layouts"
+        :col-num="12"
+        :is-draggable="false"
+        :is-resizable="false"
+        :margin="[10, 10]"
+        :responsive="true"
+        :row-height="30"
+        :use-css-transforms="true"
+        :vertical-compact="true"
+        :breakpoints="{ lg: 1200, md: 996, sm: 768, xs: 480 }"
+        :cols="{ lg: 12, md: 12, sm: 6, xs: 4 }"
+        @breakpoint-changed="breakpointChangedEvent"
+      >
+        <WidgetViewItem
+          v-for="item in data?.layout"
+          :key="item.i"
+          :item="item"
+        />
+      </grid-layout>
+    </div>
+  </VPageShell>
 </template>
 
 <style scoped>

@@ -10,6 +10,7 @@ import {
   VCard,
   VEmpty,
   VLoading,
+  VPageShell,
   VPageHeader,
   VScrollArea,
   VSegmentedControl,
@@ -731,193 +732,205 @@ function handleMarkAllAsRead() {
 </script>
 
 <template>
-  <VPageHeader :title="$t('core.uc_notification.title')">
-    <template #icon>
-      <IconNotificationBadgeLine />
+  <VPageShell fill>
+    <template #header>
+      <VPageHeader :title="$t('core.uc_notification.title')">
+        <template #icon>
+          <IconNotificationBadgeLine />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
-  <div class="m-0 flex flex-col md:m-4" style="height: calc(100vh - 5.5rem)">
-    <div class="mb-3 flex-none px-4 pt-4 md:px-0 md:pt-0">
-      <VSegmentedControl
-        v-model="activeTab"
-        :aria-label="$t('core.uc_notification.title')"
-        :options="notificationTabs"
-        @change="selectedNotificationName = undefined"
-      />
-    </div>
-    <VCard class="min-h-0 flex-1" flush :body-class="['h-full']">
-      <div class="grid h-full grid-cols-12 divide-y sm:divide-x sm:divide-y-0">
-        <div
-          class="relative col-span-12 flex h-full flex-col overflow-hidden sm:col-span-6 lg:col-span-5 xl:col-span-3"
-        >
-          <div class="sticky top-0 z-10 flex-none">
-            <div
-              class="flex items-center justify-start gap-2 border-b border-gray-100 px-4 py-2"
-            >
-              <!-- Normal mode actions -->
-              <template v-if="!isSelectMode">
-                <VButton
-                  :label="
-                    $t('core.uc_notification.operations.select_mode.tooltip')
-                  "
-                  variant="ghost"
-                  shape="circle"
-                  size="sm"
-                  :disabled="!notifications.length"
-                  @click="toggleSelectMode"
-                >
-                  <template #icon>
-                    <RiCheckboxMultipleLine />
-                  </template>
-                </VButton>
-                <VButton
-                  v-if="activeTab === 'unread'"
-                  :label="
-                    $t(
-                      'core.uc_notification.operations.mark_all_as_read.tooltip'
-                    )
-                  "
-                  variant="ghost"
-                  shape="circle"
-                  size="sm"
-                  :disabled="!notifications.length"
-                  @click="handleMarkAllAsRead"
-                >
-                  <template #icon>
-                    <RiCheckDoubleLine />
-                  </template>
-                </VButton>
-                <VButton
-                  :label="
-                    $t('core.uc_notification.operations.delete_all.tooltip')
-                  "
-                  class="group"
-                  variant="ghost"
-                  shape="circle"
-                  size="sm"
-                  :disabled="!notifications.length"
-                  @click="handleDeleteNotifications"
-                >
-                  <template #icon>
-                    <IconDeleteBin class="group-hover:text-red-600" />
-                  </template>
-                </VButton>
-              </template>
 
-              <!-- Select mode actions -->
-              <template v-else>
-                <VButton
-                  :label="
-                    $t('core.uc_notification.operations.select_all.tooltip')
-                  "
-                  variant="ghost"
-                  shape="circle"
-                  size="sm"
-                  @click="handleSelectAll"
-                >
-                  <template #icon>
-                    <RiCheckboxMultipleFill />
-                  </template>
-                </VButton>
-                <VButton
-                  :label="
-                    $t(
-                      'core.uc_notification.operations.delete_selected.tooltip'
-                    )
-                  "
-                  class="group"
-                  variant="ghost"
-                  shape="circle"
-                  size="sm"
-                  :disabled="selectedNames.size === 0"
-                  @click="handleDeleteSelected"
-                >
-                  <template #icon>
-                    <IconDeleteBin class="group-hover:text-red-600" />
-                  </template>
-                </VButton>
-                <VButton
-                  :label="
-                    $t(
-                      'core.uc_notification.operations.exit_select_mode.tooltip'
-                    )
-                  "
-                  variant="ghost"
-                  shape="circle"
-                  size="sm"
-                  @click="toggleSelectMode"
-                >
-                  <template #icon>
-                    <IconClose />
-                  </template>
-                </VButton>
-              </template>
-            </div>
-          </div>
-          <VScrollArea ref="scrollArea" class="h-full w-full flex-1">
-            <VLoading v-if="isLoading" />
-            <Transition v-else-if="!notifications.length" appear name="fade">
-              <VEmpty
-                :title="`${
-                  activeTab === 'unread'
-                    ? $t('core.uc_notification.empty.titles.unread')
-                    : $t('core.uc_notification.empty.titles.read')
-                }`"
+    <div class="flex h-full min-h-0 flex-col">
+      <div class="mb-3 flex-none">
+        <VSegmentedControl
+          v-model="activeTab"
+          :aria-label="$t('core.uc_notification.title')"
+          :options="notificationTabs"
+          @change="selectedNotificationName = undefined"
+        />
+      </div>
+      <VCard class="min-h-0 flex-1" flush :body-class="['h-full']">
+        <div
+          class="grid h-full grid-cols-12 divide-y sm:divide-x sm:divide-y-0"
+        >
+          <div
+            class="relative col-span-12 flex h-full flex-col overflow-hidden sm:col-span-6 lg:col-span-5 xl:col-span-3"
+          >
+            <div class="sticky top-0 z-10 flex-none">
+              <div
+                class="flex items-center justify-start gap-2 border-b border-gray-100 px-4 py-2"
               >
-                <template #actions>
-                  <VButton :loading="isFetching && !isLoading" @click="refetch">
-                    {{ $t("core.common.buttons.refresh") }}
+                <!-- Normal mode actions -->
+                <template v-if="!isSelectMode">
+                  <VButton
+                    :label="
+                      $t('core.uc_notification.operations.select_mode.tooltip')
+                    "
+                    variant="ghost"
+                    shape="circle"
+                    size="sm"
+                    :disabled="!notifications.length"
+                    @click="toggleSelectMode"
+                  >
+                    <template #icon>
+                      <RiCheckboxMultipleLine />
+                    </template>
+                  </VButton>
+                  <VButton
+                    v-if="activeTab === 'unread'"
+                    :label="
+                      $t(
+                        'core.uc_notification.operations.mark_all_as_read.tooltip'
+                      )
+                    "
+                    variant="ghost"
+                    shape="circle"
+                    size="sm"
+                    :disabled="!notifications.length"
+                    @click="handleMarkAllAsRead"
+                  >
+                    <template #icon>
+                      <RiCheckDoubleLine />
+                    </template>
+                  </VButton>
+                  <VButton
+                    :label="
+                      $t('core.uc_notification.operations.delete_all.tooltip')
+                    "
+                    class="group"
+                    variant="ghost"
+                    shape="circle"
+                    size="sm"
+                    :disabled="!notifications.length"
+                    @click="handleDeleteNotifications"
+                  >
+                    <template #icon>
+                      <IconDeleteBin class="group-hover:text-red-600" />
+                    </template>
                   </VButton>
                 </template>
-              </VEmpty>
-            </Transition>
-            <Transition v-else appear name="fade">
-              <ul
-                class="relative box-border w-full"
-                role="list"
-                :style="{ height: `${totalSize}px` }"
-              >
-                <li
-                  v-for="row in virtualRows"
-                  :key="row.notification.metadata.name"
-                  :ref="measureElement"
-                  :data-index="row.index"
-                  class="absolute top-0 left-0 w-full"
-                  :class="{ 'border-t border-gray-100': row.index > 0 }"
-                  :style="{ transform: `translateY(${row.start}px)` }"
-                  @click="handleItemClick(row.notification, row.index, $event)"
-                >
-                  <NotificationListItem
-                    :notification="row.notification"
-                    :is-selected="
-                      !isSelectMode &&
-                      selectedNotificationName ===
-                        row.notification.metadata.name
+
+                <!-- Select mode actions -->
+                <template v-else>
+                  <VButton
+                    :label="
+                      $t('core.uc_notification.operations.select_all.tooltip')
                     "
-                    :is-select-mode="isSelectMode"
-                    :is-checked="
-                      selectedNames.has(row.notification.metadata.name)
+                    variant="ghost"
+                    shape="circle"
+                    size="sm"
+                    @click="handleSelectAll"
+                  >
+                    <template #icon>
+                      <RiCheckboxMultipleFill />
+                    </template>
+                  </VButton>
+                  <VButton
+                    :label="
+                      $t(
+                        'core.uc_notification.operations.delete_selected.tooltip'
+                      )
                     "
-                    @read="handleMarkAsRead"
-                    @delete="handleDeleteNotification"
-                  />
-                </li>
-              </ul>
-            </Transition>
-            <VLoading v-if="isFetchingNextPage" />
-            <div v-if="loadMoreFailed" class="flex justify-center p-4">
-              <VButton size="sm" @click="retryLoadMore">
-                {{ $t("core.common.buttons.retry") }}
-              </VButton>
+                    class="group"
+                    variant="ghost"
+                    shape="circle"
+                    size="sm"
+                    :disabled="selectedNames.size === 0"
+                    @click="handleDeleteSelected"
+                  >
+                    <template #icon>
+                      <IconDeleteBin class="group-hover:text-red-600" />
+                    </template>
+                  </VButton>
+                  <VButton
+                    :label="
+                      $t(
+                        'core.uc_notification.operations.exit_select_mode.tooltip'
+                      )
+                    "
+                    variant="ghost"
+                    shape="circle"
+                    size="sm"
+                    @click="toggleSelectMode"
+                  >
+                    <template #icon>
+                      <IconClose />
+                    </template>
+                  </VButton>
+                </template>
+              </div>
             </div>
-          </VScrollArea>
+            <VScrollArea ref="scrollArea" class="h-full w-full flex-1">
+              <VLoading v-if="isLoading" />
+              <Transition v-else-if="!notifications.length" appear name="fade">
+                <VEmpty
+                  :title="`${
+                    activeTab === 'unread'
+                      ? $t('core.uc_notification.empty.titles.unread')
+                      : $t('core.uc_notification.empty.titles.read')
+                  }`"
+                >
+                  <template #actions>
+                    <VButton
+                      :loading="isFetching && !isLoading"
+                      @click="refetch"
+                    >
+                      {{ $t("core.common.buttons.refresh") }}
+                    </VButton>
+                  </template>
+                </VEmpty>
+              </Transition>
+              <Transition v-else appear name="fade">
+                <ul
+                  class="relative box-border w-full"
+                  role="list"
+                  :style="{ height: `${totalSize}px` }"
+                >
+                  <li
+                    v-for="row in virtualRows"
+                    :key="row.notification.metadata.name"
+                    :ref="measureElement"
+                    :data-index="row.index"
+                    class="absolute top-0 left-0 w-full"
+                    :class="{ 'border-t border-gray-100': row.index > 0 }"
+                    :style="{ transform: `translateY(${row.start}px)` }"
+                    @click="
+                      handleItemClick(row.notification, row.index, $event)
+                    "
+                  >
+                    <NotificationListItem
+                      :notification="row.notification"
+                      :is-selected="
+                        !isSelectMode &&
+                        selectedNotificationName ===
+                          row.notification.metadata.name
+                      "
+                      :is-select-mode="isSelectMode"
+                      :is-checked="
+                        selectedNames.has(row.notification.metadata.name)
+                      "
+                      @read="handleMarkAsRead"
+                      @delete="handleDeleteNotification"
+                    />
+                  </li>
+                </ul>
+              </Transition>
+              <VLoading v-if="isFetchingNextPage" />
+              <div v-if="loadMoreFailed" class="flex justify-center p-4">
+                <VButton size="sm" @click="retryLoadMore">
+                  {{ $t("core.common.buttons.retry") }}
+                </VButton>
+              </div>
+            </VScrollArea>
+          </div>
+          <div
+            class="col-span-12 min-h-0 sm:col-span-6 lg:col-span-7 xl:col-span-9"
+          >
+            <NotificationContent :notification="selectedNotification" />
+          </div>
         </div>
-        <div
-          class="col-span-12 min-h-0 sm:col-span-6 lg:col-span-7 xl:col-span-9"
-        >
-          <NotificationContent :notification="selectedNotification" />
-        </div>
-      </div>
-    </VCard>
-  </div>
+      </VCard>
+    </div>
+  </VPageShell>
 </template>

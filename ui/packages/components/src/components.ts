@@ -16,6 +16,7 @@ export * from "./components/header";
 export * from "./components/loading";
 export * from "./components/menu";
 export * from "./components/modal";
+export * from "./components/page-shell";
 export * from "./components/pagination";
 export * from "./components/popover";
 export * from "./components/scroll-area";

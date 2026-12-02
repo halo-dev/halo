@@ -16,6 +16,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
@@ -279,32 +280,34 @@ watch(selectedPageNames, (newValue) => {
     </template>
   </SinglePageSettingModal>
 
-  <VPageHeader :title="$t('core.page.title')">
-    <template #icon>
-      <IconPages />
-    </template>
-    <template #actions>
-      <VButton
-        v-permission="['system:singlepages:view']"
-        :route="{ name: 'DeletedSinglePages' }"
-        size="sm"
-      >
-        {{ $t("core.page.actions.recycle_bin") }}
-      </VButton>
-      <VButton
-        v-permission="['system:singlepages:manage']"
-        :route="{ name: 'SinglePageEditor' }"
-        color="primary"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.page.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconPages />
         </template>
-        {{ $t("core.common.buttons.new") }}
-      </VButton>
+        <template #actions>
+          <VButton
+            v-permission="['system:singlepages:view']"
+            :route="{ name: 'DeletedSinglePages' }"
+            size="sm"
+          >
+            {{ $t("core.page.actions.recycle_bin") }}
+          </VButton>
+          <VButton
+            v-permission="['system:singlepages:manage']"
+            :route="{ name: 'SinglePageEditor' }"
+            color="primary"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.new") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -458,5 +461,5 @@ watch(selectedPageNames, (newValue) => {
         />
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

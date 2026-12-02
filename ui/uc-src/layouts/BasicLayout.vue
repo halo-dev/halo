@@ -163,6 +163,13 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
     padding-bottom: 0;
   }
 
+  &:has(> .v-page--fill) {
+    height: 100vh;
+    height: calc(100dvh - env(safe-area-inset-bottom));
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .main-content__footer {
     margin-top: auto;
     padding: 1rem;

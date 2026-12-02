@@ -461,3 +461,15 @@
   color: var(--ui-color-foreground);
   background-color: var(--ui-color-primary-soft);
 }
+
+:root {
+  --ui-page-padding-block: 0.75rem;
+  --ui-page-padding-inline: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --ui-page-padding-block: 1rem;
+    --ui-page-padding-inline: 1rem;
+  }
+}

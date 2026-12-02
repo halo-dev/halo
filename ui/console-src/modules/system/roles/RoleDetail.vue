@@ -8,6 +8,7 @@ import {
   VCard,
   VDescription,
   VDescriptionItem,
+  VPageShell,
   VPageHeader,
   VTabbar,
   VTag,
@@ -93,12 +94,15 @@ const handleUpdateRole = async () => {
 };
 </script>
 <template>
-  <VPageHeader :title="$t('core.role.detail.title')">
-    <template #icon>
-      <IconShieldUser />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.role.detail.title')">
+        <template #icon>
+          <IconShieldUser />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
-  <div class="m-0 md:m-4">
+
     <VCard flush>
       <template #header>
         <VTabbar
@@ -286,5 +290,5 @@ const handleUpdateRole = async () => {
         </div>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

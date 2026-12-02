@@ -497,6 +497,7 @@
         "VMenuItem",
         "VMenuLabel",
         "VModal",
+        "VPageShell",
         "VPageHeader",
         "VPagination",
         "VPopover",
