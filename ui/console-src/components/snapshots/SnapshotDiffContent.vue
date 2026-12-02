@@ -236,15 +236,15 @@ const handleDiffScroll = () => {
           <VTooltipComponent theme="dropdown" :triggers="['hover']">
             <IconInformation class="size-4" />
             <template #popper>
-              <div class="w-52">
+              <div class="w-52 p-2">
                 <ul class="flex flex-col gap-2">
-                  <li class="bg-danger-soft rounded px-1 py-0.5 line-through">
+                  <li class="bg-danger-soft rounded px-2 py-1 line-through">
                     {{ $t("core.snapshots.diff_mode.legend.removed") }}
                   </li>
-                  <li class="bg-success-soft rounded px-1 py-0.5">
+                  <li class="bg-success-soft rounded px-2 py-1">
                     {{ $t("core.snapshots.diff_mode.legend.added") }}
                   </li>
-                  <li class="bg-info-soft rounded px-1 py-0.5">
+                  <li class="bg-info-soft rounded px-2 py-1">
                     {{ $t("core.snapshots.diff_mode.legend.modified") }}
                   </li>
                 </ul>
