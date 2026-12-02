@@ -66,7 +66,9 @@ const style = computed((): CSSProperties | undefined => {
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .status-dot-wrapper {
   --status-dot-color: theme("colors.gray.600");
 
@@ -83,7 +85,7 @@ const style = computed((): CSSProperties | undefined => {
   }
 
   .status-dot-text {
-    @apply whitespace-nowrap text-xs text-gray-500;
+    @apply text-xs whitespace-nowrap text-gray-500;
   }
 
   .status-dot-label {

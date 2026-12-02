@@ -73,7 +73,9 @@ const styles = computed<CSSProperties>(() => {
   <component :is="as" :class="classes" :style="styles" aria-hidden="true" />
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 :where(.skeleton) {
   --v-skeleton-bg: theme("colors.gray.100");
   --v-skeleton-highlight: theme("colors.gray.200");

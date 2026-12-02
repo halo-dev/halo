@@ -137,7 +137,9 @@ const contentStyles = computed<CSSProperties>(() => {
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .description-item-wrapper {
   @apply bg-white;
 
@@ -146,7 +148,7 @@ const contentStyles = computed<CSSProperties>(() => {
   }
 
   .description-item__content {
-    @apply mt-1 min-w-0 break-words text-sm text-gray-900;
+    @apply mt-1 min-w-0 text-sm break-words text-gray-900;
   }
 
   &.description-layout-horizontal {
@@ -201,10 +203,52 @@ const contentStyles = computed<CSSProperties>(() => {
     @apply items-center;
   }
 
-  @for $i from 1 through 12 {
-    &.description-item--span-#{$i} {
-      grid-column: span #{$i};
-    }
+  &.description-item--span-1 {
+    grid-column: span 1;
+  }
+
+  &.description-item--span-2 {
+    grid-column: span 2;
+  }
+
+  &.description-item--span-3 {
+    grid-column: span 3;
+  }
+
+  &.description-item--span-4 {
+    grid-column: span 4;
+  }
+
+  &.description-item--span-5 {
+    grid-column: span 5;
+  }
+
+  &.description-item--span-6 {
+    grid-column: span 6;
+  }
+
+  &.description-item--span-7 {
+    grid-column: span 7;
+  }
+
+  &.description-item--span-8 {
+    grid-column: span 8;
+  }
+
+  &.description-item--span-9 {
+    grid-column: span 9;
+  }
+
+  &.description-item--span-10 {
+    grid-column: span 10;
+  }
+
+  &.description-item--span-11 {
+    grid-column: span 11;
+  }
+
+  &.description-item--span-12 {
+    grid-column: span 12;
   }
 
   &.description-item--xs {
@@ -234,7 +278,7 @@ const contentStyles = computed<CSSProperties>(() => {
   }
 
   &.description-item--bordered {
-    @apply border-b border-r border-gray-100;
+    @apply border-r border-b border-gray-100;
     padding: 0;
 
     .description-item__label {

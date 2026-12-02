@@ -138,7 +138,9 @@ onMounted(updateStuck);
   </header>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .page-header {
   --page-header-bg: theme("colors.white");
   --page-header-text: theme("colors.gray.800");
@@ -158,21 +160,21 @@ onMounted(updateStuck);
   color: var(--page-header-text);
   background-color: var(--page-header-bg);
 
-  &--bordered {
+  &.page-header--bordered {
     border-bottom: 1px solid var(--page-header-border);
   }
 
-  &--sticky {
+  &.page-header--sticky {
     position: sticky;
     top: 0;
     z-index: 10;
   }
 
-  &--stuck {
+  &.page-header--stuck {
     box-shadow: 0 8px 18px -12px rgba(16, 24, 40, 0.35);
   }
 
-  &__leading {
+  .page-header__leading {
     display: flex;
     align-items: center;
     gap: theme("spacing.2");
@@ -180,15 +182,15 @@ onMounted(updateStuck);
     min-width: 0;
   }
 
-  &__icon {
+  .page-header__icon {
     display: inline-grid;
     place-items: center;
     flex: none;
-    // Match the title so `1em` icon slots keep their previous size.
+    /* Match the title so `1em` icon slots keep their previous size. */
     font-size: 1.25rem;
   }
 
-  &__titles {
+  .page-header__titles {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -196,14 +198,14 @@ onMounted(updateStuck);
     min-width: 0;
   }
 
-  &__titleline {
+  .page-header__titleline {
     display: flex;
     align-items: center;
     gap: theme("spacing.2");
     min-width: 0;
   }
 
-  &__title {
+  .page-header__title {
     margin: 0;
     min-width: 0;
     font-size: 1.25rem;
@@ -215,7 +217,7 @@ onMounted(updateStuck);
     text-overflow: ellipsis;
   }
 
-  &__subtitle {
+  .page-header__subtitle {
     margin: 0;
     min-width: 0;
     font-size: 0.75rem;
@@ -226,18 +228,18 @@ onMounted(updateStuck);
     text-overflow: ellipsis;
   }
 
-  &__tags {
+  .page-header__tags {
     display: flex;
     align-items: center;
     gap: theme("spacing.1");
     flex: none;
   }
 
-  &__center {
+  .page-header__center {
     display: contents;
   }
 
-  &__actions {
+  .page-header__actions {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -245,13 +247,13 @@ onMounted(updateStuck);
     flex: none;
     margin-left: auto;
 
-    &--loading {
+    &.page-header__actions--loading {
       pointer-events: none;
       opacity: 0.45;
     }
   }
 
-  &--wrapped {
+  &.page-header--wrapped {
     .page-header__title,
     .page-header__subtitle {
       white-space: normal;
@@ -267,7 +269,7 @@ onMounted(updateStuck);
   }
 }
 
-// Tailwind's `sm` breakpoint: below it the header wraps when actions do not fit.
+/* Tailwind's `sm` breakpoint: below it the header wraps when actions do not fit. */
 @media (max-width: 639px) {
   .page-header {
     flex-wrap: wrap;
@@ -291,8 +293,8 @@ onMounted(updateStuck);
   }
 }
 
-// Center the middle slot on the header itself instead of spacing it between
-// the leading and actions groups, whose widths usually differ.
+/* Center the middle slot on the header itself instead of spacing it between
+   the leading and actions groups, whose widths usually differ. */
 @media (min-width: 640px) {
   .page-header--has-center {
     display: grid;

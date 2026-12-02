@@ -1,3 +1,5 @@
+@reference "../../../../src/styles/tailwind.css";
+
 .vue-grid-layout {
   @apply -m-[10px];
 }
@@ -7,6 +9,6 @@
 }
 
 .vue-grid-item.vue-grid-placeholder {
-  @apply bg-gray-200 !important;
-  @apply opacity-100 !important;
+  @apply !bg-gray-200;
+  @apply opacity-100!;
 }

@@ -122,7 +122,7 @@ const isSystemProtection = computed(() => {
       </VEntityField>
       <VEntityField>
         <template #description>
-          <span class="truncate text-xs tabular-nums text-gray-500">
+          <span class="truncate text-xs text-gray-500 tabular-nums">
             {{ utils.date.format(policy.metadata.creationTimestamp) }}
           </span>
         </template>

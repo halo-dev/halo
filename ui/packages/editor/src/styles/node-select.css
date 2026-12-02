@@ -1,15 +1,12 @@
 .halo-rich-text-editor {
-  $editorNodeCardBorderSelected: rgba(47, 142, 244);
-  $editorNodeCardBgSelected: rgba(47, 142, 244, 0.1);
-
   .has-node-selected {
     &.code-node {
-      border-color: $editorNodeCardBorderSelected;
+      border-color: rgba(47, 142, 244);
     }
   }
 
   .ProseMirror-selectednode {
-    background-color: $editorNodeCardBgSelected;
+    background-color: rgba(47, 142, 244, 0.1);
     border-radius: 4px;
 
     & {
@@ -18,14 +15,14 @@
       iframe,
       video,
       audio {
-        border-color: $editorNodeCardBorderSelected;
+        border-color: rgba(47, 142, 244);
         background-color: transparent;
       }
     }
   }
 
   [data-node-view-wrapper].ProseMirror-selectednode {
-    outline: 2px solid $editorNodeCardBorderSelected;
+    outline: 2px solid rgba(47, 142, 244);
     box-shadow: 0 0 0 3px rgba(47, 142, 244, 0.14);
   }
 }

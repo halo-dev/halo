@@ -62,21 +62,21 @@ const modal = ref();
           v-for="(condition, index) in plugin?.status?.conditions"
           :key="index"
         >
-          <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-900">
+          <td class="px-4 py-3 text-sm whitespace-nowrap text-gray-900">
             {{ condition.type }}
           </td>
-          <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
+          <td class="px-4 py-3 text-sm whitespace-nowrap text-gray-500">
             {{ condition.status }}
           </td>
-          <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
+          <td class="px-4 py-3 text-sm whitespace-nowrap text-gray-500">
             {{ condition.reason || "-" }}
           </td>
-          <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
+          <td class="px-4 py-3 text-sm whitespace-nowrap text-gray-500">
             <pre>{{ condition.message || "-" }}</pre>
           </td>
           <td
             v-tooltip="utils.date.format(condition.lastTransitionTime)"
-            class="whitespace-nowrap px-4 py-3 text-sm text-gray-500"
+            class="px-4 py-3 text-sm whitespace-nowrap text-gray-500"
           >
             {{ utils.date.timeAgo(condition.lastTransitionTime) }}
           </td>

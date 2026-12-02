@@ -51,10 +51,10 @@ const dropdownOpen = ref(false);
         <slot name="end" />
         <div v-if="$slots.dropdownItems" class="entity-dropdown">
           <!-- @vue-ignore -->
-          <VDropdown v-model:shown="dropdownOpen" :dispose-timeout="null">
+          <VDropdown v-model:shown="dropdownOpen" :unmount-on-hide="false">
             <button
               type="button"
-              class="entity-dropdown-trigger active:!bg-gray-300/60 group-hover:bg-gray-200/60"
+              class="entity-dropdown-trigger group-hover:bg-gray-200/60 active:!bg-gray-300/60"
               :class="{
                 '!bg-gray-300/60': isSelected,
                 'bg-gray-200/60': dropdownOpen && !isSelected,
@@ -81,7 +81,9 @@ const dropdownOpen = ref(false);
     </td>
   </tr>
 </template>
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .entity-wrapper {
   @apply relative w-full transition-colors focus-within:bg-gray-50 hover:bg-gray-50;
 
@@ -90,7 +92,7 @@ const dropdownOpen = ref(false);
   }
 
   .entity-selected-indicator {
-    @apply absolute inset-y-0 left-0 w-0.5 bg-primary;
+    @apply bg-primary absolute inset-y-0 left-0 w-0.5;
   }
 
   .entity-checkbox {
@@ -115,7 +117,7 @@ const dropdownOpen = ref(false);
   }
 
   .entity-dropdown-trigger {
-    @apply inline-flex cursor-pointer items-center justify-center rounded p-1 transition-colors hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+    @apply focus-visible:ring-primary inline-flex cursor-pointer items-center justify-center rounded p-1 transition-colors hover:text-blue-600 focus-visible:ring-2 focus-visible:outline-hidden;
   }
 }
 </style>

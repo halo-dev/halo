@@ -87,7 +87,7 @@ const isBase = computed(() => {
   >
     <div
       v-if="isSelected"
-      class="absolute inset-y-0 left-0 w-0.5 bg-primary"
+      class="bg-primary absolute inset-y-0 left-0 w-0.5"
     ></div>
     <div class="flex items-center justify-between">
       <div

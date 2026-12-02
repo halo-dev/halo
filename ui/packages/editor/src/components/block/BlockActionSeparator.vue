@@ -17,6 +17,8 @@ const visible = computed(() => {
 </template>
 
 <style>
+@reference "../../styles/tailwind.css";
+
 .editor-block__actions-separator {
   @apply mx-1.5 h-5 bg-slate-200;
   width: 1px;

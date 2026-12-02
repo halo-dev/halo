@@ -87,7 +87,7 @@ function handleRouteToNotification(notification: Notification) {
           <template #end>
             <VEntityField>
               <template #description>
-                <span class="truncate text-xs tabular-nums text-gray-500">
+                <span class="truncate text-xs text-gray-500 tabular-nums">
                   {{
                     utils.date.timeAgo(notification.metadata.creationTimestamp)
                   }}

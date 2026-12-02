@@ -54,6 +54,7 @@ afterEach(() => {
   Dialog.destroyAll();
   setComponentsLocale("en");
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe("Dialog", () => {
@@ -198,6 +199,46 @@ describe("Dialog", () => {
 
     expect(other.emitted("close")).toBeUndefined();
     expect(getAlertDialog()).not.toBeNull();
+  });
+
+  describe("layer dismissal", () => {
+    function getOverlay() {
+      return document.querySelector<HTMLElement>(".dialog-overlay");
+    }
+
+    it("nudges the dialog and keeps it open when the layer is not closable", async () => {
+      const onCancel = vi.fn();
+      const wrapper = await mountDialog({ title: "Notice", onCancel });
+      vi.useFakeTimers();
+
+      getOverlay()?.click();
+      await nextTick();
+
+      const content = getAlertDialog();
+      expect(content?.classList.contains("dialog-focus")).toBe(true);
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(onCancel).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(350);
+      await nextTick();
+
+      expect(content?.classList.contains("dialog-focus")).toBe(false);
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(onCancel).not.toHaveBeenCalled();
+    });
+
+    it("closes when the layer is clicked and layer-closable is enabled", async () => {
+      const wrapper = await mountDialog({
+        title: "Notice",
+        layerClosable: true,
+      });
+
+      getOverlay()?.click();
+      await settle();
+
+      expect(wrapper.emitted("update:visible")?.[0]).toEqual([false]);
+      expect(wrapper.emitted("close")).toHaveLength(1);
+    });
   });
 
   describe("manager api", () => {

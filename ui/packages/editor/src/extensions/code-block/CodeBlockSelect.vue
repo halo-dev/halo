@@ -177,17 +177,17 @@ const handleScrollIntoView = () => {
           }"
           @click.stop="inputRef?.focus()"
         >
-          <span class="absolute bottom-0 top-0">
+          <span class="absolute top-0 bottom-0">
             <input
               ref="inputRef"
               v-model="inputValue"
-              class="m-0 h-full cursor-auto appearance-none border-none bg-transparent p-0 pe-0 ps-0 outline-none"
+              class="m-0 h-full cursor-auto appearance-none border-none bg-transparent p-0 ps-0 pe-0 outline-hidden"
               :placeholder="isFocus ? displayLabel : ''"
               @focus="handleInputFocus"
               @blur="handleInputBlur"
             />
           </span>
-          <span v-show="!isFocus" class="text-ellipsis text-sm">
+          <span v-show="!isFocus" class="text-sm text-ellipsis">
             {{ displayLabel }}
           </span>
           <span class="justify-self-end" @click="inputRef?.focus()">
@@ -212,7 +212,7 @@ const handleScrollIntoView = () => {
               }"
               @mousedown="handleSelectOption(option)"
             >
-              <span class="flex-1 text-ellipsis text-sm">
+              <span class="flex-1 text-sm text-ellipsis">
                 {{ option.label }}
               </span>
             </div>
@@ -221,7 +221,7 @@ const handleScrollIntoView = () => {
             <div
               class="flex h-8 w-full items-center rounded-md px-3 py-1 text-base"
             >
-              <span class="flex-1 text-ellipsis text-sm">No options</span>
+              <span class="flex-1 text-sm text-ellipsis">No options</span>
             </div>
           </template>
         </div>
@@ -229,7 +229,7 @@ const handleScrollIntoView = () => {
     </template>
   </VPopover>
 </template>
-<style lang="scss" scoped>
+<style scoped>
 .select-input {
   grid-template-columns: 1fr auto;
 }

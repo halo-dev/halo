@@ -258,7 +258,7 @@ const handleDiffScroll = () => {
   </div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 ::v-deep(.snapshot-content) {
   height: 100%;
   width: 100%;

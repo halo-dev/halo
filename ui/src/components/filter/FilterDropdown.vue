@@ -42,7 +42,7 @@ function handleSelect(item: {
 <template>
   <VDropdown>
     <div
-      class="flex cursor-pointer select-none items-center text-sm text-gray-700 hover:text-black"
+      class="flex cursor-pointer items-center text-sm text-gray-700 select-none hover:text-black"
       :class="{ 'font-semibold text-gray-700': modelValue !== undefined }"
     >
       <span v-if="!selectedItem" class="mr-0.5">
@@ -57,6 +57,7 @@ function handleSelect(item: {
       <VDropdownItem
         v-for="(item, index) in items"
         :key="index"
+        checkable
         :selected="item.value === modelValue"
         @click="handleSelect(item)"
       >

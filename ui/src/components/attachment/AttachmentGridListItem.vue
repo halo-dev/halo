@@ -25,14 +25,14 @@ const emit = defineEmits<{
 </script>
 <template>
   <div
-    class="group relative inline-flex cursor-pointer flex-col overflow-hidden rounded-base bg-white ring-1 ring-gray-100 transition-all hover:shadow"
+    class="group rounded-base relative inline-flex cursor-pointer flex-col overflow-hidden bg-white ring-1 ring-gray-100 transition-all hover:shadow"
     :class="{
       '!ring-primary': isSelected,
       '!ring-red-600': attachment.metadata.deletionTimestamp,
       'pointer-events-none !cursor-not-allowed opacity-50': isDisabled,
     }"
   >
-    <div class="aspect-h-8 aspect-w-10 block overflow-hidden bg-gray-100">
+    <div class="block aspect-[5/4] overflow-hidden bg-gray-100">
       <AttachmentFileTypeIcon
         v-if="!attachment.status?.permalink"
         :file-name="attachment.spec.displayName"
@@ -40,6 +40,7 @@ const emit = defineEmits<{
       <UseImage
         v-else-if="isImage(attachment.spec.mediaType)"
         :src="attachment.status?.thumbnails?.S || attachment.status.permalink"
+        class="h-full w-full"
       >
         <template #loading>
           <AttachmentLoading />
@@ -54,7 +55,7 @@ const emit = defineEmits<{
               :src="
                 attachment.status?.thumbnails?.S || attachment.status.permalink
               "
-              class="pointer-events-none transform-gpu object-cover group-hover:opacity-75"
+              class="pointer-events-none h-full w-full transform-gpu object-cover group-hover:opacity-75"
             />
           </Transition>
         </template>
@@ -62,7 +63,7 @@ const emit = defineEmits<{
       <LazyVideo
         v-else-if="attachment?.spec.mediaType?.startsWith('video/')"
         :src="attachment.status?.permalink"
-        classes="object-cover group-hover:opacity-75"
+        classes="h-full w-full object-cover group-hover:opacity-75"
       >
         <template #loading>
           <AttachmentLoading />
@@ -83,7 +84,7 @@ const emit = defineEmits<{
 
     <div
       v-if="attachment.metadata.deletionTimestamp"
-      class="absolute right-1 top-1 text-xs text-red-300"
+      class="absolute top-1 right-1 text-xs text-red-300"
     >
       {{ $t("core.common.status.deleting") }}...
     </div>
@@ -94,14 +95,14 @@ const emit = defineEmits<{
       :class="{
         '!flex': isSelected,
       }"
-      class="absolute left-0 top-0 hidden h-1/3 w-full cursor-pointer justify-end bg-gradient-to-b from-gray-300 to-transparent ease-in-out group-hover:flex"
+      class="absolute top-0 left-0 hidden h-1/3 w-full cursor-pointer justify-end bg-gradient-to-b from-gray-300 to-transparent ease-in-out group-hover:flex"
     >
       <slot name="actions" />
       <IconCheckboxFill
         :class="{
           '!text-primary': isSelected,
         }"
-        class="mr-1 mt-1 h-6 w-6 cursor-pointer text-white transition-all hover:text-primary"
+        class="hover:text-primary mt-1 mr-1 h-6 w-6 cursor-pointer text-white transition-all"
         @click.stop="emit('select')"
       />
     </div>

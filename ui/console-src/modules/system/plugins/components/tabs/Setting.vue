@@ -111,7 +111,7 @@ const handleSaveConfigMap = async (data: object) => {
 
     <StickyBlock
       v-permission="['system:plugins:manage']"
-      class="-mx-4 -mb-4 rounded-b-base rounded-t-lg bg-white p-4 pt-5"
+      class="rounded-b-base -mx-4 -mb-4 rounded-t-lg bg-white p-4 pt-5"
       position="bottom"
     >
       <VButton

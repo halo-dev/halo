@@ -55,7 +55,7 @@ const onSelect = (icon: IconifyValue) => {
     </div>
     <div
       v-else
-      class="flex min-h-0 flex-1 shrink rounded-base border border-gray-200 p-1.5"
+      class="rounded-base flex min-h-0 flex-1 shrink border border-gray-200 p-1.5"
     >
       <Icons :icons="data" @select="onSelect" />
     </div>

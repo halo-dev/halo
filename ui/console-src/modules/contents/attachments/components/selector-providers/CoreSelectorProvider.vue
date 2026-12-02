@@ -383,7 +383,7 @@ function handleToggleUploadView() {
         >
           <template #actions>
             <IconEye
-              class="mr-1 mt-1 hidden h-6 w-6 cursor-pointer text-white transition-all hover:text-primary group-hover:block"
+              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 cursor-pointer text-white transition-all group-hover:block"
               @click.stop="handleOpenDetail(attachment)"
             />
           </template>
@@ -391,7 +391,7 @@ function handleToggleUploadView() {
       </div>
     </Transition>
     <Transition v-if="viewType === 'list'" appear name="fade">
-      <div class="overflow-hidden rounded-base border">
+      <div class="rounded-base overflow-hidden border">
         <VEntityContainer>
           <AttachmentSelectorListItem
             v-for="attachment in attachments"

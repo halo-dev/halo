@@ -46,7 +46,6 @@
 ├── pnpm-workspace.yaml
 ├── postcss.config.js
 ├── prettier.config.js
-├── tailwind.config.js
 ├── tsconfig.app.json
 ├── tsconfig.json
 ├── tsconfig.node.json
@@ -54,6 +53,8 @@
 ├── uc.html
 └── vite.config.ts                      # Console 和 User Center 共用的 Vite 配置
 ```
+
+TailwindCSS 4 的主题配置位于 `src/styles/tailwind.css` 的 `@theme` 中，不再使用 `tailwind.config.js`。
 
 可以注意到 Console 和 User Center 仅仅只是使用源码目录和多页面入口进行区分，本质上还是同一个项目。
 

@@ -1,7 +1,10 @@
 <script lang="ts" setup>
-import { computed, inject, onMounted, ref, watch } from "vue";
+import { AvatarFallback, AvatarImage, AvatarRoot } from "reka-ui";
+import { computed, inject, ref, watch } from "vue";
 import { IconErrorWarning } from "../../icons/icons";
 import { AvatarGroupContextInjectionKey, type AvatarProps } from "./types";
+
+type AvatarLoadingStatus = "idle" | "loading" | "loaded" | "error";
 
 const props = withDefaults(defineProps<AvatarProps>(), {
   size: "md",
@@ -15,47 +18,20 @@ const circle = computed(() => groupProps?.circle || props.circle);
 const width = computed(() => groupProps?.width || props.width);
 const height = computed(() => groupProps?.height || props.height);
 
-const isLoading = ref(false);
-const error = ref(false);
-let init = true;
+// Reka keeps the last loading status after AvatarImage unmounts. Keying the root
+// by src presence resets it so clearing src brings the fallback back.
+const loadingStatus = ref<AvatarLoadingStatus>(props.src ? "loading" : "error");
 
-const loadImage = async (isInit: boolean) => {
-  if (!props.src) {
-    error.value = true;
-    return;
+watch(
+  () => props.src,
+  (src) => {
+    loadingStatus.value = src ? "loading" : "error";
   }
+);
 
-  isLoading.value = true;
-  try {
-    if (!props.src) {
-      error.value = true;
-      return Promise.reject();
-    }
-    if (!isInit) {
-      error.value = false;
-    }
-    const image = new Image();
-    image.src = props.src;
-    return new Promise((resolve, reject) => {
-      image.onload = () => resolve(image);
-      image.onerror = (err) => {
-        error.value = true;
-        reject(err);
-      };
-    });
-  } catch (_) {
-    error.value = true;
-  } finally {
-    isLoading.value = false;
-  }
+const handleLoadingStatusChange = (status: AvatarLoadingStatus) => {
+  loadingStatus.value = status;
 };
-
-watch([() => props.alt, () => props.src], async () => loadImage(init));
-
-onMounted(async () => {
-  loadImage(init);
-  init = false;
-});
 
 const classes = computed(() => {
   const result = [`avatar-${circle.value ? "circle" : "square"}`];
@@ -92,10 +68,22 @@ const placeholderText = computed(() => {
 </script>
 
 <template>
-  <div class="avatar-wrapper" :class="classes" :style="styles">
-    <div v-if="isLoading || error" class="avatar-fallback">
+  <AvatarRoot
+    :key="src ? 'with-image' : 'without-image'"
+    as="div"
+    class="avatar-wrapper"
+    :class="classes"
+    :style="styles"
+  >
+    <AvatarImage
+      v-if="src"
+      :src="src"
+      :alt="alt"
+      @loading-status-change="handleLoadingStatusChange"
+    />
+    <AvatarFallback as="div" class="avatar-fallback">
       <svg
-        v-if="isLoading"
+        v-if="loadingStatus === 'idle' || loadingStatus === 'loading'"
         class="avatar-loading"
         fill="none"
         viewBox="0 0 24 24"
@@ -119,12 +107,13 @@ const placeholderText = computed(() => {
         {{ placeholderText }}
       </span>
       <IconErrorWarning v-else class="avatar-error" />
-    </div>
-    <img v-else :src="src" :alt="alt" />
-  </div>
+    </AvatarFallback>
+  </AvatarRoot>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .avatar-wrapper {
   @apply inline-flex items-center justify-center overflow-hidden bg-gray-100;
 

@@ -476,7 +476,9 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     </div>
   </div>
 </template>
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .tabbar-wrapper {
   @apply relative;
 
@@ -501,7 +503,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-arrow {
-      @apply pointer-events-auto mx-1 flex h-8 w-8 shrink-0 cursor-pointer select-none items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-sm transition-[color,background-color,border-color,box-shadow] duration-150 hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 active:bg-gray-200;
+      @apply focus-visible:ring-primary pointer-events-auto mx-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden active:bg-gray-200;
 
       svg {
         @apply h-4 w-4;
@@ -510,7 +512,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   .tabbar-items {
-    @apply overflow-x-auto overscroll-x-contain py-0.5 focus-visible:outline-none;
+    @apply overflow-x-auto overscroll-x-contain py-0.5 focus-visible:outline-hidden;
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
@@ -545,8 +547,8 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
   }
 
-  // The edge fade is a mask on the scroller, which would fade its focus ring
-  // too. Draw the ring on the wrapper so it stays whole while the list scrolls.
+  /* The edge fade is a mask on the scroller, which would fade its focus ring
+     too. Draw the ring on the wrapper so it stays whole while the list scrolls. */
   &:has(> .tabbar-items:focus-visible) {
     outline: 2px solid theme("colors.primary");
     outline-offset: -2px;
@@ -557,7 +559,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   .tabbar-item {
-    @apply inline-flex h-9 cursor-pointer justify-center gap-2 self-center whitespace-nowrap text-sm transition-[color,background-color,border-color,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary;
+    @apply focus-visible:ring-primary inline-flex h-9 cursor-pointer justify-center gap-2 self-center text-sm whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
 
     .tabbar-item-label,
     .tabbar-item-icon {
@@ -565,7 +567,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item-badge {
-      @apply inline-flex h-4 min-w-4 items-center justify-center self-center rounded-full bg-gray-200 px-1 text-[11px] font-medium leading-none text-gray-600;
+      @apply inline-flex h-4 min-w-4 items-center justify-center self-center rounded-full bg-gray-200 px-1 text-[11px] leading-none font-medium text-gray-600;
     }
 
     &.is-disabled {
@@ -637,10 +639,10 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item {
-      @apply rounded-sm px-6 py-1 text-gray-600;
+      @apply rounded-xs px-6 py-1 text-gray-600;
 
       &.tabbar-item-active {
-        @apply bg-white text-gray-900 shadow-sm;
+        @apply bg-white text-gray-900 shadow-xs;
       }
 
       &:not(.is-disabled):hover {
@@ -653,10 +655,10 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
   }
 
-  // Full-bleed form for card headers: the bar carries the top corners itself,
-  // so callers no longer need `!rounded-none` together with an outer clipping
-  // parent. The variant's horizontal padding stays: with no padding a tab at
-  // either edge sits directly on the card border.
+  /* Full-bleed form for card headers: the bar carries the top corners itself,
+     so callers no longer need `!rounded-none` together with an outer clipping
+     parent. The variant's horizontal padding stays: with no padding a tab at
+     either edge sits directly on the card border. */
   &.is-flush {
     @apply rounded-t-base;
     border-bottom-right-radius: 0;
@@ -671,7 +673,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
 
   &.tabbar-direction-column {
     .tabbar-items {
-      @apply overflow-y-auto overflow-x-hidden overscroll-y-contain;
+      @apply overflow-x-hidden overflow-y-auto overscroll-y-contain;
     }
 
     .tabbar-items-track {

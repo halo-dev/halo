@@ -400,7 +400,7 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
             :class="dragHandleClass"
           />
           <div
-            class="line-clamp-1 flex min-w-0 flex-1 shrink cursor-pointer items-center gap-2 whitespace-nowrap text-sm text-gray-900"
+            class="line-clamp-1 flex min-w-0 flex-1 shrink cursor-pointer items-center gap-2 text-sm whitespace-nowrap text-gray-900"
           >
             <ArrayItemLabels
               :labels="formattedItemLabels.get(getItemKey(item))"
@@ -409,9 +409,9 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
           <IconClose
             v-if="nodeProps.removeControl"
             :disabled="arrayValue.length <= (nodeProps.min ?? 0)"
-            class="size-4 flex-none cursor-pointer text-gray-500 opacity-0 transition-opacity hover:text-gray-900 group-hover/item:opacity-100"
+            class="size-4 flex-none cursor-pointer text-gray-500 opacity-0 transition-opacity group-hover/item:opacity-100 hover:text-gray-900"
             :class="{
-              'pointer-events-none cursor-not-allowed opacity-50 hover:text-gray-500 group-hover/item:opacity-50':
+              'pointer-events-none cursor-not-allowed opacity-50 group-hover/item:opacity-50 hover:text-gray-500':
                 arrayValue.length <= (nodeProps.min ?? 0),
             }"
             @click.stop="handleRemoveItem(index)"
@@ -504,7 +504,9 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
   />
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../../styles/tailwind.css";
+
 .array-accordion.v-accordion--plain {
   .v-accordion-item {
     @apply overflow-hidden rounded-md border border-gray-200 bg-gray-50 transition-colors;

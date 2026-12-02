@@ -51,7 +51,9 @@ withDefaults(
     </div>
   </div>
 </template>
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .empty-wrapper {
   --v-empty-image-size: 112px;
   --v-empty-spacing-y: 40px;

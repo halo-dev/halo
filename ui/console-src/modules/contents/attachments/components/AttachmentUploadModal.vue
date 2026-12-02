@@ -106,8 +106,8 @@ const onGroupEditingModalClose = async () => {
           @click="selectedPolicyName = policy.metadata.name"
         />
 
-        <VDropdown v-permission="['*']">
-          <AttachmentPolicyBadge>
+        <VDropdown>
+          <AttachmentPolicyBadge v-permission="['*']">
             <template #text>
               <span>{{ $t("core.common.buttons.new") }}</span>
             </template>

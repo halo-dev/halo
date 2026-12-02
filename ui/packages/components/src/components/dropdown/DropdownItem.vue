@@ -1,15 +1,24 @@
 <script lang="ts" setup>
-import { inject } from "vue";
+import { DropdownMenuItem } from "reka-ui";
+import { computed, inject, ref } from "vue";
+import { dropdownRootContextKey, useDropdownMenuScope } from "./scope";
+
 const props = withDefaults(
   defineProps<{
     selected?: boolean;
     disabled?: boolean;
     type?: "default" | "danger";
+    /**
+     * Whether the item represents one option in a set, such as a sort order.
+     * This renders `role="menuitemradio"` and exposes `aria-checked`.
+     */
+    checkable?: boolean;
   }>(),
   {
     selected: false,
     disabled: false,
     type: "default",
+    checkable: false,
   }
 );
 
@@ -17,30 +26,120 @@ const emit = defineEmits<{
   (event: "click", e: MouseEvent): void;
 }>();
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const dropdown = inject<{ parentPopper: any }>("__floating-vue__popper");
+defineOptions({ name: "VDropdownItem", inheritAttrs: false });
 
-function onClick(e: MouseEvent) {
+const inMenu = useDropdownMenuScope();
+const dropdown = inject(dropdownRootContextKey, null);
+const itemRef = ref<HTMLElement | null>(null);
+
+const itemRole = computed(() => {
+  if (!inMenu) {
+    return "button";
+  }
+
+  return props.checkable ? "menuitemradio" : "menuitem";
+});
+
+function isNestedTrigger(element: Element | null) {
+  return inMenu && element?.getAttribute("aria-haspopup") === "menu";
+}
+
+function onClick(event: MouseEvent) {
   if (props.disabled) {
     return;
   }
 
-  dropdown?.parentPopper?.hide?.();
+  emit("click", event);
 
-  emit("click", e);
+  if (inMenu && !isNestedTrigger(event.currentTarget as Element)) {
+    dropdown?.notifySelection();
+  }
+}
+
+function onSelect(event: Event) {
+  if (isNestedTrigger(itemRef.value)) {
+    event.preventDefault();
+  }
+}
+
+/**
+ * A nested dropdown trigger is both a menu item of the parent menu and the
+ * trigger of the child menu. Reka registers handlers for both roles on the
+ * same element, so handle Enter/Space once here to avoid toggling the child
+ * twice.
+ */
+function onNestedTriggerKeydown(event: KeyboardEvent) {
+  if (!isNestedTrigger(event.currentTarget as Element) || props.disabled) {
+    return;
+  }
+
+  if (!["Enter", " ", "ArrowRight"].includes(event.key)) {
+    return;
+  }
+
+  const element = event.currentTarget as HTMLElement | null;
+
+  if (!element) {
+    return;
+  }
+
+  event.preventDefault();
+  event.stopImmediatePropagation();
+
+  if (
+    event.key !== "ArrowRight" ||
+    element.getAttribute("aria-expanded") !== "true"
+  ) {
+    element.click();
+  }
 }
 </script>
 
 <template>
+  <DropdownMenuItem
+    v-if="inMenu"
+    v-bind="$attrs"
+    as-child
+    :disabled="disabled"
+    @select="onSelect"
+  >
+    <div
+      ref="itemRef"
+      :aria-checked="checkable ? selected : undefined"
+      :aria-disabled="disabled ? 'true' : undefined"
+      class="dropdown-item-wrapper"
+      :class="[
+        `dropdown-item-wrapper--${type}`,
+        { [`dropdown-item-wrapper--${type}--selected`]: selected },
+        { 'dropdown-item-wrapper--disabled': disabled },
+      ]"
+      :role="itemRole"
+      tabindex="-1"
+      @click="onClick"
+      @keydown.capture="onNestedTriggerKeydown"
+    >
+      <div class="flex items-center gap-3">
+        <slot name="prefix-icon" />
+
+        <slot />
+      </div>
+
+      <slot name="suffix-icon"></slot>
+    </div>
+  </DropdownMenuItem>
+
   <div
+    v-else
+    v-bind="$attrs"
     :aria-disabled="disabled ? 'true' : undefined"
     class="dropdown-item-wrapper"
     :class="[
-      `dropdown-item-wrapper--${type}${selected ? '--selected' : ''}`,
+      `dropdown-item-wrapper--${type}`,
+      { [`dropdown-item-wrapper--${type}--selected`]: selected },
       { 'dropdown-item-wrapper--disabled': disabled },
     ]"
-    role="menuitem"
-    tabindex="-1"
+    role="button"
+    :tabindex="disabled ? -1 : 0"
     @click="onClick"
   >
     <div class="flex items-center gap-3">
@@ -53,27 +152,41 @@ function onClick(e: MouseEvent) {
   </div>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .dropdown-item-wrapper {
   @apply flex w-full min-w-52 cursor-pointer items-center justify-between gap-1 rounded px-4 py-2 text-sm transition-colors;
 
-  &--default {
+  &:focus-visible {
+    @apply ring-primary ring-2 outline-hidden ring-inset;
+  }
+
+  &.dropdown-item-wrapper--default {
     @apply text-gray-700 hover:bg-gray-100 hover:text-gray-900;
 
-    &--selected {
+    &[data-highlighted] {
+      @apply bg-gray-100 text-gray-900;
+    }
+
+    &.dropdown-item-wrapper--default--selected {
       @apply bg-gray-100 text-gray-900;
     }
   }
 
-  &--danger {
+  &.dropdown-item-wrapper--danger {
     @apply text-red-500 hover:bg-red-50 hover:text-red-700;
 
-    &--selected {
+    &[data-highlighted] {
+      @apply bg-red-50 text-red-700;
+    }
+
+    &.dropdown-item-wrapper--danger--selected {
       @apply bg-red-50 text-red-700;
     }
   }
 
-  &--disabled {
+  &.dropdown-item-wrapper--disabled {
     @apply cursor-not-allowed opacity-70;
   }
 }

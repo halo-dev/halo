@@ -1,26 +1,24 @@
 <script lang="ts" setup>
 import type { FocusOutsideEvent, PointerDownOutsideEvent } from "reka-ui";
 import {
-  DialogContent,
-  DialogOverlay,
-  DialogRoot,
-  DialogTitle,
-  VisuallyHidden,
-} from "reka-ui";
-import {
   computed,
+  defineComponent,
+  h,
   onBeforeUnmount,
+  onBeforeUpdate,
   onMounted,
+  provide,
   ref,
+  Teleport,
   useAttrs,
   useSlots,
   watch,
+  type VNode,
 } from "vue";
-import { IconClose } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
-import { VButton } from "../button";
 import { isFloatingPopperTarget } from "../dropdown/utils";
-import { VScrollArea } from "../scroll-area";
+import { modalContextKey } from "./context";
+import ModalSurface from "./ModalSurface.vue";
 
 defineOptions({
   inheritAttrs: false,
@@ -80,6 +78,14 @@ const { t } = useComponentsI18n();
 const internalOpen = ref(props.visible ?? false);
 const rootVisible = ref(props.visible ?? false);
 const layerFeedback = ref(false);
+const slotsVersion = ref(0);
+
+// Slot functions are not reactive, and ModalSurface reads the caller's slots
+// through context. Bump this on each parent update to invalidate the
+// `hasHeader` / `has*Slot` computeds in ModalSurface.
+onBeforeUpdate(() => {
+  slotsVersion.value++;
+});
 
 let closing = false;
 let hideTimer: ReturnType<typeof setTimeout> | undefined;
@@ -87,12 +93,18 @@ let closeTimer: ReturnType<typeof setTimeout> | undefined;
 let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
 
 const hasHeader = computed(() => {
+  void slotsVersion.value;
   return !!props.title || !!slots.header;
 });
 
 const hasVisibleTitle = computed(() => {
+  void slotsVersion.value;
   return !!props.title && !slots.header;
 });
+
+const showClose = computed(() => props.showClose);
+const title = computed(() => props.title);
+const unmountOnHide = computed(() => props.unmountOnHide);
 
 const resolvedAriaLabel = computed(() => {
   const ariaLabel = attrs["aria-label"];
@@ -331,75 +343,75 @@ const modalBodyClasses = computed(() => [
   "modal-body-content",
   ...(props.bodyClass ?? []),
 ]);
+
+provide(modalContextKey, {
+  open: internalOpen,
+  rootVisible,
+  layerFeedback,
+  slotsVersion,
+  unmountOnHide,
+  showClose,
+  title,
+  hasHeader,
+  hasVisibleTitle,
+  resolvedAriaLabel,
+  closeLabelText,
+  wrapperClasses,
+  wrapperAttrs,
+  contentStyles,
+  contentAttrs,
+  bodyClasses: modalBodyClasses,
+  slots,
+  handleOpenChange,
+  handleEscapeKeyDown,
+  handleOpenAutoFocus,
+  handlePointerDownOutside,
+  handleFocusOutside,
+  requestClose,
+});
+
+// Keep the Teleport vnode stable across open/close updates. Reka UI 2.10+
+// reads DialogContent's forwarded `currentElement` during unmount, which
+// subscribes the render effect currently patching. Vue Test Utils stubs
+// Teleport by remounting its children on every parent render, so that read
+// feeds back into a recursive update. Caching the vnode keeps the shell
+// stable while ModalSurface updates from context.
+//
+// Invariant: ModalSurface must stay prop-less. If it ever gains props, this
+// cache has to be recreated when they change, otherwise updates are dropped.
+const ModalPortal = defineComponent({
+  name: "ModalPortal",
+  props: {
+    mountToBody: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  setup(props) {
+    let portalVNode: VNode | undefined;
+    let portalDisabled: boolean | undefined;
+
+    return () => {
+      const disabled = !props.mountToBody;
+
+      if (!portalVNode || disabled !== portalDisabled) {
+        portalDisabled = disabled;
+        portalVNode = h(Teleport, { to: "body", disabled }, [h(ModalSurface)]);
+      }
+
+      return portalVNode;
+    };
+  },
+});
 </script>
 
 <template>
-  <DialogRoot
-    :open="internalOpen"
-    :unmount-on-hide="unmountOnHide"
-    @update:open="handleOpenChange"
-  >
-    <Teleport :disabled="!mountToBody" to="body">
-      <div
-        v-show="rootVisible"
-        :class="wrapperClasses"
-        class="modal-wrapper"
-        v-bind="wrapperAttrs"
-      >
-        <DialogOverlay class="modal-layer" />
-        <DialogContent
-          :class="['modal-content', { 'modal-focus': layerFeedback }]"
-          :style="contentStyles"
-          v-bind="contentAttrs"
-          @escape-key-down="handleEscapeKeyDown"
-          @open-auto-focus="handleOpenAutoFocus"
-          @pointer-down-outside="handlePointerDownOutside"
-          @focus-outside="handleFocusOutside"
-        >
-          <VisuallyHidden v-if="!hasVisibleTitle">
-            <DialogTitle as="h2">{{ resolvedAriaLabel }}</DialogTitle>
-          </VisuallyHidden>
-
-          <div v-if="hasHeader" class="modal-header group">
-            <slot name="header">
-              <DialogTitle as="h2" class="modal-header-title">
-                {{ title }}
-              </DialogTitle>
-              <div v-if="$slots.center" class="modal-header-center">
-                <slot name="center"></slot>
-              </div>
-              <div class="modal-header-actions">
-                <slot name="actions"></slot>
-                <VButton
-                  v-if="showClose"
-                  :aria-label="closeLabelText"
-                  variant="ghost"
-                  shape="circle"
-                  size="sm"
-                  @click="requestClose()"
-                >
-                  <template #icon>
-                    <IconClose aria-hidden="true" />
-                  </template>
-                </VButton>
-              </div>
-            </slot>
-          </div>
-
-          <VScrollArea class="modal-body" :content-class="modalBodyClasses">
-            <slot />
-          </VScrollArea>
-
-          <div v-if="$slots.footer" class="modal-footer">
-            <slot name="footer" />
-          </div>
-        </DialogContent>
-      </div>
-    </Teleport>
-  </DialogRoot>
+  <ModalPortal :mount-to-body="mountToBody" />
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 @keyframes modal-layer-in {
   from {
     opacity: 0;
@@ -469,12 +481,12 @@ const modalBodyClasses = computed(() => [
 }
 
 .modal-wrapper {
-  @apply fixed left-0 top-0 flex h-full w-full flex-row items-start justify-center py-10;
+  @apply fixed top-0 left-0 flex h-full w-full flex-row items-start justify-center py-10;
   margin: 0 !important;
   z-index: 2000;
 
   .modal-layer {
-    @apply absolute left-0 top-0 h-full w-full flex-none bg-gray-500 bg-opacity-75;
+    @apply absolute top-0 left-0 h-full w-full flex-none bg-gray-500/75;
 
     &[data-state="open"] {
       animation: modal-layer-in 240ms ease-out;
@@ -486,10 +498,10 @@ const modalBodyClasses = computed(() => [
   }
 
   .modal-content {
-    @apply relative flex flex-col items-stretch rounded-base bg-white shadow-xl outline-none;
+    @apply rounded-base relative flex flex-col items-stretch bg-white shadow-xl outline-hidden;
     width: calc(100vw - 20px);
     max-height: calc(100vh - 5rem);
-    transition: transform 300ms ease;
+    transition: scale 300ms ease;
 
     &[data-state="open"] {
       animation: modal-content-in 280ms cubic-bezier(0.32, 0.72, 0, 1);

@@ -81,7 +81,7 @@ const { data: contentProvider } = useContentProviderExtensionPoint();
                 :owner="comment?.owner"
                 @click="detailModalVisible = true"
               />
-              <span class="whitespace-nowrap text-sm text-gray-900">
+              <span class="text-sm whitespace-nowrap text-gray-900">
                 {{ $t("core.comment.text.commented_on") }}
               </span>
               <RouterLink
@@ -95,7 +95,7 @@ const { data: contentProvider } = useContentProviderExtensionPoint();
                 v-if="comment.permalink || subjectRefResult.externalUrl"
                 :href="comment.permalink || subjectRefResult.externalUrl"
                 target="_blank"
-                class="invisible text-gray-600 hover:text-gray-900 group-hover:visible"
+                class="invisible text-gray-600 group-hover:visible hover:text-gray-900"
               >
                 <IconExternalLinkLine class="h-3.5 w-3.5" />
               </a>
@@ -107,13 +107,13 @@ const { data: contentProvider } = useContentProviderExtensionPoint();
             <HasPermission :permissions="['system:comments:manage']">
               <div class="flex items-center gap-3 text-xs">
                 <span
-                  class="cursor-pointer select-none text-gray-700 hover:text-gray-900"
+                  class="cursor-pointer text-gray-700 select-none hover:text-gray-900"
                   @click="detailModalVisible = true"
                 >
                   {{ $t("core.comment.operations.review.button") }}
                 </span>
                 <span
-                  class="cursor-pointer select-none text-gray-700 hover:text-red-600"
+                  class="cursor-pointer text-gray-700 select-none hover:text-red-600"
                   @click="handleDelete"
                 >
                   {{ $t("core.common.buttons.delete") }}

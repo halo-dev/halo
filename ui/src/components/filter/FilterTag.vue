@@ -8,7 +8,7 @@ const emit = defineEmits<{
 
 <template>
   <div
-    class="group inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-primary px-2 py-1 ring-1 ring-primary transition-all duration-300 hover:shadow-sm hover:ring-opacity-50"
+    class="group bg-primary ring-primary hover:ring-primary/50 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 py-1 ring-1 transition-all duration-300 hover:shadow-xs"
   >
     <span v-if="$slots.default" class="text-xs text-white transition-all">
       <slot />

@@ -243,7 +243,7 @@ onUpdated(ensureToolbarTabStop);
 </script>
 <template>
   <div
-    class="editor-header space-x-1 overflow-auto border-b bg-white px-1 py-1 text-center shadow-sm"
+    class="editor-header space-x-1 overflow-auto border-b bg-white px-1 py-1 text-center shadow-xs"
   >
     <div
       ref="toolbar"
@@ -282,7 +282,7 @@ onUpdated(ensureToolbarTabStop);
           <div
             :id="toolboxMenuId()"
             class="relative max-h-96 w-56 overflow-hidden overflow-y-auto"
-            role="menu"
+            role="group"
             :aria-label="
               i18n.global.t('editor.components.editor_header.insert_content')
             "
@@ -335,7 +335,7 @@ onUpdated(ensureToolbarTabStop);
               <div
                 :id="toolbarMenuId(index)"
                 class="relative max-h-96 w-56 overflow-hidden overflow-y-auto"
-                role="menu"
+                role="group"
                 :aria-label="item.props.title"
                 @keydown="handleMenuKeydown"
               >

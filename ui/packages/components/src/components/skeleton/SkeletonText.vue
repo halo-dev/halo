@@ -71,7 +71,7 @@ const styles = computed<CSSProperties>(() => ({
   </component>
 </template>
 
-<style lang="scss">
+<style>
 :where(.skeleton-text) {
   display: flex;
   flex-direction: column;

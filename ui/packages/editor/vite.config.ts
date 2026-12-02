@@ -1,6 +1,7 @@
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import VueI18nPlugin from "@intlify/unplugin-vue-i18n/vite";
+import tailwindcss from "@tailwindcss/vite";
 import Vue from "@vitejs/plugin-vue";
 import dts from "unplugin-dts/vite";
 import Icons from "unplugin-icons/vite";
@@ -11,6 +12,7 @@ export default ({ mode }: { mode: string }) => {
 
   return defineConfig({
     plugins: [
+      tailwindcss(),
       Vue(),
       Icons({
         compiler: "vue3",
@@ -27,6 +29,11 @@ export default ({ mode }: { mode: string }) => {
         include: [path.resolve(__dirname, "./src/locales/*.json")],
       }),
     ],
+    css: {
+      postcss: {
+        plugins: [],
+      },
+    },
     define: {
       "process.env.NODE_ENV": '"production"',
     },

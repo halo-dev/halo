@@ -19,6 +19,36 @@ describe("Switch", () => {
     expect(button.attributes("aria-checked")).toBe("true");
   });
 
+  it("should expose data-state on the switch and thumb", async () => {
+    const wrapper = mount(VSwitch);
+    const button = wrapper.get("button");
+    const thumb = wrapper.get(".switch-indicator");
+
+    expect(button.attributes("data-state")).toBe("unchecked");
+    expect(thumb.attributes("data-state")).toBe("unchecked");
+
+    await wrapper.setProps({ modelValue: true });
+
+    expect(button.attributes("data-state")).toBe("checked");
+    expect(thumb.attributes("data-state")).toBe("checked");
+  });
+
+  it("toggles with the Enter and Space keys", async () => {
+    const wrapper = mount(VSwitch);
+    const button = wrapper.get("button");
+
+    await button.trigger("keydown", { key: " ", repeat: true });
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+
+    await button.trigger("keydown", { key: "Enter" });
+    await button.trigger("keyup", { key: "Enter" });
+    await button.trigger("keydown", { key: " " });
+    await button.trigger("keyup", { key: " " });
+
+    expect(wrapper.emitted("update:modelValue")).toEqual([[true], [true]]);
+    expect(wrapper.emitted("change")).toEqual([[true], [true]]);
+  });
+
   it("forwards aria attributes and id to the switch control", () => {
     const wrapper = mount(VSwitch, {
       attrs: {
@@ -36,6 +66,41 @@ describe("Switch", () => {
       undefined
     );
     expect(wrapper.classes()).toContain("custom-switch");
+  });
+
+  it("does not toggle when disabled or loading", async () => {
+    for (const state of [{ disabled: true }, { loading: true }]) {
+      const wrapper = mount(VSwitch, {
+        props: {
+          ...state,
+          label: "Enable feature",
+        },
+      });
+      const button = wrapper.get("button");
+
+      await button.trigger("click");
+      await button.trigger("keydown", { key: "Enter" });
+      await button.trigger("keydown", { key: " " });
+      await wrapper.get("label").trigger("click");
+
+      expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+      expect(wrapper.emitted("change")).toBeUndefined();
+    }
+  });
+
+  it("reflects the loading state", () => {
+    const wrapper = mount(VSwitch, {
+      props: {
+        loading: true,
+      },
+    });
+    const button = wrapper.get("button");
+
+    expect(button.attributes("aria-busy")).toBe("true");
+    expect(button.classes()).toContain("switch-disabled");
+    expect(wrapper.get(".switch-indicator svg").classes()).toContain(
+      "animate-spin"
+    );
   });
 
   it("renders a label associated with the switch control", () => {
@@ -90,6 +155,10 @@ describe("Switch", () => {
       },
     });
 
+    // jsdom forwards the label click as a new event without the timestamp
+    // bump Vue Test Utils applies, so let the clock advance past the listener
+    // attachment time before clicking.
+    await new Promise((resolve) => setTimeout(resolve, 5));
     await wrapper.get("label").trigger("click");
 
     expect(clicks).toBe(1);
@@ -131,6 +200,40 @@ describe("Switch", () => {
     await wrapper.setProps({ labelPosition: "left" });
 
     expect(wrapper.get("label").classes()).not.toContain("order-last");
+  });
+
+  it("submits its value through a named form control", async () => {
+    const form = document.createElement("form");
+    document.body.appendChild(form);
+    const wrapper = mount(VSwitch, {
+      attachTo: form,
+      props: {
+        modelValue: false,
+        name: "notifications",
+        required: true,
+        "onUpdate:modelValue": (value: boolean) => {
+          void wrapper.setProps({ modelValue: value });
+        },
+      },
+    });
+
+    try {
+      const input = wrapper.get('input[type="checkbox"]');
+
+      expect(input.attributes("name")).toBe("notifications");
+      expect(input.attributes("value")).toBe("on");
+      expect(input.attributes("required")).toBe("");
+      expect((input.element as HTMLInputElement).checked).toBe(false);
+
+      await wrapper.get("button").trigger("click");
+      await nextTick();
+
+      expect((input.element as HTMLInputElement).checked).toBe(true);
+      expect(new FormData(form).get("notifications")).toBe("on");
+    } finally {
+      wrapper.unmount();
+      form.remove();
+    }
   });
 
   it("forwards attributes that are added after an initially empty attrs object", async () => {

@@ -110,10 +110,10 @@ const pluginUpgradeModalVisible = ref(false);
     :plugin="plugin"
     @close="conditionsModalVisible = false"
   />
-  <div class="overflow-hidden rounded-b-base">
+  <div class="rounded-b-base overflow-hidden">
     <div class="flex items-center justify-between bg-white px-4 py-4 sm:px-6">
       <div>
-        <h3 class="text-lg font-medium leading-6 text-gray-900">
+        <h3 class="text-lg leading-6 font-medium text-gray-900">
           {{ $t("core.plugin.detail.header.title") }}
         </h3>
       </div>
@@ -127,8 +127,14 @@ const pluginUpgradeModalVisible = ref(false);
           @change="changeStatus()"
         />
         <VDropdown>
-          <VButton size="sm" variant="ghost">
-            <IconMore />
+          <VButton
+            :label="$t('core.common.buttons.more')"
+            size="sm"
+            variant="ghost"
+          >
+            <template #icon>
+              <IconMore />
+            </template>
           </VButton>
           <template #popper>
             <VDropdownItem
@@ -329,7 +335,7 @@ const pluginUpgradeModalVisible = ref(false);
                 <ul class="space-y-2">
                   <li v-for="(role, index) in group.roles" :key="index">
                     <div
-                      class="inline-flex w-72 cursor-pointer flex-row items-center gap-4 rounded border p-5 hover:border-primary"
+                      class="hover:border-primary inline-flex w-72 cursor-pointer flex-row items-center gap-4 rounded border p-5"
                     >
                       <div class="inline-flex flex-col gap-y-3">
                         <span class="font-medium text-gray-900">

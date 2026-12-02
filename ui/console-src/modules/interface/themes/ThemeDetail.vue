@@ -6,6 +6,7 @@ import {
   IconMore,
   Toast,
   VAvatar,
+  VButton,
   VDescription,
   VDescriptionItem,
   VDropdown,
@@ -100,9 +101,9 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-b-base">
+  <div class="rounded-b-base overflow-hidden">
     <div class="bg-white px-4 py-4 sm:px-6">
-      <div class="group flex items-center justify-between">
+      <div class="flex items-center justify-between">
         <div class="flex flex-row items-center gap-3">
           <VAvatar
             :key="selectedTheme?.metadata.name"
@@ -111,7 +112,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
             size="lg"
           />
           <div>
-            <h3 class="text-lg font-medium leading-6 text-gray-900">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">
               {{ selectedTheme?.spec.displayName }}
             </h3>
             <p class="mt-1 flex max-w-2xl items-center gap-2">
@@ -134,12 +135,17 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
             </p>
           </div>
         </div>
-        <VDropdown v-permission="['system:themes:manage']">
-          <div
-            class="cursor-pointer rounded p-1 transition-all hover:text-blue-600 group-hover:bg-gray-100"
+        <VDropdown>
+          <VButton
+            v-permission="['system:themes:manage']"
+            :label="$t('core.common.buttons.more')"
+            size="sm"
+            variant="ghost"
           >
-            <IconMore />
-          </div>
+            <template #icon>
+              <IconMore />
+            </template>
+          </VButton>
           <template #popper>
             <VDropdownItem @click="themesModal = true">
               {{ $t("core.common.buttons.upgrade") }}
@@ -272,7 +278,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
             </p>
             <p
               v-if="pageLayoutDiagnostic"
-              class="break-all text-xs text-gray-500"
+              class="text-xs break-all text-gray-500"
             >
               {{ pageLayoutDiagnostic }}
             </p>

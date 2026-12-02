@@ -22,7 +22,7 @@ const content = computed(() => {
   </VScrollArea>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .markdown-body :deep(ul) {
   list-style: disc !important;
 }

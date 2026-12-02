@@ -39,7 +39,7 @@ const editorHeight = computed(() => {
     return "calc(100vh - 3.5rem)";
   }
 
-  return "100%";
+  return (props.context.height as string) ?? "100%";
 });
 </script>
 
@@ -65,14 +65,13 @@ const editorHeight = computed(() => {
           v-bind="context.attrs"
           :height="editorHeight"
           :language="language"
-          class="block w-full"
           @change="onChange"
         />
 
         <button
           v-if="!fullscreen"
           v-tooltip="$t('core.formkit.code.fullscreen.enter')"
-          class="absolute bottom-2 right-2 inline-flex cursor-pointer items-center justify-center rounded-full bg-primary p-1.5 text-white opacity-0 transition-all hover:!opacity-90 hover:shadow group-hover:opacity-100"
+          class="bg-primary absolute right-2 bottom-2 inline-flex cursor-pointer items-center justify-center rounded-full p-1.5 text-white opacity-0 transition-all group-hover:opacity-100 hover:!opacity-90 hover:shadow"
           type="button"
           @click="fullscreen = true"
         >

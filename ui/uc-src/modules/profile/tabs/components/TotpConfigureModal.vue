@@ -95,7 +95,7 @@ function onSubmit(data: TotpRequest) {
             trigger-class="select-none !py-0"
             content-class="!pb-0"
           >
-            <div class="mt-3 rounded-base border border-gray-100 p-2">
+            <div class="rounded-base mt-3 border border-gray-100 p-2">
               <span class="text-sm text-gray-600">
                 {{
                   $t(
@@ -105,7 +105,7 @@ function onSubmit(data: TotpRequest) {
               </span>
               <div class="mt-2">
                 <code
-                  class="select-all rounded bg-gray-200 p-1 text-xs text-gray-900"
+                  class="rounded bg-gray-200 p-1 text-xs text-gray-900 select-all"
                 >
                   {{ data?.rawSecret }}
                 </code>

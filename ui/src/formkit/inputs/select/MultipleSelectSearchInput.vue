@@ -53,12 +53,12 @@ defineExpose({
         :readonly="!searchable"
         type="text"
         autocomplete="off"
-        class="m-0 h-full w-full cursor-auto !appearance-none border-none bg-transparent p-0 pe-0 ps-0 text-base outline-none"
+        class="m-0 h-full w-full cursor-auto !appearance-none border-none bg-transparent p-0 ps-0 pe-0 text-base outline-hidden"
         @input="handleInputSearch"
       />
       <span
         ref="inputMirrorRef"
-        class="invisible absolute end-auto start-0 m-0 whitespace-pre border-none p-0 text-base outline-none"
+        class="invisible absolute start-0 end-auto m-0 border-none p-0 text-base whitespace-pre outline-hidden"
         aria-hidden="true"
       >
         {{ inputMirrorValue }}

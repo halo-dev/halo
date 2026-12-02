@@ -292,7 +292,7 @@ defineExpose({
         :side-offset="offset"
         :class="[
           'v-popover-content z-[10000] max-w-[calc(100vw-2rem)]',
-          'rounded-md border border-gray-200 bg-white p-1.5 text-gray-900 shadow-lg outline-none',
+          'rounded-md border border-gray-200 bg-white p-1.5 text-gray-900 shadow-lg outline-hidden',
           { 'w-[var(--reka-popover-trigger-width)]': matchTriggerWidth },
           contentClass,
         ]"
@@ -312,7 +312,9 @@ defineExpose({
   </PopoverRoot>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 /**
  * Closing unmounts the panel immediately. A closing animation would keep the
  * panel mounted while its trigger is already gone, and the floating position
@@ -326,10 +328,10 @@ defineExpose({
 }
 
 .v-popover-arrow {
-  // The arrow sits flush with the panel edge, leaving the panel border visible
-  // across its base. Nudge it inward so the fill covers the border and the
-  // arrow opens into the panel. Every placement rotates the wrapper, so a
-  // local -Y shift always points at the panel.
+  /* The arrow sits flush with the panel edge, leaving the panel border visible
+     across its base. Nudge it inward so the fill covers the border and the
+     arrow opens into the panel. Every placement rotates the wrapper, so a
+     local -Y shift always points at the panel. */
   transform: translateY(-1px);
   @apply fill-white stroke-gray-200;
 }

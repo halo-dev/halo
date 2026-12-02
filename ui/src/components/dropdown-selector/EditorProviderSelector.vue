@@ -35,7 +35,7 @@ fetchEditorProviders();
     >
       <VAvatar v-if="provider?.logo" :src="provider.logo" size="xs"></VAvatar>
       <div
-        class="select-none whitespace-nowrap text-sm text-gray-600 group-hover:text-gray-900"
+        class="text-sm whitespace-nowrap text-gray-600 select-none group-hover:text-gray-900"
       >
         {{ provider?.displayName }}
       </div>
@@ -54,6 +54,7 @@ fetchEditorProviders();
             'core.components.editor_provider_selector.tooltips.disallow'
           ),
         }"
+        checkable
         :selected="provider?.name === editorProvider.name"
         :disabled="
           !allowForcedSelect &&

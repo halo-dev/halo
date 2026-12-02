@@ -48,6 +48,8 @@ function getContent() {
 async function settle() {
   await nextTick();
   await nextTick();
+  // Reka 2.12 loads the modal/non-modal content through an async component.
+  await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 beforeEach(() => {

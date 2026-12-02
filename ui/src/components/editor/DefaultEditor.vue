@@ -457,11 +457,8 @@ defineExpose({
         <div class="group">
           <div
             v-if="cover || uploadProgress"
-            class="group/cover aspect-w-16 overflow-hidden rounded-lg transition-all"
-            :class="{
-              'aspect-h-9': expandedCover,
-              'aspect-h-4': !expandedCover,
-            }"
+            class="group/cover relative overflow-hidden rounded-lg transition-all"
+            :class="expandedCover ? 'aspect-[16/9]' : 'aspect-[4/1]'"
           >
             <img
               v-if="cover"
@@ -476,14 +473,14 @@ defineExpose({
             />
             <div
               v-if="uploadProgress"
-              class="flex flex-col items-center justify-center bg-black/50 text-white"
+              class="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white"
             >
               <VLoading class="!py-3" />
               <span class="text-sm">{{ uploadProgress }}%</span>
             </div>
 
             <div
-              class="top-0 flex h-12 items-center justify-end gap-2 bg-gradient-to-b from-gray-300 to-transparent px-2 opacity-0 transition-all group-hover/cover:opacity-100"
+              class="absolute inset-x-0 top-0 flex h-12 items-center justify-end gap-2 bg-gradient-to-b from-gray-300 to-transparent px-2 opacity-0 transition-all group-hover/cover:opacity-100"
             >
               <VButton
                 size="sm"
@@ -588,7 +585,7 @@ defineExpose({
             :placeholder="
               $t('core.components.default_editor.title_placeholder')
             "
-            class="w-full border-x-0 !border-b border-t-0 !border-solid !border-gray-100 p-0 !py-2 text-4xl font-semibold leading-none placeholder:text-gray-300"
+            class="w-full border-x-0 border-t-0 !border-b !border-solid !border-gray-100 p-0 !py-2 text-4xl leading-none font-semibold placeholder:text-gray-300"
             @input="onTitleInput"
             @keydown.enter="handleFocusEditor"
           />
@@ -609,7 +606,7 @@ defineExpose({
                   :class="[
                     { 'bg-gray-100': node.id === selectedHeadingNode?.id },
                   ]"
-                  class="group cursor-pointer truncate rounded-base px-1.5 py-1 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                  class="group rounded-base cursor-pointer truncate px-1.5 py-1 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                   @click="handleSelectHeadingNode(node)"
                 >
                   <div
@@ -620,7 +617,7 @@ defineExpose({
                   >
                     <component
                       :is="headingIcons[node.level]"
-                      class="h-4 w-4 rounded-sm bg-gray-100 p-0.5 group-hover:bg-white"
+                      class="h-4 w-4 rounded-xs bg-gray-100 p-0.5 group-hover:bg-white"
                       :class="[
                         {
                           '!bg-white': node.id === selectedHeadingNode?.id,

@@ -1,0 +1,50 @@
+@reference "../../styles/tailwind.css";
+
+/* Keep directives on the component root without adding a layout box. */
+.v-dropdown-root {
+  display: contents;
+}
+
+.v-dropdown-content {
+  z-index: 10000;
+  outline: none;
+  animation: v-dropdown-fade-in 150ms ease-out;
+}
+
+.v-dropdown-content-inner {
+  box-sizing: border-box;
+  max-height: var(
+    --reka-dropdown-menu-content-available-height,
+    calc(100vh - 2rem)
+  );
+  max-width: calc(100vw - 2rem);
+  overflow-y: auto;
+  border: 1px solid var(--color-gray-200, #e5e7eb);
+  border-radius: 6px;
+  background: #fff;
+  padding: 6px;
+  color: var(--color-gray-900, #111827);
+  box-shadow: 0 6px 30px rgb(0 0 0 / 10%);
+}
+
+.v-dropdown-arrow {
+  /* Keep the arrow fill over the panel border, matching the popover arrow. */
+  transform: translateY(-1px);
+  @apply fill-white stroke-gray-200;
+}
+
+@keyframes v-dropdown-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-dropdown-content {
+    animation: none;
+  }
+}

@@ -95,7 +95,7 @@ const gap = computed(() => {
         :class="[
           isSelected(option.value)
             ? 'border-primary shadow-md'
-            : 'border-transparent group-hover/item:border-gray-300 group-hover/item:shadow-sm',
+            : 'border-transparent group-hover/item:border-gray-300 group-hover/item:shadow-xs',
           renderType === 'color' ? 'rounded-full' : 'rounded-lg',
         ]"
       >
@@ -125,7 +125,7 @@ const gap = computed(() => {
       </div>
       <label
         v-if="option.label && renderType !== 'text'"
-        class="cursor-pointer select-none text-sm transition-colors duration-200"
+        class="cursor-pointer text-sm transition-colors duration-200 select-none"
         :class="
           isSelected(option.value)
             ? 'font-semibold text-gray-900'

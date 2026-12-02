@@ -96,7 +96,9 @@ const styles = computed<CSSProperties>(() => {
   </Primitive>
 </template>
 
-<style lang="scss">
+<style>
+@reference "../../styles/tailwind.css";
+
 .space-wrapper {
   @apply inline-flex;
 

@@ -70,7 +70,7 @@ onBeforeUnmount(() => {
     <button
       v-if="collapsible"
       type="button"
-      class="cursor-pointer select-none text-xs text-gray-700 hover:text-gray-900"
+      class="cursor-pointer text-xs text-gray-700 select-none hover:text-gray-900"
       :aria-expanded="expanded"
       :aria-controls="contentId"
       @click="expanded = !expanded"
