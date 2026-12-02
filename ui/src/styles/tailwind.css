@@ -42,7 +42,7 @@
   }
 
   input[type="radio"] {
-    @apply text-primary;
+    @apply border-border-strong bg-surface text-primary disabled:border-border disabled:cursor-not-allowed disabled:opacity-50;
 
     &:checked {
       background-color: currentColor;

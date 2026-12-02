@@ -27,7 +27,7 @@ const handleAppendClick = () => {
 
 <template>
   <div :class="context.classes.add" @click="handleAppendClick">
-    <VButton :disabled="disabled" color="primary" size="sm">
+    <VButton :disabled="disabled" color="neutral" variant="outline" size="sm">
       <template #icon>
         <IconAddCircle />
       </template>

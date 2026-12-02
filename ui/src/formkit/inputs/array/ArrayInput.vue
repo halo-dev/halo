@@ -6,7 +6,12 @@ import {
   type FormKitProps,
 } from "@formkit/core";
 import { undefine } from "@formkit/utils";
-import { IconClose, VAccordion, VButton } from "@halo-dev/components";
+import {
+  IconAddCircle,
+  IconClose,
+  VAccordion,
+  VButton,
+} from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { isNil, isNotNil } from "es-toolkit";
 import { cloneDeepWith, get } from "es-toolkit/compat";
@@ -481,12 +486,16 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
         arrayValue.length >= (nodeProps.max ?? 1 / 0) ||
         (isAccordionMode && creatingAccordionItem)
       "
+      color="neutral"
+      variant="outline"
       size="sm"
-      type="default"
       @click="
         isAccordionMode ? handleCreateAccordionItem() : handleOpenArrayModal()
       "
     >
+      <template #icon>
+        <IconAddCircle />
+      </template>
       {{ nodeProps.addLabel ?? $t("core.common.buttons.add") }}
     </VButton>
   </div>
