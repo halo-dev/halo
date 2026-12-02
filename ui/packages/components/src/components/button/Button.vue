@@ -131,7 +131,7 @@ if (props.color === "secondary" || props.type === "secondary") {
   warnDeprecatedProp(
     "VButton",
     'color="secondary"',
-    'Use color="primary" instead.'
+    'Use color="neutral" instead.'
   );
 }
 if (props.color === "default" || props.type === "default") {
@@ -154,7 +154,7 @@ const resolvedColor = computed<ButtonColor | "neutral">(() => {
   }
 
   if (requestedColor.value === "secondary") {
-    return "primary";
+    return "neutral";
   }
 
   return requestedColor.value;

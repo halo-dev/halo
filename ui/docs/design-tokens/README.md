@@ -76,7 +76,7 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 
 示例：`bg-primary` 搭配 `text-primary-foreground`；`bg-primary-soft` 搭配 `text-primary-strong`。浅色主题的 `primary` 使用 Halo 绿 `oklch(0.7603 0.1288 167.1)`（约 `#4ccba0`）配白色前景，深色主题使用亮薄荷绿配深色前景。浅色品牌配对是设计指定值，白色前景的对比度低于 AA；需要 AA 的主题应覆盖为更深的 `primary`。
 
-`secondary` 不再作为第二品牌色。`VButton` 的 `secondary` 是旧版深色主操作，现在映射到 `primary`；`VTag` 的 `secondary` 仍映射到 `neutral`。两者都只作为 2.28 的兼容别名保留，计划在 2.31 移除；新代码使用 `primary` 或 `neutral`。
+`secondary` 不再作为第二品牌色，`VButton` 和 `VTag` 的 `secondary` 都映射到 `neutral`。两者都只作为 2.28 的兼容别名保留，计划在 2.31 移除；新代码使用 `neutral` 表示次级或中性操作。
 
 `--ui-color-primary-foreground` 等前景色使用显式值，不依赖 `contrast-color()`。这样同一主题在不同浏览器中的表现一致，也可以为主题保留精调后的前景色。
 
@@ -235,7 +235,7 @@ Halo 2.28 默认只启用浅色模式。`data-theme="dark"` 已具备完整调�
 | 旧写法 | 新写法 |
 | --- | --- |
 | `VButton type="default"` 或 `color="default"` | `color="neutral"`（默认 `outline`） |
-| `VButton type="secondary"` 或 `color="secondary"` | `color="primary"` |
+| `VButton type="secondary"` 或 `color="secondary"` | `color="neutral" variant="solid"` |
 | `VButton type="primary"` / `type="danger"` | `color="primary"` / `color="danger"` |
 | `VTag theme="default"` 或 `theme="secondary"` | `color="neutral"` / `color="neutral" variant="solid"` |
 | `VAlert type="default"` | `color="neutral"` |

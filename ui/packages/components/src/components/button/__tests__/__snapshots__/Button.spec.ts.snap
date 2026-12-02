@@ -57,7 +57,7 @@ exports[`Button > should work with type prop 1`] = `
 `;
 
 exports[`Button > should work with type prop 2`] = `
-"<button class="btn-md btn-primary btn-solid btn" type="button">
+"<button class="btn-md btn-neutral btn-solid btn" type="button">
   <!--v-if-->
   <!--v-if-->
 </button>"
