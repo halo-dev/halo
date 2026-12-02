@@ -24,7 +24,10 @@ import {
   useQueryClient,
   type InfiniteData,
 } from "@tanstack/vue-query";
-import { useVirtualizer } from "@tanstack/vue-virtual";
+import {
+  measureElement as measureElementSize,
+  useVirtualizer,
+} from "@tanstack/vue-virtual";
 import { useRouteQuery } from "@vueuse/router";
 import { chunk } from "es-toolkit";
 import {
@@ -483,6 +486,8 @@ const localMutationCount = computed(
 );
 
 // ---- Virtual scrolling ----
+const NOTIFICATION_ROW_HEIGHT_ESTIMATE = 88;
+
 const scrollElement = ref<HTMLElement | null>(null);
 const scrollArea = useTemplateRef<{ viewport?: HTMLElement }>("scrollArea");
 
@@ -499,7 +504,15 @@ const virtualizerOptions = computed(() => ({
   getScrollElement: () => scrollElement.value,
   getItemKey: (index: number) =>
     notifications.value[index]?.metadata.name ?? index,
-  estimateSize: () => 88,
+  estimateSize: () => NOTIFICATION_ROW_HEIGHT_ESTIMATE,
+  // A row can be measured before its child component has been mounted and
+  // report a height of 0. Falling back to the estimate keeps that zero out of
+  // the size cache, which would otherwise make the virtualizer scroll down to
+  // compensate for every row growing from 0 on the next measurement.
+  measureElement: (element, entry, instance) => {
+    const size = measureElementSize(element, entry, instance);
+    return size > 0 ? size : NOTIFICATION_ROW_HEIGHT_ESTIMATE;
+  },
   overscan: 5,
 }));
 
