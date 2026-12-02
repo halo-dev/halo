@@ -9,6 +9,7 @@ import {
   IconInformation,
 } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
+import { warnDeprecatedProp } from "../../utils/deprecated";
 import type { SemanticColor } from "../color";
 import type { AlertColor, AlertType } from "./types";
 
@@ -48,6 +49,20 @@ const props = withDefaults(
 const emit = defineEmits<{
   (event: "close"): void;
 }>();
+
+if (props.type !== undefined) {
+  warnDeprecatedProp("VAlert", 'the "type" prop', 'Use "color" instead.');
+}
+if (props.color === "error" || props.type === "error") {
+  warnDeprecatedProp("VAlert", 'color="error"', 'Use color="danger" instead.');
+}
+if (props.color === "default" || props.type === "default") {
+  warnDeprecatedProp(
+    "VAlert",
+    'color="default"',
+    'Use color="neutral" instead.'
+  );
+}
 
 const { t } = useComponentsI18n();
 

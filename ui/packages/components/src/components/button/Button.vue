@@ -46,6 +46,7 @@
 import { computed, inject, useAttrs, useSlots, type Component } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 import { routerKey } from "vue-router";
+import { warnDeprecatedProp } from "../../utils/deprecated";
 import { vTooltip } from "../tooltip";
 import type {
   ButtonColor,
@@ -108,6 +109,38 @@ const attrs = useAttrs();
 const emit = defineEmits<{
   (event: "click"): void;
 }>();
+
+if (props.type !== undefined) {
+  warnDeprecatedProp("VButton", 'the "type" prop', 'Use "color" instead.');
+}
+if (props.circle) {
+  warnDeprecatedProp(
+    "VButton",
+    'the "circle" prop',
+    'Use shape="circle" instead.'
+  );
+}
+if (props.ghost) {
+  warnDeprecatedProp(
+    "VButton",
+    'the "ghost" prop',
+    'Use variant="ghost" instead.'
+  );
+}
+if (props.color === "secondary" || props.type === "secondary") {
+  warnDeprecatedProp(
+    "VButton",
+    'color="secondary"',
+    'Use color="primary" instead.'
+  );
+}
+if (props.color === "default" || props.type === "default") {
+  warnDeprecatedProp(
+    "VButton",
+    'color="default"',
+    'Use color="neutral" instead.'
+  );
+}
 
 const isNativeButton = computed(() => props.as === "button");
 

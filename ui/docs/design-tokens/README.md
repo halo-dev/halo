@@ -38,6 +38,19 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 
 占位符使用 `text-foreground-muted`，不要用 `text-foreground-subtle` 承担需要阅读的文字。
 
+### 中性色
+
+中性色由 `--ui-neutral-hue` 和 `--ui-neutral-chroma` 统一派生。默认是一套冷中性色（色相 `264`，彩度倍率 `1`），background、surface、foreground、border、input、inverse 和语义 `neutral` 都从这两个变量计算，因此覆盖它们就能整体调整界面的冷暖倾向：
+
+```css
+[data-theme="dark"] {
+  --ui-neutral-hue: 250;
+  --ui-neutral-chroma: 0.8;
+}
+```
+
+纯白、纯黑、`surface` / `surface-elevated` 的白色表面、遮罩和代码块颜色不参与中性色派生。当前 2.28 只提供这一套默认值；`slate`、`gray`、`zinc`、`stone` 等多套预设留到主题切换功能一起实现。
+
 ### 边界与焦点
 
 | Tailwind | CSS 变量 | 用途 |
@@ -215,7 +228,7 @@ Halo 2.28 默认只启用浅色模式。`data-theme="dark"` 已具备完整调�
 | `VTag` | `color`、`customColor`、`variant` | `theme`、`color` 传 CSS 颜色 | `color` 取与 Button 相同的六个语义色；`variant` 取 `solid`、`outline`、`soft` |
 | `VAlert` | `color` | `type` | `color` 取与 Button 相同的六个语义色；旧 `default` 映射为 `neutral`，旧 `error` 映射为 `danger` |
 
-新代码不要继续使用兼容 props。旧代码不需要立即改动，升级到 2.31 之前会持续可用。
+新代码不要继续使用兼容 props。旧代码不需要立即改动，升级到 2.31 之前会持续可用。开发模式下使用旧 props 或旧的 `default` / `secondary` / `error` 颜色值会在控制台收到一次警告，生产构建不会输出。
 
 `VButton` 和 `VTag` 的 `variant` 不传时按颜色决定：`neutral` 使用 `outline`，其他颜色使用 `solid`。这样 `<VButton>` 仍然保持描边样式，而 `<VButton color="primary">` 是实心按钮。旧 `type` / `theme` / `color="default"` / `color="secondary"` 的映射如下：
 

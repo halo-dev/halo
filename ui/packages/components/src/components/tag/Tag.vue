@@ -11,6 +11,7 @@ import {
 import { IconClose } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
 import { getContrastColor } from "../../utils/color";
+import { warnDeprecatedProp } from "../../utils/deprecated";
 import { vTooltip } from "../tooltip";
 import type { TagColor, TagSize, TagTheme, TagVariant } from "./types";
 
@@ -94,6 +95,27 @@ const emit = defineEmits<{
   (event: "update:checked", checked: boolean): void;
   (event: "change", checked: boolean): void;
 }>();
+
+if (props.theme !== undefined) {
+  warnDeprecatedProp("VTag", 'the "theme" prop', 'Use "color" instead.');
+}
+if (Object.keys(props.styles).length > 0) {
+  warnDeprecatedProp(
+    "VTag",
+    'the "styles" prop',
+    'Use the native "style" attribute instead.'
+  );
+}
+if (props.color === "secondary") {
+  warnDeprecatedProp(
+    "VTag",
+    'color="secondary"',
+    'Use color="neutral" instead.'
+  );
+}
+if (props.color === "default") {
+  warnDeprecatedProp("VTag", 'color="default"', 'Use color="neutral" instead.');
+}
 
 const { t } = useComponentsI18n();
 
