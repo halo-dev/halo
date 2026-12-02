@@ -473,7 +473,7 @@ const expandedCover = ref(false);
                 ]"
               >
                 <VDropdown>
-                  <VButton color="neutral" variant="solid" size="sm">
+                  <VButton color="primary" size="sm">
                     <template #icon>
                       <IconExchange />
                     </template>

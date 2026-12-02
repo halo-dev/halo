@@ -174,21 +174,23 @@ async function handleSelectSearch() {
   right: 0;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  border-top: 2px solid var(--ui-color-inverse);
-  background-color: var(--ui-color-inverse);
-  box-shadow: var(--ui-shadow-lg);
+  gap: 0.25rem;
+  border-top: 1px solid var(--ui-color-border);
+  background-color: var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-up);
   margin-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
 
   @media (min-width: theme("screens.md")) {
     display: none;
   }
 
   .mobile-nav__item--active {
-    background-color: var(--ui-color-primary);
+    background-color: var(--ui-color-primary-soft);
+    border-radius: var(--ui-radius-md);
 
     .mobile-nav__button {
-      color: var(--ui-color-primary-foreground);
+      color: var(--ui-color-primary-strong);
     }
   }
 
@@ -199,7 +201,7 @@ async function handleSelectSearch() {
     align-items: center;
     justify-content: center;
     padding: 0.25rem;
-    color: var(--ui-color-foreground-inverse);
+    color: var(--ui-color-foreground-muted);
   }
 
   .mobile-nav__icon-container {

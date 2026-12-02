@@ -332,8 +332,7 @@ const modalTitle = computed(() =>
       <VSpace>
         <SubmitButton
           :loading="isSubmitting"
-          color="neutral"
-          variant="solid"
+          color="primary"
           :text="$t('core.common.buttons.submit')"
           @submit="$formkit.submit('attachment-policy-form')"
         >

@@ -270,8 +270,7 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
                   </VButton>
                   <VButton
                     v-permission="['system:menus:manage']"
-                    color="neutral"
-                    variant="solid"
+                    color="primary"
                     @click="menuItemEditingModal = true"
                   >
                     <template #icon>

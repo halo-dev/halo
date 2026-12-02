@@ -89,11 +89,7 @@ useQuery({
       ></FormKit>
     </FormKit>
     <VSpace class="mt-4">
-      <VButton
-        color="neutral"
-        variant="solid"
-        @click="$formkit.submit('external-url-form')"
-      >
+      <VButton color="primary" @click="$formkit.submit('external-url-form')">
         {{ $t("core.common.buttons.save") }}
       </VButton>
       <VButton @click="emit('close')">

@@ -37,10 +37,9 @@
   --ui-color-border: oklch(0.9276 0.0058 264.53);
   --ui-color-border-strong: oklch(0.8717 0.0093 258.34);
   --ui-color-input: oklch(0.8717 0.0093 258.34);
-  --ui-color-ring: oklch(0.517 0.0991 169.79);
-
   --ui-color-primary: oklch(0.7603 0.1288 167.1);
   --ui-color-primary-foreground: oklch(1 0 0);
+  --ui-color-ring: var(--ui-color-primary);
 
   --ui-color-neutral: oklch(0.2123 0.053 267.42);
   --ui-color-neutral-foreground: oklch(1 0 0);
@@ -197,10 +196,9 @@
   --ui-color-border: oklch(0.3309 0.0354 260.12);
   --ui-color-border-strong: oklch(0.411 0.0386 261.5);
   --ui-color-input: oklch(0.411 0.0386 261.5);
-  --ui-color-ring: oklch(0.907 0.084 170.18);
-
   --ui-color-primary: oklch(0.8088 0.1289 167.65);
   --ui-color-primary-foreground: oklch(0.2305 0.0399 172.46);
+  --ui-color-ring: var(--ui-color-primary);
 
   --ui-color-neutral: oklch(0.869 0.0198 252.89);
   --ui-color-neutral-foreground: oklch(0.2123 0.053 267.42);

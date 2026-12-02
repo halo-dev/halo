@@ -116,11 +116,12 @@ const requestedColor = computed<ButtonColor | "neutral">(
 );
 
 const resolvedColor = computed<ButtonColor | "neutral">(() => {
-  if (
-    requestedColor.value === "default" ||
-    requestedColor.value === "secondary"
-  ) {
+  if (requestedColor.value === "default") {
     return "neutral";
+  }
+
+  if (requestedColor.value === "secondary") {
+    return "primary";
   }
 
   return requestedColor.value;

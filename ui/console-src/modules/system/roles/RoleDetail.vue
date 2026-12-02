@@ -276,8 +276,7 @@ const handleUpdateRole = async () => {
           <div v-permission="['system:roles:manage']" class="p-4">
             <VButton
               :loading="isSubmitting"
-              color="neutral"
-              variant="solid"
+              color="primary"
               :disabled="isSystemReserved"
               @click="handleUpdateRole"
             >

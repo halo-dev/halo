@@ -114,7 +114,7 @@ function handleConfirm() {
             {{ $t("core.common.buttons.refresh") }}
           </VButton>
           <VDropdown>
-            <VButton color="neutral" variant="solid">
+            <VButton color="primary">
               <template #icon>
                 <IconAddCircle />
               </template>
@@ -151,12 +151,7 @@ function handleConfirm() {
     </VEntityContainer>
     <template #footer>
       <VSpace>
-        <VButton
-          v-if="selectMode"
-          color="neutral"
-          variant="solid"
-          @click="handleConfirm"
-        >
+        <VButton v-if="selectMode" color="primary" @click="handleConfirm">
           {{ $t("core.common.buttons.confirm") }}
         </VButton>
         <VButton @click="modal?.close()">

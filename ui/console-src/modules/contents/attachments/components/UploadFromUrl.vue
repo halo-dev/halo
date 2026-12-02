@@ -78,8 +78,7 @@ async function onSubmit({ url }: { url: string }) {
 
   <div class="mt-4">
     <VButton
-      color="neutral"
-      variant="solid"
+      color="primary"
       :loading="downloading"
       @click="$formkit.submit('upload-from-url')"
     >

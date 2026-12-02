@@ -63,11 +63,7 @@ watch(open, async (value) => {
           />
         </FormKit>
         <div class="mt-4">
-          <VButton
-            color="neutral"
-            variant="solid"
-            @click="$formkit.submit('custom-link-form')"
-          >
+          <VButton color="primary" @click="$formkit.submit('custom-link-form')">
             {{ $t("core.common.buttons.save") }}
           </VButton>
         </div>

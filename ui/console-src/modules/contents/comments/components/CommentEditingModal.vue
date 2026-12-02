@@ -143,8 +143,7 @@ async function handleSubmit() {
         <SubmitButton
           :loading="isSubmitting"
           :disabled="!canSubmit"
-          color="neutral"
-          variant="solid"
+          color="primary"
           :text="$t('core.common.buttons.save')"
           @submit="handleSubmit"
         />

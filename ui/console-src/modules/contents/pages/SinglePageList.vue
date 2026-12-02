@@ -294,8 +294,7 @@ watch(selectedPageNames, (newValue) => {
       <VButton
         v-permission="['system:singlepages:manage']"
         :route="{ name: 'SinglePageEditor' }"
-        color="neutral"
-        variant="solid"
+        color="primary"
       >
         <template #icon>
           <IconAddCircle />
@@ -427,8 +426,7 @@ watch(selectedPageNames, (newValue) => {
               <VButton
                 v-permission="['system:singlepages:manage']"
                 :route="{ name: 'SinglePageEditor' }"
-                color="neutral"
-                variant="solid"
+                color="primary"
               >
                 <template #icon>
                   <IconAddCircle />

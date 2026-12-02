@@ -224,8 +224,7 @@ const editingModalVisible = ref(false);
         <HasPermission :permissions="['system:comments:manage']">
           <VButton
             v-if="!comment.comment.spec.approved"
-            color="neutral"
-            variant="solid"
+            color="primary"
             @click="handleApprove"
           >
             {{

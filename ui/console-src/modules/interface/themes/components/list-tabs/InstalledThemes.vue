@@ -234,8 +234,7 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
             </VButton>
             <VButton
               v-permission="['system:themes:manage']"
-              color="neutral"
-              variant="solid"
+              color="primary"
               @click="activeTabId = 'local-upload'"
             >
               <template #icon>

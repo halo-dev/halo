@@ -544,8 +544,7 @@ useSessionKeepAlive();
       <HasPermission :permissions="['uc:posts:publish']">
         <VButton
           :loading="isPublishing"
-          color="neutral"
-          variant="solid"
+          color="primary"
           @click="handlePublishClick"
         >
           <template #icon>

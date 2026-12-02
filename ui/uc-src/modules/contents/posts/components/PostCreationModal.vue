@@ -174,8 +174,7 @@ async function onSubmit(data: PostFormState) {
       <VSpace>
         <VButton
           :loading="isLoading"
-          color="neutral"
-          variant="solid"
+          color="primary"
           @click="$formkit.submit('post-setting-form')"
         >
           {{

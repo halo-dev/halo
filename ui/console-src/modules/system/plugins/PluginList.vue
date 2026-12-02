@@ -200,8 +200,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
 
       <VButton
         v-permission="['system:plugins:manage']"
-        color="neutral"
-        variant="solid"
+        color="primary"
         @click="pluginInstallationModalVisible = true"
       >
         <template #icon>
@@ -367,8 +366,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
               </VButton>
               <VButton
                 v-permission="['system:plugins:manage']"
-                color="neutral"
-                variant="solid"
+                color="primary"
                 @click="pluginInstallationModalVisible = true"
               >
                 <template #icon>

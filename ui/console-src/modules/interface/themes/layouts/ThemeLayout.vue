@@ -220,7 +220,7 @@ watch(
           </template>
           {{ $t("core.common.buttons.preview") }}
         </VButton>
-        <VButton color="neutral" variant="solid" @click="themesModal = true">
+        <VButton color="primary" @click="themesModal = true">
           <template #icon>
             <IconListSettings />
           </template>
@@ -266,11 +266,7 @@ watch(
             <VButton @click="themesModal = true">
               {{ $t("core.theme.common.buttons.install") }}
             </VButton>
-            <VButton
-              color="neutral"
-              variant="solid"
-              @click="themesModal = true"
-            >
+            <VButton color="primary" @click="themesModal = true">
               <template #icon>
                 <IconExchange />
               </template>

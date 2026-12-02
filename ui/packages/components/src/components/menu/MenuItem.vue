@@ -93,7 +93,12 @@ function handleExpand() {
 @reference "../../styles/tailwind.css";
 
 .menu-item {
-  @apply cursor-pointer;
+  @apply cursor-pointer outline-hidden;
+
+  &:focus-visible .menu-item-title {
+    outline: 2px solid var(--ui-color-primary);
+    outline-offset: -2px;
+  }
 }
 
 .menu-item-title {

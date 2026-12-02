@@ -46,7 +46,7 @@ describe("Button", () => {
     (
       [
         ["primary", "primary", "btn-solid"],
-        ["secondary", "neutral", "btn-solid"],
+        ["secondary", "primary", "btn-solid"],
         ["danger", "danger", "btn-solid"],
         ["default", "neutral", "btn-outline"],
       ] as const
@@ -74,7 +74,7 @@ describe("Button", () => {
     expect(legacyDefault.find(".btn").classes()).toContain("btn-outline");
 
     const legacySecondary = mount(VButton, { props: { color: "secondary" } });
-    expect(legacySecondary.find(".btn").classes()).toContain("btn-neutral");
+    expect(legacySecondary.find(".btn").classes()).toContain("btn-primary");
     expect(legacySecondary.find(".btn").classes()).toContain("btn-solid");
   });
 

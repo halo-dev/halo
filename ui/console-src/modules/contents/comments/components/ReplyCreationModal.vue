@@ -87,8 +87,7 @@ function onUpdate(value: { content: string; characterCount: number }) {
       <VSpace>
         <SubmitButton
           :loading="isSubmitting"
-          color="neutral"
-          variant="solid"
+          color="primary"
           :text="$t('core.common.buttons.submit')"
           :disabled="characterCount === 0"
           @submit="handleSubmit"

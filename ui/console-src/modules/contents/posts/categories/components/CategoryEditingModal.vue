@@ -429,8 +429,7 @@ async function slugUniqueValidation(node: FormKitNode) {
           <SubmitButton
             :loading="saving && !keepAddingSubmit"
             :disabled="saving && keepAddingSubmit"
-            color="neutral"
-            variant="solid"
+            color="primary"
             :text="$t('core.common.buttons.submit')"
             @submit="handleSubmit"
           >

@@ -155,8 +155,7 @@ const confirmCountMessage = computed(() => {
     <template #footer>
       <VSpace>
         <VButton
-          color="neutral"
-          variant="solid"
+          color="primary"
           :disabled="confirmDisabled"
           @click="handleConfirm"
         >

@@ -269,8 +269,7 @@ const replyEditingModalVisible = ref(false);
       <VSpace>
         <VButton
           v-if="!reply.reply.spec.approved"
-          color="neutral"
-          variant="solid"
+          color="primary"
           @click="handleApprove"
         >
           {{

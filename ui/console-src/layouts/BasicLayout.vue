@@ -190,11 +190,12 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
   .sidebar__search {
     display: flex;
+    height: var(--ui-control-height-md);
     cursor: pointer;
     align-items: center;
     border-radius: 0.25rem;
     background-color: var(--ui-color-surface-muted);
-    padding: 0.5rem;
+    padding-inline: var(--ui-control-padding-x-md);
     color: var(--ui-color-foreground-subtle);
     transition: all;
 
@@ -204,18 +205,19 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
   }
 
   .sidebar__search-icon {
-    margin-right: 0.75rem;
+    margin-right: 0.5rem;
+    font-size: var(--ui-control-icon-size-md);
   }
 
   .sidebar__search-text {
     flex: 1;
     user-select: none;
-    font-size: 1rem;
+    font-size: var(--ui-control-font-size-md);
     font-weight: normal;
   }
 
   .sidebar__search-shortcut {
-    font-size: 0.875rem;
+    font-size: 0.75rem;
   }
 
   .sidebar__profile {
@@ -225,7 +227,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
 .main-content {
   width: 100%;
-  padding-bottom: 3rem;
+  padding-bottom: 3.5rem;
   margin-bottom: env(safe-area-inset-bottom);
   display: flex;
   flex: auto;

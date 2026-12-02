@@ -392,8 +392,7 @@ watch(
       <VButton
         v-permission="['system:posts:manage']"
         :route="{ name: 'PostEditor' }"
-        color="neutral"
-        variant="solid"
+        color="primary"
       >
         <template #icon>
           <IconAddCircle />
@@ -566,8 +565,7 @@ watch(
               <VButton
                 v-permission="['system:posts:manage']"
                 :route="{ name: 'PostEditor' }"
-                color="neutral"
-                variant="solid"
+                color="primary"
               >
                 <template #icon>
                   <IconAddCircle />

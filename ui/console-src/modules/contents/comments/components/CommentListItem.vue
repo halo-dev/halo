@@ -469,11 +469,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                   {{ $t("core.common.buttons.refresh") }}
                 </VButton>
                 <HasPermission :permissions="['system:comments:manage']">
-                  <VButton
-                    color="neutral"
-                    variant="solid"
-                    @click="replyModal = true"
-                  >
+                  <VButton color="primary" @click="replyModal = true">
                     <template #icon>
                       <IconAddCircle />
                     </template>

@@ -14,7 +14,7 @@ const boxClassification = {
   fieldset:
     "group border border-input rounded-base px-2 py-2 focus-within:border-ring max-w-lg",
   wrapper: "flex items-center cursor-pointer group-[.formkit-fieldset]:px-2",
-  input: "form-check-input mr-2 bg-surface border-border-strong",
+  input: "form-check-input mr-2 text-primary",
   inner: "flex items-center",
 };
 

@@ -263,8 +263,7 @@ function onCreationModalClose() {
       </HasPermission>
       <VButton
         v-permission="['system:users:manage']"
-        color="neutral"
-        variant="solid"
+        color="primary"
         @click="creationModal = true"
       >
         <template #icon>
@@ -401,8 +400,7 @@ function onCreationModalClose() {
               </VButton>
               <VButton
                 v-permission="['system:users:manage']"
-                color="neutral"
-                variant="solid"
+                color="primary"
                 @click="creationModal = true"
               >
                 <template #icon>

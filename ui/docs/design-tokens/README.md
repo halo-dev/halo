@@ -47,7 +47,7 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 | `border-input` | `--ui-color-input` | 输入框、按钮等可交互边界 |
 | `ring-ring` | `--ui-color-ring` | 键盘焦点环 |
 
-`border` 只负责视觉分隔，不承担组件识别。可交互控件的边界使用 `border-input`，与通用分隔线保持轻微区分；键盘焦点由 `ring-ring` 提供清晰反馈。
+`border` 只负责视觉分隔，不承担组件识别。可交互控件的边界使用 `border-input`，与通用分隔线保持轻微区分；键盘焦点由 `ring-ring` 提供清晰反馈。`--ui-color-ring` 直接跟随 `--ui-color-primary`，所以更换主色后所有焦点环会一起变化；需要更高对比度的主题可以单独覆盖它。
 
 ### 状态色
 
@@ -63,7 +63,7 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 
 示例：`bg-primary` 搭配 `text-primary-foreground`；`bg-primary-soft` 搭配 `text-primary-strong`。浅色主题的 `primary` 使用 Halo 绿 `oklch(0.7603 0.1288 167.1)`（约 `#4ccba0`）配白色前景，深色主题使用亮薄荷绿配深色前景。浅色品牌配对是设计指定值，白色前景的对比度低于 AA；需要 AA 的主题应覆盖为更深的 `primary`。
 
-`secondary` 不再作为第二品牌色。它现在指向 `neutral`，只作为 2.28 的兼容别名保留，计划在 2.31 移除；新代码使用 `neutral`。
+`secondary` 不再作为第二品牌色。`VButton` 的 `secondary` 是旧版深色主操作，现在映射到 `primary`；`VTag` 的 `secondary` 仍映射到 `neutral`。两者都只作为 2.28 的兼容别名保留，计划在 2.31 移除；新代码使用 `primary` 或 `neutral`。
 
 `--ui-color-primary-foreground` 等前景色使用显式值，不依赖 `contrast-color()`。这样同一主题在不同浏览器中的表现一致，也可以为主题保留精调后的前景色。
 
@@ -197,7 +197,7 @@ Halo 2.28 默认只启用浅色模式。`data-theme="dark"` 已具备完整调�
 - 组件样式只使用语义 token 或组件状态变量，不新增颜色字面量。
 - 实心按钮、标签等填充组件必须显式配对 `*-foreground`。
 - 浅色背景上的彩色文字使用 `*-strong`，不要使用低对比度的 `*-500` 级颜色。
-- 可交互边界使用 `border-input`，键盘焦点使用 `ring-ring` 和 `ring-offset-surface`，不要用低对比度的 `ring-primary` 充当焦点环。
+- 可交互边界使用 `border-input`，键盘焦点使用 `ring-ring` 和 `ring-offset-surface`；`ring-ring` 默认等于 `primary`，主题可以覆盖 `--ui-color-ring` 做高对比度适配。
 - 圆角统一使用 `rounded-base` / `rounded-*`，不要写死像素值。
 - 控件尺寸统一使用 `xs` / `sm` / `md` / `lg` / `xl` 五档，并引用 `--ui-control-*` 变量；标签引用 `--ui-tag-*` 变量。
 - 组件内部变量以 `--v-*` 命名，只处理组件状态，不作为主题 API。
@@ -222,7 +222,7 @@ Halo 2.28 默认只启用浅色模式。`data-theme="dark"` 已具备完整调�
 | 旧写法 | 新写法 |
 | --- | --- |
 | `VButton type="default"` 或 `color="default"` | `color="neutral"`（默认 `outline`） |
-| `VButton type="secondary"` 或 `color="secondary"` | `color="neutral" variant="solid"` |
+| `VButton type="secondary"` 或 `color="secondary"` | `color="primary"` |
 | `VButton type="primary"` / `type="danger"` | `color="primary"` / `color="danger"` |
 | `VTag theme="default"` 或 `theme="secondary"` | `color="neutral"` / `color="neutral" variant="solid"` |
 | `VAlert type="default"` | `color="neutral"` |

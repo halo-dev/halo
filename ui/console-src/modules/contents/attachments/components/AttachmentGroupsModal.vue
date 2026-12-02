@@ -81,11 +81,7 @@ function handleConfirm() {
           <VButton @click="handleFetchGroups">
             {{ $t("core.common.buttons.refresh") }}
           </VButton>
-          <VButton
-            color="neutral"
-            variant="solid"
-            @click="creationModalVisible = true"
-          >
+          <VButton color="primary" @click="creationModalVisible = true">
             <template #icon>
               <IconAddCircle />
             </template>
@@ -110,7 +106,7 @@ function handleConfirm() {
     </div>
     <template #footer>
       <VSpace>
-        <VButton color="neutral" variant="solid" @click="handleConfirm">
+        <VButton color="primary" @click="handleConfirm">
           {{ $t("core.common.buttons.confirm") }}
         </VButton>
         <VButton @click="modal?.close()">

@@ -102,12 +102,7 @@ defineExpose({
       />
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
         <VSpace>
-          <VButton
-            color="neutral"
-            variant="solid"
-            size="sm"
-            @click="formRef?.submit()"
-          >
+          <VButton color="primary" size="sm" @click="formRef?.submit()">
             {{ $t("core.common.buttons.save") }}
           </VButton>
           <VButton size="sm" @click="emit('cancel')">

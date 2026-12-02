@@ -486,16 +486,14 @@ async function slugUniqueValidation(node: FormKitNode) {
               formState.metadata.labels?.[singlePageLabels.PUBLISHED] !== 'true'
             "
             :loading="publishing"
-            color="neutral"
-            variant="solid"
+            color="primary"
             @click="handlePublishClick()"
           >
             {{ $t("core.common.buttons.publish") }}
           </VButton>
           <VButton
             :loading="isSubmitting"
-            color="neutral"
-            variant="solid"
+            color="primary"
             @click="handleSaveClick"
           >
             {{ $t("core.common.buttons.save") }}

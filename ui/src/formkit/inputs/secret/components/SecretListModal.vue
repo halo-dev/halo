@@ -70,11 +70,7 @@ function handleSelect() {
       :title="$t('core.formkit.secret.list_modal.empty.title')"
     >
       <template #actions>
-        <VButton
-          color="neutral"
-          variant="solid"
-          @click="creationModalVisible = true"
-        >
+        <VButton color="primary" @click="creationModalVisible = true">
           <template #icon>
             <IconAddCircle />
           </template>
@@ -104,8 +100,7 @@ function handleSelect() {
     <template #footer>
       <VSpace>
         <VButton
-          color="neutral"
-          variant="solid"
+          color="primary"
           :disabled="!selectedSecretName"
           @click="handleSelect"
         >

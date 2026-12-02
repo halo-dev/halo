@@ -225,8 +225,7 @@ useQuery({
           <div class="pt-5">
             <VButton
               :loading="downloading"
-              color="neutral"
-              variant="solid"
+              color="primary"
               @click="$formkit.submit('restore-remote-download-form')"
             >
               {{ $t("core.backup.operations.remote_download.button") }}
@@ -331,8 +330,7 @@ useQuery({
       <VSpace>
         <SubmitButton
           :loading="isRestoring"
-          color="neutral"
-          variant="solid"
+          color="primary"
           :text="$t('core.common.buttons.submit')"
           @submit="$formkit.submit('restore-backup-password-form')"
         >

@@ -95,8 +95,7 @@ const handleBindAuth = (authProvider: ListedAuthProvider) => {
                 <VButton
                   v-else
                   size="sm"
-                  color="neutral"
-                  variant="solid"
+                  color="primary"
                   @click="handleBindAuth(authProvider)"
                 >
                   {{

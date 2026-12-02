@@ -137,8 +137,7 @@ const currentRoleTemplates = computed(() => {
       <VSpace>
         <SubmitButton
           :loading="isLoading"
-          color="neutral"
-          variant="solid"
+          color="primary"
           :text="$t('core.common.buttons.submit')"
           @submit="$formkit.submit('grant-permission-form')"
         >

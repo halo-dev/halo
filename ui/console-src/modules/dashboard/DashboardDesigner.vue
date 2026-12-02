@@ -398,8 +398,7 @@ function handleCopyFromLayout(breakpoint: string) {
       </VDropdown>
       <VButton
         :disabled="!hasLayoutChanged"
-        color="neutral"
-        variant="solid"
+        color="primary"
         :loading="isSubmitting"
         @click="handleSave"
       >

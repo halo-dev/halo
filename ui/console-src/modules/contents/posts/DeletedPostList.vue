@@ -217,8 +217,7 @@ watch(
       <VButton
         v-permission="['system:posts:manage']"
         :route="{ name: 'PostEditor' }"
-        color="neutral"
-        variant="solid"
+        color="primary"
       >
         <template #icon>
           <IconAddCircle />
@@ -280,11 +279,7 @@ watch(
               <VButton @click="refetch">
                 {{ $t("core.common.buttons.refresh") }}
               </VButton>
-              <VButton
-                :route="{ name: 'Posts' }"
-                color="neutral"
-                variant="solid"
-              >
+              <VButton :route="{ name: 'Posts' }" color="primary">
                 {{ $t("core.common.buttons.back") }}
               </VButton>
             </VSpace>

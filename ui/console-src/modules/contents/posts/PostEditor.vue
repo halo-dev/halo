@@ -569,8 +569,7 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
         {{ $t("core.common.buttons.setting") }}
       </VButton>
       <VButton
-        color="neutral"
-        variant="solid"
+        color="primary"
         :loading="publishing"
         @click="handlePublishClick"
       >

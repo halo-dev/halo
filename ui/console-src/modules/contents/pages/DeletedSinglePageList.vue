@@ -207,8 +207,7 @@ watch(
       <VButton
         v-permission="['system:singlepages:manage']"
         :route="{ name: 'SinglePageEditor' }"
-        color="neutral"
-        variant="solid"
+        color="primary"
       >
         <template #icon>
           <IconAddCircle />
@@ -270,8 +269,7 @@ watch(
               <VButton
                 v-permission="['system:singlepages:view']"
                 :route="{ name: 'SinglePages' }"
-                color="neutral"
-                variant="solid"
+                color="primary"
               >
                 {{ $t("core.common.buttons.back") }}
               </VButton>

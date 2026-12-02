@@ -151,7 +151,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
 .main-content {
   width: 100%;
-  padding-bottom: 3rem;
+  padding-bottom: 3.5rem;
   margin-bottom: env(safe-area-inset-bottom);
   display: flex;
   flex: auto;

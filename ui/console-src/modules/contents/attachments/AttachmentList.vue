@@ -267,8 +267,7 @@ watch(
       </VButton>
       <VButton
         v-permission="['system:attachments:manage']"
-        color="neutral"
-        variant="solid"
+        color="primary"
         @click="uploadVisible = true"
       >
         <template #icon>
@@ -460,8 +459,7 @@ watch(
                   </VButton>
                   <VButton
                     v-permission="['system:attachments:manage']"
-                    color="neutral"
-                    variant="solid"
+                    color="primary"
                     @click="uploadVisible = true"
                   >
                     <template #icon>

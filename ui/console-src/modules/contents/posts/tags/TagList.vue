@@ -160,8 +160,7 @@ watch(selectedTagNames, (newVal) => {
     <template #actions>
       <VButton
         v-permission="['system:posts:manage']"
-        color="neutral"
-        variant="solid"
+        color="primary"
         @click="editingModal = true"
       >
         <template #icon>
@@ -261,11 +260,7 @@ watch(selectedTagNames, (newVal) => {
               <VButton @click="() => handleFetchTags">
                 {{ $t("core.common.buttons.refresh") }}
               </VButton>
-              <VButton
-                color="neutral"
-                variant="solid"
-                @click="editingModal = true"
-              >
+              <VButton color="primary" @click="editingModal = true">
                 <template #icon>
                   <IconAddCircle />
                 </template>

@@ -116,8 +116,7 @@ const handleSaveConfigMap = async (data: object) => {
     >
       <VButton
         :loading="saving"
-        color="neutral"
-        variant="solid"
+        color="primary"
         @click="$formkit.submit(group || '')"
       >
         {{ $t("core.common.buttons.save") }}

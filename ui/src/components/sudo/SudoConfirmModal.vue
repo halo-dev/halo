@@ -244,8 +244,7 @@ function onSendCode() {
         <VButton
           :loading="isConfirming"
           :disabled="!canSubmit"
-          color="neutral"
-          variant="solid"
+          color="primary"
           @click="$formkit.submit('sudo-confirm-form')"
         >
           {{ $t("core.common.buttons.verify") }}

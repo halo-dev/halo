@@ -39,8 +39,7 @@ provide<ComputedRef<DashboardWidgetDefinition[]>>(
     </template>
     <template #actions>
       <VButton
-        color="neutral"
-        variant="solid"
+        color="primary"
         @click="$router.push({ name: 'DashboardDesigner' })"
       >
         <template #icon>
