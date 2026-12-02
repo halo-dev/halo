@@ -1,7 +1,15 @@
 <script setup lang="ts">
-import { VButton, VModal, VTabbar } from "@halo-dev/components";
+import {
+  VButton,
+  VModal,
+  VSegmentedControl,
+  type SegmentedControlOption,
+} from "@halo-dev/components";
 import { utils, type DashboardWidgetDefinition } from "@halo-dev/ui-shared";
 import { computed, inject, ref, useTemplateRef, type ComputedRef } from "vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const emit = defineEmits<{
   (event: "close"): void;
@@ -61,6 +69,16 @@ const groupWidgetDefinitions = computed(() => {
 const groupWidgetDefinitionsKeys = computed(() => {
   return Object.keys(groupWidgetDefinitions.value || {});
 });
+
+const groupControlOptions = computed<SegmentedControlOption<string>[]>(() => {
+  return [
+    { value: "", label: t("core.common.text.all") },
+    ...groupWidgetDefinitionsKeys.value.map((group) => ({
+      value: group,
+      label: t(group, group),
+    })),
+  ];
+});
 </script>
 
 <template>
@@ -73,16 +91,13 @@ const groupWidgetDefinitionsKeys = computed(() => {
     mount-to-body
     @close="emit('close')"
   >
-    <VTabbar
-      v-model:active-id="activeId"
-      :items="[
-        { id: '', label: $t('core.common.text.all') },
-        ...groupWidgetDefinitionsKeys.map((group) => {
-          return { id: group, label: $t(group, group) };
-        }),
-      ]"
-      type="outline"
-    ></VTabbar>
+    <div class="overflow-x-auto py-1">
+      <VSegmentedControl
+        v-model="activeId"
+        :options="groupControlOptions"
+        :aria-label="$t('core.dashboard_designer.widgets_modal.title')"
+      />
+    </div>
     <div class="-m-2 mt-4 flex flex-col gap-5">
       <div
         v-for="(group, index) in groupedWidgetDefinitions"

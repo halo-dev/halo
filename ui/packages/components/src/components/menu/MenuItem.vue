@@ -62,7 +62,7 @@ function handleExpand() {
     @keydown.space.stop.prevent="handleClick"
   >
     <div :class="{ active }" class="menu-item-title">
-      <span v-if="$slots.icon" class="menu-icon mr-2.5 self-center">
+      <span v-if="$slots.icon" class="menu-icon self-center">
         <slot name="icon" />
       </span>
       <span
@@ -93,6 +93,10 @@ function handleExpand() {
 @reference "../../styles/tailwind.css";
 
 .menu-item {
+  --menu-icon-size: calc(var(--ui-control-font-size-md) * 1.2);
+  --menu-icon-gap: 0.625rem;
+  --menu-item-padding-x: 0.5rem;
+
   @apply cursor-pointer outline-hidden;
 
   &:focus-visible .menu-item-title {
@@ -102,8 +106,9 @@ function handleExpand() {
 }
 
 .menu-item-title {
-  @apply rounded-base relative flex px-2 font-normal transition-all select-none;
+  @apply rounded-base relative flex font-normal transition-all select-none;
 
+  padding-inline: var(--menu-item-padding-x);
   min-height: var(--ui-control-height-md);
   font-size: var(--ui-control-font-size-md);
   line-height: var(--ui-control-line-height-md);
@@ -123,6 +128,13 @@ function handleExpand() {
     background: var(--ui-color-neutral);
     border-radius: 6px;
   }
+}
+
+.menu-icon {
+  @apply shrink-0 self-center;
+
+  width: var(--menu-icon-size);
+  margin-right: var(--menu-icon-gap);
 }
 
 .menu-icon-collapse {
@@ -159,13 +171,18 @@ function handleExpand() {
 .sub-menu-items {
   @apply my-1;
 
-  /* Align child labels with the parent label text: px-2 + icon (1.2em) + mr-2.5,
-     minus this row's own p-1.5. */
-  padding-left: calc(0.5rem + 1.2rem + 0.625rem - 0.375rem);
+  /* Align child icons with the parent label text: parent padding + icon + gap,
+     minus this row's own padding. */
+  padding-left: calc(
+    var(--menu-item-padding-x) + var(--menu-icon-size) + var(--menu-icon-gap) -
+      0.375rem
+  );
+
+  .menu-item {
+    --menu-item-padding-x: 0.375rem;
+  }
 
   .menu-item-title {
-    @apply px-1.5;
-
     min-height: var(--ui-control-height-sm);
     font-size: var(--ui-control-font-size-md);
     line-height: var(--ui-control-line-height-md);
