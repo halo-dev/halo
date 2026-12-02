@@ -9,6 +9,7 @@ import {
   IconPages,
   IconRefreshLine,
   Toast,
+  VActionBar,
   VButton,
   VCard,
   VEmpty,
@@ -321,12 +322,7 @@ watch(selectedPageNames, (newValue) => {
             />
           </div>
           <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput v-if="!selectedPageNames.length" v-model="keyword" />
-            <VSpace v-else>
-              <VButton color="danger" @click="handleDeleteInBatch">
-                {{ $t("core.common.buttons.delete") }}
-              </VButton>
-            </VSpace>
+            <SearchInput v-model="keyword" />
           </div>
           <VSpace spacing="sm" wrap>
             <VFilterDropdownGroup
@@ -459,4 +455,14 @@ watch(selectedPageNames, (newValue) => {
       </template>
     </VCard>
   </div>
+
+  <VActionBar
+    :open="selectedPageNames.length > 0"
+    :count="selectedPageNames.length"
+    @close="selectedPageNames = []"
+  >
+    <VButton color="danger" variant="soft" @click="handleDeleteInBatch">
+      {{ $t("core.common.buttons.delete") }}
+    </VButton>
+  </VActionBar>
 </template>

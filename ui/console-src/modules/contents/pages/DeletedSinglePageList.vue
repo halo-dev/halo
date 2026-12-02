@@ -11,6 +11,7 @@ import {
   IconDeleteBin,
   IconRefreshLine,
   Toast,
+  VActionBar,
   VButton,
   VCard,
   VDropdownItem,
@@ -233,15 +234,7 @@ watch(
             />
           </div>
           <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput v-if="!selectedPageNames.length" v-model="keyword" />
-            <VSpace v-else>
-              <VButton color="danger" @click="handleDeletePermanentlyInBatch">
-                {{ $t("core.common.buttons.delete_permanently") }}
-              </VButton>
-              <VButton color="neutral" @click="handleRecoveryInBatch">
-                {{ $t("core.common.buttons.restore") }}
-              </VButton>
-            </VSpace>
+            <SearchInput v-model="keyword" />
           </div>
           <VButton
             :label="$t('core.common.buttons.refresh')"
@@ -405,4 +398,21 @@ watch(
       </template>
     </VCard>
   </div>
+
+  <VActionBar
+    :open="selectedPageNames.length > 0"
+    :count="selectedPageNames.length"
+    @close="selectedPageNames = []"
+  >
+    <VButton
+      color="danger"
+      variant="soft"
+      @click="handleDeletePermanentlyInBatch"
+    >
+      {{ $t("core.common.buttons.delete_permanently") }}
+    </VButton>
+    <VButton color="primary" variant="soft" @click="handleRecoveryInBatch">
+      {{ $t("core.common.buttons.restore") }}
+    </VButton>
+  </VActionBar>
 </template>

@@ -11,6 +11,7 @@ import {
   IconRefreshLine,
   IconUpload,
   Toast,
+  VActionBar,
   VButton,
   VCard,
   VDropdown,
@@ -297,32 +298,7 @@ watch(
                 />
               </div>
               <div class="flex w-full flex-1 items-center sm:w-auto">
-                <SearchInput
-                  v-if="!selectedAttachmentNames.size"
-                  v-model="keyword"
-                />
-                <VSpace v-else>
-                  <VButton color="danger" @click="handleDeleteInBatch">
-                    {{ $t("core.common.buttons.delete") }}
-                  </VButton>
-                  <VButton @click="selectedAttachmentNames.clear()">
-                    {{ $t("core.attachment.operations.deselect_items.button") }}
-                  </VButton>
-                  <VDropdown v-if="groups?.length">
-                    <VButton>
-                      {{ $t("core.attachment.operations.move.button") }}
-                    </VButton>
-                    <template #popper>
-                      <VDropdownItem
-                        v-for="group in groups"
-                        :key="group.metadata.name"
-                        @click="handleMove(group)"
-                      >
-                        {{ group.spec.displayName }}
-                      </VDropdownItem>
-                    </template>
-                  </VDropdown>
-                </VSpace>
+                <SearchInput v-model="keyword" />
               </div>
               <VSpace spacing="sm" wrap>
                 <VFilterDropdownGroup
@@ -514,4 +490,28 @@ watch(
       </div>
     </div>
   </div>
+
+  <VActionBar
+    :open="selectedAttachmentNames.size > 0"
+    :count="selectedAttachmentNames.size"
+    @close="selectedAttachmentNames.clear()"
+  >
+    <VButton color="danger" variant="soft" @click="handleDeleteInBatch">
+      {{ $t("core.common.buttons.delete") }}
+    </VButton>
+    <VDropdown v-if="groups?.length" placement="top">
+      <VButton color="info" variant="soft">
+        {{ $t("core.attachment.operations.move.button") }}
+      </VButton>
+      <template #popper>
+        <VDropdownItem
+          v-for="group in groups"
+          :key="group.metadata.name"
+          @click="handleMove(group)"
+        >
+          {{ group.spec.displayName }}
+        </VDropdownItem>
+      </template>
+    </VDropdown>
+  </VActionBar>
 </template>

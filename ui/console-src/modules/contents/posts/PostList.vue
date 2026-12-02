@@ -9,6 +9,7 @@ import {
   IconBookRead,
   IconRefreshLine,
   Toast,
+  VActionBar,
   VButton,
   VCard,
   VEmpty,
@@ -419,21 +420,7 @@ watch(
             />
           </div>
           <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput v-if="!selectedPostNames.length" v-model="keyword" />
-            <VSpace v-else>
-              <VButton @click="handlePublishInBatch">
-                {{ $t("core.common.buttons.publish") }}
-              </VButton>
-              <VButton @click="handleCancelPublishInBatch">
-                {{ $t("core.common.buttons.cancel_publish") }}
-              </VButton>
-              <VButton @click="handleOpenBatchSettingModal">
-                {{ $t("core.post.operations.batch_setting.button") }}
-              </VButton>
-              <VButton color="danger" @click="handleDeleteInBatch">
-                {{ $t("core.common.buttons.delete") }}
-              </VButton>
-            </VSpace>
+            <SearchInput v-model="keyword" />
           </div>
           <VSpace spacing="sm" wrap>
             <VFilterDropdownGroup
@@ -598,4 +585,23 @@ watch(
       </template>
     </VCard>
   </div>
+
+  <VActionBar
+    :open="selectedPostNames.length > 0"
+    :count="selectedPostNames.length"
+    @close="selectedPostNames = []"
+  >
+    <VButton color="primary" variant="soft" @click="handlePublishInBatch">
+      {{ $t("core.common.buttons.publish") }}
+    </VButton>
+    <VButton color="warning" variant="soft" @click="handleCancelPublishInBatch">
+      {{ $t("core.common.buttons.cancel_publish") }}
+    </VButton>
+    <VButton color="info" variant="soft" @click="handleOpenBatchSettingModal">
+      {{ $t("core.post.operations.batch_setting.button") }}
+    </VButton>
+    <VButton color="danger" variant="soft" @click="handleDeleteInBatch">
+      {{ $t("core.common.buttons.delete") }}
+    </VButton>
+  </VActionBar>
 </template>

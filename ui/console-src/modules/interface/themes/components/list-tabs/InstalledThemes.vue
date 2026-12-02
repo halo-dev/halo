@@ -7,6 +7,7 @@ import {
   IconAddCircle,
   IconRefreshLine,
   Toast,
+  VActionBar,
   VButton,
   VDropdown,
   VDropdownItem,
@@ -180,32 +181,7 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
         class=":uno: relative flex flex-col items-start sm:flex-row sm:items-center"
       >
         <div class=":uno: flex w-full flex-1 items-center sm:w-auto">
-          <SearchInput
-            v-if="selectedThemeNames.length === 0"
-            v-model="keyword"
-            sync
-          />
-          <VDropdown v-else>
-            <VButton color="danger">{{
-              $t("core.common.buttons.uninstall")
-            }}</VButton>
-            <template #popper>
-              <VDropdownItem
-                type="danger"
-                @click="handleUninstallInBatch(false)"
-              >
-                {{ $t("core.common.buttons.uninstall") }}
-              </VDropdownItem>
-              <VDropdownItem
-                type="danger"
-                @click="handleUninstallInBatch(true)"
-              >
-                {{
-                  $t("core.theme.operations.uninstall_and_delete_config.button")
-                }}
-              </VDropdownItem>
-            </template>
-          </VDropdown>
+          <SearchInput v-model="keyword" sync />
         </div>
         <div class=":uno: mt-4 flex sm:mt-0">
           <VButton
@@ -280,4 +256,26 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
       @close="previewVisible = false"
     />
   </div>
+
+  <VActionBar
+    :open="selectedThemeNames.length > 0"
+    :count="selectedThemeNames.length"
+    :hide-on-modal="false"
+    teleport-to='.modal-content[data-state="open"]'
+    @close="selectedThemeNames = []"
+  >
+    <VDropdown placement="top">
+      <VButton color="danger" variant="soft">
+        {{ $t("core.common.buttons.uninstall") }}
+      </VButton>
+      <template #popper>
+        <VDropdownItem type="danger" @click="handleUninstallInBatch(false)">
+          {{ $t("core.common.buttons.uninstall") }}
+        </VDropdownItem>
+        <VDropdownItem type="danger" @click="handleUninstallInBatch(true)">
+          {{ $t("core.theme.operations.uninstall_and_delete_config.button") }}
+        </VDropdownItem>
+      </template>
+    </VDropdown>
+  </VActionBar>
 </template>

@@ -5,6 +5,7 @@ import {
   IconAddCircle,
   IconBookRead,
   IconRefreshLine,
+  VActionBar,
   VButton,
   VCard,
   VEmpty,
@@ -186,12 +187,7 @@ watch(selectedTagNames, (newVal) => {
             </div>
           </HasPermission>
           <div class="flex w-full flex-1 items-center sm:w-auto">
-            <VSpace v-if="selectedTagNames.length > 0">
-              <VButton color="danger" @click="handleDeleteTagInBatch">
-                {{ $t("core.common.buttons.delete") }}
-              </VButton>
-            </VSpace>
-            <SearchInput v-else v-model="keyword" />
+            <SearchInput v-model="keyword" />
           </div>
           <VSpace spacing="sm" wrap>
             <VFilterDropdownGroup
@@ -301,4 +297,14 @@ watch(selectedTagNames, (newVal) => {
       </template>
     </VCard>
   </div>
+
+  <VActionBar
+    :open="selectedTagNames.length > 0"
+    :count="selectedTagNames.length"
+    @close="selectedTagNames = []"
+  >
+    <VButton color="danger" variant="soft" @click="handleDeleteTagInBatch">
+      {{ $t("core.common.buttons.delete") }}
+    </VButton>
+  </VActionBar>
 </template>

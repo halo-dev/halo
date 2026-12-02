@@ -1,4 +1,9 @@
 {
+  "action_bar.actions": "已选项目的操作",
+  "action_bar.clear": "取消选择",
+  "action_bar.generic_actions": "操作",
+  "action_bar.item_selected": "项已选中",
+  "action_bar.items_selected": "项已选中",
   "common.close": "关闭",
   "common.confirm": "确定",
   "common.cancel": "取消",
