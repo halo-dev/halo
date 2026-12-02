@@ -156,7 +156,7 @@ onMounted(updateStuck);
   justify-content: space-between;
   gap: theme("spacing.2") theme("spacing.4");
   min-height: 3.5rem;
-  padding: theme("spacing.2") var(--ui-page-padding-inline);
+  padding: theme("spacing.2") theme("spacing.4");
   color: var(--page-header-text);
   background-color: var(--page-header-bg);
 

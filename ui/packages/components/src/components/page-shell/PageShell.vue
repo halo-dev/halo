@@ -48,6 +48,10 @@ withDefaults(
 
   .v-page__header {
     flex: none;
+
+    .page-header {
+      padding-inline: var(--ui-page-padding-inline);
+    }
   }
 
   .v-page__content {

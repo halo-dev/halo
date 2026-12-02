@@ -159,7 +159,7 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
     @close="onGrantPermissionModalClose"
   />
 
-  <VPageShell>
+  <VPageShell bleed>
     <template #header>
       <header class="bg-surface">
         <div
@@ -286,7 +286,9 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
         class="w-full"
         type="outline"
       ></VTabbar>
-      <div class="mt-2">
+      <div
+        class="px-[var(--ui-page-padding-inline)] py-[var(--ui-page-padding-block)]"
+      >
         <template v-for="tab in tabs" :key="tab.id">
           <component
             :is="tab.component"
