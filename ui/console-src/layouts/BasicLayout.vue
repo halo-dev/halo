@@ -190,6 +190,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
   }
 
   .sidebar__search-wrapper {
+    padding-top: 0.375rem;
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
@@ -210,6 +211,11 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
     &:hover {
       color: var(--ui-color-foreground);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-color-ring);
+      outline-offset: 2px;
     }
   }
 

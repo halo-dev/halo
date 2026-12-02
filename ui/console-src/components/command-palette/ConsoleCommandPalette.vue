@@ -19,7 +19,7 @@ import {
   DialogTitle,
   VisuallyHidden,
 } from "reka-ui";
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import CommandPaletteItem from "./CommandPaletteItem.vue";
 import { useCommandPalette } from "./use-command-palette";
@@ -78,6 +78,71 @@ function handleDialogOpenChange(value: boolean) {
     emit("close");
   }
 }
+
+const TABBABLE_SELECTOR = [
+  "input:not([disabled])",
+  "button:not([disabled])",
+  "[href]",
+  "[tabindex]:not([tabindex='-1'])",
+  "[data-reka-combobox-viewport]",
+].join(",");
+
+function handleTabKeydown(event: KeyboardEvent) {
+  if (event.key !== "Tab" || event.isComposing) {
+    return;
+  }
+
+  const panel = document.querySelector<HTMLElement>(
+    '[data-testid="command-palette"]'
+  );
+  if (!panel) {
+    return;
+  }
+
+  const focusable = [
+    ...panel.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR),
+  ].filter(
+    (element) =>
+      element.getAttribute("tabindex") !== "-1" &&
+      element.getClientRects().length > 0 &&
+      !element.hasAttribute("aria-hidden")
+  );
+
+  if (!focusable.length) {
+    event.preventDefault();
+    return;
+  }
+
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement as HTMLElement | null;
+
+  if (!active || !panel.contains(active)) {
+    return;
+  }
+
+  if (!focusable.includes(active)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+    return;
+  }
+
+  if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
+  } else if (event.shiftKey && active === first) {
+    event.preventDefault();
+    last.focus();
+  }
+}
+
+onMounted(() => {
+  document.addEventListener("keydown", handleTabKeydown, true);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener("keydown", handleTabKeydown, true);
+});
 </script>
 
 <template>
@@ -88,6 +153,7 @@ function handleDialogOpenChange(value: boolean) {
       />
       <DialogContent
         class="command-palette-content border-border bg-surface-elevated fixed inset-x-0 top-4 z-[2001] mx-auto flex max-h-[min(560px,calc(100vh-2rem))] w-[calc(100vw-2rem)] max-w-[680px] flex-col overflow-hidden rounded-xl border shadow-2xl outline-hidden sm:top-[12vh]"
+        aria-modal="true"
         data-testid="command-palette"
         @open-auto-focus.prevent
       >
@@ -110,7 +176,7 @@ function handleDialogOpenChange(value: boolean) {
           @update:model-value="handleSelect"
         >
           <div
-            class="border-border flex flex-none items-center gap-2.5 border-b px-3.5"
+            class="border-border/60 flex flex-none items-center gap-2.5 border-b px-3.5"
           >
             <IconSearch
               class="text-foreground-subtle h-4 w-4 flex-none"
@@ -146,7 +212,7 @@ function handleDialogOpenChange(value: boolean) {
             @escape-key-down.prevent="emit('close')"
           >
             <ComboboxViewport
-              class="max-h-[min(440px,calc(100vh-15rem))] overflow-y-auto overscroll-contain p-1.5"
+              class="max-h-[min(440px,calc(100vh-15rem))] overflow-y-auto overscroll-contain px-1.5 py-2"
             >
               <div
                 v-if="showDefaultsSkeleton"
@@ -222,7 +288,7 @@ function handleDialogOpenChange(value: boolean) {
                   class="pb-0.5"
                 >
                   <div
-                    class="bg-surface-elevated sticky top-0 z-10 flex items-center justify-between px-2.5 pt-1.5 pb-0.5"
+                    class="bg-surface-elevated sticky top-0 z-10 flex items-center justify-between px-2.5 pt-2 pb-1"
                   >
                     <ComboboxLabel
                       class="text-foreground-subtle text-[11px] font-medium"
@@ -251,7 +317,7 @@ function handleDialogOpenChange(value: boolean) {
 
                   <div
                     v-if="sectionIndex < sections.length - 1"
-                    class="bg-border mx-2.5 mt-0.5 h-px"
+                    class="bg-border/60 mx-2.5 my-1.5 h-px"
                   />
                 </ComboboxGroup>
 
@@ -274,7 +340,7 @@ function handleDialogOpenChange(value: boolean) {
           </ComboboxContent>
 
           <div
-            class="border-border flex flex-none items-center justify-between border-t px-3.5 py-2"
+            class="border-border/60 flex flex-none items-center justify-between border-t px-3.5 py-2"
           >
             <div
               class="text-foreground-subtle flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"
