@@ -41,7 +41,7 @@
   --color-primary-soft: color-mix(
     in oklab,
     var(--ui-color-primary) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-primary-strong: color-mix(
     in oklab,
@@ -59,26 +59,49 @@
     var(--ui-color-mix)
   );
 
-  --color-secondary: var(--ui-color-secondary);
-  --color-secondary-foreground: var(--ui-color-secondary-foreground);
+  --color-neutral: var(--ui-color-neutral);
+  --color-neutral-foreground: var(--ui-color-neutral-foreground);
+  --color-neutral-soft: color-mix(
+    in oklab,
+    var(--ui-color-neutral) 12%,
+    transparent
+  );
+  --color-neutral-strong: color-mix(
+    in oklab,
+    var(--ui-color-neutral) 60%,
+    var(--ui-color-foreground)
+  );
+  --color-neutral-hover: color-mix(
+    in oklab,
+    var(--ui-color-neutral) 90%,
+    var(--ui-color-mix)
+  );
+  --color-neutral-active: color-mix(
+    in oklab,
+    var(--ui-color-neutral) 82%,
+    var(--ui-color-mix)
+  );
+
+  --color-secondary: var(--ui-color-neutral);
+  --color-secondary-foreground: var(--ui-color-neutral-foreground);
   --color-secondary-soft: color-mix(
     in oklab,
-    var(--ui-color-secondary) 12%,
-    var(--ui-color-surface)
+    var(--ui-color-neutral) 12%,
+    transparent
   );
   --color-secondary-strong: color-mix(
     in oklab,
-    var(--ui-color-secondary) 60%,
+    var(--ui-color-neutral) 60%,
     var(--ui-color-foreground)
   );
   --color-secondary-hover: color-mix(
     in oklab,
-    var(--ui-color-secondary) 90%,
+    var(--ui-color-neutral) 90%,
     var(--ui-color-mix)
   );
   --color-secondary-active: color-mix(
     in oklab,
-    var(--ui-color-secondary) 82%,
+    var(--ui-color-neutral) 82%,
     var(--ui-color-mix)
   );
 
@@ -87,7 +110,7 @@
   --color-danger-soft: color-mix(
     in oklab,
     var(--ui-color-danger) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-danger-strong: color-mix(
     in oklab,
@@ -110,7 +133,7 @@
   --color-success-soft: color-mix(
     in oklab,
     var(--ui-color-success) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-success-strong: color-mix(
     in oklab,
@@ -133,7 +156,7 @@
   --color-warning-soft: color-mix(
     in oklab,
     var(--ui-color-warning) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-warning-strong: color-mix(
     in oklab,
@@ -153,11 +176,7 @@
 
   --color-info: var(--ui-color-info);
   --color-info-foreground: var(--ui-color-info-foreground);
-  --color-info-soft: color-mix(
-    in oklab,
-    var(--ui-color-info) 12%,
-    var(--ui-color-surface)
-  );
+  --color-info-soft: color-mix(in oklab, var(--ui-color-info) 12%, transparent);
   --color-info-strong: color-mix(
     in oklab,
     var(--ui-color-info) 60%,
@@ -187,7 +206,7 @@
   --color-link-soft: color-mix(
     in oklab,
     var(--ui-color-primary) 12%,
-    var(--ui-color-surface)
+    transparent
   );
 
   --radius-xs: var(--ui-radius-xs);
@@ -210,6 +229,69 @@
   --shadow-xl: var(--ui-shadow-xl);
   --shadow-2xl: var(--ui-shadow-2xl);
   --shadow-up: var(--ui-shadow-up);
+
+  /*
+   * Control and tag sizing are exposed as spacing utilities so plugin UIs
+   * can match the host without copying pixel values:
+   * h-control-md px-control-x-md text-control-md.
+   */
+  --spacing-control-xs: var(--ui-control-height-xs);
+  --spacing-control-sm: var(--ui-control-height-sm);
+  --spacing-control-md: var(--ui-control-height-md);
+  --spacing-control-lg: var(--ui-control-height-lg);
+  --spacing-control-xl: var(--ui-control-height-xl);
+
+  --spacing-control-x-xs: var(--ui-control-padding-x-xs);
+  --spacing-control-x-sm: var(--ui-control-padding-x-sm);
+  --spacing-control-x-md: var(--ui-control-padding-x-md);
+  --spacing-control-x-lg: var(--ui-control-padding-x-lg);
+  --spacing-control-x-xl: var(--ui-control-padding-x-xl);
+
+  --spacing-control-icon-xs: var(--ui-control-icon-size-xs);
+  --spacing-control-icon-sm: var(--ui-control-icon-size-sm);
+  --spacing-control-icon-md: var(--ui-control-icon-size-md);
+  --spacing-control-icon-lg: var(--ui-control-icon-size-lg);
+  --spacing-control-icon-xl: var(--ui-control-icon-size-xl);
+
+  --text-control-xs: var(--ui-control-font-size-xs);
+  --text-control-xs--line-height: var(--ui-control-line-height-xs);
+  --text-control-sm: var(--ui-control-font-size-sm);
+  --text-control-sm--line-height: var(--ui-control-line-height-sm);
+  --text-control-md: var(--ui-control-font-size-md);
+  --text-control-md--line-height: var(--ui-control-line-height-md);
+  --text-control-lg: var(--ui-control-font-size-lg);
+  --text-control-lg--line-height: var(--ui-control-line-height-lg);
+  --text-control-xl: var(--ui-control-font-size-xl);
+  --text-control-xl--line-height: var(--ui-control-line-height-xl);
+
+  --spacing-tag-xs: var(--ui-tag-height-xs);
+  --spacing-tag-sm: var(--ui-tag-height-sm);
+  --spacing-tag-md: var(--ui-tag-height-md);
+  --spacing-tag-lg: var(--ui-tag-height-lg);
+  --spacing-tag-xl: var(--ui-tag-height-xl);
+
+  --spacing-tag-x-xs: var(--ui-tag-padding-x-xs);
+  --spacing-tag-x-sm: var(--ui-tag-padding-x-sm);
+  --spacing-tag-x-md: var(--ui-tag-padding-x-md);
+  --spacing-tag-x-lg: var(--ui-tag-padding-x-lg);
+  --spacing-tag-x-xl: var(--ui-tag-padding-x-xl);
+
+  --spacing-tag-icon-xs: var(--ui-tag-icon-size-xs);
+  --spacing-tag-icon-sm: var(--ui-tag-icon-size-sm);
+  --spacing-tag-icon-md: var(--ui-tag-icon-size-md);
+  --spacing-tag-icon-lg: var(--ui-tag-icon-size-lg);
+  --spacing-tag-icon-xl: var(--ui-tag-icon-size-xl);
+
+  --text-tag-xs: var(--ui-tag-font-size-xs);
+  --text-tag-xs--line-height: var(--ui-tag-line-height-xs);
+  --text-tag-sm: var(--ui-tag-font-size-sm);
+  --text-tag-sm--line-height: var(--ui-tag-line-height-sm);
+  --text-tag-md: var(--ui-tag-font-size-md);
+  --text-tag-md--line-height: var(--ui-tag-line-height-md);
+  --text-tag-lg: var(--ui-tag-font-size-lg);
+  --text-tag-lg--line-height: var(--ui-tag-line-height-lg);
+  --text-tag-xl: var(--ui-tag-font-size-xl);
+  --text-tag-xl--line-height: var(--ui-tag-line-height-xl);
 
   /*
    * Legacy palettes are compatibility aliases for one release. They are
@@ -238,27 +320,27 @@
   --color-green-50: color-mix(
     in oklab,
     var(--ui-color-success) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-green-100: color-mix(
     in oklab,
     var(--ui-color-success) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-green-200: color-mix(
     in oklab,
     var(--ui-color-success) 30%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-green-300: color-mix(
     in oklab,
     var(--ui-color-success) 45%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-green-400: color-mix(
     in oklab,
     var(--ui-color-success) 65%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-green-500: var(--ui-color-success);
   --color-green-600: color-mix(
@@ -287,31 +369,11 @@
     var(--ui-color-foreground)
   );
 
-  --color-red-50: color-mix(
-    in oklab,
-    var(--ui-color-danger) 12%,
-    var(--ui-color-surface)
-  );
-  --color-red-100: color-mix(
-    in oklab,
-    var(--ui-color-danger) 12%,
-    var(--ui-color-surface)
-  );
-  --color-red-200: color-mix(
-    in oklab,
-    var(--ui-color-danger) 30%,
-    var(--ui-color-surface)
-  );
-  --color-red-300: color-mix(
-    in oklab,
-    var(--ui-color-danger) 45%,
-    var(--ui-color-surface)
-  );
-  --color-red-400: color-mix(
-    in oklab,
-    var(--ui-color-danger) 65%,
-    var(--ui-color-surface)
-  );
+  --color-red-50: color-mix(in oklab, var(--ui-color-danger) 12%, transparent);
+  --color-red-100: color-mix(in oklab, var(--ui-color-danger) 12%, transparent);
+  --color-red-200: color-mix(in oklab, var(--ui-color-danger) 30%, transparent);
+  --color-red-300: color-mix(in oklab, var(--ui-color-danger) 45%, transparent);
+  --color-red-400: color-mix(in oklab, var(--ui-color-danger) 65%, transparent);
   --color-red-500: var(--ui-color-danger);
   --color-red-600: color-mix(
     in oklab,
@@ -342,27 +404,27 @@
   --color-orange-50: color-mix(
     in oklab,
     var(--ui-color-warning) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-orange-100: color-mix(
     in oklab,
     var(--ui-color-warning) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-orange-200: color-mix(
     in oklab,
     var(--ui-color-warning) 30%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-orange-300: color-mix(
     in oklab,
     var(--ui-color-warning) 45%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-orange-400: color-mix(
     in oklab,
     var(--ui-color-warning) 65%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-orange-500: var(--ui-color-warning);
   --color-orange-600: color-mix(
@@ -394,27 +456,27 @@
   --color-yellow-50: color-mix(
     in oklab,
     var(--ui-color-warning) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-yellow-100: color-mix(
     in oklab,
     var(--ui-color-warning) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-yellow-200: color-mix(
     in oklab,
     var(--ui-color-warning) 30%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-yellow-300: color-mix(
     in oklab,
     var(--ui-color-warning) 45%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-yellow-400: color-mix(
     in oklab,
     var(--ui-color-warning) 65%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-yellow-500: var(--ui-color-warning);
   --color-yellow-600: color-mix(
@@ -443,31 +505,11 @@
     var(--ui-color-foreground)
   );
 
-  --color-sky-50: color-mix(
-    in oklab,
-    var(--ui-color-info) 12%,
-    var(--ui-color-surface)
-  );
-  --color-sky-100: color-mix(
-    in oklab,
-    var(--ui-color-info) 12%,
-    var(--ui-color-surface)
-  );
-  --color-sky-200: color-mix(
-    in oklab,
-    var(--ui-color-info) 30%,
-    var(--ui-color-surface)
-  );
-  --color-sky-300: color-mix(
-    in oklab,
-    var(--ui-color-info) 45%,
-    var(--ui-color-surface)
-  );
-  --color-sky-400: color-mix(
-    in oklab,
-    var(--ui-color-info) 65%,
-    var(--ui-color-surface)
-  );
+  --color-sky-50: color-mix(in oklab, var(--ui-color-info) 12%, transparent);
+  --color-sky-100: color-mix(in oklab, var(--ui-color-info) 12%, transparent);
+  --color-sky-200: color-mix(in oklab, var(--ui-color-info) 30%, transparent);
+  --color-sky-300: color-mix(in oklab, var(--ui-color-info) 45%, transparent);
+  --color-sky-400: color-mix(in oklab, var(--ui-color-info) 65%, transparent);
   --color-sky-500: var(--ui-color-info);
   --color-sky-600: color-mix(
     in oklab,
@@ -498,27 +540,27 @@
   --color-blue-50: color-mix(
     in oklab,
     var(--ui-color-primary) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-blue-100: color-mix(
     in oklab,
     var(--ui-color-primary) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-blue-200: color-mix(
     in oklab,
     var(--ui-color-primary) 30%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-blue-300: color-mix(
     in oklab,
     var(--ui-color-primary) 45%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-blue-400: color-mix(
     in oklab,
     var(--ui-color-primary) 65%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-blue-500: var(--ui-color-primary);
   --color-blue-600: color-mix(
@@ -545,7 +587,7 @@
   --color-teal-50: color-mix(
     in oklab,
     var(--ui-color-primary) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --color-teal-500: var(--ui-color-primary);
   --color-teal-600: color-mix(

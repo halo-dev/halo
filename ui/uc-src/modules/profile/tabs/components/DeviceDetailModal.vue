@@ -80,7 +80,7 @@ const { handleRevoke } = useUserDevice(props.device);
     </VDescription>
     <template #footer>
       <VSpace>
-        <VButton type="danger" @click="handleRevoke">
+        <VButton color="danger" @click="handleRevoke">
           {{ $t("core.common.buttons.revoke") }}
         </VButton>
         <VButton @click="modal?.close()">

@@ -37,21 +37,65 @@ while ((match = declaration.exec(css))) {
 const unocss = flatten(presetHaloDesignTokens().theme.colors);
 const problems = [];
 
-for (const [name, value] of tailwind) {
-  if (!unocss.has(name)) {
-    problems.push(`missing in UnoCSS: ${name}`);
-  } else if (unocss.get(name) !== value) {
-    problems.push(
-      `value mismatch for ${name}:\n  tailwind: ${value}\n  unocss: ${unocss.get(name)}`
-    );
+const compare = (label, expected, actual) => {
+  for (const [name, value] of expected) {
+    if (!actual.has(name)) {
+      problems.push(`missing in UnoCSS ${label}: ${name}`);
+    } else if (actual.get(name) !== value) {
+      problems.push(
+        `value mismatch for ${label} ${name}:\n  tailwind: ${value}\n  unocss: ${actual.get(name)}`
+      );
+    }
+  }
+
+  for (const name of actual.keys()) {
+    if (!expected.has(name)) {
+      problems.push(`missing in Tailwind ${label}: ${name}`);
+    }
+  }
+};
+
+compare("color", tailwind, unocss);
+
+const spacing = new Map();
+const spacingDeclaration = /--spacing-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
+while ((match = spacingDeclaration.exec(css))) {
+  spacing.set(match[1], normalize(match[2]));
+}
+
+const spacingUno = flatten(presetHaloDesignTokens().theme.spacing ?? {});
+compare("spacing", spacing, spacingUno);
+
+const fontSize = new Map();
+const textDeclaration = /--text-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
+while ((match = textDeclaration.exec(css))) {
+  const name = match[1];
+  if (name.endsWith("--line-height")) {
+    fontSize.set(`line-height:${name.slice(0, -13)}`, normalize(match[2]));
+  } else {
+    fontSize.set(name, normalize(match[2]));
   }
 }
 
-for (const name of unocss.keys()) {
-  if (!tailwind.has(name)) {
-    problems.push(`missing in Tailwind: ${name}`);
+const fontSizeUno = new Map();
+for (const [name, value] of Object.entries(
+  presetHaloDesignTokens().theme.fontSize ?? {}
+)) {
+  if (Array.isArray(value)) {
+    fontSizeUno.set(name, normalize(String(value[0])));
+    const options = value[1];
+    if (options && typeof options === "object" && "lineHeight" in options) {
+      fontSizeUno.set(
+        `line-height:${name}`,
+        normalize(String(options.lineHeight))
+      );
+    }
+  } else if (typeof value === "string") {
+    fontSizeUno.set(name, normalize(value));
   }
 }
+
+compare("font size", fontSize, fontSizeUno);
 
 if (problems.length) {
   console.error("Design token mappings are out of sync:\n");

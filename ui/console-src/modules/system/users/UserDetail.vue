@@ -190,13 +190,13 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
         <div class="inline-flex shrink-0 items-center gap-2">
           <VButton
             v-if="currentUser?.user.metadata.name === user?.user.metadata.name"
-            type="primary"
+            color="primary"
             @click="handleRouteToUC"
           >
             {{ $t("core.user.detail.actions.profile.title") }}
           </VButton>
           <VDropdown v-if="utils.permission.has(['system:users:manage'])">
-            <VButton type="default">
+            <VButton color="neutral">
               {{ $t("core.common.buttons.edit") }}
             </VButton>
             <template #popper>

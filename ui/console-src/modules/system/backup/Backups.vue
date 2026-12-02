@@ -70,7 +70,11 @@ onMounted(async () => {
       <IconServerLine />
     </template>
     <template #actions>
-      <VButton type="secondary" @click="createModalVisible = true">
+      <VButton
+        color="neutral"
+        variant="solid"
+        @click="createModalVisible = true"
+      >
         <template #icon>
           <IconAddCircle />
         </template>

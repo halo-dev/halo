@@ -26,7 +26,7 @@ const meta: Meta<typeof VDescription> = {
           <VDescriptionItem label="维护操作" vertical-center>
             <VSpace spacing="sm">
               <VButton size="sm">刷新缓存</VButton>
-              <VButton size="sm" type="secondary">查看日志</VButton>
+              <VButton size="sm" color="neutral" variant="solid">查看日志</VButton>
             </VSpace>
           </VDescriptionItem>
         </VDescription>
@@ -49,7 +49,7 @@ export const PluginRelease: Story = {
           <VDescriptionItem label="插件" content="Sitemap 生成器" />
           <VDescriptionItem label="版本" content="1.4.2" />
           <VDescriptionItem label="兼容范围">
-            <VTag color="secondary">Halo 2.20+</VTag>
+            <VTag color="neutral" variant="solid">Halo 2.20+</VTag>
           </VDescriptionItem>
           <VDescriptionItem
             label="发布说明"

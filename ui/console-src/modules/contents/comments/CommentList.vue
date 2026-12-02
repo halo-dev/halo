@@ -209,12 +209,16 @@ const handleApproveInBatch = async () => {
               v-model="keyword"
             />
             <VSpace v-else>
-              <VButton type="secondary" @click="handleApproveInBatch">
+              <VButton
+                color="neutral"
+                variant="solid"
+                @click="handleApproveInBatch"
+              >
                 {{
                   $t("core.comment.operations.approve_comment_in_batch.button")
                 }}
               </VButton>
-              <VButton type="danger" @click="handleDeleteInBatch">
+              <VButton color="danger" @click="handleDeleteInBatch">
                 {{ $t("core.common.buttons.delete") }}
               </VButton>
             </VSpace>

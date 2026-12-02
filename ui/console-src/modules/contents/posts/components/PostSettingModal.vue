@@ -541,7 +541,8 @@ const showCancelPublishButton = computed(() => {
           <VButton
             v-if="showPublishButton"
             :loading="publishing"
-            type="secondary"
+            color="neutral"
+            variant="solid"
             @click="handlePublishClick()"
           >
             {{
@@ -552,12 +553,13 @@ const showCancelPublishButton = computed(() => {
           </VButton>
           <VButton
             :loading="isSubmitting"
-            type="secondary"
+            color="neutral"
+            variant="solid"
             @click="handleSaveClick()"
           >
             {{ $t("core.common.buttons.save") }}
           </VButton>
-          <VButton type="default" @click="modal?.close()">
+          <VButton color="neutral" @click="modal?.close()">
             {{ $t("core.common.buttons.close") }}
           </VButton>
         </VSpace>
@@ -565,7 +567,7 @@ const showCancelPublishButton = computed(() => {
         <VButton
           v-if="showCancelPublishButton"
           :loading="publishCanceling"
-          type="danger"
+          color="danger"
           variant="ghost"
           @click="handleUnpublish()"
         >

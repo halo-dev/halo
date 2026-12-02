@@ -17,7 +17,7 @@ const meta: Meta<typeof VDialog> = {
     },
     template: `
       <VSpace>
-        <VButton type="primary" @click="visible = true">打开确认框</VButton>
+        <VButton color="primary" @click="visible = true">打开确认框</VButton>
       </VSpace>
       <VDialog
         v-model:visible="visible"
@@ -117,7 +117,7 @@ export const AsyncConfirm: Story = {
     },
     template: `
       <VSpace>
-        <VButton type="primary" @click="visible = true">打开异步确认框</VButton>
+        <VButton color="primary" @click="visible = true">打开异步确认框</VButton>
       </VSpace>
       <VDialog
         v-model:visible="visible"
@@ -154,9 +154,9 @@ export const ManagerApi: Story = {
     template: `
       <VSpace spacing="sm">
         <VButton @click="showDialog('info')">提示</VButton>
-        <VButton type="primary" @click="showDialog('success')">成功</VButton>
-        <VButton type="secondary" @click="showDialog('warning')">警告</VButton>
-        <VButton type="danger" @click="showDialog('error')">错误</VButton>
+        <VButton color="primary" @click="showDialog('success')">成功</VButton>
+        <VButton color="neutral" variant="solid" @click="showDialog('warning')">警告</VButton>
+        <VButton color="danger" @click="showDialog('error')">错误</VButton>
       </VSpace>
     `,
   }),

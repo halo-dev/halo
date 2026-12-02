@@ -51,17 +51,19 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 
 ### 状态色
 
-状态色包含 `primary`、`secondary`、`danger`、`success`、`warning`、`info`，每个状态色都具备以下能力：
+状态色包含 `primary`、`neutral`、`danger`、`success`、`warning`、`info`，每个状态色都具备以下能力：
 
 | 后缀 | 用途 |
 | --- | --- |
 | 无后缀 | 实心填充 |
 | `-foreground` | 实心填充上的文字与图标 |
-| `-soft` | 浅色背景 |
+| `-soft` | 半透明浅色背景，可以叠在任意表面上 |
 | `-strong` | 浅色背景上的文字、链接和图标 |
 | `-hover` / `-active` | 悬停与按下 |
 
 示例：`bg-primary` 搭配 `text-primary-foreground`；`bg-primary-soft` 搭配 `text-primary-strong`。浅色主题的 `primary` 使用 Halo 绿 `oklch(0.7603 0.1288 167.1)`（约 `#4ccba0`）配白色前景，深色主题使用亮薄荷绿配深色前景。浅色品牌配对是设计指定值，白色前景的对比度低于 AA；需要 AA 的主题应覆盖为更深的 `primary`。
+
+`secondary` 不再作为第二品牌色。它现在指向 `neutral`，只作为 2.28 的兼容别名保留，计划在 2.31 移除；新代码使用 `neutral`。
 
 `--ui-color-primary-foreground` 等前景色使用显式值，不依赖 `contrast-color()`。这样同一主题在不同浏览器中的表现一致，也可以为主题保留精调后的前景色。
 
@@ -129,11 +131,13 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 
 ```html
 <button
-  class="h-[var(--ui-control-height-md)] px-[var(--ui-control-padding-x-md)] gap-[var(--ui-control-gap-md)] text-[length:var(--ui-control-font-size-md)]"
+  class="h-control-md px-control-x-md text-control-md"
 >
   保存
 </button>
 ```
+
+`tailwind.css` 和 UnoCSS 预设都暴露了同名的尺寸工具类：控件使用 `h-control-{size}`、`px-control-x-{size}`、`text-control-{size}`，标签使用 `h-tag-{size}`、`px-tag-x-{size}`、`text-tag-{size}`。字号工具类同时带上对应的行高，插件不需要再单独写 `leading-*`。
 
 需要整体调整界面密度时，覆盖对应档位的变量即可；如果只改高度，应同时检查字号和行高是否仍然协调。
 
@@ -207,11 +211,22 @@ Halo 2.28 默认只启用浅色模式。`data-theme="dark"` 已具备完整调�
 
 | 组件 | 新写法 | 兼容写法 | 说明 |
 | --- | --- | --- | --- |
-| `VButton` | `color` | `type` | `type` 继续表示语义颜色；移除后才会释放给原生按钮 |
-| `VTag` | `color`、`customColor` | `theme`、`color` 传 CSS 颜色 | `theme` 表示语义颜色；`color` 传非语义值时按自定义色处理 |
-| `VAlert` | `color` | `type` | 取值仍为 `default`、`success`、`info`、`warning`、`error` |
+| `VButton` | `color`、`variant` | `type`、`circle`、`ghost` | `color` 取 `primary`、`neutral`、`success`、`warning`、`info`、`danger`；`variant` 取 `solid`、`outline`、`soft`、`ghost` |
+| `VTag` | `color`、`customColor`、`variant` | `theme`、`color` 传 CSS 颜色 | `color` 取与 Button 相同的六个语义色；`variant` 取 `solid`、`outline`、`soft` |
+| `VAlert` | `color` | `type` | `color` 取与 Button 相同的六个语义色；旧 `default` 映射为 `neutral`，旧 `error` 映射为 `danger` |
 
 新代码不要继续使用兼容 props。旧代码不需要立即改动，升级到 2.31 之前会持续可用。
+
+`VButton` 和 `VTag` 的 `variant` 不传时按颜色决定：`neutral` 使用 `outline`，其他颜色使用 `solid`。这样 `<VButton>` 仍然保持描边样式，而 `<VButton color="primary">` 是实心按钮。旧 `type` / `theme` / `color="default"` / `color="secondary"` 的映射如下：
+
+| 旧写法 | 新写法 |
+| --- | --- |
+| `VButton type="default"` 或 `color="default"` | `color="neutral"`（默认 `outline`） |
+| `VButton type="secondary"` 或 `color="secondary"` | `color="neutral" variant="solid"` |
+| `VButton type="primary"` / `type="danger"` | `color="primary"` / `color="danger"` |
+| `VTag theme="default"` 或 `theme="secondary"` | `color="neutral"` / `color="neutral" variant="solid"` |
+| `VAlert type="default"` | `color="neutral"` |
+| `VAlert type="error"` | `color="danger"` |
 
 ## 调参台
 

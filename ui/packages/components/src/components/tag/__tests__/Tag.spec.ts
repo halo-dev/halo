@@ -6,9 +6,11 @@ describe("Tag", () => {
   it("should render with defaults", () => {
     const tag = mount(VTag, { slots: { default: "草稿" } });
 
-    expect(tag.classes()).toContain("tag-default");
+    expect(tag.classes()).toContain("tag-neutral");
+    expect(tag.classes()).toContain("tag-outline");
     expect(tag.classes()).toContain("tag-md");
     expect(tag.classes()).not.toContain("tag-soft");
+    expect(tag.classes()).not.toContain("tag-solid");
     expect(tag.text()).toBe("草稿");
   });
 
@@ -25,7 +27,9 @@ describe("Tag", () => {
       ] as const
     ).forEach((theme) => {
       const tag = mount(VTag, { props: { theme } });
-      expect(tag.classes()).toContain(`tag-${theme}`);
+      const expected =
+        theme === "default" || theme === "secondary" ? "neutral" : theme;
+      expect(tag.classes()).toContain(`tag-${expected}`);
       tag.unmount();
     });
   });
@@ -43,9 +47,25 @@ describe("Tag", () => {
       ] as const
     ).forEach((color) => {
       const tag = mount(VTag, { props: { color } });
-      expect(tag.classes()).toContain(`tag-${color}`);
+      const expected =
+        color === "default" || color === "secondary" ? "neutral" : color;
+      expect(tag.classes()).toContain(`tag-${expected}`);
       tag.unmount();
     });
+  });
+
+  it("should resolve the default variant from the color", () => {
+    const neutral = mount(VTag);
+    expect(neutral.classes()).toContain("tag-outline");
+    expect(neutral.classes()).not.toContain("tag-solid");
+
+    const primary = mount(VTag, { props: { color: "primary" } });
+    expect(primary.classes()).toContain("tag-solid");
+    expect(primary.classes()).not.toContain("tag-outline");
+
+    const secondary = mount(VTag, { props: { color: "secondary" } });
+    expect(secondary.classes()).toContain("tag-neutral");
+    expect(secondary.classes()).toContain("tag-solid");
   });
 
   it("should prefer a semantic color over the deprecated theme prop", () => {
@@ -70,6 +90,9 @@ describe("Tag", () => {
 
     expect(tag.classes()).toContain("tag-soft");
     expect(tag.classes()).toContain("tag-rounded");
+
+    const outline = mount(VTag, { props: { variant: "outline" } });
+    expect(outline.classes()).toContain("tag-outline");
   });
 
   it("should ignore the soft variant for custom colors", () => {

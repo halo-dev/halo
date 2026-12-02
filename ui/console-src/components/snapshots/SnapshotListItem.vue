@@ -127,7 +127,7 @@ const isBase = computed(() => {
         <VButton v-if="!isHead" size="xs" @click="handleRestore()">
           {{ $t("core.snapshots.operations.revert.button") }}
         </VButton>
-        <VButton v-if="!isBase" size="xs" type="danger" @click="handleDelete">
+        <VButton v-if="!isBase" size="xs" color="danger" @click="handleDelete">
           {{ $t("core.common.buttons.delete") }}
         </VButton>
       </div>

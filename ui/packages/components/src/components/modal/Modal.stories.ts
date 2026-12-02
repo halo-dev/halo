@@ -16,7 +16,7 @@ const meta: Meta<typeof VModal> = {
       return { args, visible };
     },
     template: `
-      <VButton type="primary" @click="visible = true">打开预览</VButton>
+      <VButton color="primary" @click="visible = true">打开预览</VButton>
       <VModal
         v-model:visible="visible"
         :title="args.title"
@@ -52,7 +52,7 @@ const meta: Meta<typeof VModal> = {
 
         <template #footer>
           <VSpace spacing="sm">
-            <VButton type="primary" @click="visible = false">确认发布</VButton>
+            <VButton color="primary" @click="visible = false">确认发布</VButton>
             <VButton @click="visible = false">关闭</VButton>
           </VSpace>
         </template>
@@ -114,7 +114,7 @@ export const ConfirmBeforeClose: Story = {
       return { args, beforeClose, visible };
     },
     template: `
-      <VButton type="primary" @click="visible = true">打开弹窗</VButton>
+      <VButton color="primary" @click="visible = true">打开弹窗</VButton>
       <VModal
         v-model:visible="visible"
         v-bind="args"
@@ -125,7 +125,7 @@ export const ConfirmBeforeClose: Story = {
         </p>
         <template #footer>
           <VSpace spacing="sm">
-            <VButton type="primary" @click="visible = false">保存并关闭</VButton>
+            <VButton color="primary" @click="visible = false">保存并关闭</VButton>
           </VSpace>
         </template>
       </VModal>

@@ -151,7 +151,7 @@ const activeTab = useRouteQuery<string>("tab", tabs.value[0].id, {
         </div>
         <div class="shrink-0">
           <VDropdown>
-            <VButton type="default">
+            <VButton color="neutral">
               {{ $t("core.common.buttons.edit") }}
             </VButton>
             <template #popper>

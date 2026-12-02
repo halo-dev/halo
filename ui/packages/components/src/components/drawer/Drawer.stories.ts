@@ -15,7 +15,7 @@ const meta: Meta<typeof VDrawer> = {
       return { args, visible };
     },
     template: `
-      <VButton type="primary" @click="visible = true">打开抽屉</VButton>
+      <VButton color="primary" @click="visible = true">打开抽屉</VButton>
       <VDrawer v-model:visible="visible" v-bind="args">
         <div class="space-y-4">
           <div>
@@ -35,7 +35,7 @@ const meta: Meta<typeof VDrawer> = {
 
         <template #footer>
           <VSpace spacing="sm">
-            <VButton type="primary" @click="visible = false">保存</VButton>
+            <VButton color="primary" @click="visible = false">保存</VButton>
             <VButton @click="visible = false">取消</VButton>
           </VSpace>
         </template>
@@ -141,7 +141,7 @@ export const SnapPoints: Story = {
       return { args, snapPoint, visible };
     },
     template: `
-      <VButton type="primary" @click="visible = true">打开分档抽屉</VButton>
+      <VButton color="primary" @click="visible = true">打开分档抽屉</VButton>
       <VDrawer v-model:visible="visible" v-model:snap-point="snapPoint" v-bind="args">
         <div class="space-y-4">
           <p class="text-sm text-foreground-secondary">
@@ -154,7 +154,7 @@ export const SnapPoints: Story = {
         </div>
         <template #footer>
           <VSpace spacing="sm">
-            <VButton type="primary" @click="visible = false">完成</VButton>
+            <VButton color="primary" @click="visible = false">完成</VButton>
             <VButton @click="visible = false">取消</VButton>
           </VSpace>
         </template>
@@ -182,7 +182,7 @@ export const CustomHeader: Story = {
       return { args, visible };
     },
     template: `
-      <VButton type="primary" @click="visible = true">打开抽屉</VButton>
+      <VButton color="primary" @click="visible = true">打开抽屉</VButton>
       <VDrawer v-model:visible="visible" v-bind="args">
         <template #header>
           <div class="flex flex-1 items-center justify-between">
@@ -214,7 +214,7 @@ export const ConfirmBeforeClose: Story = {
       return { args, beforeClose, visible };
     },
     template: `
-      <VButton type="primary" @click="visible = true">打开抽屉</VButton>
+      <VButton color="primary" @click="visible = true">打开抽屉</VButton>
       <VDrawer
         v-model:visible="visible"
         :before-close="beforeClose"
@@ -224,7 +224,7 @@ export const ConfirmBeforeClose: Story = {
           点击关闭按钮、遮罩或按 Esc 时都会先执行 beforeClose。
         </div>
         <template #footer>
-          <VButton type="primary" @click="visible = false">保存并关闭</VButton>
+          <VButton color="primary" @click="visible = false">保存并关闭</VButton>
         </template>
       </VDrawer>
     `,

@@ -25,6 +25,18 @@ describe("Alert", () => {
 
     const warning = mount(VAlert, { props: { type: "warning" } });
     expect(warning.classes()).toContain("alert-warning");
+
+    const primary = mount(VAlert, { props: { color: "primary" } });
+    expect(primary.classes()).toContain("alert-primary");
+
+    const neutral = mount(VAlert);
+    expect(neutral.classes()).toContain("alert-neutral");
+
+    const danger = mount(VAlert, { props: { color: "danger" } });
+    expect(danger.classes()).toContain("alert-danger");
+
+    const error = mount(VAlert, { props: { type: "error" } });
+    expect(error.classes()).toContain("alert-danger");
   });
 
   it("should prefer color over the deprecated type prop", () => {
@@ -32,7 +44,7 @@ describe("Alert", () => {
       props: { color: "error", type: "success" },
     });
 
-    expect(wrapper.classes()).toContain("alert-error");
+    expect(wrapper.classes()).toContain("alert-danger");
     expect(wrapper.classes()).not.toContain("alert-success");
   });
 });

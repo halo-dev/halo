@@ -72,7 +72,7 @@ const meta: Meta<typeof VEntity> = {
                     <span class="truncate text-sm font-medium text-foreground">
                       {{ post.title }}
                     </span>
-                    <VTag color="secondary">{{ post.tag }}</VTag>
+                    <VTag color="neutral" variant="solid">{{ post.tag }}</VTag>
                   </div>
                 </template>
               </VEntityField>

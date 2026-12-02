@@ -378,7 +378,7 @@ function onUploaded(response: UppyUploadSuccessResponse) {
         <VButton @click="handleFetchAttachments">
           {{ $t("core.common.buttons.refresh") }}
         </VButton>
-        <VButton type="secondary" @click="uploadVisible = true">
+        <VButton color="neutral" variant="solid" @click="uploadVisible = true">
           <template #icon>
             <IconUpload />
           </template>

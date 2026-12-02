@@ -88,7 +88,7 @@ const props = withDefaults(
   {
     color: undefined,
     type: undefined,
-    variant: "solid",
+    variant: undefined,
     size: "md",
     circle: false,
     shape: "default",
@@ -111,17 +111,39 @@ const emit = defineEmits<{
 
 const isNativeButton = computed(() => props.as === "button");
 
-const resolvedColor = computed<ButtonColor>(
-  () => props.color ?? props.type ?? "default"
+const requestedColor = computed<ButtonColor | "neutral">(
+  () => props.color ?? props.type ?? "neutral"
 );
+
+const resolvedColor = computed<ButtonColor | "neutral">(() => {
+  if (
+    requestedColor.value === "default" ||
+    requestedColor.value === "secondary"
+  ) {
+    return "neutral";
+  }
+
+  return requestedColor.value;
+});
 
 const resolvedShape = computed<ButtonShape>(() =>
   props.circle ? "circle" : props.shape
 );
 
-const resolvedVariant = computed<ButtonVariant>(() =>
-  props.ghost ? "ghost" : props.variant
-);
+const resolvedVariant = computed<ButtonVariant>(() => {
+  if (props.ghost) {
+    return "ghost";
+  }
+
+  if (props.variant) {
+    return props.variant;
+  }
+
+  return requestedColor.value === "neutral" ||
+    requestedColor.value === "default"
+    ? "outline"
+    : "solid";
+});
 
 let warnedMissingAccessibleName = false;
 
@@ -154,6 +176,8 @@ function classes() {
     { "btn-icon-only": isIconOnly },
     { "btn-block": props.block },
     { "btn-loading": props.loading },
+    { "btn-outline": resolvedVariant.value === "outline" },
+    { "btn-solid": resolvedVariant.value === "solid" },
     { "btn-ghost": resolvedVariant.value === "ghost" },
     { "btn-soft": resolvedVariant.value === "soft" },
   ];
@@ -315,132 +339,139 @@ function handleClick(event: MouseEvent) {
   border-radius: 9999px;
 }
 
-.btn-default {
-  --btn-bg: transparent;
-  --btn-color: inherit;
-  --btn-border: 1px solid var(--ui-color-input);
-  --btn-hover-bg: var(--ui-color-surface-muted);
-  --btn-active-bg: var(--ui-color-border);
-  --btn-icon-color: var(--ui-color-secondary);
+.btn-neutral,
+.btn-secondary {
+  --btn-solid-bg: var(--ui-color-neutral);
+  --btn-solid-fg: var(--ui-color-neutral-foreground);
+  --btn-accent: var(--ui-color-neutral);
+  --btn-outline-border: var(--ui-color-input);
+  --btn-outline-fg: var(--ui-color-foreground);
+  --btn-soft-bg: var(--ui-color-surface-muted);
+  --btn-soft-fg: var(--ui-color-foreground-secondary);
+  --btn-ghost-fg: var(--ui-color-foreground);
 }
 
 .btn-primary {
-  --btn-bg: var(--ui-color-primary);
-  --btn-color: var(--ui-color-primary-foreground);
-  --btn-border: none;
-  --btn-hover-bg: var(--ui-color-primary);
-  --btn-active-bg: var(--ui-color-primary);
-  --btn-icon-color: var(--ui-color-primary-foreground);
-}
-
-.btn-secondary {
-  --btn-bg: var(--ui-color-secondary);
-  --btn-color: var(--ui-color-secondary-foreground);
-  --btn-border: none;
-  --btn-hover-bg: var(--ui-color-secondary);
-  --btn-active-bg: var(--ui-color-secondary);
-  --btn-icon-color: var(--ui-color-secondary-foreground);
+  --btn-solid-bg: var(--ui-color-primary);
+  --btn-solid-fg: var(--ui-color-primary-foreground);
+  --btn-accent: var(--ui-color-primary);
+  --btn-outline-border: var(--ui-color-primary);
+  --btn-outline-fg: var(--ui-color-primary-strong);
+  --btn-soft-bg: var(--ui-color-primary-soft);
+  --btn-soft-fg: var(--ui-color-primary-strong);
+  --btn-ghost-fg: var(--ui-color-primary-strong);
 }
 
 .btn-danger {
-  --btn-bg: var(--ui-color-danger);
-  --btn-color: var(--ui-color-danger-foreground);
+  --btn-solid-bg: var(--ui-color-danger);
+  --btn-solid-fg: var(--ui-color-danger-foreground);
+  --btn-accent: var(--ui-color-danger);
+  --btn-outline-border: var(--ui-color-danger);
+  --btn-outline-fg: var(--ui-color-danger-strong);
+  --btn-soft-bg: var(--ui-color-danger-soft);
+  --btn-soft-fg: var(--ui-color-danger-strong);
+  --btn-ghost-fg: var(--ui-color-danger-strong);
+}
+
+.btn-success {
+  --btn-solid-bg: var(--ui-color-success);
+  --btn-solid-fg: var(--ui-color-success-foreground);
+  --btn-accent: var(--ui-color-success);
+  --btn-outline-border: var(--ui-color-success);
+  --btn-outline-fg: var(--ui-color-success-strong);
+  --btn-soft-bg: var(--ui-color-success-soft);
+  --btn-soft-fg: var(--ui-color-success-strong);
+  --btn-ghost-fg: var(--ui-color-success-strong);
+}
+
+.btn-warning {
+  --btn-solid-bg: var(--ui-color-warning);
+  --btn-solid-fg: var(--ui-color-warning-foreground);
+  --btn-accent: var(--ui-color-warning);
+  --btn-outline-border: var(--ui-color-warning);
+  --btn-outline-fg: var(--ui-color-warning-strong);
+  --btn-soft-bg: var(--ui-color-warning-soft);
+  --btn-soft-fg: var(--ui-color-warning-strong);
+  --btn-ghost-fg: var(--ui-color-warning-strong);
+}
+
+.btn-info {
+  --btn-solid-bg: var(--ui-color-info);
+  --btn-solid-fg: var(--ui-color-info-foreground);
+  --btn-accent: var(--ui-color-info);
+  --btn-outline-border: var(--ui-color-info);
+  --btn-outline-fg: var(--ui-color-info-strong);
+  --btn-soft-bg: var(--ui-color-info-soft);
+  --btn-soft-fg: var(--ui-color-info-strong);
+  --btn-ghost-fg: var(--ui-color-info-strong);
+}
+
+.btn-neutral,
+.btn-secondary,
+.btn-primary,
+.btn-danger,
+.btn-success,
+.btn-warning,
+.btn-info {
+  --btn-bg: var(--btn-solid-bg);
+  --btn-color: var(--btn-solid-fg);
   --btn-border: none;
-  --btn-hover-bg: var(--ui-color-danger);
-  --btn-active-bg: var(--ui-color-danger);
-  --btn-icon-color: var(--ui-color-danger-foreground);
+  --btn-icon-color: var(--btn-solid-fg);
+  --btn-hover-bg: color-mix(
+    in oklab,
+    var(--btn-accent) 90%,
+    var(--ui-color-mix)
+  );
+  --btn-active-bg: color-mix(
+    in oklab,
+    var(--btn-accent) 82%,
+    var(--ui-color-mix)
+  );
+}
+
+.btn-outline {
+  --btn-bg: transparent;
+  --btn-color: var(--btn-outline-fg, inherit);
+  --btn-border: 1px solid var(--btn-outline-border, var(--ui-color-input));
+  --btn-icon-color: var(--btn-outline-fg, inherit);
+  --btn-hover-bg: color-mix(in oklab, var(--btn-accent) 10%, transparent);
+  --btn-active-bg: color-mix(in oklab, var(--btn-accent) 16%, transparent);
+}
+
+.btn-outline.btn-neutral,
+.btn-outline.btn-secondary {
+  --btn-hover-bg: var(--ui-color-surface-muted);
+  --btn-active-bg: var(--ui-color-border);
+}
+
+.btn-soft {
+  --btn-bg: var(--btn-soft-bg);
+  --btn-color: var(--btn-soft-fg);
+  --btn-border: none;
+  --btn-icon-color: var(--btn-soft-fg);
+  --btn-hover-bg: color-mix(in oklab, var(--btn-accent) 15%, transparent);
+  --btn-active-bg: color-mix(in oklab, var(--btn-accent) 20%, transparent);
+}
+
+.btn-soft.btn-neutral,
+.btn-soft.btn-secondary {
+  --btn-hover-bg: var(--ui-color-border);
+  --btn-active-bg: var(--ui-color-border-strong);
 }
 
 .btn-ghost {
   background-color: transparent !important;
   border: none;
+  --btn-bg: transparent;
+  --btn-color: var(--btn-ghost-fg, inherit);
+  --btn-icon-color: var(--btn-ghost-fg, inherit);
+  --btn-hover-bg: color-mix(in oklab, var(--btn-accent) 10%, transparent);
+  --btn-active-bg: color-mix(in oklab, var(--btn-accent) 15%, transparent);
 }
 
-.btn-ghost.btn-default {
-  --btn-color: inherit;
+.btn-ghost.btn-neutral,
+.btn-ghost.btn-secondary {
   --btn-hover-bg: var(--ui-color-surface-muted);
   --btn-active-bg: var(--ui-color-border);
-  --btn-icon-color: var(--ui-color-secondary);
-}
-
-.btn-ghost.btn-primary {
-  --btn-color: var(--ui-color-primary-strong);
-  --btn-hover-bg: color-mix(in oklab, var(--ui-color-primary) 10%, transparent);
-  --btn-active-bg: color-mix(
-    in oklab,
-    var(--ui-color-primary) 15%,
-    transparent
-  );
-  --btn-icon-color: var(--ui-color-primary-strong);
-}
-
-.btn-ghost.btn-secondary {
-  --btn-color: var(--ui-color-secondary);
-  --btn-hover-bg: color-mix(
-    in oklab,
-    var(--ui-color-secondary) 10%,
-    transparent
-  );
-  --btn-active-bg: color-mix(
-    in oklab,
-    var(--ui-color-secondary) 15%,
-    transparent
-  );
-  --btn-icon-color: var(--ui-color-secondary);
-}
-
-.btn-ghost.btn-danger {
-  --btn-color: var(--ui-color-danger);
-  --btn-hover-bg: color-mix(in oklab, var(--ui-color-danger) 10%, transparent);
-  --btn-active-bg: color-mix(in oklab, var(--ui-color-danger) 15%, transparent);
-  --btn-icon-color: var(--ui-color-danger);
-}
-
-.btn-soft.btn-default {
-  --btn-bg: var(--ui-color-surface-muted);
-  --btn-color: var(--ui-color-secondary);
-  --btn-border: none;
-  --btn-hover-bg: var(--ui-color-border);
-  --btn-active-bg: var(--ui-color-border-strong);
-  --btn-icon-color: var(--ui-color-secondary);
-}
-
-.btn-soft.btn-primary {
-  --btn-bg: var(--ui-color-primary-soft);
-  --btn-color: var(--ui-color-primary-strong);
-  --btn-border: none;
-  --btn-hover-bg: color-mix(in oklab, var(--ui-color-primary) 15%, transparent);
-  --btn-active-bg: color-mix(
-    in oklab,
-    var(--ui-color-primary) 20%,
-    transparent
-  );
-  --btn-icon-color: var(--ui-color-primary-strong);
-}
-
-.btn-soft.btn-secondary {
-  --btn-bg: color-mix(in oklab, var(--ui-color-secondary) 10%, transparent);
-  --btn-color: var(--ui-color-secondary);
-  --btn-border: none;
-  --btn-hover-bg: color-mix(
-    in oklab,
-    var(--ui-color-secondary) 15%,
-    transparent
-  );
-  --btn-active-bg: color-mix(
-    in oklab,
-    var(--ui-color-secondary) 20%,
-    transparent
-  );
-  --btn-icon-color: var(--ui-color-secondary);
-}
-
-.btn-soft.btn-danger {
-  --btn-bg: color-mix(in oklab, var(--ui-color-danger) 10%, transparent);
-  --btn-color: var(--ui-color-danger);
-  --btn-border: none;
-  --btn-hover-bg: color-mix(in oklab, var(--ui-color-danger) 15%, transparent);
-  --btn-active-bg: color-mix(in oklab, var(--ui-color-danger) 20%, transparent);
-  --btn-icon-color: var(--ui-color-danger);
 }
 </style>

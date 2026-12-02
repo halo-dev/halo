@@ -41,7 +41,7 @@ const handleSubmit = (data: Record<string, unknown>) => {
 
     <template #footer>
       <VSpace>
-        <VButton type="secondary" @click="formRef?.submit()">
+        <VButton color="neutral" variant="solid" @click="formRef?.submit()">
           {{ $t("core.common.buttons.submit") }}
         </VButton>
         <VButton @click="modal?.close()">

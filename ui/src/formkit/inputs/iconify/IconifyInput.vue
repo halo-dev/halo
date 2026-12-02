@@ -199,7 +199,11 @@ const editFormId = `icon-edit-form-${utils.id.uuid()}`;
               ></FormKit>
             </FormKit>
             <div class="mt-4">
-              <VButton type="secondary" @click="$formkit.submit(editFormId)">
+              <VButton
+                color="neutral"
+                variant="solid"
+                @click="$formkit.submit(editFormId)"
+              >
                 {{ $t("core.common.buttons.save") }}
               </VButton>
             </div>

@@ -150,10 +150,10 @@ export const ManagerApi: Story = {
     template: `
       <ToastHost :manager="manager" />
       <VSpace spacing="sm">
-        <VButton type="primary" @click="showToast('success')">成功</VButton>
+        <VButton color="primary" @click="showToast('success')">成功</VButton>
         <VButton @click="showToast('info')">提示</VButton>
-        <VButton type="secondary" @click="showToast('warning')">警告</VButton>
-        <VButton type="danger" @click="showToast('error')">错误</VButton>
+        <VButton color="neutral" variant="solid" @click="showToast('warning')">警告</VButton>
+        <VButton color="danger" @click="showToast('error')">错误</VButton>
         <VButton @click="showGrouped">合并计数</VButton>
         <VButton @click="showRich">带操作</VButton>
         <VButton @click="showPromise">Promise</VButton>

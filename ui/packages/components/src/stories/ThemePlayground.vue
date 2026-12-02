@@ -68,7 +68,7 @@ type ThemeMode = "light" | "dark";
 
 type ThemeKey =
   | "primary"
-  | "secondary"
+  | "neutral"
   | "danger"
   | "success"
   | "warning"
@@ -81,7 +81,7 @@ type ThemeKey =
 
 type ThemeForegroundKey =
   | "primaryForeground"
-  | "secondaryForeground"
+  | "neutralForeground"
   | "dangerForeground"
   | "successForeground"
   | "warningForeground"
@@ -98,7 +98,7 @@ type ThemeStyle = Record<ThemeVariable, string>;
 
 const colorFields: Array<{ key: ThemeKey; label: string }> = [
   { key: "primary", label: "主色" },
-  { key: "secondary", label: "辅助色" },
+  { key: "neutral", label: "中性色" },
   { key: "danger", label: "危险" },
   { key: "success", label: "成功" },
   { key: "warning", label: "警告" },
@@ -123,10 +123,10 @@ const foregroundFields: Array<{
     label: "主色",
   },
   {
-    key: "secondaryForeground",
-    baseKey: "secondary",
-    variable: "--ui-color-secondary-foreground",
-    label: "辅助色",
+    key: "neutralForeground",
+    baseKey: "neutral",
+    variable: "--ui-color-neutral-foreground",
+    label: "中性色",
   },
   {
     key: "dangerForeground",
@@ -157,7 +157,7 @@ const foregroundFields: Array<{
 type ThemePreset = {
   label: string;
   primary: string;
-  secondary: string;
+  neutral: string;
   primaryForeground?: string;
 };
 
@@ -166,22 +166,22 @@ const presets: ThemePreset[] = [
     label: "Halo",
     primary: "oklch(0.7603 0.1288 167.1)",
     primaryForeground: "oklch(1 0 0)",
-    secondary: "oklch(0.2123 0.053 267.42)",
+    neutral: "oklch(0.2123 0.053 267.42)",
   },
   {
     label: "Ocean",
     primary: "oklch(0.5461 0.2152 262.88)",
-    secondary: "oklch(0.2077 0.0398 265.75)",
+    neutral: "oklch(0.2077 0.0398 265.75)",
   },
   {
     label: "Violet",
     primary: "oklch(0.599 0.2299 286.2)",
-    secondary: "oklch(0.2827 0.1351 291.09)",
+    neutral: "oklch(0.2827 0.1351 291.09)",
   },
   {
     label: "Ember",
     primary: "oklch(0.7049 0.1867 47.6)",
-    secondary: "oklch(0.2659 0.0762 36.26)",
+    neutral: "oklch(0.2659 0.0762 36.26)",
   },
 ];
 
@@ -301,8 +301,8 @@ function emptyPalette(): ThemePalette {
   return {
     primary: "#000000",
     primaryForeground: "#000000",
-    secondary: "#000000",
-    secondaryForeground: "#000000",
+    neutral: "#000000",
+    neutralForeground: "#000000",
     danger: "#000000",
     dangerForeground: "#000000",
     success: "#000000",
@@ -350,7 +350,7 @@ const palette = computed(() => palettes[mode.value]);
 
 const foregroundByBaseKey: Partial<Record<ThemeKey, ThemeForegroundKey>> = {
   primary: "primaryForeground",
-  secondary: "secondaryForeground",
+  neutral: "neutralForeground",
   danger: "dangerForeground",
   success: "successForeground",
   warning: "warningForeground",
@@ -446,8 +446,8 @@ function readPalette(theme: ThemeMode): ThemePalette {
   const result: ThemePalette = {
     primary: read("--ui-color-primary"),
     primaryForeground: read("--ui-color-primary-foreground"),
-    secondary: read("--ui-color-secondary"),
-    secondaryForeground: read("--ui-color-secondary-foreground"),
+    neutral: read("--ui-color-neutral"),
+    neutralForeground: read("--ui-color-neutral-foreground"),
     danger: read("--ui-color-danger"),
     dangerForeground: read("--ui-color-danger-foreground"),
     success: read("--ui-color-success"),
@@ -480,7 +480,7 @@ function reset() {
 
 function applyPreset(preset: ThemePreset) {
   palette.value.primary = preset.primary;
-  palette.value.secondary = preset.secondary;
+  palette.value.neutral = preset.neutral;
 
   if (preset.primaryForeground) {
     palette.value.primaryForeground = preset.primaryForeground;
@@ -488,7 +488,7 @@ function applyPreset(preset: ThemePreset) {
     syncForeground("primary");
   }
 
-  syncForeground("secondary");
+  syncForeground("neutral");
 }
 
 function syncForeground(key: ThemeKey) {
@@ -515,7 +515,7 @@ function updateForeground(key: ThemeForegroundKey, event: Event) {
 function isPresetActive(preset: ThemePreset) {
   return (
     palette.value.primary.toLowerCase() === preset.primary.toLowerCase() &&
-    palette.value.secondary.toLowerCase() === preset.secondary.toLowerCase()
+    palette.value.neutral.toLowerCase() === preset.neutral.toLowerCase()
   );
 }
 
@@ -770,13 +770,19 @@ watch([mode, themeStyle], applyRootTheme);
         <main class="grid grid-cols-1 gap-6 xl:grid-cols-2">
           <VCard title="按钮">
             <div class="flex flex-wrap gap-2">
+              <VButton color="primary">保存</VButton>
+              <VButton color="neutral" variant="solid">预览</VButton>
+              <VButton color="danger">删除</VButton>
+              <VButton color="success">成功</VButton>
+              <VButton color="warning">警告</VButton>
+              <VButton color="info">信息</VButton>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-2">
               <VButton>取消</VButton>
-              <VButton type="primary">保存</VButton>
-              <VButton type="secondary">预览</VButton>
-              <VButton type="danger">删除</VButton>
               <VButton variant="soft">默认</VButton>
-              <VButton type="primary" variant="soft">主色</VButton>
-              <VButton type="danger" variant="ghost">危险</VButton>
+              <VButton color="primary" variant="soft">主色</VButton>
+              <VButton color="danger" variant="ghost">危险</VButton>
+              <VButton color="primary" variant="outline">主色描边</VButton>
             </div>
             <div class="mt-4 flex flex-wrap items-center gap-2">
               <VButton size="xs">超小</VButton>
@@ -793,9 +799,29 @@ watch([mode, themeStyle], applyRootTheme);
                   <IconAddCircle />
                 </template>
               </VButton>
-              <VButton shape="round" type="primary">圆角按钮</VButton>
-              <VButton block type="secondary">块级按钮</VButton>
+              <VButton shape="round" color="primary">圆角按钮</VButton>
+              <VButton block color="neutral" variant="solid">块级按钮</VButton>
             </div>
+          </VCard>
+
+          <VCard title="尺寸工具类">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                class="rounded-base border-input bg-surface text-foreground h-control-md px-control-x-md text-control-md border"
+                type="button"
+              >
+                control-md
+              </button>
+              <span
+                class="rounded-base border-input bg-surface text-foreground h-tag-md px-tag-x-md text-tag-md inline-flex items-center border"
+              >
+                tag-md
+              </span>
+            </div>
+            <p class="text-foreground-muted mt-3 text-xs">
+              插件可以直接使用 h-control-md、px-control-x-md、text-control-md
+              等工具类。
+            </p>
           </VCard>
 
           <VCard class="xl:col-span-2" title="尺寸阶梯">
@@ -916,7 +942,19 @@ watch([mode, themeStyle], applyRootTheme);
                 :closable="false"
                 description="插件启用时发生异常。"
                 title="操作失败"
-                color="error"
+                color="danger"
+              />
+              <VAlert
+                :closable="false"
+                description="主色用于强调当前站点的主要操作。"
+                title="主色提示"
+                color="primary"
+              />
+              <VAlert
+                :closable="false"
+                description="中性提示用于普通信息。"
+                title="中性提示"
+                color="neutral"
               />
             </div>
           </VCard>
@@ -930,7 +968,17 @@ watch([mode, themeStyle], applyRootTheme);
               <VTag size="lg" color="danger" variant="soft">失败</VTag>
               <VTag size="xl" color="primary" variant="soft">特大</VTag>
               <VTag rounded color="info">草稿</VTag>
-              <VTag color="secondary" variant="soft">已归档</VTag>
+              <VTag color="neutral" variant="soft">已归档</VTag>
+              <VTag color="primary" variant="outline">主色描边</VTag>
+              <VTag color="neutral" variant="outline">中性描边</VTag>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <VTag color="primary" variant="outline">主色</VTag>
+              <VTag color="neutral" variant="outline">中性</VTag>
+              <VTag color="success" variant="outline">成功</VTag>
+              <VTag color="warning" variant="outline">警告</VTag>
+              <VTag color="info" variant="outline">信息</VTag>
+              <VTag color="danger" variant="outline">危险</VTag>
             </div>
             <div class="mt-5 flex flex-wrap items-center gap-4">
               <VAvatar alt="Halo Admin" size="lg" />
@@ -975,7 +1023,7 @@ watch([mode, themeStyle], applyRootTheme);
                 title="还没有创建任何页面"
               >
                 <template #actions>
-                  <VButton size="sm" type="primary">新建页面</VButton>
+                  <VButton size="sm" color="primary">新建页面</VButton>
                 </template>
               </VEmpty>
             </div>
@@ -1020,7 +1068,7 @@ watch([mode, themeStyle], applyRootTheme);
                     </template>
                     刷新
                   </VButton>
-                  <VButton size="sm" type="primary">
+                  <VButton size="sm" color="primary">
                     <template #icon>
                       <IconAddCircle />
                     </template>
@@ -1045,7 +1093,7 @@ watch([mode, themeStyle], applyRootTheme);
                         docs / theme-development · {{ post.views }} 次浏览
                       </p>
                     </div>
-                    <VTag size="sm" color="secondary">
+                    <VTag size="sm" color="neutral">
                       {{ post.status }}
                     </VTag>
                   </div>
@@ -1242,7 +1290,7 @@ watch([mode, themeStyle], applyRootTheme);
                           >
                             {{ item.title }}
                           </span>
-                          <VTag size="sm" color="secondary">
+                          <VTag size="sm" color="neutral">
                             {{ item.tag }}
                           </VTag>
                         </div>
@@ -1261,7 +1309,7 @@ watch([mode, themeStyle], applyRootTheme);
                     <VDropdownItem>编辑</VDropdownItem>
                     <VDropdownItem>预览</VDropdownItem>
                     <VDropdownDivider />
-                    <VDropdownItem type="danger">
+                    <VDropdownItem color="danger">
                       <template #prefix-icon>
                         <IconDeleteBin />
                       </template>
@@ -1320,7 +1368,7 @@ watch([mode, themeStyle], applyRootTheme);
                     打开前台页面
                   </VDropdownItem>
                   <VDropdownDivider />
-                  <VDropdownItem type="danger">移入回收站</VDropdownItem>
+                  <VDropdownItem color="danger">移入回收站</VDropdownItem>
                 </template>
               </VDropdown>
               <VPopover placement="bottom-start">
@@ -1341,7 +1389,7 @@ watch([mode, themeStyle], applyRootTheme);
                     />
                     <div class="flex justify-end gap-2">
                       <VButton size="sm" @click="close">取消</VButton>
-                      <VButton size="sm" type="primary" @click="close">
+                      <VButton size="sm" color="primary" @click="close">
                         保存
                       </VButton>
                     </div>
@@ -1473,7 +1521,7 @@ watch([mode, themeStyle], applyRootTheme);
       </div>
       <template #footer>
         <VSpace spacing="sm">
-          <VButton type="primary" @click="modalVisible = false">
+          <VButton color="primary" @click="modalVisible = false">
             确认发布
           </VButton>
           <VButton @click="modalVisible = false">关闭</VButton>
@@ -1507,7 +1555,7 @@ watch([mode, themeStyle], applyRootTheme);
       </div>
       <template #footer>
         <VSpace spacing="sm">
-          <VButton type="primary" @click="drawerVisible = false">保存</VButton>
+          <VButton color="primary" @click="drawerVisible = false">保存</VButton>
           <VButton @click="drawerVisible = false">取消</VButton>
         </VSpace>
       </template>

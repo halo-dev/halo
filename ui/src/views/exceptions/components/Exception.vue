@@ -34,7 +34,7 @@ const router = useRouter();
           <VButton @click="router.back()">
             {{ $t("core.common.buttons.back") }}
           </VButton>
-          <VButton type="secondary" :route="{ path: '/' }">
+          <VButton color="neutral" variant="solid" :route="{ path: '/' }">
             {{ $t("core.exception.actions.home") }}
           </VButton>
         </VSpace>

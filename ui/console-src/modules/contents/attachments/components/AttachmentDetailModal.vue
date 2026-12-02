@@ -201,7 +201,7 @@ const showDisplayNameForm = ref(false);
 
     <template #footer>
       <VSpace>
-        <VButton type="default" @click="modal?.close()">
+        <VButton color="neutral" @click="modal?.close()">
           {{ $t("core.common.buttons.close_and_shortcut") }}
         </VButton>
         <slot name="footer" />

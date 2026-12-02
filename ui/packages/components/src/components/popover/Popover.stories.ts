@@ -34,8 +34,8 @@ const meta: Meta<typeof VPopover> = {
                 Also update the slug
               </label>
               <div class="flex justify-end gap-2">
-                <VButton type="secondary" @click="close">Cancel</VButton>
-                <VButton type="primary" @click="close">Save</VButton>
+                <VButton color="neutral" variant="solid" @click="close">Cancel</VButton>
+                <VButton color="primary" @click="close">Save</VButton>
               </div>
             </div>
           </template>

@@ -204,7 +204,7 @@ const pluginUpgradeModalVisible = ref(false);
       v-if="errorAlertVisible && lastCondition"
       class="w-full px-4 pb-2 sm:px-6"
     >
-      <VAlert color="error" :title="lastCondition.reason" :closable="false">
+      <VAlert color="danger" :title="lastCondition.reason" :closable="false">
         <template #description>
           <div class="overflow-x-auto">
             <pre>{{ lastCondition.message }}</pre>

@@ -294,7 +294,8 @@ watch(selectedPageNames, (newValue) => {
       <VButton
         v-permission="['system:singlepages:manage']"
         :route="{ name: 'SinglePageEditor' }"
-        type="secondary"
+        color="neutral"
+        variant="solid"
       >
         <template #icon>
           <IconAddCircle />
@@ -323,7 +324,7 @@ watch(selectedPageNames, (newValue) => {
           <div class="flex w-full flex-1 items-center sm:w-auto">
             <SearchInput v-if="!selectedPageNames.length" v-model="keyword" />
             <VSpace v-else>
-              <VButton type="danger" @click="handleDeleteInBatch">
+              <VButton color="danger" @click="handleDeleteInBatch">
                 {{ $t("core.common.buttons.delete") }}
               </VButton>
             </VSpace>
@@ -426,7 +427,8 @@ watch(selectedPageNames, (newValue) => {
               <VButton
                 v-permission="['system:singlepages:manage']"
                 :route="{ name: 'SinglePageEditor' }"
-                type="secondary"
+                color="neutral"
+                variant="solid"
               >
                 <template #icon>
                   <IconAddCircle />

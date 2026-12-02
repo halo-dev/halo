@@ -39,15 +39,7 @@ const meta: Meta<typeof VTag> = {
   argTypes: {
     color: {
       control: { type: "select" },
-      options: [
-        "default",
-        "primary",
-        "secondary",
-        "danger",
-        "success",
-        "warning",
-        "info",
-      ],
+      options: ["primary", "neutral", "success", "warning", "info", "danger"],
     },
     size: {
       control: { type: "select" },
@@ -55,7 +47,7 @@ const meta: Meta<typeof VTag> = {
     },
     variant: {
       control: { type: "select" },
-      options: ["solid", "soft"],
+      options: ["solid", "outline", "soft"],
     },
     rounded: {
       control: { type: "boolean" },
@@ -87,9 +79,9 @@ const meta: Meta<typeof VTag> = {
   },
   args: {
     label: "默认",
-    color: "default",
+    color: "neutral",
     size: "md",
-    variant: "solid",
+    variant: "outline",
     rounded: false,
     closable: false,
     disabled: false,
@@ -130,7 +122,7 @@ export const Themes: Story = {
         <VSpace spacing="sm">
           <VTag>草稿</VTag>
           <VTag color="primary">已发布</VTag>
-          <VTag color="secondary">置顶</VTag>
+          <VTag color="neutral" variant="solid">置顶</VTag>
           <VTag color="danger">审核失败</VTag>
           <VTag color="success">运行中</VTag>
           <VTag color="warning">待审核</VTag>
@@ -139,11 +131,20 @@ export const Themes: Story = {
         <VSpace spacing="sm">
           <VTag variant="soft">草稿</VTag>
           <VTag color="primary" variant="soft">已发布</VTag>
-          <VTag color="secondary" variant="soft">置顶</VTag>
+          <VTag color="neutral" variant="soft">置顶</VTag>
           <VTag color="danger" variant="soft">审核失败</VTag>
           <VTag color="success" variant="soft">运行中</VTag>
           <VTag color="warning" variant="soft">待审核</VTag>
           <VTag color="info" variant="soft">计划发布</VTag>
+        </VSpace>
+        <VSpace spacing="sm">
+          <VTag variant="outline">草稿</VTag>
+          <VTag color="primary" variant="outline">已发布</VTag>
+          <VTag color="neutral" variant="outline">置顶</VTag>
+          <VTag color="danger" variant="outline">审核失败</VTag>
+          <VTag color="success" variant="outline">运行中</VTag>
+          <VTag color="warning" variant="outline">待审核</VTag>
+          <VTag color="info" variant="outline">计划发布</VTag>
         </VSpace>
       </VSpace>
     `,
@@ -202,7 +203,7 @@ export const States: Story = {
           <VTag closable>可关闭</VTag>
           <VTag closable color="primary">可关闭</VTag>
           <VTag disabled>不可用</VTag>
-          <VTag rounded color="secondary">圆角</VTag>
+          <VTag rounded color="neutral" variant="solid">圆角</VTag>
         </VSpace>
         <VSpace align="center" spacing="sm">
           <VTag checkable>未选中</VTag>

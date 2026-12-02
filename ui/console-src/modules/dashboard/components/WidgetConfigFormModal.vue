@@ -69,7 +69,11 @@ function onSubmit(config: Record<string, unknown>) {
     </div>
     <template #footer>
       <VSpace>
-        <VButton type="secondary" @click="$formkit.submit(widgetDefinition.id)">
+        <VButton
+          color="neutral"
+          variant="solid"
+          @click="$formkit.submit(widgetDefinition.id)"
+        >
           {{ $t("core.common.buttons.save") }}
         </VButton>
         <VButton @click="modal?.close()">

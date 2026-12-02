@@ -190,7 +190,7 @@ function handleCleanup() {
             : $t("core.snapshots.diff_mode.toggle.enable")
         }}
       </VButton>
-      <VButton size="sm" type="danger" @click="handleCleanup">
+      <VButton size="sm" color="danger" @click="handleCleanup">
         {{ $t("core.snapshots.operations.cleanup.button") }}
       </VButton>
     </template>

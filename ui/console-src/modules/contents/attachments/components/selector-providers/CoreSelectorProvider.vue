@@ -356,7 +356,11 @@ function handleToggleUploadView() {
         <VButton @click="handleFetchAttachments">
           {{ $t("core.common.buttons.refresh") }}
         </VButton>
-        <VButton type="secondary" @click="handleToggleUploadView">
+        <VButton
+          color="neutral"
+          variant="solid"
+          @click="handleToggleUploadView"
+        >
           <template #icon>
             <IconUpload />
           </template>

@@ -42,8 +42,10 @@
   --ui-color-primary: oklch(0.7603 0.1288 167.1);
   --ui-color-primary-foreground: oklch(1 0 0);
 
-  --ui-color-secondary: oklch(0.2123 0.053 267.42);
-  --ui-color-secondary-foreground: oklch(1 0 0);
+  --ui-color-neutral: oklch(0.2123 0.053 267.42);
+  --ui-color-neutral-foreground: oklch(1 0 0);
+  --ui-color-secondary: var(--ui-color-neutral);
+  --ui-color-secondary-foreground: var(--ui-color-neutral-foreground);
 
   --ui-color-danger: oklch(0.5623 0.2163 27.9);
   --ui-color-danger-foreground: oklch(1 0 0);
@@ -200,8 +202,10 @@
   --ui-color-primary: oklch(0.8088 0.1289 167.65);
   --ui-color-primary-foreground: oklch(0.2305 0.0399 172.46);
 
-  --ui-color-secondary: oklch(0.869 0.0198 252.89);
-  --ui-color-secondary-foreground: oklch(0.2123 0.053 267.42);
+  --ui-color-neutral: oklch(0.869 0.0198 252.89);
+  --ui-color-neutral-foreground: oklch(0.2123 0.053 267.42);
+  --ui-color-secondary: var(--ui-color-neutral);
+  --ui-color-secondary-foreground: var(--ui-color-neutral-foreground);
 
   --ui-color-danger: oklch(0.7106 0.1661 22.22);
   --ui-color-danger-foreground: oklch(0.2575 0.0886 26.04);
@@ -245,7 +249,7 @@
   --ui-color-primary-soft: color-mix(
     in oklab,
     var(--ui-color-primary) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --ui-color-primary-strong: color-mix(
     in oklab,
@@ -263,31 +267,36 @@
     var(--ui-color-mix)
   );
 
-  --ui-color-secondary-soft: color-mix(
+  --ui-color-neutral-soft: color-mix(
     in oklab,
-    var(--ui-color-secondary) 12%,
-    var(--ui-color-surface)
+    var(--ui-color-neutral) 12%,
+    transparent
   );
-  --ui-color-secondary-strong: color-mix(
+  --ui-color-neutral-strong: color-mix(
     in oklab,
-    var(--ui-color-secondary) 60%,
+    var(--ui-color-neutral) 60%,
     var(--ui-color-foreground)
   );
-  --ui-color-secondary-hover: color-mix(
+  --ui-color-neutral-hover: color-mix(
     in oklab,
-    var(--ui-color-secondary) 90%,
+    var(--ui-color-neutral) 90%,
     var(--ui-color-mix)
   );
-  --ui-color-secondary-active: color-mix(
+  --ui-color-neutral-active: color-mix(
     in oklab,
-    var(--ui-color-secondary) 82%,
+    var(--ui-color-neutral) 82%,
     var(--ui-color-mix)
   );
+
+  --ui-color-secondary-soft: var(--ui-color-neutral-soft);
+  --ui-color-secondary-strong: var(--ui-color-neutral-strong);
+  --ui-color-secondary-hover: var(--ui-color-neutral-hover);
+  --ui-color-secondary-active: var(--ui-color-neutral-active);
 
   --ui-color-danger-soft: color-mix(
     in oklab,
     var(--ui-color-danger) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --ui-color-danger-strong: color-mix(
     in oklab,
@@ -308,7 +317,7 @@
   --ui-color-success-soft: color-mix(
     in oklab,
     var(--ui-color-success) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --ui-color-success-strong: color-mix(
     in oklab,
@@ -329,7 +338,7 @@
   --ui-color-warning-soft: color-mix(
     in oklab,
     var(--ui-color-warning) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --ui-color-warning-strong: color-mix(
     in oklab,
@@ -350,7 +359,7 @@
   --ui-color-info-soft: color-mix(
     in oklab,
     var(--ui-color-info) 12%,
-    var(--ui-color-surface)
+    transparent
   );
   --ui-color-info-strong: color-mix(
     in oklab,

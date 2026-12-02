@@ -36,7 +36,7 @@ const meta: Meta<typeof VAlert> = {
   argTypes: {
     color: {
       control: { type: "select" },
-      options: ["default", "success", "info", "warning", "error"],
+      options: ["primary", "neutral", "success", "info", "warning", "danger"],
     },
     closable: {
       control: { type: "boolean" },
@@ -67,6 +67,22 @@ export const Success: Story = {
   },
 };
 
+export const Primary: Story = {
+  args: {
+    color: "primary",
+    title: "新版本已可用",
+    description: "升级后可以使用新的主题调色和组件尺寸。",
+  },
+};
+
+export const Neutral: Story = {
+  args: {
+    color: "neutral",
+    title: "草稿已保存",
+    description: "发布前可以继续编辑，草稿会保留最近一次保存的内容。",
+  },
+};
+
 export const Warning: Story = {
   args: {
     color: "warning",
@@ -78,7 +94,7 @@ export const Warning: Story = {
 
 export const Error: Story = {
   args: {
-    color: "error",
+    color: "danger",
     title: "同步失败",
     description: "远程内容源暂时不可用，请检查网络连接后重试。",
     showActions: true,

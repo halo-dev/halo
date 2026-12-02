@@ -217,7 +217,8 @@ watch(
       <VButton
         v-permission="['system:posts:manage']"
         :route="{ name: 'PostEditor' }"
-        type="secondary"
+        color="neutral"
+        variant="solid"
       >
         <template #icon>
           <IconAddCircle />
@@ -246,10 +247,10 @@ watch(
           <div class="flex w-full flex-1 items-center sm:w-auto">
             <SearchInput v-if="!selectedPostNames.length" v-model="keyword" />
             <VSpace v-else>
-              <VButton type="danger" @click="handleDeletePermanentlyInBatch">
+              <VButton color="danger" @click="handleDeletePermanentlyInBatch">
                 {{ $t("core.common.buttons.delete_permanently") }}
               </VButton>
-              <VButton type="default" @click="handleRecoveryInBatch">
+              <VButton color="neutral" @click="handleRecoveryInBatch">
                 {{ $t("core.common.buttons.restore") }}
               </VButton>
             </VSpace>
@@ -279,7 +280,11 @@ watch(
               <VButton @click="refetch">
                 {{ $t("core.common.buttons.refresh") }}
               </VButton>
-              <VButton :route="{ name: 'Posts' }" type="secondary">
+              <VButton
+                :route="{ name: 'Posts' }"
+                color="neutral"
+                variant="solid"
+              >
                 {{ $t("core.common.buttons.back") }}
               </VButton>
             </VSpace>

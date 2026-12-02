@@ -1,6 +1,13 @@
 <script lang="ts" setup>
 import type { CSSProperties } from "vue";
-import { computed, onBeforeUnmount, onMounted, onUpdated, ref } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  onUpdated,
+  ref,
+  watch,
+} from "vue";
 import { IconClose } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
 import { getContrastColor } from "../../utils/color";
@@ -12,6 +19,7 @@ type TagStyle = CSSProperties & Record<`--${string}`, string>;
 const tagColors = new Set<TagColor>([
   "default",
   "primary",
+  "neutral",
   "secondary",
   "danger",
   "success",
@@ -29,7 +37,7 @@ const props = withDefaults(
      * Semantic color, or a custom background color for backward compatibility.
      * Use `customColor` for new custom colors.
      */
-    color?: TagColor | string;
+    color?: TagColor | (string & {});
     /**
      * @deprecated Use `color` instead. Kept for compatibility until 2.31.
      */
@@ -63,7 +71,7 @@ const props = withDefaults(
     color: undefined,
     theme: undefined,
     size: "md",
-    variant: "solid",
+    variant: undefined,
     rounded: false,
     closable: false,
     disabled: false,
@@ -94,11 +102,16 @@ const labelRef = ref<HTMLElement>();
 
 const innerChecked = ref(props.defaultChecked);
 
-const resolvedColor = computed<TagColor>(() => {
+const requestedColor = computed<TagColor>(() => {
   if (props.color && isTagColor(props.color)) {
     return props.color;
   }
-  return props.theme ?? "default";
+  return props.theme ?? "neutral";
+});
+
+const resolvedColor = computed<TagColor>(() => {
+  const color = requestedColor.value;
+  return color === "default" || color === "secondary" ? "neutral" : color;
 });
 
 const resolvedCustomColor = computed(() => {
@@ -110,6 +123,49 @@ const resolvedCustomColor = computed(() => {
   }
   return undefined;
 });
+
+const resolvedVariant = computed<TagVariant>(() => {
+  if (props.variant) {
+    return props.variant;
+  }
+
+  if (resolvedCustomColor.value) {
+    return "solid";
+  }
+
+  return requestedColor.value === "default" ||
+    requestedColor.value === "neutral"
+    ? "outline"
+    : "solid";
+});
+
+let warnedInvalidColor = false;
+
+watch(
+  () => props.color,
+  (color) => {
+    if (
+      !import.meta.env.DEV ||
+      !color ||
+      isTagColor(color) ||
+      typeof CSS === "undefined" ||
+      typeof CSS.supports !== "function" ||
+      CSS.supports("color", color)
+    ) {
+      return;
+    }
+
+    if (warnedInvalidColor) {
+      return;
+    }
+
+    warnedInvalidColor = true;
+    console.warn(
+      `[VTag] "${color}" is not a semantic color or a valid CSS color. Use customColor for custom colors.`
+    );
+  },
+  { immediate: true }
+);
 
 const isChecked = computed(() => {
   return props.checked ?? innerChecked.value;
@@ -123,7 +179,12 @@ const classes = computed(() => {
     `tag-${resolvedColor.value}`,
     `tag-${props.size}`,
     {
-      "tag-soft": props.variant === "soft" && !resolvedCustomColor.value,
+      "tag-outline":
+        resolvedVariant.value === "outline" && !resolvedCustomColor.value,
+      "tag-soft":
+        resolvedVariant.value === "soft" && !resolvedCustomColor.value,
+      "tag-solid":
+        resolvedVariant.value === "solid" && !resolvedCustomColor.value,
       "tag-rounded": props.rounded,
       "tag-interactive": isInteractive.value && !props.disabled,
       "tag-checked": props.checkable && isChecked.value,
@@ -458,22 +519,16 @@ function handleKeydown(event: KeyboardEvent) {
     }
   }
 
-  &.tag-default {
-    background: transparent;
-    border-color: var(--ui-color-input);
-    color: inherit;
+  &.tag-neutral {
+    background: var(--ui-color-neutral);
+    border-color: var(--ui-color-neutral);
+    color: var(--ui-color-neutral-foreground);
   }
 
   &.tag-primary {
     background: var(--ui-color-primary);
     border-color: var(--ui-color-primary);
     color: var(--ui-color-primary-foreground);
-  }
-
-  &.tag-secondary {
-    background: var(--ui-color-secondary);
-    border-color: var(--ui-color-secondary);
-    color: var(--ui-color-secondary-foreground);
   }
 
   &.tag-danger {
@@ -500,8 +555,44 @@ function handleKeydown(event: KeyboardEvent) {
     color: var(--ui-color-info-foreground);
   }
 
+  &.tag-outline {
+    background: transparent;
+    border-color: var(--tag-outline-border, var(--ui-color-input));
+    color: var(--tag-outline-color, inherit);
+  }
+
+  &.tag-outline.tag-neutral {
+    --tag-outline-border: var(--ui-color-input);
+    --tag-outline-color: var(--ui-color-foreground);
+  }
+
+  &.tag-outline.tag-primary {
+    --tag-outline-border: var(--ui-color-primary);
+    --tag-outline-color: var(--ui-color-primary-strong);
+  }
+
+  &.tag-outline.tag-danger {
+    --tag-outline-border: var(--ui-color-danger);
+    --tag-outline-color: var(--ui-color-danger-strong);
+  }
+
+  &.tag-outline.tag-success {
+    --tag-outline-border: var(--ui-color-success);
+    --tag-outline-color: var(--ui-color-success-strong);
+  }
+
+  &.tag-outline.tag-warning {
+    --tag-outline-border: var(--ui-color-warning);
+    --tag-outline-color: var(--ui-color-warning-strong);
+  }
+
+  &.tag-outline.tag-info {
+    --tag-outline-border: var(--ui-color-info);
+    --tag-outline-color: var(--ui-color-info-strong);
+  }
+
   &.tag-soft {
-    &.tag-default {
+    &.tag-neutral {
       background: var(--ui-color-surface-muted);
       border-color: var(--ui-color-surface-muted);
       color: var(--ui-color-foreground-secondary);
@@ -511,12 +602,6 @@ function handleKeydown(event: KeyboardEvent) {
       background: var(--ui-color-primary-soft);
       border-color: var(--ui-color-primary-soft);
       color: var(--ui-color-primary-strong);
-    }
-
-    &.tag-secondary {
-      background: var(--ui-color-secondary-soft);
-      border-color: var(--ui-color-secondary-soft);
-      color: var(--ui-color-secondary-strong);
     }
 
     &.tag-danger {
@@ -545,22 +630,16 @@ function handleKeydown(event: KeyboardEvent) {
   }
 
   &.tag-checked {
-    &.tag-default {
-      background: var(--ui-color-secondary);
-      border-color: var(--ui-color-secondary);
-      color: var(--ui-color-secondary-foreground);
+    &.tag-neutral {
+      background: var(--ui-color-neutral);
+      border-color: var(--ui-color-neutral);
+      color: var(--ui-color-neutral-foreground);
     }
 
     &.tag-primary {
       background: var(--ui-color-primary);
       border-color: var(--ui-color-primary);
       color: var(--ui-color-primary-foreground);
-    }
-
-    &.tag-secondary {
-      background: var(--ui-color-secondary);
-      border-color: var(--ui-color-secondary);
-      color: var(--ui-color-secondary-foreground);
     }
 
     &.tag-danger {

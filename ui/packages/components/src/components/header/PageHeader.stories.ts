@@ -39,7 +39,7 @@ const meta: Meta<typeof VPageHeader> = {
               </template>
               刷新
             </VButton>
-            <VButton size="sm" type="primary">
+            <VButton size="sm" color="primary">
               <template #icon>
                 <IconAddCircle />
               </template>
@@ -78,7 +78,7 @@ export const WithoutIcon: Story = {
       <div class="max-w-4xl overflow-hidden rounded border border-border bg-surface">
         <VPageHeader :bordered="args.bordered" :title="args.title">
           <template #actions>
-            <VButton size="sm" type="primary">新建文章</VButton>
+            <VButton size="sm" color="primary">新建文章</VButton>
           </template>
         </VPageHeader>
         <div class="min-h-40 bg-surface-subtle p-4"></div>
@@ -174,7 +174,7 @@ export const Sticky: Story = {
             <IconBookRead />
           </template>
           <template #actions>
-            <VButton size="sm" type="primary">
+            <VButton size="sm" color="primary">
               <template #icon>
                 <IconAddCircle />
               </template>

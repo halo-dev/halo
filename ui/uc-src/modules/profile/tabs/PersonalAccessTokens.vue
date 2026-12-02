@@ -37,7 +37,7 @@ const creationModal = ref(false);
 </script>
 <template>
   <div v-if="pats?.length" class="my-5 flex justify-end">
-    <VButton type="secondary" @click="creationModal = true">
+    <VButton color="neutral" variant="solid" @click="creationModal = true">
       <template #icon>
         <IconAddCircle />
       </template>
@@ -57,7 +57,11 @@ const creationModal = ref(false);
           <VButton @click="refetch">
             {{ $t("core.common.buttons.refresh") }}
           </VButton>
-          <VButton type="secondary" @click="creationModal = true">
+          <VButton
+            color="neutral"
+            variant="solid"
+            @click="creationModal = true"
+          >
             <template #icon>
               <IconAddCircle />
             </template>
