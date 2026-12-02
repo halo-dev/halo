@@ -34,14 +34,14 @@ Halo UI 的运行时设计变量与主题接入。完整规范见 [设计 Token]
 
 ```ts
 import presetHaloDesignTokens from "@halo-dev/design-tokens/unocss";
-import { defineConfig, presetUno } from "unocss";
+import { defineConfig, presetWind3 } from "unocss";
 
 export default defineConfig({
-  presets: [presetUno(), presetHaloDesignTokens()],
+  presets: [presetWind3(), presetHaloDesignTokens()],
 });
 ```
 
-`@halo-dev/design-tokens/unocss` 只负责生成工具类，不重复注入 Halo 宿主已有的变量。
+`@halo-dev/design-tokens/unocss` 只负责生成工具类，不重复注入 Halo 宿主已有的变量。预设当前适配 `presetWind3`；`presetWind4` 调整了主题键名，需要单独的映射。
 
 ## 运行时主题
 
@@ -76,4 +76,4 @@ document.documentElement.dataset.theme = "dark";
 }
 ```
 
-`src/tokens.css` 是唯一的变量来源，`src/tailwind.css` 和 `src/unocss.mjs` 是两套编译器映射。两者的颜色键和值由 `src/check-sync.mjs` 在 build 时校验，避免出现漂移。
+`src/tokens.css` 是唯一的变量来源，`src/tailwind.css` 和 `src/unocss.mjs` 是两套编译器映射。两者的颜色、尺寸和字号键值由 `src/check-sync.mjs` 在 build 时校验，避免出现漂移。

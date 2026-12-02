@@ -393,7 +393,8 @@ const iframeClasses = computed(() => {
                 >
                   <VButton
                     :loading="saving"
-                    type="secondary"
+                    color="neutral"
+                    variant="solid"
                     @click="$formkit.submit(activeSettingTab)"
                   >
                     {{ $t("core.common.buttons.save") }}

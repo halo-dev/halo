@@ -103,6 +103,16 @@ describe("Dialog", () => {
     expect(getCancelButton()?.textContent?.trim()).toBe("取消");
   });
 
+  it("renders the cancel action as a neutral outline button", async () => {
+    await mountDialog();
+
+    const cancel = getCancelButton();
+
+    expect(cancel?.classList.contains("btn-neutral")).toBe(true);
+    expect(cancel?.classList.contains("btn-outline")).toBe(true);
+    expect(cancel?.classList.contains("btn-default")).toBe(false);
+  });
+
   it("exposes the close affordance as a native button", async () => {
     await mountDialog({ title: "Notice" });
 

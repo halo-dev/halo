@@ -71,7 +71,7 @@ function onSubmit(data: TotpRequest) {
         :description="
           $t('core.uc_profile.2fa.methods.totp.operations.configure.tips')
         "
-        type="warning"
+        color="warning"
         :closable="false"
       ></VAlert>
       <div class="my-4 space-y-3 border-b border-gray-100 pb-4 text-gray-900">
@@ -173,7 +173,8 @@ function onSubmit(data: TotpRequest) {
       <VSpace>
         <VButton
           :loading="isLoading"
-          type="secondary"
+          color="neutral"
+          variant="solid"
           @click="$formkit.submit('totp-form')"
         >
           {{ $t("core.common.buttons.save") }}

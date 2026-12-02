@@ -284,7 +284,8 @@ const description = computed(() => {
             <div class="flex justify-start">
               <VButton
                 :loading="isSubmitting"
-                type="secondary"
+                color="neutral"
+                variant="solid"
                 @click="$formkit.submit(settingGroup || '')"
               >
                 {{ $t("core.common.buttons.save") }}

@@ -66,6 +66,12 @@ while ((match = spacingDeclaration.exec(css))) {
 const spacingUno = flatten(presetHaloDesignTokens().theme.spacing ?? {});
 compare("spacing", spacing, spacingUno);
 
+const heightUno = flatten(presetHaloDesignTokens().theme.height ?? {});
+compare("height", spacing, heightUno);
+
+const widthUno = flatten(presetHaloDesignTokens().theme.width ?? {});
+compare("width", spacing, widthUno);
+
 const fontSize = new Map();
 const textDeclaration = /--text-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
 while ((match = textDeclaration.exec(css))) {
@@ -83,11 +89,17 @@ for (const [name, value] of Object.entries(
 )) {
   if (Array.isArray(value)) {
     fontSizeUno.set(name, normalize(String(value[0])));
-    const options = value[1];
-    if (options && typeof options === "object" && "lineHeight" in options) {
+    const lineHeight = value[1];
+    if (typeof lineHeight === "string") {
+      fontSizeUno.set(`line-height:${name}`, normalize(lineHeight));
+    } else if (
+      lineHeight &&
+      typeof lineHeight === "object" &&
+      "lineHeight" in lineHeight
+    ) {
       fontSizeUno.set(
         `line-height:${name}`,
-        normalize(String(options.lineHeight))
+        normalize(String(lineHeight.lineHeight))
       );
     }
   } else if (typeof value === "string") {

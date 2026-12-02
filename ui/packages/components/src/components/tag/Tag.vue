@@ -689,7 +689,7 @@ function handleKeydown(event: KeyboardEvent) {
       filter: brightness(0.96);
     }
 
-    &.tag-default:hover {
+    &.tag-neutral:hover {
       background: var(--ui-color-surface-muted);
       border-color: var(--ui-color-foreground-muted);
       filter: none;

@@ -161,15 +161,15 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 插件使用 UnoCSS 时引入预设：
 
 ```ts
-import { defineConfig, presetUno } from "unocss";
+import { defineConfig, presetWind3 } from "unocss";
 import presetHaloDesignTokens from "@halo-dev/design-tokens/unocss";
 
 export default defineConfig({
-  presets: [presetUno(), presetHaloDesignTokens()],
+  presets: [presetWind3(), presetHaloDesignTokens()],
 });
 ```
 
-宿主已经注入变量，预设只负责生成与 Tailwind 同名的工具类，不重复声明变量。
+宿主已经注入变量，预设只负责生成与 Tailwind 同名的工具类，不重复声明变量。预设当前适配 `presetWind3`；`presetWind4` 调整了主题键名，需要单独的映射。
 
 ## 运行时主题
 
@@ -247,6 +247,6 @@ pnpm -C ui typecheck
 pnpm -C ui test:unit
 ```
 
-`@halo-dev/design-tokens` 的 build 会校验 `tailwind.css` 与 UnoCSS 预设的颜色键和值完全一致。
+`@halo-dev/design-tokens` 的 build 会校验 `tailwind.css` 与 UnoCSS 预设的颜色、尺寸和字号键值完全一致。
 
 涉及界面改动时，还需要在真实浏览器中检查浅色、暗色变量切换以及主色和圆角变化。

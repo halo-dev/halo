@@ -94,7 +94,8 @@ const { isLoading: isMutating, mutate } = useMutation({
       >
         <VButton
           :loading="isMutating"
-          type="secondary"
+          color="neutral"
+          variant="solid"
           @click="$formkit.submit(name)"
         >
           {{ $t("core.common.buttons.save") }}

@@ -141,7 +141,8 @@ async function handleConfirm() {
       </FormKit>
       <div class="mt-5">
         <VButton
-          type="secondary"
+          color="neutral"
+          variant="solid"
           :loading="isFetching"
           @click="handleConfirm()"
         >

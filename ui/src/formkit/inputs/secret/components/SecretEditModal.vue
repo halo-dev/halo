@@ -100,7 +100,8 @@ const formState: SecretFormState = {
       <VSpace>
         <VButton
           :loading="isLoading"
-          type="secondary"
+          color="neutral"
+          variant="solid"
           @click="$formkit.submit('secret-form')"
         >
           {{ $t("core.common.buttons.save") }}

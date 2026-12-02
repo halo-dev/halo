@@ -182,14 +182,14 @@ function onSendCode() {
         :description="
           $t('core.sudo.modal.alert', { minutes: SUDO_TTL_MINUTES })
         "
-        type="warning"
+        color="warning"
         :closable="false"
       />
       <VAlert
         v-if="!methods.length"
         :title="$t('core.common.text.tip')"
         :description="$t('core.sudo.modal.no_method')"
-        type="warning"
+        color="warning"
         :closable="false"
       />
       <div v-else class="mt-4">
@@ -244,7 +244,8 @@ function onSendCode() {
         <VButton
           :loading="isConfirming"
           :disabled="!canSubmit"
-          type="secondary"
+          color="neutral"
+          variant="solid"
           @click="$formkit.submit('sudo-confirm-form')"
         >
           {{ $t("core.common.buttons.verify") }}

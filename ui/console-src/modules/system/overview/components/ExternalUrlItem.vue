@@ -46,7 +46,7 @@ const showExternalUrlForm = ref(false);
     <VAlert
       v-if="!isExternalUrlValid && !showExternalUrlForm"
       class="mt-3"
-      type="warning"
+      color="warning"
       :title="$t('core.common.text.warning')"
       :closable="false"
     >

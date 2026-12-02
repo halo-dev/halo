@@ -136,7 +136,8 @@ const handleCreateUser = async () => {
       <VSpace>
         <SubmitButton
           :loading="isSubmitting"
-          type="secondary"
+          color="neutral"
+          variant="solid"
           :text="$t('core.common.buttons.submit')"
           @submit="$formkit.submit('user-creation-form')"
         >

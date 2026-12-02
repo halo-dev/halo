@@ -71,7 +71,7 @@ const handleCatchExistsException = async (
 <template>
   <div class="pb-3">
     <VAlert
-      type="warning"
+      color="warning"
       :title="$t('core.common.text.warning')"
       :closable="false"
     >

@@ -105,7 +105,8 @@ await suspense();
     >
       <VButton
         :loading="saving"
-        type="secondary"
+        color="neutral"
+        variant="solid"
         @click="$formkit.submit(group || '')"
       >
         {{ $t("core.common.buttons.save") }}

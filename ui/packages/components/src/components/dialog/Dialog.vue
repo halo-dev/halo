@@ -298,7 +298,7 @@ defineExpose({
           <slot name="footer">
             <VButton
               :loading="loading"
-              :type="confirmType"
+              :color="confirmType"
               data-dialog-confirm
               @click="handleConfirm"
             >
@@ -307,7 +307,7 @@ defineExpose({
             <AlertDialogCancel
               v-if="showCancel"
               :disabled="loading"
-              class="btn btn-md btn-default"
+              class="btn btn-md btn-neutral btn-outline"
               data-dialog-cancel
               type="button"
             >

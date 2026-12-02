@@ -124,7 +124,8 @@ function onEditFormSubmit({ value }: { value: string }) {
             </FormKit>
             <div class="mt-4">
               <VButton
-                type="secondary"
+                color="neutral"
+                variant="solid"
                 @click="$formkit.submit('color-edit-form')"
               >
                 {{ $t("core.common.buttons.save") }}

@@ -184,7 +184,8 @@ function handleMoveWidget(widget: SimpleWidget, direction: -1 | 1) {
     <template #footer>
       <VSpace>
         <VButton
-          type="secondary"
+          color="neutral"
+          variant="solid"
           @click="$formkit.submit('stack-widget-config-form')"
         >
           {{ $t("core.common.buttons.save") }}

@@ -639,7 +639,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
       padding-inline: var(--ui-control-padding-x-md);
 
       &.tabbar-item-active {
-        @apply border-b-secondary text-secondary;
+        @apply border-b-neutral text-neutral;
       }
 
       &.is-disabled.tabbar-item-active {

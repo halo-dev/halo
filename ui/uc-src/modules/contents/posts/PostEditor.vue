@@ -523,7 +523,6 @@ useSessionKeepAlive();
       />
       <VButton
         size="sm"
-        type="default"
         :loading="isSaving && !isPublishing"
         @click="handleSaveClick"
       >
@@ -535,7 +534,6 @@ useSessionKeepAlive();
       <VButton
         v-if="isUpdateMode"
         size="sm"
-        type="default"
         @click="handleOpenPostSettingEditModal"
       >
         <template #icon>
@@ -546,7 +544,8 @@ useSessionKeepAlive();
       <HasPermission :permissions="['uc:posts:publish']">
         <VButton
           :loading="isPublishing"
-          type="secondary"
+          color="neutral"
+          variant="solid"
           @click="handlePublishClick"
         >
           <template #icon>

@@ -104,7 +104,7 @@ const totpDeletionModalVisible = ref(false);
                   <VButton
                     v-if="settings?.totpConfigured"
                     size="sm"
-                    type="danger"
+                    color="danger"
                     @click="totpDeletionModalVisible = true"
                   >
                     {{ $t("core.common.buttons.disable") }}

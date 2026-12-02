@@ -351,7 +351,8 @@ function onSubmit() {
       <VSpace>
         <SubmitButton
           :loading="isPending"
-          type="secondary"
+          color="neutral"
+          variant="solid"
           :text="$t('core.common.buttons.submit')"
           @submit="$formkit.submit('pat-creation-form')"
         />

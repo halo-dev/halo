@@ -74,7 +74,8 @@ async function handleUpdatePosition() {
     <template #actions>
       <VButton
         v-permission="['system:posts:manage']"
-        type="secondary"
+        color="neutral"
+        variant="solid"
         @click="creationModal = true"
       >
         <template #icon>
@@ -114,7 +115,8 @@ async function handleUpdatePosition() {
               </VButton>
               <VButton
                 v-permission="['system:posts:manage']"
-                type="secondary"
+                color="neutral"
+                variant="solid"
                 @click="creationModal = true"
               >
                 <template #icon>

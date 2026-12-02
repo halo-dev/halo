@@ -217,7 +217,8 @@ const hasAvatar = computed(() => {
         <VButton
           v-if="visibleCropperModal"
           :loading="uploadSaving"
-          type="secondary"
+          color="neutral"
+          variant="solid"
           @click="handleUploadAvatar"
         >
           {{ $t("core.common.buttons.submit") }}
