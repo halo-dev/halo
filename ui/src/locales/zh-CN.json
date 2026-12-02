@@ -1133,7 +1133,6 @@
   "core.common.buttons.setting": "设置",
   "core.common.buttons.confirm": "确定",
   "core.common.buttons.cancel": "取消",
-  "core.common.buttons.cancel_and_shortcut": "取消（Esc）",
   "core.common.buttons.clear": "清除",
   "core.common.buttons.new": "新建",
   "core.common.buttons.edit": "编辑",
