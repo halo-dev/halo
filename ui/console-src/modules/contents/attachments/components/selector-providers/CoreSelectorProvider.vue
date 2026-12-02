@@ -18,12 +18,14 @@ import {
   VFilterDropdownGroup,
   VLoading,
   VPagination,
+  VSegmentedControl,
   VSpace,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import type { AttachmentLike } from "@halo-dev/ui-shared";
 import { useLocalStorage } from "@vueuse/core";
 import { throttle } from "es-toolkit/compat";
-import { computed, ref, watch, watchEffect } from "vue";
+import { computed, markRaw, ref, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import AttachmentGridListItem from "@/components/attachment/AttachmentGridListItem.vue";
 import { attachmentPolicyLabels } from "@/constants/labels";
@@ -151,18 +153,18 @@ function onDetailModalClose() {
 }
 
 // View type
-const viewTypes = [
+const viewTypes = computed<SegmentedControlOption<string>[]>(() => [
   {
-    name: "list",
-    tooltip: t("core.attachment.filters.view_type.items.list"),
-    icon: IconList,
+    value: "list",
+    icon: markRaw(IconList),
+    ariaLabel: t("core.attachment.filters.view_type.items.list"),
   },
   {
-    name: "grid",
-    tooltip: t("core.attachment.filters.view_type.items.grid"),
-    icon: IconGrid,
+    value: "grid",
+    icon: markRaw(IconGrid),
+    ariaLabel: t("core.attachment.filters.view_type.items.grid"),
   },
-];
+]);
 
 const viewType = useLocalStorage("attachment-selector-view-type", "grid");
 
@@ -259,20 +261,12 @@ function handleToggleUploadView() {
             />
           </VFilterDropdownGroup>
 
-          <div class="flex flex-row gap-2">
-            <div
-              v-for="item in viewTypes"
-              :key="item.name"
-              v-tooltip="`${item.tooltip}`"
-              :class="{
-                'text-foreground bg-gray-200 font-bold': viewType === item.name,
-              }"
-              class="cursor-pointer rounded p-1 hover:bg-gray-200"
-              @click="viewType = item.name"
-            >
-              <component :is="item.icon" class="h-4 w-4" />
-            </div>
-          </div>
+          <VSegmentedControl
+            v-model="viewType"
+            :aria-label="$t('core.attachment.filters.view_type.label')"
+            :options="viewTypes"
+            size="sm"
+          />
 
           <div class="flex flex-row gap-2">
             <VButton

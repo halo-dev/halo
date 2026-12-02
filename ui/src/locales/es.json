@@ -1062,6 +1062,7 @@
   "core.uc_attachment.filters.sort.items.size_asc": "Orden ascendente por tamaño de archivo",
   "core.uc_attachment.filters.sort.items.display_name_asc": "Orden ascendente por nombre para mostrar",
   "core.uc_attachment.filters.sort.items.display_name_desc": "Orden descendente por nombre para mostrar",
+  "core.uc_attachment.filters.view_type.label": "Vista",
   "core.uc_attachment.filters.view_type.items.grid": "Modo cuadrícula",
   "core.uc_attachment.filters.view_type.items.list": "Modo lista",
   "core.uc_attachment.detail_modal.title": "Adjunto: {display_name}",
