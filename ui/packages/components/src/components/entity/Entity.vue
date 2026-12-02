@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { IconMore } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
+import { VButton } from "../button";
 import { VDropdown } from "../dropdown";
 
 // The component can render a second row for the footer slot, so fallthrough
@@ -49,24 +50,20 @@ const dropdownOpen = ref(false);
     <td class="entity-end-wrapper">
       <div class="entity-end">
         <slot name="end" />
-        <div v-if="$slots.dropdownItems" class="entity-dropdown">
+        <div v-if="$slots.dropdownItems" class="entity-dropdown" @click.stop>
           <!-- @vue-ignore -->
           <VDropdown v-model:shown="dropdownOpen" :unmount-on-hide="false">
-            <button
-              type="button"
-              class="entity-dropdown-trigger group-hover:bg-gray-200/60 active:!bg-gray-300/60"
-              :class="{
-                '!bg-gray-300/60': isSelected,
-                'bg-gray-200/60': dropdownOpen && !isSelected,
-                'text-blue-600': dropdownOpen,
-              }"
+            <VButton
+              :label="t('entity.more_actions')"
+              size="sm"
+              variant="ghost"
               aria-haspopup="menu"
               :aria-expanded="dropdownOpen"
-              :aria-label="t('entity.more_actions')"
-              @click.stop
             >
-              <IconMore />
-            </button>
+              <template #icon>
+                <IconMore />
+              </template>
+            </VButton>
             <template #popper>
               <slot name="dropdownItems"></slot>
             </template>
@@ -114,10 +111,6 @@ const dropdownOpen = ref(false);
 
   .entity-dropdown {
     @apply inline-flex items-center;
-  }
-
-  .entity-dropdown-trigger {
-    @apply focus-visible:ring-ring inline-flex cursor-pointer items-center justify-center rounded p-1 transition-colors hover:text-blue-600 focus-visible:ring-2 focus-visible:outline-hidden;
   }
 }
 </style>

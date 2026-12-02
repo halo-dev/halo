@@ -26,8 +26,11 @@ import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { cloneDeep } from "es-toolkit";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import MenuEditingModal from "./components/MenuEditingModal.vue";
 import MenuItemEditingModal from "./components/MenuItemEditingModal.vue";
-import MenuList from "./components/MenuList.vue";
+import MenuOperations from "./components/MenuOperations.vue";
+import MenuSwitcher from "./components/MenuSwitcher.vue";
+import { useMenus } from "./composables/useMenus";
 import {
   buildMenuItemPositionRequest,
   flattenMenuItemTreeNodes,
@@ -45,8 +48,47 @@ const selectedParentMenuItem = ref<MenuItem>();
 const menuItemEditingModal = ref();
 
 const {
+  menus,
+  isLoading: isMenusLoading,
+  refetch: refetchMenus,
+  menuItemCounts,
+  primaryMenuName,
+  selectedMenuToUpdate,
+  menuEditingModal,
+  handleSelect: handleSelectMenu,
+  handleCloneMenu,
+  handleDeleteMenu,
+  handleOpenEditingModal: handleOpenMenuEditingModal,
+  handleSetPrimaryMenu,
+} = useMenus(selectedMenu);
+
+const handleEditSelectedMenu = () => {
+  if (selectedMenu.value) {
+    handleOpenMenuEditingModal(selectedMenu.value);
+  }
+};
+
+const handleCloneSelectedMenu = () => {
+  if (selectedMenu.value) {
+    handleCloneMenu(selectedMenu.value);
+  }
+};
+
+const handleDeleteSelectedMenu = () => {
+  if (selectedMenu.value) {
+    handleDeleteMenu(selectedMenu.value);
+  }
+};
+
+const handleSetPrimarySelectedMenu = () => {
+  if (selectedMenu.value) {
+    handleSetPrimaryMenu(selectedMenu.value);
+  }
+};
+
+const {
   data: menuItemTree,
-  isLoading,
+  isLoading: isMenuTreeLoading,
   refetch,
 } = useQuery<MenuItemTreeNode[]>({
   queryKey: ["menu-item-tree", selectedMenu],
@@ -214,6 +256,12 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
 }
 </script>
 <template>
+  <MenuEditingModal
+    v-if="menuEditingModal"
+    :menu="selectedMenuToUpdate"
+    @close="menuEditingModal = false"
+    @created="handleSelectMenu"
+  />
   <MenuItemEditingModal
     v-if="menuItemEditingModal && selectedMenu"
     :menu-item="selectedMenuItem"
@@ -229,149 +277,180 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
     </template>
   </VPageHeader>
   <div class="m-0 md:m-4">
-    <div class="flex flex-col gap-4 sm:flex-row">
-      <div class="w-96 flex-none">
-        <MenuList v-model:selected-menu="selectedMenu" />
-      </div>
-      <div class="min-w-0 flex-1 shrink">
-        <VCard flush>
-          <template #toolbar>
-            <div
-              class="relative flex flex-col items-start sm:flex-row sm:items-center"
+    <VCard v-if="isMenusLoading" flush>
+      <VLoading />
+    </VCard>
+    <VCard v-else-if="!menus?.length" flush>
+      <VEmpty
+        :message="$t('core.menu.empty.message')"
+        :title="$t('core.menu.empty.title')"
+      >
+        <template #actions>
+          <VSpace>
+            <VButton size="sm" @click="refetchMenus()">
+              {{ $t("core.common.buttons.refresh") }}
+            </VButton>
+            <VButton
+              v-permission="['system:menus:manage']"
+              color="primary"
+              @click="handleOpenMenuEditingModal()"
             >
-              <div class="flex w-full flex-1 sm:w-auto">
-                <span class="text-base font-medium">
-                  {{ selectedMenu?.spec.displayName }}
-                </span>
-              </div>
-              <div class="mt-4 flex sm:mt-0">
-                <VSpace>
-                  <VButton
-                    v-permission="['system:menus:manage']"
-                    size="xs"
-                    @click="menuItemEditingModal = true"
+              <template #icon>
+                <IconAddCircle />
+              </template>
+              {{ $t("core.menu.operations.create_menu.button") }}
+            </VButton>
+          </VSpace>
+        </template>
+      </VEmpty>
+    </VCard>
+    <VCard v-else flush>
+      <template #toolbar>
+        <div class="flex min-w-0 items-center justify-between gap-2">
+          <div class="flex min-w-0 flex-1 items-center gap-1">
+            <MenuSwitcher
+              :menus="menus"
+              :selected-menu="selectedMenu"
+              :menu-item-counts="menuItemCounts"
+              :primary-menu-name="primaryMenuName"
+              @select="handleSelectMenu"
+              @create="handleOpenMenuEditingModal()"
+            />
+            <MenuOperations
+              v-if="selectedMenu"
+              :menu="selectedMenu"
+              :primary-menu-name="primaryMenuName"
+              @edit="handleEditSelectedMenu"
+              @clone="handleCloneSelectedMenu"
+              @delete="handleDeleteSelectedMenu"
+              @set-primary="handleSetPrimarySelectedMenu"
+            />
+          </div>
+          <VButton
+            v-permission="['system:menus:manage']"
+            color="primary"
+            size="sm"
+            class="shrink-0"
+            :disabled="!selectedMenu"
+            @click="menuItemEditingModal = true"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            <span class="hidden sm:inline">
+              {{ $t("core.menu.operations.create_menu_item.button") }}
+            </span>
+            <span class="sm:hidden">{{ $t("core.common.buttons.new") }}</span>
+          </VButton>
+        </div>
+      </template>
+      <VEmpty
+        v-if="!selectedMenu"
+        :message="$t('core.menu.select_menu_empty.message')"
+        :title="$t('core.menu.select_menu_empty.title')"
+      />
+      <VLoading v-else-if="isMenuTreeLoading" />
+      <Transition v-else-if="!menuItemTree?.length" appear name="fade">
+        <VEmpty
+          :message="$t('core.menu.menu_item_empty.message')"
+          :title="$t('core.menu.menu_item_empty.title')"
+        >
+          <template #actions>
+            <VSpace>
+              <VButton @click="refetch()">
+                {{ $t("core.common.buttons.refresh") }}
+              </VButton>
+              <VButton
+                v-permission="['system:menus:manage']"
+                color="primary"
+                @click="menuItemEditingModal = true"
+              >
+                <template #icon>
+                  <IconAddCircle />
+                </template>
+                {{ $t("core.menu.operations.create_menu_item.button") }}
+              </VButton>
+            </VSpace>
+          </template>
+        </VEmpty>
+      </Transition>
+      <Transition v-else appear name="fade">
+        <Draggable
+          v-model="menuTreeItems"
+          :class="{
+            'cursor-progress opacity-60': positionUpdating,
+          }"
+          :disable-drag="positionUpdating"
+          trigger-class="drag-element"
+          :indent="40"
+          @after-drop="handleUpdatePosition"
+        >
+          <template #default="{ node }">
+            <div
+              class="group relative flex w-full items-center justify-between px-4 py-3 hover:bg-gray-50"
+            >
+              <div class="min-w-0 flex-1 shrink">
+                <div
+                  v-permission="['system:menus:manage']"
+                  class="drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all group-hover:flex! hover:bg-gray-200 [@media(hover:none)]:flex!"
+                >
+                  <IconList class="h-3.5 w-3.5" />
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="inline-flex items-center gap-2">
+                    <span class="truncate text-sm font-medium text-gray-900">
+                      {{
+                        node.menuItem.status?.displayName ||
+                        node.menuItem.spec.displayName
+                      }}
+                    </span>
+                    <VTag v-if="getMenuItemRefDisplayName(node)">
+                      {{ getMenuItemRefDisplayName(node) }}
+                    </VTag>
+                  </div>
+                  <a
+                    v-if="node.menuItem.status?.href"
+                    :href="node.menuItem.status?.href"
+                    :title="node.menuItem.status?.href"
+                    target="_blank"
+                    class="truncate text-xs text-gray-500 group-hover:text-gray-900"
                   >
-                    {{ $t("core.common.buttons.new") }}
-                  </VButton>
-                </VSpace>
+                    {{ node.menuItem.status?.href }}
+                  </a>
+                </div>
+              </div>
+              <div class="flex flex-none items-center gap-6">
+                <VStatusDot
+                  v-if="node.menuItem.metadata.deletionTimestamp"
+                  :label="$t('core.common.status.deleting')"
+                  state="warning"
+                  animate
+                />
+                <VDropdown v-if="utils.permission.has(['system:menus:manage'])">
+                  <div
+                    class="cursor-pointer rounded p-1 transition-all group-hover:bg-gray-200/60 hover:text-blue-600"
+                    @click.stop
+                  >
+                    <IconMore />
+                  </div>
+                  <template #popper>
+                    <VDropdownItem @click="handleOpenEditingModal(node)">
+                      {{ $t("core.common.buttons.edit") }}
+                    </VDropdownItem>
+                    <VDropdownItem @click="handleOpenCreateByParentModal(node)">
+                      {{ $t("core.menu.operations.add_sub_menu_item.button") }}
+                    </VDropdownItem>
+                    <VDropdownItem type="danger" @click="handleDelete(node)">
+                      {{ $t("core.common.buttons.delete") }}
+                    </VDropdownItem>
+                  </template>
+                </VDropdown>
               </div>
             </div>
           </template>
-          <VLoading v-if="isLoading" />
-          <Transition v-else-if="!menuItemTree?.length" appear name="fade">
-            <VEmpty
-              :message="$t('core.menu.menu_item_empty.message')"
-              :title="$t('core.menu.menu_item_empty.title')"
-            >
-              <template #actions>
-                <VSpace>
-                  <VButton @click="refetch()">
-                    {{ $t("core.common.buttons.refresh") }}
-                  </VButton>
-                  <VButton
-                    v-permission="['system:menus:manage']"
-                    color="primary"
-                    @click="menuItemEditingModal = true"
-                  >
-                    <template #icon>
-                      <IconAddCircle />
-                    </template>
-                    {{ $t("core.common.buttons.new") }}
-                  </VButton>
-                </VSpace>
-              </template>
-            </VEmpty>
-          </Transition>
-          <Transition v-else appear name="fade">
-            <Draggable
-              v-model="menuTreeItems"
-              :class="{
-                'cursor-progress opacity-60': positionUpdating,
-              }"
-              :disable-drag="positionUpdating"
-              trigger-class="drag-element"
-              :indent="40"
-              @after-drop="handleUpdatePosition"
-            >
-              <template #default="{ node }">
-                <div
-                  class="group relative flex w-full items-center justify-between px-4 py-3 hover:bg-gray-50"
-                >
-                  <div class="min-w-0 flex-1 shrink">
-                    <div
-                      v-permission="['system:menus:manage']"
-                      class="drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all group-hover:flex! hover:bg-gray-200 [@media(hover:none)]:flex!"
-                    >
-                      <IconList class="h-3.5 w-3.5" />
-                    </div>
-                    <div class="flex flex-col gap-1">
-                      <div class="inline-flex items-center gap-2">
-                        <span
-                          class="truncate text-sm font-medium text-gray-900"
-                        >
-                          {{
-                            node.menuItem.status?.displayName ||
-                            node.menuItem.spec.displayName
-                          }}
-                        </span>
-                        <VTag v-if="getMenuItemRefDisplayName(node)">
-                          {{ getMenuItemRefDisplayName(node) }}
-                        </VTag>
-                      </div>
-                      <a
-                        v-if="node.menuItem.status?.href"
-                        :href="node.menuItem.status?.href"
-                        :title="node.menuItem.status?.href"
-                        target="_blank"
-                        class="truncate text-xs text-gray-500 group-hover:text-gray-900"
-                      >
-                        {{ node.menuItem.status?.href }}
-                      </a>
-                    </div>
-                  </div>
-                  <div class="flex flex-none items-center gap-6">
-                    <VStatusDot
-                      v-if="node.menuItem.metadata.deletionTimestamp"
-                      :label="$t('core.common.status.deleting')"
-                      state="warning"
-                      animate
-                    />
-                    <VDropdown
-                      v-if="utils.permission.has(['system:menus:manage'])"
-                    >
-                      <div
-                        class="cursor-pointer rounded p-1 transition-all group-hover:bg-gray-200/60 hover:text-blue-600"
-                        @click.stop
-                      >
-                        <IconMore />
-                      </div>
-                      <template #popper>
-                        <VDropdownItem @click="handleOpenEditingModal(node)">
-                          {{ $t("core.common.buttons.edit") }}
-                        </VDropdownItem>
-                        <VDropdownItem
-                          @click="handleOpenCreateByParentModal(node)"
-                        >
-                          {{
-                            $t("core.menu.operations.add_sub_menu_item.button")
-                          }}
-                        </VDropdownItem>
-                        <VDropdownItem
-                          type="danger"
-                          @click="handleDelete(node)"
-                        >
-                          {{ $t("core.common.buttons.delete") }}
-                        </VDropdownItem>
-                      </template>
-                    </VDropdown>
-                  </div>
-                </div>
-              </template>
-            </Draggable>
-          </Transition>
-        </VCard>
-      </div>
-    </div>
+        </Draggable>
+      </Transition>
+    </VCard>
   </div>
 </template>
 <style scoped>

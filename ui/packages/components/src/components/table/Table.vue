@@ -36,6 +36,7 @@ import {
   IconMore,
 } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
+import { VButton } from "../button";
 import { VDropdown, VDropdownDivider, VDropdownItem } from "../dropdown";
 import { VLoading } from "../loading";
 import {
@@ -327,24 +328,25 @@ const expandColumn: TableColumn<TData> = {
   cell: ({ row }) =>
     row.getCanExpand()
       ? h(
-          "button",
+          VButton,
           {
-            type: "button",
-            class:
-              "inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900",
-            "aria-label": row.getIsExpanded()
+            variant: "ghost",
+            size: "sm",
+            label: row.getIsExpanded()
               ? t("common.collapse")
               : t("common.expand"),
-            "aria-expanded": row.getIsExpanded() ? "true" : "false",
+            "aria-expanded": row.getIsExpanded(),
             onClick: row.getToggleExpandedHandler(),
           },
-          h(IconArrowRight, {
-            "aria-hidden": "true",
-            class: [
-              "h-4 w-4 transition-transform",
-              row.getIsExpanded() ? "rotate-90" : "",
-            ],
-          })
+          {
+            icon: () =>
+              h(IconArrowRight, {
+                class: [
+                  "transition-transform",
+                  row.getIsExpanded() ? "rotate-90" : "",
+                ],
+              }),
+          }
         )
       : null,
 };
@@ -845,13 +847,15 @@ defineExpose({
                 v-if="shouldRenderHeaderMenu(header)"
                 class="absolute top-1/2 right-2 z-10 -translate-y-1/2"
               >
-                <button
-                  type="button"
-                  class="inline-flex cursor-pointer rounded p-1 text-gray-400 transition-colors hover:bg-gray-200 hover:text-gray-900"
-                  :aria-label="headerMenuLabels.columnMenu"
+                <VButton
+                  :label="headerMenuLabels.columnMenu"
+                  variant="ghost"
+                  size="sm"
                 >
-                  <IconMore class="h-4 w-4" />
-                </button>
+                  <template #icon>
+                    <IconMore />
+                  </template>
+                </VButton>
                 <template #popper>
                   <VDropdownItem
                     v-if="header.column.getCanSort()"
