@@ -226,29 +226,11 @@ openApi {
     }
 }
 
-tasks.named('forkedSpringBootRun') {
-    dependsOn ':api:jar'
-}
-
 tasks.named('generateOpenApiDocs') {
-    notCompatibleWithConfigurationCache(
-        'Task generates OpenAPI docs from a running server and is not compatible with configuration cache'
-    )
+    dependsOn ':api:jar'
     outputs.upToDateWhen {
         false
     }
-}
-
-tasks.named('forkedSpringBootRun') {
-    notCompatibleWithConfigurationCache(
-        'JavaExecFork holds references to Task objects (OpenApiGeneratorTask, BootRun), which are not serializable'
-    )
-}
-
-tasks.named('forkedSpringBootStop') {
-    notCompatibleWithConfigurationCache(
-        'ExecJoin holds a reference to JavaExecFork (a Task), which is not serializable'
-    )
 }
 
 def branchProvider = providers.exec { commandLine 'git', 'rev-parse', '--abbrev-ref', 'HEAD' }
