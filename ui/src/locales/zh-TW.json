@@ -1116,6 +1116,7 @@
   "core.common.devices.tablet": "平板",
   "core.common.devices.phone": "手機",
   "core.common.buttons.save": "保存",
+  "core.common.buttons.save_only": "僅保存",
   "core.common.buttons.close": "關閉",
   "core.common.buttons.open_in_new_window": "在新視窗開啟",
   "core.common.buttons.save_and_continue": "保存並繼續添加",
