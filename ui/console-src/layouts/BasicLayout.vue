@@ -23,17 +23,17 @@ import { isMac } from "@/utils/device";
 
 const route = useRoute();
 
-// Global Search
-const globalSearchVisible = ref(false);
+// Command palette
+const commandPaletteVisible = ref(false);
 
-const GlobalSearchModal = defineAsyncComponent(
-  () => import("@/components/global-search/GlobalSearchModal.vue")
+const ConsoleCommandPalette = defineAsyncComponent(
+  () => import("@console/components/command-palette/ConsoleCommandPalette.vue")
 );
 
 useEventListener(document, "keydown", (e: KeyboardEvent) => {
   const { key, ctrlKey, metaKey } = e;
   if (key === "k" && ((ctrlKey && !isMac) || metaKey)) {
-    globalSearchVisible.value = true;
+    commandPaletteVisible.value = true;
     e.preventDefault();
   }
 });
@@ -94,7 +94,13 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
         @scroll="handleNavbarScroll"
       >
         <div class="sidebar__search-wrapper">
-          <div class="sidebar__search" @click="globalSearchVisible = true">
+          <button
+            type="button"
+            class="sidebar__search"
+            :aria-label="$t('core.sidebar.search.placeholder')"
+            aria-haspopup="dialog"
+            @click="commandPaletteVisible = true"
+          >
             <span class="sidebar__search-icon">
               <IconSearch />
             </span>
@@ -104,7 +110,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
             <div class="sidebar__search-shortcut">
               {{ `${isMac ? "⌘" : "Ctrl"}+K` }}
             </div>
-          </div>
+          </button>
         </div>
         <MenuLoading v-if="isLoading" />
         <RoutesMenu v-else :menus="data?.menus || []" />
@@ -130,12 +136,12 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
       :minimenus="data?.minimenus || []"
       platform="console"
       searchable
-      @search="globalSearchVisible = true"
+      @search="commandPaletteVisible = true"
     />
   </div>
-  <GlobalSearchModal
-    v-if="globalSearchVisible"
-    @close="globalSearchVisible = false"
+  <ConsoleCommandPalette
+    v-if="commandPaletteVisible"
+    @close="commandPaletteVisible = false"
   />
 </template>
 
@@ -190,13 +196,16 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
   .sidebar__search {
     display: flex;
+    width: 100%;
     height: var(--ui-control-height-md);
     cursor: pointer;
     align-items: center;
+    border: 0;
     border-radius: 0.25rem;
     background-color: var(--ui-color-surface-muted);
     padding-inline: var(--ui-control-padding-x-md);
     color: var(--ui-color-foreground-subtle);
+    text-align: left;
     transition: all;
 
     &:hover {

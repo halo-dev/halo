@@ -499,6 +499,9 @@ importers:
       qrcode:
         specifier: ^1.5.4
         version: 1.5.4
+      reka-ui:
+        specifier: 'catalog:'
+        version: 2.12.0(vue@3.5.41)
       sanitize-html:
         specifier: ^2.18.1
         version: 2.18.1

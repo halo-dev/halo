@@ -85,6 +85,7 @@
     "pinia": "^4.0.3",
     "pretty-bytes": "^6.0.0",
     "qrcode": "^1.5.4",
+    "reka-ui": "catalog:",
     "sanitize-html": "^2.18.1",
     "short-unique-id": "^5.3.2",
     "transliteration": "^2.6.1",
