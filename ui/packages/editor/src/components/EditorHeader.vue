@@ -278,7 +278,7 @@ onUpdated(ensureToolbarTabStop);
             <MingcuteAddCircleFill class="text-primary" />
           </button>
         </template>
-        <template #popper>
+        <template #popper="{ hide }">
           <div
             :id="toolboxMenuId()"
             class="relative max-h-96 w-56 overflow-hidden overflow-y-auto"
@@ -286,6 +286,7 @@ onUpdated(ensureToolbarTabStop);
             :aria-label="
               i18n.global.t('editor.components.editor_header.insert_content')
             "
+            @click="hide"
             @keydown="handleMenuKeydown"
           >
             <component
