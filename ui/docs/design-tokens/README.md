@@ -1,46 +1,46 @@
-# 设计 Token
+# Design Tokens
 
-Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Center、编辑器以及插件共享同一套语义 token。组件不直接使用颜色字面量，界面风格通过覆盖 CSS 变量即可调整。
+Halo UI design variables are provided by `@halo-dev/design-tokens`. Console, User Center, the editor, and plugins share the same semantic tokens. Components do not use color literals directly; the interface style can be adjusted by overriding CSS variables.
 
-## 分层
+## Layers
 
-设计变量按职责分为三层，组件只消费第二层和第三层：
+Design variables are divided into three layers by responsibility. Components only consume the second and third layers:
 
-| 层级 | 示例 | 使用方 |
+| Layer | Example | Consumer |
 | --- | --- | --- |
-| 基础变量 | `--ui-color-primary`、`--ui-radius`、`--ui-font-sans` | 主题定义 |
-| 语义能力 | `bg-surface`、`text-foreground`、`border-border`、`bg-primary` | 组件与页面 |
-| 组件状态 | `--v-card-border-color`、`--status-dot-color` | 组件内部 |
+| Base variables | `--ui-color-primary`, `--ui-radius`, `--ui-font-sans` | Theme definitions |
+| Semantic utilities | `bg-surface`, `text-foreground`, `border-border`, `bg-primary` | Components and pages |
+| Component state | `--v-card-border-color`, `--status-dot-color` | Component internals |
 
-组件状态变量只能引用语义 token，主题不应覆盖组件内部变量。
+Component state variables may only reference semantic tokens; themes should not override component-internal variables.
 
-## 颜色
+## Colors
 
-公共前缀固定为 `--ui-*`，颜色统一使用 `--ui-color-*`。
+The shared prefix is fixed to `--ui-*`; colors all use `--ui-color-*`.
 
-### 表面与文字
+### Surfaces and text
 
-| Tailwind | CSS 变量 | 用途 |
+| Tailwind | CSS variable | Purpose |
 | --- | --- | --- |
-| `bg-background` | `--ui-color-background` | 页面背景 |
-| `bg-surface` | `--ui-color-surface` | 卡片、弹层、输入框表面 |
-| `bg-surface-subtle` | `--ui-color-surface-subtle` | 次级表面、表头、悬停 |
-| `bg-surface-muted` | `--ui-color-surface-muted` | 选中态、分段控件轨道 |
-| `bg-surface-elevated` | `--ui-color-surface-elevated` | Modal、Dialog、Drawer、Popover 等浮层表面 |
-| `bg-overlay` | `--ui-color-overlay` | 模态遮罩 |
-| `bg-scrim` / `bg-scrim-strong` | `--ui-color-scrim` / `--ui-color-scrim-strong` | 图片、视频上的暗色遮罩 |
-| `bg-inverse` | `--ui-color-inverse` | 反色表面 |
-| `text-foreground` | `--ui-color-foreground` | 正文 |
-| `text-foreground-secondary` | `--ui-color-foreground-secondary` | 次级文字 |
-| `text-foreground-muted` | `--ui-color-foreground-muted` | 辅助文字 |
-| `text-foreground-subtle` | `--ui-color-foreground-subtle` | 图标、装饰和禁用态，不用于正文或占位符 |
-| `text-foreground-inverse` | `--ui-color-foreground-inverse` | 反色表面上的文字 |
+| `bg-background` | `--ui-color-background` | Page background |
+| `bg-surface` | `--ui-color-surface` | Card, popover, and input surfaces |
+| `bg-surface-subtle` | `--ui-color-surface-subtle` | Secondary surfaces, table headers, hover |
+| `bg-surface-muted` | `--ui-color-surface-muted` | Selected states, segmented control tracks |
+| `bg-surface-elevated` | `--ui-color-surface-elevated` | Modal, Dialog, Drawer, Popover and other floating surfaces |
+| `bg-overlay` | `--ui-color-overlay` | Modal backdrop |
+| `bg-scrim` / `bg-scrim-strong` | `--ui-color-scrim` / `--ui-color-scrim-strong` | Dark overlay on images and videos |
+| `bg-inverse` | `--ui-color-inverse` | Inverse surface |
+| `text-foreground` | `--ui-color-foreground` | Body text |
+| `text-foreground-secondary` | `--ui-color-foreground-secondary` | Secondary text |
+| `text-foreground-muted` | `--ui-color-foreground-muted` | Supporting text |
+| `text-foreground-subtle` | `--ui-color-foreground-subtle` | Icons, decoration, and disabled states; not for body text or placeholders |
+| `text-foreground-inverse` | `--ui-color-foreground-inverse` | Text on inverse surfaces |
 
-占位符使用 `text-foreground-muted`，不要用 `text-foreground-subtle` 承担需要阅读的文字。
+Use `text-foreground-muted` for placeholders; do not use `text-foreground-subtle` for text that needs to be read.
 
-### 中性色
+### Neutral colors
 
-中性色由 `--ui-neutral-hue` 和 `--ui-neutral-chroma` 统一派生。默认是一套冷中性色（色相 `264`，彩度倍率 `1`），background、surface、foreground、border、input、inverse 和语义 `neutral` 都从这两个变量计算，因此覆盖它们就能整体调整界面的冷暖倾向：
+Neutral colors are derived from `--ui-neutral-hue` and `--ui-neutral-chroma`. The default is a cool neutral set (hue `264`, chroma multiplier `1`). background, surface, foreground, border, input, inverse, and the semantic `neutral` color are all computed from these two variables, so overriding them adjusts the overall warm/cool tendency:
 
 ```css
 [data-theme="dark"] {
@@ -49,67 +49,67 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 }
 ```
 
-纯白、纯黑、`surface` / `surface-elevated` 的白色表面、遮罩和代码块颜色不参与中性色派生。当前 2.28 只提供这一套默认值；`slate`、`gray`、`zinc`、`stone` 等多套预设留到主题切换功能一起实现。
+Pure white, pure black, the white surface of `surface` / `surface-elevated`, overlays, and code block colors do not participate in neutral derivation. Halo 2.28 only provides this default set; presets such as `slate`, `gray`, `zinc`, and `stone` are deferred to the theme-switching work.
 
-### 边界与焦点
+### Borders and focus
 
-| Tailwind | CSS 变量 | 用途 |
+| Tailwind | CSS variable | Purpose |
 | --- | --- | --- |
-| `border-border` | `--ui-color-border` | 装饰性分隔线 |
-| `border-border-strong` | `--ui-color-border-strong` | 更强的装饰边界 |
-| `border-input` | `--ui-color-input` | 输入框、按钮等可交互边界 |
-| `ring-ring` | `--ui-color-ring` | 键盘焦点环 |
+| `border-border` | `--ui-color-border` | Decorative dividers |
+| `border-border-strong` | `--ui-color-border-strong` | Stronger decorative borders |
+| `border-input` | `--ui-color-input` | Interactive borders for inputs, buttons, and similar controls |
+| `ring-ring` | `--ui-color-ring` | Keyboard focus ring |
 
-`border` 只负责视觉分隔，不承担组件识别。可交互控件的边界使用 `border-input`，与通用分隔线保持轻微区分；键盘焦点由 `ring-ring` 提供清晰反馈。`--ui-color-ring` 直接跟随 `--ui-color-primary`，所以更换主色后所有焦点环会一起变化；需要更高对比度的主题可以单独覆盖它。
+`border` is only for visual separation and does not carry component identity. Interactive control borders use `border-input`, slightly differentiated from general dividers; keyboard focus is provided by `ring-ring`. `--ui-color-ring` follows `--ui-color-primary` directly, so changing the primary color updates all focus rings; themes that need higher contrast can override it separately.
 
-### 状态色
+### Status colors
 
-状态色包含 `primary`、`neutral`、`danger`、`success`、`warning`、`info`，每个状态色都具备以下能力：
+Status colors include `primary`, `neutral`, `danger`, `success`, `warning`, and `info`. Each status color has the following capabilities:
 
-| 后缀 | 用途 |
+| Suffix | Purpose |
 | --- | --- |
-| 无后缀 | 实心填充 |
-| `-foreground` | 实心填充上的文字与图标 |
-| `-soft` | 半透明浅色背景，可以叠在任意表面上 |
-| `-strong` | 浅色背景上的文字、链接和图标 |
-| `-hover` / `-active` | 悬停与按下 |
+| No suffix | Solid fill |
+| `-foreground` | Text and icons on the solid fill |
+| `-soft` | Translucent light background that can be layered on any surface |
+| `-strong` | Text, links, and icons on light backgrounds |
+| `-hover` / `-active` | Hover and pressed states |
 
-示例：`bg-primary` 搭配 `text-primary-foreground`；`bg-primary-soft` 搭配 `text-primary-strong`。浅色主题的 `primary` 使用 Halo 绿 `oklch(0.7603 0.1288 167.1)`（约 `#4ccba0`）配白色前景，深色主题使用亮薄荷绿配深色前景。浅色品牌配对是设计指定值，白色前景的对比度低于 AA；需要 AA 的主题应覆盖为更深的 `primary`。
+Example: `bg-primary` with `text-primary-foreground`; `bg-primary-soft` with `text-primary-strong`. In the light theme, `primary` uses Halo green `oklch(0.7603 0.1288 167.1)` (about `#4ccba0`) with a white foreground; the dark theme uses bright mint green with a dark foreground. The light brand pairing is a design decision; the white foreground has contrast below AA; themes requiring AA should override `primary` with a darker value.
 
-`secondary` 不再作为第二品牌色，`VButton` 和 `VTag` 的 `secondary` 都映射到 `neutral`。两者都只作为 2.28 的兼容别名保留，计划在 2.31 移除；新代码使用 `neutral` 表示次级或中性操作。
+`secondary` is no longer a second brand color; `secondary` on both `VButton` and `VTag` maps to `neutral`. Both remain only as 2.28 compatibility aliases and are planned for removal in 2.31; new code should use `neutral` for secondary or neutral actions.
 
-`--ui-color-primary-foreground` 等前景色使用显式值，不依赖 `contrast-color()`。这样同一主题在不同浏览器中的表现一致，也可以为主题保留精调后的前景色。
+Foreground colors such as `--ui-color-primary-foreground` use explicit values and do not rely on `contrast-color()`. This keeps the same theme consistent across browsers and allows themes to keep a fine-tuned foreground.
 
-主题覆盖状态色时必须成对提供前景色。调参台会在修改底色时自动计算一个前景，默认 Halo 预设固定使用白色前景；自动计算只用于临时调色。导出的 CSS 会同时包含 `-foreground`。
+When a theme overrides a status color, it must provide the foreground as a pair. The playground computes a foreground automatically when the base color changes; the default Halo preset always uses a white foreground; automatic computation is only for temporary adjustments. Exported CSS includes `-foreground` as well.
 
-### 色彩格式
+### Color format
 
-基础色盘在 `tokens.css` 中以 OKLCH 编写，例如浅色主题的 `primary` 是 `oklch(0.7603 0.1288 167.1)`。OKLCH 的 L/C/H 更适合做主题微调，也让明暗模式可以保持相同的色相和彩度。
+The base palette is written in OKLCH in `tokens.css`, e.g. the light theme `primary` is `oklch(0.7603 0.1288 167.1)`. OKLCH's L/C/H is better for theme fine-tuning and keeps the same hue and chroma across light and dark modes.
 
-主题覆盖仍可使用 hex、rgb 或其他 CSS 颜色，变量本身不限制格式。派生色统一使用 `color-mix(in oklab, ...)`，不要改成 `oklch` 混合；OKLab 的直角坐标插值更稳定。overlay 和 scrim 使用 OKLCH 加透明度；阴影仍使用 sRGB 合成值，因为它们不是色盘的一部分。
+Theme overrides may still use hex, rgb, or other CSS colors; the variables themselves do not restrict the format. Derived colors consistently use `color-mix(in oklab, ...)`; do not change them to `oklch` mixing; OKLab's rectangular-coordinate interpolation is more stable. Overlay and scrim use OKLCH with transparency; shadows still use sRGB composite values because they are not part of the palette.
 
-### 旧调色板
+### Legacy palette
 
-`gray`、`green`、`red`、`orange`、`yellow`、`sky`、`blue`、`teal` 已映射到语义 token，历史页面中的这些工具类会跟随主题变化。它们只作为 2.28 的兼容层保留，新代码必须使用语义名称，后续版本会移除。
+`gray`, `green`, `red`, `orange`, `yellow`, `sky`, `blue`, and `teal` have been mapped to semantic tokens; these utility classes in existing pages follow the theme. They remain only as a 2.28 compatibility layer; new code must use semantic names; later versions will remove them.
 
-兼容层保留了相邻色阶的差异（例如 `gray-600` 与 `gray-700`、`red-500` 与 `red-600`），因此历史页面里的 hover 状态不会退化成无变化。
+The compatibility layer preserves differences between adjacent steps (e.g. `gray-600` vs `gray-700`, `red-500` vs `red-600`), so hover states in existing pages do not collapse into no change.
 
-## 圆角、字体与阴影
+## Radius, fonts, and shadows
 
-| Tailwind | CSS 变量 | 说明 |
+| Tailwind | CSS variable | Description |
 | --- | --- | --- |
-| `rounded-base` | `--ui-radius` | 基准圆角，控制整套界面密度 |
-| `rounded-xs` 到 `rounded-3xl` | `--ui-radius-*` | 由基准圆角等比派生 |
-| `font-sans` | `--ui-font-sans` | 无衬线字体 |
-| `font-mono` | `--ui-font-mono` | 等宽字体 |
-| `shadow-xs` 到 `shadow-2xl` | `--ui-shadow-*` | 阴影层级 |
-| `shadow-up` | `--ui-shadow-up` | 底部吸附栏等向上投射的阴影 |
+| `rounded-base` | `--ui-radius` | Base radius that controls the overall interface density |
+| `rounded-xs` to `rounded-3xl` | `--ui-radius-*` | Derived proportionally from the base radius |
+| `font-sans` | `--ui-font-sans` | Sans-serif font |
+| `font-mono` | `--ui-font-mono` | Monospace font |
+| `shadow-xs` to `shadow-2xl` | `--ui-shadow-*` | Shadow levels |
+| `shadow-up` | `--ui-shadow-up` | Upward shadow for bottom bars and similar elements |
 
-## 尺寸与间距
+## Sizes and spacing
 
-控件尺寸采用与 Nuxt UI 一致的五档阶梯，默认使用 `md`。按钮、输入框、选择器在同一档位下保持相同高度，避免并排时出现 2–4px 的错位。
+Control sizes use the same five-step scale as Nuxt UI, with `md` as the default. Buttons, inputs, and selects keep the same height at the same step, avoiding 2-4px misalignment when placed side by side.
 
-| 档位 | 控件高度 | 水平内边距 | 内容间距 | 字号 / 行高 | 图标 |
+| Step | Control height | Horizontal padding | Content gap | Font size / line height | Icon |
 | --- | --- | --- | --- | --- | --- |
 | `xs` | `24px` | `8px` | `4px` | `12px / 16px` | `16px` |
 | `sm` | `28px` | `10px` | `6px` | `12px / 16px` | `16px` |
@@ -117,20 +117,20 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 | `lg` | `36px` | `12px` | `8px` | `14px / 20px` | `20px` |
 | `xl` | `40px` | `12px` | `8px` | `16px / 24px` | `24px` |
 
-对应变量：
+Corresponding variables:
 
-| 变量组 | 示例 |
+| Variable group | Example |
 | --- | --- |
-| 高度 | `--ui-control-height-xs` 到 `--ui-control-height-xl` |
-| 水平内边距 | `--ui-control-padding-x-xs` 到 `--ui-control-padding-x-xl` |
-| 内容间距 | `--ui-control-gap-xs` 到 `--ui-control-gap-xl` |
-| 字号 | `--ui-control-font-size-xs` 到 `--ui-control-font-size-xl` |
-| 行高 | `--ui-control-line-height-xs` 到 `--ui-control-line-height-xl` |
-| 图标 | `--ui-control-icon-size-xs` 到 `--ui-control-icon-size-xl` |
+| Height | `--ui-control-height-xs` to `--ui-control-height-xl` |
+| Horizontal padding | `--ui-control-padding-x-xs` to `--ui-control-padding-x-xl` |
+| Content gap | `--ui-control-gap-xs` to `--ui-control-gap-xl` |
+| Font size | `--ui-control-font-size-xs` to `--ui-control-font-size-xl` |
+| Line height | `--ui-control-line-height-xs` to `--ui-control-line-height-xl` |
+| Icon | `--ui-control-icon-size-xs` to `--ui-control-icon-size-xl` |
 
-标签使用更紧凑的独立阶梯，默认 `md`：
+Tags use a more compact separate scale, with `md` as the default:
 
-| 档位 | 标签高度 | 水平内边距 | 字号 / 行高 |
+| Step | Tag height | Horizontal padding | Font size / line height |
 | --- | --- | --- | --- |
 | `xs` | `16px` | `4px` | `8px / 12px` |
 | `sm` | `20px` | `6px` | `10px / 12px` |
@@ -138,25 +138,25 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 | `lg` | `28px` | `8px` | `14px / 20px` |
 | `xl` | `32px` | `10px` | `16px / 24px` |
 
-标签变量使用 `--ui-tag-height-*`、`--ui-tag-padding-x-*`、`--ui-tag-gap-*`、`--ui-tag-font-size-*`、`--ui-tag-line-height-*` 和 `--ui-tag-icon-size-*`。
+Tag variables use `--ui-tag-height-*`, `--ui-tag-padding-x-*`, `--ui-tag-gap-*`, `--ui-tag-font-size-*`, `--ui-tag-line-height-*`, and `--ui-tag-icon-size-*`.
 
-页面布局间距继续使用 Tailwind 默认的 4px 阶梯（`1 = 4px`、`2 = 8px`、`3 = 12px`、`4 = 16px`、`6 = 24px`、`8 = 32px`）。组件内部不要再写死 `h-9`、`px-3` 这类与控件尺寸相关的值，统一引用上面的变量。插件里可以直接使用 CSS 变量，也可以在 Tailwind 中写成任意值：
+Page layout spacing continues to use Tailwind's default 4px scale (`1 = 4px`, `2 = 8px`, `3 = 12px`, `4 = 16px`, `6 = 24px`, `8 = 32px`). Do not hard-code control-size-related values such as `h-9` or `px-3` inside components; reference the variables above. Plugins can use CSS variables directly or arbitrary values in Tailwind:
 
 ```html
 <button
   class="h-control-md px-control-x-md text-control-md"
 >
-  保存
+  Save
 </button>
 ```
 
-`tailwind.css` 和 UnoCSS 预设都暴露了同名的尺寸工具类：控件使用 `h-control-{size}`、`px-control-x-{size}`、`text-control-{size}`，标签使用 `h-tag-{size}`、`px-tag-x-{size}`、`text-tag-{size}`。字号工具类同时带上对应的行高，插件不需要再单独写 `leading-*`。
+`tailwind.css` and the UnoCSS preset expose the same size utility names: controls use `h-control-{size}`, `px-control-x-{size}`, and `text-control-{size}`; tags use `h-tag-{size}`, `px-tag-x-{size}`, and `text-tag-{size}`. Font-size utilities include the corresponding line height, so plugins do not need to write `leading-*` separately.
 
-需要整体调整界面密度时，覆盖对应档位的变量即可；如果只改高度，应同时检查字号和行高是否仍然协调。
+To adjust the overall density, override the variables for the relevant step; if only the height changes, check whether the font size and line height still work together.
 
 ## Tailwind CSS
 
-在样式入口中先引入 Tailwind，再引入 token：
+Import Tailwind first in the style entry, then the tokens:
 
 ```css
 @import "tailwindcss";
@@ -165,13 +165,13 @@ Halo UI 的设计变量由 `@halo-dev/design-tokens` 提供，Console、User Cen
 @import "@halo-dev/design-tokens/base.css";
 ```
 
-`tokens.css` 只声明变量，由宿主引入；`tailwind.css` 提供 Tailwind 映射和 `dark:` 变体；`base.css` 提供共享的 base layer 和基础动画。插件只引入 `tailwind.css`，变量由宿主注入；独立运行的环境需要同时引入 `tokens.css` 和 `base.css`。
+`tokens.css` only declares variables and is imported by the host; `tailwind.css` provides Tailwind mappings and the `dark:` variant; `base.css` provides the shared base layer and base animations. Plugins only import `tailwind.css`; variables are injected by the host; standalone environments need to import `tokens.css` and `base.css` as well.
 
-`@theme inline` 会把状态色按使用处展开为 `color-mix(...)`，因此运行时覆盖 `--ui-color-primary` 后，`bg-primary-soft`、`text-primary-strong` 也会一起变化，不需要重新构建。
+`@theme inline` expands status colors into `color-mix(...)` at the use site, so after overriding `--ui-color-primary` at runtime, `bg-primary-soft` and `text-primary-strong` also change without a rebuild.
 
 ## UnoCSS
 
-插件使用 UnoCSS 时引入预设：
+Plugins using UnoCSS should import the preset:
 
 ```ts
 import { defineConfig, presetWind3 } from "unocss";
@@ -182,11 +182,11 @@ export default defineConfig({
 });
 ```
 
-宿主已经注入变量，预设只负责生成与 Tailwind 同名的工具类，不重复声明变量。预设当前适配 `presetWind3`；`presetWind4` 调整了主题键名，需要单独的映射。
+The host has already injected the variables; the preset only generates utility classes with the same names as Tailwind and does not redeclare the variables. The preset currently supports `presetWind3`; `presetWind4` changes the theme key names and needs a separate mapping.
 
-## 运行时主题
+## Runtime themes
 
-主题只覆盖语义变量。工具类会在使用处重新计算派生色，因此覆盖可以写在任意容器上：
+Themes only override semantic variables. Utilities recompute derived colors at the use site, so overrides can be placed on any container:
 
 ```css
 .theme-violet {
@@ -199,59 +199,59 @@ export default defineConfig({
 document.documentElement.dataset.theme = "dark";
 ```
 
-手写 CSS 如果直接读取 `--ui-color-primary-soft` 这类派生变量，仍会受到根作用域预计算值的限制；组件优先使用 Tailwind 工具类，确需手写时直接使用 `color-mix(...)`。
+Hand-written CSS that directly reads derived variables such as `--ui-color-primary-soft` is still limited by the precomputed value at the root scope; components prefer Tailwind utilities, and when hand-writing CSS, use `color-mix(...)` directly.
 
-Halo 2.28 默认只启用浅色模式。`data-theme="dark"` 已具备完整调色板，用于开发和后续版本接入；切换器不属于本版本验收范围。
+Halo 2.28 enables light mode only by default. `data-theme="dark"` already has a complete palette, used for development and future adoption; the switcher is not part of this version's acceptance criteria.
 
-嵌套主题作用域同样有效，例如 Storybook 调参台只在预览容器上设置 `data-theme`，不会影响宿主页面。
+Nested theme scopes also work; for example, the Storybook playground only sets `data-theme` on the preview container and does not affect the host page.
 
-## 组件约定
+## Component conventions
 
-- 组件样式只使用语义 token 或组件状态变量，不新增颜色字面量。
-- 实心按钮、标签等填充组件必须显式配对 `*-foreground`。
-- 浅色背景上的彩色文字使用 `*-strong`，不要使用低对比度的 `*-500` 级颜色。
-- 可交互边界使用 `border-input`，键盘焦点使用 `ring-ring` 和 `ring-offset-surface`；`ring-ring` 默认等于 `primary`，主题可以覆盖 `--ui-color-ring` 做高对比度适配。
-- 圆角统一使用 `rounded-base` / `rounded-*`，不要写死像素值。
-- 控件尺寸统一使用 `xs` / `sm` / `md` / `lg` / `xl` 五档，并引用 `--ui-control-*` 变量；标签引用 `--ui-tag-*` 变量。
-- 组件内部变量以 `--v-*` 命名，只处理组件状态，不作为主题 API。
-- 旧页面中的 `bg-white` 应迁移为 `bg-surface`；开关滑块等刻意保持白色的控件除外，图片和视频遮罩使用 `bg-scrim`。
-- 标签底色来自用户内容，前景色由 `utils/color.ts` 的 WCAG 对比度工具计算（支持 hex 与不透明 `oklch()`），属于颜色字面量的显式例外。
-- 用户内容颜色或取色器预设确实需要字面量时，在对应行尾添加 `design-token-allow` 注释；扫描会拒绝 hex、rgb 和 oklch 字面量。取色器和编辑器颜色扩展等用户内容色板文件在脚本中按文件豁免，其他文件必须逐行标注。
+- Component styles only use semantic tokens or component state variables; do not add new color literals.
+- Filled components such as solid buttons and tags must explicitly pair with `*-foreground`.
+- Colored text on light backgrounds uses `*-strong`; do not use low-contrast `*-500` colors.
+- Interactive borders use `border-input`; keyboard focus uses `ring-ring` and `ring-offset-surface`; `ring-ring` defaults to `primary`, and themes can override `--ui-color-ring` for higher-contrast adaptation.
+- Radius consistently uses `rounded-base` / `rounded-*`; do not hard-code pixel values.
+- Control sizes consistently use the five steps `xs` / `sm` / `md` / `lg` / `xl` and reference `--ui-control-*` variables; tags reference `--ui-tag-*` variables.
+- Component-internal variables are named `--v-*` and only handle component state; they are not a theme API.
+- `bg-white` in existing pages should be migrated to `bg-surface`; exceptions are controls such as switch thumbs that intentionally stay white; image and video overlays use `bg-scrim`.
+- Tag background colors come from user content; the foreground is computed by the WCAG contrast utility in `utils/color.ts` (supports hex and opaque `oklch()`), and is an explicit exception to the color-literal rule.
+- When user content colors or color picker presets genuinely need literals, add a `design-token-allow` comment at the end of the line; the scan rejects hex, rgb, and oklch literals. Files such as the color picker and editor color extension user content palettes are exempted by file in the script; other files must annotate line by line.
 
-## Props 迁移
+## Props migration
 
-2.28 开始统一使用 `color` 表达语义颜色，同时保留旧的 props 一个迁移周期。新旧写法同时存在时，新 prop 优先。计划在 2.31 移除旧 props。
+Starting with 2.28, `color` is the unified way to express semantic colors, while legacy props are kept for one migration cycle. When both are present, the new prop wins. Legacy props are planned for removal in 2.31.
 
-| 组件 | 新写法 | 兼容写法 | 说明 |
+| Component | New API | Compatibility API | Notes |
 | --- | --- | --- | --- |
-| `VButton` | `color`、`variant` | `type`、`circle`、`ghost` | `color` 取 `primary`、`neutral`、`success`、`warning`、`info`、`danger`；`variant` 取 `solid`、`outline`、`soft`、`ghost` |
-| `VTag` | `color`、`customColor`、`variant` | `theme`、`color` 传 CSS 颜色 | `color` 取与 Button 相同的六个语义色；`variant` 取 `solid`、`outline`、`soft` |
-| `VAlert` | `color` | `type` | `color` 取与 Button 相同的六个语义色；旧 `default` 映射为 `neutral`，旧 `error` 映射为 `danger` |
+| `VButton` | `color`, `variant` | `type`, `circle`, `ghost` | `color` accepts `primary`, `neutral`, `success`, `warning`, `info`, `danger`; `variant` accepts `solid`, `outline`, `soft`, `ghost` |
+| `VTag` | `color`, `customColor`, `variant` | `theme`, `color` receiving a CSS color | `color` accepts the same six semantic colors as Button; `variant` accepts `solid`, `outline`, `soft` |
+| `VAlert` | `color` | `type` | `color` accepts the same six semantic colors as Button; legacy `default` maps to `neutral`, legacy `error` maps to `danger` |
 
-新代码不要继续使用兼容 props。旧代码不需要立即改动，升级到 2.31 之前会持续可用。开发模式下使用旧 props 或旧的 `default` / `secondary` / `error` 颜色值会在控制台收到一次警告，生产构建不会输出。
+New code should not use compatibility props. Existing code does not need to change immediately and remains functional until 2.31. In development mode, using legacy props or the old `default` / `secondary` / `error` color values logs one warning per component and usage in the console; production builds stay silent.
 
-`VButton` 和 `VTag` 的 `variant` 不传时按颜色决定：`neutral` 使用 `outline`，其他颜色使用 `solid`。这样 `<VButton>` 仍然保持描边样式，而 `<VButton color="primary">` 是实心按钮。旧 `type` / `theme` / `color="default"` / `color="secondary"` 的映射如下：
+When `variant` is omitted on `VButton` and `VTag`, it is determined by the color: `neutral` uses `outline`, other colors use `solid`. Thus `<VButton>` keeps the outlined style, while `<VButton color="primary">` is a solid button. The mapping for legacy `type` / `theme` / `color="default"` / `color="secondary"` is:
 
-| 旧写法 | 新写法 |
+| Legacy | New |
 | --- | --- |
-| `VButton type="default"` 或 `color="default"` | `color="neutral"`（默认 `outline`） |
-| `VButton type="secondary"` 或 `color="secondary"` | `color="neutral" variant="solid"` |
+| `VButton type="default"` or `color="default"` | `color="neutral"` (defaults to `outline`) |
+| `VButton type="secondary"` or `color="secondary"` | `color="neutral" variant="solid"` |
 | `VButton type="primary"` / `type="danger"` | `color="primary"` / `color="danger"` |
-| `VTag theme="default"` 或 `theme="secondary"` | `color="neutral"` / `color="neutral" variant="solid"` |
+| `VTag theme="default"` or `theme="secondary"` | `color="neutral"` / `color="neutral" variant="solid"` |
 | `VAlert type="default"` | `color="neutral"` |
 | `VAlert type="error"` | `color="danger"` |
 
-## 调参台
+## Playground
 
-在 `ui/packages/components` 下运行：
+Run under `ui/packages/components`:
 
 ```bash
 pnpm storybook
 ```
 
-打开 `Design Tokens/Theme Playground`，可以实时调整明暗模式、状态色、状态色前景、中性色和圆角，并导出成对的 CSS 变量覆盖。
+Open `Design Tokens/Theme Playground` to adjust light/dark mode, status colors, status color foregrounds, neutrals, and radius in real time, and export paired CSS variable overrides.
 
-## 验证
+## Verification
 
 ```bash
 pnpm -C ui --filter @halo-dev/design-tokens build
@@ -260,6 +260,6 @@ pnpm -C ui typecheck
 pnpm -C ui test:unit
 ```
 
-`@halo-dev/design-tokens` 的 build 会校验 `tailwind.css` 与 UnoCSS 预设的颜色、尺寸和字号键值完全一致。
+The `@halo-dev/design-tokens` build validates that the color, size, and font-size keys and values in `tailwind.css` and the UnoCSS preset match exactly.
 
-涉及界面改动时，还需要在真实浏览器中检查浅色、暗色变量切换以及主色和圆角变化。
+For UI changes, also check light/dark variable switching and primary color and radius changes in a real browser.
