@@ -131,6 +131,7 @@ export function useRouteMenuGenerator(menuGroups: MenuGroupType[]) {
               path: child.path,
               icon: child.meta.menu.icon && markRaw(child.meta.menu.icon),
               mobile: child.meta.menu.mobile,
+              manualExpand: child.meta.menu.manualExpand,
             };
           })
           .filter(Boolean) as MenuItemType[];
@@ -141,6 +142,7 @@ export function useRouteMenuGenerator(menuGroups: MenuGroupType[]) {
             path: route.path,
             icon: menu.icon && markRaw(menu.icon),
             mobile: menu.mobile,
+            manualExpand: menu.manualExpand,
             children: menuChildren,
           });
         } else {
@@ -161,6 +163,7 @@ export function useRouteMenuGenerator(menuGroups: MenuGroupType[]) {
                 path: route.path,
                 icon: menu.icon && markRaw(menu.icon),
                 mobile: menu.mobile,
+                manualExpand: menu.manualExpand,
                 children: menuChildren,
               },
             ],

@@ -1,7 +1,8 @@
+/* eslint-disable vue/one-component-per-file -- Test-local host components keep the reactive menu state isolated. */
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
-import { defineComponent } from "vue";
-import { VMenuItem } from "../index";
+import { defineComponent, h, ref } from "vue";
+import { VMenu, VMenuItem } from "../index";
 
 describe("MenuItem", () => {
   it("selects from the keyboard", async () => {
@@ -55,5 +56,60 @@ describe("MenuItem", () => {
     await item.trigger("click");
 
     expect(item.attributes("aria-expanded")).toBe("true");
+  });
+
+  it("only expands from the toggle button when manualExpand is enabled", async () => {
+    const openIds = ref<string[]>(["/content"]);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: openIds.value }, () => [
+              h(
+                VMenuItem,
+                { id: "/content", title: "Content", manualExpand: true },
+                () => h(VMenuItem, { id: "/content/posts", title: "Posts" })
+              ),
+            ]);
+        },
+      })
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+
+    await parent.get(".menu-item").trigger("click");
+
+    expect(parent.emitted("select")).toEqual([["/content"]]);
+    expect(parent.attributes("aria-expanded")).toBe("false");
+
+    await parent.get("button.menu-icon-collapse").trigger("click");
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+  });
+
+  it("expands when the active route is a descendant even if manualExpand is enabled", async () => {
+    const openIds = ref<string[]>(["/content", "/content/posts"]);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: openIds.value }, () => [
+              h(
+                VMenuItem,
+                { id: "/content", title: "Content", manualExpand: true },
+                () => h(VMenuItem, { id: "/content/posts", title: "Posts" })
+              ),
+            ]);
+        },
+      })
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
   });
 });

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { inject, ref, useSlots, watch } from "vue";
+import { computed, inject, ref, useSlots, watch } from "vue";
 import { IconArrowRight } from "../../icons/icons";
+import { useComponentsI18n } from "../../locales";
 import { menuContextKey } from "./context";
 
 const props = withDefaults(
@@ -8,11 +9,13 @@ const props = withDefaults(
     id?: string;
     title?: string;
     active?: boolean;
+    manualExpand?: boolean;
   }>(),
   {
     id: "",
     title: "",
     active: false,
+    manualExpand: false,
   }
 );
 
@@ -24,12 +27,22 @@ const slots = useSlots();
 
 const open = ref(false);
 
+const { t } = useComponentsI18n();
+
 const menu = inject(menuContextKey, undefined);
 
+const activeDescendant = computed(() => {
+  if (!props.id) {
+    return false;
+  }
+  const prefix = `${props.id}/`;
+  return (menu?.openIds.value ?? []).some((id) => id.startsWith(prefix));
+});
+
 watch(
-  () => menu?.openIds.value?.includes(props.id) ?? false,
-  (matched) => {
-    if (matched) {
+  [() => menu?.openIds.value?.includes(props.id) ?? false, activeDescendant],
+  ([matched, hasActiveDescendant]) => {
+    if (hasActiveDescendant || (matched && !props.manualExpand)) {
       open.value = true;
     }
   },
@@ -37,7 +50,7 @@ watch(
 );
 
 function handleClick() {
-  if (!open.value) {
+  if (!props.manualExpand && !open.value) {
     handleExpand();
   }
   emit("select", props.id);
@@ -71,14 +84,18 @@ function handleExpand() {
       >
         {{ title }}
       </span>
-      <span
+      <button
         v-if="$slots.default"
+        type="button"
+        :aria-expanded="open"
+        :aria-label="open ? t('common.collapse') : t('common.expand')"
         :class="{ open }"
-        class="menu-icon-collapse self-center transition-all"
+        class="menu-icon-collapse inline-flex items-center justify-center self-center leading-none transition-all"
         @click.stop="handleExpand"
+        @keydown.stop
       >
         <IconArrowRight aria-hidden="true" />
-      </span>
+      </button>
     </div>
 
     <Transition name="submenus-show">
@@ -126,11 +143,21 @@ function handleExpand() {
 }
 
 .menu-icon-collapse {
-  @apply rounded-full p-0.5 group-hover:bg-gray-200;
+  @apply cursor-pointer rounded-full p-0.5 group-hover:bg-gray-200;
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-color-primary);
+    outline-offset: 1px;
+  }
+
+  &:active {
+    @apply bg-gray-300;
+    scale: 0.85;
+  }
 
   &.open {
     @apply bg-gray-200;
-    transform: rotate(90deg);
+    rotate: 90deg;
   }
 }
 
