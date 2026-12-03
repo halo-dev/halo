@@ -113,7 +113,7 @@ onMounted(async () => {
           return { label: tab.label, id: tab.id };
         })
       "
-      type="outline"
+      variant="outline"
     />
     <div class="mt-2">
       <template v-for="tab in tabs" :key="tab.id">

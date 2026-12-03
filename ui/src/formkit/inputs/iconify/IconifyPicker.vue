@@ -23,7 +23,7 @@ const onSelect = (icon: IconifyValue) => {
 
 <template>
   <div class="w-full">
-    <VTabs v-model:active-id="activeTab" type="outline">
+    <VTabs v-model:active-id="activeTab" variant="outline">
       <VTabItem
         id="collections"
         :label="$t('core.formkit.iconify.tabs.collections')"

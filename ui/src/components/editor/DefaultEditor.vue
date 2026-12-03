@@ -563,7 +563,7 @@ const expandedCover = ref(false);
       </template>
       <template v-if="showSidebar" #extra>
         <VScrollArea class="bg-surface h-full border-l" content-class="p-2">
-          <VTabs v-model:active-id="extraActiveId" type="outline">
+          <VTabs v-model:active-id="extraActiveId" variant="outline">
             <VTabItem
               id="toc"
               :label="$t('core.components.default_editor.tabs.toc.title')"

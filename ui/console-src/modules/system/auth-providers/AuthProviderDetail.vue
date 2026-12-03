@@ -207,7 +207,7 @@ const description = computed(() => {
           :items="tabs"
           flush
           class="w-full"
-          type="outline"
+          variant="outline"
         ></VTabbar>
       </template>
       <div class="bg-surface">

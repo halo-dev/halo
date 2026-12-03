@@ -29,8 +29,8 @@ const meta: Meta<typeof VTabbar> = {
           :direction="args.direction"
           :flush="args.flush"
           :items="items"
+          :variant="args.variant"
           :size="args.size"
-          :type="args.type"
         />
       </div>
     `,
@@ -43,9 +43,12 @@ const meta: Meta<typeof VTabbar> = {
     flush: {
       control: "boolean",
     },
-    type: {
+    variant: {
       control: { type: "select" },
       options: ["default", "pills", "outline"],
+    },
+    type: {
+      table: { disable: true },
     },
     size: {
       control: { type: "select" },
@@ -55,8 +58,8 @@ const meta: Meta<typeof VTabbar> = {
   args: {
     direction: "row",
     flush: false,
+    variant: "default",
     size: "md",
-    type: "default",
   },
 };
 
@@ -100,14 +103,14 @@ export const Overflow: Story = {
 
 export const OverflowPills: Story = {
   args: {
-    type: "pills",
+    variant: "pills",
   },
   decorators: [overflowDecorator],
 };
 
 export const OverflowOutline: Story = {
   args: {
-    type: "outline",
+    variant: "outline",
   },
   decorators: [overflowDecorator],
 };
@@ -136,7 +139,7 @@ export const FlushCardHeader: Story = {
             :items="items"
             class="w-full"
             flush
-            type="outline"
+            variant="outline"
           />
         </div>
         <div class="p-4 text-sm text-foreground-muted">卡片内容</div>
@@ -147,14 +150,14 @@ export const FlushCardHeader: Story = {
 
 export const Pills: Story = {
   args: {
-    type: "pills",
+    variant: "pills",
   },
 };
 
 export const Column: Story = {
   args: {
     direction: "column",
-    type: "outline",
+    variant: "outline",
   },
 };
 
@@ -176,13 +179,13 @@ export const WithIcons: Story = {
         <VTabbar
           v-model:activeId="activeId"
           :items="items"
-          :type="args.type"
+          :variant="args.variant"
         />
       </div>
     `,
   }),
   args: {
-    type: "outline",
+    variant: "outline",
   },
 };
 
@@ -222,7 +225,7 @@ export const WithBadge: Story = {
     },
     template: `
       <div class="max-w-2xl">
-        <VTabbar v-model:activeId="activeId" :items="items" type="pills" />
+        <VTabbar v-model:activeId="activeId" :items="items" variant="pills" />
       </div>
     `,
   }),

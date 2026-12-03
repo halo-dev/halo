@@ -112,7 +112,7 @@ const handleUpdateRole = async () => {
           ]"
           flush
           class="w-full"
-          type="outline"
+          variant="outline"
         ></VTabbar>
       </template>
       <div v-if="tabActiveId === 'detail'">

@@ -11,12 +11,24 @@ import {
 } from "vue";
 import { IconArrowLeft, IconArrowRight } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
-import type { TabbarItem, TabsDirection, TabsSize, TabsType } from "./types";
+import { warnDeprecatedProp } from "../../utils/deprecated";
+import type {
+  TabbarItem,
+  TabsDirection,
+  TabsSize,
+  TabsType,
+  TabsVariant,
+} from "./types";
 
 const props = withDefaults(
   defineProps<{
     activeId?: number | string;
     items?: TabbarItem[];
+    /** Visual variant of the tabs. */
+    variant?: TabsVariant;
+    /**
+     * @deprecated Use `variant` instead. Kept for compatibility until 2.31.
+     */
     type?: TabsType;
     size?: TabsSize;
     direction?: TabsDirection;
@@ -27,7 +39,8 @@ const props = withDefaults(
   {
     activeId: undefined,
     items: undefined,
-    type: "default",
+    variant: undefined,
+    type: undefined,
     size: "md",
     direction: "row",
     idKey: "id",
@@ -36,6 +49,10 @@ const props = withDefaults(
   }
 );
 
+if (props.type !== undefined) {
+  warnDeprecatedProp("VTabbar", 'the "type" prop', 'Use "variant" instead.');
+}
+
 const emit = defineEmits<{
   (event: "update:activeId", value: number | string): void;
   (event: "change", value: number | string): void;
@@ -43,9 +60,13 @@ const emit = defineEmits<{
 
 const { t } = useComponentsI18n();
 
+const resolvedVariant = computed<TabsVariant>(() => {
+  return props.variant ?? props.type ?? "default";
+});
+
 const classes = computed(() => {
   return [
-    `tabbar-${props.type}`,
+    `tabbar-${resolvedVariant.value}`,
     `tabbar-direction-${props.direction}`,
     `tabbar-size-${props.size}`,
     { "is-flush": props.flush },
