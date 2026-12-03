@@ -113,7 +113,7 @@ const handleChangeStatus = async () => {
       <VEntityField>
         <template #description>
           <RouterLink
-            class="cursor-pointer rounded p-1 text-gray-600 transition-all group-hover:bg-gray-200/60 hover:text-blue-600"
+            class="group-hover:bg-surface-muted hover:text-primary cursor-pointer rounded-sm p-1 text-gray-600 transition-all"
             :to="{
               name: 'AuthProviderDetail',
               params: { name: authProvider.name },
