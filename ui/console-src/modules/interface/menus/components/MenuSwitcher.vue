@@ -12,9 +12,6 @@ import {
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { computed } from "vue";
-import { useI18n } from "vue-i18n";
-
-const { t } = useI18n();
 
 const props = withDefaults(
   defineProps<{
@@ -51,11 +48,7 @@ function isPrimary(menu: Menu) {
 }
 
 function shouldShowPrimaryTag(menu?: Menu) {
-  return (
-    !!menu &&
-    isPrimary(menu) &&
-    menu.spec.displayName !== t("core.menu.list.fields.primary")
-  );
+  return !!menu && isPrimary(menu);
 }
 </script>
 

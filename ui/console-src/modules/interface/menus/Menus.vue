@@ -14,6 +14,7 @@ import {
   VDropdownItem,
   VEmpty,
   VLoading,
+  VPageShell,
   VPageHeader,
   VSpace,
   VStatusDot,
@@ -271,12 +272,15 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
     @close="onMenuItemEditingModalClose"
     @saved="onMenuItemSaved"
   />
-  <VPageHeader :title="$t('core.menu.title')">
-    <template #icon>
-      <IconListSettings />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.menu.title')">
+        <template #icon>
+          <IconListSettings />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
-  <div class="m-0 md:m-4">
+
     <VCard v-if="isMenusLoading" flush>
       <VLoading />
     </VCard>
@@ -427,11 +431,16 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
                   animate
                 />
                 <VDropdown v-if="utils.permission.has(['system:menus:manage'])">
-                  <div
-                    class="cursor-pointer rounded p-1 transition-all group-hover:bg-gray-200/60 hover:text-blue-600"
-                    @click.stop
-                  >
-                    <IconMore />
+                  <div @click.stop>
+                    <VButton
+                      size="sm"
+                      variant="ghost"
+                      :label="$t('core.common.buttons.more')"
+                    >
+                      <template #icon>
+                        <IconMore />
+                      </template>
+                    </VButton>
                   </div>
                   <template #popper>
                     <VDropdownItem @click="handleOpenEditingModal(node)">
@@ -451,7 +460,7 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
         </Draggable>
       </Transition>
     </VCard>
-  </div>
+  </VPageShell>
 </template>
 <style scoped>
 @reference "../../../../src/styles/tailwind.css";

@@ -13,6 +13,7 @@ import {
   IconSettings,
   Toast,
   VButton,
+  VPageShell,
   VPageHeader,
 } from "@halo-dev/components";
 import { utils, type EditorProvider } from "@halo-dev/ui-shared";
@@ -473,88 +474,98 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
     @close="previewModal = false"
   />
 
-  <VPageHeader :title="$t('core.page.title')">
-    <template #icon>
-      <IconPages />
+  <VPageShell fill bleed>
+    <template #header>
+      <VPageHeader :title="$t('core.page.title')">
+        <template #icon>
+          <IconPages />
+        </template>
+        <template #actions>
+          <EditorProviderSelector
+            v-if="editorProviders.length > 1"
+            :provider="currentEditorProvider"
+            :allow-forced-select="!isUpdateMode"
+            @select="handleChangeEditorProvider"
+          />
+          <VButton
+            v-if="isUpdateMode"
+            size="sm"
+            color="neutral"
+            @click="
+              $router.push({
+                name: 'SinglePageSnapshots',
+                query: { name: routeQueryName },
+              })
+            "
+          >
+            <template #icon>
+              <IconHistoryLine />
+            </template>
+            {{ $t("core.page_editor.actions.snapshots") }}
+          </VButton>
+          <VButton
+            size="sm"
+            color="neutral"
+            :loading="previewPending"
+            @click="handlePreview"
+          >
+            <template #icon>
+              <IconEye />
+            </template>
+            {{ $t("core.common.buttons.preview") }}
+          </VButton>
+          <VButton
+            :loading="saving"
+            size="sm"
+            color="neutral"
+            @click="handleSave"
+          >
+            <template #icon>
+              <IconSave />
+            </template>
+            {{ $t("core.common.buttons.save") }}
+          </VButton>
+          <VButton
+            v-if="isUpdateMode"
+            size="sm"
+            color="neutral"
+            @click="handleOpenSettingModal"
+          >
+            <template #icon>
+              <IconSettings />
+            </template>
+            {{ $t("core.common.buttons.setting") }}
+          </VButton>
+          <VButton
+            color="primary"
+            :loading="publishing"
+            @click="handlePublishClick"
+          >
+            <template #icon>
+              <IconSendPlaneFill />
+            </template>
+            {{ $t("core.common.buttons.publish") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-    <template #actions>
-      <EditorProviderSelector
-        v-if="editorProviders.length > 1"
-        :provider="currentEditorProvider"
-        :allow-forced-select="!isUpdateMode"
-        @select="handleChangeEditorProvider"
-      />
-      <VButton
-        v-if="isUpdateMode"
-        size="sm"
-        color="neutral"
-        @click="
-          $router.push({
-            name: 'SinglePageSnapshots',
-            query: { name: routeQueryName },
-          })
+
+    <div class="editor h-full overflow-hidden border-t">
+      <component
+        :is="currentEditorProvider.component"
+        v-if="currentEditorProvider"
+        v-model:raw="formState.content.raw"
+        v-model:content="formState.content.content"
+        v-model:title="formState.page.spec.title"
+        v-model:cover="formState.page.spec.cover"
+        :upload="canManageAttachments ? handleUpload : undefined"
+        :upload-image="handleUploadImage"
+        :match-attachment-permalinks="
+          canManageAttachments ? handleMatchAttachmentPermalinks : undefined
         "
-      >
-        <template #icon>
-          <IconHistoryLine />
-        </template>
-        {{ $t("core.page_editor.actions.snapshots") }}
-      </VButton>
-      <VButton
-        size="sm"
-        color="neutral"
-        :loading="previewPending"
-        @click="handlePreview"
-      >
-        <template #icon>
-          <IconEye />
-        </template>
-        {{ $t("core.common.buttons.preview") }}
-      </VButton>
-      <VButton :loading="saving" size="sm" color="neutral" @click="handleSave">
-        <template #icon>
-          <IconSave />
-        </template>
-        {{ $t("core.common.buttons.save") }}
-      </VButton>
-      <VButton
-        v-if="isUpdateMode"
-        size="sm"
-        color="neutral"
-        @click="handleOpenSettingModal"
-      >
-        <template #icon>
-          <IconSettings />
-        </template>
-        {{ $t("core.common.buttons.setting") }}
-      </VButton>
-      <VButton
-        color="primary"
-        :loading="publishing"
-        @click="handlePublishClick"
-      >
-        <template #icon>
-          <IconSendPlaneFill />
-        </template>
-        {{ $t("core.common.buttons.publish") }}
-      </VButton>
-    </template>
-  </VPageHeader>
-  <div class="editor border-t" style="height: calc(100vh - 3.5rem)">
-    <component
-      :is="currentEditorProvider.component"
-      v-if="currentEditorProvider"
-      v-model:raw="formState.content.raw"
-      v-model:content="formState.content.content"
-      v-model:title="formState.page.spec.title"
-      v-model:cover="formState.page.spec.cover"
-      :upload="canManageAttachments ? handleUpload : undefined"
-      :upload-image="handleUploadImage"
-      :match-attachment-permalinks="
-        canManageAttachments ? handleMatchAttachmentPermalinks : undefined
-      "
-      class="h-full"
-      @update="handleSetContentCache"
-    />
-  </div>
+        class="h-full"
+        @update="handleSetContentCache"
+      />
+    </div>
+  </VPageShell>
 </template>

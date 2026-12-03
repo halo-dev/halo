@@ -47,7 +47,7 @@ function handleUnsetColor() {
     <template #prefix>
       <div class="p-1">
         <div
-          class="flex cursor-pointer items-center gap-2 rounded p-1 hover:bg-gray-100"
+          class="flex cursor-pointer items-center gap-2 rounded-sm p-1 hover:bg-gray-100"
           @click="handleUnsetColor"
         >
           <div

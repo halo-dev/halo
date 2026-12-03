@@ -158,6 +158,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
 .sidebar {
   position: fixed;
+  z-index: 1;
   width: theme("width.64");
   height: 100%;
   background-color: var(--ui-color-surface);
@@ -205,7 +206,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
     cursor: pointer;
     align-items: center;
     border: 0;
-    border-radius: 0.25rem;
+    border-radius: var(--ui-radius);
     background-color: var(--ui-color-surface-muted);
     padding-inline: var(--ui-control-padding-x-md);
     color: var(--ui-color-foreground-subtle);
@@ -255,6 +256,13 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
     width: calc(100% - 16rem);
     margin-left: theme("width.64");
     padding-bottom: 0;
+  }
+
+  &:has(> .v-page--fill) {
+    height: 100vh;
+    height: calc(100dvh - env(safe-area-inset-bottom));
+    min-height: 0;
+    overflow: hidden;
   }
 
   .main-content__footer {

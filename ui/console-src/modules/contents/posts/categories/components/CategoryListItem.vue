@@ -6,6 +6,7 @@ import {
   IconList,
   IconMore,
   Toast,
+  VButton,
   VDropdown,
   VDropdownItem,
   VStatusDot,
@@ -131,11 +132,16 @@ const handleOpenCreateByParentModal = () => {
         {{ utils.date.format(category.metadata.creationTimestamp) }}
       </span>
       <VDropdown v-if="utils.permission.has(['system:posts:manage'])">
-        <div
-          class="cursor-pointer rounded p-1 transition-all group-hover:bg-gray-200/60 hover:text-blue-600"
-          @click.stop
-        >
-          <IconMore />
+        <div @click.stop>
+          <VButton
+            size="sm"
+            variant="ghost"
+            :label="$t('core.common.buttons.more')"
+          >
+            <template #icon>
+              <IconMore />
+            </template>
+          </VButton>
         </div>
         <template #popper>
           <VDropdownItem @click="handleOpenEditingModal">

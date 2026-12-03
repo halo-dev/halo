@@ -14,6 +14,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
@@ -235,25 +236,27 @@ function onCreationModalClose() {
 <template>
   <UserCreationModal v-if="creationModal" @close="onCreationModalClose" />
 
-  <VPageHeader :title="$t('core.user.title')">
-    <template #icon>
-      <IconUserSettings />
-    </template>
-    <template #actions>
-      <VButton
-        v-permission="['system:users:manage']"
-        color="primary"
-        @click="creationModal = true"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.user.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconUserSettings />
         </template>
-        {{ $t("core.common.buttons.new") }}
-      </VButton>
+        <template #actions>
+          <VButton
+            v-permission="['system:users:manage']"
+            color="primary"
+            @click="creationModal = true"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.new") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -424,5 +427,5 @@ function onCreationModalClose() {
         />
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

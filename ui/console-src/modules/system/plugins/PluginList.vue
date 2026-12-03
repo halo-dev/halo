@@ -18,6 +18,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VSpace,
 } from "@halo-dev/components";
@@ -180,25 +181,27 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
     @close="pluginInstallationModalVisible = false"
   />
 
-  <VPageHeader :title="$t('core.plugin.title')">
-    <template #icon>
-      <IconPlug />
-    </template>
-    <template #actions>
-      <VButton
-        v-permission="['system:plugins:manage']"
-        color="primary"
-        @click="pluginInstallationModalVisible = true"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.plugin.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconPlug />
         </template>
-        {{ $t("core.common.buttons.install") }}
-      </VButton>
+        <template #actions>
+          <VButton
+            v-permission="['system:plugins:manage']"
+            color="primary"
+            @click="pluginInstallationModalVisible = true"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.install") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -389,5 +392,5 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
         </div>
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

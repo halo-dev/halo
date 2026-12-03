@@ -90,6 +90,73 @@ describe("MenuItem", () => {
     expect(parent.attributes("aria-expanded")).toBe("true");
   });
 
+  it("toggles the submenu on double click when manualExpand is enabled", async () => {
+    const openIds = ref<string[]>(["/content"]);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: openIds.value }, () => [
+              h(
+                VMenuItem,
+                { id: "/content", title: "Content", manualExpand: true },
+                () => h(VMenuItem, { id: "/content/posts", title: "Posts" })
+              ),
+            ]);
+        },
+      })
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+    const title = parent.get(".menu-item-title");
+
+    await title.trigger("dblclick");
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+
+    await title.trigger("dblclick");
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+  });
+
+  it("does not toggle the parent from a child item's double click", async () => {
+    const openIds = ref<string[]>(["/content"]);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: openIds.value }, () => [
+              h(
+                VMenuItem,
+                { id: "/content", title: "Content", manualExpand: true },
+                () => h(VMenuItem, { id: "/content/posts", title: "Posts" })
+              ),
+            ]);
+        },
+      })
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+    const child = wrapper.findAllComponents(VMenuItem)[1];
+
+    await child.get(".menu-item-title").trigger("dblclick");
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+  });
+
+  it("does not toggle from double click when manualExpand is disabled", async () => {
+    const wrapper = mount(VMenuItem, {
+      props: { id: "/content", title: "Content" },
+      slots: { default: "<li>Child</li>" },
+    });
+
+    await wrapper.get(".menu-item-title").trigger("dblclick");
+
+    expect(wrapper.attributes("aria-expanded")).toBe("false");
+  });
+
   it("expands when the active route is a descendant even if manualExpand is enabled", async () => {
     const openIds = ref<string[]>(["/content", "/content/posts"]);
 

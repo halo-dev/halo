@@ -1,6 +1,12 @@
 <script lang="ts" setup>
 import type { Plugin, Setting } from "@halo-dev/api-client";
-import { VAvatar, VCard, VPageHeader, VTabbar } from "@halo-dev/components";
+import {
+  VAvatar,
+  VCard,
+  VPageShell,
+  VPageHeader,
+  VTabbar,
+} from "@halo-dev/components";
 import type { Ref } from "vue";
 import { provide, toRefs } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -30,18 +36,20 @@ async function handleTabChange(id: string | number) {
 }
 </script>
 <template>
-  <VPageHeader :loading="pluginLoading" :title="plugin?.spec?.displayName">
-    <template #icon>
-      <VAvatar
-        v-if="plugin"
-        :src="plugin.status?.logo"
-        :alt="plugin.spec.displayName"
-        size="sm"
-      />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :loading="pluginLoading" :title="plugin?.spec?.displayName">
+        <template #icon>
+          <VAvatar
+            v-if="plugin"
+            :src="plugin.status?.logo"
+            :alt="plugin.spec.displayName"
+            size="sm"
+          />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush overflow="visible">
       <template #header>
         <VTabbar
@@ -59,5 +67,5 @@ async function handleTabChange(id: string | number) {
         </template>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
 </template>
