@@ -361,9 +361,6 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
         >
           <template #actions>
             <VSpace>
-              <VButton :loading="isFetching" @click="refetch()">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton
                 v-permission="['system:plugins:manage']"
                 color="primary"
@@ -373,6 +370,9 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                   <IconAddCircle />
                 </template>
                 {{ $t("core.plugin.empty.actions.install") }}
+              </VButton>
+              <VButton :loading="isFetching" @click="refetch()">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>

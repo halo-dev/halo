@@ -109,9 +109,6 @@ async function handleUpdatePosition() {
         >
           <template #actions>
             <VSpace>
-              <VButton @click="handleFetchCategories">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton
                 v-permission="['system:posts:manage']"
                 color="primary"
@@ -121,6 +118,9 @@ async function handleUpdatePosition() {
                   <IconAddCircle />
                 </template>
                 {{ $t("core.common.buttons.new") }}
+              </VButton>
+              <VButton @click="handleFetchCategories">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>
