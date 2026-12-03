@@ -89,85 +89,9 @@ body {
 }
 
 /*
- * The editor canvas and snapshot views reuse GitHub's markdown stylesheet,
- * which ships a hard-coded light paper. Rebind it to the same semantic
- * tokens so the writing surface stays inside the theme.
+ * The vendored markdown stylesheet binds its colors to semantic tokens but
+ * keeps GitHub's hard-coded system font stack. Follow the skin typeface.
  */
 :root[data-theme="dark"][data-theme-style="omarchy"] .markdown-body {
-  color-scheme: dark;
-  color: var(--ui-color-foreground);
-  background-color: var(--ui-color-background);
   font-family: var(--ui-font-sans);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"]
-  .markdown-body
-  :is(h1, h2) {
-  border-bottom-color: var(--ui-color-border);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"] .markdown-body a {
-  color: var(--ui-color-link);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"] .markdown-body hr {
-  background-color: var(--ui-color-border);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"] .markdown-body blockquote {
-  color: var(--ui-color-foreground-muted);
-  border-left-color: var(--ui-color-border-strong);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"]
-  .markdown-body
-  :is(code, tt) {
-  color: var(--ui-color-foreground);
-  background-color: var(--ui-color-surface-muted);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"]
-  .markdown-body
-  :is(pre, .highlight pre) {
-  color: var(--ui-color-code-foreground);
-  background-color: var(--ui-color-code-background);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"] .markdown-body kbd {
-  color: var(--ui-color-foreground);
-  background-color: var(--ui-color-surface-muted);
-  border-color: var(--ui-color-border-strong);
-  box-shadow: inset 0 -1px 0 var(--ui-color-border-strong);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"]
-  .markdown-body
-  :is(table th, table td) {
-  border-color: var(--ui-color-border);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"] .markdown-body table tr {
-  background-color: transparent;
-  border-top-color: var(--ui-color-border);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"]
-  .markdown-body
-  table
-  tr:nth-child(2n) {
-  background-color: var(--ui-color-surface-subtle);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"]
-  .markdown-body
-  :is(h6, .footnotes) {
-  color: var(--ui-color-foreground-muted);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"] .markdown-body .footnotes {
-  border-top-color: var(--ui-color-border);
-}
-
-:root[data-theme="dark"][data-theme-style="omarchy"] .markdown-body .absent {
-  color: var(--ui-color-danger);
 }
