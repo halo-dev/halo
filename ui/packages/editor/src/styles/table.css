@@ -30,7 +30,7 @@
   .v-popper__inner {
     overflow: hidden;
     border-color: var(--ui-color-border) !important;
-    border-radius: 0.5rem !important;
+    border-radius: var(--ui-radius-lg) !important;
     background: var(--ui-color-surface-elevated) !important;
     color: var(--ui-color-foreground-secondary);
     padding: 0 !important;
@@ -88,7 +88,7 @@
 
     table {
       border-collapse: collapse;
-      border-radius: 0.25rem;
+      border-radius: var(--ui-radius-sm);
       box-sizing: border-box;
 
       * {
@@ -185,15 +185,15 @@
       left: 0;
       width: 100%;
       height: 0.375rem;
-      border-radius: 0.25rem;
+      border-radius: var(--ui-radius-sm);
       cursor: grab;
 
       &.first {
-        border-start-start-radius: 0.25rem;
+        border-start-start-radius: var(--ui-radius-sm);
       }
 
       &.last {
-        border-start-end-radius: 0.25rem;
+        border-start-end-radius: var(--ui-radius-sm);
       }
     }
 
@@ -202,15 +202,15 @@
       left: -0.875rem;
       width: 0.375rem;
       height: 100%;
-      border-radius: 0.25rem;
+      border-radius: var(--ui-radius-sm);
       cursor: grab;
 
       &.first {
-        border-start-start-radius: 0.25rem;
+        border-start-start-radius: var(--ui-radius-sm);
       }
 
       &.last {
-        border-end-start-radius: 0.25rem;
+        border-end-start-radius: var(--ui-radius-sm);
       }
     }
 
@@ -219,7 +219,7 @@
       left: -0.9375rem;
       width: 0.5rem;
       height: 0.5rem;
-      border-radius: 0.25rem;
+      border-radius: var(--ui-radius-sm);
       cursor: pointer;
     }
 

@@ -54,7 +54,7 @@ const emit = defineEmits<{
   >
     <span
       v-if="icon"
-      class="table-menu-button-icon-frame inline-flex flex-none items-center justify-center rounded-[0.3125rem]"
+      class="table-menu-button-icon-frame inline-flex flex-none items-center justify-center rounded-sm"
       :class="(variant ?? 'menu') === 'menu' ? 'size-7' : 'size-[1.125rem]'"
       aria-hidden="true"
     >
