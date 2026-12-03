@@ -115,7 +115,7 @@ function createRoutesProvider(
         group: context.t(
           /* @x18n-key */ "core.components.global_search.groups.console"
         ),
-        route,
+        route: route.path,
       }));
     },
   };
@@ -205,7 +205,7 @@ function createSettingsProvider(
         ),
         route: {
           name: "SystemSetting",
-          params: { group: form.group },
+          query: { tab: form.group },
         },
       })),
   };

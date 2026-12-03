@@ -32,8 +32,11 @@ const ConsoleCommandPalette = defineAsyncComponent(
 
 useEventListener(document, "keydown", (e: KeyboardEvent) => {
   const { key, ctrlKey, metaKey } = e;
+  if (e.repeat) {
+    return;
+  }
   if (key === "k" && ((ctrlKey && !isMac) || metaKey)) {
-    commandPaletteVisible.value = true;
+    commandPaletteVisible.value = !commandPaletteVisible.value;
     e.preventDefault();
   }
 });

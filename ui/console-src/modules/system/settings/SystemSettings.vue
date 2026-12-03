@@ -13,6 +13,7 @@ import { useQuery } from "@tanstack/vue-query";
 import { useRouteQuery } from "@vueuse/router";
 import type { Component, Raw } from "vue";
 import {
+  computed,
   defineAsyncComponent,
   markRaw,
   provide,
@@ -40,6 +41,17 @@ const tabs = shallowRef<Tab[]>([
 
 const activeTab = useRouteQuery<string>("tab", "basic");
 provide<Ref<string>>("activeTab", activeTab);
+
+const isLoadingTabs = computed(
+  () => tabs.value.length === 1 && tabs.value[0]?.id === "loading"
+);
+
+function handleActiveTabUpdate(id: string | number) {
+  if (isLoadingTabs.value) {
+    return;
+  }
+  activeTab.value = String(id);
+}
 
 const { data: setting } = useQuery({
   queryKey: ["system-setting"],
@@ -95,11 +107,12 @@ provide<Ref<Setting | undefined>>("setting", setting);
     <VCard flush overflow="visible">
       <template #header>
         <VTabbar
-          v-model:active-id="activeTab"
+          :active-id="isLoadingTabs ? undefined : activeTab"
           :items="tabs.map((item) => ({ id: item.id, label: item.label }))"
           flush
           class="w-full"
           type="outline"
+          @update:active-id="handleActiveTabUpdate"
         ></VTabbar>
       </template>
       <div class="rounded-b-base bg-surface">

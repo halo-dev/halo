@@ -104,6 +104,34 @@ describe("useCommandPaletteHistory", () => {
     expect(api.items.value).toEqual([]);
   });
 
+  it("drops legacy route history entries that only store a route name", () => {
+    localStorage.setItem(
+      "legacy-route-history",
+      JSON.stringify([
+        {
+          id: "routes:PluginsRoot",
+          sourceId: "routes",
+          title: "Plugins",
+          group: "Console",
+          route: { name: "PluginsRoot" },
+          visitedAt: 1,
+        },
+        {
+          id: "routes:/plugins",
+          sourceId: "routes",
+          title: "Plugins",
+          group: "Console",
+          route: "/plugins",
+          visitedAt: 2,
+        },
+      ])
+    );
+    const { api, wrapper } = mountHistory("legacy-route-history");
+    wrappers.push(wrapper);
+
+    expect(api.items.value.map((item) => item.id)).toEqual(["routes:/plugins"]);
+  });
+
   it("restores remote image icons and falls back to a source icon", async () => {
     const { api, wrapper } = mountHistory("history-icons");
     wrappers.push(wrapper);

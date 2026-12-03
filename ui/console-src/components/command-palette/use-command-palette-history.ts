@@ -65,6 +65,17 @@ function isStoredHistoryEntry(value: unknown): value is StoredHistoryEntry {
   }
 
   const entry = value as Partial<StoredHistoryEntry>;
+  const route = entry.route;
+  const isLegacyRouteNameOnly =
+    entry.sourceId === "routes" &&
+    !!route &&
+    typeof route === "object" &&
+    "name" in route &&
+    !("path" in route) &&
+    !("params" in route) &&
+    !("query" in route) &&
+    !("hash" in route);
+
   return (
     typeof entry.id === "string" &&
     typeof entry.sourceId === "string" &&
@@ -72,8 +83,8 @@ function isStoredHistoryEntry(value: unknown): value is StoredHistoryEntry {
     entry.title.length > 0 &&
     typeof entry.group === "string" &&
     typeof entry.visitedAt === "number" &&
-    (typeof entry.route === "string" ||
-      (!!entry.route && typeof entry.route === "object"))
+    (typeof route === "string" || (!!route && typeof route === "object")) &&
+    !isLegacyRouteNameOnly
   );
 }
 
