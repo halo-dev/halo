@@ -88,13 +88,13 @@ const presetSizes = [
           />
         </div>
 
-        <div class="flex items-center gap-1 rounded-md bg-gray-100 p-1">
+        <div class="bg-surface-muted flex items-center gap-1 rounded-md p-1">
           <button
             v-for="item in presetSizes"
             :key="item.width"
             v-tooltip="item.title"
             type="button"
-            class="inline-flex flex-1 items-center justify-center rounded px-2 py-1.5 text-gray-600 transition-all hover:text-gray-900"
+            class="text-foreground-secondary hover:text-foreground inline-flex flex-1 items-center justify-center rounded-sm px-2 py-1.5 transition-all"
             :class="{
               'bg-surface text-foreground':
                 item.width === width && item.height === height,
