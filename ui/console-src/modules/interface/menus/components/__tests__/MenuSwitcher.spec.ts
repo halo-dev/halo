@@ -154,7 +154,7 @@ describe("MenuSwitcher", () => {
     expect(wrapper.find("button").text()).toContain("Select a menu");
   });
 
-  it("hides the primary badge when the display name already matches", () => {
+  it("shows the primary badge even when the display name already matches", () => {
     const primaryNamedMenu = createMenu("primary", "Primary");
     const wrapper = mount(MenuSwitcher, {
       props: {
@@ -172,14 +172,14 @@ describe("MenuSwitcher", () => {
     });
 
     expect(wrapper.find("button").text()).toContain("Primary");
-    expect(wrapper.find("button").find(".tag-wrapper").exists()).toBe(false);
+    expect(wrapper.find("button").find(".tag-wrapper").exists()).toBe(true);
     expect(
       wrapper
         .findAll("[data-dropdown-item]")
         .find((item) => item.text().includes("Primary"))
         ?.find(".tag-wrapper")
         .exists()
-    ).toBe(false);
+    ).toBe(true);
   });
 });
 
