@@ -53,7 +53,9 @@
       position: relative;
       margin-block: 1rem;
       padding-block-start: 1.125rem;
+      padding-block-end: 0.75rem;
       padding-inline-start: 1.125rem;
+      padding-inline-end: 0.75rem;
       cursor: default;
 
       &.table-right-shadow::after,
@@ -113,7 +115,6 @@
         position: relative;
         min-width: 1.5rem;
         border: 1px solid var(--halo-table-border-color);
-        padding: 0.75rem 0.5rem;
         text-align: left;
         vertical-align: top;
 

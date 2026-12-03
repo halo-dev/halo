@@ -295,7 +295,6 @@
       margin: 0 0 var(--halo-content-block-gap);
       padding: 1em;
       overflow: auto;
-      font-size: 0.875em;
       line-height: 1.6;
       color: var(--halo-content-code-text);
       tab-size: 2;
@@ -305,7 +304,7 @@
 
     pre code {
       padding: 0;
-      font-size: inherit;
+      font-size: 0.875em;
       color: inherit;
       overflow-wrap: normal;
       white-space: pre;
@@ -495,8 +494,12 @@
     }
 
     ul[data-type="taskList"] li > label {
+      display: flex;
+      align-items: center;
+      align-self: flex-start;
       flex: none;
-      margin-top: 0.35em;
+      height: calc(1em * var(--halo-content-line-height));
+      margin-top: 0;
     }
 
     ul[data-type="taskList"] li > div {
