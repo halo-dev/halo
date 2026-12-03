@@ -261,8 +261,8 @@ onUpdated(ensureToolbarTabStop);
         <template #default="{ shown }">
           <button
             type="button"
-            class="inline-flex size-8 items-center justify-center rounded-md p-1 transition-colors hover:bg-gray-100 active:!bg-gray-200"
-            :class="{ 'bg-gray-200': shown }"
+            class="hover:bg-surface-muted active:!bg-surface-muted inline-flex size-8 items-center justify-center rounded-md p-1 transition-colors"
+            :class="{ 'bg-surface-muted': shown }"
             tabindex="-1"
             data-editor-toolbar-control
             aria-haspopup="menu"
@@ -299,7 +299,7 @@ onUpdated(ensureToolbarTabStop);
           </div>
         </template>
       </VDropdown>
-      <div class="mx-1 h-5 w-[1px] bg-gray-100"></div>
+      <div class="bg-border mx-1 h-5 w-[1px]"></div>
       <div
         v-for="(item, index) in getToolbarItemsFromExtensions()"
         :key="index"
@@ -329,7 +329,7 @@ onUpdated(ensureToolbarTabStop);
                 aria-haspopup="menu"
                 :aria-controls="toolbarMenuId(index)"
                 :aria-expanded="shown"
-                :class="{ 'bg-gray-200': shown }"
+                :class="{ 'bg-surface-muted': shown }"
               />
             </template>
             <template #popper>

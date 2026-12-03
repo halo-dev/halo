@@ -185,7 +185,7 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
     ></slot>
     <div
       v-else
-      class="flex size-full cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50"
+      class="border-border bg-surface-subtle flex size-full cursor-pointer flex-col items-center justify-center border-2 border-dashed"
     >
       <div
         class="flex flex-col items-center justify-center space-y-7 pt-5 pb-6"

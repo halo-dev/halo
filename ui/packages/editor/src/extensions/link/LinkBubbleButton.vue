@@ -93,7 +93,7 @@ const handleLinkBubbleButton = () => {
           : i18n.global.t('editor.extensions.link.add_link')
       "
       type="button"
-      class="inline-flex size-8 items-center justify-center rounded-md text-lg text-gray-600 hover:bg-gray-100 active:!bg-gray-200"
+      class="text-foreground-secondary hover:bg-surface-muted active:!bg-surface-muted inline-flex size-8 items-center justify-center rounded-md text-lg"
       :class="{ 'bg-surface-muted !text-foreground': isActive?.({ editor }) }"
       @click="handleLinkBubbleButton"
     >
@@ -109,14 +109,14 @@ const handleLinkBubbleButton = () => {
         />
         <label class="mt-2 mr-2 inline-flex items-center">
           <input v-model="target" type="checkbox" />
-          <span class="ml-2 text-sm text-gray-500">
+          <span class="text-foreground-muted ml-2 text-sm">
             {{ i18n.global.t("editor.extensions.link.open_in_new_window") }}
           </span>
         </label>
         <label class="mt-2 inline-flex items-center">
           <!-- nofollow -->
           <input v-model="rel" type="checkbox" />
-          <span class="ml-2 text-sm text-gray-500">
+          <span class="text-foreground-muted ml-2 text-sm">
             {{ i18n.global.t("editor.extensions.link.nofollow") }}
           </span>
         </label>

@@ -333,7 +333,6 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
           <VButton
             v-permission="['system:menus:manage']"
             color="primary"
-            size="sm"
             class="shrink-0"
             :disabled="!selectedMenu"
             @click="menuItemEditingModal = true"

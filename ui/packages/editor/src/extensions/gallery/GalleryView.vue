@@ -240,13 +240,13 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
     as="div"
     class="mt-2 p-0.5"
     :class="{
-      'ring-primary rounded ring-2': selected,
+      'ring-primary rounded-md ring-2': selected,
     }"
     @click="handleSetFocus"
   >
     <div
       v-if="images.length === 0"
-      class="relative flex h-full items-center justify-center rounded-md border border-gray-200 bg-gray-50 before:pb-[62.5%]"
+      class="border-border bg-surface-subtle relative flex h-full items-center justify-center rounded-md border before:pb-[62.5%]"
     >
       <VSpace>
         <VButton
