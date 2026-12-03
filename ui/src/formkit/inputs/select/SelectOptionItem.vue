@@ -13,14 +13,14 @@ const handleIconLoadError = (event: Event) => {
 
 <template>
   <div
-    class="flex min-h-[var(--ui-control-height-md)] w-full items-center gap-3 rounded px-[var(--ui-control-padding-x-md)] py-1.5"
+    class="flex min-h-[var(--ui-control-height-md)] w-full items-center gap-3 rounded-sm px-[var(--ui-control-padding-x-md)] py-1.5"
   >
     <img
       v-if="option.icon"
       :src="option.icon"
       alt=""
       aria-hidden="true"
-      class="shrink-0 rounded object-contain"
+      class="shrink-0 rounded-sm object-contain"
       :class="option.description ? 'h-8 w-8' : 'h-5 w-5'"
       loading="lazy"
       referrerpolicy="no-referrer"
