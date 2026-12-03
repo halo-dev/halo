@@ -1,0 +1,51 @@
+/*
+ * Public content tokens.
+ *
+ * Defaults are intentionally neutral: text and headings inherit the host,
+ * while borders, surfaces and muted text use theme-agnostic gray values.
+ * Themes and Halo integrations should remap these tokens.
+ */
+@layer components {
+  :is(.halo-content, .markdown-body) {
+    --halo-content-font-sans:
+      ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+      "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --halo-content-font-mono:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+    --halo-content-font-size: 1rem;
+    --halo-content-line-height: 1.75;
+    --halo-content-text: inherit;
+    --halo-content-heading: inherit;
+    --halo-content-muted: #6b7280;
+    --halo-content-link: #2563eb;
+    --halo-content-link-hover: #1d4ed8;
+    --halo-content-border: rgb(128 128 128 / 0.28);
+    --halo-content-surface: rgb(128 128 128 / 0.08);
+    --halo-content-surface-subtle: rgb(128 128 128 / 0.05);
+    --halo-content-code-bg: rgb(128 128 128 / 0.12);
+    --halo-content-code-text: inherit;
+    --halo-content-mark-bg: rgb(250 204 21 / 0.35);
+    --halo-content-mark-text: inherit;
+    --halo-content-focus: #3b82f6;
+    --halo-content-selection-bg: rgb(59 130 246 / 0.25);
+    --halo-content-radius: 0.375rem;
+    --halo-content-image-radius: var(--halo-content-radius);
+    --halo-content-paragraph-gap: 1em;
+    --halo-content-heading-gap: 1.5em;
+    --halo-content-block-gap: 1em;
+    --halo-content-list-indent: 1.75em;
+    --halo-content-table-cell-padding: 0.5em 0.75em;
+  }
+
+  .halo-content-sm {
+    --halo-content-font-size: 0.875rem;
+    --halo-content-line-height: 1.6;
+    --halo-content-paragraph-gap: 0.5em;
+    --halo-content-heading-gap: 1em;
+    --halo-content-block-gap: 0.5em;
+    --halo-content-list-indent: 1.5em;
+    --halo-content-table-cell-padding: 0.375em 0.625em;
+    --halo-content-radius: 0.25rem;
+  }
+}

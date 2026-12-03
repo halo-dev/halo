@@ -18,16 +18,9 @@ const content = computed(() => {
 
 <template>
   <VScrollArea class="h-full w-full">
-    <div class="markdown-body h-full w-full p-2 text-sm" v-html="content"></div>
+    <div
+      class="halo-content halo-content-sm h-full w-full p-2"
+      v-html="content"
+    ></div>
   </VScrollArea>
 </template>
-
-<style scoped>
-.markdown-body :deep(ul) {
-  list-style: disc !important;
-}
-
-.markdown-body :deep(ol) {
-  list-style: decimal !important;
-}
-</style>

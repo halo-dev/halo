@@ -1,0 +1,567 @@
+/*
+ * @halo-dev/content-css
+ *
+ * Structure inspired by github-markdown-css 5.9.0 (MIT):
+ * https://github.com/sindresorhus/github-markdown-css
+ * Rewritten for Halo's content model and design tokens.
+ *
+ * Everything is scoped to .halo-content. .markdown-body is a temporary
+ * migration alias and will be removed in the next major version.
+ *
+ * If the host uses Tailwind CSS, load this file after Tailwind so the
+ * `components` layer is already ordered before `utilities`. Utility classes
+ * can then override content defaults without !important.
+ */
+@import "./tokens.css";
+@import "./tokens-dark.css";
+
+@layer components {
+  :is(.halo-content, .markdown-body) {
+    box-sizing: border-box;
+    color: var(--halo-content-text);
+    font-family: var(--halo-content-font-sans);
+    font-size: var(--halo-content-font-size);
+    line-height: var(--halo-content-line-height);
+    overflow-wrap: break-word;
+    text-size-adjust: 100%;
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    a {
+      color: var(--halo-content-link);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    a:hover {
+      color: var(--halo-content-link-hover);
+    }
+
+    a:not([href]) {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a:focus-visible,
+    summary:focus-visible,
+    input[type="checkbox"]:focus-visible {
+      outline: 2px solid var(--halo-content-focus);
+      outline-offset: 2px;
+    }
+
+    abbr[title] {
+      text-decoration: underline dotted;
+      cursor: help;
+    }
+
+    b,
+    strong {
+      font-weight: 600;
+    }
+
+    dfn {
+      font-style: italic;
+    }
+
+    em,
+    i {
+      font-style: italic;
+    }
+
+    small {
+      font-size: 0.875em;
+    }
+
+    mark {
+      padding: 0.1em 0.2em;
+      color: var(--halo-content-mark-text);
+      background: var(--halo-content-mark-bg);
+      border-radius: 0.2em;
+    }
+
+    sub,
+    sup {
+      position: relative;
+      font-size: 75%;
+      line-height: 0;
+      vertical-align: baseline;
+    }
+
+    sub {
+      bottom: -0.25em;
+    }
+
+    sup {
+      top: -0.5em;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      margin-top: var(--halo-content-heading-gap);
+      margin-bottom: 0.5em;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--halo-content-heading);
+    }
+
+    h1 {
+      padding-bottom: 0.3em;
+      font-size: 2em;
+      border-bottom: 1px solid var(--halo-content-border);
+    }
+
+    h2 {
+      padding-bottom: 0.3em;
+      font-size: 1.5em;
+      border-bottom: 1px solid var(--halo-content-border);
+    }
+
+    h3 {
+      font-size: 1.25em;
+    }
+
+    h4 {
+      font-size: 1em;
+    }
+
+    h5 {
+      font-size: 0.875em;
+    }
+
+    h6 {
+      font-size: 0.85em;
+      color: var(--halo-content-muted);
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: var(--halo-content-paragraph-gap);
+    }
+
+    blockquote {
+      margin: 0 0 var(--halo-content-block-gap);
+      padding: 0 1em;
+      color: var(--halo-content-muted);
+      border-left: 0.25em solid var(--halo-content-border);
+    }
+
+    blockquote > :first-child {
+      margin-top: 0;
+    }
+
+    blockquote > :last-child {
+      margin-bottom: 0;
+    }
+
+    ul,
+    ol {
+      margin: 0 0 var(--halo-content-block-gap);
+      padding-left: var(--halo-content-list-indent);
+    }
+
+    ul {
+      list-style: disc;
+    }
+
+    ul ul {
+      list-style: circle;
+    }
+
+    ul ul ul {
+      list-style: square;
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    ul ol,
+    ol ol {
+      list-style: lower-alpha;
+    }
+
+    ul ul ol,
+    ul ol ol,
+    ol ul ol,
+    ol ol ol {
+      list-style: lower-roman;
+    }
+
+    ul ul,
+    ul ol,
+    ol ul,
+    ol ol {
+      margin-bottom: 0;
+    }
+
+    li + li {
+      margin-top: 0.25em;
+    }
+
+    li > p {
+      margin-top: 0.5em;
+      margin-bottom: 0.5em;
+    }
+
+    li > p:first-child {
+      margin-top: 0;
+    }
+
+    li > p:last-child {
+      margin-bottom: 0;
+    }
+
+    li::marker {
+      color: var(--halo-content-muted);
+    }
+
+    dl {
+      margin: 0 0 var(--halo-content-block-gap);
+    }
+
+    dt {
+      margin-top: 1em;
+      font-weight: 600;
+    }
+
+    dd {
+      margin-left: 0;
+      padding-left: 1em;
+    }
+
+    hr {
+      height: 0;
+      margin: 1.5em 0;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--halo-content-border);
+    }
+
+    code,
+    kbd,
+    samp,
+    pre {
+      font-family: var(--halo-content-font-mono);
+    }
+
+    code,
+    kbd,
+    samp {
+      font-size: 0.875em;
+    }
+
+    code {
+      padding: 0.2em 0.4em;
+      color: var(--halo-content-code-text);
+      overflow-wrap: anywhere;
+      background: var(--halo-content-code-bg);
+      border-radius: 0.25em;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 0.2em 0.4em;
+      line-height: 1;
+      color: var(--halo-content-text);
+      vertical-align: middle;
+      background: var(--halo-content-surface);
+      border: 1px solid var(--halo-content-border);
+      border-bottom-width: 2px;
+      border-radius: 0.25em;
+    }
+
+    pre {
+      margin: 0 0 var(--halo-content-block-gap);
+      padding: 1em;
+      overflow: auto;
+      font-size: 0.875em;
+      line-height: 1.6;
+      color: var(--halo-content-code-text);
+      tab-size: 2;
+      background: var(--halo-content-code-bg);
+      border-radius: var(--halo-content-radius);
+    }
+
+    pre code {
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+      overflow-wrap: normal;
+      white-space: pre;
+      background: transparent;
+      border-radius: 0;
+    }
+
+    pre code br {
+      display: initial;
+    }
+
+    table {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 0 var(--halo-content-block-gap);
+      font-variant-numeric: tabular-nums;
+      border-spacing: 0;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: var(--halo-content-table-cell-padding);
+      text-align: left;
+      vertical-align: top;
+      border: 1px solid var(--halo-content-border);
+    }
+
+    th {
+      font-weight: 600;
+      background: var(--halo-content-surface);
+    }
+
+    tbody tr:nth-child(2n) {
+      background: var(--halo-content-surface-subtle);
+    }
+
+    th > :last-child,
+    td > :last-child {
+      margin-bottom: 0;
+    }
+
+    .halo-table-wrapper {
+      max-width: 100%;
+      margin: 0 0 var(--halo-content-block-gap);
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-inline: contain;
+    }
+
+    .halo-table-wrapper > table {
+      display: table;
+      margin-bottom: 0;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      border-style: none;
+      border-radius: var(--halo-content-image-radius);
+    }
+
+    img[align="left"] {
+      padding-right: 20px;
+    }
+
+    img[align="right"] {
+      padding-left: 20px;
+    }
+
+    video,
+    audio {
+      max-width: 100%;
+    }
+
+    video {
+      height: auto;
+      border-radius: var(--halo-content-image-radius);
+    }
+
+    iframe {
+      max-width: 100%;
+      border: 0;
+    }
+
+    figure {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0 0 var(--halo-content-block-gap);
+      max-width: 100%;
+    }
+
+    figure > img,
+    figure > video {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    figcaption {
+      width: 100%;
+      margin-top: 0.5em;
+      font-size: 0.875em;
+      line-height: 1.5;
+      color: var(--halo-content-muted);
+      text-align: center;
+    }
+
+    details {
+      margin: 0 0 var(--halo-content-block-gap);
+      padding: 0.5em 0.75em;
+      border: 1px solid var(--halo-content-border);
+      border-radius: var(--halo-content-radius);
+    }
+
+    details > summary {
+      padding: 0.25em 0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    details[open] > summary {
+      margin-bottom: 0.5em;
+    }
+
+    details > :not(summary) {
+      margin-top: 0.5em;
+      margin-bottom: 0.5em;
+    }
+
+    details > :last-child {
+      margin-bottom: 0;
+    }
+
+    details details {
+      margin-block: 0.5em;
+    }
+
+    .columns {
+      margin: 0 0 var(--halo-content-block-gap);
+    }
+
+    .column {
+      min-width: 0;
+    }
+
+    .column > :first-child {
+      margin-top: 0;
+    }
+
+    .column > :last-child {
+      margin-bottom: 0;
+    }
+
+    [data-type="gallery"] {
+      margin: 0 0 var(--halo-content-block-gap);
+    }
+
+    [data-type="gallery"] [data-type="gallery-group"] {
+      min-width: 0;
+    }
+
+    [data-type="gallery"] [data-aspect-ratio] {
+      overflow: hidden;
+      border-radius: var(--halo-content-image-radius);
+    }
+
+    [data-type="gallery-image"] {
+      display: block;
+      border-radius: 0;
+    }
+
+    ul[data-type="taskList"] {
+      padding-left: 0;
+      list-style: none;
+    }
+
+    ul[data-type="taskList"] li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5em;
+    }
+
+    ul[data-type="taskList"] li + li {
+      margin-top: 0.25em;
+    }
+
+    ul[data-type="taskList"] li > label {
+      flex: none;
+      margin-top: 0.35em;
+    }
+
+    ul[data-type="taskList"] li > div {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    ul[data-type="taskList"] li p {
+      margin: 0;
+    }
+
+    ul[data-type="taskList"] input[type="checkbox"] {
+      margin: 0;
+      accent-color: var(--halo-content-link);
+    }
+
+    .task-list-item {
+      list-style: none;
+    }
+
+    .task-list-item label {
+      font-weight: 400;
+    }
+
+    .task-list-item.enabled label {
+      cursor: pointer;
+    }
+
+    .task-list-item + .task-list-item {
+      margin-top: 0.25em;
+    }
+
+    .task-list-item .handle {
+      display: none;
+    }
+
+    .task-list-item-checkbox {
+      margin: 0 0.2em 0.25em -1.4em;
+      vertical-align: middle;
+    }
+
+    .footnotes {
+      margin-top: 1.5em;
+      padding-top: 1em;
+      font-size: 0.875em;
+      color: var(--halo-content-muted);
+      border-top: 1px solid var(--halo-content-border);
+    }
+
+    .footnotes ol {
+      padding-left: 1.25em;
+    }
+
+    input {
+      font: inherit;
+    }
+  }
+
+  :is(.halo-content, .markdown-body)::selection {
+    background: var(--halo-content-selection-bg);
+  }
+
+  .halo-content-sm h1,
+  .halo-content-sm h2 {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}

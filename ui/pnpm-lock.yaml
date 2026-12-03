@@ -376,6 +376,9 @@ importers:
       '@halo-dev/console-shared':
         specifier: workspace:*
         version: link:packages/console-shared
+      '@halo-dev/content-css':
+        specifier: workspace:*
+        version: link:packages/content-css
       '@halo-dev/design-tokens':
         specifier: workspace:*
         version: link:packages/design-tokens
@@ -784,6 +787,8 @@ importers:
 
   packages/console-shared: {}
 
+  packages/content-css: {}
+
   packages/design-tokens: {}
 
   packages/editor:
@@ -797,6 +802,9 @@ importers:
       '@halo-dev/components':
         specifier: workspace:*
         version: link:../components
+      '@halo-dev/content-css':
+        specifier: workspace:*
+        version: link:../content-css
       '@halo-dev/ui-shared':
         specifier: workspace:*
         version: link:../shared

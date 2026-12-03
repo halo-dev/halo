@@ -1,0 +1,21 @@
+/*
+ * Default dark content tokens.
+ *
+ * Activated when the host or the content element uses data-theme="dark"
+ * or the dark class. Text and headings still inherit the host color.
+ */
+@layer components {
+  :where([data-theme="dark"], .dark) :is(.halo-content, .markdown-body),
+  :is(.halo-content, .markdown-body):where([data-theme="dark"], .dark) {
+    --halo-content-muted: #9ca3af;
+    --halo-content-link: #60a5fa;
+    --halo-content-link-hover: #93c5fd;
+    --halo-content-border: rgb(255 255 255 / 0.16);
+    --halo-content-surface: rgb(255 255 255 / 0.06);
+    --halo-content-surface-subtle: rgb(255 255 255 / 0.04);
+    --halo-content-code-bg: rgb(255 255 255 / 0.1);
+    --halo-content-mark-bg: rgb(250 204 21 / 0.25);
+    --halo-content-focus: #60a5fa;
+    --halo-content-selection-bg: rgb(96 165 250 / 0.3);
+  }
+}

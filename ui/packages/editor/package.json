@@ -40,6 +40,7 @@
     "@floating-ui/dom": "^1.8.0",
     "@halo-dev/api-client": "workspace:*",
     "@halo-dev/components": "workspace:*",
+    "@halo-dev/content-css": "workspace:*",
     "@halo-dev/ui-shared": "workspace:*",
     "@tiptap/core": "catalog:",
     "@tiptap/extension-audio": "catalog:",

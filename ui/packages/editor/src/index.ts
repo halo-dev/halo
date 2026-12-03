@@ -1,6 +1,6 @@
-import "./styles/markdown.css";
-import "./styles/index.css";
 import "./styles/tailwind.css";
+import "@halo-dev/content-css/content.css";
+import "./styles/index.css";
 
 export * from "./components";
 export * from "./composables/use-halo-keyboard-shortcut";
