@@ -1142,6 +1142,7 @@
   "core.common.devices.tablet": "Tablet",
   "core.common.devices.phone": "Phone",
   "core.common.buttons.save": "Save",
+  "core.common.buttons.save_only": "Save only",
   "core.common.buttons.close": "Close",
   "core.common.buttons.open_in_new_window": "Open in new window",
   "core.common.buttons.save_and_continue": "Save and keep adding",

@@ -948,6 +948,7 @@
   "core.common.devices.tablet": "Tableta",
   "core.common.devices.phone": "Teléfono",
   "core.common.buttons.save": "Guardar",
+  "core.common.buttons.save_only": "Solo guardar",
   "core.common.buttons.close": "Cerrar",
   "core.common.buttons.open_in_new_window": "Abrir en una ventana nueva",
   "core.common.buttons.save_and_continue": "Guardar y seguir añadiendo",
