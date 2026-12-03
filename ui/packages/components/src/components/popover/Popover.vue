@@ -333,7 +333,7 @@ defineExpose({
      arrow opens into the panel. Every placement rotates the wrapper, so a
      local -Y shift always points at the panel. */
   transform: translateY(-1px);
-  @apply fill-white stroke-gray-200;
+  @apply fill-surface-elevated stroke-border;
 }
 
 @keyframes v-popover-fade-in {

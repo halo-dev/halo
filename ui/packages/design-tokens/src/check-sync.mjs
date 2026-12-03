@@ -144,6 +144,11 @@ const banned = [
     message: "use ring-surface instead of ring-white",
   },
   {
+    pattern: /\b(?:fill|stroke)-(?:white|black|gray-\d{2,3})\b/,
+    message:
+      "use a semantic fill/stroke token (for example fill-surface-elevated or stroke-border), or mark deliberate content colors with design-token-allow",
+  },
+  {
     pattern: /#(?:[0-9a-f]{3}|[0-9a-f]{6})\b/i,
     message:
       "use a design token instead of a raw hex color, or mark user content with design-token-allow",
