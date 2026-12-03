@@ -28,7 +28,7 @@ const selectClassification = {
   label: textClassification.label,
   wrapper: textClassification.wrapper,
   inner:
-    "group/select min-h-[var(--ui-control-height-md)] inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
+    "group/select bg-surface min-h-[var(--ui-control-height-md)] inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
   input: "py-0",
 };
 

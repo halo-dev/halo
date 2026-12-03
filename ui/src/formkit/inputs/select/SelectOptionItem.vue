@@ -27,12 +27,12 @@ const handleIconLoadError = (event: Event) => {
       @error="handleIconLoadError"
     />
     <span class="min-w-0 flex-1">
-      <span class="block truncate text-sm leading-5 text-gray-900">
+      <span class="block truncate text-sm leading-5 text-inherit">
         {{ option.label }}
       </span>
       <span
         v-if="option.description"
-        class="block truncate text-xs leading-4 text-gray-500"
+        class="text-foreground-muted block truncate text-xs leading-4"
       >
         {{ option.description }}
       </span>
