@@ -461,5 +461,7 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
 }
 :deep(.he-tree-drag-placeholder) {
   height: 60px;
+  border: 1px dashed var(--ui-color-primary);
+  background-color: var(--ui-color-primary-soft);
 }
 </style>

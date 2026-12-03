@@ -1,5 +1,6 @@
 import nprogress from "nprogress";
 import "nprogress/nprogress.css";
+import "./process-bar.css";
 import type { Router } from "vue-router";
 
 nprogress.configure({
