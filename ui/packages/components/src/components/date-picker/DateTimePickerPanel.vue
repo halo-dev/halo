@@ -107,9 +107,9 @@ function onTimeUpdate(value?: string) {
       @update:model-value="onDateUpdate"
     />
     <div
-      class="mt-2 flex items-center justify-between gap-4 border-t border-gray-100 pt-3"
+      class="border-border mt-2 flex items-center justify-between gap-4 border-t pt-3"
     >
-      <span class="text-sm text-gray-500">{{ timeLabelText }}</span>
+      <span class="text-foreground-muted text-sm">{{ timeLabelText }}</span>
       <TimeField
         :model-value="selectedTime"
         :locale="locale"

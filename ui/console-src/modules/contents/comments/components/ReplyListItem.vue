@@ -265,7 +265,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedReply>(
   />
   <VEntity
     v-bind="$attrs"
-    class="border-l border-dashed !border-gray-200"
+    class="!border-border border-l border-dashed"
     :class="{ 'animate-breath': isHoveredReply }"
   >
     <template #start>
@@ -283,14 +283,14 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedReply>(
               >
                 {{ $t("core.comment.list.fields.private") }}
               </VTag>
-              <span class="text-sm whitespace-nowrap text-gray-900">
+              <span class="text-foreground text-sm whitespace-nowrap">
                 {{ $t("core.comment.text.replied_below") }}
               </span>
             </div>
             <div>
               <a
                 v-if="quoteReply"
-                class="mr-1 inline-flex flex-row items-center gap-1 rounded bg-slate-100 px-1 py-0.5 text-xs font-medium text-slate-700 hover:bg-slate-200 hover:text-slate-800 hover:underline"
+                class="bg-surface-muted text-foreground-secondary hover:text-foreground mr-1 inline-flex flex-row items-center gap-1 rounded px-1 py-0.5 text-xs font-medium hover:underline"
                 href="javascript:void(0)"
                 @mouseenter="handleShowQuoteReply(true)"
                 @mouseleave="handleShowQuoteReply(false)"
@@ -304,7 +304,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedReply>(
             <HasPermission :permissions="['system:comments:manage']">
               <div class="flex items-center gap-3 text-xs">
                 <span
-                  class="cursor-pointer text-gray-700 select-none hover:text-gray-900"
+                  class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
                   @click="replyModal = true"
                 >
                   {{ $t("core.comment.operations.reply.button") }}
