@@ -249,7 +249,7 @@ watch([() => props.page, totalPages], clampPage);
 @reference "../../styles/tailwind.css";
 
 .pagination {
-  @apply bg-surface flex flex-1 items-center gap-2;
+  @apply flex flex-1 items-center gap-2;
 
   .pagination__total {
     @apply hidden text-sm text-gray-500 sm:block;

@@ -298,7 +298,7 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
           v-if="hasClearable"
           type="button"
           :aria-label="$t('core.common.buttons.clear')"
-          class="focus-visible:ring-ring hidden h-6 w-6 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors group-focus-within/select:inline-flex group-hover/select:inline-flex hover:text-gray-700 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
+          class="focus-visible:ring-ring hidden h-6 w-6 cursor-pointer items-center justify-center rounded-sm text-gray-500 transition-colors group-focus-within/select:inline-flex group-hover/select:inline-flex hover:text-gray-700 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
           @click.stop="clearAllSelectedOptions"
         >
           <IconCloseCircle class="h-4 w-4" aria-hidden="true" />

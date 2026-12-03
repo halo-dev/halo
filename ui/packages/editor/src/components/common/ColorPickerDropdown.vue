@@ -91,7 +91,7 @@ function onColorChange(color: Payload) {
       >
         <div class="p-1">
           <div
-            class="flex cursor-pointer items-center justify-between rounded p-1 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+            class="flex cursor-pointer items-center justify-between rounded-sm p-1 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900"
           >
             <div class="inline-flex items-center gap-2">
               <MingcutePaletteLine />

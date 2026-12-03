@@ -1,6 +1,11 @@
 <script lang="ts" setup>
 import type { Menu } from "@halo-dev/api-client";
-import { IconMore, VDropdown, VDropdownItem } from "@halo-dev/components";
+import {
+  IconMore,
+  VButton,
+  VDropdown,
+  VDropdownItem,
+} from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { computed } from "vue";
 
@@ -31,13 +36,11 @@ const isPrimary = computed(
 
 <template>
   <VDropdown v-if="menu && canManage">
-    <button
-      type="button"
-      class="rounded-base focus-visible:ring-ring h-control-md w-control-md inline-flex shrink-0 cursor-pointer items-center justify-center text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden"
-      :aria-label="$t('core.menu.operations.menu_actions')"
-    >
-      <IconMore class="h-4 w-4" />
-    </button>
+    <VButton variant="ghost" :label="$t('core.menu.operations.menu_actions')">
+      <template #icon>
+        <IconMore />
+      </template>
+    </VButton>
     <template #popper>
       <VDropdownItem v-if="!isPrimary" @click="emit('set-primary')">
         {{ $t("core.menu.operations.set_primary.button") }}
