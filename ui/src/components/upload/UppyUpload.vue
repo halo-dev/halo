@@ -347,10 +347,9 @@ onUnmounted(() => {
 
 <template>
   <dashboard
-    class="w-full"
+    class="halo-uppy-upload w-full"
     :uppy="uppy"
     :props="{
-      theme: 'light',
       disabled: disabled,
       note: note,
       width,
@@ -360,3 +359,137 @@ onUnmounted(() => {
     }"
   />
 </template>
+
+<style>
+.halo-uppy-upload {
+  color: var(--ui-color-foreground);
+}
+
+.halo-uppy-upload .uppy-Root,
+.halo-uppy-upload .uppy-Dashboard {
+  color: var(--ui-color-foreground);
+}
+
+.halo-uppy-upload .uppy-Dashboard-inner {
+  color: var(--ui-color-foreground);
+  background-color: var(--ui-color-surface);
+  border-color: var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+}
+
+.halo-uppy-upload .uppy-DashboardContent-bar {
+  background-color: var(--ui-color-surface);
+  border-bottom-color: var(--ui-color-border);
+}
+
+.halo-uppy-upload .uppy-DashboardContent-panel {
+  background-color: var(--ui-color-surface);
+}
+
+.halo-uppy-upload .uppy-DashboardContent-title,
+.halo-uppy-upload .uppy-Dashboard-AddFiles-title,
+.halo-uppy-upload .uppy-Dashboard-Item-name,
+.halo-uppy-upload .uppy-StatusBar-statusPrimary {
+  color: var(--ui-color-foreground);
+}
+
+.halo-uppy-upload .uppy-Dashboard-note,
+.halo-uppy-upload .uppy-Dashboard-Item-status,
+.halo-uppy-upload .uppy-Dashboard-Item-author,
+.halo-uppy-upload .uppy-Dashboard-poweredBy,
+.halo-uppy-upload .uppy-StatusBar-statusSecondary {
+  color: var(--ui-color-foreground-muted);
+}
+
+.halo-uppy-upload .uppy-Dashboard-browse,
+.halo-uppy-upload .uppy-DashboardContent-back,
+.halo-uppy-upload .uppy-DashboardContent-addMore,
+.halo-uppy-upload .uppy-DashboardTab-iconMyDevice,
+.halo-uppy-upload .uppy-StatusBar-actionBtn--retry {
+  color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-Dashboard-browse:hover,
+.halo-uppy-upload .uppy-Dashboard-browse:focus {
+  border-bottom-color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-DashboardTab {
+  border-bottom-color: var(--ui-color-border);
+}
+
+.halo-uppy-upload .uppy-DashboardTab-btn {
+  color: var(--ui-color-foreground-secondary);
+}
+
+.halo-uppy-upload .uppy-DashboardTab-btn:hover,
+.halo-uppy-upload .uppy-DashboardTab-btn:active,
+.halo-uppy-upload .uppy-DashboardTab-btn:focus {
+  background-color: var(--ui-color-surface-muted);
+}
+
+.halo-uppy-upload .uppy-DashboardTab-inner,
+.halo-uppy-upload .uppy-Dashboard-Item-previewInnerWrap,
+.halo-uppy-upload .uppy-Dashboard-Item-statusSize {
+  background-color: var(--ui-color-surface-elevated);
+}
+
+.halo-uppy-upload .uppy-Dashboard-Item-statusSize {
+  box-shadow: none;
+}
+
+.halo-uppy-upload .uppy-Dashboard-AddFiles {
+  border-color: var(--ui-color-border-strong);
+}
+
+.halo-uppy-upload .uppy-Dashboard-dropFilesHereHint {
+  color: var(--ui-color-foreground-muted);
+  border-color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-Dashboard-Item {
+  border-bottom-color: var(--ui-color-border);
+}
+
+.halo-uppy-upload .uppy-Dashboard-AddFilesPanel {
+  background-color: var(--ui-color-surface);
+  background-image: linear-gradient(
+    0deg,
+    var(--ui-color-surface) 35%,
+    color-mix(in oklab, var(--ui-color-surface) 85%, transparent) 100%
+  );
+}
+
+.halo-uppy-upload .uppy-StatusBar,
+.halo-uppy-upload .uppy-StatusBar:not([aria-hidden="true"]).is-waiting {
+  color: var(--ui-color-foreground);
+  background-color: var(--ui-color-surface);
+  border-top-color: var(--ui-color-border);
+}
+
+.halo-uppy-upload .uppy-StatusBar-progress {
+  background-color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-Dashboard-Item-action,
+.halo-uppy-upload .uppy-Dashboard-Item-progressIndicator {
+  color: var(--ui-color-foreground-muted);
+}
+
+.halo-uppy-upload .uppy-StatusBar.is-waiting .uppy-StatusBar-actionBtn--upload {
+  color: var(--ui-color-primary-foreground);
+  background-color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload
+  .uppy-StatusBar.is-waiting
+  .uppy-StatusBar-actionBtn--upload:hover {
+  background-color: var(--ui-color-primary-hover);
+}
+
+.halo-uppy-upload
+  .uppy-StatusBar.is-waiting
+  .uppy-StatusBar-actionBtn--upload.uppy-StatusBar-actionBtn--disabled:hover {
+  background-color: var(--ui-color-primary);
+}
+</style>
