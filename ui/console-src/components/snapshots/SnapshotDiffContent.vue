@@ -287,15 +287,15 @@ const handleDiffScroll = () => {
           <VDropdown :triggers="['hover']">
             <IconInformation class="size-4" />
             <template #popper>
-              <div class="w-52">
+              <div class="w-52 p-2">
                 <ul class="flex flex-col gap-2">
-                  <li class="rounded bg-[#ffe6e6] px-1 py-0.5 line-through">
+                  <li class="rounded bg-[#ffe6e6] px-2 py-1 line-through">
                     {{ $t("core.snapshots.diff_mode.legend.removed") }}
                   </li>
-                  <li class="rounded bg-[#e6ffe6] px-1 py-0.5">
+                  <li class="rounded bg-[#e6ffe6] px-2 py-1">
                     {{ $t("core.snapshots.diff_mode.legend.added") }}
                   </li>
-                  <li class="rounded bg-[#e6f2ff] px-1 py-0.5">
+                  <li class="rounded bg-[#e6f2ff] px-2 py-1">
                     {{ $t("core.snapshots.diff_mode.legend.modified") }}
                   </li>
                 </ul>
