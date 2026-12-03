@@ -219,8 +219,8 @@ const handleMouseover = (event: MouseEvent) => {
         class="select-option-item"
         :option="option"
         :class="{
-          'bg-zinc-100': !isDisabled(option) && selectedIndex === index,
-          'selected !bg-zinc-200/60':
+          'bg-surface-muted': !isDisabled(option) && selectedIndex === index,
+          'selected !bg-primary-soft text-primary-strong':
             selectedValues && selectedValues.includes(option.value),
           'cursor-not-allowed opacity-25': isDisabled(option),
         }"
