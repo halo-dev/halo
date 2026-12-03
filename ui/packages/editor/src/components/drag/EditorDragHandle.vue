@@ -425,7 +425,7 @@ const sortDragButtonItems = (items: DragButtonType[]): DragButtonType[] => {
           },
         }"
         type="button"
-        class="flex size-6 rounded-md p-0.5 hover:bg-gray-100"
+        class="hover:bg-surface-muted flex size-6 rounded-md p-0.5"
         @click="handleInsertBlock"
       >
         <MaterialSymbolsAddRounded class="size-5" />
@@ -448,7 +448,7 @@ const sortDragButtonItems = (items: DragButtonType[]): DragButtonType[] => {
             },
           }"
           type="button"
-          class="flex rounded-md p-0.5 hover:bg-gray-100"
+          class="hover:bg-surface-muted flex rounded-md p-0.5"
           @click="showMenu = true"
         >
           <MaterialSymbolsDragIndicator class="size-5" />
