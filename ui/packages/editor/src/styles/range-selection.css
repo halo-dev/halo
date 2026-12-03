@@ -31,7 +31,7 @@
 
     &.column {
       &::after {
-        border-radius: 5px;
+        border-radius: var(--ui-radius-sm);
       }
     }
   }
