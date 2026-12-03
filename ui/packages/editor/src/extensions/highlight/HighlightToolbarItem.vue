@@ -33,7 +33,7 @@ function handleUnsetColor() {
     <template #prefix>
       <div class="p-1">
         <div
-          class="flex cursor-pointer items-center gap-2 rounded p-1 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+          class="flex cursor-pointer items-center gap-2 rounded-sm p-1 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900"
           @click="handleUnsetColor"
         >
           <div class="inline-flex items-center gap-2">
@@ -46,7 +46,7 @@ function handleUnsetColor() {
       </div>
       <div class="p-1">
         <div
-          class="flex cursor-pointer items-center gap-2 rounded p-1 hover:bg-gray-100"
+          class="flex cursor-pointer items-center gap-2 rounded-sm p-1 hover:bg-gray-100"
           @click="handleSetColor()"
         >
           <div

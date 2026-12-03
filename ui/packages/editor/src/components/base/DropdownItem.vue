@@ -41,7 +41,7 @@ function handleClick(e: MouseEvent) {
       { 'px-3': !$slots.icon },
       { 'px-1.5': !!$slots.icon },
     ]"
-    class="dropdown-item group my-1.5 flex min-h-[var(--ui-control-height-md)] w-full cursor-pointer flex-row items-center gap-3 rounded py-1 text-left transition-colors first:mt-0 last:mb-0 focus-visible:bg-gray-100 focus-visible:outline-hidden"
+    class="dropdown-item group my-1.5 flex min-h-[var(--ui-control-height-md)] w-full cursor-pointer flex-row items-center gap-3 rounded-sm py-1 text-left transition-colors first:mt-0 last:mb-0 focus-visible:bg-gray-100 focus-visible:outline-hidden"
     @click="handleClick"
   >
     <MingcuteCheckLine
@@ -53,7 +53,7 @@ function handleClick(e: MouseEvent) {
 
     <div
       v-if="$slots.icon"
-      class="size-7 flex-none rounded bg-gray-100 p-1.5 [&>svg]:size-full"
+      class="size-7 flex-none rounded-sm bg-gray-100 p-1.5 [&>svg]:size-full"
       :class="{
         'group-hover:bg-surface': !disabled,
       }"
