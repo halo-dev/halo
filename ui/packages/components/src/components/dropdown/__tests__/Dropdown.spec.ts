@@ -919,6 +919,64 @@ describe("Dropdown", () => {
     wrapper.unmount();
   }, 20_000);
 
+  it("keeps a nested dropdown open when the parent menu content takes focus back", async () => {
+    const wrapper = mount(VDropdown, {
+      slots: {
+        default: () =>
+          h(
+            "button",
+            { type: "button", "data-testid": "parent-trigger" },
+            "Parent"
+          ),
+        popper: () => [
+          h(
+            VDropdown,
+            { triggers: ["click"] },
+            {
+              default: () =>
+                h(
+                  VDropdownItem,
+                  { "data-testid": "nested-trigger" },
+                  () => "More actions"
+                ),
+              popper: () => [
+                h(
+                  VDropdownItem,
+                  { "data-testid": "nested-item" },
+                  () => "Nested action"
+                ),
+              ],
+            }
+          ),
+        ],
+      },
+      attachTo: document.body,
+    });
+
+    await wrapper.get("[data-testid='parent-trigger']").trigger("click");
+    await settle();
+    await flushTimers();
+
+    const nestedTrigger = document.body.querySelector<HTMLElement>(
+      "[data-testid='nested-trigger']"
+    );
+
+    expect(nestedTrigger).not.toBeNull();
+    await clickElement(nestedTrigger as HTMLElement);
+    await flushTimers();
+
+    expect(getMenus()).toHaveLength(2);
+
+    // Reka returns focus to the parent menu content when the pointer leaves an
+    // item. The portaled child menu must not treat that as an outside focus.
+    getMenus()[0].focus();
+    await flushTimers();
+
+    expect(getMenus()).toHaveLength(2);
+
+    wrapper.unmount();
+  }, 20_000);
+
   it("opens a nested dropdown once from the keyboard", async () => {
     const wrapper = mount(VDropdown, {
       slots: {
