@@ -7,6 +7,7 @@ import {
 import {
   IconLockPasswordLine,
   VLoading,
+  VPageShell,
   VPageHeader,
 } from "@halo-dev/components";
 import { useQuery } from "@tanstack/vue-query";
@@ -69,31 +70,35 @@ async function onSortUpdate() {
 </script>
 
 <template>
-  <VPageHeader :title="$t('core.identity_authentication.title')">
-    <template #icon>
-      <IconLockPasswordLine />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.identity_authentication.title')">
+        <template #icon>
+          <IconLockPasswordLine />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 space-y-5 md:m-4">
-    <VLoading v-if="isLoading" />
-    <TransitionGroup v-else appear name="fade">
-      <AuthProvidersSection
-        :key="AuthProviderSpecAuthTypeEnum.Form"
-        v-model="formAuthProviders"
-        :title="$t('core.identity_authentication.list.types.form')"
-        :loading="updating"
-        @update="onSortUpdate"
-      />
+    <div class="space-y-5">
+      <VLoading v-if="isLoading" />
+      <TransitionGroup v-else appear name="fade">
+        <AuthProvidersSection
+          :key="AuthProviderSpecAuthTypeEnum.Form"
+          v-model="formAuthProviders"
+          :title="$t('core.identity_authentication.list.types.form')"
+          :loading="updating"
+          @update="onSortUpdate"
+        />
 
-      <AuthProvidersSection
-        v-if="oauth2AuthProviders.length"
-        :key="AuthProviderSpecAuthTypeEnum.Oauth2"
-        v-model="oauth2AuthProviders"
-        :title="$t('core.identity_authentication.list.types.oauth2')"
-        :loading="updating"
-        @update="onSortUpdate"
-      />
-    </TransitionGroup>
-  </div>
+        <AuthProvidersSection
+          v-if="oauth2AuthProviders.length"
+          :key="AuthProviderSpecAuthTypeEnum.Oauth2"
+          v-model="oauth2AuthProviders"
+          :title="$t('core.identity_authentication.list.types.oauth2')"
+          :loading="updating"
+          @update="onSortUpdate"
+        />
+      </TransitionGroup>
+    </div>
+  </VPageShell>
 </template>

@@ -5,6 +5,7 @@ import {
   IconSettings,
   VCard,
   VLoading,
+  VPageShell,
   VPageHeader,
   VTabbar,
 } from "@halo-dev/components";
@@ -97,13 +98,15 @@ const { data: setting } = useQuery({
 provide<Ref<Setting | undefined>>("setting", setting);
 </script>
 <template>
-  <VPageHeader :title="$t('core.setting.title')">
-    <template #icon>
-      <IconSettings />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.setting.title')">
+        <template #icon>
+          <IconSettings />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush overflow="visible">
       <template #header>
         <VTabbar
@@ -121,5 +124,5 @@ provide<Ref<Setting | undefined>>("setting", setting);
         </template>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
 </template>
