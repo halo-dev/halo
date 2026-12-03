@@ -285,13 +285,6 @@ watch(selectedPageNames, (newValue) => {
     </template>
     <template #actions>
       <VButton
-        v-permission="['system:singlepages:view']"
-        :route="{ name: 'DeletedSinglePages' }"
-        size="sm"
-      >
-        {{ $t("core.page.actions.recycle_bin") }}
-      </VButton>
-      <VButton
         v-permission="['system:singlepages:manage']"
         :route="{ name: 'SinglePageEditor' }"
         color="primary"

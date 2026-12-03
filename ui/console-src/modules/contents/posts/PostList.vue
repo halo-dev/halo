@@ -379,16 +379,6 @@ watch(
       <IconBookRead />
     </template>
     <template #actions>
-      <VButton :route="{ name: 'Categories' }" size="sm">
-        {{ $t("core.post.actions.categories") }}
-      </VButton>
-      <VButton :route="{ name: 'Tags' }" size="sm">
-        {{ $t("core.post.actions.tags") }}
-      </VButton>
-      <VButton :route="{ name: 'DeletedPosts' }" size="sm">
-        {{ $t("core.post.actions.recycle_bin") }}
-      </VButton>
-
       <VButton
         v-permission="['system:posts:manage']"
         :route="{ name: 'PostEditor' }"

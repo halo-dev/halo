@@ -18,6 +18,12 @@ export interface MenuItemType {
   name: string;
   path: string;
   mobile?: boolean;
+  /**
+   * Expands the submenu only from its toggle button. When enabled, clicking
+   * the item navigates without toggling, and the item's own route does not
+   * expand it. A child route still expands it.
+   */
+  manualExpand?: boolean;
   icon?: Component;
   meta?: Record<string, unknown>;
   children?: MenuItemType[];
