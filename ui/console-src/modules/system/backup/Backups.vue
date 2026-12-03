@@ -90,7 +90,7 @@ onMounted(async () => {
           :items="tabs.map((item) => ({ id: item.id, label: item.label }))"
           flush
           class="w-full"
-          type="outline"
+          variant="outline"
         ></VTabbar>
       </template>
       <div class="bg-surface">

@@ -287,7 +287,7 @@ watch(
               :items="tabs.map((item) => ({ id: item.id, label: item.label }))"
               flush
               class="w-full"
-              type="outline"
+              variant="outline"
               @change="handleTabChange"
             ></VTabbar>
           </template>

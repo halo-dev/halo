@@ -9,13 +9,26 @@ import {
   useSlots,
   watch,
 } from "vue";
+import { warnDeprecatedProp } from "../../utils/deprecated";
 import { VTabbar } from "./index";
-import type { TabbarItem, TabsDirection, TabsType } from "./types";
+import type {
+  TabbarItem,
+  TabsDirection,
+  TabsSize,
+  TabsType,
+  TabsVariant,
+} from "./types";
 
 const props = withDefaults(
   defineProps<{
     activeId?: number | string;
+    /** Visual variant of the tabs. */
+    variant?: TabsVariant;
+    /**
+     * @deprecated Use `variant` instead. Kept for compatibility until 2.31.
+     */
     type?: TabsType;
+    size?: TabsSize;
     direction?: TabsDirection;
     idKey?: string;
     labelKey?: string;
@@ -23,7 +36,9 @@ const props = withDefaults(
   }>(),
   {
     activeId: undefined,
-    type: "default",
+    variant: undefined,
+    type: undefined,
+    size: "md",
     direction: "row",
     idKey: "id",
     labelKey: "label",
@@ -31,10 +46,18 @@ const props = withDefaults(
   }
 );
 
+if (props.type !== undefined) {
+  warnDeprecatedProp("VTabs", 'the "type" prop', 'Use "variant" instead.');
+}
+
 const emit = defineEmits<{
   (event: "update:activeId", value: number | string): void;
   (event: "change", value: number | string): void;
 }>();
+
+const resolvedVariant = computed<TabsVariant>(() => {
+  return props.variant ?? props.type ?? "default";
+});
 
 const slots = useSlots();
 
@@ -127,7 +150,8 @@ const handleChange = (id: string | number) => {
         :direction="direction"
         :flush="flush"
         :items="tabItems"
-        :type="type"
+        :variant="resolvedVariant"
+        :size="size"
         @change="handleChange"
       />
     </div>

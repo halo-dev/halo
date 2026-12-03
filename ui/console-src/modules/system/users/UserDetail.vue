@@ -284,7 +284,7 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
         v-model:active-id="activeTab"
         :items="tabbarItems"
         class="w-full"
-        type="outline"
+        variant="outline"
       ></VTabbar>
       <div
         class="px-[var(--ui-page-padding-inline)] py-[var(--ui-page-padding-block)]"

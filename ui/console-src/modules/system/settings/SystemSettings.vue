@@ -102,7 +102,7 @@ provide<Ref<Setting | undefined>>("setting", setting);
           :items="tabs.map((item) => ({ id: item.id, label: item.label }))"
           flush
           class="w-full"
-          type="outline"
+          variant="outline"
         ></VTabbar>
       </template>
       <div class="rounded-b-base bg-surface">
