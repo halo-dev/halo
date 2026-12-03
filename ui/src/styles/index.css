@@ -23,3 +23,39 @@
 ::-ms-reveal {
   display: none;
 }
+
+/*
+ * @ckpack/vue-color's Sketch picker is used by both the FormKit color input
+ * and the rich text editor. The vendor styles are injected at runtime, so use
+ * a more specific selector to apply the Halo theme without !important.
+ */
+:root .v-popover-content .vc-sketch {
+  color: var(--ui-color-foreground);
+  background-color: var(--ui-color-surface-elevated);
+  border-radius: var(--ui-radius-md);
+  box-shadow: none;
+}
+
+:root .v-popover-content .vc-sketch-field .vc-input__input {
+  color: var(--ui-color-foreground);
+  background-color: var(--ui-color-surface-muted);
+  box-shadow: inset 0 0 0 1px var(--ui-color-border);
+}
+
+:root .v-popover-content .vc-sketch-field .vc-input__input:focus {
+  box-shadow: inset 0 0 0 1px var(--ui-color-ring);
+}
+
+:root .v-popover-content .vc-sketch-field .vc-input__label {
+  color: var(--ui-color-foreground-muted);
+}
+
+:root .v-popover-content .vc-sketch-presets {
+  border-top-color: var(--ui-color-border);
+}
+
+:root .v-popover-content .vc-sketch-presets-color:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--ui-color-border-strong),
+    0 0 0 2px var(--ui-color-ring);
+}

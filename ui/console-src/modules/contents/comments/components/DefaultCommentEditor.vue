@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import i18n from "@emoji-mart/data/i18n/zh.json";
 import { IconMotionLine, VPopover } from "@halo-dev/components";
+import type { Picker } from "emoji-mart";
 import { nextTick, onMounted, ref, useId, watch } from "vue";
 import { setFocus } from "@/formkit/utils/focus";
 
@@ -22,8 +23,48 @@ const emit = defineEmits<{
 const emojiPickerRef = ref<HTMLElement | null>(null);
 const emojiPickerOpen = ref(false);
 
+type EmojiPickerElement = Picker & HTMLElement;
+
+const pickerThemeColors = {
+  "--rgb-color": "--ui-color-foreground",
+  "--rgb-accent": "--ui-color-primary",
+  "--rgb-background": "--ui-color-surface-elevated",
+  "--rgb-input": "--ui-color-surface-muted",
+};
+
+function resolveColorChannels(token: string) {
+  const color = getComputedStyle(document.documentElement)
+    .getPropertyValue(token)
+    .trim();
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  const context = canvas.getContext("2d");
+
+  if (!context) {
+    return "";
+  }
+
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+
+  const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+
+  return `${red}, ${green}, ${blue}`;
+}
+
+function applyEmojiPickerColors(picker: EmojiPickerElement) {
+  for (const [property, token] of Object.entries(pickerThemeColors)) {
+    picker.style.setProperty(property, resolveColorChannels(token));
+  }
+}
+
 const handleCreateEmojiPicker = async () => {
-  if (emojiPickerRef.value?.childElementCount) {
+  const mountedPicker = emojiPickerRef.value
+    ?.firstElementChild as unknown as EmojiPickerElement | null;
+
+  if (mountedPicker) {
+    applyEmojiPickerColors(mountedPicker);
     return;
   }
 
@@ -36,8 +77,10 @@ const handleCreateEmojiPicker = async () => {
     autoFocus: true,
     i18n: i18n,
     onEmojiSelect: onEmojiSelect,
-  });
+  }) as EmojiPickerElement;
 
+  emojiPicker.classList.add("halo-emoji-picker");
+  applyEmojiPickerColors(emojiPicker);
   emojiPickerRef.value?.appendChild(emojiPicker as unknown as Node);
 };
 
@@ -96,3 +139,14 @@ watch(
     </VPopover>
   </div>
 </template>
+
+<style>
+.halo-emoji-picker {
+  --border-radius: var(--ui-radius-md);
+  --shadow: none;
+  --font-family: var(--ui-font-sans);
+  --font-size: 14px;
+  --color-border: var(--ui-color-border);
+  --color-border-over: var(--ui-color-border-strong);
+}
+</style>
