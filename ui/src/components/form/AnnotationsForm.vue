@@ -296,6 +296,7 @@ const customFormOpen = computed({
       v-model="annotations"
       type="form"
       :preserve="true"
+      form-class="pb-4"
       @submit-invalid="onSpecFormSubmitCheck"
       @submit="onSpecFormSubmit"
     >
