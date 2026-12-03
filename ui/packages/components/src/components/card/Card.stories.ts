@@ -59,6 +59,16 @@ const meta: Meta<typeof VCard> = {
   args: {
     title: "站点概览",
   },
+  argTypes: {
+    variant: {
+      control: { type: "select" },
+      options: ["outline", "soft"],
+    },
+    shadow: {
+      control: { type: "select" },
+      options: ["always", "hover", "never"],
+    },
+  },
 };
 
 export default meta;
@@ -78,6 +88,121 @@ export const PlainContent: Story = {
               编辑器会在内容变化后自动保存草稿，避免刷新页面时丢失未发布内容。
             </p>
           </div>
+        </VCard>
+      </div>
+    `,
+  }),
+};
+
+export const Variants: Story = {
+  render: () => ({
+    components: { VCard },
+    template: `
+      <div class="rounded-base bg-background p-6">
+        <div class="grid max-w-5xl gap-4 lg:grid-cols-2">
+          <div class="space-y-2">
+            <div class="text-xs font-medium text-foreground-muted">outline（默认）</div>
+            <VCard title="站点概览">
+              <div class="space-y-3">
+                <div class="text-sm text-foreground-secondary">
+                  页面主容器：白色表面 + 1px ring + shadow-xs。
+                </div>
+                <div class="rounded bg-surface-muted p-3 text-xs text-foreground-muted">
+                  内容分区
+                </div>
+              </div>
+            </VCard>
+          </div>
+          <div class="space-y-2">
+            <div class="text-xs font-medium text-foreground-muted">soft</div>
+            <VCard variant="soft" title="站点概览">
+              <div class="space-y-3">
+                <div class="text-sm text-foreground-secondary">
+                  次级表面：无 ring、无默认阴影，适合嵌套在白色卡片中。
+                </div>
+                <div class="rounded bg-surface-muted p-3 text-xs text-foreground-muted">
+                  内容分区
+                </div>
+              </div>
+            </VCard>
+          </div>
+        </div>
+      </div>
+    `,
+  }),
+};
+
+export const SoftNested: Story = {
+  render: () => ({
+    components: { VCard, VTag },
+    template: `
+      <div class="max-w-2xl">
+        <VCard title="外层卡片">
+          <div class="space-y-3">
+            <p class="text-sm leading-6 text-foreground-secondary">
+              soft 卡片适合作为白色表面中的次级区域。
+            </p>
+            <VCard variant="soft">
+              <div class="flex items-center justify-between gap-4">
+                <div>
+                  <div class="text-sm font-medium text-foreground">嵌套 soft 表面</div>
+                  <div class="mt-1 text-xs text-foreground-muted">
+                    无外边框，背景比外层略深。
+                  </div>
+                </div>
+                <VTag color="primary">推荐</VTag>
+              </div>
+            </VCard>
+            <VCard variant="soft" hoverable>
+              <div class="text-sm font-medium text-foreground">悬停会改变底色</div>
+              <div class="mt-1 text-xs text-foreground-muted">
+                用于可点击的快捷入口或指标卡片。
+              </div>
+            </VCard>
+          </div>
+        </VCard>
+      </div>
+    `,
+  }),
+};
+
+export const SoftHoverable: Story = {
+  render: () => ({
+    components: { VCard },
+    template: `
+      <div class="max-w-sm">
+        <VCard variant="soft" hoverable>
+          <div class="text-sm font-medium text-foreground">悬停查看底色变化</div>
+          <div class="mt-1 text-xs text-foreground-muted">
+            soft 变体使用背景变化而不是默认阴影来表达可交互状态。
+          </div>
+        </VCard>
+      </div>
+    `,
+  }),
+};
+
+export const SoftToolbar: Story = {
+  render: () => ({
+    components: { VButton, VCard },
+    template: `
+      <div class="max-w-2xl">
+        <VCard variant="soft" flush>
+          <template #toolbar>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm font-medium text-foreground">soft 工具栏</span>
+              <VButton size="xs">批量处理</VButton>
+            </div>
+          </template>
+          <ul class="divide-y divide-border">
+            <li
+              v-for="item in ['第一行内容', '第二行内容', '第三行内容']"
+              :key="item"
+              class="px-4 py-3 text-sm text-foreground-secondary"
+            >
+              {{ item }}
+            </li>
+          </ul>
         </VCard>
       </div>
     `,
@@ -185,8 +310,8 @@ export const Shadow: Story = {
     components: { VCard },
     template: `
       <div class="grid max-w-3xl gap-4 md:grid-cols-3">
-        <VCard v-for="variant in ['always', 'hover', 'never']" :key="variant" :shadow="variant">
-          <div class="text-sm font-medium text-foreground">shadow={{ variant }}</div>
+        <VCard v-for="shadow in ['always', 'hover', 'never']" :key="shadow" :shadow="shadow">
+          <div class="text-sm font-medium text-foreground">shadow={{ shadow }}</div>
         </VCard>
       </div>
     `,

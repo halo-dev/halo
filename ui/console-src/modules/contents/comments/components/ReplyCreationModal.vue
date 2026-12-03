@@ -94,7 +94,7 @@ function onUpdate(value: { content: string; characterCount: number }) {
         >
         </SubmitButton>
         <VButton @click="modal?.close()">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </VSpace>
     </template>

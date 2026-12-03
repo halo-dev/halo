@@ -171,7 +171,7 @@ useQuery({
       </VAlert>
     </div>
     <div v-if="showUploader" class="flex flex-col px-4 pb-3">
-      <VTabs v-model:active-id="activeTabId" type="pills">
+      <VTabs v-model:active-id="activeTabId" variant="pills">
         <VTabItem
           id="local"
           :label="$t('core.backup.restore.tabs.local.label')"
@@ -336,7 +336,7 @@ useQuery({
         >
         </SubmitButton>
         <VButton @click="restoreTarget = undefined">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </VSpace>
     </template>

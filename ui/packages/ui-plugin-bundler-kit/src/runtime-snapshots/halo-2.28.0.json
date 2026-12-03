@@ -183,12 +183,22 @@
       }
     },
     "vue-router": {
-      "version": "5.1.0",
+      "version": "5.6.1",
       "exports": [
         "NavigationFailureType",
         "RouterLink",
         "RouterView",
         "START_LOCATION",
+        "_decode",
+        "_encodeHash",
+        "_encodeParam",
+        "_encodePath",
+        "_encodeQueryKey",
+        "_encodeQueryValue",
+        "_parseURL",
+        "_shouldHandleLinkClick",
+        "_stringifyURL",
+        "_stripBase",
         "createMemoryHistory",
         "createRouter",
         "createRouterMatcher",

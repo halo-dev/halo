@@ -1106,7 +1106,7 @@ watch([mode, themeStyle], applyRootTheme);
             <VTabbar
               v-model:active-id="activeTab"
               :items="tabItems"
-              type="pills"
+              variant="pills"
             />
             <p
               class="rounded-base bg-surface-subtle text-foreground-secondary mt-4 p-3 text-sm"

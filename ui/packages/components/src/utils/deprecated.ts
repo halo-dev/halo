@@ -5,10 +5,6 @@ export function warnDeprecatedProp(
   usage: string,
   replacement: string
 ) {
-  if (!import.meta.env.DEV) {
-    return;
-  }
-
   const key = `${component}:${usage}`;
   if (warned.has(key)) {
     return;

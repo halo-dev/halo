@@ -221,7 +221,7 @@ function onSubmit() {
           </div>
         </div>
         <div class="mt-5 md:col-span-3 md:mt-0">
-          <VTabs v-model:active-id="method" type="outline">
+          <VTabs v-model:active-id="method" variant="outline">
             <VTabItem id="role" :label="$t('core.role.title')">
               <VAlert
                 :title="$t('core.common.text.tip')"
@@ -356,7 +356,7 @@ function onSubmit() {
           @submit="$formkit.submit('pat-creation-form')"
         />
         <VButton @click="modal?.close()">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </VSpace>
     </template>
