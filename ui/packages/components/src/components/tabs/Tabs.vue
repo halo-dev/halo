@@ -11,7 +11,13 @@ import {
 } from "vue";
 import { warnDeprecatedProp } from "../../utils/deprecated";
 import { VTabbar } from "./index";
-import type { TabbarItem, TabsDirection, TabsType, TabsVariant } from "./types";
+import type {
+  TabbarItem,
+  TabsDirection,
+  TabsSize,
+  TabsType,
+  TabsVariant,
+} from "./types";
 
 const props = withDefaults(
   defineProps<{
@@ -22,6 +28,7 @@ const props = withDefaults(
      * @deprecated Use `variant` instead. Kept for compatibility until 2.31.
      */
     type?: TabsType;
+    size?: TabsSize;
     direction?: TabsDirection;
     idKey?: string;
     labelKey?: string;
@@ -31,6 +38,7 @@ const props = withDefaults(
     activeId: undefined,
     variant: undefined,
     type: undefined,
+    size: "md",
     direction: "row",
     idKey: "id",
     labelKey: "label",
@@ -143,6 +151,7 @@ const handleChange = (id: string | number) => {
         :flush="flush"
         :items="tabItems"
         :variant="resolvedVariant"
+        :size="size"
         @change="handleChange"
       />
     </div>

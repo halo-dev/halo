@@ -217,6 +217,21 @@ describe("Tabs", () => {
     );
   });
 
+  it("passes the size through to the tab bar", () => {
+    const wrapper = mount(VTabs, {
+      props: { activeId: "basic", size: "sm" },
+      slots: {
+        default: () => [
+          h(VTabItem, { id: "basic", label: "Basic" }, () => "Basic panel"),
+        ],
+      },
+    });
+
+    expect(wrapper.get(".tabbar-wrapper").classes()).toContain(
+      "tabbar-size-sm"
+    );
+  });
+
   it("treats a bare disabled attribute as disabled", () => {
     const wrapper = mount(VTabs, {
       props: { activeId: "basic" },

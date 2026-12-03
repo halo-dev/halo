@@ -12,7 +12,13 @@ import {
 import { IconArrowLeft, IconArrowRight } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
 import { warnDeprecatedProp } from "../../utils/deprecated";
-import type { TabbarItem, TabsDirection, TabsType, TabsVariant } from "./types";
+import type {
+  TabbarItem,
+  TabsDirection,
+  TabsSize,
+  TabsType,
+  TabsVariant,
+} from "./types";
 
 const props = withDefaults(
   defineProps<{
@@ -24,6 +30,7 @@ const props = withDefaults(
      * @deprecated Use `variant` instead. Kept for compatibility until 2.31.
      */
     type?: TabsType;
+    size?: TabsSize;
     direction?: TabsDirection;
     idKey?: string;
     labelKey?: string;
@@ -34,6 +41,7 @@ const props = withDefaults(
     items: undefined,
     variant: undefined,
     type: undefined,
+    size: "md",
     direction: "row",
     idKey: "id",
     labelKey: "label",
@@ -60,6 +68,7 @@ const classes = computed(() => {
   return [
     `tabbar-${resolvedVariant.value}`,
     `tabbar-direction-${props.direction}`,
+    `tabbar-size-${props.size}`,
     { "is-flush": props.flush },
   ];
 });
@@ -510,6 +519,12 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
 .tabbar-wrapper {
   @apply relative;
 
+  --tabbar-item-height: var(--ui-control-height-md);
+  --tabbar-item-padding-x: var(--ui-control-padding-x-md);
+  --tabbar-item-gap: var(--ui-control-gap-md);
+  --tabbar-item-font-size: var(--ui-control-font-size-md);
+  --tabbar-item-line-height: var(--ui-control-line-height-md);
+
   .indicator {
     @apply pointer-events-none absolute top-0 z-10 flex h-full w-16 items-center transition-opacity duration-150 ease-out;
     border-radius: inherit;
@@ -533,8 +548,8 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     .tabbar-arrow {
       @apply focus-visible:ring-ring border-border bg-surface focus-visible:ring-offset-surface pointer-events-auto mx-1 flex shrink-0 cursor-pointer items-center justify-center rounded-full border text-gray-500 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden active:bg-gray-200;
 
-      width: var(--ui-control-height-md);
-      height: var(--ui-control-height-md);
+      width: var(--tabbar-item-height);
+      height: var(--tabbar-item-height);
 
       svg {
         @apply h-4 w-4;
@@ -609,10 +624,10 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   .tabbar-item {
     @apply focus-visible:ring-ring inline-flex cursor-pointer justify-center self-center whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
 
-    height: var(--ui-control-height-md);
-    gap: var(--ui-control-gap-md);
-    font-size: var(--ui-control-font-size-md);
-    line-height: var(--ui-control-line-height-md);
+    height: var(--tabbar-item-height);
+    gap: var(--tabbar-item-gap);
+    font-size: var(--tabbar-item-font-size);
+    line-height: var(--tabbar-item-line-height);
 
     .tabbar-item-label,
     .tabbar-item-icon {
@@ -651,7 +666,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
       @apply border-b-gray-100;
 
       border-bottom-width: var(--tabbar-line-width);
-      padding-inline: var(--ui-control-padding-x-md);
+      padding-inline: var(--tabbar-item-padding-x);
 
       &.tabbar-item-active {
         @apply border-b-neutral text-neutral;
@@ -671,7 +686,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     .tabbar-item {
       @apply rounded-base text-gray-600;
 
-      padding-inline: var(--ui-control-padding-x-md);
+      padding-inline: var(--tabbar-item-padding-x);
 
       &.tabbar-item-active {
         @apply bg-gray-100 text-gray-900;
@@ -697,7 +712,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     .tabbar-item {
       @apply rounded-xs text-gray-600;
 
-      padding-inline: var(--ui-control-padding-x-md);
+      padding-inline: var(--tabbar-item-padding-x);
 
       &.tabbar-item-active {
         @apply bg-surface text-gray-900 shadow-xs;
@@ -762,6 +777,46 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
         }
       }
     }
+  }
+
+  &.tabbar-size-xs {
+    --tabbar-item-height: var(--ui-control-height-xs);
+    --tabbar-item-padding-x: var(--ui-control-padding-x-xs);
+    --tabbar-item-gap: var(--ui-control-gap-xs);
+    --tabbar-item-font-size: var(--ui-control-font-size-xs);
+    --tabbar-item-line-height: var(--ui-control-line-height-xs);
+  }
+
+  &.tabbar-size-sm {
+    --tabbar-item-height: var(--ui-control-height-sm);
+    --tabbar-item-padding-x: var(--ui-control-padding-x-sm);
+    --tabbar-item-gap: var(--ui-control-gap-sm);
+    --tabbar-item-font-size: var(--ui-control-font-size-sm);
+    --tabbar-item-line-height: var(--ui-control-line-height-sm);
+  }
+
+  &.tabbar-size-md {
+    --tabbar-item-height: var(--ui-control-height-md);
+    --tabbar-item-padding-x: var(--ui-control-padding-x-md);
+    --tabbar-item-gap: var(--ui-control-gap-md);
+    --tabbar-item-font-size: var(--ui-control-font-size-md);
+    --tabbar-item-line-height: var(--ui-control-line-height-md);
+  }
+
+  &.tabbar-size-lg {
+    --tabbar-item-height: var(--ui-control-height-lg);
+    --tabbar-item-padding-x: var(--ui-control-padding-x-lg);
+    --tabbar-item-gap: var(--ui-control-gap-lg);
+    --tabbar-item-font-size: var(--ui-control-font-size-lg);
+    --tabbar-item-line-height: var(--ui-control-line-height-lg);
+  }
+
+  &.tabbar-size-xl {
+    --tabbar-item-height: var(--ui-control-height-xl);
+    --tabbar-item-padding-x: var(--ui-control-padding-x-xl);
+    --tabbar-item-gap: var(--ui-control-gap-xl);
+    --tabbar-item-font-size: var(--ui-control-font-size-xl);
+    --tabbar-item-line-height: var(--ui-control-line-height-xl);
   }
 
   @media (prefers-reduced-motion: reduce) {
