@@ -63,7 +63,7 @@ function shouldShowPrimaryTag(menu?: Menu) {
   <VDropdown popper-class="w-72">
     <button
       type="button"
-      class="group rounded-base focus-visible:ring-ring -ml-2 flex max-w-full min-w-0 cursor-pointer items-center gap-2 px-2 py-1.5 text-left transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:outline-hidden"
+      class="group rounded-base focus-visible:ring-ring -ml-control-x-md h-control-md px-control-x-md flex max-w-full min-w-0 cursor-pointer items-center gap-2 text-left transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:outline-hidden"
       :aria-label="
         $t('core.menu.switcher.label', {
           name:
@@ -72,7 +72,7 @@ function shouldShowPrimaryTag(menu?: Menu) {
         })
       "
     >
-      <span class="min-w-0 truncate text-base font-medium text-gray-900">
+      <span class="text-control-xl min-w-0 truncate font-medium text-gray-900">
         {{
           selectedMenu?.spec.displayName || $t("core.menu.switcher.placeholder")
         }}

@@ -33,7 +33,7 @@ const isPrimary = computed(
   <VDropdown v-if="menu && canManage">
     <button
       type="button"
-      class="rounded-base focus-visible:ring-ring inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden"
+      class="rounded-base focus-visible:ring-ring h-control-md w-control-md inline-flex shrink-0 cursor-pointer items-center justify-center text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden"
       :aria-label="$t('core.menu.operations.menu_actions')"
     >
       <IconMore class="h-4 w-4" />
