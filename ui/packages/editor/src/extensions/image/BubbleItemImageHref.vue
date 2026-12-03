@@ -69,7 +69,7 @@ const target = computed({
     />
     <label class="mt-3 inline-flex items-center">
       <input v-model="target" type="checkbox" />
-      <span class="ml-2 text-sm text-gray-500">
+      <span class="text-foreground-muted ml-2 text-sm">
         {{ i18n.global.t("editor.extensions.link.open_in_new_window") }}
       </span>
     </label>
