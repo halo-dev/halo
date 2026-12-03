@@ -104,7 +104,7 @@ defineExpose({
     <template v-else>
       <div
         :class="[
-          'flex w-full rounded px-2 py-2 text-sm text-gray-600 transition-colors',
+          'text-foreground-secondary flex w-full rounded-sm px-2 py-2 text-sm transition-colors',
           {
             'bg-surface-muted !text-foreground': props.isActive?.({
               editor: props.editor,
@@ -113,7 +113,7 @@ defineExpose({
             }),
           },
           {
-            'cursor-pointer hover:bg-gray-100 hover:text-gray-900 active:!bg-gray-200':
+            'hover:bg-surface-muted hover:text-foreground active:!bg-surface-muted cursor-pointer':
               !props.isActive?.({
                 editor: props.editor,
                 node: props.node,
