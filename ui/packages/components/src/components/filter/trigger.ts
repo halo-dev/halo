@@ -15,7 +15,7 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
 
   return [
     "inline-flex h-[var(--ui-control-height-md)] cursor-pointer select-none items-center whitespace-nowrap rounded-md text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
-    highlighted ? "text-gray-900" : "text-gray-700",
+    highlighted ? "text-foreground" : "text-foreground-secondary",
     state.selected ? "font-semibold" : "",
     state.variant === "outline"
       ? [
@@ -25,8 +25,10 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
             : "hover:border-foreground-muted hover:text-foreground",
         ]
       : [
-          "px-[var(--ui-control-padding-x-xs)] active:bg-gray-200",
-          state.open ? "bg-gray-100" : "hover:bg-gray-100 hover:text-gray-900",
+          "px-[var(--ui-control-padding-x-xs)] active:bg-surface-muted",
+          state.open
+            ? "bg-surface-muted"
+            : "hover:bg-surface-muted hover:text-foreground",
         ],
   ];
 }
