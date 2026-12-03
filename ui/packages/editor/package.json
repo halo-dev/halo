@@ -76,7 +76,6 @@
     "@tiptap/suggestion": "catalog:",
     "@tiptap/vue-3": "catalog:",
     "@tiptap/y-tiptap": "catalog:",
-    "github-markdown-css": "^5.9.0",
     "linkifyjs": "^4.3.2",
     "prosemirror-collab": "^1.3.1",
     "prosemirror-markdown": "^1.13.5",
