@@ -61,6 +61,12 @@ function handleExpand() {
     open.value = !open.value;
   }
 }
+
+function handleDoubleClick() {
+  if (props.manualExpand) {
+    handleExpand();
+  }
+}
 </script>
 
 <template>
@@ -74,7 +80,11 @@ function handleExpand() {
     @keydown.enter.stop.prevent="handleClick"
     @keydown.space.stop.prevent="handleClick"
   >
-    <div :class="{ active }" class="menu-item-title">
+    <div
+      :class="{ active }"
+      class="menu-item-title"
+      @dblclick="handleDoubleClick"
+    >
       <span v-if="$slots.icon" class="menu-icon self-center">
         <slot name="icon" />
       </span>
@@ -92,6 +102,7 @@ function handleExpand() {
         :class="{ open }"
         class="menu-icon-collapse inline-flex items-center justify-center self-center leading-none transition-all"
         @click.stop="handleExpand"
+        @dblclick.stop
         @keydown.stop
       >
         <IconArrowRight aria-hidden="true" />
