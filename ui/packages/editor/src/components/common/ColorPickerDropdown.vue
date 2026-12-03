@@ -77,7 +77,7 @@ function onColorChange(color: Payload) {
           v-for="item in getColors()"
           :key="item.color"
           :style="{ backgroundColor: item.color }"
-          class="ring-offset-surface size-5 cursor-pointer rounded-xs ring-gray-300 ring-offset-1 hover:ring-1"
+          class="ring-offset-surface ring-border size-5 cursor-pointer rounded-xs ring-offset-1 hover:ring-1"
           :title="item.name"
           @click="handleSetColor(item.color)"
         ></div>
@@ -91,7 +91,7 @@ function onColorChange(color: Payload) {
       >
         <div class="p-1">
           <div
-            class="flex cursor-pointer items-center justify-between rounded-sm p-1 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+            class="text-foreground-secondary hover:bg-surface-muted hover:text-foreground flex cursor-pointer items-center justify-between rounded-sm p-1 text-xs"
           >
             <div class="inline-flex items-center gap-2">
               <MingcutePaletteLine />

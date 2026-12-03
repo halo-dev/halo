@@ -33,7 +33,7 @@ function handleUnsetColor() {
     <template #prefix>
       <div class="p-1">
         <div
-          class="flex cursor-pointer items-center gap-2 rounded-sm p-1 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+          class="text-foreground-secondary hover:bg-surface-muted hover:text-foreground flex cursor-pointer items-center gap-2 rounded-sm p-1 text-xs"
           @click="handleUnsetColor"
         >
           <div class="inline-flex items-center gap-2">
@@ -46,14 +46,14 @@ function handleUnsetColor() {
       </div>
       <div class="p-1">
         <div
-          class="flex cursor-pointer items-center gap-2 rounded-sm p-1 hover:bg-gray-100"
+          class="hover:bg-surface-muted flex cursor-pointer items-center gap-2 rounded-sm p-1"
           @click="handleSetColor()"
         >
           <div
-            class="ring-offset-surface size-5 cursor-pointer rounded-xs ring-gray-300 ring-offset-1 hover:ring-1"
+            class="ring-offset-surface ring-border size-5 cursor-pointer rounded-xs ring-offset-1 hover:ring-1"
             :style="{ 'background-color': '#fff8c5' }"
           ></div>
-          <span class="text-xs text-gray-600">
+          <span class="text-foreground-secondary text-xs">
             {{ i18n.global.t("editor.common.button.restore_default") }}
           </span>
         </div>

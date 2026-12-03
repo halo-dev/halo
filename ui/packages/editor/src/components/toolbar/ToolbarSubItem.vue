@@ -36,7 +36,7 @@ const action = () => {
     {{ title }}
     <template v-if="shortcut" #suffix>
       <span
-        class="flex-none text-xs font-normal text-gray-400/80"
+        class="text-foreground-subtle/80 flex-none text-xs font-normal"
         :aria-label="formatShortcut(shortcut.keys[0])"
       >
         {{ formatShortcut(shortcut.keys[0]) }}
