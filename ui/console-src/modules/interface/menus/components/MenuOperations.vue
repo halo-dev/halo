@@ -36,11 +36,7 @@ const isPrimary = computed(
 
 <template>
   <VDropdown v-if="menu && canManage">
-    <VButton
-      size="sm"
-      variant="ghost"
-      :label="$t('core.menu.operations.menu_actions')"
-    >
+    <VButton variant="ghost" :label="$t('core.menu.operations.menu_actions')">
       <template #icon>
         <IconMore />
       </template>
