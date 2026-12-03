@@ -27,6 +27,8 @@ const slots = useSlots();
 
 const open = ref(false);
 
+const userCollapsed = ref(false);
+
 const { t } = useComponentsI18n();
 
 const menu = inject(menuContextKey, undefined);
@@ -39,10 +41,25 @@ const activeDescendant = computed(() => {
   return (menu?.openIds.value ?? []).some((id) => id.startsWith(prefix));
 });
 
+const autoExpanded = computed(
+  () =>
+    activeDescendant.value ||
+    ((menu?.openIds.value?.includes(props.id) ?? false) && !props.manualExpand)
+);
+
 watch(
   [() => menu?.openIds.value?.includes(props.id) ?? false, activeDescendant],
-  ([matched, hasActiveDescendant]) => {
-    if (hasActiveDescendant || (matched && !props.manualExpand)) {
+  ([, hasActiveDescendant]) => {
+    if (!autoExpanded.value) {
+      userCollapsed.value = false;
+      return;
+    }
+
+    if (hasActiveDescendant) {
+      userCollapsed.value = false;
+    }
+
+    if (!userCollapsed.value) {
       open.value = true;
     }
   },
@@ -59,12 +76,16 @@ function handleClick() {
 function handleExpand() {
   if (slots.default) {
     open.value = !open.value;
+    if (open.value) {
+      userCollapsed.value = false;
+    }
   }
 }
 
 function handleDoubleClick() {
-  if (props.manualExpand) {
+  if (props.manualExpand || open.value) {
     handleExpand();
+    userCollapsed.value = !open.value && autoExpanded.value;
   }
 }
 </script>
