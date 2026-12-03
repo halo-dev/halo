@@ -266,14 +266,14 @@ watch(
       >
         <template #actions>
           <VSpace>
-            <VButton @click="themesModal = true">
-              {{ $t("core.theme.common.buttons.install") }}
-            </VButton>
             <VButton color="primary" @click="themesModal = true">
               <template #icon>
                 <IconExchange />
               </template>
               {{ $t("core.theme.empty.actions.switch") }}
+            </VButton>
+            <VButton @click="themesModal = true">
+              {{ $t("core.theme.common.buttons.install") }}
             </VButton>
           </VSpace>
         </template>

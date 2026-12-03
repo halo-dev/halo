@@ -457,9 +457,6 @@ watch(
             >
               <template #actions>
                 <VSpace>
-                  <VButton @click="handleFetchAttachments">
-                    {{ $t("core.common.buttons.refresh") }}
-                  </VButton>
                   <VButton
                     v-permission="['system:attachments:manage']"
                     color="primary"
@@ -469,6 +466,9 @@ watch(
                       <IconUpload />
                     </template>
                     {{ $t("core.attachment.empty.actions.upload") }}
+                  </VButton>
+                  <VButton @click="handleFetchAttachments">
+                    {{ $t("core.common.buttons.refresh") }}
                   </VButton>
                 </VSpace>
               </template>

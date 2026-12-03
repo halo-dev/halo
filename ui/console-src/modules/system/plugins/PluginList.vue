@@ -9,7 +9,6 @@ import {
   IconAddCircle,
   IconPlug,
   IconRefreshLine,
-  IconSettings,
   VButton,
   VCard,
   VDropdown,
@@ -189,18 +188,6 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
           <IconPlug />
         </template>
         <template #actions>
-          <HasPermission :permissions="['*']">
-            <VButton
-              size="sm"
-              @click="$router.push({ name: 'PluginExtensionPointSettings' })"
-            >
-              <template #icon>
-                <IconSettings />
-              </template>
-              {{ $t("core.plugin.actions.extension-point-settings") }}
-            </VButton>
-          </HasPermission>
-
           <VButton
             v-permission="['system:plugins:manage']"
             color="primary"
@@ -364,9 +351,6 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
         >
           <template #actions>
             <VSpace>
-              <VButton :loading="isFetching" @click="refetch()">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton
                 v-permission="['system:plugins:manage']"
                 color="primary"
@@ -376,6 +360,9 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                   <IconAddCircle />
                 </template>
                 {{ $t("core.plugin.empty.actions.install") }}
+              </VButton>
+              <VButton :loading="isFetching" @click="refetch()">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>

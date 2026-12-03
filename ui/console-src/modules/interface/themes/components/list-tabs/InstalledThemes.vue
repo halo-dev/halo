@@ -229,9 +229,6 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
       >
         <template #actions>
           <VSpace>
-            <VButton :loading="isFetching" @click="refetch()">
-              {{ $t("core.common.buttons.refresh") }}
-            </VButton>
             <VButton
               v-permission="['system:themes:manage']"
               color="primary"
@@ -241,6 +238,9 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
                 <IconAddCircle />
               </template>
               {{ $t("core.theme.common.buttons.install") }}
+            </VButton>
+            <VButton :loading="isFetching" @click="refetch()">
+              {{ $t("core.common.buttons.refresh") }}
             </VButton>
           </VSpace>
         </template>

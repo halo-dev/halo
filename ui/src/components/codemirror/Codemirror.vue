@@ -1,5 +1,10 @@
 <script lang="ts" setup>
-import type { LanguageSupport } from "@codemirror/language";
+import {
+  defaultHighlightStyle,
+  HighlightStyle,
+  syntaxHighlighting,
+  type LanguageSupport,
+} from "@codemirror/language";
 import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { basicSetup } from "codemirror";
@@ -25,11 +30,172 @@ const cmView = shallowRef<EditorView>();
 const themeCompartment = new Compartment();
 const languageCompartment = new Compartment();
 
+const resolveTagColor = (tagNames: string[]) => {
+  if (tagNames.includes("comment") || tagNames.includes("meta")) {
+    return "var(--ui-color-foreground-muted)";
+  }
+  if (tagNames.includes("keyword")) {
+    return "var(--ui-color-primary-strong)";
+  }
+  if (tagNames.includes("string") || tagNames.includes("deleted")) {
+    return "var(--ui-color-danger-strong)";
+  }
+  if (tagNames.includes("literal") || tagNames.includes("inserted")) {
+    return "var(--ui-color-success-strong)";
+  }
+  if (tagNames.includes("regexp") || tagNames.includes("escape")) {
+    return "var(--ui-color-warning-strong)";
+  }
+  if (tagNames.includes("invalid")) {
+    return "var(--ui-color-danger)";
+  }
+  if (
+    tagNames.includes("typeName") ||
+    tagNames.includes("namespace") ||
+    tagNames.includes("className")
+  ) {
+    return "var(--ui-color-success-strong)";
+  }
+  if (
+    tagNames.includes("definition(variableName)") ||
+    tagNames.includes("local(variableName)")
+  ) {
+    return "var(--ui-color-primary-strong)";
+  }
+  return "var(--ui-color-info-strong)";
+};
+
+// Reuse the default highlight tags so the editor does not need an extra
+// @lezer/highlight dependency, and rebind their colors to semantic tokens.
+const tokenHighlightStyle = HighlightStyle.define(
+  defaultHighlightStyle.specs.map((spec) => {
+    const tagNames = (Array.isArray(spec.tag) ? spec.tag : [spec.tag]).map(
+      (tag) => tag.toString()
+    );
+    return { ...spec, color: resolveTagColor(tagNames) };
+  })
+);
+
+// Every editor chrome color references a semantic token, so the editor
+// follows the host theme without reading data-theme in JavaScript.
 const createCustomTheme = (height: string) => {
   return EditorView.theme({
     "&": {
       height,
       width: "100%",
+      color: "var(--ui-color-foreground)",
+      backgroundColor: "var(--ui-color-surface)",
+      colorScheme: "inherit",
+    },
+    "&.cm-focused": {
+      outline: "1px solid var(--ui-color-ring)",
+    },
+    ".cm-scroller": {
+      fontFamily: "var(--ui-font-mono)",
+    },
+    ".cm-content": {
+      caretColor: "var(--ui-color-foreground)",
+    },
+    ".cm-cursor, .cm-dropCursor": {
+      borderLeftColor: "var(--ui-color-foreground)",
+    },
+    "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
+      {
+        backgroundColor:
+          "color-mix(in oklab, var(--ui-color-primary) 28%, transparent)",
+      },
+    ".cm-activeLine": {
+      backgroundColor: "var(--ui-color-surface-muted)",
+    },
+    ".cm-gutters": {
+      backgroundColor: "var(--ui-color-surface-subtle)",
+      color: "var(--ui-color-foreground-muted)",
+      border: "none",
+    },
+    ".cm-gutters-before": {
+      borderRight: "1px solid var(--ui-color-border)",
+    },
+    ".cm-gutters-after": {
+      borderLeft: "1px solid var(--ui-color-border)",
+    },
+    ".cm-activeLineGutter": {
+      backgroundColor: "var(--ui-color-surface-muted)",
+      color: "var(--ui-color-foreground)",
+    },
+    ".cm-matchingBracket": {
+      backgroundColor: "var(--ui-color-primary-soft)",
+      outline: "1px solid var(--ui-color-primary)",
+    },
+    ".cm-nonmatchingBracket": {
+      backgroundColor: "var(--ui-color-danger-soft)",
+      outline: "1px solid var(--ui-color-danger)",
+    },
+    ".cm-panels": {
+      backgroundColor: "var(--ui-color-surface-subtle)",
+      color: "var(--ui-color-foreground)",
+    },
+    ".cm-panels-top": {
+      borderBottom: "1px solid var(--ui-color-border)",
+    },
+    ".cm-panels-bottom": {
+      borderTop: "1px solid var(--ui-color-border)",
+    },
+    ".cm-tooltip": {
+      backgroundColor: "var(--ui-color-surface-elevated)",
+      color: "var(--ui-color-foreground)",
+      border: "1px solid var(--ui-color-border)",
+    },
+    ".cm-searchMatch": {
+      backgroundColor: "var(--ui-color-warning-soft)",
+      outline: "1px solid var(--ui-color-warning)",
+    },
+    ".cm-searchMatch.cm-searchMatch-selected": {
+      backgroundColor: "var(--ui-color-warning-strong)",
+    },
+    ".cm-selectionMatch": {
+      backgroundColor: "var(--ui-color-warning-soft)",
+    },
+    ".cm-specialChar": {
+      color: "var(--ui-color-danger)",
+    },
+    ".cm-button": {
+      backgroundImage: "none",
+      backgroundColor: "var(--ui-color-surface-muted)",
+      border: "1px solid var(--ui-color-border)",
+      borderRadius: "var(--ui-radius-sm)",
+      color: "var(--ui-color-foreground)",
+    },
+    ".cm-button:hover": {
+      backgroundColor: "var(--ui-color-surface-subtle)",
+    },
+    ".cm-button:active": {
+      backgroundColor: "var(--ui-color-surface-elevated)",
+    },
+    ".cm-textfield": {
+      backgroundColor: "var(--ui-color-surface)",
+      border: "1px solid var(--ui-color-border)",
+      borderRadius: "var(--ui-radius-sm)",
+      color: "var(--ui-color-foreground)",
+    },
+    ".cm-tooltip-section:not(:first-child)": {
+      borderTop: "1px solid var(--ui-color-border)",
+    },
+    ".cm-tooltip-above .cm-tooltip-arrow:before": {
+      borderTopColor: "var(--ui-color-border)",
+    },
+    ".cm-tooltip-above .cm-tooltip-arrow:after": {
+      borderTopColor: "var(--ui-color-surface-elevated)",
+    },
+    ".cm-tooltip-below .cm-tooltip-arrow:before": {
+      borderBottomColor: "var(--ui-color-border)",
+    },
+    ".cm-tooltip-below .cm-tooltip-arrow:after": {
+      borderBottomColor: "var(--ui-color-surface-elevated)",
+    },
+    ".cm-foldPlaceholder": {
+      backgroundColor: "var(--ui-color-surface-muted)",
+      border: "1px solid var(--ui-color-border)",
+      color: "var(--ui-color-foreground-muted)",
     },
   });
 };
@@ -38,6 +204,7 @@ const createCmEditor = () => {
   let extensions = [
     basicSetup,
     EditorView.lineWrapping,
+    syntaxHighlighting(tokenHighlightStyle),
     themeCompartment.of(createCustomTheme(props.height)),
     languageCompartment.of([]),
     EditorView.updateListener.of((viewUpdate) => {

@@ -216,7 +216,7 @@ Nested theme scopes also work; for example, the Storybook playground only sets `
 - Component-internal variables are named `--v-*` and only handle component state; they are not a theme API.
 - `bg-white` in existing pages should be migrated to `bg-surface`; exceptions are controls such as switch thumbs that intentionally stay white; image and video overlays use `bg-scrim`.
 - Tag background colors come from user content; the foreground is computed by the WCAG contrast utility in `utils/color.ts` (supports hex and opaque `oklch()`), and is an explicit exception to the color-literal rule.
-- When user content colors or color picker presets genuinely need literals, add a `design-token-allow` comment at the end of the line; the scan rejects hex, rgb, and oklch literals. Files such as the color picker and editor color extension user content palettes are exempted by file in the script; other files must annotate line by line.
+- When user content colors or color picker presets genuinely need literals, add a `design-token-allow` comment at the end of the line; the scan rejects hex, rgb, and oklch literals, as well as `fill-*`/`stroke-*` utilities using `white`, `black`, or the legacy `gray-*` palette. Files such as the color picker and editor color extension user content palettes are exempted by file in the script; other files must annotate line by line.
 
 ## Props migration
 

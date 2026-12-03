@@ -347,10 +347,9 @@ onUnmounted(() => {
 
 <template>
   <dashboard
-    class="w-full"
+    class="halo-uppy-upload w-full"
     :uppy="uppy"
     :props="{
-      theme: 'light',
       disabled: disabled,
       note: note,
       width,
@@ -360,3 +359,330 @@ onUnmounted(() => {
     }"
   />
 </template>
+
+<style>
+.halo-uppy-upload {
+  color: var(--ui-color-foreground);
+  --uppy-focus-ring: 0 0 0 3px
+    color-mix(in oklab, var(--ui-color-ring) 35%, transparent);
+}
+
+.halo-uppy-upload .uppy-Root,
+.halo-uppy-upload .uppy-Dashboard {
+  color: var(--ui-color-foreground);
+}
+
+.halo-uppy-upload .uppy-Dashboard-inner {
+  color: var(--ui-color-foreground);
+  background-color: var(--ui-color-surface);
+  border-color: var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+}
+
+.halo-uppy-upload .uppy-Dashboard-innerWrap,
+.halo-uppy-upload .uppy-DashboardContent-panel {
+  border-radius: var(--ui-radius-lg);
+}
+
+.halo-uppy-upload .uppy-Dashboard-innerWrap {
+  overflow: hidden;
+}
+
+.halo-uppy-upload .uppy-DashboardContent-bar {
+  background-color: var(--ui-color-surface);
+  border-bottom-color: var(--ui-color-border);
+}
+
+.halo-uppy-upload .uppy-DashboardContent-panel,
+.halo-uppy-upload .uppy-DashboardContent-panelBody {
+  background-color: var(--ui-color-surface);
+}
+
+.halo-uppy-upload .uppy-DashboardContent-title,
+.halo-uppy-upload .uppy-Dashboard-AddFiles-title,
+.halo-uppy-upload .uppy-Dashboard-Item-name,
+.halo-uppy-upload .uppy-StatusBar-statusPrimary,
+.halo-uppy-upload .uppy-StatusBar-content,
+.halo-uppy-upload .uppy-ProviderBrowser-user {
+  color: var(--ui-color-foreground);
+}
+
+.halo-uppy-upload .uppy-Dashboard-note,
+.halo-uppy-upload .uppy-Dashboard-Item-status,
+.halo-uppy-upload .uppy-Dashboard-Item-author,
+.halo-uppy-upload .uppy-Dashboard-poweredBy,
+.halo-uppy-upload .uppy-StatusBar-statusSecondary,
+.halo-uppy-upload .uppy-StatusBar-statusIndicator,
+.halo-uppy-upload .uppy-Dashboard-FileCard-label {
+  color: var(--ui-color-foreground-muted);
+}
+
+.halo-uppy-upload .uppy-Dashboard-browse,
+.halo-uppy-upload .uppy-DashboardContent-back,
+.halo-uppy-upload .uppy-DashboardContent-addMore,
+.halo-uppy-upload .uppy-DashboardContent-save,
+.halo-uppy-upload .uppy-DashboardTab-iconMyDevice,
+.halo-uppy-upload .uppy-StatusBar-actionBtn,
+.halo-uppy-upload .uppy-Dashboard-Item-reSelect,
+.halo-uppy-upload .uppy-c-btn-link:hover {
+  color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-Dashboard-browse:hover,
+.halo-uppy-upload .uppy-Dashboard-browse:focus,
+.halo-uppy-upload .uppy-DashboardContent-back:hover,
+.halo-uppy-upload .uppy-DashboardContent-save:hover,
+.halo-uppy-upload .uppy-DashboardContent-addMore:hover,
+.halo-uppy-upload .uppy-StatusBar-actionBtn--done:hover {
+  color: var(--ui-color-primary-hover);
+}
+
+.halo-uppy-upload .uppy-Dashboard-browse:hover,
+.halo-uppy-upload .uppy-Dashboard-browse:focus {
+  border-bottom-color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-DashboardTab {
+  border-bottom-color: var(--ui-color-border);
+}
+
+.halo-uppy-upload .uppy-DashboardTab-btn {
+  color: var(--ui-color-foreground-secondary);
+}
+
+.halo-uppy-upload .uppy-DashboardTab-btn:hover,
+.halo-uppy-upload .uppy-DashboardTab-btn:active,
+.halo-uppy-upload .uppy-DashboardTab-btn:focus {
+  background-color: var(--ui-color-surface-muted);
+}
+
+.halo-uppy-upload .uppy-DashboardTab-inner,
+.halo-uppy-upload .uppy-Dashboard-Item-previewInnerWrap,
+.halo-uppy-upload .uppy-Dashboard-Item-statusSize {
+  background-color: var(--ui-color-surface-elevated);
+}
+
+.halo-uppy-upload .uppy-Dashboard-Item-statusSize {
+  box-shadow: none;
+}
+
+.halo-uppy-upload .uppy-Dashboard-AddFiles {
+  border-color: var(--ui-color-border-strong);
+}
+
+.halo-uppy-upload .uppy-Dashboard-dropFilesHereHint {
+  color: var(--ui-color-foreground-muted);
+  border-color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-Dashboard-Item {
+  border-bottom-color: var(--ui-color-border);
+}
+
+.halo-uppy-upload .uppy-Dashboard-Item-action:hover,
+.halo-uppy-upload .uppy-Dashboard-Item-action--remove:hover {
+  color: var(--ui-color-foreground);
+}
+
+.halo-uppy-upload .uppy-Dashboard-Item-action:focus {
+  box-shadow: var(--uppy-focus-ring);
+}
+
+.halo-uppy-upload .uppy-Dashboard-AddFilesPanel {
+  background-color: var(--ui-color-surface);
+  background-image: linear-gradient(
+    0deg,
+    var(--ui-color-surface) 35%,
+    color-mix(in oklab, var(--ui-color-surface) 85%, transparent) 100%
+  );
+}
+
+.halo-uppy-upload .uppy-StatusBar,
+.halo-uppy-upload .uppy-StatusBar:not([aria-hidden="true"]).is-waiting {
+  color: var(--ui-color-foreground);
+  background-color: var(--ui-color-surface);
+  border-top-color: var(--ui-color-border);
+}
+
+.halo-uppy-upload .uppy-StatusBar-progress {
+  background-color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-StatusBar.is-complete .uppy-StatusBar-progress,
+.halo-uppy-upload .uppy-StatusBar.is-preprocessing .uppy-StatusBar-progress,
+.halo-uppy-upload .uppy-StatusBar.is-postprocessing .uppy-StatusBar-progress {
+  background-color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-StatusBar.is-complete .uppy-StatusBar-statusIndicator {
+  color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-StatusBar.is-error .uppy-StatusBar-progress {
+  background-color: var(--ui-color-danger);
+}
+
+.halo-uppy-upload .uppy-StatusBar.is-error .uppy-StatusBar-statusIndicator {
+  color: var(--ui-color-danger);
+}
+
+.halo-uppy-upload .uppy-Dashboard-Item-action {
+  color: var(--ui-color-foreground-muted);
+}
+
+.halo-uppy-upload .uppy-StatusBar.is-waiting .uppy-StatusBar-actionBtn--upload {
+  color: var(--ui-color-primary-foreground);
+  background-color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload
+  .uppy-StatusBar.is-waiting
+  .uppy-StatusBar-actionBtn--upload:hover {
+  background-color: var(--ui-color-primary-hover);
+}
+
+.halo-uppy-upload
+  .uppy-StatusBar.is-waiting
+  .uppy-StatusBar-actionBtn--upload.uppy-StatusBar-actionBtn--disabled:hover {
+  background-color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-StatusBar.is-waiting .uppy-StatusBar-actions {
+  background-color: var(--ui-color-surface);
+}
+
+.halo-uppy-upload .uppy-StatusBar-actionBtn--retry {
+  color: var(--ui-color-danger-foreground);
+  background-color: var(--ui-color-danger);
+}
+
+.halo-uppy-upload .uppy-StatusBar-actionBtn--retry:hover {
+  background-color: var(--ui-color-danger-hover);
+}
+
+.halo-uppy-upload .uppy-Dashboard-FileCard {
+  background-color: var(--ui-color-surface);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: none;
+}
+
+.halo-uppy-upload .uppy-Dashboard-FileCard-preview {
+  background-color: var(--ui-color-surface-muted) !important;
+  border-bottom-color: var(--ui-color-border);
+}
+
+.halo-uppy-upload .uppy-Dashboard-FileCard-info,
+.halo-uppy-upload .uppy-Dashboard-FileCard-actions {
+  background-color: var(--ui-color-surface);
+}
+
+.halo-uppy-upload .uppy-Dashboard-FileCard-actions {
+  border-top-color: var(--ui-color-border);
+}
+
+.halo-uppy-upload .uppy-Dashboard-FileCard .uppy-DashboardContent-bar {
+  border-top-left-radius: var(--ui-radius-lg);
+  border-top-right-radius: var(--ui-radius-lg);
+}
+
+.halo-uppy-upload .uppy-Dashboard-FileCard .uppy-Dashboard-FileCard-actions {
+  border-bottom-right-radius: var(--ui-radius-lg);
+  border-bottom-left-radius: var(--ui-radius-lg);
+}
+
+.halo-uppy-upload .uppy-Dashboard-FileCard-edit {
+  background-color: var(--ui-color-overlay);
+}
+
+.halo-uppy-upload .uppy-Dashboard-FileCard-edit:hover {
+  background-color: color-mix(in oklab, var(--ui-color-overlay), black 20%);
+}
+
+.halo-uppy-upload .uppy-c-textInput,
+.halo-uppy-upload .uppy-Dashboard-FileCard-input {
+  color: var(--ui-color-foreground);
+  background-color: var(--ui-color-surface-muted);
+  border-color: var(--ui-color-border);
+}
+
+.halo-uppy-upload .uppy-c-textInput:focus,
+.halo-uppy-upload .uppy-Dashboard-FileCard-input:focus {
+  border-color: var(--ui-color-ring);
+  box-shadow: var(--uppy-focus-ring);
+}
+
+.halo-uppy-upload .uppy-c-btn-primary {
+  color: var(--ui-color-primary-foreground);
+  background-color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-c-btn-primary:not(:disabled):hover {
+  background-color: var(--ui-color-primary-hover);
+}
+
+.halo-uppy-upload .uppy-c-btn-primary.uppy-c-btn--disabled,
+.halo-uppy-upload .uppy-c-btn-primary:disabled {
+  color: var(--ui-color-primary-foreground);
+  background-color: color-mix(
+    in oklab,
+    var(--ui-color-primary) 45%,
+    transparent
+  );
+}
+
+.halo-uppy-upload .uppy-c-btn-link {
+  color: var(--ui-color-foreground-secondary);
+}
+
+.halo-uppy-upload .uppy-c-btn:focus,
+.halo-uppy-upload .uppy-DashboardContent-back:focus,
+.halo-uppy-upload .uppy-DashboardContent-save:focus,
+.halo-uppy-upload .uppy-DashboardContent-addMore:focus,
+.halo-uppy-upload .uppy-StatusBar-actionBtn:focus,
+.halo-uppy-upload .uppy-Dashboard-FileCard-edit:focus {
+  background-color: var(--ui-color-surface-muted);
+  box-shadow: var(--uppy-focus-ring);
+}
+
+.halo-uppy-upload .uppy-DashboardContent-save,
+.halo-uppy-upload .uppy-DashboardContent-back,
+.halo-uppy-upload .uppy-DashboardContent-addMore {
+  border: 0;
+  background: none;
+}
+
+.halo-uppy-upload .uppy-Dashboard-uploadCount {
+  color: var(--ui-color-primary-foreground);
+  background-color: var(--ui-color-primary);
+}
+
+.halo-uppy-upload .uppy-Dashboard-Item-errorMessage {
+  color: var(--ui-color-danger-strong);
+  background-color: var(--ui-color-danger-soft);
+  border-color: var(--ui-color-danger);
+}
+
+.halo-uppy-upload .uppy-Dashboard-Item-errorMessageBtn {
+  color: var(--ui-color-danger-strong);
+}
+
+.halo-uppy-upload .uppy-Dashboard-serviceMsg {
+  background-color: var(--ui-color-surface-muted);
+  border-top-color: var(--ui-color-border);
+  border-bottom-color: var(--ui-color-border);
+}
+
+.halo-uppy-upload .uppy-Informer p {
+  color: var(--ui-color-background);
+  background-color: var(--ui-color-foreground);
+}
+
+.halo-uppy-upload .uppy-Informer p span {
+  color: var(--ui-color-foreground);
+  background-color: var(--ui-color-background);
+}
+
+.halo-uppy-upload .uppy-ImageCropper .cropper-modal {
+  background-color: var(--ui-color-background);
+}
+</style>

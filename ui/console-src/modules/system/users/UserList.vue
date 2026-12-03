@@ -4,9 +4,7 @@ import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
   IconAddCircle,
-  IconLockPasswordLine,
   IconRefreshLine,
-  IconShieldUser,
   IconUserSettings,
   Toast,
   VButton,
@@ -246,29 +244,6 @@ function onCreationModalClose() {
         </template>
         <template #actions>
           <VButton
-            v-permission="['system:roles:view']"
-            :route="{ name: 'Roles' }"
-            size="sm"
-            color="neutral"
-          >
-            <template #icon>
-              <IconShieldUser />
-            </template>
-            {{ $t("core.user.actions.roles") }}
-          </VButton>
-          <HasPermission :permissions="['*']">
-            <VButton
-              :route="{ name: 'AuthProviders' }"
-              size="sm"
-              color="neutral"
-            >
-              <template #icon>
-                <IconLockPasswordLine />
-              </template>
-              {{ $t("core.user.actions.identity_authentication") }}
-            </VButton>
-          </HasPermission>
-          <VButton
             v-permission="['system:users:manage']"
             color="primary"
             @click="creationModal = true"
@@ -402,9 +377,6 @@ function onCreationModalClose() {
         >
           <template #actions>
             <VSpace>
-              <VButton @click="refetch()">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton
                 v-permission="['system:users:manage']"
                 color="primary"
@@ -414,6 +386,9 @@ function onCreationModalClose() {
                   <IconAddCircle />
                 </template>
                 {{ $t("core.common.buttons.new") }}
+              </VButton>
+              <VButton @click="refetch()">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>

@@ -1,5 +1,5 @@
 import BasicLayout from "@console/layouts/BasicLayout.vue";
-import { IconPages } from "@halo-dev/components";
+import { IconDeleteBin, IconPages } from "@halo-dev/components";
 import { definePlugin } from "@halo-dev/ui-shared";
 import { markRaw } from "vue";
 
@@ -18,6 +18,7 @@ export default definePlugin({
           group: "content",
           icon: markRaw(IconPages),
           priority: 1,
+          manualExpand: true,
         },
       },
       children: [
@@ -34,6 +35,13 @@ export default definePlugin({
             title: "core.deleted_page.title",
             searchable: true,
             permissions: ["system:singlepages:view"],
+            menu: {
+              name: /* @x18n-key */ "core.sidebar.menu.items.single_page_recycle_bin",
+              group: "content",
+              icon: markRaw(IconDeleteBin),
+              priority: 1,
+              mobile: false,
+            },
           },
         },
         {
