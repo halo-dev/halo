@@ -49,7 +49,7 @@ watchEffect(() => {
   >
     <label
       v-if="label"
-      class="bg-surface absolute -top-2 left-2 inline-block rounded-md px-1 text-xs text-gray-500 group-focus-within:text-gray-900"
+      class="bg-surface text-foreground-muted group-focus-within:text-foreground absolute -top-2 left-2 inline-block rounded-md px-1 text-xs"
     >
       {{ label }}
     </label>
@@ -64,9 +64,9 @@ watchEffect(() => {
     <MingcuteInformationLine
       v-if="tooltip"
       v-tooltip="tooltip"
-      class="hover:text-primary-strong absolute top-1/2 right-2 size-4 -translate-y-1/2 text-gray-500 transition-colors"
+      class="hover:text-primary-strong text-foreground-muted absolute top-1/2 right-2 size-4 -translate-y-1/2 transition-colors"
     />
-    <span v-if="help" class="line-clamp-1 text-xs text-gray-500">
+    <span v-if="help" class="text-foreground-muted line-clamp-1 text-xs">
       {{ help }}
     </span>
   </div>

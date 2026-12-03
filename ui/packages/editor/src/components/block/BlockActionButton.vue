@@ -39,14 +39,14 @@ withDefaults(
 @reference "../../styles/tailwind.css";
 
 .editor-block__actions-button {
-  @apply inline-flex size-8 items-center justify-center rounded-md text-lg text-gray-600 hover:bg-gray-100 active:!bg-gray-200;
+  @apply text-foreground-secondary hover:bg-surface-muted active:!bg-surface-muted inline-flex size-8 items-center justify-center rounded-md text-lg;
 
   &.editor-block__actions-button--selected {
-    @apply bg-gray-200;
+    @apply bg-surface-muted;
   }
 
   &.editor-block__actions-button--active {
-    @apply bg-gray-200;
+    @apply bg-surface-muted;
   }
 }
 </style>
