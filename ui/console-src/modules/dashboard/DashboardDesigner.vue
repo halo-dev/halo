@@ -195,7 +195,7 @@ const designContainerStyles = computed(() => {
     width: `${device?.pixels}px`,
     margin: "1rem auto",
     border: "1px dashed var(--ui-color-border-strong)",
-    borderRadius: "0.75rem",
+    borderRadius: "var(--ui-radius-xl)",
     padding: "2px",
   };
 });

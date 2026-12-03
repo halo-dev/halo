@@ -9,6 +9,7 @@ import {
 import {
   IconSettings,
   VAvatar,
+  VButton,
   VEntity,
   VEntityField,
 } from "@halo-dev/components";
@@ -71,12 +72,16 @@ const pluginDetailModalVisible = ref(false);
     <template #end>
       <VEntityField v-if="matchedPlugin">
         <template #description>
-          <div
-            class="cursor-pointer rounded p-1 text-gray-600 transition-all group-hover:bg-gray-200/60 hover:text-blue-600"
-            @click.prevent="pluginDetailModalVisible = true"
+          <VButton
+            size="sm"
+            variant="ghost"
+            :label="$t('core.common.buttons.setting')"
+            @click="pluginDetailModalVisible = true"
           >
-            <IconSettings />
-          </div>
+            <template #icon>
+              <IconSettings />
+            </template>
+          </VButton>
         </template>
       </VEntityField>
       <slot name="end" />

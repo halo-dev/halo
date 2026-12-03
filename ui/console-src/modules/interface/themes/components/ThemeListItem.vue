@@ -149,7 +149,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
 
 <template>
   <div
-    class="group bg-surface ring-border relative flex grid-cols-1 flex-col overflow-hidden rounded p-0 ring-1 transition-all duration-500 hover:shadow-md sm:grid sm:grid-cols-7 sm:p-2"
+    class="group bg-surface ring-border relative flex grid-cols-1 flex-col overflow-hidden rounded-sm p-0 ring-1 transition-all duration-500 hover:shadow-md sm:grid sm:grid-cols-7 sm:p-2"
     :class="{ '!ring-primary': isSelected }"
   >
     <div class="col-span-2">
@@ -157,7 +157,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
         <div class="aspect-[16/9]">
           <div
             v-if="screenshot"
-            class="h-full w-full overflow-hidden rounded bg-gray-100"
+            class="h-full w-full overflow-hidden rounded-sm bg-gray-100"
           >
             <img
               class="h-full w-full object-cover"
@@ -167,17 +167,17 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
           </div>
           <div
             v-else
-            class="h-full w-full transform-gpu rounded-none bg-cover bg-center bg-no-repeat sm:rounded"
+            class="h-full w-full transform-gpu rounded-none bg-cover bg-center bg-no-repeat sm:rounded-sm"
             :style="{
               backgroundImage: logo ? `url(${logo})` : undefined,
             }"
           >
             <div
-              class="flex h-full w-full items-center justify-center rounded-none backdrop-blur-3xl sm:rounded"
+              class="flex h-full w-full items-center justify-center rounded-none backdrop-blur-3xl sm:rounded-sm"
             >
               <img
                 v-if="logo"
-                class="h-16 w-16 rounded"
+                class="h-16 w-16 rounded-sm"
                 :src="logo"
                 :alt="theme.spec.displayName"
               />
