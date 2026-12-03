@@ -7,7 +7,7 @@
  * container-level theme overrides coherent.
  */
 
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant dark (&:is([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --default-ring-width: var(--ui-focus-ring-width);
