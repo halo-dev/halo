@@ -9,6 +9,7 @@ import {
   IconSettings,
   VButton,
   VCard,
+  VScrollArea,
   VPageShell,
   VPageHeader,
 } from "@halo-dev/components";
@@ -76,9 +77,9 @@ watch(
 
     <VCard full-height flush :body-class="['h-full']">
       <div class="flex h-full divide-x">
-        <div class="w-72 flex-none">
+        <div class="flex w-72 flex-none flex-col">
           <div
-            class="bg-surface sticky top-0 z-10 flex h-12 items-center border-b px-4"
+            class="bg-surface flex h-12 flex-none items-center border-b px-4"
           >
             <h2 class="font-semibold text-gray-900">
               {{
@@ -88,40 +89,39 @@ watch(
               }}
             </h2>
           </div>
-          <ul
-            class="box-border h-full w-full divide-y divide-gray-100 overflow-auto pb-12"
-            role="list"
-          >
-            <li
-              v-for="extensionPointDefinition in extensionPointDefinitions"
-              :key="extensionPointDefinition.metadata.name"
-              class="relative cursor-pointer"
-              @click="
-                selectedExtensionPointDefinitionName =
-                  extensionPointDefinition.metadata.name
-              "
-            >
-              <div
-                v-show="
-                  selectedExtensionPointDefinitionName ===
-                  extensionPointDefinition.metadata.name
+          <VScrollArea class="min-h-0 flex-1" content-class="pb-12">
+            <ul class="w-full divide-y divide-gray-100" role="list">
+              <li
+                v-for="extensionPointDefinition in extensionPointDefinitions"
+                :key="extensionPointDefinition.metadata.name"
+                class="relative cursor-pointer"
+                @click="
+                  selectedExtensionPointDefinitionName =
+                    extensionPointDefinition.metadata.name
                 "
-                class="bg-primary absolute inset-y-0 left-0 w-0.5"
-              ></div>
-              <div
-                class="flex flex-col space-y-1.5 px-4 py-2.5 hover:bg-gray-50"
               >
-                <h3
-                  class="line-clamp-1 text-sm font-medium break-words text-gray-900"
+                <div
+                  v-show="
+                    selectedExtensionPointDefinitionName ===
+                    extensionPointDefinition.metadata.name
+                  "
+                  class="bg-primary absolute inset-y-0 left-0 w-0.5"
+                ></div>
+                <div
+                  class="flex flex-col space-y-1.5 px-4 py-2.5 hover:bg-gray-50"
                 >
-                  {{ extensionPointDefinition.spec.displayName }}
-                </h3>
-                <p class="line-clamp-2 text-xs text-gray-600">
-                  {{ extensionPointDefinition.spec.description }}
-                </p>
-              </div>
-            </li>
-          </ul>
+                  <h3
+                    class="line-clamp-1 text-sm font-medium break-words text-gray-900"
+                  >
+                    {{ extensionPointDefinition.spec.displayName }}
+                  </h3>
+                  <p class="line-clamp-2 text-xs text-gray-600">
+                    {{ extensionPointDefinition.spec.description }}
+                  </p>
+                </div>
+              </li>
+            </ul>
+          </VScrollArea>
         </div>
         <div class="flex min-w-0 flex-1 shrink flex-col overflow-auto">
           <div
