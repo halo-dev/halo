@@ -7,8 +7,10 @@
 @plugin "@tailwindcss/forms";
 @plugin "@formkit/themes/tailwindcss";
 
-/* override @tailwindcss/forms styles */
-@layer base {
+/* override @tailwindcss/forms styles
+   The forms plugin emits its base styles after this file's base layer, so keep
+   the element defaults in components to win the cascade without !important. */
+@layer components {
   input[type="text"],
   input[type="password"],
   input[type="email"],
@@ -26,7 +28,9 @@
   textarea {
     @apply border-none bg-transparent outline-0 focus:ring-0 focus:outline-0;
   }
+}
 
+@layer base {
   input[type="checkbox"] {
     @apply border-border-strong bg-surface text-primary disabled:border-border rounded-xs checked:border-transparent disabled:cursor-not-allowed disabled:opacity-50 disabled:checked:border-none;
 

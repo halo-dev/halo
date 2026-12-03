@@ -195,9 +195,11 @@ function onPreset(value: DateRangeValue) {
         :readonly="readonly"
         @update:model-value="onRangeUpdate"
       />
-      <div class="mt-2 space-y-2 border-t border-gray-100 pt-3">
+      <div class="border-border mt-2 space-y-2 border-t pt-3">
         <div class="flex items-center justify-between gap-4">
-          <span class="text-sm text-gray-500">{{ startTimeLabelText }}</span>
+          <span class="text-foreground-muted text-sm">{{
+            startTimeLabelText
+          }}</span>
           <TimeField
             :model-value="startTime"
             :locale="locale"
@@ -208,7 +210,9 @@ function onPreset(value: DateRangeValue) {
           />
         </div>
         <div class="flex items-center justify-between gap-4">
-          <span class="text-sm text-gray-500">{{ endTimeLabelText }}</span>
+          <span class="text-foreground-muted text-sm">{{
+            endTimeLabelText
+          }}</span>
           <TimeField
             :model-value="endTime"
             :locale="locale"

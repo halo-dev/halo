@@ -1,4 +1,4 @@
-import "github-markdown-css/github-markdown-light.css";
+import "./styles/markdown.css";
 import "./styles/index.css";
 import "./styles/tailwind.css";
 

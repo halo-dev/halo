@@ -1,7 +1,14 @@
 import type { Component } from "vue";
 
-export type TabsType = "default" | "pills" | "outline";
+export type TabsVariant = "default" | "pills" | "outline";
+
+/**
+ * @deprecated Use `TabsVariant` instead. Kept for compatibility until 2.31.
+ */
+export type TabsType = TabsVariant;
+
 export type TabsDirection = "row" | "column";
+export type TabsSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 export interface TabbarItem {
   id?: string | number;

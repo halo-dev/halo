@@ -553,9 +553,14 @@ const showCancelPublishButton = computed(() => {
           <VButton
             :loading="isSubmitting"
             color="primary"
+            variant="soft"
             @click="handleSaveClick()"
           >
-            {{ $t("core.common.buttons.save") }}
+            {{
+              showPublishButton
+                ? $t("core.common.buttons.save_only")
+                : $t("core.common.buttons.save")
+            }}
           </VButton>
           <VButton color="neutral" @click="modal?.close()">
             {{ $t("core.common.buttons.close") }}

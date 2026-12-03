@@ -18,7 +18,8 @@ const meta: Meta<typeof VTabs> = {
       <div class="max-w-3xl">
         <VTabs
           v-model:activeId="activeId"
-          :type="args.type"
+          :variant="args.variant"
+          :size="args.size"
           :direction="args.direction"
         >
           <VTabItem id="general" label="基础设置">
@@ -54,14 +55,22 @@ const meta: Meta<typeof VTabs> = {
       control: { type: "select" },
       options: ["row", "column"],
     },
-    type: {
+    variant: {
       control: { type: "select" },
       options: ["default", "pills", "outline"],
+    },
+    type: {
+      table: { disable: true },
+    },
+    size: {
+      control: { type: "select" },
+      options: ["xs", "sm", "md", "lg", "xl"],
     },
   },
   args: {
     direction: "row",
-    type: "default",
+    variant: "default",
+    size: "md",
   },
 };
 
@@ -72,20 +81,20 @@ export const Default: Story = {};
 
 export const Pills: Story = {
   args: {
-    type: "pills",
+    variant: "pills",
   },
 };
 
 export const Outline: Story = {
   args: {
-    type: "outline",
+    variant: "outline",
   },
 };
 
 export const Vertical: Story = {
   args: {
     direction: "column",
-    type: "pills",
+    variant: "pills",
   },
 };
 
@@ -104,7 +113,7 @@ export const WithIcons: Story = {
     },
     template: `
       <div class="max-w-3xl">
-        <VTabs v-model:activeId="activeId" type="outline">
+        <VTabs v-model:activeId="activeId" variant="outline">
           <VTabItem id="desktop" label="桌面端" :icon="icons.desktop">
             <VAlert title="桌面端预览" :closable="false" />
           </VTabItem>

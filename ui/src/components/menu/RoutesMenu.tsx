@@ -54,6 +54,7 @@ const RoutesMenu = defineComponent({
                 }}
                 onSelect={handleSelect}
                 active={openIds.value.includes(item.path)}
+                manualExpand={item.manualExpand}
               >
                 {renderItems(item.children)}
               </VMenuItem>
@@ -67,6 +68,7 @@ const RoutesMenu = defineComponent({
                 }}
                 onSelect={handleSelect}
                 active={openIds.value.includes(item.path)}
+                manualExpand={item.manualExpand}
               />
             )}
           </Fragment>

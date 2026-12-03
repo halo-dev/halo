@@ -294,6 +294,13 @@ async function slugUniqueValidation(node: FormKitNode) {
 
   return !pagesWithSameSlug.total;
 }
+
+const showPublishButton = computed(() => {
+  return (
+    props.publishSupport &&
+    formState.value.metadata.labels?.[singlePageLabels.PUBLISHED] !== "true"
+  );
+});
 </script>
 
 <template>
@@ -481,10 +488,7 @@ async function slugUniqueValidation(node: FormKitNode) {
       <div class="flex items-center justify-between">
         <VSpace>
           <VButton
-            v-if="
-              publishSupport &&
-              formState.metadata.labels?.[singlePageLabels.PUBLISHED] !== 'true'
-            "
+            v-if="showPublishButton"
             :loading="publishing"
             color="primary"
             @click="handlePublishClick()"
@@ -494,9 +498,14 @@ async function slugUniqueValidation(node: FormKitNode) {
           <VButton
             :loading="isSubmitting"
             color="primary"
+            variant="soft"
             @click="handleSaveClick"
           >
-            {{ $t("core.common.buttons.save") }}
+            {{
+              showPublishButton
+                ? $t("core.common.buttons.save_only")
+                : $t("core.common.buttons.save")
+            }}
           </VButton>
           <VButton color="neutral" @click="modal?.close()">
             {{ $t("core.common.buttons.close") }}

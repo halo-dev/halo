@@ -272,7 +272,7 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
       v-model:active-id="activeTab"
       :items="tabbarItems"
       class="w-full"
-      type="outline"
+      variant="outline"
     ></VTabbar>
     <div class="mt-2">
       <template v-for="tab in tabs" :key="tab.id">

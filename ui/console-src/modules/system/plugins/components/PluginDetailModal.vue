@@ -54,7 +54,7 @@ provide<Ref<Setting | undefined>>("setting", setting);
           return { label: tab.label, id: tab.id };
         })
       "
-      type="outline"
+      variant="outline"
     />
     <div class="-m-4 mt-2">
       <template v-for="tab in tabs" :key="tab.id">

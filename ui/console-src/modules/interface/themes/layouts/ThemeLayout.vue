@@ -263,14 +263,14 @@ watch(
       >
         <template #actions>
           <VSpace>
-            <VButton @click="themesModal = true">
-              {{ $t("core.theme.common.buttons.install") }}
-            </VButton>
             <VButton color="primary" @click="themesModal = true">
               <template #icon>
                 <IconExchange />
               </template>
               {{ $t("core.theme.empty.actions.switch") }}
+            </VButton>
+            <VButton @click="themesModal = true">
+              {{ $t("core.theme.common.buttons.install") }}
             </VButton>
           </VSpace>
         </template>
@@ -284,7 +284,7 @@ watch(
               :items="tabs.map((item) => ({ id: item.id, label: item.label }))"
               flush
               class="w-full"
-              type="outline"
+              variant="outline"
               @change="handleTabChange"
             ></VTabbar>
           </template>

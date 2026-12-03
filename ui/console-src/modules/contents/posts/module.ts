@@ -1,8 +1,10 @@
 import BasicLayout from "@console/layouts/BasicLayout.vue";
 import BlankLayout from "@console/layouts/BlankLayout.vue";
-import { IconBookRead } from "@halo-dev/components";
+import { IconBookRead, IconDeleteBin } from "@halo-dev/components";
 import { definePlugin } from "@halo-dev/ui-shared";
 import { markRaw } from "vue";
+import IconNodeTree from "~icons/ri/node-tree";
+import IconTag from "~icons/ri/price-tag-3-line";
 
 export default definePlugin({
   routes: [
@@ -20,6 +22,7 @@ export default definePlugin({
           icon: markRaw(IconBookRead),
           priority: 0,
           mobile: true,
+          manualExpand: true,
         },
       },
       children: [
@@ -36,6 +39,13 @@ export default definePlugin({
             title: "core.deleted_post.title",
             searchable: true,
             permissions: ["system:posts:view"],
+            menu: {
+              name: /* @x18n-key */ "core.sidebar.menu.items.post_recycle_bin",
+              group: "content",
+              icon: markRaw(IconDeleteBin),
+              priority: 3,
+              mobile: false,
+            },
           },
         },
         {
@@ -61,6 +71,13 @@ export default definePlugin({
                 title: "core.post_category.title",
                 searchable: true,
                 permissions: ["system:posts:view"],
+                menu: {
+                  name: /* @x18n-key */ "core.sidebar.menu.items.post_categories",
+                  group: "content",
+                  icon: markRaw(IconNodeTree),
+                  priority: 1,
+                  mobile: false,
+                },
               },
             },
           ],
@@ -77,6 +94,13 @@ export default definePlugin({
                 title: "core.post_tag.title",
                 searchable: true,
                 permissions: ["system:posts:view"],
+                menu: {
+                  name: /* @x18n-key */ "core.sidebar.menu.items.post_tags",
+                  group: "content",
+                  icon: markRaw(IconTag),
+                  priority: 2,
+                  mobile: false,
+                },
               },
             },
           ],

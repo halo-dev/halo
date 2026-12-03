@@ -35,7 +35,9 @@ exports[`Menu > should work with openIds prop 1`] = `
     </li>
     <li aria-expanded="true" class="has-submenus menu-item group" tabindex="0">
       <div class="menu-item-title">
-        <!--v-if--><span title="Menu Item 3" class="menu-title flex-1 self-center truncate">Menu Item 3</span><span class="open menu-icon-collapse self-center transition-all"><svg viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true"><path fill="currentColor" d="m13.172 12l-4.95-4.95l1.414-1.413L16 12l-6.364 6.364l-1.414-1.415z"></path></svg></span>
+        <!--v-if--><span title="Menu Item 3" class="menu-title flex-1 self-center truncate">Menu Item 3</span><button type="button" aria-expanded="true" aria-label="Collapse" class="open menu-icon-collapse inline-flex items-center justify-center self-center leading-none transition-all"><svg viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true">
+            <path fill="currentColor" d="m13.172 12l-4.95-4.95l1.414-1.413L16 12l-6.364 6.364l-1.414-1.415z"></path>
+          </svg></button>
       </div>
       <ul class="sub-menu-items">
         <li class="menu-item group" tabindex="0">

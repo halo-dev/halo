@@ -285,13 +285,6 @@ watch(selectedPageNames, (newValue) => {
     </template>
     <template #actions>
       <VButton
-        v-permission="['system:singlepages:view']"
-        :route="{ name: 'DeletedSinglePages' }"
-        size="sm"
-      >
-        {{ $t("core.page.actions.recycle_bin") }}
-      </VButton>
-      <VButton
         v-permission="['system:singlepages:manage']"
         :route="{ name: 'SinglePageEditor' }"
         color="primary"
@@ -420,9 +413,6 @@ watch(selectedPageNames, (newValue) => {
         >
           <template #actions>
             <VSpace>
-              <VButton @click="refetch">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton
                 v-permission="['system:singlepages:manage']"
                 :route="{ name: 'SinglePageEditor' }"
@@ -432,6 +422,9 @@ watch(selectedPageNames, (newValue) => {
                   <IconAddCircle />
                 </template>
                 {{ $t("core.common.buttons.new") }}
+              </VButton>
+              <VButton @click="refetch">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>

@@ -54,14 +54,14 @@ const creationModal = ref(false);
     >
       <template #actions>
         <VSpace>
-          <VButton @click="refetch">
-            {{ $t("core.common.buttons.refresh") }}
-          </VButton>
           <VButton color="primary" @click="creationModal = true">
             <template #icon>
               <IconAddCircle />
             </template>
             {{ $t("core.common.buttons.new") }}
+          </VButton>
+          <VButton @click="refetch">
+            {{ $t("core.common.buttons.refresh") }}
           </VButton>
         </VSpace>
       </template>

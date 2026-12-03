@@ -287,9 +287,6 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
       >
         <template #actions>
           <VSpace>
-            <VButton size="sm" @click="refetchMenus()">
-              {{ $t("core.common.buttons.refresh") }}
-            </VButton>
             <VButton
               v-permission="['system:menus:manage']"
               color="primary"
@@ -299,6 +296,9 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
                 <IconAddCircle />
               </template>
               {{ $t("core.menu.operations.create_menu.button") }}
+            </VButton>
+            <VButton size="sm" @click="refetchMenus()">
+              {{ $t("core.common.buttons.refresh") }}
             </VButton>
           </VSpace>
         </template>
@@ -357,9 +357,6 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
         >
           <template #actions>
             <VSpace>
-              <VButton @click="refetch()">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton
                 v-permission="['system:menus:manage']"
                 color="primary"
@@ -369,6 +366,9 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
                   <IconAddCircle />
                 </template>
                 {{ $t("core.menu.operations.create_menu_item.button") }}
+              </VButton>
+              <VButton @click="refetch()">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>
@@ -461,5 +461,7 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
 }
 :deep(.he-tree-drag-placeholder) {
   height: 60px;
+  border: 1px dashed var(--ui-color-primary);
+  background-color: var(--ui-color-primary-soft);
 }
 </style>

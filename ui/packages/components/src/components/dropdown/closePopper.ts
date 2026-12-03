@@ -20,17 +20,9 @@ function setHandler(
     return;
   }
 
-  const handler = (event: MouseEvent) => {
-    const closeEvent = event as MouseEvent & {
-      closePopover?: boolean;
-      closeAllPopover?: boolean;
-    };
-
-    // Keep the directive working inside the floating-vue poppers that remain
-    // in the codebase, such as tooltips.
-    closeEvent.closePopover = true;
-    closeEvent.closeAllPopover = binding.modifiers.all;
-
+  const handler = () => {
+    // The event bubbles through nested dropdowns, so every open ancestor
+    // closes without a floating-vue specific payload.
     el.dispatchEvent(new CustomEvent(CLOSE_EVENT, { bubbles: true }));
   };
 
