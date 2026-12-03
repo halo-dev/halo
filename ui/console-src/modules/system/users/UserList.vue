@@ -374,9 +374,6 @@ function onCreationModalClose() {
         >
           <template #actions>
             <VSpace>
-              <VButton @click="refetch()">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton
                 v-permission="['system:users:manage']"
                 color="primary"
@@ -386,6 +383,9 @@ function onCreationModalClose() {
                   <IconAddCircle />
                 </template>
                 {{ $t("core.common.buttons.new") }}
+              </VButton>
+              <VButton @click="refetch()">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>

@@ -110,9 +110,6 @@ function handleConfirm() {
     >
       <template #actions>
         <VSpace>
-          <VButton @click="handleFetchPolicies">
-            {{ $t("core.common.buttons.refresh") }}
-          </VButton>
           <VDropdown>
             <VButton color="primary">
               <template #icon>
@@ -130,6 +127,9 @@ function handleConfirm() {
               </VDropdownItem>
             </template>
           </VDropdown>
+          <VButton @click="handleFetchPolicies">
+            {{ $t("core.common.buttons.refresh") }}
+          </VButton>
         </VSpace>
       </template>
     </VEmpty>

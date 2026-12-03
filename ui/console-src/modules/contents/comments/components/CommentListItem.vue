@@ -465,9 +465,6 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
           >
             <template #actions>
               <VSpace>
-                <VButton @click="refetch()">
-                  {{ $t("core.common.buttons.refresh") }}
-                </VButton>
                 <HasPermission :permissions="['system:comments:manage']">
                   <VButton color="primary" @click="replyModal = true">
                     <template #icon>
@@ -476,6 +473,9 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                     {{ $t("core.comment.reply_empty.new") }}
                   </VButton>
                 </HasPermission>
+                <VButton @click="refetch()">
+                  {{ $t("core.common.buttons.refresh") }}
+                </VButton>
               </VSpace>
             </template>
           </VEmpty>

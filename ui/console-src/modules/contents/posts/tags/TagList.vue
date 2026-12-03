@@ -257,14 +257,14 @@ watch(selectedTagNames, (newVal) => {
         >
           <template #actions>
             <VSpace>
-              <VButton @click="() => handleFetchTags">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton color="primary" @click="editingModal = true">
                 <template #icon>
                   <IconAddCircle />
                 </template>
                 {{ $t("core.common.buttons.new") }}
+              </VButton>
+              <VButton @click="() => handleFetchTags">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>
