@@ -945,7 +945,7 @@ defineExpose({
               v-else
               :id="row.id"
               :data-option-id="row.id"
-              class="group relative flex min-h-8 w-full cursor-pointer items-center gap-2 rounded py-1.5 pr-2 text-left transition-colors select-none"
+              class="group relative flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-sm py-1.5 pr-2 text-left transition-colors select-none"
               :class="[
                 row.option.disabled
                   ? 'cursor-not-allowed opacity-70'
@@ -1011,7 +1011,7 @@ defineExpose({
               </span>
               <span
                 v-if="row.hasChildren"
-                class="text-foreground-subtle hover:bg-surface-muted hover:text-foreground-secondary flex h-5 w-5 shrink-0 items-center justify-center rounded transition-colors"
+                class="text-foreground-subtle hover:bg-surface-muted hover:text-foreground-secondary flex h-5 w-5 shrink-0 items-center justify-center rounded-sm transition-colors"
                 aria-hidden="true"
                 @click.stop="toggleRow(row)"
               >

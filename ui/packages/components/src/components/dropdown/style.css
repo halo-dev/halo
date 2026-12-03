@@ -20,7 +20,7 @@
   max-width: calc(100vw - 2rem);
   overflow-y: auto;
   border: 1px solid var(--ui-color-border);
-  border-radius: 6px;
+  border-radius: var(--ui-radius-md);
   background: var(--ui-color-surface-elevated);
   padding: 6px;
   color: var(--ui-color-foreground);
