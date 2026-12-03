@@ -149,6 +149,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
 .sidebar {
   position: fixed;
+  z-index: 1;
   width: theme("width.64");
   height: 100%;
   background-color: var(--ui-color-surface);
