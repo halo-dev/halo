@@ -2,6 +2,7 @@ package run.halo.app.security;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -101,7 +102,8 @@ public class DefaultSuperAdminInitializer implements SuperAdminInitializer {
         spec.setDisabled(false);
         spec.setRegisteredAt(Instant.now());
         spec.setTwoFactorAuthEnabled(false);
-        spec.setEmail(email);
+        spec.setEmail(StringUtils.hasText(email) ? email.toLowerCase(Locale.ROOT) : email);
+        spec.setEmailVerified(StringUtils.hasText(email));
         spec.setPassword(passwordEncoder.encode(password));
 
         var user = new User();
