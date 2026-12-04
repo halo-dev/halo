@@ -41,20 +41,19 @@ final class LocalizationProjection {
             documentFields.addAll(keys);
         }
         var resolved = matchingDocuments(documents, declared);
-        var sourceHashes = LocalizationHash.sourceFields(sources, resolved);
         for (var document : resolved) {
             var keys = documentKeys(document);
             if (!schemas.keySet().containsAll(keys)) {
                 continue;
             }
-            firstDocumentTranslation(candidates, keys, sourceHashes, sources, schemas)
+            firstDocumentTranslation(candidates, keys, sources, schemas)
                     .forEach(field -> result.put(field.key(), translatedValue(field, sources, schemas)));
         }
-        for (var key : sourceHashes.keySet()) {
+        for (var key : sources.keySet()) {
             if (!schemas.containsKey(key) || documentFields.contains(key)) {
                 continue;
             }
-            firstFieldTranslation(candidates, key, sourceHashes, sources, schemas)
+            firstFieldTranslation(candidates, key, sources, schemas)
                     .ifPresent(field -> result.put(key, translatedValue(field, sources, schemas)));
         }
         return result;
@@ -63,7 +62,6 @@ final class LocalizationProjection {
     private static List<LocalizationPatch.Field> firstDocumentTranslation(
             List<LocalizationPatch> candidates,
             List<String> keys,
-            Map<String, String> sourceHashes,
             Map<String, String> sources,
             Map<String, LocalizableSchema> schemas) {
         return candidates.stream()
@@ -76,8 +74,7 @@ final class LocalizationProjection {
                                 .distinct()
                                 .count()
                         == keys.size())
-                .filter(fields -> fields.stream()
-                        .allMatch(field -> canApply(field, sourceHashes) && validValue(field, sources, schemas)))
+                .filter(fields -> fields.stream().allMatch(field -> validValue(field, sources, schemas)))
                 .findFirst()
                 .orElseGet(List::of);
     }
@@ -85,7 +82,6 @@ final class LocalizationProjection {
     private static Optional<LocalizationPatch.Field> firstFieldTranslation(
             List<LocalizationPatch> candidates,
             String key,
-            Map<String, String> sourceHashes,
             Map<String, String> sources,
             Map<String, LocalizableSchema> schemas) {
         return candidates.stream()
@@ -94,12 +90,15 @@ final class LocalizationProjection {
                         .toList())
                 .filter(fields -> fields.size() == 1)
                 .map(List::getFirst)
-                .filter(field -> canApply(field, sourceHashes) && validValue(field, sources, schemas))
+                .filter(field -> validValue(field, sources, schemas))
                 .findFirst();
     }
 
     private static boolean validValue(
             LocalizationPatch.Field field, Map<String, String> sources, Map<String, LocalizableSchema> schemas) {
+        if (field.value() == null) {
+            return false;
+        }
         var schema = schemas.get(field.key());
         if (schema == null || schema.policy() == LocalizableSchema.Policy.PRESERVE) {
             return false;
@@ -155,18 +154,5 @@ final class LocalizationProjection {
             return Optional.empty();
         }
         return Optional.of(matching.getFirst());
-    }
-
-    private static boolean canApply(LocalizationPatch.Field field, Map<String, String> sourceHashes) {
-        if (!sourceHashes.containsKey(field.key())) {
-            return false;
-        }
-        if (field.value() == null) {
-            return false;
-        }
-        if (!sourceHashes.get(field.key()).equals(field.sourceHash())) {
-            return false;
-        }
-        return field.state() == LocalizationPatch.State.APPROVED;
     }
 }

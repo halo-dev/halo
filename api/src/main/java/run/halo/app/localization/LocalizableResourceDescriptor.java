@@ -28,17 +28,18 @@ public interface LocalizableResourceDescriptor<T> {
     /**
      * Serializes a detached source with the property model used by this declaration. Catalog reads, identity resolution
      * and presentation processing must use the same shape. Override both codec methods when the source uses custom
-     * Jackson configuration; the annotation factory captures its supplied mapper automatically.
+     * Jackson configuration; the annotation factory captures its supplied mapper automatically, while other
+     * implementations use Halo's shared mapper.
      *
      * @return an independently mutable object tree, never a shared source tree
      */
     default ObjectNode toJson(T source) {
-        return LocalizableResourceDescriptors.toJson(source);
+        return LocalizationJson.toJson(source);
     }
 
     /** Reconstructs a detached display DTO using the same property model as {@link #toJson(Object)}. */
     default T fromJson(ObjectNode source) {
-        return LocalizableResourceDescriptors.fromJson(source, resourceClass());
+        return LocalizationJson.fromJson(source, resourceClass());
     }
 
     /** Stable source identity; never derived from a translated title or URL. */

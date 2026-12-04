@@ -289,6 +289,17 @@ spec:
 apiVersion: plugin.halo.run/v1alpha1
 kind: ExtensionPointDefinition
 metadata:
+  name: resource-localization-projector
+spec:
+  className: run.halo.app.localization.ResourceLocalizationProjector
+  displayName: "资源本地化投影器"
+  type: SINGLETON
+  description: "将已存储译文投影为公开读取的临时展示值"
+
+---
+apiVersion: plugin.halo.run/v1alpha1
+kind: ExtensionPointDefinition
+metadata:
   name: resource-localization-descriptor
 spec:
   className: run.halo.app.localization.ResourceLocalizationDescriptor

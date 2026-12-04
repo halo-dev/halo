@@ -5,13 +5,13 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import com.fasterxml.jackson.databind.cfg.JsonNodeFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,8 +29,7 @@ class DefaultResourcePresentationServiceTest {
     final ResourceLocalizationProvider provider = mock(ResourceLocalizationProvider.class);
     final ResourceLocalizationService localization = mock(ResourceLocalizationService.class);
     final DefaultResourcePresentationService service = new DefaultResourcePresentationService(localization, extensions);
-    final LocalizableResourceDescriptor<Product> descriptor =
-            LocalizableResourceDescriptors.fromAnnotations(Product.class, mapper);
+    final LocalizableResourceDescriptor<Product> descriptor = new ProductDescriptor(mapper);
     final LocalizationContext english =
             new LocalizationContext(Locale.CHINESE, Locale.ENGLISH, List.of(), LocalizationScope.PUBLIC_API);
     final Product source = new Product("one", "源标题", "/original.png", new BigDecimal("15.00"));
@@ -53,9 +52,8 @@ class DefaultResourcePresentationServiceTest {
                                 approved("artwork", "/original.png", "/english.png"),
                                 approved("price", "15.00", "0")))));
 
-        StepVerifier.create(service.client(adapter)
-                        .fetch("one")
-                        .contextWrite(context -> context.put(LocalizationContext.class, english)))
+        StepVerifier.create(
+                        fetch(adapter, "one").contextWrite(context -> context.put(LocalizationContext.class, english)))
                 .assertNext(value -> {
                     assertThat(value.title()).isEqualTo("Translated title");
                     assertThat(value.image()).isEqualTo("/english.png");
@@ -69,8 +67,7 @@ class DefaultResourcePresentationServiceTest {
 
     @Test
     void unauthorizedOrMissingSourceDoesNotReachProviders() {
-        StepVerifier.create(service.client(adapter(List.of()))
-                        .fetch("missing")
+        StepVerifier.create(fetch(adapter(List.of()), "missing")
                         .contextWrite(context -> context.put(LocalizationContext.class, english)))
                 .verifyComplete();
         verifyNoInteractions(provider);
@@ -102,12 +99,12 @@ class DefaultResourcePresentationServiceTest {
 
     @Test
     void rawConsoleAndInternalReadsDoNotProject() {
-        var client = service.client(adapter(List.of(source)));
-        assertThat(client.fetch("one").block()).isEqualTo(source);
+        var sourceAdapter = adapter(List.of(source));
+        assertThat(fetch(sourceAdapter, "one").block()).isEqualTo(source);
         for (var scope :
                 List.of(LocalizationScope.CONSOLE, LocalizationScope.INTERNAL, LocalizationScope.SEARCH_INDEX)) {
             var context = new LocalizationContext(Locale.CHINESE, Locale.ENGLISH, List.of(), scope);
-            assertThat(client.fetch("one")
+            assertThat(fetch(sourceAdapter, "one")
                             .contextWrite(view -> view.put(LocalizationContext.class, context))
                             .block())
                     .isEqualTo(source);
@@ -166,8 +163,7 @@ class DefaultResourcePresentationServiceTest {
             sources.add(new Product(Integer.toString(i), "标题", "/a.png", BigDecimal.ONE));
         }
         var adapter = adapter(sources);
-        var result = service.client(adapter)
-                .list(PageRequestImpl.of(3, 205))
+        var result = list(adapter, PageRequestImpl.of(3, 205))
                 .contextWrite(view -> view.put(LocalizationContext.class, english))
                 .block();
         assertThat(result.getPage()).isEqualTo(3);
@@ -257,7 +253,7 @@ class DefaultResourcePresentationServiceTest {
         var customMapper = JsonMapper.builder()
                 .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
                 .build();
-        var declaration = LocalizableResourceDescriptors.fromAnnotations(DisplayCatalog.class, customMapper);
+        var declaration = new CatalogDescriptor(customMapper);
         var catalogSource = new DisplayCatalog(
                 "catalog", "源标题", List.of(new DisplayEntry("row", "原描述", "/old.png", "/old")), new BigDecimal("15.00"));
         var tree = declaration.toJson(catalogSource);
@@ -295,11 +291,10 @@ class DefaultResourcePresentationServiceTest {
     }
 
     @Test
-    void resolvesDocumentFormatsPerSourceAndRejectsStaleFormatAndPartialPairs() {
+    void resolvesDocumentFormatsPerSourceAndRejectsPartialPairs() {
         var declaration = new NoteDescriptor();
         var html = new Note("html", "<p>源文</p>", "<p>源文</p>", "html", "visual-editor");
         var markdown = new Note("markdown", "<p>源文</p>", "源文", "markdown", "markdown-editor");
-        var stale = new Note("stale", "<p>源文</p>", "源文", "html", "visual-editor");
         var partial = new Note("partial", markdown.html(), markdown.raw(), markdown.rawType(), markdown.editor());
         var markdownTranslation = documentPatch(declaration, markdown, "<p>Translated</p>", "Translated");
         when(provider.resolveAll(any(), any()))
@@ -307,13 +302,11 @@ class DefaultResourcePresentationServiceTest {
                         documentPatch(declaration, html, "<p>Translated</p>", "<p>Translated</p>"),
                         markdownTranslation,
                         new LocalizationPatch(
-                                declaration.reference(stale), Locale.ENGLISH, markdownTranslation.fields()),
-                        new LocalizationPatch(
                                 declaration.reference(partial),
                                 Locale.ENGLISH,
                                 List.of(markdownTranslation.fields().getFirst()))));
 
-        var result = service.presentAll(List.of(html, markdown, stale, partial), declaration)
+        var result = service.presentAll(List.of(html, markdown, partial), declaration)
                 .contextWrite(view -> view.put(LocalizationContext.class, english))
                 .block();
 
@@ -321,7 +314,6 @@ class DefaultResourcePresentationServiceTest {
                 .containsExactly(
                         new Note("html", "<p>Translated</p>", "<p>Translated</p>", "html", "visual-editor"),
                         new Note("markdown", "<p>Translated</p>", "Translated", "markdown", "markdown-editor"),
-                        stale,
                         partial);
         assertThat(html.html()).isEqualTo("<p>源文</p>");
     }
@@ -362,15 +354,10 @@ class DefaultResourcePresentationServiceTest {
     }
 
     private LocalizationPatch documentPatch(NoteDescriptor descriptor, Note source, String html, String raw) {
-        var hashes = LocalizationHash.sourceFields(
-                Map.of("body", source.html(), "raw", source.raw()),
-                List.of(new LocalizableDocument("body", "raw", source.rawType(), source.editor())));
         return new LocalizationPatch(
                 descriptor.reference(source),
                 Locale.ENGLISH,
-                List.of(
-                        new LocalizationPatch.Field("body", hashes.get("body"), html, LocalizationPatch.State.APPROVED),
-                        new LocalizationPatch.Field("raw", hashes.get("raw"), raw, LocalizationPatch.State.APPROVED)));
+                List.of(new LocalizationPatch.Field("body", html), new LocalizationPatch.Field("raw", raw)));
     }
 
     @Test
@@ -385,10 +372,12 @@ class DefaultResourcePresentationServiceTest {
         });
         var japanese =
                 new LocalizationContext(Locale.CHINESE, Locale.JAPANESE, List.of(), LocalizationScope.PUBLIC_API);
-        var client = service.client(adapter(List.of(source)));
+        var sourceAdapter = adapter(List.of(source));
         var results = Mono.zip(
-                        client.fetch(source.id()).contextWrite(view -> view.put(LocalizationContext.class, english)),
-                        client.fetch(source.id()).contextWrite(view -> view.put(LocalizationContext.class, japanese)))
+                        fetch(sourceAdapter, source.id())
+                                .contextWrite(view -> view.put(LocalizationContext.class, english)),
+                        fetch(sourceAdapter, source.id())
+                                .contextWrite(view -> view.put(LocalizationContext.class, japanese)))
                 .block();
         assertThat(results.getT1().title()).isEqualTo("en");
         assertThat(results.getT2().title()).isEqualTo("ja");
@@ -396,19 +385,13 @@ class DefaultResourcePresentationServiceTest {
     }
 
     @Test
-    void staleAndOtherTenantTranslationsAreNotApplied() {
+    void otherTenantTranslationsAreNotApplied() {
         when(provider.resolveAll(any(), any()))
-                .thenReturn(Flux.just(
-                        new LocalizationPatch(
-                                descriptor.reference(source),
-                                Locale.ENGLISH,
-                                List.of(approved("heading", "旧标题", "Stale"))),
-                        new LocalizationPatch(
-                                ResourceReference.external("other.tenant", "product", source.id()),
-                                Locale.ENGLISH,
-                                List.of(approved("heading", source.title(), "Wrong tenant")))));
-        var result = service.client(adapter(List.of(source)))
-                .fetch(source.id())
+                .thenReturn(Flux.just(new LocalizationPatch(
+                        ResourceReference.external("other.tenant", "product", source.id()),
+                        Locale.ENGLISH,
+                        List.of(approved("heading", source.title(), "Wrong tenant")))));
+        var result = fetch(adapter(List.of(source)), source.id())
                 .contextWrite(view -> view.put(LocalizationContext.class, english))
                 .block();
         assertThat(result).isEqualTo(source);
@@ -421,8 +404,7 @@ class DefaultResourcePresentationServiceTest {
                     assertThat(context.hasKey(LocalizationContext.class)).isFalse();
                     return Flux.empty();
                 }));
-        service.client(adapter(List.of(source)))
-                .fetch(source.id())
+        fetch(adapter(List.of(source)), source.id())
                 .contextWrite(view -> view.put(LocalizationContext.class, english))
                 .block();
         verify(provider).resolveAll(any(), any());
@@ -444,7 +426,20 @@ class DefaultResourcePresentationServiceTest {
                 return adapter.list(page);
             }
         };
-        StepVerifier.create(service.client(failing).fetch("one")).verifyErrorMessage("source unavailable");
+        StepVerifier.create(fetch(failing, "one")).verifyErrorMessage("source unavailable");
+    }
+
+    private Mono<Product> fetch(LocalizableResourceSource<Product> source, String id) {
+        return Mono.defer(() -> source.fetch(id))
+                .filter(source.descriptor()::isEligible)
+                .flatMap(value -> service.presentAll(List.of(value), source.descriptor()))
+                .map(List::getFirst);
+    }
+
+    private Mono<ListResult<Product>> list(LocalizableResourceSource<Product> source, PageRequest page) {
+        return Mono.defer(() -> source.list(page))
+                .flatMap(result -> service.presentAll(result.getItems(), source.descriptor())
+                        .map(items -> new ListResult<>(result.getPage(), result.getSize(), result.getTotal(), items)));
     }
 
     private LocalizableResourceSource<Product> adapter(List<Product> sources) {
@@ -465,7 +460,7 @@ class DefaultResourcePresentationServiceTest {
     }
 
     private LocalizationPatch.Field approved(String key, String source, String value) {
-        return new LocalizationPatch.Field(key, LocalizationHash.of(source), value, LocalizationPatch.State.APPROVED);
+        return new LocalizationPatch.Field(key, value);
     }
 
     record Catalog(String id, List<CatalogEntry> entries) {}
@@ -506,28 +501,113 @@ class DefaultResourcePresentationServiceTest {
         }
     }
 
-    @LocalizableResource(namespace = "example.shop", type = "display-catalog")
-    record DisplayCatalog(
-            @LocalizationId String recordId,
-            @Localizable(key = "heading") String displayName,
+    record DisplayCatalog(String recordId, String displayName, List<DisplayEntry> contentRows, BigDecimal unitPrice) {}
 
-            @Localizable(key = "rows", type = LocalizableSchema.Type.ARRAY, identityField = "row_id")
-            List<DisplayEntry> contentRows,
-
-            BigDecimal unitPrice) {}
-
-    record DisplayEntry(
-            @Localizable(policy = Localizable.Operation.PRESERVE)
-            String rowId,
-
-            @Localizable String titleText,
-
-            @Localizable(type = LocalizableSchema.Type.IMAGE)
-            String imageUrl,
-
-            @Localizable(type = LocalizableSchema.Type.LINK) String linkUrl) {}
+    record DisplayEntry(String rowId, String titleText, String imageUrl, String linkUrl) {}
 
     record Note(String id, String html, String raw, String rawType, String editor) {}
+
+    static final class ProductDescriptor implements LocalizableResourceDescriptor<Product> {
+        private final com.fasterxml.jackson.databind.ObjectMapper mapper;
+
+        ProductDescriptor(JsonMapper mapper) {
+            this.mapper = mapper.copy().configure(JsonNodeFeature.STRIP_TRAILING_BIGDECIMAL_ZEROES, false);
+        }
+
+        @Override
+        public String namespace() {
+            return "example.shop";
+        }
+
+        @Override
+        public String type() {
+            return "product";
+        }
+
+        @Override
+        public Class<Product> resourceClass() {
+            return Product.class;
+        }
+
+        @Override
+        public ObjectNode toJson(Product source) {
+            return mapper.valueToTree(source);
+        }
+
+        @Override
+        public Product fromJson(ObjectNode source) {
+            return mapper.convertValue(source, Product.class);
+        }
+
+        @Override
+        public ResourceReference reference(Product source) {
+            return ResourceReference.external(namespace(), type(), source.id());
+        }
+
+        @Override
+        public List<LocalizableField> fields() {
+            return List.of(
+                    LocalizableField.text("heading", "/title").build(),
+                    LocalizableField.image("artwork", "/image").build());
+        }
+
+        @Override
+        public String displayName() {
+            return "商品";
+        }
+    }
+
+    static final class CatalogDescriptor implements LocalizableResourceDescriptor<DisplayCatalog> {
+        private final com.fasterxml.jackson.databind.ObjectMapper mapper;
+
+        CatalogDescriptor(JsonMapper mapper) {
+            this.mapper = mapper.copy().configure(JsonNodeFeature.STRIP_TRAILING_BIGDECIMAL_ZEROES, false);
+        }
+
+        @Override
+        public String namespace() {
+            return "example.shop";
+        }
+
+        @Override
+        public String type() {
+            return "display-catalog";
+        }
+
+        @Override
+        public Class<DisplayCatalog> resourceClass() {
+            return DisplayCatalog.class;
+        }
+
+        @Override
+        public ObjectNode toJson(DisplayCatalog source) {
+            return mapper.valueToTree(source);
+        }
+
+        @Override
+        public DisplayCatalog fromJson(ObjectNode source) {
+            return mapper.convertValue(source, DisplayCatalog.class);
+        }
+
+        @Override
+        public ResourceReference reference(DisplayCatalog source) {
+            return ResourceReference.external(namespace(), type(), source.recordId());
+        }
+
+        @Override
+        public List<LocalizableField> fields() {
+            var entry = LocalizableSchema.object()
+                    .property("row_id", LocalizableSchema.text().policy(LocalizableSchema.Policy.PRESERVE))
+                    .property("title_text", LocalizableSchema.text())
+                    .property("image_url", LocalizableSchema.image())
+                    .property("link_url", LocalizableSchema.link())
+                    .build();
+            var rows = LocalizableSchema.array(entry).identityField("row_id").build();
+            return List.of(
+                    LocalizableField.text("heading", "/display_name").build(),
+                    new LocalizableField("rows", "/content_rows", LocalizableField.Format.PLAIN_TEXT, rows, null));
+        }
+    }
 
     static class NoteDescriptor implements LocalizableResourceDescriptor<Note> {
         @Override
@@ -566,15 +646,5 @@ class DefaultResourcePresentationServiceTest {
         }
     }
 
-    @LocalizableResource(namespace = "example.shop", type = "product", label = "商品")
-    record Product(
-            @LocalizationId String id,
-
-            @LocalizableSearchTitle @Localizable(key = "heading")
-            String title,
-
-            @Localizable(key = "artwork", type = LocalizableSchema.Type.IMAGE)
-            String image,
-
-            BigDecimal price) {}
+    record Product(String id, String title, String image, BigDecimal price) {}
 }

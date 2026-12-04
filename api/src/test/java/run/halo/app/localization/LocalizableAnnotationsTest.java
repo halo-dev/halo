@@ -11,16 +11,6 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import java.util.List;
 import lombok.Data;
 import org.junit.jupiter.api.Test;
-import run.halo.app.core.extension.Menu;
-import run.halo.app.core.extension.MenuItem;
-import run.halo.app.core.extension.User;
-import run.halo.app.core.extension.attachment.Attachment;
-import run.halo.app.core.extension.content.Category;
-import run.halo.app.core.extension.content.Comment;
-import run.halo.app.core.extension.content.Post;
-import run.halo.app.core.extension.content.Reply;
-import run.halo.app.core.extension.content.SinglePage;
-import run.halo.app.core.extension.content.Tag;
 import run.halo.app.extension.AbstractExtension;
 import run.halo.app.extension.Extension;
 import run.halo.app.extension.GVK;
@@ -30,105 +20,25 @@ class LocalizableAnnotationsTest {
     private final LocalizableAnnotations annotations = new LocalizableAnnotations(mapper);
 
     @Test
-    void builtInExtensionsUseAnnotationDescriptors() {
+    void annotatedExtensionUsesTheSharedDescriptorContract() {
         assertDescriptor(
-                Tag.class,
-                "core.post_tag.title",
-                "displayName",
-                LocalizableField.text("displayName", "/spec/displayName")
-                        .label("core.localization.field.displayName")
-                        .required(true),
-                LocalizableField.text("description", "/spec/description")
-                        .label("core.localization.field.description")
-                        .multiline(true),
-                LocalizableField.image("cover", "/spec/cover").label("core.localization.field.cover"));
-        assertDescriptor(
-                Category.class,
-                "core.post_category.title",
-                "displayName",
-                LocalizableField.text("displayName", "/spec/displayName")
-                        .label("core.localization.field.displayName")
-                        .required(true),
-                LocalizableField.text("description", "/spec/description")
-                        .label("core.localization.field.description")
-                        .multiline(true),
-                LocalizableField.image("cover", "/spec/cover").label("core.localization.field.cover"));
-        assertDescriptor(
-                Attachment.class,
-                "core.attachment.title",
-                "displayName",
-                LocalizableField.text("displayName", "/spec/displayName")
-                        .label("core.localization.field.displayName")
-                        .required(true));
-        assertDescriptor(
-                Menu.class,
-                "core.menu.title",
-                "displayName",
-                LocalizableField.text("displayName", "/spec/displayName")
-                        .label("core.localization.field.displayName")
-                        .required(true));
-        assertDescriptor(
-                MenuItem.class,
-                "core.menu_item.title",
-                "displayName",
-                LocalizableField.text("displayName", "/status/displayName")
-                        .label("core.localization.field.displayName"));
-        assertDescriptor(
-                Post.class,
-                "core.post.title",
+                ArticleExtension.class,
+                "example.article.title",
                 "title",
                 "excerpt",
                 LocalizableField.text("title", "/spec/title")
-                        .label("core.localization.field.title")
+                        .label("example.localization.field.title")
                         .required(true),
-                LocalizableField.image("cover", "/spec/cover").label("core.localization.field.cover"),
-                LocalizableField.text("excerpt", "/status/excerpt")
-                        .label("core.localization.field.excerpt")
+                LocalizableField.image("cover", "/spec/cover").label("example.localization.field.cover"),
+                LocalizableField.text("excerpt", "/spec/excerpt")
+                        .label("example.localization.field.excerpt")
                         .multiline(true));
-        assertDescriptor(
-                SinglePage.class,
-                "core.page.title",
-                "title",
-                "excerpt",
-                LocalizableField.text("title", "/spec/title")
-                        .label("core.localization.field.title")
-                        .required(true),
-                LocalizableField.image("cover", "/spec/cover").label("core.localization.field.cover"),
-                LocalizableField.text("excerpt", "/status/excerpt")
-                        .label("core.localization.field.excerpt")
-                        .multiline(true));
-        assertDescriptor(
-                User.class,
-                "core.author.title",
-                "displayName",
-                LocalizableField.text("displayName", "/spec/displayName")
-                        .label("core.localization.field.displayName")
-                        .required(true),
-                LocalizableField.text("bio", "/spec/bio")
-                        .label("core.localization.field.bio")
-                        .multiline(true));
-        assertDescriptor(
-                Comment.class,
-                "core.comment.title",
-                null,
-                LocalizableField.html("content.html", "/spec/content").label("core.localization.field.body"));
-        assertDescriptor(
-                Reply.class,
-                "core.reply.title",
-                null,
-                LocalizableField.html("content.html", "/spec/content").label("core.localization.field.body"));
-        assertThat(annotations.fields(Tag.class)).isSameAs(annotations.fields(Tag.class));
+        assertThat(annotations.linkPointers(ArticleExtension.class)).containsExactly("/spec/permalink");
+        assertThat(annotations.fields(ArticleExtension.class)).isSameAs(annotations.fields(ArticleExtension.class));
     }
 
     @Test
     void publicLinksAreDeclaredSeparatelyFromTranslatedFields() {
-        assertThat(annotations.linkPointers(Post.class)).containsExactly("/status/permalink");
-        assertThat(annotations.linkPointers(SinglePage.class)).containsExactly("/status/permalink");
-        assertThat(annotations.linkPointers(Tag.class)).containsExactly("/status/permalink");
-        assertThat(annotations.linkPointers(Category.class)).containsExactly("/status/permalink");
-        assertThat(annotations.linkPointers(User.class)).containsExactly("/status/permalink");
-        assertThat(annotations.linkPointers(MenuItem.class)).containsExactlyInAnyOrder("/spec/href", "/status/href");
-
         assertThat(annotations.linkPointers(LinkedResource.class))
                 .containsExactlyInAnyOrder("/spec/href", "/status/href");
         assertThat(annotations.fields(LinkedResource.class))
@@ -303,6 +213,31 @@ class LocalizableAnnotationsTest {
     void extensionRootFieldsAreSupported() {
         var descriptor = annotations.descriptor(RootFieldExtension.class);
         assertThat(descriptor.fields()).extracting(LocalizableField::pointer).containsExactly("/outside");
+    }
+
+    @Data
+    @GVK(group = "example.com", version = "v1", kind = "Article", plural = "articles", singular = "article")
+    @LocalizableResource(label = "example.article.title")
+    static class ArticleExtension extends AbstractExtension {
+        @LocalizableNested
+        private Spec spec;
+
+        @Data
+        static class Spec {
+            @LocalizableSearchTitle
+            @Localizable(key = "title", label = "example.localization.field.title", required = true)
+            private String title;
+
+            @Localizable(key = "cover", type = LocalizableSchema.Type.IMAGE, label = "example.localization.field.cover")
+            private String cover;
+
+            @LocalizableSearchSummary
+            @Localizable(key = "excerpt", label = "example.localization.field.excerpt", multiline = true)
+            private String excerpt;
+
+            @LocalizableLink
+            private String permalink;
+        }
     }
 
     record Product(

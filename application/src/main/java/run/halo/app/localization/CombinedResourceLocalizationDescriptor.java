@@ -46,7 +46,7 @@ final class CombinedResourceLocalizationDescriptor implements ResourceLocalizati
         return Optional.of(new CombinedResourceLocalizationDescriptor(declarations, supplemental));
     }
 
-    private static boolean compatible(
+    static boolean compatible(
             ResourceLocalizationDescriptor declarations, ResourceLocalizationDescriptor supplemental) {
         if (!uniqueFields(combine(declarations.fields(), supplemental.fields()))) {
             return false;
@@ -59,6 +59,25 @@ final class CombinedResourceLocalizationDescriptor implements ResourceLocalizati
         }
         var links = combine(declarations.linkPointers(), supplemental.linkPointers());
         return uniqueLinks(links, combine(declarations.fields(), supplemental.fields()));
+    }
+
+    static void validate(ResourceLocalizationDescriptor descriptor, GroupVersionKind kind) {
+        if (!uniqueFields(descriptor.fields())) {
+            throw new ResourceLocalizationDescriptorException(
+                    "Localization descriptor for " + kind + " declares duplicate or overlapping fields");
+        }
+        if (!uniqueNamespaces(descriptor.fieldCollections())) {
+            throw new ResourceLocalizationDescriptorException(
+                    "Localization descriptor for " + kind + " declares duplicate field collection namespaces");
+        }
+        if (!uniqueDocuments(descriptor.documents())) {
+            throw new ResourceLocalizationDescriptorException(
+                    "Localization descriptor for " + kind + " declares duplicate document fields");
+        }
+        if (!uniqueLinks(descriptor.linkPointers(), descriptor.fields())) {
+            throw new ResourceLocalizationDescriptorException(
+                    "Localization descriptor for " + kind + " declares invalid or overlapping link pointers");
+        }
     }
 
     private static boolean uniqueFields(List<LocalizableField> fields) {

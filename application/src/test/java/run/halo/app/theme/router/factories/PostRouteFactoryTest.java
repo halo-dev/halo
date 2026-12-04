@@ -3,6 +3,9 @@ package run.halo.app.theme.router.factories;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.net.URI;
@@ -134,6 +137,36 @@ class PostRouteFactoryTest extends RouteFactoryTestSuite {
         StepVerifier.create(postRouteFactory.matches("/{slug}", "/en", HttpMethod.GET))
                 .expectNext(false)
                 .verifyComplete();
+    }
+
+    @Test
+    void staticPostPrefixDoesNotScanPublishedPosts() {
+        StepVerifier.create(postRouteFactory.claimedPrefixes("/archives/{name}"))
+                .expectNext(Set.of("archives"))
+                .verifyComplete();
+        StepVerifier.create(postRouteFactory.matches("/archives/{name}", "/archives/fake-name", HttpMethod.GET))
+                .expectNext(true)
+                .verifyComplete();
+        StepVerifier.create(postRouteFactory.matches("/archives/{name}", "/news/fake-name", HttpMethod.GET))
+                .expectNext(false)
+                .verifyComplete();
+        verifyNoInteractions(client);
+    }
+
+    @Test
+    void dynamicPostOwnershipIsCached() {
+        when(externalUrl.get()).thenReturn(URI.create("https://example.com"));
+        when(client.listAll(eq(Post.class), any(), any()))
+                .thenReturn(Flux.just(publishedPost("fake-name", "hello", "https://example.com/news/hello")));
+
+        StepVerifier.create(postRouteFactory.claimedPrefixes("/{category}/{slug}"))
+                .expectNext(Set.of("news"))
+                .verifyComplete();
+        StepVerifier.create(postRouteFactory.claimedPrefixes("/{category}/{slug}"))
+                .expectNext(Set.of("news"))
+                .verifyComplete();
+
+        verify(client, times(1)).listAll(eq(Post.class), any(), any());
     }
 
     private static Post publishedPost(String name, String slug, String permalink) {

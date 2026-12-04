@@ -9,9 +9,9 @@ import java.util.Objects;
  * field uses {@link LocalizableField.Format#HTML}; a separate source field uses
  * {@link LocalizableField.Format#RAW_CONTENT}. A resource may declare several independent documents.
  *
- * <p>Core projects a document's fields together from one language only when all parts have an approved translation and
- * match the source fingerprint. This prevents a translated HTML value from being combined with unrelated or outdated
- * editable source. Use {@link LocalizationHash#sourceFields} when creating the fingerprints.
+ * <p>Core projects a document's fields together from one language only when all parts have a published translation.
+ * This prevents a translated HTML value from being combined with unrelated or outdated editable source. The provider
+ * must omit translations produced from an outdated source revision.
  *
  * <p>For example, these bindings describe HTML-only content and a document with Markdown source:
  *

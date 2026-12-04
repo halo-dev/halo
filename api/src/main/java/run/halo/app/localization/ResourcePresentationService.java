@@ -28,9 +28,4 @@ public interface ResourcePresentationService {
 
     /** Presents a derived public URL without changing its source value on failure. */
     Mono<String> presentUrl(String sourceUrl);
-
-    /** Creates a read-only domain client; no per-call processing step is needed in a Finder or public endpoint. */
-    default <T> ReactivePresentationResourceClient<T> client(LocalizableResourceSource<T> source) {
-        return new ReactivePresentationResourceClient<>(source, this);
-    }
 }

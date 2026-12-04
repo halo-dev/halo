@@ -12,10 +12,10 @@ import run.halo.app.extension.GroupVersionKind;
 /**
  * Describes the display fields and editable documents of a resource owned by Core or a plugin.
  *
- * <p>This is a {@code MULTI_INSTANCE} extension point: each resource type has its own descriptor. Core ignores a
- * resource type when multiple enabled descriptors claim the same {@link GroupVersionKind}, or when its descriptor
- * declares duplicate keys or overlapping display pointers. A descriptor defines what may be translated; it neither
- * stores translations nor grants access to the resource.
+ * <p>This is a {@code MULTI_INSTANCE} extension point: each resource type has its own descriptor. Multiple enabled
+ * descriptors claiming the same {@link GroupVersionKind}, or a descriptor declaring duplicate keys or overlapping
+ * display pointers, fail fast. A descriptor defines what may be translated; it neither stores translations nor grants
+ * access to the resource.
  *
  * <p>For example, a plugin resource with title and summary fields can declare:
  *

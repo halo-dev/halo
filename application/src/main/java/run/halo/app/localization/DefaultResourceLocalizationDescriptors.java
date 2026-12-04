@@ -1,14 +1,15 @@
 package run.halo.app.localization;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
-import lombok.extern.slf4j.Slf4j;
+import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
@@ -17,51 +18,34 @@ import reactor.util.context.ContextView;
 import run.halo.app.extension.GroupVersionKind;
 import run.halo.app.extension.SchemeManager;
 import run.halo.app.extension.event.SchemeAddedEvent;
+import run.halo.app.plugin.event.HaloPluginStartedEvent;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 
 /**
- * Resolves Core declarations, enabled plugin declarations and current schemes on each subscription. Core-owned
- * descriptors are always available; extension-point configuration only selects additional plugin implementations.
+ * Resolves enabled explicit descriptors and annotation declarations from currently registered Extension schemes.
  * Annotation declarations form the base contract; one explicit descriptor supplies complex fields, collections and
  * document behavior. Only annotation compilation is cached, using class-owned entries which do not prevent plugin
  * classloader disposal.
  *
  * @since 2.28.0
  */
-@Slf4j
 @Component
 public class DefaultResourceLocalizationDescriptors implements ResourceLocalizationDescriptors {
     private final ExtensionGetter extensionGetter;
     private final SchemeManager schemes;
     private final LocalizableAnnotations annotations;
     private final ResourceLocalizationDescriptorLocalizer localizer;
-    private final List<ResourceLocalizationDescriptor> coreDescriptors;
 
     @Autowired
     public DefaultResourceLocalizationDescriptors(
             ExtensionGetter extensionGetter,
             SchemeManager schemes,
             ObjectMapper mapper,
-            ResourceLocalizationDescriptorLocalizer localizer,
-            List<ResourceLocalizationDescriptor> coreDescriptors) {
-        this.extensionGetter = extensionGetter;
-        this.schemes = schemes;
-        this.annotations = new LocalizableAnnotations(mapper);
-        this.localizer = localizer;
-        this.coreDescriptors = List.copyOf(coreDescriptors);
-    }
-
-    DefaultResourceLocalizationDescriptors(
-            ExtensionGetter extensionGetter,
-            SchemeManager schemes,
-            ObjectMapper mapper,
             ResourceLocalizationDescriptorLocalizer localizer) {
-        this(extensionGetter, schemes, mapper, localizer, List.of());
-    }
-
-    DefaultResourceLocalizationDescriptors(
-            ExtensionGetter extensionGetter, SchemeManager schemes, ObjectMapper mapper) {
-        this(extensionGetter, schemes, mapper, ResourceLocalizationDescriptorLocalizer.identity());
+        this.extensionGetter = Objects.requireNonNull(extensionGetter);
+        this.schemes = Objects.requireNonNull(schemes);
+        this.annotations = new LocalizableAnnotations(Objects.requireNonNull(mapper));
+        this.localizer = Objects.requireNonNull(localizer);
     }
 
     /** Fails scheme registration before an invalid annotation declaration can become publicly readable. */
@@ -74,27 +58,36 @@ public class DefaultResourceLocalizationDescriptors implements ResourceLocalizat
         annotations.descriptor(type);
     }
 
+    @EventListener(ApplicationReadyEvent.class)
+    public void validateOnStartup() {
+        validateDescriptors("Startup localization descriptor validation failed");
+    }
+
+    @EventListener
+    public void onPluginStarted(HaloPluginStartedEvent event) {
+        validateDescriptors("Localization descriptor validation failed after plugin "
+                + event.getPlugin().getPluginId());
+    }
+
+    private void validateDescriptors(String message) {
+        try {
+            getDescriptors().collectList().block(Duration.ofSeconds(5));
+        } catch (RuntimeException error) {
+            throw new IllegalStateException(message, error);
+        }
+    }
+
     @Override
     public Flux<ResourceLocalizationDescriptor> getDescriptors() {
         return Flux.deferContextual(context -> descriptors(locale(context)));
     }
 
     private Flux<ResourceLocalizationDescriptor> descriptors(Locale locale) {
-        return Flux.defer(
-                () -> explicitDescriptors().collectList().flatMapMany(explicit -> mergeDescriptors(explicit, locale)));
-    }
-
-    private Flux<ResourceLocalizationDescriptor> explicitDescriptors() {
-        var coreTypes = coreDescriptors.stream()
-                .map(descriptor -> descriptor.getClass().getName())
-                .collect(Collectors.toSet());
-        return Flux.concat(
-                Flux.fromIterable(coreDescriptors),
-                extensionGetter
-                        .getEnabledExtensions(ResourceLocalizationDescriptor.class)
-                        .filter(java.util.Objects::nonNull)
-                        .filter(descriptor ->
-                                !coreTypes.contains(descriptor.getClass().getName())));
+        return extensionGetter
+                .getEnabledExtensions(ResourceLocalizationDescriptor.class)
+                .filter(Objects::nonNull)
+                .collectList()
+                .flatMapMany(explicit -> mergeDescriptors(explicit, locale));
     }
 
     private Flux<ResourceLocalizationDescriptor> mergeDescriptors(
@@ -104,12 +97,7 @@ public class DefaultResourceLocalizationDescriptors implements ResourceLocalizat
         var result = new ArrayList<ResourceLocalizationDescriptor>();
         explicitByKind.forEach((kind, descriptors) -> {
             var resolved = new ArrayList<ResourceLocalizationDescriptor>();
-            try {
-                addExplicit(resolved, declarations.get(kind), descriptors, locale);
-            } catch (RuntimeException error) {
-                log.warn("Ignoring invalid localization descriptor for {}", kind, error);
-                return;
-            }
+            addExplicit(resolved, declarations.get(kind), descriptors, locale);
             result.addAll(resolved);
         });
         declarations.forEach((kind, descriptor) -> {
@@ -133,23 +121,17 @@ public class DefaultResourceLocalizationDescriptors implements ResourceLocalizat
     }
 
     private static GroupVersionKind resolveKind(ResourceLocalizationDescriptor descriptor) {
-        if (descriptor == null) {
-            return null;
-        }
         GroupVersionKind kind;
         try {
             kind = descriptor.supports();
         } catch (RuntimeException error) {
-            log.warn(
-                    "Ignoring localization descriptor {} because it cannot identify its resource type",
-                    descriptor.getClass().getName(),
+            throw new ResourceLocalizationDescriptorException(
+                    "Localization descriptor " + descriptor.getClass().getName() + " cannot identify its resource type",
                     error);
-            return null;
         }
         if (kind == null) {
-            log.warn(
-                    "Ignoring localization descriptor {} without a resource type",
-                    descriptor.getClass().getName());
+            throw new ResourceLocalizationDescriptorException(
+                    "Localization descriptor " + descriptor.getClass().getName() + " has no resource type");
         }
         return kind;
     }
@@ -159,30 +141,36 @@ public class DefaultResourceLocalizationDescriptors implements ResourceLocalizat
             ResourceLocalizationDescriptor declarations,
             List<ResourceLocalizationDescriptor> explicit,
             Locale locale) {
-        if (explicit.size() != 1 || declarations == null) {
-            explicit.forEach(descriptor -> result.add(localizer.localize(descriptor, descriptor.getClass(), locale)));
+        if (explicit.size() > 1) {
+            throw new ResourceLocalizationDescriptorException(
+                    "Multiple localization descriptors declare " + resolveKind(explicit.getFirst()));
+        }
+        if (explicit.isEmpty()) {
+            return;
+        }
+        if (declarations == null) {
+            var descriptor =
+                    localizer.localize(explicit.getFirst(), explicit.getFirst().getClass(), locale);
+            CombinedResourceLocalizationDescriptor.validate(descriptor, resolveKind(descriptor));
+            result.add(descriptor);
             return;
         }
         var descriptor =
                 localizer.localize(explicit.getFirst(), explicit.getFirst().getClass(), locale);
-        CombinedResourceLocalizationDescriptor.combine(declarations, descriptor).ifPresentOrElse(result::add, () -> {
-            result.add(declarations);
-            result.add(descriptor);
-        });
+        var combined = CombinedResourceLocalizationDescriptor.combine(declarations, descriptor)
+                .orElseThrow(() -> new ResourceLocalizationDescriptorException("Localization descriptor for "
+                        + resolveKind(descriptor) + " conflicts with its annotation declaration"));
+        result.add(combined);
     }
 
     private Map<GroupVersionKind, ResourceLocalizationDescriptor> annotationDescriptors(Locale locale) {
         var result = new LinkedHashMap<GroupVersionKind, ResourceLocalizationDescriptor>();
         for (var scheme : schemes.schemes()) {
-            try {
-                if (annotations.fields(scheme.type()).isEmpty()) {
-                    continue;
-                }
-                var descriptor = annotations.descriptor(scheme.type());
-                result.put(scheme.groupVersionKind(), localizer.localize(descriptor, scheme.type(), locale));
-            } catch (RuntimeException error) {
-                log.warn("Ignoring invalid localization annotations for {}", scheme.groupVersionKind(), error);
+            if (annotations.fields(scheme.type()).isEmpty()) {
+                continue;
             }
+            var descriptor = annotations.descriptor(scheme.type());
+            result.put(scheme.groupVersionKind(), localizer.localize(descriptor, scheme.type(), locale));
         }
         return result;
     }

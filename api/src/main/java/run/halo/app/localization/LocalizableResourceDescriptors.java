@@ -2,7 +2,6 @@ package run.halo.app.localization;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.cfg.JsonNodeFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.HashSet;
 import java.util.List;
@@ -10,11 +9,6 @@ import java.util.Objects;
 
 /** Annotation-based descriptor factory for detached non-Extension display DTOs. */
 public final class LocalizableResourceDescriptors {
-    private static final ObjectMapper DEFAULT_MAPPER = JsonMapper.builder()
-            .findAndAddModules()
-            .configure(JsonNodeFeature.STRIP_TRAILING_BIGDECIMAL_ZEROES, false)
-            .build();
-
     private LocalizableResourceDescriptors() {}
 
     /**
@@ -106,14 +100,6 @@ public final class LocalizableResourceDescriptors {
                 return catalogSummary;
             }
         };
-    }
-
-    static ObjectNode toJson(Object source) {
-        return objectTree(DEFAULT_MAPPER, source);
-    }
-
-    static <T> T fromJson(ObjectNode source, Class<T> resourceClass) {
-        return DEFAULT_MAPPER.convertValue(source, resourceClass);
     }
 
     private static ObjectNode objectTree(ObjectMapper mapper, Object source) {

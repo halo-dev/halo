@@ -15,10 +15,10 @@ import run.halo.app.extension.ConfigMap;
  * translation, publish content or persist a projection in response to a public read. All storage access must remain
  * non-blocking.
  *
- * <p>Return the source fingerprint captured when a translation was produced, not a newly computed fingerprint of the
- * latest source. Core checks identity, locale, allowed fields, publication state and source fingerprints before
- * applying a resource patch. A {@link LocalizationScope} identifies the consumer; it does not grant access to protected
- * source content.
+ * <p>The provider owns publication state and source freshness. Return only translations that are safe to display,
+ * including published values produced from the current source revision. Core checks identity, locale, declared fields
+ * and document pairs before applying a resource patch. A {@link LocalizationScope} identifies the consumer; it does not
+ * grant access to protected source content.
  *
  * @see ResourceLocalizationService
  * @see LocalizationPatch
@@ -47,9 +47,8 @@ public interface ResourceLocalizationProvider extends ExtensionPoint {
      * ignores ambiguous duplicates. The emission order does not determine language preference. Missing translations are
      * omitted, and an empty input should produce an empty publisher.
      *
-     * <p>Use {@link LocalizationHash#sourceFields(java.util.Map, java.util.List)} when storing source fingerprints for
-     * document translations, so raw content and rendered HTML share a revision. Only fields marked
-     * {@link LocalizationPatch.State#APPROVED} can be projected.
+     * <p>Emit only published translations whose stored source revision still matches the current source. Omit drafts,
+     * pending suggestions and any translation produced from an older source revision.
      *
      * @param subjects unique source identities requested by the consumer
      * @param context requested language, ordered fallbacks and consumer scope

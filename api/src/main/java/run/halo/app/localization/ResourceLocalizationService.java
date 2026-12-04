@@ -14,8 +14,9 @@ import run.halo.app.extension.Extension;
  * resources, settings and field maps are presentation values and must never be persisted or placed in a shared cache as
  * the original source.
  *
- * <p>Core retains source values when no applicable translation exists. Resource patches must match the declared fields,
- * requested language, approved publication state and current source fingerprints. Disabled contexts leave the source
+ * <p>The enabled {@link ResourceLocalizationProjector} retains source values when no applicable translation exists.
+ * Resource patches must match the declared fields, requested language and document pairs. The provider is responsible
+ * for returning only published values produced from the current source revision. Disabled contexts leave the source
  * unchanged.
  *
  * <p>For a resource whose read permission has already been checked, use the subscription's context when present and
@@ -37,10 +38,10 @@ public interface ResourceLocalizationService {
     /**
      * Projects selected display settings without changing stored or cached configuration.
      *
-     * <p>Core delegates to {@link ResourceLocalizationProvider#localizeSettings} only for enabled
+     * <p>Core delegates to {@link ResourceLocalizationProjector#localizeSettings} only for enabled
      * {@link LocalizationScope#PUBLIC_PAGE} or {@link LocalizationScope#PUBLIC_API} contexts. Search indexing, Console
      * and internal reads retain the source. A projected configuration preserves the source identity; only its data is
-     * replaced. Missing providers, empty results or provider failures retain the original configuration.
+     * replaced. Missing projectors, empty results or projector failures retain the original configuration.
      *
      * @param source original configuration that must not be modified
      * @param context request language and consumer scope
@@ -54,8 +55,8 @@ public interface ResourceLocalizationService {
     /**
      * Projects the declared display fields and supported public links of one resource.
      *
-     * <p>Core checks descriptor eligibility and projects allowlisted JSON-pointer fields on a copy. It does not load
-     * aggregated document content through {@link ResourceLocalizationDescriptor#resolveFields}; use
+     * <p>The projector checks descriptor eligibility and projects allowlisted JSON-pointer fields on a copy. It does
+     * not load aggregated document content through {@link ResourceLocalizationDescriptor#resolveFields}; use
      * {@code localizeFields} when assembling a view from separately stored content. This method does not perform the
      * caller's read-permission check.
      *
@@ -71,8 +72,8 @@ public interface ResourceLocalizationService {
      *
      * <p>Use this method for lists instead of calling {@link #localize} for every item. It uses the same projection
      * rules, retains unsupported or ineligible resources, and returns an empty list for empty input. When a batch
-     * cannot be projected, Core retains that source batch. The caller must authorize every source resource before
-     * passing it here.
+     * cannot be projected, the projector retains that source batch. The caller must authorize every source resource
+     * before passing it here.
      *
      * @param <T> resource type
      * @param sources original resources that must not be modified
@@ -126,9 +127,9 @@ public interface ResourceLocalizationService {
      * Projects semantic fields and complete documents for a registered Extension resource.
      *
      * <p>Pass the original field values and resolved document bindings from the same source revision. Bindings must
-     * match the descriptor's declared HTML/raw key pairs; their formats may be resolved per resource. Core applies a
-     * document only when all its parts have valid, approved translations in the same candidate language. It retains
-     * incomplete, stale or omitted documents unchanged.
+     * match the descriptor's declared HTML/raw key pairs; their formats may be resolved per resource. The projector
+     * applies a document only when all its parts have valid published translations in the same candidate language. It
+     * retains incomplete or omitted documents unchanged.
      *
      * <p>For a descriptor declaring {@code content} and {@code raw} as a Markdown document:
      *

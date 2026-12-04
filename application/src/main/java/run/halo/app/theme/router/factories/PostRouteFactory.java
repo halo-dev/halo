@@ -5,7 +5,10 @@ import static org.springframework.web.reactive.function.server.RequestPredicates
 import static org.springframework.web.reactive.function.server.RequestPredicates.accept;
 import static run.halo.app.content.permalinks.PostPermalinkPolicy.DEFAULT_CATEGORY;
 
+import com.github.benmanes.caffeine.cache.AsyncCache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import java.net.URI;
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +58,7 @@ import run.halo.app.theme.utils.PublicRoutePatterns;
 @Component
 @AllArgsConstructor
 public class PostRouteFactory implements RouteFactory {
+    private static final Duration OWNERSHIP_CACHE_TTL = Duration.ofSeconds(2);
 
     private final PostFinder postFinder;
 
@@ -69,6 +73,8 @@ public class PostRouteFactory implements RouteFactory {
     private final LocaleContextResolver localeContextResolver;
     private final PostService postService;
     private final ExternalUrlSupplier externalUrl;
+    private final AsyncCache<String, Set<String>> publishedPathCache =
+            Caffeine.newBuilder().expireAfterWrite(OWNERSHIP_CACHE_TTL).buildAsync();
 
     @Override
     public RouterFunction<ServerResponse> create(String pattern) {
@@ -90,10 +96,15 @@ public class PostRouteFactory implements RouteFactory {
         if (pattern == null || pattern.contains("?")) {
             return Mono.just(Set.of());
         }
-        return publishedPostPaths()
-                .map(PublicRoutePatterns::staticPrefix)
-                .filter(prefix -> !prefix.isEmpty())
-                .collect(Collectors.toSet())
+        var staticPrefix = PublicRoutePatterns.staticPrefix(pattern);
+        if (!staticPrefix.isEmpty()) {
+            return Mono.just(Set.of(staticPrefix));
+        }
+        return publishedPostPathSet()
+                .map(paths -> paths.stream()
+                        .map(PublicRoutePatterns::staticPrefix)
+                        .filter(prefix -> !prefix.isEmpty())
+                        .collect(Collectors.toSet()))
                 .map(Set::copyOf);
     }
 
@@ -102,6 +113,9 @@ public class PostRouteFactory implements RouteFactory {
         if (!PublicRoutePatterns.supportsRead(method) || pattern == null || pattern.contains("?")) {
             return Mono.just(false);
         }
+        if (!PublicRoutePatterns.staticPrefix(pattern).isEmpty()) {
+            return Mono.just(PublicRoutePatterns.matchesAny(path, method, List.of(pattern)));
+        }
         var match = matchPath(pattern, path);
         if (match == null) {
             return Mono.just(false);
@@ -109,7 +123,8 @@ public class PostRouteFactory implements RouteFactory {
         var name = match.getUriVariables().get("name");
         var slug = match.getUriVariables().get("slug");
         if (StringUtils.isBlank(name) && StringUtils.isBlank(slug)) {
-            return publishedPostPaths().any(routePath -> PublicRoutePatterns.samePath(path, routePath));
+            return publishedPostPathSet()
+                    .map(paths -> paths.stream().anyMatch(routePath -> PublicRoutePatterns.samePath(path, routePath)));
         }
 
         var identity =
@@ -126,6 +141,13 @@ public class PostRouteFactory implements RouteFactory {
                 .filter(post -> post.getStatus() != null && post.getStatus().getPermalink() != null)
                 .any(post -> PublicRoutePatterns.samePath(
                         path, permalinkPath(post.getStatus().getPermalink())));
+    }
+
+    private Mono<Set<String>> publishedPostPathSet() {
+        return Mono.fromFuture(() -> publishedPathCache.get(
+                "published-posts",
+                (key, executor) ->
+                        publishedPostPaths().collect(Collectors.toSet()).toFuture()));
     }
 
     private Flux<String> publishedPostPaths() {
