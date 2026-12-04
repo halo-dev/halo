@@ -82,7 +82,7 @@ withDefaults(
   }
 
   .empty-title {
-    @apply text-center text-sm font-medium text-gray-900;
+    @apply text-foreground text-center text-sm font-medium;
 
     &:not(:first-child) {
       @apply mt-3;
@@ -90,7 +90,7 @@ withDefaults(
   }
 
   .empty-message {
-    @apply mt-1.5 text-center text-xs text-gray-500;
+    @apply text-foreground-muted mt-1.5 text-center text-xs;
 
     &:first-child {
       @apply mt-0;

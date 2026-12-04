@@ -168,26 +168,26 @@ function onNestedTriggerKeydown(event: KeyboardEvent) {
   }
 
   &.dropdown-item-wrapper--default {
-    @apply text-gray-700 hover:bg-gray-100 hover:text-gray-900;
+    @apply text-foreground-secondary hover:bg-surface-muted hover:text-foreground;
 
     &[data-highlighted] {
-      @apply bg-gray-100 text-gray-900;
+      @apply bg-surface-muted text-foreground;
     }
 
     &.dropdown-item-wrapper--default--selected {
-      @apply bg-gray-100 text-gray-900;
+      @apply bg-surface-muted text-foreground;
     }
   }
 
   &.dropdown-item-wrapper--danger {
-    @apply text-red-500 hover:bg-red-50 hover:text-red-700;
+    @apply text-danger-strong hover:bg-danger-soft;
 
     &[data-highlighted] {
-      @apply bg-red-50 text-red-700;
+      @apply bg-danger-soft;
     }
 
     &.dropdown-item-wrapper--danger--selected {
-      @apply bg-red-50 text-red-700;
+      @apply bg-danger-soft;
     }
   }
 
