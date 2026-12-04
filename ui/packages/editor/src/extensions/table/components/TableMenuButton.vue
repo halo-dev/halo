@@ -17,8 +17,8 @@ defineProps<{
 }>();
 
 const variantClasses: Record<ButtonVariant, string> = {
-  toolbar: "size-8 flex-none justify-center p-0",
-  "toolbar-label": "h-8 flex-none justify-center px-2.5 py-0",
+  toolbar: "size-control-md flex-none justify-center p-0",
+  "toolbar-label": "h-control-md flex-none justify-center px-2.5 py-0",
   menu: "w-full justify-start px-1.5 py-1 text-left",
   segment:
     "!min-h-[1.875rem] min-w-0 grow shrink basis-0 justify-center rounded-md border border-transparent px-2 py-[0.3125rem] font-medium",
@@ -32,7 +32,7 @@ const emit = defineEmits<{
 <template>
   <button
     type="button"
-    class="table-menu-button inline-flex min-h-8 items-center gap-[0.4375rem] rounded-md text-[0.8125rem] leading-[1.125rem] transition-[background-color,color,box-shadow] duration-[150ms,150ms,150ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+    class="table-menu-button min-h-control-md inline-flex items-center gap-[0.4375rem] rounded-md text-[0.8125rem] leading-[1.125rem] transition-[background-color,color,box-shadow] duration-[150ms,150ms,150ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
     :class="[
       variantClasses[variant ?? 'menu'],
       {

@@ -35,8 +35,8 @@ const onlyIcon = computed(() => {
     type="button"
     :class="[
       { 'bg-surface-muted !text-foreground': isActive },
-      { 'size-8': onlyIcon },
-      { 'h-8 gap-1 px-1': !onlyIcon },
+      { 'size-control-md': onlyIcon },
+      { 'h-control-md gap-1 px-1': !onlyIcon },
     ]"
     :aria-label="title"
     class="text text-foreground-secondary hover:bg-surface-muted active:!bg-surface-muted inline-flex items-center justify-center rounded-md [&>svg]:size-5"

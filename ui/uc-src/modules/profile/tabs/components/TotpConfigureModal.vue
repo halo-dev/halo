@@ -74,7 +74,7 @@ function onSubmit(data: TotpRequest) {
         color="warning"
         :closable="false"
       ></VAlert>
-      <div class="my-4 space-y-3 border-b border-gray-100 pb-4 text-gray-900">
+      <div class="border-border text-foreground my-4 space-y-3 border-b pb-4">
         <div class="text-sm font-semibold">
           {{
             $t(
@@ -82,7 +82,7 @@ function onSubmit(data: TotpRequest) {
             )
           }}
         </div>
-        <img :src="qrcode" class="rounded-base border border-gray-100" />
+        <img :src="qrcode" class="rounded-base border-border border" />
         <VAccordion type="single" collapsible variant="plain">
           <VAccordionItem
             value="manual"
@@ -95,8 +95,8 @@ function onSubmit(data: TotpRequest) {
             trigger-class="select-none !py-0"
             content-class="!pb-0"
           >
-            <div class="rounded-base mt-3 border border-gray-100 p-2">
-              <span class="text-sm text-gray-600">
+            <div class="rounded-base border-border mt-3 border p-2">
+              <span class="text-foreground-secondary text-sm">
                 {{
                   $t(
                     "core.uc_profile.2fa.methods.totp.operations.configure.fields.manual.help"
@@ -105,7 +105,7 @@ function onSubmit(data: TotpRequest) {
               </span>
               <div class="mt-2">
                 <code
-                  class="rounded bg-gray-200 p-1 text-xs text-gray-900 select-all"
+                  class="bg-surface-muted text-foreground rounded-sm p-1 text-xs select-all"
                 >
                   {{ data?.rawSecret }}
                 </code>
