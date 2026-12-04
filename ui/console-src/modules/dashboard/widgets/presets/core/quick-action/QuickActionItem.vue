@@ -27,28 +27,25 @@ function handleClick() {
       role="button"
       tabindex="0"
       :aria-label="item.title"
-      class="group bg-surface-subtle hover:bg-surface-muted focus-visible:ring-ring relative cursor-pointer rounded-lg p-4 transition-all focus-visible:ring-2 focus-visible:outline-hidden"
+      class="group bg-surface-subtle hover:bg-surface-muted focus-visible:ring-ring relative flex h-16 min-w-0 cursor-pointer items-center gap-3 rounded-md px-3 transition-colors focus-visible:ring-2 focus-visible:outline-hidden @md:h-[72px] @md:px-3.5"
       @click="handleClick"
       @keydown.enter.prevent="handleClick"
       @keydown.space.prevent="handleClick"
     >
-      <div>
-        <span
-          class="ring-surface bg-surface-muted text-foreground-secondary inline-flex rounded-lg p-3 ring-4"
-        >
-          <component :is="item.icon"></component>
-        </span>
-      </div>
-      <div class="mt-8">
-        <h3 class="text-sm font-semibold">
-          {{ item.title }}
-        </h3>
-      </div>
       <span
         aria-hidden="true"
-        class="pointer-events-none absolute top-6 right-6 text-gray-300 transition-all group-hover:translate-x-1 group-hover:text-gray-400"
+        class="bg-surface-muted text-foreground-secondary group-hover:bg-surface group-hover:text-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-md transition-colors"
       >
-        <IconArrowRight />
+        <component :is="item.icon" class="size-[18px]"></component>
+      </span>
+      <span class="text-foreground min-w-0 flex-1 truncate text-sm font-medium">
+        {{ item.title }}
+      </span>
+      <span
+        aria-hidden="true"
+        class="text-foreground-subtle pointer-events-none shrink-0 opacity-40 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
+      >
+        <IconArrowRight class="size-4" />
       </span>
     </div>
   </template>
