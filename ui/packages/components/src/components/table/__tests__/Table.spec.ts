@@ -228,7 +228,9 @@ describe("Table", () => {
     expect(wrapper.emitted("update:rowSelection")?.[0]?.[0]).toEqual({
       "1": true,
     });
-    expect(wrapper.findAll("tbody tr")[0].classes()).toContain("bg-gray-100");
+    expect(wrapper.findAll("tbody tr")[0].classes()).toContain(
+      "bg-surface-muted"
+    );
     expect(
       (wrapper.find("thead input[type='checkbox']").element as HTMLInputElement)
         .indeterminate

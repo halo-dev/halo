@@ -176,10 +176,10 @@ defineExpose({
   }
 
   .v-scroll-area__thumb {
-    @apply relative flex-1 rounded-full bg-gray-400/60 transition-colors;
+    @apply bg-foreground-subtle/60 relative flex-1 rounded-full transition-colors;
 
     &:hover {
-      @apply bg-gray-500/70;
+      @apply bg-foreground-muted/70;
     }
   }
 
