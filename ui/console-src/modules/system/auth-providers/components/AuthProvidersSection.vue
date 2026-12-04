@@ -30,7 +30,7 @@ function onReload() {
           v-model="modelValue"
           ghost-class="opacity-50"
           handle=".drag-element"
-          class="divide-y divide-gray-100"
+          class="divide-border divide-y"
           :class="{
             'cursor-progress opacity-60': loading,
           }"

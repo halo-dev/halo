@@ -356,8 +356,12 @@ const showPublishButton = computed(() => {
               :help="$t('core.page.settings.fields.slug.help')"
             >
               <template #suffix>
-                <div
+                <button
                   v-tooltip="
+                    $t('core.page.settings.fields.slug.refresh_message')
+                  "
+                  type="button"
+                  :aria-label="
                     $t('core.page.settings.fields.slug.refresh_message')
                   "
                   class="group hover:bg-surface-muted flex h-full cursor-pointer items-center border-l px-3 transition-all"
@@ -366,7 +370,7 @@ const showPublishButton = computed(() => {
                   <IconRefreshLine
                     class="text-foreground-muted group-hover:text-foreground-secondary h-4 w-4"
                   />
-                </div>
+                </button>
               </template>
             </FormKit>
             <FormKit

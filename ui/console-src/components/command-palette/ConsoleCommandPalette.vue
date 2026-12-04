@@ -3,6 +3,7 @@ import {
   IconErrorWarning,
   IconRefreshLine,
   IconSearch,
+  VButton,
 } from "@halo-dev/components";
 import {
   ComboboxContent,
@@ -295,16 +296,17 @@ onBeforeUnmount(() => {
                     >
                       {{ section.label }}
                     </ComboboxLabel>
-                    <button
-                      v-if="section.action"
-                      type="button"
-                      tabindex="-1"
-                      class="text-foreground-subtle hover:bg-surface-muted hover:text-foreground rounded-sm px-1.5 py-0.5 text-[11px] transition-colors"
-                      @click.stop="section.action.onSelect"
-                      @pointerdown.prevent.stop
-                    >
-                      {{ section.action.label }}
-                    </button>
+                    <span v-if="section.action" class="contents" @click.stop>
+                      <VButton
+                        size="sm"
+                        variant="ghost"
+                        tabindex="-1"
+                        @click="section.action.onSelect"
+                        @pointerdown.prevent.stop
+                      >
+                        {{ section.action.label }}
+                      </VButton>
+                    </span>
                   </div>
 
                   <CommandPaletteItem

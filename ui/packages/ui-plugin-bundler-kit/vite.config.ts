@@ -12,7 +12,7 @@ export default defineConfig({
     entry: ["./src/vite.ts", "./src/rsbuild.ts"],
     format: ["esm"],
     dts: {
-      generator: "tsgo",
+      generator: "tsc",
     },
     exports: true,
   },

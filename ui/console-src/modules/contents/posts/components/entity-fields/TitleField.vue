@@ -109,12 +109,13 @@ const commentText = computed(() => {
               })
             }}
           </span>
-          <span
+          <button
+            type="button"
             class="text-foreground-muted hover:text-foreground cursor-pointer text-xs hover:underline"
             @click="commentListVisible = true"
           >
             {{ commentText }}
-          </span>
+          </button>
           <span
             v-if="post.post.spec.pinned"
             class="text-foreground-muted text-xs"

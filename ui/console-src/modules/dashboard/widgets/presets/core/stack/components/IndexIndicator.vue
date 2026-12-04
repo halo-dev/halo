@@ -19,7 +19,9 @@ const emit = defineEmits<{
   >
     <button
       v-if="total > 1"
-      class="group hover:bg-surface-muted flex h-7 w-7 items-center justify-center rounded-full bg-transparent transition-all duration-200 focus:outline-hidden"
+      type="button"
+      :aria-label="$t('core.common.buttons.previous')"
+      class="group focus-visible:ring-ring hover:bg-surface-muted flex h-7 w-7 items-center justify-center rounded-full bg-transparent transition-all duration-200 focus-visible:ring-2 focus-visible:outline-hidden"
       @click="emit('prev')"
     >
       <IconArrowLeft
@@ -28,13 +30,17 @@ const emit = defineEmits<{
     </button>
 
     <div class="flex items-center gap-2">
-      <div
+      <button
         v-for="i in total"
         :key="i"
-        class="group cursor-pointer"
+        type="button"
+        :aria-label="`${$t('core.dashboard.widgets.presets.stack.title')} ${i}`"
+        :aria-current="index === i - 1 ? 'true' : undefined"
+        class="group focus-visible:ring-ring flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 focus-visible:ring-2 focus-visible:outline-hidden"
         @click="emit('update:index', i - 1)"
       >
-        <div
+        <span
+          aria-hidden="true"
           class="h-2 w-2 transform rounded-full transition-all duration-200 ease-in-out"
           :class="{
             'bg-primary scale-150': index === i - 1,
@@ -42,12 +48,14 @@ const emit = defineEmits<{
               index !== i - 1,
           }"
         />
-      </div>
+      </button>
     </div>
 
     <button
       v-if="total > 1"
-      class="group hover:bg-surface-muted flex h-7 w-7 items-center justify-center rounded-full bg-transparent transition-all duration-200 focus:outline-hidden"
+      type="button"
+      :aria-label="$t('core.common.buttons.next')"
+      class="group focus-visible:ring-ring hover:bg-surface-muted flex h-7 w-7 items-center justify-center rounded-full bg-transparent transition-all duration-200 focus-visible:ring-2 focus-visible:outline-hidden"
       @click="emit('next')"
     >
       <IconArrowRight

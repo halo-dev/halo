@@ -16,13 +16,16 @@ const emit = defineEmits<{
     >
       <slot />
     </span>
-    <div
-      class="ring-primary-foreground/60 h-4 w-4 rounded-full transition-all group-hover:ring-1"
+    <button
+      :aria-label="$t('core.common.buttons.remove')"
+      class="ring-primary-foreground/60 flex h-4 w-4 items-center justify-center rounded-full transition-all group-hover:ring-1"
+      type="button"
       @click="emit('close')"
     >
       <IconCloseCircle
+        aria-hidden="true"
         class="text-primary-foreground/70 group-hover:text-primary-foreground h-4 w-4 transition-all"
       />
-    </div>
+    </button>
   </div>
 </template>

@@ -158,16 +158,26 @@ function handleMoveWidget(widget: SimpleWidget, direction: -1 | 1) {
                 <ActionButton
                   v-if="index > 0"
                   class="bg-surface-muted"
+                  :aria-label="
+                    $t(
+                      'core.dashboard.widgets.presets.stack.config_modal.operations.move_up.label'
+                    )
+                  "
                   @click="handleMoveWidget(widget, -1)"
                 >
-                  <IconArrowUpLine class="text-foreground-secondary" />
+                  <IconArrowUpLine class="text-foreground-muted" />
                 </ActionButton>
                 <ActionButton
                   v-if="index < (widgets?.length || 0) - 1"
                   class="bg-surface-muted"
+                  :aria-label="
+                    $t(
+                      'core.dashboard.widgets.presets.stack.config_modal.operations.move_down.label'
+                    )
+                  "
                   @click="handleMoveWidget(widget, 1)"
                 >
-                  <IconArrowDownLine class="text-foreground-secondary" />
+                  <IconArrowDownLine class="text-foreground-muted" />
                 </ActionButton>
               </template>
             </WidgetEditableItem>

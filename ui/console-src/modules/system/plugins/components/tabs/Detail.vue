@@ -113,7 +113,7 @@ const pluginUpgradeModalVisible = ref(false);
   <div class="rounded-b-base overflow-hidden">
     <div class="bg-surface flex items-center justify-between px-4 py-4 sm:px-6">
       <div>
-        <h3 class="text-lg leading-6 font-medium text-gray-900">
+        <h3 class="text-foreground text-lg leading-6 font-medium">
           {{ $t("core.plugin.detail.header.title") }}
         </h3>
       </div>
@@ -230,7 +230,7 @@ const pluginUpgradeModalVisible = ref(false);
         </template>
       </VAlert>
     </div>
-    <div class="border-t border-gray-200">
+    <div class="border-border border-t">
       <VDescription>
         <VDescriptionItem label="ID" :content="plugin?.metadata.name" />
         <VDescriptionItem
@@ -241,7 +241,7 @@ const pluginUpgradeModalVisible = ref(false);
           <a
             v-if="plugin?.spec.author"
             :href="plugin?.spec.author.website"
-            class="hover:text-gray-600"
+            class="hover:text-foreground-secondary"
             target="_blank"
           >
             {{ plugin?.spec.author.name }}
@@ -262,7 +262,7 @@ const pluginUpgradeModalVisible = ref(false);
           <a
             v-if="plugin?.spec.homepage"
             :href="plugin?.spec.homepage"
-            class="hover:text-gray-600"
+            class="hover:text-foreground-secondary"
             target="_blank"
           >
             {{ plugin?.spec.homepage }}
@@ -275,7 +275,7 @@ const pluginUpgradeModalVisible = ref(false);
           <a
             v-if="plugin?.spec.repo"
             :href="plugin.spec.repo"
-            class="hover:text-gray-600"
+            class="hover:text-foreground-secondary"
             target="_blank"
           >
             {{ plugin.spec.repo }}
@@ -288,7 +288,7 @@ const pluginUpgradeModalVisible = ref(false);
           <a
             v-if="plugin?.spec.issues"
             :href="plugin.spec.issues"
-            class="hover:text-gray-600"
+            class="hover:text-foreground-secondary"
             target="_blank"
           >
             {{ plugin.spec.issues }}
@@ -321,24 +321,24 @@ const pluginUpgradeModalVisible = ref(false);
         >
           <dl
             v-if="pluginRoleTemplateGroups.length"
-            class="divide-y divide-gray-100"
+            class="divide-border divide-y"
           >
             <div
               v-for="(group, groupIndex) in pluginRoleTemplateGroups"
               :key="groupIndex"
-              class="rounded bg-gray-50 px-4 py-5 hover:bg-gray-100 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
+              class="rounded-base bg-surface-subtle hover:bg-surface-muted px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
             >
-              <dt class="text-sm font-medium text-gray-900">
+              <dt class="text-foreground text-sm font-medium">
                 {{ group.module }}
               </dt>
-              <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+              <dd class="text-foreground mt-1 text-sm sm:col-span-2 sm:mt-0">
                 <ul class="space-y-2">
                   <li v-for="(role, index) in group.roles" :key="index">
                     <div
-                      class="hover:border-primary inline-flex w-72 cursor-pointer flex-row items-center gap-4 rounded border p-5"
+                      class="hover:border-primary rounded-base inline-flex w-72 cursor-pointer flex-row items-center gap-4 border p-5"
                     >
                       <div class="inline-flex flex-col gap-y-3">
-                        <span class="font-medium text-gray-900">
+                        <span class="text-foreground font-medium">
                           {{
                             role.metadata.annotations?.[
                               rbacAnnotations.DISPLAY_NAME
@@ -351,7 +351,7 @@ const pluginUpgradeModalVisible = ref(false);
                               rbacAnnotations.DEPENDENCIES
                             ]
                           "
-                          class="text-xs text-gray-400"
+                          class="text-foreground-subtle text-xs"
                         >
                           {{
                             $t("core.role.common.text.dependent_on", {

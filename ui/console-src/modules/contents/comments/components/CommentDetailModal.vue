@@ -165,7 +165,7 @@ const editingModalVisible = ref(false);
             <RouterLink
               v-tooltip="`${subjectRefResult.label}`"
               :to="subjectRefResult.route || $route"
-              class="hover:text-foreground-secondary inline-block text-sm"
+              class="hover:text-foreground-muted inline-block text-sm"
             >
               {{ subjectRefResult.title }}
             </RouterLink>
@@ -173,6 +173,7 @@ const editingModalVisible = ref(false);
               v-if="comment.permalink || subjectRefResult.externalUrl"
               :href="comment.permalink || subjectRefResult.externalUrl"
               target="_blank"
+              :aria-label="$t('core.common.buttons.open_in_new_window')"
               class="text-foreground-muted hover:text-foreground"
             >
               <IconExternalLinkLine class="h-3.5 w-3.5" />

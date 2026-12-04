@@ -8,6 +8,7 @@ import {
   Dialog,
   IconExternalLinkLine,
   Toast,
+  VButton,
   VEntity,
   VEntityField,
   VStatusDot,
@@ -87,7 +88,7 @@ const { data: contentProvider } = useContentProviderExtensionPoint();
               <RouterLink
                 v-tooltip="`${subjectRefResult.label}`"
                 :to="subjectRefResult.route || $route"
-                class="text-foreground hover:text-foreground-secondary inline-block max-w-md truncate text-sm font-medium"
+                class="text-foreground hover:text-foreground-muted inline-block max-w-md truncate text-sm font-medium"
               >
                 {{ subjectRefResult.title }}
               </RouterLink>
@@ -106,18 +107,21 @@ const { data: contentProvider } = useContentProviderExtensionPoint();
             />
             <HasPermission :permissions="['system:comments:manage']">
               <div class="flex items-center gap-3 text-xs">
-                <span
-                  class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
+                <VButton
+                  size="xs"
+                  variant="ghost"
                   @click="detailModalVisible = true"
                 >
                   {{ $t("core.comment.operations.review.button") }}
-                </span>
-                <span
-                  class="text-foreground-secondary hover:text-danger-strong cursor-pointer select-none"
+                </VButton>
+                <VButton
+                  size="xs"
+                  variant="ghost"
+                  color="danger"
                   @click="handleDelete"
                 >
                   {{ $t("core.common.buttons.delete") }}
-                </span>
+                </VButton>
               </div>
             </HasPermission>
           </div>

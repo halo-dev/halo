@@ -202,7 +202,7 @@ function onContentAnimationEnd() {
 }
 
 .v-accordion--bordered > .v-accordion-item[data-state="open"] {
-  @apply bg-gray-50;
+  @apply bg-surface-subtle;
 }
 
 .v-accordion--filled > .v-accordion-item,
@@ -211,11 +211,11 @@ function onContentAnimationEnd() {
 }
 
 .v-accordion--filled > .v-accordion-item[data-state="open"] {
-  @apply bg-gray-50;
+  @apply bg-surface-subtle;
 }
 
 .v-accordion--separated > .v-accordion-item {
-  @apply bg-gray-50;
+  @apply bg-surface-subtle;
   border: 1px solid transparent;
 }
 
@@ -232,10 +232,10 @@ function onContentAnimationEnd() {
 }
 
 .v-accordion-trigger {
-  @apply flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-3 text-left text-sm font-medium text-gray-700 outline-hidden transition-colors;
+  @apply text-foreground-secondary flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-3 text-left text-sm font-medium outline-hidden transition-colors;
 
   &:hover {
-    @apply bg-gray-100;
+    @apply bg-surface-muted;
   }
 
   &:focus-visible {
@@ -243,7 +243,7 @@ function onContentAnimationEnd() {
   }
 
   &[data-state="open"] {
-    @apply text-gray-900;
+    @apply text-foreground;
   }
 
   &[data-disabled] {
@@ -255,7 +255,7 @@ function onContentAnimationEnd() {
 .v-accordion--bordered .v-accordion-trigger,
 .v-accordion--default .v-accordion-trigger {
   &:hover {
-    @apply bg-gray-50;
+    @apply bg-surface-subtle;
   }
 }
 
@@ -264,7 +264,7 @@ function onContentAnimationEnd() {
 .v-accordion--filled .v-accordion-trigger[data-state="closed"],
 .v-accordion--separated .v-accordion-trigger[data-state="closed"] {
   &:hover {
-    @apply bg-gray-100;
+    @apply bg-surface-muted;
   }
 }
 
@@ -283,7 +283,7 @@ function onContentAnimationEnd() {
 }
 
 .v-accordion-chevron {
-  @apply flex shrink-0 items-center text-gray-500;
+  @apply text-foreground-muted flex shrink-0 items-center;
   order: 2;
   transition: transform var(--v-accordion-transition-duration, 200ms) ease;
 }
@@ -310,19 +310,19 @@ function onContentAnimationEnd() {
 }
 
 .v-accordion-trigger[data-state="open"] .v-accordion-chevron {
-  @apply text-gray-900;
+  @apply text-foreground;
 }
 
 .v-accordion--plain .v-accordion-trigger {
   @apply px-0 py-4;
 
   &:hover {
-    @apply bg-transparent text-gray-900;
+    @apply text-foreground bg-transparent;
   }
 }
 
 .v-accordion-content {
-  @apply text-sm text-gray-700;
+  @apply text-foreground-secondary text-sm;
 
   /* Clip only while the height animation runs so popovers inside an open
      item are not cut off. */

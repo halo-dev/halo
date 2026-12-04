@@ -154,7 +154,7 @@ const handleClose = () => {
     }
 
     .alert-close {
-      @apply text-foreground-subtle ml-auto flex h-5 w-5 flex-shrink-0 cursor-pointer items-center justify-center rounded text-sm;
+      @apply text-foreground-subtle rounded-base ml-auto flex h-5 w-5 flex-shrink-0 cursor-pointer items-center justify-center text-sm;
 
       &:hover {
         @apply text-foreground-secondary transition-colors;

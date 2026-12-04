@@ -48,7 +48,7 @@ const theme: Record<string, Record<string, string>> = {
     ...textClassification,
     inner: "inline-flex items-center gap-1",
     input:
-      "w-16 h-8 appearance-none cursor-pointer border border-input rounded-md p-1",
+      "w-16 h-control-md appearance-none cursor-pointer border border-input rounded-md p-1",
   },
   iconify: {
     ...textClassification,
@@ -178,7 +178,7 @@ const theme: Record<string, Record<string, string>> = {
     ...textClassification,
     inner: `${textClassification.inner} !overflow-visible !h-auto min-h-[var(--ui-control-height-md)]`,
     input: `w-0 flex-grow bg-transparent py-1 px-[var(--ui-control-padding-x-md)] block transition-all text-[length:var(--ui-control-font-size-md)]`,
-    "post-tags-wrapper": "flex min-h-7 w-full items-center",
+    "post-tags-wrapper": "flex min-h-control-sm w-full items-center",
     "post-tags": "flex w-full flex-wrap items-center",
     "post-tag-wrapper": "inline-flex items-center p-1",
     "post-tags-button": "inline-flex h-full cursor-pointer items-center px-1",
@@ -188,7 +188,7 @@ const theme: Record<string, Record<string, string>> = {
     ...textClassification,
     inner: `${textClassification.inner} !overflow-visible !h-auto min-h-[var(--ui-control-height-md)]`,
     input: `w-0 flex-grow bg-transparent py-1 px-[var(--ui-control-padding-x-md)] block transition-all text-[length:var(--ui-control-font-size-md)]`,
-    "post-categories-wrapper": "flex min-h-7 w-full items-center",
+    "post-categories-wrapper": "flex min-h-control-sm w-full items-center",
     "post-categories": "flex w-full flex-wrap items-center",
     "post-categories-button":
       "inline-flex h-full cursor-pointer items-center px-1",

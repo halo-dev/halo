@@ -16,7 +16,10 @@ import { stores } from "@halo-dev/ui-shared";
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import RiMoonLine from "~icons/ri/moon-line";
+import RiSunLine from "~icons/ri/sun-line";
 import { rbacAnnotations } from "@/constants/annotations";
+import { useThemeStore } from "@/stores/theme";
 import { isConsoleAccessDisallowed } from "@/utils/role";
 
 const props = defineProps<{
@@ -26,6 +29,7 @@ const props = defineProps<{
 const { t } = useI18n();
 
 const { currentUser } = storeToRefs(stores.currentUser());
+const themeStore = useThemeStore();
 
 const handleLogout = () => {
   Dialog.warning({
@@ -79,6 +83,14 @@ const actions = computed(() => {
       },
     });
   }
+
+  items.unshift({
+    label: themeStore.isDark
+      ? t("core.sidebar.operations.theme.tooltip.light")
+      : t("core.sidebar.operations.theme.tooltip.dark"),
+    icon: themeStore.isDark ? RiSunLine : RiMoonLine,
+    onClick: themeStore.toggleTheme,
+  });
 
   return items;
 });

@@ -363,7 +363,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
               <RouterLink
                 v-tooltip="`${subjectRefResult.label}`"
                 :to="subjectRefResult.route || $route"
-                class="text-foreground hover:text-foreground-secondary inline-block max-w-md truncate text-sm font-medium"
+                class="text-foreground hover:text-foreground-muted inline-block max-w-md truncate text-sm font-medium"
               >
                 {{ subjectRefResult.title }}
               </RouterLink>
@@ -371,6 +371,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                 v-if="comment.permalink || subjectRefResult.externalUrl"
                 :href="comment.permalink || subjectRefResult.externalUrl"
                 target="_blank"
+                :aria-label="$t('core.common.buttons.open_in_new_window')"
                 class="text-foreground-muted hover:text-foreground invisible group-hover:visible"
               >
                 <IconExternalLinkLine class="h-3.5 w-3.5" />
@@ -380,7 +381,8 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
               :content="comment?.comment?.spec.content"
             />
             <div class="flex items-center gap-3 text-xs">
-              <span
+              <button
+                type="button"
                 class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
                 @click="handleToggleShowReplies"
               >
@@ -389,9 +391,10 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                     count: comment?.comment?.status?.replyCount || 0,
                   })
                 }}
-              </span>
-              <span
+              </button>
+              <button
                 v-if="pendingReplyCount > 0"
+                type="button"
                 class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
                 @click="handleToggleShowReplies"
               >
@@ -400,7 +403,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                     count: pendingReplyCount,
                   })
                 }}
-              </span>
+              </button>
               <VStatusDot
                 v-show="(comment?.comment?.status?.unreadReplyCount || 0) > 0"
                 :label="$t('core.comment.list.fields.has_new_replies')"
@@ -408,12 +411,13 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                 animate
               />
               <HasPermission :permissions="['system:comments:manage']">
-                <span
+                <button
+                  type="button"
                   class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
                   @click="replyModal = true"
                 >
                   {{ $t("core.comment.operations.reply.button") }}
-                </span>
+                </button>
               </HasPermission>
             </div>
           </div>

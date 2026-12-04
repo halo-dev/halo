@@ -42,10 +42,14 @@ const label = computed(() => {
       <span class="flex-1 text-xs">
         {{ label }}
       </span>
-      <IconClose
-        class="h-4 w-4 cursor-pointer text-gray-600 hover:text-gray-900"
+      <button
+        :aria-label="$t('core.common.buttons.remove')"
+        class="text-foreground-secondary hover:text-foreground inline-flex h-4 w-4 items-center justify-center"
+        type="button"
         @click="emit('select', category)"
-      />
+      >
+        <IconClose aria-hidden="true" class="h-4 w-4" />
+      </button>
     </div>
   </div>
 </template>
