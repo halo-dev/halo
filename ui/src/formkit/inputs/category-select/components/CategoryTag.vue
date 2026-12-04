@@ -44,7 +44,7 @@ const label = computed(() => {
       </span>
       <button
         :aria-label="$t('core.common.buttons.remove')"
-        class="inline-flex h-4 w-4 items-center justify-center text-gray-600 hover:text-gray-900"
+        class="text-foreground-secondary hover:text-foreground inline-flex h-4 w-4 items-center justify-center"
         type="button"
         @click="emit('select', category)"
       >

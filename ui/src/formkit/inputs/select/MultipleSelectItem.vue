@@ -7,7 +7,7 @@ const emit = defineEmits<{
 </script>
 <template>
   <div
-    class="inline-flex items-center self-center rounded-sm bg-gray-200 px-2 py-1 text-sm font-medium text-gray-800 select-none"
+    class="bg-surface-muted text-foreground inline-flex items-center self-center rounded-sm px-2 py-1 text-sm font-medium select-none"
   >
     <slot></slot>
     <button
@@ -18,7 +18,7 @@ const emit = defineEmits<{
     >
       <IconClose
         aria-hidden="true"
-        class="h-4 w-4 text-gray-400 hover:text-gray-700"
+        class="text-foreground-subtle hover:text-foreground-secondary h-4 w-4"
       />
     </button>
   </div>
