@@ -125,11 +125,11 @@ onMounted(() => {
       <template v-if="stateMessage.state !== 'default'" #icon>
         <IconCheckboxCircle
           v-if="stateMessage.state === 'success'"
-          class="h-full w-full text-green-500"
+          class="text-success-strong h-full w-full"
         />
         <IconErrorWarning
           v-else-if="stateMessage.state === 'error'"
-          class="h-full w-full text-red-500"
+          class="text-danger-strong h-full w-full"
         />
       </template>
     </VButton>

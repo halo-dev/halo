@@ -92,12 +92,13 @@ const commentText = computed(() => {
               })
             }}
           </span>
-          <span
+          <button
+            type="button"
             class="cursor-pointer text-xs text-gray-500 hover:text-gray-900 hover:underline"
             @click="commentListVisible = true"
           >
             {{ commentText }}
-          </span>
+          </button>
         </VSpace>
       </div>
 

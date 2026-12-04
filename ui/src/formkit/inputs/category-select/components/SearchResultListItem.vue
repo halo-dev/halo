@@ -48,18 +48,21 @@ const label = computed(() => {
 </script>
 
 <template>
-  <li :id="`category-${category.metadata.name}`">
+  <li role="none">
     <div
-      class="flex cursor-pointer items-center justify-between rounded p-2 hover:bg-gray-100"
+      :id="`category-${category.metadata.name}`"
+      class="rounded-base hover:bg-surface-muted flex cursor-pointer items-center justify-between p-2"
       :class="{
-        'bg-gray-100': selectedCategoryName === category.metadata.name,
+        'bg-surface-muted': selectedCategoryName === category.metadata.name,
       }"
+      :aria-selected="isSelected?.(category) ?? false"
+      role="option"
       @click="emit('select', category)"
     >
       <span
-        class="flex-1 truncate text-xs text-gray-700 group-hover:text-gray-900"
+        class="text-foreground-secondary group-hover:text-foreground flex-1 truncate text-xs"
         :class="{
-          'text-gray-900':
+          'text-foreground':
             isSelected?.(category) &&
             selectedCategoryName === category.metadata.name,
         }"
@@ -67,7 +70,7 @@ const label = computed(() => {
         {{ label }}
       </span>
       <IconCheckboxCircle
-        class="text-primary h-5 w-5 opacity-0"
+        class="text-primary-strong h-5 w-5 opacity-0"
         :class="{ 'opacity-100': isSelected?.(category) }"
       />
     </div>

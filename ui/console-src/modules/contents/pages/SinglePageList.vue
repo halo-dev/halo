@@ -16,6 +16,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
@@ -279,32 +280,27 @@ watch(selectedPageNames, (newValue) => {
     </template>
   </SinglePageSettingModal>
 
-  <VPageHeader :title="$t('core.page.title')">
-    <template #icon>
-      <IconPages />
-    </template>
-    <template #actions>
-      <VButton
-        v-permission="['system:singlepages:view']"
-        :route="{ name: 'DeletedSinglePages' }"
-        size="sm"
-      >
-        {{ $t("core.page.actions.recycle_bin") }}
-      </VButton>
-      <VButton
-        v-permission="['system:singlepages:manage']"
-        :route="{ name: 'SinglePageEditor' }"
-        type="secondary"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.page.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconPages />
         </template>
-        {{ $t("core.common.buttons.new") }}
-      </VButton>
+        <template #actions>
+          <VButton
+            v-permission="['system:singlepages:manage']"
+            :route="{ name: 'SinglePageEditor' }"
+            color="primary"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.new") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -323,7 +319,7 @@ watch(selectedPageNames, (newValue) => {
           <div class="flex w-full flex-1 items-center sm:w-auto">
             <SearchInput v-if="!selectedPageNames.length" v-model="keyword" />
             <VSpace v-else>
-              <VButton type="danger" @click="handleDeleteInBatch">
+              <VButton color="danger" @click="handleDeleteInBatch">
                 {{ $t("core.common.buttons.delete") }}
               </VButton>
             </VSpace>
@@ -420,18 +416,18 @@ watch(selectedPageNames, (newValue) => {
         >
           <template #actions>
             <VSpace>
-              <VButton @click="refetch">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton
                 v-permission="['system:singlepages:manage']"
                 :route="{ name: 'SinglePageEditor' }"
-                type="secondary"
+                color="primary"
               >
                 <template #icon>
                   <IconAddCircle />
                 </template>
                 {{ $t("core.common.buttons.new") }}
+              </VButton>
+              <VButton @click="refetch">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>
@@ -458,5 +454,5 @@ watch(selectedPageNames, (newValue) => {
         />
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

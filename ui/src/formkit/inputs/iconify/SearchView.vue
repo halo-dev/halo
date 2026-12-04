@@ -36,26 +36,28 @@ const onSelect = (icon: IconifyValue) => {
 };
 </script>
 <template>
-  <div class="flex h-[350px] flex-col gap-2 bg-white sm:h-[500px] sm:w-[500px]">
+  <div
+    class="bg-surface flex h-[350px] flex-col gap-2 sm:h-[500px] sm:w-[500px]"
+  >
     <div class="flex-none">
       <SearchInput v-model="keyword" />
     </div>
     <div
       v-if="!keyword"
-      class="flex items-center justify-center py-2 text-sm text-gray-600"
+      class="text-foreground-muted flex items-center justify-center py-2 text-sm"
     >
       {{ $t("core.common.placeholder.search") }}
     </div>
     <VLoading v-else-if="isLoading" />
     <div
       v-else-if="!data?.length"
-      class="flex items-center justify-center py-2 text-sm text-gray-600"
+      class="text-foreground-muted flex items-center justify-center py-2 text-sm"
     >
       {{ $t("core.formkit.iconify.no_results") }}
     </div>
     <div
       v-else
-      class="rounded-base flex min-h-0 flex-1 shrink border border-gray-200 p-1.5"
+      class="rounded-base border-border flex min-h-0 flex-1 shrink border p-1.5"
     >
       <Icons :icons="data" @select="onSelect" />
     </div>

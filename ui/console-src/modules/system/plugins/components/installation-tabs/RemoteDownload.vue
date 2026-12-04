@@ -117,7 +117,7 @@ const handleCatchExistsException = async (
 <template>
   <div class="mb-4">
     <VAlert
-      type="warning"
+      color="warning"
       :title="$t('core.common.text.warning')"
       :closable="false"
     >
@@ -157,7 +157,7 @@ const handleCatchExistsException = async (
   <div class="pt-5">
     <VButton
       :loading="downloading"
-      type="secondary"
+      color="primary"
       @click="$formkit.submit('plugin-remote-download-form')"
     >
       {{ $t("core.common.buttons.download") }}

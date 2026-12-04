@@ -71,7 +71,7 @@ provide<ComputedRef<NotifierDescriptor | undefined>>(
       v-model:active-id="activeTab"
       :items="tabs?.map((item) => ({ id: item.id, label: item.label }))"
       class="w-full"
-      type="pills"
+      variant="pills"
     ></VTabbar>
     <div class="mt-4">
       <template v-for="tab in tabs" :key="tab.id">

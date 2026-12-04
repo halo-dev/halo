@@ -221,7 +221,7 @@ function onSubmit() {
           </div>
         </div>
         <div class="mt-5 md:col-span-3 md:mt-0">
-          <VTabs v-model:active-id="method" type="outline">
+          <VTabs v-model:active-id="method" variant="outline">
             <VTabItem id="role" :label="$t('core.role.title')">
               <VAlert
                 :title="$t('core.common.text.tip')"
@@ -273,7 +273,7 @@ function onSubmit() {
                 <div
                   v-for="(group, groupIndex) in roleTemplateGroups"
                   :key="group.module || groupIndex"
-                  class="flex flex-col gap-3 bg-white py-5 first:pt-0"
+                  class="bg-surface flex flex-col gap-3 py-5 first:pt-0"
                 >
                   <dt class="text-sm font-medium text-gray-900">
                     <div>
@@ -351,12 +351,12 @@ function onSubmit() {
       <VSpace>
         <SubmitButton
           :loading="isPending"
-          type="secondary"
+          color="primary"
           :text="$t('core.common.buttons.submit')"
           @submit="$formkit.submit('pat-creation-form')"
         />
         <VButton @click="modal?.close()">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </VSpace>
     </template>

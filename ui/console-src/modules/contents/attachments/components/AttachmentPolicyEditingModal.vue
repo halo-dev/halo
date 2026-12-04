@@ -332,13 +332,13 @@ const modalTitle = computed(() =>
       <VSpace>
         <SubmitButton
           :loading="isSubmitting"
-          type="secondary"
+          color="primary"
           :text="$t('core.common.buttons.submit')"
           @submit="$formkit.submit('attachment-policy-form')"
         >
         </SubmitButton>
         <VButton @click="modal?.close()">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </VSpace>
     </template>

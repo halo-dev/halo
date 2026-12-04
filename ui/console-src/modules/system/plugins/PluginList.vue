@@ -9,7 +9,6 @@ import {
   IconAddCircle,
   IconPlug,
   IconRefreshLine,
-  IconSettings,
   VButton,
   VCard,
   VDropdown,
@@ -19,6 +18,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VSpace,
 } from "@halo-dev/components";
@@ -181,37 +181,27 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
     @close="pluginInstallationModalVisible = false"
   />
 
-  <VPageHeader :title="$t('core.plugin.title')">
-    <template #icon>
-      <IconPlug />
-    </template>
-    <template #actions>
-      <HasPermission :permissions="['*']">
-        <VButton
-          size="sm"
-          @click="$router.push({ name: 'PluginExtensionPointSettings' })"
-        >
-          <template #icon>
-            <IconSettings />
-          </template>
-          {{ $t("core.plugin.actions.extension-point-settings") }}
-        </VButton>
-      </HasPermission>
-
-      <VButton
-        v-permission="['system:plugins:manage']"
-        type="secondary"
-        @click="pluginInstallationModalVisible = true"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.plugin.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconPlug />
         </template>
-        {{ $t("core.common.buttons.install") }}
-      </VButton>
+        <template #actions>
+          <VButton
+            v-permission="['system:plugins:manage']"
+            color="primary"
+            @click="pluginInstallationModalVisible = true"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.install") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -237,7 +227,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                 {{ $t("core.common.buttons.inactivate") }}
               </VButton>
               <VDropdown>
-                <VButton type="danger">
+                <VButton color="danger">
                   {{ $t("core.common.buttons.uninstall") }}
                 </VButton>
                 <template #popper>
@@ -361,18 +351,18 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
         >
           <template #actions>
             <VSpace>
-              <VButton :loading="isFetching" @click="refetch()">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton
                 v-permission="['system:plugins:manage']"
-                type="secondary"
+                color="primary"
                 @click="pluginInstallationModalVisible = true"
               >
                 <template #icon>
                   <IconAddCircle />
                 </template>
                 {{ $t("core.plugin.empty.actions.install") }}
+              </VButton>
+              <VButton :loading="isFetching" @click="refetch()">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>
@@ -402,5 +392,5 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
         </div>
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

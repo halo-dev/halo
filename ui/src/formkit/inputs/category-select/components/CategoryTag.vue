@@ -37,15 +37,19 @@ const label = computed(() => {
 <template>
   <div class="inline-flex items-center p-1">
     <div
-      class="box-border inline-flex min-h-[1.25rem] items-center gap-1 rounded-full border border-solid border-[#d9d9d9] bg-white px-1 align-middle"
+      class="border-border-strong bg-surface box-border inline-flex min-h-[1.25rem] items-center gap-1 rounded-full border border-solid px-1 align-middle"
     >
       <span class="flex-1 text-xs">
         {{ label }}
       </span>
-      <IconClose
-        class="h-4 w-4 cursor-pointer text-gray-600 hover:text-gray-900"
+      <button
+        :aria-label="$t('core.common.buttons.remove')"
+        class="text-foreground-secondary hover:text-foreground inline-flex h-4 w-4 items-center justify-center"
+        type="button"
         @click="emit('select', category)"
-      />
+      >
+        <IconClose aria-hidden="true" class="h-4 w-4" />
+      </button>
     </div>
   </div>
 </template>

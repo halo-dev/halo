@@ -1,0 +1,9 @@
+#nprogress .bar {
+  background: var(--ui-color-primary);
+}
+
+#nprogress .peg {
+  box-shadow:
+    0 0 10px var(--ui-color-primary),
+    0 0 5px var(--ui-color-primary);
+}

@@ -173,6 +173,7 @@ const editingModalVisible = ref(false);
               v-if="comment.permalink || subjectRefResult.externalUrl"
               :href="comment.permalink || subjectRefResult.externalUrl"
               target="_blank"
+              :aria-label="$t('core.common.buttons.open_in_new_window')"
               class="text-gray-600 hover:text-gray-900"
             >
               <IconExternalLinkLine class="h-3.5 w-3.5" />
@@ -224,7 +225,7 @@ const editingModalVisible = ref(false);
         <HasPermission :permissions="['system:comments:manage']">
           <VButton
             v-if="!comment.comment.spec.approved"
-            type="secondary"
+            color="primary"
             @click="handleApprove"
           >
             {{

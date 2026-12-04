@@ -128,7 +128,7 @@ const confirmCountMessage = computed(() => {
         }))
       "
       class="w-full"
-      type="outline"
+      variant="outline"
     ></VTabbar>
 
     <div class="mt-2">
@@ -155,7 +155,7 @@ const confirmCountMessage = computed(() => {
     <template #footer>
       <VSpace>
         <VButton
-          type="secondary"
+          color="primary"
           :disabled="confirmDisabled"
           @click="handleConfirm"
         >

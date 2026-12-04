@@ -7,6 +7,11 @@ const meta: Meta<typeof VButton> = {
   title: "Components/Button",
   component: VButton,
   tags: ["autodocs"],
+  parameters: {
+    controls: {
+      exclude: ["type", "circle", "ghost", "label", "as", "route"],
+    },
+  },
   render: (args) => ({
     components: { IconAddCircle, VButton },
     setup() {
@@ -14,7 +19,7 @@ const meta: Meta<typeof VButton> = {
     },
     template: `
       <VButton
-        :type="args.type"
+        :color="args.color"
         :variant="args.variant"
         :size="args.size"
         :shape="args.shape"
@@ -31,17 +36,17 @@ const meta: Meta<typeof VButton> = {
     `,
   }),
   argTypes: {
-    type: {
+    color: {
       control: { type: "select" },
-      options: ["default", "primary", "secondary", "danger"],
+      options: ["primary", "neutral", "success", "warning", "info", "danger"],
     },
     variant: {
       control: { type: "select" },
-      options: ["solid", "soft", "ghost"],
+      options: ["solid", "outline", "soft", "ghost"],
     },
     size: {
       control: { type: "select" },
-      options: ["lg", "md", "sm", "xs"],
+      options: ["xs", "sm", "md", "lg", "xl"],
     },
     shape: {
       control: { type: "select" },
@@ -56,7 +61,7 @@ const meta: Meta<typeof VButton> = {
   },
   args: {
     text: "发布文章",
-    type: "primary",
+    color: "primary",
     variant: "solid",
     size: "md",
     shape: "default",
@@ -73,6 +78,21 @@ type Story = StoryObj<typeof VButton>;
 
 export const Default: Story = {};
 
+export const LegacyType: Story = {
+  parameters: {
+    controls: { disable: true },
+  },
+  render: () => ({
+    components: { VButton, VSpace },
+    template: `
+      <VSpace align="center" spacing="sm">
+        <VButton color="primary">旧版 type</VButton>
+        <VButton color="neutral" variant="solid">旧版 type</VButton>
+      </VSpace>
+    `,
+  }),
+};
+
 export const Variants: Story = {
   render: () => ({
     components: { VButton, VSpace },
@@ -80,21 +100,53 @@ export const Variants: Story = {
       <VSpace direction="column" align="start" spacing="md">
         <VSpace spacing="sm">
           <VButton>取消</VButton>
-          <VButton type="primary">保存设置</VButton>
-          <VButton type="secondary">预览站点</VButton>
-          <VButton type="danger">删除</VButton>
+          <VButton color="primary">保存设置</VButton>
+          <VButton color="neutral" variant="solid">预览站点</VButton>
+          <VButton color="danger">删除</VButton>
+        </VSpace>
+        <VSpace spacing="sm">
+          <VButton variant="outline">取消</VButton>
+          <VButton variant="outline" color="primary">保存设置</VButton>
+          <VButton variant="outline" color="neutral">预览站点</VButton>
+          <VButton variant="outline" color="danger">删除</VButton>
         </VSpace>
         <VSpace spacing="sm">
           <VButton variant="soft">取消</VButton>
-          <VButton variant="soft" type="primary">保存设置</VButton>
-          <VButton variant="soft" type="secondary">预览站点</VButton>
-          <VButton variant="soft" type="danger">删除</VButton>
+          <VButton variant="soft" color="primary">保存设置</VButton>
+          <VButton variant="soft" color="neutral">预览站点</VButton>
+          <VButton variant="soft" color="danger">删除</VButton>
         </VSpace>
         <VSpace spacing="sm">
           <VButton variant="ghost">取消</VButton>
-          <VButton variant="ghost" type="primary">保存设置</VButton>
-          <VButton variant="ghost" type="secondary">预览站点</VButton>
-          <VButton variant="ghost" type="danger">删除</VButton>
+          <VButton variant="ghost" color="primary">保存设置</VButton>
+          <VButton variant="ghost" color="neutral">预览站点</VButton>
+          <VButton variant="ghost" color="danger">删除</VButton>
+        </VSpace>
+      </VSpace>
+    `,
+  }),
+};
+
+export const Colors: Story = {
+  render: () => ({
+    components: { VButton, VSpace },
+    template: `
+      <VSpace direction="column" align="start" spacing="md">
+        <VSpace spacing="sm">
+          <VButton color="primary">主色</VButton>
+          <VButton color="neutral">中性</VButton>
+          <VButton color="success">成功</VButton>
+          <VButton color="warning">警告</VButton>
+          <VButton color="info">信息</VButton>
+          <VButton color="danger">危险</VButton>
+        </VSpace>
+        <VSpace spacing="sm">
+          <VButton variant="outline" color="primary">主色</VButton>
+          <VButton variant="outline" color="neutral">中性</VButton>
+          <VButton variant="outline" color="success">成功</VButton>
+          <VButton variant="outline" color="warning">警告</VButton>
+          <VButton variant="outline" color="info">信息</VButton>
+          <VButton variant="outline" color="danger">危险</VButton>
         </VSpace>
       </VSpace>
     `,
@@ -106,9 +158,9 @@ export const Shapes: Story = {
     components: { IconAddCircle, VButton, VSpace },
     template: `
       <VSpace align="center" spacing="sm">
-        <VButton type="primary">默认</VButton>
-        <VButton shape="round" type="primary">胶囊</VButton>
-        <VButton :label="'新建'" shape="circle" type="primary">
+        <VButton color="primary">默认</VButton>
+        <VButton shape="round" color="primary">胶囊</VButton>
+        <VButton :label="'新建'" shape="circle" color="primary">
           <template #icon><IconAddCircle /></template>
         </VButton>
       </VSpace>
@@ -142,25 +194,30 @@ export const Sizes: Story = {
     template: `
       <VSpace direction="column" align="start" spacing="md">
         <VSpace align="center" spacing="sm">
-          <VButton size="lg" type="primary">新建页面</VButton>
-          <VButton size="md" type="primary">新建页面</VButton>
-          <VButton size="sm" type="primary">新建页面</VButton>
-          <VButton size="xs" type="primary">新建页面</VButton>
+          <VButton size="lg" color="primary">新建页面</VButton>
+          <VButton size="md" color="primary">新建页面</VButton>
+          <VButton size="sm" color="primary">新建页面</VButton>
+          <VButton size="xs" color="primary">新建页面</VButton>
+          <VButton size="xl" color="primary">新建页面</VButton>
         </VSpace>
         <VSpace align="center" spacing="sm">
-          <VButton size="lg" type="primary">
+          <VButton size="lg" color="primary">
             <template #icon><IconAddCircle /></template>
             新建页面
           </VButton>
-          <VButton size="md" type="primary">
+          <VButton size="md" color="primary">
             <template #icon><IconAddCircle /></template>
             新建页面
           </VButton>
-          <VButton size="sm" type="primary">
+          <VButton size="sm" color="primary">
             <template #icon><IconAddCircle /></template>
             新建页面
           </VButton>
-          <VButton size="xs" type="primary">
+          <VButton size="xs" color="primary">
+            <template #icon><IconAddCircle /></template>
+            新建页面
+          </VButton>
+          <VButton size="xl" color="primary">
             <template #icon><IconAddCircle /></template>
             新建页面
           </VButton>
@@ -176,30 +233,36 @@ export const IconOnly: Story = {
     template: `
       <VSpace direction="column" align="start" spacing="md">
         <VSpace align="center" spacing="sm">
-          <VButton label="新建" size="lg" type="primary">
+          <VButton label="新建" size="lg" color="primary">
             <template #icon><IconAddCircle /></template>
           </VButton>
-          <VButton label="新建" size="md" type="primary">
+          <VButton label="新建" size="md" color="primary">
             <template #icon><IconAddCircle /></template>
           </VButton>
-          <VButton label="新建" size="sm" type="primary">
+          <VButton label="新建" size="sm" color="primary">
             <template #icon><IconAddCircle /></template>
           </VButton>
-          <VButton label="新建" size="xs" type="primary">
+          <VButton label="新建" size="xs" color="primary">
+            <template #icon><IconAddCircle /></template>
+          </VButton>
+          <VButton label="新建" size="xl" color="primary">
             <template #icon><IconAddCircle /></template>
           </VButton>
         </VSpace>
         <VSpace align="center" spacing="sm">
-          <VButton label="新建" shape="circle" size="lg" type="primary">
+          <VButton label="新建" shape="circle" size="lg" color="primary">
             <template #icon><IconAddCircle /></template>
           </VButton>
-          <VButton label="新建" shape="circle" size="md" type="primary">
+          <VButton label="新建" shape="circle" size="md" color="primary">
             <template #icon><IconAddCircle /></template>
           </VButton>
-          <VButton label="新建" shape="circle" size="sm" type="primary">
+          <VButton label="新建" shape="circle" size="sm" color="primary">
             <template #icon><IconAddCircle /></template>
           </VButton>
-          <VButton label="新建" shape="circle" size="xs" type="primary">
+          <VButton label="新建" shape="circle" size="xs" color="primary">
+            <template #icon><IconAddCircle /></template>
+          </VButton>
+          <VButton label="新建" shape="circle" size="xl" color="primary">
             <template #icon><IconAddCircle /></template>
           </VButton>
         </VSpace>
@@ -210,7 +273,7 @@ export const IconOnly: Story = {
           <VButton label="刷新" variant="ghost" size="sm">
             <template #icon><IconRefreshLine /></template>
           </VButton>
-          <VButton label="刷新" variant="ghost" shape="circle" size="sm" type="danger">
+          <VButton label="刷新" variant="ghost" shape="circle" size="sm" color="danger">
             <template #icon><IconRefreshLine /></template>
           </VButton>
         </VSpace>
@@ -224,16 +287,16 @@ export const WithIconAndLoading: Story = {
     components: { IconAddCircle, IconRefreshLine, VButton, VSpace },
     template: `
       <VSpace spacing="sm">
-        <VButton type="primary">
+        <VButton color="primary">
           <template #icon>
             <IconAddCircle />
           </template>
           新建文章
         </VButton>
-        <VButton loading type="secondary">
+        <VButton loading color="neutral" variant="solid">
           同步中
         </VButton>
-        <VButton variant="ghost" type="primary">
+        <VButton variant="ghost" color="primary">
           <template #icon>
             <IconRefreshLine />
           </template>

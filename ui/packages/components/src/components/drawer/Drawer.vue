@@ -816,7 +816,7 @@ defineExpose({
 @reference "../../styles/tailwind.css";
 
 .drawer-overlay {
-  @apply fixed inset-0 z-[2000] bg-gray-500/75;
+  @apply bg-overlay fixed inset-0 z-[2000];
 
   &[data-state="open"] {
     animation: drawer-overlay-in 200ms ease-out;
@@ -828,7 +828,7 @@ defineExpose({
 }
 
 .drawer-panel {
-  @apply fixed z-[2000] flex flex-col overflow-hidden bg-white shadow-xl outline-hidden;
+  @apply bg-surface-elevated fixed z-[2000] flex flex-col overflow-hidden shadow-xl outline-hidden;
   --drawer-exit: 0px;
   max-width: 100vw;
   max-height: 100dvh;
@@ -889,7 +889,7 @@ defineExpose({
   @media (min-width: 640px) {
     &.drawer-panel--inset {
       --drawer-exit: 16px;
-      border-radius: 8px;
+      border-radius: var(--ui-radius-lg);
 
       &.drawer-panel--right,
       &.drawer-panel--left {
@@ -954,11 +954,11 @@ defineExpose({
 }
 
 .drawer-handle-bar {
-  @apply h-1 w-10 rounded-full bg-gray-300;
+  @apply bg-border-strong h-1 w-10 rounded-full;
 }
 
 .drawer-header {
-  @apply flex shrink-0 items-start justify-between gap-3 border-b border-gray-200 px-4 py-3;
+  @apply border-border flex shrink-0 items-start justify-between gap-3 border-b px-4 py-3;
   touch-action: none;
 }
 
@@ -967,11 +967,11 @@ defineExpose({
 }
 
 .drawer-title {
-  @apply truncate text-base font-medium text-gray-900;
+  @apply text-foreground truncate text-base font-medium;
 }
 
 .drawer-description {
-  @apply mt-1 text-sm text-gray-500;
+  @apply text-foreground-muted mt-1 text-sm;
 }
 
 .drawer-header-actions {
@@ -979,7 +979,7 @@ defineExpose({
 }
 
 .drawer-close {
-  @apply focus-visible:ring-primary inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden;
+  @apply focus-visible:ring-ring text-foreground-secondary hover:bg-surface-muted hover:text-foreground inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-hidden;
 }
 
 .drawer-body {
@@ -998,7 +998,7 @@ defineExpose({
 }
 
 .drawer-footer {
-  @apply shrink-0 border-t border-gray-200 px-4 py-3;
+  @apply border-border shrink-0 border-t px-4 py-3;
 }
 
 @keyframes drawer-overlay-in {

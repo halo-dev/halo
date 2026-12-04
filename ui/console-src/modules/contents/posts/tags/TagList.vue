@@ -12,6 +12,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
@@ -153,24 +154,27 @@ watch(selectedTagNames, (newVal) => {
     @next="handleSelectNext"
     @previous="handleSelectPrevious"
   />
-  <VPageHeader :title="$t('core.post_tag.title')">
-    <template #icon>
-      <IconBookRead />
-    </template>
-    <template #actions>
-      <VButton
-        v-permission="['system:posts:manage']"
-        type="secondary"
-        @click="editingModal = true"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.post_tag.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconBookRead />
         </template>
-        {{ $t("core.common.buttons.new") }}
-      </VButton>
+        <template #actions>
+          <VButton
+            v-permission="['system:posts:manage']"
+            color="primary"
+            @click="editingModal = true"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.new") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
-  <div class="m-0 md:m-4">
+
     <VCard flush>
       <template #toolbar>
         <div
@@ -187,7 +191,7 @@ watch(selectedTagNames, (newVal) => {
           </HasPermission>
           <div class="flex w-full flex-1 items-center sm:w-auto">
             <VSpace v-if="selectedTagNames.length > 0">
-              <VButton type="danger" @click="handleDeleteTagInBatch">
+              <VButton color="danger" @click="handleDeleteTagInBatch">
                 {{ $t("core.common.buttons.delete") }}
               </VButton>
             </VSpace>
@@ -257,14 +261,14 @@ watch(selectedTagNames, (newVal) => {
         >
           <template #actions>
             <VSpace>
-              <VButton @click="() => handleFetchTags">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
-              <VButton type="secondary" @click="editingModal = true">
+              <VButton color="primary" @click="editingModal = true">
                 <template #icon>
                   <IconAddCircle />
                 </template>
                 {{ $t("core.common.buttons.new") }}
+              </VButton>
+              <VButton @click="() => handleFetchTags">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>
@@ -300,5 +304,5 @@ watch(selectedTagNames, (newVal) => {
         />
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

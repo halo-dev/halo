@@ -8,6 +8,7 @@ import {
   VCard,
   VDescription,
   VDescriptionItem,
+  VPageShell,
   VPageHeader,
   VTabbar,
   VTag,
@@ -93,12 +94,15 @@ const handleUpdateRole = async () => {
 };
 </script>
 <template>
-  <VPageHeader :title="$t('core.role.detail.title')">
-    <template #icon>
-      <IconShieldUser />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.role.detail.title')">
+        <template #icon>
+          <IconShieldUser />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
-  <div class="m-0 md:m-4">
+
     <VCard flush>
       <template #header>
         <VTabbar
@@ -112,7 +116,7 @@ const handleUpdateRole = async () => {
           ]"
           flush
           class="w-full"
-          type="outline"
+          variant="outline"
         ></VTabbar>
       </template>
       <div v-if="tabActiveId === 'detail'">
@@ -177,7 +181,7 @@ const handleUpdateRole = async () => {
             <div
               v-for="(group, index) in roleTemplateGroups"
               :key="index"
-              class="bg-white px-4 py-5 hover:bg-gray-50 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
+              class="bg-surface px-4 py-5 hover:bg-gray-50 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
             >
               <dt class="text-sm font-medium text-gray-900">
                 <div>
@@ -276,7 +280,7 @@ const handleUpdateRole = async () => {
           <div v-permission="['system:roles:manage']" class="p-4">
             <VButton
               :loading="isSubmitting"
-              type="secondary"
+              color="primary"
               :disabled="isSystemReserved"
               @click="handleUpdateRole"
             >
@@ -286,5 +290,5 @@ const handleUpdateRole = async () => {
         </div>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

@@ -13,6 +13,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
@@ -181,13 +182,15 @@ const handleApproveInBatch = async () => {
 };
 </script>
 <template>
-  <VPageHeader :title="$t('core.comment.title')">
-    <template #icon>
-      <IconMessage />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.comment.title')">
+        <template #icon>
+          <IconMessage />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -209,12 +212,12 @@ const handleApproveInBatch = async () => {
               v-model="keyword"
             />
             <VSpace v-else>
-              <VButton type="secondary" @click="handleApproveInBatch">
+              <VButton color="primary" @click="handleApproveInBatch">
                 {{
                   $t("core.comment.operations.approve_comment_in_batch.button")
                 }}
               </VButton>
-              <VButton type="danger" @click="handleDeleteInBatch">
+              <VButton color="danger" @click="handleDeleteInBatch">
                 {{ $t("core.common.buttons.delete") }}
               </VButton>
             </VSpace>
@@ -348,5 +351,5 @@ const handleApproveInBatch = async () => {
         />
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

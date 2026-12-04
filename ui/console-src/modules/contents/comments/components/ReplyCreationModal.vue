@@ -87,14 +87,14 @@ function onUpdate(value: { content: string; characterCount: number }) {
       <VSpace>
         <SubmitButton
           :loading="isSubmitting"
-          type="secondary"
+          color="primary"
           :text="$t('core.common.buttons.submit')"
           :disabled="characterCount === 0"
           @submit="handleSubmit"
         >
         </SubmitButton>
         <VButton @click="modal?.close()">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </VSpace>
     </template>

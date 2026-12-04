@@ -110,10 +110,11 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
 .sidebar {
   position: fixed;
+  z-index: 1;
   width: theme("width.64");
   height: 100%;
-  background-color: theme("colors.white");
-  box-shadow: theme("boxShadow.DEFAULT");
+  background-color: var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-sm);
   overflow-y: auto;
   display: none;
   flex-direction: column;
@@ -151,7 +152,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
 .main-content {
   width: 100%;
-  padding-bottom: 3rem;
+  padding-bottom: 3.5rem;
   margin-bottom: env(safe-area-inset-bottom);
   display: flex;
   flex: auto;
@@ -163,6 +164,13 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
     padding-bottom: 0;
   }
 
+  &:has(> .v-page--fill) {
+    height: 100vh;
+    height: calc(100dvh - env(safe-area-inset-bottom));
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .main-content__footer {
     margin-top: auto;
     padding: 1rem;
@@ -171,12 +179,12 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
   }
 
   .main-content__footer-text {
-    color: theme("colors.gray.600");
+    color: var(--ui-color-foreground-secondary);
   }
 
   .main-content__footer-link {
     &:hover {
-      color: theme("colors.gray.600");
+      color: var(--ui-color-foreground-secondary);
     }
   }
 }

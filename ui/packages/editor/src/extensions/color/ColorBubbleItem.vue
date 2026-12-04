@@ -33,17 +33,18 @@ function handleUnsetColor() {
     </BubbleButton>
     <template #prefix>
       <div class="p-1">
-        <div
-          class="flex cursor-pointer items-center gap-2 rounded p-1 hover:bg-gray-100"
+        <button
+          class="hover:bg-surface-muted flex w-full cursor-pointer items-center gap-2 rounded-sm p-1"
+          type="button"
           @click="handleUnsetColor"
         >
           <div
-            class="size-5 cursor-pointer rounded-xs bg-black ring-gray-300 ring-offset-1 hover:ring-1"
+            class="ring-offset-surface ring-border size-5 cursor-pointer rounded-xs bg-black ring-offset-1 hover:ring-1"
           ></div>
-          <span class="text-xs text-gray-600">
+          <span class="text-foreground-secondary text-xs">
             {{ i18n.global.t("editor.common.button.restore_default") }}
           </span>
-        </div>
+        </button>
       </div>
     </template>
   </ColorPickerDropdown>

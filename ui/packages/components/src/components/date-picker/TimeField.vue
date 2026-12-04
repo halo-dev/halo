@@ -36,13 +36,13 @@ function onUpdate(value?: TimeValue) {
 }
 
 const segmentClasses =
-  "inline-flex min-w-5 items-center justify-center rounded px-0.5 text-center outline-hidden transition-colors focus:bg-primary/10 data-[disabled]:text-gray-400";
+  "inline-flex min-w-5 items-center justify-center rounded-base px-0.5 text-center outline-hidden transition-colors focus:bg-primary/10 data-[disabled]:text-foreground-subtle";
 </script>
 
 <template>
   <div
-    class="focus-within:border-primary inline-flex h-8 items-center rounded-md border border-gray-300 bg-white px-2 text-sm transition-colors"
-    :class="disabled ? 'cursor-not-allowed bg-gray-50 opacity-60' : ''"
+    class="focus-within:border-ring border-input bg-surface inline-flex h-[var(--ui-control-height-md)] items-center rounded-md border px-[var(--ui-control-padding-x-md)] text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] transition-colors"
+    :class="disabled ? 'bg-surface-subtle cursor-not-allowed opacity-60' : ''"
   >
     <TimeFieldRoot
       v-slot="{ segments }"
@@ -60,7 +60,9 @@ const segmentClasses =
         :key="`${segment.part}-${index}`"
         :part="segment.part"
         :class="
-          segment.part === 'literal' ? 'px-0.5 text-gray-400' : segmentClasses
+          segment.part === 'literal'
+            ? 'text-foreground-subtle px-0.5'
+            : segmentClasses
         "
       >
         {{ segment.value }}

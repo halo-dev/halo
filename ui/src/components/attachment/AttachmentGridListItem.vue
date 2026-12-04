@@ -25,7 +25,7 @@ const emit = defineEmits<{
 </script>
 <template>
   <div
-    class="group rounded-base relative inline-flex cursor-pointer flex-col overflow-hidden bg-white ring-1 ring-gray-100 transition-all hover:shadow"
+    class="group rounded-base bg-surface ring-border relative inline-flex cursor-pointer flex-col overflow-hidden ring-1 transition-all hover:shadow"
     :class="{
       '!ring-primary': isSelected,
       '!ring-red-600': attachment.metadata.deletionTimestamp,
@@ -95,16 +95,22 @@ const emit = defineEmits<{
       :class="{
         '!flex': isSelected,
       }"
-      class="absolute top-0 left-0 hidden h-1/3 w-full cursor-pointer justify-end bg-gradient-to-b from-gray-300 to-transparent ease-in-out group-hover:flex"
+      class="pointer-events-none absolute top-0 left-0 flex h-1/3 w-full cursor-pointer justify-end bg-gradient-to-b from-gray-300 to-transparent opacity-0 transition-opacity ease-in-out group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
     >
       <slot name="actions" />
-      <IconCheckboxFill
+      <button
+        :aria-label="$t('core.common.buttons.select')"
+        :aria-pressed="isSelected"
+        :disabled="isDisabled"
+        type="button"
         :class="{
-          '!text-primary': isSelected,
+          '!text-primary-strong': isSelected,
         }"
-        class="hover:text-primary mt-1 mr-1 h-6 w-6 cursor-pointer text-white transition-all"
+        class="hover:text-primary mt-1 mr-1 flex h-6 w-6 items-center justify-center text-white transition-all"
         @click.stop="emit('select')"
-      />
+      >
+        <IconCheckboxFill aria-hidden="true" class="h-6 w-6" />
+      </button>
     </div>
   </div>
 </template>

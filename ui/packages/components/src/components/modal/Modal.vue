@@ -486,7 +486,7 @@ const ModalPortal = defineComponent({
   z-index: 2000;
 
   .modal-layer {
-    @apply absolute top-0 left-0 h-full w-full flex-none bg-gray-500/75;
+    @apply bg-overlay absolute top-0 left-0 h-full w-full flex-none;
 
     &[data-state="open"] {
       animation: modal-layer-in 240ms ease-out;
@@ -498,7 +498,7 @@ const ModalPortal = defineComponent({
   }
 
   .modal-content {
-    @apply rounded-base relative flex flex-col items-stretch bg-white shadow-xl outline-hidden;
+    @apply rounded-base bg-surface-elevated relative flex flex-col items-stretch shadow-xl outline-hidden;
     width: calc(100vw - 20px);
     max-height: calc(100vh - 5rem);
     transition: scale 300ms ease;

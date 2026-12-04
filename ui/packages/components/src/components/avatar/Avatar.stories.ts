@@ -28,7 +28,7 @@ const meta: Meta<typeof VAvatar> = {
   argTypes: {
     size: {
       control: { type: "select" },
-      options: ["lg", "md", "sm", "xs"],
+      options: ["xs", "sm", "md", "lg", "xl"],
     },
   },
   args: {
@@ -63,6 +63,7 @@ export const Sizes: Story = {
         <VAvatar :src="avatarImage" alt="Medium Avatar" size="md" />
         <VAvatar :src="avatarImage" alt="Small Avatar" size="sm" />
         <VAvatar :src="avatarImage" alt="Extra Small Avatar" size="xs" />
+        <VAvatar :src="avatarImage" alt="Extra Large Avatar" size="xl" />
       </VSpace>
     `,
   }),

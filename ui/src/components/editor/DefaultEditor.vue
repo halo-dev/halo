@@ -473,7 +473,7 @@ defineExpose({
             />
             <div
               v-if="uploadProgress"
-              class="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white"
+              class="bg-scrim-strong absolute inset-0 flex flex-col items-center justify-center text-white"
             >
               <VLoading class="!py-3" />
               <span class="text-sm">{{ uploadProgress }}%</span>
@@ -504,7 +504,7 @@ defineExpose({
                 ]"
               >
                 <VDropdown>
-                  <VButton type="secondary" size="sm">
+                  <VButton color="primary" size="sm">
                     <template #icon>
                       <IconExchange />
                     </template>
@@ -593,39 +593,40 @@ defineExpose({
         </div>
       </template>
       <template v-if="showSidebar && !compact" #extra>
-        <VScrollArea class="h-full border-l bg-white" content-class="p-2">
-          <VTabs v-model:active-id="extraActiveId" type="outline">
+        <VScrollArea class="bg-surface h-full border-l" content-class="p-2">
+          <VTabs v-model:active-id="extraActiveId" variant="outline">
             <VTabItem
               id="toc"
               :label="$t('core.components.default_editor.tabs.toc.title')"
             >
               <ul v-if="headingNodes?.length" class="space-y-1">
-                <li
-                  v-for="(node, index) in headingNodes"
-                  :key="index"
-                  :class="[
-                    { 'bg-gray-100': node.id === selectedHeadingNode?.id },
-                  ]"
-                  class="group rounded-base cursor-pointer truncate px-1.5 py-1 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                  @click="handleSelectHeadingNode(node)"
-                >
-                  <div
-                    :style="{
-                      paddingLeft: `${(node.level - 1) * 0.8}rem`,
-                    }"
-                    class="flex items-center gap-2"
+                <li v-for="(node, index) in headingNodes" :key="index">
+                  <button
+                    :class="[
+                      { 'bg-gray-100': node.id === selectedHeadingNode?.id },
+                    ]"
+                    class="group rounded-base focus-visible:ring-ring block w-full cursor-pointer truncate px-1.5 py-1 text-left text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden"
+                    type="button"
+                    @click="handleSelectHeadingNode(node)"
                   >
-                    <component
-                      :is="headingIcons[node.level]"
-                      class="h-4 w-4 rounded-xs bg-gray-100 p-0.5 group-hover:bg-white"
-                      :class="[
-                        {
-                          '!bg-white': node.id === selectedHeadingNode?.id,
-                        },
-                      ]"
-                    />
-                    <span class="flex-1 truncate">{{ node.text }}</span>
-                  </div>
+                    <div
+                      :style="{
+                        paddingLeft: `${(node.level - 1) * 0.8}rem`,
+                      }"
+                      class="flex items-center gap-2"
+                    >
+                      <component
+                        :is="headingIcons[node.level]"
+                        class="group-hover:bg-surface h-4 w-4 rounded-xs bg-gray-100 p-0.5"
+                        :class="[
+                          {
+                            '!bg-surface': node.id === selectedHeadingNode?.id,
+                          },
+                        ]"
+                      />
+                      <span class="flex-1 truncate">{{ node.text }}</span>
+                    </div>
+                  </button>
                 </li>
               </ul>
               <div v-else class="flex flex-col items-center py-10">

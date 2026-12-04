@@ -243,7 +243,7 @@ onUpdated(ensureToolbarTabStop);
 </script>
 <template>
   <div
-    class="editor-header space-x-1 overflow-auto border-b bg-white px-1 py-1 text-center shadow-xs"
+    class="editor-header bg-surface space-x-1 overflow-auto border-b px-1 py-1 text-center shadow-xs"
   >
     <div
       ref="toolbar"
@@ -261,8 +261,8 @@ onUpdated(ensureToolbarTabStop);
         <template #default="{ shown }">
           <button
             type="button"
-            class="inline-flex size-8 items-center justify-center rounded-md p-1 transition-colors hover:bg-gray-100 active:!bg-gray-200"
-            :class="{ 'bg-gray-200': shown }"
+            class="hover:bg-surface-muted active:!bg-surface-muted inline-flex size-8 items-center justify-center rounded-md p-1 transition-colors"
+            :class="{ 'bg-surface-muted': shown }"
             tabindex="-1"
             data-editor-toolbar-control
             aria-haspopup="menu"
@@ -278,7 +278,7 @@ onUpdated(ensureToolbarTabStop);
             <MingcuteAddCircleFill class="text-primary" />
           </button>
         </template>
-        <template #popper>
+        <template #popper="{ hide }">
           <div
             :id="toolboxMenuId()"
             class="relative max-h-96 w-56 overflow-hidden overflow-y-auto"
@@ -286,6 +286,7 @@ onUpdated(ensureToolbarTabStop);
             :aria-label="
               i18n.global.t('editor.components.editor_header.insert_content')
             "
+            @click="hide"
             @keydown="handleMenuKeydown"
           >
             <component
@@ -298,7 +299,7 @@ onUpdated(ensureToolbarTabStop);
           </div>
         </template>
       </VDropdown>
-      <div class="mx-1 h-5 w-[1px] bg-gray-100"></div>
+      <div class="bg-border mx-1 h-5 w-[1px]"></div>
       <div
         v-for="(item, index) in getToolbarItemsFromExtensions()"
         :key="index"
@@ -328,7 +329,7 @@ onUpdated(ensureToolbarTabStop);
                 aria-haspopup="menu"
                 :aria-controls="toolbarMenuId(index)"
                 :aria-expanded="shown"
-                :class="{ 'bg-gray-200': shown }"
+                :class="{ 'bg-surface-muted': shown }"
               />
             </template>
             <template #popper>

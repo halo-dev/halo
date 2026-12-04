@@ -93,23 +93,30 @@ async function handleSave(config: StackWidgetConfig) {
   </WidgetCard>
   <div
     v-else
-    class="group/stack-item relative h-full w-full overflow-hidden rounded-lg bg-white"
+    class="group/stack-item bg-surface relative h-full w-full overflow-hidden rounded-lg"
     @mouseenter="stopAutoPlay"
     @mouseleave="startAutoPlay"
   >
     <div
       v-if="editMode || previewMode"
-      class="absolute inset-0 z-10 flex h-10 flex-none items-center justify-between rounded-t-lg border-b border-[#eaecf0] bg-white px-4"
+      class="border-border bg-surface absolute inset-0 z-10 flex h-10 flex-none items-center justify-between rounded-t-lg border-b px-4"
     >
       <div class="inline-flex items-center gap-2">
         <div class="flex-1 shrink text-base font-medium">
           {{ $t("core.dashboard.widgets.presets.stack.title") }}
         </div>
-        <IconSettings
+        <VButton
           v-if="editMode"
-          class="cursor-pointer hover:text-gray-600"
+          size="xs"
+          variant="ghost"
+          shape="circle"
+          :label="$t('core.dashboard.widgets.presets.stack.config_modal.title')"
           @click="configVisible = true"
-        />
+        >
+          <template #icon>
+            <IconSettings />
+          </template>
+        </VButton>
       </div>
     </div>
 
@@ -123,7 +130,7 @@ async function handleSave(config: StackWidgetConfig) {
     </TransitionGroup>
 
     <div
-      class="absolute right-0 bottom-2 left-0 z-10 flex justify-center opacity-0 transition-all duration-200 group-hover/stack-item:opacity-100"
+      class="absolute right-0 bottom-2 left-0 z-10 flex justify-center opacity-0 transition-all duration-200 group-hover/stack-item:opacity-100 focus-within:opacity-100"
     >
       <IndexIndicator
         :index="index"

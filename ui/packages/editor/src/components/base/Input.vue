@@ -43,10 +43,13 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="group relative h-11 w-full" :class="{ 'mt-2': !!label }">
+  <div
+    class="group relative h-[var(--ui-control-height-lg)] w-full"
+    :class="{ 'mt-2': !!label }"
+  >
     <label
       v-if="label"
-      class="absolute -top-2 left-2 inline-block rounded-md bg-white px-1 text-xs text-gray-500 group-focus-within:text-gray-900"
+      class="bg-surface text-foreground-muted group-focus-within:text-foreground absolute -top-2 left-2 inline-block rounded-md px-1 text-xs"
     >
       {{ label }}
     </label>
@@ -54,16 +57,16 @@ watchEffect(() => {
       ref="inputRef"
       v-model.lazy.trim="modelValue"
       :type="type"
-      class="focus:!ring-primary block size-full rounded-md bg-white px-3 text-sm text-gray-900 ring-1 ring-gray-100 transition-all placeholder:text-gray-400 focus:!ring-1"
+      class="focus:!ring-ring bg-surface text-foreground ring-input placeholder:text-foreground-muted block size-full rounded-md px-[var(--ui-control-padding-x-lg)] text-[length:var(--ui-control-font-size-lg)] leading-[var(--ui-control-line-height-lg)] ring-1 transition-all focus:!ring-1"
       :placeholder="placeholder"
       @focus="emit('focus')"
     />
     <MingcuteInformationLine
       v-if="tooltip"
       v-tooltip="tooltip"
-      class="hover:text-primary absolute top-1/2 right-2 size-4 -translate-y-1/2 text-gray-500 transition-colors"
+      class="hover:text-primary-strong text-foreground-muted absolute top-1/2 right-2 size-4 -translate-y-1/2 transition-colors"
     />
-    <span v-if="help" class="line-clamp-1 text-xs text-gray-500">
+    <span v-if="help" class="text-foreground-muted line-clamp-1 text-xs">
       {{ help }}
     </span>
   </div>

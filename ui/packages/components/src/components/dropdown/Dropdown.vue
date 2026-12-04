@@ -5,6 +5,7 @@ import {
   DropdownMenuPortal,
   DropdownMenuRoot,
   DropdownMenuTrigger,
+  type FocusOutsideEvent,
 } from "reka-ui";
 import { computed, inject, nextTick, provide, ref, watch } from "vue";
 import {
@@ -86,6 +87,8 @@ const parentDropdown = inject<VDropdownRootContext | null>(
   dropdownRootContextKey,
   null
 );
+
+const contentInnerRef = ref<HTMLElement | null>(null);
 
 const isOpen = ref(props.shown ?? false);
 const hasOpened = ref(isOpen.value);
@@ -171,6 +174,34 @@ provide(dropdownRootContextKey, { notifySelection });
 
 function onInteractOutside(event: Event) {
   if (!props.autoHide) {
+    event.preventDefault();
+  }
+}
+
+/**
+ * Reka returns focus to a menu when the pointer leaves one of its items. A
+ * nested dropdown is portaled outside the parent menu content, so the child
+ * menu sees that focus move as an outside interaction and closes before the
+ * pointer can reach it. Keep the child open while focus lands on a menu
+ * content that contains its own trigger.
+ */
+function onFocusOutside(event: FocusOutsideEvent) {
+  const target = event.target;
+
+  if (
+    !(target instanceof Element) ||
+    !target.matches("[data-reka-menu-content]")
+  ) {
+    return;
+  }
+
+  const menuContent = contentInnerRef.value?.closest(
+    "[data-reka-menu-content]"
+  );
+  const triggerId = menuContent?.getAttribute("aria-labelledby");
+  const trigger = triggerId ? document.getElementById(triggerId) : null;
+
+  if (trigger && target.contains(trigger)) {
     event.preventDefault();
   }
 }
@@ -326,9 +357,11 @@ defineExpose({
           :loop="true"
           @keydown="onContentKeydown"
           @interact-outside="onInteractOutside"
+          @focus-outside="onFocusOutside"
         >
           <VDropdownMenuScope>
             <div
+              ref="contentInnerRef"
               class="v-dropdown-content-inner v-popper__inner"
               tabindex="-1"
               @v-dropdown-close="hide"

@@ -2,8 +2,7 @@
   figure {
     display: flex !important;
     flex-direction: column;
-    margin: 0 !important;
-    margin-top: 0.5rem !important;
+    margin: 0.5rem 0 var(--halo-content-block-gap) !important;
     max-width: 100%;
 
     img,
@@ -19,11 +18,11 @@
       max-width: 100%;
       padding: 0.5rem;
       font-size: 0.875rem;
-      color: #6b7280;
+      color: var(--ui-color-foreground-muted);
       text-align: center;
       font-style: italic;
       min-height: 1.5rem;
-      border-radius: 0.25rem;
+      border-radius: var(--ui-radius-sm);
       transition: all 0.2s ease;
       cursor: text;
       box-sizing: border-box;
@@ -31,7 +30,7 @@
 
       &[data-empty="true"]::before {
         content: attr(data-placeholder);
-        color: #9ca3af;
+        color: var(--ui-color-foreground-subtle);
         pointer-events: none;
         position: absolute;
         left: 50%;
@@ -41,12 +40,12 @@
 
       &:focus {
         outline: none;
-        background-color: #f3f4f6;
-        border: 1px solid #d1d5db;
+        background-color: var(--ui-color-surface-muted);
+        border: 1px solid var(--ui-color-border-strong);
       }
 
       &:hover {
-        background-color: #f9fafb;
+        background-color: var(--ui-color-surface-subtle);
       }
 
       &:not([data-empty="true"]) {
@@ -56,7 +55,7 @@
 
     &.ProseMirror-selectednode {
       figcaption {
-        background-color: #f3f4f6;
+        background-color: var(--ui-color-surface-muted);
       }
     }
 

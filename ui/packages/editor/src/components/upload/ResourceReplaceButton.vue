@@ -78,7 +78,7 @@ function onExternalLinkChange(value?: string | number) {
 </script>
 <template>
   <VDropdown class="inline-flex" :auto-hide="!permalinkOpen">
-    <VButton size="sm" type="secondary">
+    <VButton size="sm" color="primary">
       {{ i18n.global.t("editor.extensions.upload.operations.replace.button") }}
     </VButton>
     <template #popper>

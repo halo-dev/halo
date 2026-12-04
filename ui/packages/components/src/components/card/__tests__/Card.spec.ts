@@ -85,6 +85,49 @@ describe("Card", () => {
     expect(wrapper.classes()).not.toContain("card-hoverable");
   });
 
+  it("defaults to the outline variant and the always shadow", () => {
+    const wrapper = mount(VCard);
+
+    expect(wrapper.classes()).not.toContain("card-soft");
+    expect(wrapper.classes()).toContain("card-shadow-always");
+  });
+
+  it("renders the soft variant without a shadow by default", () => {
+    const wrapper = mount(VCard, {
+      props: { variant: "soft" },
+    });
+
+    expect(wrapper.classes()).toContain("card-soft");
+    expect(wrapper.classes()).toContain("card-shadow-never");
+  });
+
+  it("lets an explicit shadow override the soft default", () => {
+    const wrapper = mount(VCard, {
+      props: { variant: "soft", shadow: "always" },
+    });
+
+    expect(wrapper.classes()).toContain("card-shadow-always");
+    expect(wrapper.classes()).not.toContain("card-shadow-never");
+  });
+
+  it("keeps the soft hover affordance independent from shadow", () => {
+    const wrapper = mount(VCard, {
+      props: { variant: "soft", hoverable: true },
+    });
+
+    expect(wrapper.classes()).toContain("card-soft-hoverable");
+    expect(wrapper.classes()).not.toContain("card-hoverable");
+  });
+
+  it("combines shadow and background hover feedback when configured", () => {
+    const wrapper = mount(VCard, {
+      props: { variant: "soft", shadow: "always", hoverable: true },
+    });
+
+    expect(wrapper.classes()).toContain("card-hoverable");
+    expect(wrapper.classes()).toContain("card-soft-hoverable");
+  });
+
   it("accepts a string body class and body style", () => {
     const wrapper = mount(VCard, {
       props: {

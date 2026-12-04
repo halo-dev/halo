@@ -1,7 +1,15 @@
 <script setup lang="ts">
-import { VButton, VModal, VTabbar } from "@halo-dev/components";
+import {
+  VButton,
+  VModal,
+  VSegmentedControl,
+  type SegmentedControlOption,
+} from "@halo-dev/components";
 import { utils, type DashboardWidgetDefinition } from "@halo-dev/ui-shared";
 import { computed, inject, ref, useTemplateRef, type ComputedRef } from "vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const emit = defineEmits<{
   (event: "close"): void;
@@ -61,6 +69,16 @@ const groupWidgetDefinitions = computed(() => {
 const groupWidgetDefinitionsKeys = computed(() => {
   return Object.keys(groupWidgetDefinitions.value || {});
 });
+
+const groupControlOptions = computed<SegmentedControlOption<string>[]>(() => {
+  return [
+    { value: "", label: t("core.common.text.all") },
+    ...groupWidgetDefinitionsKeys.value.map((group) => ({
+      value: group,
+      label: t(group, group),
+    })),
+  ];
+});
 </script>
 
 <template>
@@ -73,16 +91,13 @@ const groupWidgetDefinitionsKeys = computed(() => {
     mount-to-body
     @close="emit('close')"
   >
-    <VTabbar
-      v-model:active-id="activeId"
-      :items="[
-        { id: '', label: $t('core.common.text.all') },
-        ...groupWidgetDefinitionsKeys.map((group) => {
-          return { id: group, label: $t(group, group) };
-        }),
-      ]"
-      type="outline"
-    ></VTabbar>
+    <div class="overflow-x-auto py-1">
+      <VSegmentedControl
+        v-model="activeId"
+        :options="groupControlOptions"
+        :aria-label="$t('core.dashboard_designer.widgets_modal.title')"
+      />
+    </div>
     <div class="-m-2 mt-4 flex flex-col gap-5">
       <div
         v-for="(group, index) in groupedWidgetDefinitions"
@@ -95,14 +110,19 @@ const groupWidgetDefinitionsKeys = computed(() => {
               (activeId === '' || item.group === activeId) &&
               utils.permission.has(item.permissions || [])
             "
+            role="button"
+            tabindex="0"
+            :aria-label="`${t('core.dashboard_designer.actions.add_widget')} ${t(item.group)}`"
             :style="{
               width: `${item.defaultSize.w * 100}px`,
               height: `${item.defaultSize.h * 36}px`,
             }"
-            class="cursor-pointer p-2"
+            class="focus-visible:ring-ring cursor-pointer p-2 focus-visible:ring-2 focus-visible:outline-hidden"
             @click="emit('add-widget', item)"
+            @keydown.enter.prevent="emit('add-widget', item)"
+            @keydown.space.prevent="emit('add-widget', item)"
           >
-            <div class="pointer-events-none h-full w-full">
+            <div class="pointer-events-none h-full w-full" inert>
               <component
                 :is="item.component"
                 preview-mode

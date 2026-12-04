@@ -19,7 +19,7 @@ const { data: info } = useQuery<Info>({
   <VAlert
     v-if="info?.database.name.startsWith('H2')"
     class="mt-3"
-    type="warning"
+    color="warning"
     :title="$t('core.components.h2_warning_alert.title')"
     :closable="false"
   >

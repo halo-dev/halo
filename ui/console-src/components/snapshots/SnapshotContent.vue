@@ -46,66 +46,8 @@ const sanitizedContent = computed(() => {
     <VLoading v-if="isLoading" />
     <div
       v-else
-      class="snapshot-content markdown-body h-full w-full p-4"
+      class="snapshot-content halo-content h-full w-full p-4"
       v-html="sanitizedContent"
     ></div>
   </VScrollArea>
 </template>
-
-<style scoped>
-::v-deep(.snapshot-content) {
-  p {
-    margin-top: 0.75em;
-    margin-bottom: 0;
-  }
-
-  pre {
-    background: #0d0d0d;
-    padding: 0.75rem 1rem;
-    margin: 0;
-
-    code {
-      color: #ccc;
-      background: none;
-      font-size: 0.8rem;
-      padding: 0 !important;
-      border-radius: 0;
-    }
-  }
-
-  ul[data-type="taskList"] {
-    list-style: none;
-    padding: 0;
-
-    p {
-      margin: 0;
-    }
-
-    li {
-      display: flex;
-
-      > label {
-        flex: 0 0 auto;
-        margin-right: 0.5rem;
-        user-select: none;
-      }
-
-      > div {
-        flex: 1 1 auto;
-      }
-    }
-  }
-
-  ul {
-    list-style: disc !important;
-  }
-
-  ol {
-    list-style: decimal !important;
-  }
-
-  code br {
-    display: initial;
-  }
-}
-</style>

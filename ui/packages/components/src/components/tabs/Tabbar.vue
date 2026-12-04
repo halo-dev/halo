@@ -11,16 +11,26 @@ import {
 } from "vue";
 import { IconArrowLeft, IconArrowRight } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
-import type { TabbarItem, TabsDirection, TabsType } from "./types";
-
-// Matches the arrow button width (2rem) plus its horizontal margin (0.25rem × 2).
-const ARROW_OFFSET = 40;
+import { warnDeprecatedProp } from "../../utils/deprecated";
+import type {
+  TabbarItem,
+  TabsDirection,
+  TabsSize,
+  TabsType,
+  TabsVariant,
+} from "./types";
 
 const props = withDefaults(
   defineProps<{
     activeId?: number | string;
     items?: TabbarItem[];
+    /** Visual variant of the tabs. */
+    variant?: TabsVariant;
+    /**
+     * @deprecated Use `variant` instead. Kept for compatibility until 2.31.
+     */
     type?: TabsType;
+    size?: TabsSize;
     direction?: TabsDirection;
     idKey?: string;
     labelKey?: string;
@@ -29,13 +39,19 @@ const props = withDefaults(
   {
     activeId: undefined,
     items: undefined,
-    type: "default",
+    variant: undefined,
+    type: undefined,
+    size: "md",
     direction: "row",
     idKey: "id",
     labelKey: "label",
     flush: false,
   }
 );
+
+if (props.type !== undefined) {
+  warnDeprecatedProp("VTabbar", 'the "type" prop', 'Use "variant" instead.');
+}
 
 const emit = defineEmits<{
   (event: "update:activeId", value: number | string): void;
@@ -44,10 +60,15 @@ const emit = defineEmits<{
 
 const { t } = useComponentsI18n();
 
+const resolvedVariant = computed<TabsVariant>(() => {
+  return props.variant ?? props.type ?? "default";
+});
+
 const classes = computed(() => {
   return [
-    `tabbar-${props.type}`,
+    `tabbar-${resolvedVariant.value}`,
     `tabbar-direction-${props.direction}`,
+    `tabbar-size-${props.size}`,
     { "is-flush": props.flush },
   ];
 });
@@ -142,6 +163,22 @@ const tabbarTrackRef = useTemplateRef<HTMLElement>("tabbarTrackRef");
 const leftArrowRef = useTemplateRef<HTMLButtonElement>("leftArrowRef");
 const rightArrowRef = useTemplateRef<HTMLButtonElement>("rightArrowRef");
 const scrollLeft = shallowRef(0);
+
+function getArrowOffset() {
+  const arrow = leftArrowRef.value;
+  if (!arrow) {
+    return 40;
+  }
+
+  const style = window.getComputedStyle(arrow);
+  const marginStart = Number.parseFloat(style.marginInlineStart) || 0;
+  const marginEnd = Number.parseFloat(style.marginInlineEnd) || 0;
+  const width = arrow.getBoundingClientRect().width;
+
+  // JSDOM has no layout, so fall back to the default md arrow width.
+  return width > 0 ? width + marginStart + marginEnd : 40;
+}
+
 const { width: tabbarWidth, height: tabbarHeight } =
   useElementSize(tabbarItemsRef);
 const { width: tabbarContentWidth, height: tabbarContentHeight } =
@@ -270,7 +307,7 @@ async function scrollTabIntoView(index: number, behavior: ScrollBehavior) {
     return;
   }
 
-  const arrowOffset = ARROW_OFFSET;
+  const arrowOffset = getArrowOffset();
   const visibleLeft =
     containerRect.left + (canScrollLeft.value ? arrowOffset : 0);
   const visibleRight =
@@ -482,6 +519,12 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
 .tabbar-wrapper {
   @apply relative;
 
+  --tabbar-item-height: var(--ui-control-height-md);
+  --tabbar-item-padding-x: var(--ui-control-padding-x-md);
+  --tabbar-item-gap: var(--ui-control-gap-md);
+  --tabbar-item-font-size: var(--ui-control-font-size-md);
+  --tabbar-item-line-height: var(--ui-control-line-height-md);
+
   .indicator {
     @apply pointer-events-none absolute top-0 z-10 flex h-full w-16 items-center transition-opacity duration-150 ease-out;
     border-radius: inherit;
@@ -503,7 +546,10 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-arrow {
-      @apply focus-visible:ring-primary pointer-events-auto mx-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden active:bg-gray-200;
+      @apply focus-visible:ring-ring border-border bg-surface focus-visible:ring-offset-surface text-foreground-muted hover:bg-surface-subtle hover:text-foreground active:bg-surface-muted pointer-events-auto mx-1 flex shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden;
+
+      width: var(--tabbar-item-height);
+      height: var(--tabbar-item-height);
 
       svg {
         @apply h-4 w-4;
@@ -514,34 +560,51 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   .tabbar-items {
     @apply overflow-x-auto overscroll-x-contain py-0.5 focus-visible:outline-hidden;
     scrollbar-width: none;
+    --tabbar-fade-mask: #000; /* design-token-allow */
 
     &::-webkit-scrollbar {
       display: none;
     }
 
     &.is-fade-left {
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 4rem);
-      mask-image: linear-gradient(to right, transparent, #000 4rem);
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent,
+        var(--tabbar-fade-mask) 4rem
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        var(--tabbar-fade-mask) 4rem
+      );
     }
 
     &.is-fade-right {
-      -webkit-mask-image: linear-gradient(to left, transparent, #000 4rem);
-      mask-image: linear-gradient(to left, transparent, #000 4rem);
+      -webkit-mask-image: linear-gradient(
+        to left,
+        transparent,
+        var(--tabbar-fade-mask) 4rem
+      );
+      mask-image: linear-gradient(
+        to left,
+        transparent,
+        var(--tabbar-fade-mask) 4rem
+      );
     }
 
     &.is-fade-left.is-fade-right {
       -webkit-mask-image: linear-gradient(
         to right,
         transparent,
-        #000 4rem,
-        #000 calc(100% - 4rem),
+        var(--tabbar-fade-mask) 4rem,
+        var(--tabbar-fade-mask) calc(100% - 4rem),
         transparent
       );
       mask-image: linear-gradient(
         to right,
         transparent,
-        #000 4rem,
-        #000 calc(100% - 4rem),
+        var(--tabbar-fade-mask) 4rem,
+        var(--tabbar-fade-mask) calc(100% - 4rem),
         transparent
       );
     }
@@ -550,7 +613,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   /* The edge fade is a mask on the scroller, which would fade its focus ring
      too. Draw the ring on the wrapper so it stays whole while the list scrolls. */
   &:has(> .tabbar-items:focus-visible) {
-    outline: 2px solid theme("colors.primary");
+    outline: 2px solid var(--ui-color-primary);
     outline-offset: -2px;
   }
 
@@ -559,7 +622,12 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   .tabbar-item {
-    @apply focus-visible:ring-primary inline-flex h-9 cursor-pointer justify-center gap-2 self-center text-sm whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+    @apply focus-visible:ring-ring inline-flex cursor-pointer justify-center self-center whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+
+    height: var(--tabbar-item-height);
+    gap: var(--tabbar-item-gap);
+    font-size: var(--tabbar-item-font-size);
+    line-height: var(--tabbar-item-line-height);
 
     .tabbar-item-label,
     .tabbar-item-icon {
@@ -567,14 +635,14 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item-badge {
-      @apply inline-flex h-4 min-w-4 items-center justify-center self-center rounded-full bg-gray-200 px-1 text-[11px] leading-none font-medium text-gray-600;
+      @apply bg-border text-foreground-secondary inline-flex h-4 min-w-4 items-center justify-center self-center rounded-full px-1 text-[11px] leading-none font-medium;
     }
 
     &.is-disabled {
-      @apply cursor-not-allowed text-gray-400;
+      @apply text-foreground-subtle cursor-not-allowed;
 
       .tabbar-item-badge {
-        @apply bg-gray-100 text-gray-400;
+        @apply bg-surface-muted text-foreground-subtle;
       }
     }
   }
@@ -583,7 +651,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     --tabbar-line-width: 2px;
 
     border-bottom-width: var(--tabbar-line-width);
-    @apply border-b-gray-100;
+    @apply border-b-border;
 
     .tabbar-items {
       /* Align the active underline with the bar's bottom line. */
@@ -595,16 +663,17 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item {
-      @apply border-b-gray-100 px-5 py-1;
+      @apply border-b-border;
 
       border-bottom-width: var(--tabbar-line-width);
+      padding-inline: var(--tabbar-item-padding-x);
 
       &.tabbar-item-active {
-        @apply border-b-secondary text-secondary;
+        @apply border-b-neutral text-neutral;
       }
 
       &.is-disabled.tabbar-item-active {
-        @apply border-b-gray-300 text-gray-400;
+        @apply border-b-border-strong text-foreground-subtle;
       }
     }
   }
@@ -615,42 +684,46 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item {
-      @apply rounded-base px-6 py-1 text-gray-600;
+      @apply rounded-base text-foreground-secondary;
+
+      padding-inline: var(--tabbar-item-padding-x);
 
       &.tabbar-item-active {
-        @apply bg-gray-100 text-gray-900;
+        @apply bg-surface-muted text-foreground;
       }
 
       &:not(.is-disabled):hover {
-        @apply bg-gray-100;
+        @apply bg-surface-muted;
       }
 
       &.is-disabled {
-        @apply bg-transparent text-gray-400;
+        @apply text-foreground-subtle bg-transparent;
       }
     }
   }
 
   &.tabbar-outline {
-    @apply rounded-base bg-gray-100 px-1 py-0.5;
+    @apply rounded-base bg-surface-muted px-1 py-0.5;
 
     .tabbar-items-track {
       @apply justify-start gap-1;
     }
 
     .tabbar-item {
-      @apply rounded-xs px-6 py-1 text-gray-600;
+      @apply text-foreground-secondary rounded-xs;
+
+      padding-inline: var(--tabbar-item-padding-x);
 
       &.tabbar-item-active {
-        @apply bg-white text-gray-900 shadow-xs;
+        @apply bg-surface text-foreground shadow-xs;
       }
 
       &:not(.is-disabled):hover {
-        @apply bg-white;
+        @apply bg-surface;
       }
 
       &.is-disabled {
-        @apply bg-transparent text-gray-400;
+        @apply text-foreground-subtle bg-transparent;
       }
     }
   }
@@ -688,7 +761,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
       border-bottom-width: 0;
       @apply border-b-0;
       border-right-width: 2px;
-      @apply border-r-gray-100;
+      @apply border-r-border;
 
       .tabbar-items {
         margin-bottom: 0;
@@ -704,6 +777,46 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
         }
       }
     }
+  }
+
+  &.tabbar-size-xs {
+    --tabbar-item-height: var(--ui-control-height-xs);
+    --tabbar-item-padding-x: var(--ui-control-padding-x-xs);
+    --tabbar-item-gap: var(--ui-control-gap-xs);
+    --tabbar-item-font-size: var(--ui-control-font-size-xs);
+    --tabbar-item-line-height: var(--ui-control-line-height-xs);
+  }
+
+  &.tabbar-size-sm {
+    --tabbar-item-height: var(--ui-control-height-sm);
+    --tabbar-item-padding-x: var(--ui-control-padding-x-sm);
+    --tabbar-item-gap: var(--ui-control-gap-sm);
+    --tabbar-item-font-size: var(--ui-control-font-size-sm);
+    --tabbar-item-line-height: var(--ui-control-line-height-sm);
+  }
+
+  &.tabbar-size-md {
+    --tabbar-item-height: var(--ui-control-height-md);
+    --tabbar-item-padding-x: var(--ui-control-padding-x-md);
+    --tabbar-item-gap: var(--ui-control-gap-md);
+    --tabbar-item-font-size: var(--ui-control-font-size-md);
+    --tabbar-item-line-height: var(--ui-control-line-height-md);
+  }
+
+  &.tabbar-size-lg {
+    --tabbar-item-height: var(--ui-control-height-lg);
+    --tabbar-item-padding-x: var(--ui-control-padding-x-lg);
+    --tabbar-item-gap: var(--ui-control-gap-lg);
+    --tabbar-item-font-size: var(--ui-control-font-size-lg);
+    --tabbar-item-line-height: var(--ui-control-line-height-lg);
+  }
+
+  &.tabbar-size-xl {
+    --tabbar-item-height: var(--ui-control-height-xl);
+    --tabbar-item-padding-x: var(--ui-control-padding-x-xl);
+    --tabbar-item-gap: var(--ui-control-gap-xl);
+    --tabbar-item-font-size: var(--ui-control-font-size-xl);
+    --tabbar-item-line-height: var(--ui-control-line-height-xl);
   }
 
   @media (prefers-reduced-motion: reduce) {

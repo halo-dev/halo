@@ -25,7 +25,7 @@ const meta: Meta<typeof VAvatarGroup> = {
   argTypes: {
     size: {
       control: { type: "select" },
-      options: ["lg", "md", "sm", "xs"],
+      options: ["xs", "sm", "md", "lg", "xl"],
     },
   },
   args: {

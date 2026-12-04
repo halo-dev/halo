@@ -128,18 +128,20 @@ function onNestedTriggerKeydown(event: KeyboardEvent) {
     </div>
   </DropdownMenuItem>
 
-  <div
+  <button
     v-else
     v-bind="$attrs"
     :aria-disabled="disabled ? 'true' : undefined"
-    class="dropdown-item-wrapper"
+    class="dropdown-item-wrapper text-left"
     :class="[
       `dropdown-item-wrapper--${type}`,
       { [`dropdown-item-wrapper--${type}--selected`]: selected },
       { 'dropdown-item-wrapper--disabled': disabled },
     ]"
-    role="button"
+    :disabled="disabled"
+    :role="itemRole"
     :tabindex="disabled ? -1 : 0"
+    type="button"
     @click="onClick"
   >
     <div class="flex items-center gap-3">
@@ -149,40 +151,45 @@ function onNestedTriggerKeydown(event: KeyboardEvent) {
     </div>
 
     <slot name="suffix-icon"></slot>
-  </div>
+  </button>
 </template>
 
 <style>
 @reference "../../styles/tailwind.css";
 
 .dropdown-item-wrapper {
-  @apply flex w-full min-w-52 cursor-pointer items-center justify-between gap-1 rounded px-4 py-2 text-sm transition-colors;
+  @apply flex w-full min-w-52 cursor-pointer items-center justify-between gap-1 rounded-sm py-0 text-sm transition-colors;
+
+  min-height: var(--ui-control-height-md);
+  padding-inline: var(--ui-control-padding-x-md);
+  font-size: var(--ui-control-font-size-md);
+  line-height: var(--ui-control-line-height-md);
 
   &:focus-visible {
-    @apply ring-primary ring-2 outline-hidden ring-inset;
+    @apply ring-ring ring-2 outline-hidden ring-inset;
   }
 
   &.dropdown-item-wrapper--default {
-    @apply text-gray-700 hover:bg-gray-100 hover:text-gray-900;
+    @apply text-foreground-secondary hover:bg-surface-muted hover:text-foreground;
 
     &[data-highlighted] {
-      @apply bg-gray-100 text-gray-900;
+      @apply bg-surface-muted text-foreground;
     }
 
     &.dropdown-item-wrapper--default--selected {
-      @apply bg-gray-100 text-gray-900;
+      @apply bg-surface-muted text-foreground;
     }
   }
 
   &.dropdown-item-wrapper--danger {
-    @apply text-red-500 hover:bg-red-50 hover:text-red-700;
+    @apply text-danger-strong hover:bg-danger-soft;
 
     &[data-highlighted] {
-      @apply bg-red-50 text-red-700;
+      @apply bg-danger-soft;
     }
 
     &.dropdown-item-wrapper--danger--selected {
-      @apply bg-red-50 text-red-700;
+      @apply bg-danger-soft;
     }
   }
 

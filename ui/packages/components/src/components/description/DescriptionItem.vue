@@ -141,14 +141,14 @@ const contentStyles = computed<CSSProperties>(() => {
 @reference "../../styles/tailwind.css";
 
 .description-item-wrapper {
-  @apply bg-white;
+  @apply bg-surface;
 
   .description-item__label {
-    @apply text-sm font-medium text-gray-900;
+    @apply text-foreground text-sm font-medium;
   }
 
   .description-item__content {
-    @apply mt-1 min-w-0 text-sm break-words text-gray-900;
+    @apply text-foreground mt-1 min-w-0 text-sm break-words;
   }
 
   &.description-layout-horizontal {
@@ -192,11 +192,11 @@ const contentStyles = computed<CSSProperties>(() => {
   }
 
   &.description-item--hoverable {
-    @apply hover:bg-gray-50;
+    @apply hover:bg-surface-subtle;
   }
 
   &.description-item--divided {
-    @apply border-b border-gray-100;
+    @apply border-border border-b;
   }
 
   &.description-item--vertical-center {
@@ -278,11 +278,11 @@ const contentStyles = computed<CSSProperties>(() => {
   }
 
   &.description-item--bordered {
-    @apply border-r border-b border-gray-100;
+    @apply border-border border-r border-b;
     padding: 0;
 
     .description-item__label {
-      @apply bg-gray-50 px-4 py-3;
+      @apply bg-surface-subtle px-4 py-3;
     }
 
     .description-item__content {
@@ -290,11 +290,11 @@ const contentStyles = computed<CSSProperties>(() => {
     }
 
     &.description-layout-horizontal .description-item__label {
-      @apply border-r border-gray-100;
+      @apply border-border border-r;
     }
 
     &.description-layout-vertical .description-item__label {
-      @apply border-b border-gray-100;
+      @apply border-border border-b;
     }
 
     &.description-item--xs {

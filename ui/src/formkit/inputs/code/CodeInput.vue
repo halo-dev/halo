@@ -49,10 +49,10 @@ const editorHeight = computed(() => {
       <div
         ref="codeInputWrapperRef"
         :style="{ height }"
-        :class="{ '!fixed inset-0 z-[99999] !block bg-white': fullscreen }"
-        class="group relative h-9 w-full"
+        :class="{ 'bg-surface !fixed inset-0 z-[99999] !block': fullscreen }"
+        class="group relative h-[var(--ui-control-height-md)] w-full"
       >
-        <VPageHeader v-if="fullscreen" :title="context.label" class="border-b">
+        <VPageHeader v-if="fullscreen" :title="context.label">
           <template #actions>
             <VButton @click="fullscreen = false">
               {{ $t("core.formkit.code.fullscreen.exit") }}
@@ -71,17 +71,18 @@ const editorHeight = computed(() => {
         <button
           v-if="!fullscreen"
           v-tooltip="$t('core.formkit.code.fullscreen.enter')"
-          class="bg-primary absolute right-2 bottom-2 inline-flex cursor-pointer items-center justify-center rounded-full p-1.5 text-white opacity-0 transition-all group-hover:opacity-100 hover:!opacity-90 hover:shadow"
+          :aria-label="$t('core.formkit.code.fullscreen.enter')"
+          class="bg-primary text-primary-foreground absolute right-2 bottom-2 inline-flex cursor-pointer items-center justify-center rounded-full p-1.5 opacity-0 transition-all group-hover:opacity-100 hover:!opacity-90 hover:shadow"
           type="button"
           @click="fullscreen = true"
         >
-          <RiFullscreenLine class="text-xs" />
+          <RiFullscreenLine aria-hidden="true" class="text-xs" />
         </button>
       </div>
     </Teleport>
 
     <template #fallback>
-      <span class="p-1 text-xs text-gray-400">
+      <span class="text-foreground-muted p-1 text-xs">
         {{ $t("core.common.status.loading") }}...
       </span>
     </template>

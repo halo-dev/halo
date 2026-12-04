@@ -19,18 +19,18 @@
   );
   max-width: calc(100vw - 2rem);
   overflow-y: auto;
-  border: 1px solid var(--color-gray-200, #e5e7eb);
-  border-radius: 6px;
-  background: #fff;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-elevated);
   padding: 6px;
-  color: var(--color-gray-900, #111827);
-  box-shadow: 0 6px 30px rgb(0 0 0 / 10%);
+  color: var(--ui-color-foreground);
+  box-shadow: var(--ui-shadow-lg);
 }
 
 .v-dropdown-arrow {
   /* Keep the arrow fill over the panel border, matching the popover arrow. */
   transform: translateY(-1px);
-  @apply fill-white stroke-gray-200;
+  @apply fill-surface-elevated stroke-border;
 }
 
 @keyframes v-dropdown-fade-in {

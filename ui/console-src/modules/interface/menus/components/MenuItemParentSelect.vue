@@ -125,7 +125,7 @@ function getMenuItemLabel(menuItem: MenuItem) {
         readonly
         aria-haspopup="listbox"
         :aria-expanded="dropdownVisible"
-        class="block w-0 flex-grow cursor-pointer bg-transparent px-3 py-1 text-sm text-black caret-transparent transition-all focus:ring-0 focus:outline-hidden"
+        class="text-foreground block w-0 flex-grow cursor-pointer bg-transparent px-3 py-1 text-sm caret-transparent transition-all focus:ring-0 focus:outline-hidden"
         @blur="context.handlers.blur()"
         @keydown.delete="handleDelete"
         @keydown.enter.prevent="toggleDropdown"

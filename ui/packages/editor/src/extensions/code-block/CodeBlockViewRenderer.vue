@@ -94,11 +94,11 @@ const handleCopyCode = () => {
 <template>
   <node-view-wrapper
     as="div"
-    class="code-node mt-3 overflow-hidden rounded border-[1px]"
+    class="code-node my-4 overflow-hidden rounded-sm border-[1px]"
   >
     <div
       contenteditable="false"
-      class="flex items-center justify-between border-b-[1px] border-b-gray-100 bg-neutral-100 py-1"
+      class="border-border bg-surface-muted flex items-center justify-between border-b py-1"
     >
       <div
         class="flex flex-1 items-center pl-3"
@@ -107,7 +107,7 @@ const handleCopyCode = () => {
         <div class="flex items-center pr-3">
           <button
             type="button"
-            class="flex size-8 cursor-pointer items-center justify-center rounded transition-colors hover:bg-gray-200 active:!bg-gray-300"
+            class="hover:bg-border active:!bg-border-strong flex size-8 cursor-pointer items-center justify-center rounded-sm transition-colors"
             @click.stop="collapsed = !collapsed"
           >
             <MingcuteRightSmallFill
@@ -136,15 +136,12 @@ const handleCopyCode = () => {
               : i18n.global.t('editor.common.codeblock.copy_code_success')
           "
           type="button"
-          class="flex size-8 cursor-pointer items-center justify-center rounded"
-          :class="{ 'hover:bg-gray-200 active:!bg-gray-300': ready }"
+          class="flex size-8 cursor-pointer items-center justify-center rounded-sm"
+          :class="{ 'hover:bg-border active:!bg-border-strong': ready }"
           @click="handleCopyCode"
         >
-          <MingcuteCheckCircleLine
-            v-if="!ready"
-            class="size-4 text-green-500"
-          />
-          <MingcuteCopyLine v-else class="size-4 text-gray-500" />
+          <MingcuteCheckCircleLine v-if="!ready" class="text-success size-4" />
+          <MingcuteCopyLine v-else class="text-foreground-muted size-4" />
         </button>
       </div>
     </div>

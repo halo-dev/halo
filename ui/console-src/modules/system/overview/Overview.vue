@@ -14,6 +14,7 @@ import {
   VDescription,
   VDescriptionItem,
   VLoading,
+  VPageShell,
   VPageHeader,
   VTag,
 } from "@halo-dev/components";
@@ -203,171 +204,177 @@ const handleDownloadLogfile = () => {
 </script>
 
 <template>
-  <VPageHeader :title="$t('core.overview.title')">
-    <template #icon>
-      <IconTerminalBoxLine />
-    </template>
-    <template #actions>
-      <VButton size="sm" @click="handleCopy">
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.overview.title')">
         <template #icon>
-          <IconClipboardLine />
+          <IconTerminalBoxLine />
         </template>
-        {{ $t("core.common.buttons.copy") }}
-      </VButton>
+        <template #actions>
+          <VButton size="sm" @click="handleCopy">
+            <template #icon>
+              <IconClipboardLine />
+            </template>
+            {{ $t("core.common.buttons.copy") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 flex flex-col gap-4 md:m-4">
-    <VCard flush>
-      <div class="bg-white">
-        <div
-          class="flex items-center justify-between bg-white px-4 py-4 sm:px-6"
-        >
-          <div>
-            <h3 class="text-lg leading-6 font-medium text-gray-900">
-              {{ $t("core.overview.header.titles.general") }}
-            </h3>
+    <div class="flex flex-col gap-4">
+      <VCard flush>
+        <div class="bg-surface">
+          <div
+            class="bg-surface flex items-center justify-between px-4 py-4 sm:px-6"
+          >
+            <div>
+              <h3 class="text-lg leading-6 font-medium text-gray-900">
+                {{ $t("core.overview.header.titles.general") }}
+              </h3>
+            </div>
           </div>
-        </div>
-        <div class="border-t border-gray-200">
-          <VDescription>
-            <ExternalUrlItem />
-            <VDescriptionItem
-              v-if="startup?.timeline.startTime"
-              :label="$t('core.overview.fields.start_time')"
-              :content="utils.date.format(startup?.timeline.startTime)"
-            />
-            <VDescriptionItem
-              v-if="activatedTheme || themeLoading || themeError"
-              :label="$t('core.overview.fields.activated_theme')"
-            >
-              <VLoading v-if="themeLoading" />
-              <VButton v-else-if="themeError" @click="refetchTheme()">{{
-                $t("core.common.buttons.retry")
-              }}</VButton>
-              <VTag
-                v-else-if="activatedTheme"
-                clickable
-                @click="$router.push({ name: 'ThemeDetail' })"
+          <div class="border-t border-gray-200">
+            <VDescription>
+              <ExternalUrlItem />
+              <VDescriptionItem
+                v-if="startup?.timeline.startTime"
+                :label="$t('core.overview.fields.start_time')"
+                :content="utils.date.format(startup?.timeline.startTime)"
+              />
+              <VDescriptionItem
+                v-if="activatedTheme || themeLoading || themeError"
+                :label="$t('core.overview.fields.activated_theme')"
               >
-                <template v-if="activatedTheme.spec.logo" #leftIcon>
-                  <img
-                    class="rounded-xs"
-                    :src="activatedTheme.spec.logo"
-                    :alt="activatedTheme.spec.displayName"
-                  />
-                </template>
-                {{ activatedTheme.spec.displayName }}
-              </VTag>
-            </VDescriptionItem>
-            <VDescriptionItem
-              v-permission="['system:plugins:view']"
-              :label="$t('core.overview.fields.enabled_plugins')"
-            >
-              <VLoading v-if="isPluginsLoading" />
-              <span v-else-if="!plugins?.length">
-                {{ $t("core.common.text.none") }}
-              </span>
-              <div v-else class="flex flex-wrap gap-1.5">
+                <VLoading v-if="themeLoading" />
+                <VButton v-else-if="themeError" @click="refetchTheme()">{{
+                  $t("core.common.buttons.retry")
+                }}</VButton>
                 <VTag
-                  v-for="plugin in plugins"
-                  :key="plugin.metadata.name"
+                  v-else-if="activatedTheme"
                   clickable
-                  @click="
-                    $router.push({
-                      name: 'PluginDetail',
-                      params: { name: plugin.metadata.name },
-                    })
-                  "
+                  @click="$router.push({ name: 'ThemeDetail' })"
                 >
-                  <template v-if="plugin.status?.logo" #leftIcon>
+                  <template v-if="activatedTheme.spec.logo" #leftIcon>
                     <img
                       class="rounded-xs"
-                      :src="plugin.status?.logo"
-                      :alt="plugin.spec.displayName"
+                      :src="activatedTheme.spec.logo"
+                      :alt="activatedTheme.spec.displayName"
                     />
                   </template>
-                  {{ plugin.spec.displayName }}
+                  {{ activatedTheme.spec.displayName }}
                 </VTag>
-              </div>
-            </VDescriptionItem>
-          </VDescription>
-        </div>
-      </div>
-    </VCard>
-    <VCard v-if="info" flush>
-      <div class="bg-white">
-        <div
-          class="flex items-center justify-between bg-white px-4 py-4 sm:px-6"
-        >
-          <div>
-            <h3 class="text-lg leading-6 font-medium text-gray-900">
-              {{ $t("core.overview.header.titles.environment") }}
-            </h3>
+              </VDescriptionItem>
+              <VDescriptionItem
+                v-permission="['system:plugins:view']"
+                :label="$t('core.overview.fields.enabled_plugins')"
+              >
+                <VLoading v-if="isPluginsLoading" />
+                <span v-else-if="!plugins?.length">
+                  {{ $t("core.common.text.none") }}
+                </span>
+                <div v-else class="flex flex-wrap gap-1.5">
+                  <VTag
+                    v-for="plugin in plugins"
+                    :key="plugin.metadata.name"
+                    clickable
+                    @click="
+                      $router.push({
+                        name: 'PluginDetail',
+                        params: { name: plugin.metadata.name },
+                      })
+                    "
+                  >
+                    <template v-if="plugin.status?.logo" #leftIcon>
+                      <img
+                        class="rounded-xs"
+                        :src="plugin.status?.logo"
+                        :alt="plugin.spec.displayName"
+                      />
+                    </template>
+                    {{ plugin.spec.displayName }}
+                  </VTag>
+                </div>
+              </VDescriptionItem>
+            </VDescription>
           </div>
         </div>
-        <div class="border-t border-gray-200">
-          <VDescription>
-            <VDescriptionItem
-              v-if="info.build"
-              :label="$t('core.overview.fields.version')"
-            >
-              <a
-                :href="`https://github.com/halo-dev/halo/releases/tag/v${info.build.version}`"
-                class="hover:text-gray-600"
-                target="_blank"
+      </VCard>
+      <VCard v-if="info" flush>
+        <div class="bg-surface">
+          <div
+            class="bg-surface flex items-center justify-between px-4 py-4 sm:px-6"
+          >
+            <div>
+              <h3 class="text-lg leading-6 font-medium text-gray-900">
+                {{ $t("core.overview.header.titles.environment") }}
+              </h3>
+            </div>
+          </div>
+          <div class="border-t border-gray-200">
+            <VDescription>
+              <VDescriptionItem
+                v-if="info.build"
+                :label="$t('core.overview.fields.version')"
               >
-                {{ info.build.version }}
-              </a>
-            </VDescriptionItem>
-            <VDescriptionItem
-              v-if="info.build"
-              :label="$t('core.overview.fields.build_time')"
-              :content="utils.date.format(info.build.time)"
-            />
-            <VDescriptionItem v-if="info.git" label="Git Commit">
-              <a
-                :href="`https://github.com/halo-dev/halo/commit/${info.git.commit.id}`"
-                class="hover:text-gray-600"
-                target="_blank"
+                <a
+                  :href="`https://github.com/halo-dev/halo/releases/tag/v${info.build.version}`"
+                  class="hover:text-gray-600"
+                  target="_blank"
+                >
+                  {{ info.build.version }}
+                </a>
+              </VDescriptionItem>
+              <VDescriptionItem
+                v-if="info.build"
+                :label="$t('core.overview.fields.build_time')"
+                :content="utils.date.format(info.build.time)"
+              />
+              <VDescriptionItem v-if="info.git" label="Git Commit">
+                <a
+                  :href="`https://github.com/halo-dev/halo/commit/${info.git.commit.id}`"
+                  class="hover:text-gray-600"
+                  target="_blank"
+                >
+                  {{ info.git.commit.id }}
+                </a>
+              </VDescriptionItem>
+              <VDescriptionItem
+                label="Java"
+                :content="
+                  [info.java.runtime.name, info.java.runtime.version].join(
+                    ' / '
+                  )
+                "
+              />
+              <VDescriptionItem :label="$t('core.overview.fields.database')">
+                <span>
+                  {{ [info.database.name, info.database.version].join(" / ") }}
+                </span>
+                <H2WarningAlert class="mt-3" />
+              </VDescriptionItem>
+              <VDescriptionItem :label="$t('core.overview.fields.os')">
+                {{ info.os.name }} {{ info.os.version }} / {{ info.os.arch }}
+              </VDescriptionItem>
+              <VDescriptionItem
+                :label="$t('core.overview.fields.timezone')"
+                :content="globalInfo?.timeZone"
+              />
+              <VDescriptionItem
+                :label="$t('core.overview.fields.locale')"
+                :content="globalInfo?.locale"
+              />
+              <VDescriptionItem
+                :label="$t('core.overview.fields.log')"
+                vertical-center
               >
-                {{ info.git.commit.id }}
-              </a>
-            </VDescriptionItem>
-            <VDescriptionItem
-              label="Java"
-              :content="
-                [info.java.runtime.name, info.java.runtime.version].join(' / ')
-              "
-            />
-            <VDescriptionItem :label="$t('core.overview.fields.database')">
-              <span>
-                {{ [info.database.name, info.database.version].join(" / ") }}
-              </span>
-              <H2WarningAlert class="mt-3" />
-            </VDescriptionItem>
-            <VDescriptionItem :label="$t('core.overview.fields.os')">
-              {{ info.os.name }} {{ info.os.version }} / {{ info.os.arch }}
-            </VDescriptionItem>
-            <VDescriptionItem
-              :label="$t('core.overview.fields.timezone')"
-              :content="globalInfo?.timeZone"
-            />
-            <VDescriptionItem
-              :label="$t('core.overview.fields.locale')"
-              :content="globalInfo?.locale"
-            />
-            <VDescriptionItem
-              :label="$t('core.overview.fields.log')"
-              vertical-center
-            >
-              <VButton size="sm" @click="handleDownloadLogfile()">
-                {{ $t("core.common.buttons.download") }}
-              </VButton>
-            </VDescriptionItem>
-          </VDescription>
+                <VButton size="sm" @click="handleDownloadLogfile()">
+                  {{ $t("core.common.buttons.download") }}
+                </VButton>
+              </VDescriptionItem>
+            </VDescription>
+          </div>
         </div>
-      </div>
-    </VCard>
-  </div>
+      </VCard>
+    </div>
+  </VPageShell>
 </template>

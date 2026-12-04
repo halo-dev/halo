@@ -6,9 +6,11 @@ describe("Tag", () => {
   it("should render with defaults", () => {
     const tag = mount(VTag, { slots: { default: "草稿" } });
 
-    expect(tag.classes()).toContain("tag-default");
-    expect(tag.classes()).toContain("tag-sm");
+    expect(tag.classes()).toContain("tag-neutral");
+    expect(tag.classes()).toContain("tag-outline");
+    expect(tag.classes()).toContain("tag-md");
     expect(tag.classes()).not.toContain("tag-soft");
+    expect(tag.classes()).not.toContain("tag-solid");
     expect(tag.text()).toBe("草稿");
   });
 
@@ -25,13 +27,58 @@ describe("Tag", () => {
       ] as const
     ).forEach((theme) => {
       const tag = mount(VTag, { props: { theme } });
-      expect(tag.classes()).toContain(`tag-${theme}`);
+      const expected =
+        theme === "default" || theme === "secondary" ? "neutral" : theme;
+      expect(tag.classes()).toContain(`tag-${expected}`);
       tag.unmount();
     });
   });
 
+  it("should work with color prop", () => {
+    (
+      [
+        "default",
+        "primary",
+        "secondary",
+        "danger",
+        "success",
+        "warning",
+        "info",
+      ] as const
+    ).forEach((color) => {
+      const tag = mount(VTag, { props: { color } });
+      const expected =
+        color === "default" || color === "secondary" ? "neutral" : color;
+      expect(tag.classes()).toContain(`tag-${expected}`);
+      tag.unmount();
+    });
+  });
+
+  it("should resolve the default variant from the color", () => {
+    const neutral = mount(VTag);
+    expect(neutral.classes()).toContain("tag-outline");
+    expect(neutral.classes()).not.toContain("tag-solid");
+
+    const primary = mount(VTag, { props: { color: "primary" } });
+    expect(primary.classes()).toContain("tag-solid");
+    expect(primary.classes()).not.toContain("tag-outline");
+
+    const secondary = mount(VTag, { props: { color: "secondary" } });
+    expect(secondary.classes()).toContain("tag-neutral");
+    expect(secondary.classes()).toContain("tag-solid");
+  });
+
+  it("should prefer a semantic color over the deprecated theme prop", () => {
+    const tag = mount(VTag, {
+      props: { color: "danger", theme: "primary" },
+    });
+
+    expect(tag.classes()).toContain("tag-danger");
+    expect(tag.classes()).not.toContain("tag-primary");
+  });
+
   it("should work with size prop", () => {
-    (["sm", "md", "lg"] as const).forEach((size) => {
+    (["xs", "sm", "md", "lg", "xl"] as const).forEach((size) => {
       const tag = mount(VTag, { props: { size } });
       expect(tag.classes()).toContain(`tag-${size}`);
       tag.unmount();
@@ -43,6 +90,9 @@ describe("Tag", () => {
 
     expect(tag.classes()).toContain("tag-soft");
     expect(tag.classes()).toContain("tag-rounded");
+
+    const outline = mount(VTag, { props: { variant: "outline" } });
+    expect(outline.classes()).toContain("tag-outline");
   });
 
   it("should ignore the soft variant for custom colors", () => {
@@ -52,6 +102,20 @@ describe("Tag", () => {
 
     expect(tag.classes()).not.toContain("tag-soft");
     expect(tag.classes()).toContain("tag-custom");
+  });
+
+  it("should support customColor and keep the legacy color overload", () => {
+    const current = mount(VTag, { props: { customColor: "#4CCBA0" } });
+    expect(current.element.style.getPropertyValue("--tag-custom-bg")).toBe(
+      "#4CCBA0"
+    );
+    expect(current.classes()).toContain("tag-custom");
+
+    const legacy = mount(VTag, { props: { color: "#FDE68A" } });
+    expect(legacy.element.style.getPropertyValue("--tag-custom-bg")).toBe(
+      "#FDE68A"
+    );
+    expect(legacy.classes()).toContain("tag-custom");
   });
 
   it("should render icon slots", () => {

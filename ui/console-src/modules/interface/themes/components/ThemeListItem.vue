@@ -149,15 +149,15 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
 
 <template>
   <div
-    class="group relative flex grid-cols-1 flex-col overflow-hidden rounded bg-white p-0 shadow-xs transition-all duration-500 hover:shadow-md hover:ring-1 sm:grid sm:grid-cols-7 sm:p-2"
-    :class="{ 'ring-1': isSelected }"
+    class="group bg-surface ring-border relative flex grid-cols-1 flex-col overflow-hidden rounded-sm p-0 ring-1 transition-all duration-500 hover:shadow-md sm:grid sm:grid-cols-7 sm:p-2"
+    :class="{ '!ring-primary': isSelected }"
   >
     <div class="col-span-2">
       <div class="relative block">
         <div class="aspect-[16/9]">
           <div
             v-if="screenshot"
-            class="h-full w-full overflow-hidden rounded bg-gray-100"
+            class="h-full w-full overflow-hidden rounded-sm bg-gray-100"
           >
             <img
               class="h-full w-full object-cover"
@@ -167,17 +167,17 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
           </div>
           <div
             v-else
-            class="h-full w-full transform-gpu rounded-none bg-cover bg-center bg-no-repeat sm:rounded"
+            class="h-full w-full transform-gpu rounded-none bg-cover bg-center bg-no-repeat sm:rounded-sm"
             :style="{
               backgroundImage: logo ? `url(${logo})` : undefined,
             }"
           >
             <div
-              class="flex h-full w-full items-center justify-center rounded-none backdrop-blur-3xl sm:rounded"
+              class="flex h-full w-full items-center justify-center rounded-none backdrop-blur-3xl sm:rounded-sm"
             >
               <img
                 v-if="logo"
-                class="h-16 w-16 rounded"
+                class="h-16 w-16 rounded-sm"
                 :src="logo"
                 :alt="theme.spec.displayName"
               />
@@ -192,16 +192,17 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="inline-flex items-center gap-2">
-            <div
-              class="relative block cursor-pointer text-sm font-medium text-black transition-all hover:text-gray-600 hover:underline sm:text-base"
+            <button
+              type="button"
+              class="text-foreground focus-visible:ring-ring relative block cursor-pointer text-left text-sm font-medium transition-all hover:text-gray-600 hover:underline focus-visible:ring-2 focus-visible:outline-hidden sm:text-base"
               @click="emit('select', theme)"
             >
               {{ theme.spec.displayName }}
-            </div>
+            </button>
             <span class="text-xs text-gray-500 sm:text-sm">
               {{ theme.spec.version }}
             </span>
-            <VTag v-if="isActivated" theme="primary">
+            <VTag v-if="isActivated" color="primary">
               {{ $t("core.common.status.activated") }}
             </VTag>
           </div>

@@ -23,17 +23,20 @@ import { isMac } from "@/utils/device";
 
 const route = useRoute();
 
-// Global Search
-const globalSearchVisible = ref(false);
+// Command palette
+const commandPaletteVisible = ref(false);
 
-const GlobalSearchModal = defineAsyncComponent(
-  () => import("@/components/global-search/GlobalSearchModal.vue")
+const ConsoleCommandPalette = defineAsyncComponent(
+  () => import("@console/components/command-palette/ConsoleCommandPalette.vue")
 );
 
 useEventListener(document, "keydown", (e: KeyboardEvent) => {
   const { key, ctrlKey, metaKey } = e;
+  if (e.repeat) {
+    return;
+  }
   if (key === "k" && ((ctrlKey && !isMac) || metaKey)) {
-    globalSearchVisible.value = true;
+    commandPaletteVisible.value = !commandPaletteVisible.value;
     e.preventDefault();
   }
 });
@@ -94,7 +97,14 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
         @scroll="handleNavbarScroll"
       >
         <div class="sidebar__search-wrapper">
-          <div class="sidebar__search" @click="globalSearchVisible = true">
+          <button
+            type="button"
+            class="sidebar__search"
+            :aria-label="$t('core.sidebar.search.placeholder')"
+            :aria-expanded="commandPaletteVisible"
+            aria-haspopup="dialog"
+            @click="commandPaletteVisible = true"
+          >
             <span class="sidebar__search-icon">
               <IconSearch />
             </span>
@@ -104,7 +114,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
             <div class="sidebar__search-shortcut">
               {{ `${isMac ? "⌘" : "Ctrl"}+K` }}
             </div>
-          </div>
+          </button>
         </div>
         <MenuLoading v-if="isLoading" />
         <RoutesMenu v-else :menus="data?.menus || []" />
@@ -130,12 +140,12 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
       :minimenus="data?.minimenus || []"
       platform="console"
       searchable
-      @search="globalSearchVisible = true"
+      @search="commandPaletteVisible = true"
     />
   </div>
-  <GlobalSearchModal
-    v-if="globalSearchVisible"
-    @close="globalSearchVisible = false"
+  <ConsoleCommandPalette
+    v-if="commandPaletteVisible"
+    @close="commandPaletteVisible = false"
   />
 </template>
 
@@ -149,10 +159,11 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
 .sidebar {
   position: fixed;
+  z-index: 1;
   width: theme("width.64");
   height: 100%;
-  background-color: theme("colors.white");
-  box-shadow: theme("boxShadow.DEFAULT");
+  background-color: var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-sm);
   overflow-y: auto;
   display: none;
   flex-direction: column;
@@ -184,38 +195,49 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
   }
 
   .sidebar__search-wrapper {
+    padding-top: 0.375rem;
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
 
   .sidebar__search {
     display: flex;
+    width: 100%;
+    height: var(--ui-control-height-md);
     cursor: pointer;
     align-items: center;
-    border-radius: 0.25rem;
-    background-color: theme("colors.gray.100");
-    padding: 0.5rem;
-    color: theme("colors.gray.400");
+    border: 0;
+    border-radius: var(--ui-radius);
+    background-color: var(--ui-color-surface-muted);
+    padding-inline: var(--ui-control-padding-x-md);
+    color: var(--ui-color-foreground-subtle);
+    text-align: left;
     transition: all;
 
     &:hover {
-      color: theme("colors.gray.900");
+      color: var(--ui-color-foreground);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-color-ring);
+      outline-offset: 2px;
     }
   }
 
   .sidebar__search-icon {
-    margin-right: 0.75rem;
+    margin-right: 0.5rem;
+    font-size: var(--ui-control-font-size-md);
   }
 
   .sidebar__search-text {
     flex: 1;
     user-select: none;
-    font-size: 1rem;
+    font-size: var(--ui-control-font-size-md);
     font-weight: normal;
   }
 
   .sidebar__search-shortcut {
-    font-size: 0.875rem;
+    font-size: 0.75rem;
   }
 
   .sidebar__profile {
@@ -225,7 +247,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
 .main-content {
   width: 100%;
-  padding-bottom: 3rem;
+  padding-bottom: 3.5rem;
   margin-bottom: env(safe-area-inset-bottom);
   display: flex;
   flex: auto;
@@ -237,6 +259,13 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
     padding-bottom: 0;
   }
 
+  &:has(> .v-page--fill) {
+    height: 100vh;
+    height: calc(100dvh - env(safe-area-inset-bottom));
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .main-content__footer {
     margin-top: auto;
     padding: 1rem;
@@ -245,12 +274,12 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
   }
 
   .main-content__footer-text {
-    color: theme("colors.gray.600");
+    color: var(--ui-color-foreground-secondary);
   }
 
   .main-content__footer-link {
     &:hover {
-      color: theme("colors.gray.600");
+      color: var(--ui-color-foreground-secondary);
     }
   }
 }

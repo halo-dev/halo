@@ -16,7 +16,10 @@ import { stores } from "@halo-dev/ui-shared";
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import RiMoonLine from "~icons/ri/moon-line";
+import RiSunLine from "~icons/ri/sun-line";
 import { rbacAnnotations } from "@/constants/annotations";
+import { useThemeStore } from "@/stores/theme";
 import { isConsoleAccessDisallowed } from "@/utils/role";
 
 const props = defineProps<{
@@ -26,6 +29,7 @@ const props = defineProps<{
 const { t } = useI18n();
 
 const { currentUser } = storeToRefs(stores.currentUser());
+const themeStore = useThemeStore();
 
 const handleLogout = () => {
   Dialog.warning({
@@ -79,6 +83,14 @@ const actions = computed(() => {
       },
     });
   }
+
+  items.unshift({
+    label: themeStore.isDark
+      ? t("core.sidebar.operations.theme.tooltip.light")
+      : t("core.sidebar.operations.theme.tooltip.dark"),
+    icon: themeStore.isDark ? RiSunLine : RiMoonLine,
+    onClick: themeStore.toggleTheme,
+  });
 
   return items;
 });
@@ -174,7 +186,7 @@ const actions = computed(() => {
   display: flex;
   width: 100%;
   gap: 0.75rem;
-  background-color: theme("colors.white");
+  background-color: var(--ui-color-surface);
   padding: 0.75rem;
 
   .user-profile__avatar {
@@ -214,10 +226,10 @@ const actions = computed(() => {
   }
 
   .user-profile__roles-title {
-    color: theme("colors.gray.600");
+    color: var(--ui-color-foreground-secondary);
     font-size: 0.875rem;
     font-weight: 600;
-    border-bottom: 1px solid theme("colors.gray.100");
+    border-bottom: 1px solid var(--ui-color-surface-muted);
     padding-bottom: 0.375rem;
   }
 

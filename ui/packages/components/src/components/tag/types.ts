@@ -1,3 +1,5 @@
+import type { SemanticColor } from "../color";
+
 export type TagTheme =
   | "default"
   | "primary"
@@ -7,6 +9,8 @@ export type TagTheme =
   | "warning"
   | "info";
 
-export type TagSize = "sm" | "md" | "lg";
+export type TagColor = SemanticColor | "default" | "secondary";
 
-export type TagVariant = "solid" | "soft";
+export type TagSize = "xs" | "sm" | "md" | "lg" | "xl";
+
+export type TagVariant = "solid" | "outline" | "soft";

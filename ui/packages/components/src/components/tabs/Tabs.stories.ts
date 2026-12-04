@@ -18,14 +18,15 @@ const meta: Meta<typeof VTabs> = {
       <div class="max-w-3xl">
         <VTabs
           v-model:activeId="activeId"
-          :type="args.type"
+          :variant="args.variant"
+          :size="args.size"
           :direction="args.direction"
         >
           <VTabItem id="general" label="基础设置">
             <VAlert
               title="站点名称与地址"
               description="用于控制台、前台页面和系统邮件中的站点展示信息。"
-              type="info"
+              color="info"
               :closable="false"
             />
           </VTabItem>
@@ -33,7 +34,7 @@ const meta: Meta<typeof VTabs> = {
             <VAlert
               title="搜索引擎信息"
               description="设置站点描述、关键词和默认 Open Graph 信息。"
-              type="success"
+              color="success"
               :closable="false"
             />
           </VTabItem>
@@ -41,7 +42,7 @@ const meta: Meta<typeof VTabs> = {
             <VAlert
               title="评论策略"
               description="配置审核、通知和匿名评论等行为。"
-              type="warning"
+              color="warning"
               :closable="false"
             />
           </VTabItem>
@@ -54,14 +55,22 @@ const meta: Meta<typeof VTabs> = {
       control: { type: "select" },
       options: ["row", "column"],
     },
-    type: {
+    variant: {
       control: { type: "select" },
       options: ["default", "pills", "outline"],
+    },
+    type: {
+      table: { disable: true },
+    },
+    size: {
+      control: { type: "select" },
+      options: ["xs", "sm", "md", "lg", "xl"],
     },
   },
   args: {
     direction: "row",
-    type: "default",
+    variant: "default",
+    size: "md",
   },
 };
 
@@ -72,20 +81,20 @@ export const Default: Story = {};
 
 export const Pills: Story = {
   args: {
-    type: "pills",
+    variant: "pills",
   },
 };
 
 export const Outline: Story = {
   args: {
-    type: "outline",
+    variant: "outline",
   },
 };
 
 export const Vertical: Story = {
   args: {
     direction: "column",
-    type: "pills",
+    variant: "pills",
   },
 };
 
@@ -104,7 +113,7 @@ export const WithIcons: Story = {
     },
     template: `
       <div class="max-w-3xl">
-        <VTabs v-model:activeId="activeId" type="outline">
+        <VTabs v-model:activeId="activeId" variant="outline">
           <VTabItem id="desktop" label="桌面端" :icon="icons.desktop">
             <VAlert title="桌面端预览" :closable="false" />
           </VTabItem>
@@ -135,10 +144,10 @@ export const DisabledAndPersistent: Story = {
             <VAlert title="切换 tab 后本面板保持挂载" :closable="false" />
           </VTabItem>
           <VTabItem id="advanced" label="高级设置" disabled>
-            <VAlert title="不可访问" type="warning" :closable="false" />
+            <VAlert title="不可访问" color="warning" :closable="false" />
           </VTabItem>
           <VTabItem id="seo" label="SEO">
-            <VAlert title="SEO 设置" type="success" :closable="false" />
+            <VAlert title="SEO 设置" color="success" :closable="false" />
           </VTabItem>
         </VTabs>
       </div>

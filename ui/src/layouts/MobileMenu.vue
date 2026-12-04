@@ -9,7 +9,7 @@ import {
 import type { MenuGroupType, MenuItemType } from "@halo-dev/ui-shared";
 import type { OverlayScrollbars } from "overlayscrollbars";
 import { inject, nextTick, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { RouterLink, useRoute } from "vue-router";
 import RiArrowLeftLine from "~icons/ri/arrow-left-line";
 import { RoutesMenu } from "@/components/menu/RoutesMenu";
 import UserProfileBanner from "./UserProfileBanner.vue";
@@ -63,12 +63,13 @@ async function handleSelectSearch() {
 </script>
 <template>
   <div v-if="minimenus" class="mobile-nav mobile-nav--fixed">
-    <div
+    <RouterLink
       v-for="(menu, index) in minimenus"
       :key="index"
-      :class="{ 'mobile-nav__item--active': route.path === menu?.path }"
+      :class="{ 'mobile-nav__item--active': route.path === menu.path }"
+      :to="menu.path"
+      :aria-label="$t(menu.name, menu.name)"
       class="mobile-nav__item"
-      @click="$router.push(menu?.path)"
     >
       <div class="mobile-nav__button">
         <div class="mobile-nav__icon-container">
@@ -77,7 +78,7 @@ async function handleSelectSearch() {
           </div>
         </div>
       </div>
-    </div>
+    </RouterLink>
 
     <div
       ref="moreMenuTrigger"
@@ -174,18 +175,23 @@ async function handleSelectSearch() {
   right: 0;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  border-top: 2px solid theme("colors.black");
-  background-color: theme("colors.secondary");
-  box-shadow: theme("dropShadow.2xl");
+  gap: 0.125rem;
+  border-top: 1px solid var(--ui-color-border);
+  background-color: var(--ui-color-surface);
   margin-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding: 0.125rem 0.25rem calc(0.125rem + env(safe-area-inset-bottom));
 
   @media (min-width: theme("screens.md")) {
     display: none;
   }
 
   .mobile-nav__item--active {
-    background-color: theme("colors.black");
+    background-color: var(--ui-color-primary-soft);
+    border-radius: var(--ui-radius-md);
+
+    .mobile-nav__button {
+      color: var(--ui-color-primary-strong);
+    }
   }
 
   .mobile-nav__button {
@@ -195,13 +201,13 @@ async function handleSelectSearch() {
     align-items: center;
     justify-content: center;
     padding: 0.25rem;
-    color: theme("colors.white");
+    color: var(--ui-color-foreground-muted);
   }
 
   .mobile-nav__icon-container {
     display: flex;
-    height: 2.5rem;
-    width: 2.5rem;
+    height: 2.25rem;
+    width: 2.25rem;
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -231,8 +237,7 @@ async function handleSelectSearch() {
     height: 100%;
     width: 100%;
     flex: none;
-    background-color: theme("colors.gray.500");
-    opacity: 0.75;
+    background-color: var(--ui-color-overlay);
     transition: opacity;
   }
 
@@ -243,10 +248,10 @@ async function handleSelectSearch() {
     width: 100vw;
     flex-direction: column;
     align-items: stretch;
-    border-top-left-radius: 0.75rem;
-    border-top-right-radius: 0.75rem;
-    background-color: theme("colors.white");
-    box-shadow: theme("boxShadow.xl");
+    border-top-left-radius: var(--ui-radius-xl);
+    border-top-right-radius: var(--ui-radius-xl);
+    background-color: var(--ui-color-surface);
+    box-shadow: var(--ui-shadow-sm);
   }
 
   .drawer__body {

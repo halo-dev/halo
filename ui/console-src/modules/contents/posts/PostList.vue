@@ -16,6 +16,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
@@ -374,35 +375,27 @@ watch(
     :posts="batchSettingPosts"
     @close="onBatchSettingModalClose"
   />
-  <VPageHeader :title="$t('core.post.title')">
-    <template #icon>
-      <IconBookRead />
-    </template>
-    <template #actions>
-      <VButton :route="{ name: 'Categories' }" size="sm">
-        {{ $t("core.post.actions.categories") }}
-      </VButton>
-      <VButton :route="{ name: 'Tags' }" size="sm">
-        {{ $t("core.post.actions.tags") }}
-      </VButton>
-      <VButton :route="{ name: 'DeletedPosts' }" size="sm">
-        {{ $t("core.post.actions.recycle_bin") }}
-      </VButton>
-
-      <VButton
-        v-permission="['system:posts:manage']"
-        :route="{ name: 'PostEditor' }"
-        type="secondary"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.post.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconBookRead />
         </template>
-        {{ $t("core.common.buttons.new") }}
-      </VButton>
+        <template #actions>
+          <VButton
+            v-permission="['system:posts:manage']"
+            :route="{ name: 'PostEditor' }"
+            color="primary"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.new") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -430,7 +423,7 @@ watch(
               <VButton @click="handleOpenBatchSettingModal">
                 {{ $t("core.post.operations.batch_setting.button") }}
               </VButton>
-              <VButton type="danger" @click="handleDeleteInBatch">
+              <VButton color="danger" @click="handleDeleteInBatch">
                 {{ $t("core.common.buttons.delete") }}
               </VButton>
             </VSpace>
@@ -559,18 +552,18 @@ watch(
         >
           <template #actions>
             <VSpace>
-              <VButton @click="refetch">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton
                 v-permission="['system:posts:manage']"
                 :route="{ name: 'PostEditor' }"
-                type="secondary"
+                color="primary"
               >
                 <template #icon>
                   <IconAddCircle />
                 </template>
                 {{ $t("core.common.buttons.new") }}
+              </VButton>
+              <VButton @click="refetch">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>
@@ -597,5 +590,5 @@ watch(
         />
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

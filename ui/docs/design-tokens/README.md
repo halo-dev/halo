@@ -1,0 +1,295 @@
+# Design Tokens
+
+Halo UI design variables are provided by `@halo-dev/design-tokens`. Console, User Center, the editor, and plugins share the same semantic tokens. Components do not use color literals directly; the interface style can be adjusted by overriding CSS variables.
+
+## Layers
+
+Design variables are divided into three layers by responsibility. Components only consume the second and third layers:
+
+| Layer | Example | Consumer |
+| --- | --- | --- |
+| Base variables | `--ui-color-primary`, `--ui-radius`, `--ui-font-sans` | Theme definitions |
+| Semantic utilities | `bg-surface`, `text-foreground`, `border-border`, `bg-primary` | Components and pages |
+| Component state | `--v-card-border-color`, `--status-dot-color` | Component internals |
+
+Component state variables may only reference semantic tokens; themes should not override component-internal variables.
+
+## Colors
+
+The shared prefix is fixed to `--ui-*`; colors all use `--ui-color-*`.
+
+### Surfaces and text
+
+| Tailwind | CSS variable | Purpose |
+| --- | --- | --- |
+| `bg-background` | `--ui-color-background` | Page background |
+| `bg-surface` | `--ui-color-surface` | Card, popover, and input surfaces |
+| `bg-surface-subtle` | `--ui-color-surface-subtle` | Secondary surfaces, table headers, hover |
+| `bg-surface-muted` | `--ui-color-surface-muted` | Selected states, segmented control tracks |
+| `bg-surface-elevated` | `--ui-color-surface-elevated` | Modal, Dialog, Drawer, Popover and other floating surfaces |
+| `bg-overlay` | `--ui-color-overlay` | Modal backdrop |
+| `bg-scrim` / `bg-scrim-strong` | `--ui-color-scrim` / `--ui-color-scrim-strong` | Dark overlay on images and videos |
+| `bg-inverse` | `--ui-color-inverse` | Inverse surface |
+| `text-foreground` | `--ui-color-foreground` | Body text |
+| `text-foreground-secondary` | `--ui-color-foreground-secondary` | Secondary text |
+| `text-foreground-muted` | `--ui-color-foreground-muted` | Supporting text |
+| `text-foreground-subtle` | `--ui-color-foreground-subtle` | Icons, decoration, and disabled states; not for body text or placeholders |
+| `text-foreground-inverse` | `--ui-color-foreground-inverse` | Text on inverse surfaces |
+
+Use `text-foreground-muted` for placeholders; do not use `text-foreground-subtle` for text that needs to be read.
+
+### Neutral colors
+
+Neutral colors are derived from `--ui-neutral-hue` and `--ui-neutral-chroma`. The default is a cool neutral set (hue `264`, chroma multiplier `1`). background, surface, foreground, border, input, inverse, and the semantic `neutral` color are all computed from these two variables, so overriding them adjusts the overall warm/cool tendency:
+
+```css
+[data-theme="dark"] {
+  --ui-neutral-hue: 250;
+  --ui-neutral-chroma: 0.8;
+}
+```
+
+Pure white, pure black, the white surface of `surface` / `surface-elevated`, overlays, and code block colors do not participate in neutral derivation. Halo 2.28 only provides this default set; presets such as `slate`, `gray`, `zinc`, and `stone` are deferred to the theme-switching work.
+
+### Borders and focus
+
+| Tailwind | CSS variable | Purpose |
+| --- | --- | --- |
+| `border-border` | `--ui-color-border` | Decorative dividers |
+| `border-border-strong` | `--ui-color-border-strong` | Stronger decorative borders |
+| `border-input` | `--ui-color-input` | Interactive borders for inputs, buttons, and similar controls |
+| `ring-ring` | `--ui-color-ring` | Keyboard focus ring |
+
+`border` is only for visual separation and does not carry component identity. Interactive control borders use `border-input`, slightly differentiated from general dividers; keyboard focus is provided by `ring-ring`. `--ui-color-ring` follows `--ui-color-primary` directly, so changing the primary color updates all focus rings; themes that need higher contrast can override it separately.
+
+### Status colors
+
+Status colors include `primary`, `neutral`, `danger`, `success`, `warning`, and `info`. Each status color has the following capabilities:
+
+| Suffix | Purpose |
+| --- | --- |
+| No suffix | Solid fill |
+| `-foreground` | Text and icons on the solid fill |
+| `-soft` | Translucent light background that can be layered on any surface |
+| `-strong` | Text, links, and icons on light backgrounds |
+| `-hover` / `-active` | Hover and pressed states |
+
+Example: `bg-primary` with `text-primary-foreground`; `bg-primary-soft` with `text-primary-strong`. In the light theme, `primary` uses Halo green `oklch(0.7603 0.1288 167.1)` (about `#4ccba0`) with a white foreground; the dark theme uses bright mint green with a dark foreground. The light brand pairing is a design decision; the white foreground has contrast below AA; themes requiring AA should override `primary` with a darker value.
+
+`secondary` is no longer a second brand color; `secondary` on both `VButton` and `VTag` maps to `neutral`. Both remain only as 2.28 compatibility aliases and are planned for removal in 2.31; new code should use `neutral` for secondary or neutral actions.
+
+Foreground colors such as `--ui-color-primary-foreground` use explicit values and do not rely on `contrast-color()`. This keeps the same theme consistent across browsers and allows themes to keep a fine-tuned foreground.
+
+When a theme overrides a status color, it must provide the foreground as a pair. The playground computes a foreground automatically when the base color changes; the default Halo preset always uses a white foreground; automatic computation is only for temporary adjustments. Exported CSS includes `-foreground` as well.
+
+### Color format
+
+The base palette is written in OKLCH in `tokens.css`, e.g. the light theme `primary` is `oklch(0.7603 0.1288 167.1)`. OKLCH's L/C/H is better for theme fine-tuning and keeps the same hue and chroma across light and dark modes.
+
+Theme overrides may still use hex, rgb, or other CSS colors; the variables themselves do not restrict the format. Derived colors consistently use `color-mix(in oklab, ...)`; do not change them to `oklch` mixing; OKLab's rectangular-coordinate interpolation is more stable. Overlay and scrim use OKLCH with transparency; shadows still use sRGB composite values because they are not part of the palette.
+
+### Legacy palette
+
+`gray`, `green`, `red`, `orange`, `yellow`, `sky`, `blue`, and `teal` have been mapped to semantic tokens; these utility classes in existing pages follow the theme. They remain only as a 2.28 compatibility layer; new code must use semantic names; later versions will remove them.
+
+The compatibility layer preserves differences between adjacent steps (e.g. `gray-600` vs `gray-700`, `red-500` vs `red-600`), so hover states in existing pages do not collapse into no change.
+
+## Radius, fonts, and shadows
+
+| Tailwind | CSS variable | Description |
+| --- | --- | --- |
+| `rounded-base` | `--ui-radius` | Base radius that controls the overall interface density |
+| `rounded-xs` to `rounded-3xl` | `--ui-radius-*` | Derived proportionally from the base radius |
+| `font-sans` | `--ui-font-sans` | Sans-serif font |
+| `font-mono` | `--ui-font-mono` | Monospace font |
+| `shadow-xs` to `shadow-2xl` | `--ui-shadow-*` | Shadow levels |
+| `shadow-up` | `--ui-shadow-up` | Upward shadow for bottom bars and similar elements |
+
+## Sizes and spacing
+
+Control sizes use the same five-step scale as Nuxt UI, with `md` as the default. Buttons, inputs, and selects keep the same height at the same step, avoiding 2-4px misalignment when placed side by side.
+
+| Step | Control height | Horizontal padding | Content gap | Font size / line height | Icon |
+| --- | --- | --- | --- | --- | --- |
+| `xs` | `24px` | `8px` | `4px` | `12px / 16px` | `16px` |
+| `sm` | `28px` | `10px` | `6px` | `12px / 16px` | `16px` |
+| `md` | `32px` | `10px` | `6px` | `14px / 20px` | `20px` |
+| `lg` | `36px` | `12px` | `8px` | `14px / 20px` | `20px` |
+| `xl` | `40px` | `12px` | `8px` | `16px / 24px` | `24px` |
+
+Corresponding variables:
+
+| Variable group | Example |
+| --- | --- |
+| Height | `--ui-control-height-xs` to `--ui-control-height-xl` |
+| Horizontal padding | `--ui-control-padding-x-xs` to `--ui-control-padding-x-xl` |
+| Content gap | `--ui-control-gap-xs` to `--ui-control-gap-xl` |
+| Font size | `--ui-control-font-size-xs` to `--ui-control-font-size-xl` |
+| Line height | `--ui-control-line-height-xs` to `--ui-control-line-height-xl` |
+| Icon | `--ui-control-icon-size-xs` to `--ui-control-icon-size-xl` |
+
+Tags use a more compact separate scale, with `md` as the default:
+
+| Step | Tag height | Horizontal padding | Font size / line height |
+| --- | --- | --- | --- |
+| `xs` | `16px` | `4px` | `8px / 12px` |
+| `sm` | `20px` | `6px` | `10px / 12px` |
+| `md` | `24px` | `8px` | `12px / 16px` |
+| `lg` | `28px` | `8px` | `14px / 20px` |
+| `xl` | `32px` | `10px` | `16px / 24px` |
+
+Tag variables use `--ui-tag-height-*`, `--ui-tag-padding-x-*`, `--ui-tag-gap-*`, `--ui-tag-font-size-*`, `--ui-tag-line-height-*`, and `--ui-tag-icon-size-*`.
+
+Page layout spacing continues to use Tailwind's default 4px scale (`1 = 4px`, `2 = 8px`, `3 = 12px`, `4 = 16px`, `6 = 24px`, `8 = 32px`). Do not hard-code control-size-related values such as `h-9` or `px-3` inside components; reference the variables above. Plugins can use CSS variables directly or arbitrary values in Tailwind:
+
+```html
+<button
+  class="h-control-md px-control-x-md text-control-md"
+>
+  Save
+</button>
+```
+
+`tailwind.css` and the UnoCSS preset expose the same size utility names: controls use `h-control-{size}`, `px-control-x-{size}`, and `text-control-{size}`; tags use `h-tag-{size}`, `px-tag-x-{size}`, and `text-tag-{size}`. Font-size utilities include the corresponding line height, so plugins do not need to write `leading-*` separately.
+
+To adjust the overall density, override the variables for the relevant step; if only the height changes, check whether the font size and line height still work together.
+
+## Tailwind CSS
+
+Import Tailwind first in the style entry, then the tokens:
+
+```css
+@import "tailwindcss";
+@import "@halo-dev/design-tokens/tokens.css";
+@import "@halo-dev/design-tokens/tailwind.css";
+@import "@halo-dev/design-tokens/base.css";
+```
+
+`tokens.css` only declares variables and is imported by the host; `tailwind.css` provides Tailwind mappings and the `dark:` variant; `base.css` provides the shared base layer and base animations. Plugins only import `tailwind.css`; variables are injected by the host; standalone environments need to import `tokens.css` and `base.css` as well.
+
+`@theme inline` expands status colors into `color-mix(...)` at the use site, so after overriding `--ui-color-primary` at runtime, `bg-primary-soft` and `text-primary-strong` also change without a rebuild.
+
+## UnoCSS
+
+Plugins using UnoCSS should import the preset:
+
+```ts
+import { defineConfig, presetWind3 } from "unocss";
+import presetHaloDesignTokens from "@halo-dev/design-tokens/unocss";
+
+export default defineConfig({
+  presets: [
+    presetWind3({
+      dark: {
+        dark: '[data-theme="dark"]',
+      },
+    }),
+    presetHaloDesignTokens(),
+  ],
+});
+```
+
+Halo marks themes with `data-theme`, not the `.dark` class. Pass the `dark` option to `presetWind3` or `presetWind4`; otherwise `dark:` utilities generate `.dark` selectors and do not work.
+
+When using `presetWind4`, switch to the Wind4 theme key mapping with the `preset` option:
+
+```ts
+import { defineConfig, presetWind4 } from "unocss";
+import presetHaloDesignTokens from "@halo-dev/design-tokens/unocss";
+
+export default defineConfig({
+  presets: [
+    presetWind4({
+      dark: {
+        dark: '[data-theme="dark"]',
+      },
+      preflights: {
+        reset: false,
+      },
+    }),
+    presetHaloDesignTokens({ preset: "wind4" }),
+  ],
+});
+```
+
+The Halo host already provides a global reset; disable the UnoCSS reset so plugin styles do not affect the host or other plugins. Both mappings expose the same utility names. The host has already injected the variables; the preset only generates utility classes and does not redeclare the variables.
+
+## Runtime themes
+
+Themes only override semantic variables. Utilities recompute derived colors at the use site, so overrides can be placed on any container:
+
+```css
+.theme-violet {
+  --ui-color-primary: #7c5cff;
+  --ui-radius: 8px;
+}
+```
+
+```ts
+document.documentElement.dataset.theme = "dark";
+```
+
+Hand-written CSS that directly reads derived variables such as `--ui-color-primary-soft` is still limited by the precomputed value at the root scope; components prefer Tailwind utilities, and when hand-writing CSS, use `color-mix(...)` directly.
+
+Halo 2.28 enables light mode only by default. `data-theme="dark"` already has a complete palette, used for development and future adoption; the switcher is not part of this version's acceptance criteria.
+
+Nested theme scopes also work; for example, the Storybook playground only sets `data-theme` on the preview container and does not affect the host page.
+
+## Component conventions
+
+- Component styles only use semantic tokens or component state variables; do not add new color literals.
+- Filled components such as solid buttons and tags must explicitly pair with `*-foreground`.
+- Colored text on light backgrounds uses `*-strong`; do not use low-contrast `*-500` colors.
+- Interactive borders use `border-input`; keyboard focus uses `ring-ring` and `ring-offset-surface`; `ring-ring` defaults to `primary`, and themes can override `--ui-color-ring` for higher-contrast adaptation.
+- Radius consistently uses `rounded-base` / `rounded-*`; do not hard-code pixel values.
+- Control sizes consistently use the five steps `xs` / `sm` / `md` / `lg` / `xl` and reference `--ui-control-*` variables; tags reference `--ui-tag-*` variables.
+- Component-internal variables are named `--v-*` and only handle component state; they are not a theme API.
+- `bg-white` in existing pages should be migrated to `bg-surface`; exceptions are controls such as switch thumbs that intentionally stay white; image and video overlays use `bg-scrim`.
+- Tag background colors come from user content; the foreground is computed by the WCAG contrast utility in `utils/color.ts` (supports hex and opaque `oklch()`), and is an explicit exception to the color-literal rule.
+- When user content colors or color picker presets genuinely need literals, add a `design-token-allow` comment at the end of the line; the scan rejects hex, rgb, and oklch literals, as well as `fill-*`/`stroke-*` utilities using `white`, `black`, or the legacy `gray-*` palette. Files such as the color picker and editor color extension user content palettes are exempted by file in the script; other files must annotate line by line.
+
+## Props migration
+
+Starting with 2.28, `color` is the unified way to express semantic colors, while legacy props are kept for one migration cycle. When both are present, the new prop wins. Legacy props are planned for removal in 2.31.
+
+| Component | New API | Compatibility API | Notes |
+| --- | --- | --- | --- |
+| `VButton` | `color`, `variant` | `type`, `circle`, `ghost` | `color` accepts `primary`, `neutral`, `success`, `warning`, `info`, `danger`; `variant` accepts `solid`, `outline`, `soft`, `ghost` |
+| `VTag` | `color`, `customColor`, `variant` | `theme`, `color` receiving a CSS color | `color` accepts the same six semantic colors as Button; `variant` accepts `solid`, `outline`, `soft` |
+| `VAlert` | `color` | `type` | `color` accepts the same six semantic colors as Button; legacy `default` maps to `neutral`, legacy `error` maps to `danger` |
+
+New code should not use compatibility props. Existing code does not need to change immediately and remains functional until 2.31. In development mode, using legacy props or the old `default` / `secondary` / `error` color values logs one warning per component and usage in the console; production builds stay silent.
+
+When `variant` is omitted on `VButton` and `VTag`, it is determined by the color: `neutral` uses `outline`, other colors use `solid`. Thus `<VButton>` keeps the outlined style, while `<VButton color="primary">` is a solid button. The mapping for legacy `type` / `theme` / `color="default"` / `color="secondary"` is:
+
+| Legacy | New |
+| --- | --- |
+| `VButton type="default"` or `color="default"` | `color="neutral"` (defaults to `outline`) |
+| `VButton type="secondary"` or `color="secondary"` | `color="neutral" variant="solid"` |
+| `VButton type="primary"` / `type="danger"` | `color="primary"` / `color="danger"` |
+| `VTag theme="default"` or `theme="secondary"` | `color="neutral"` / `color="neutral" variant="solid"` |
+| `VAlert type="default"` | `color="neutral"` |
+| `VAlert type="error"` | `color="danger"` |
+
+## Playground
+
+Run under `ui/packages/components`:
+
+```bash
+pnpm storybook
+```
+
+Open `Design Tokens/Theme Playground` to adjust light/dark mode, status colors, status color foregrounds, neutrals, and radius in real time, and export paired CSS variable overrides.
+
+## Verification
+
+```bash
+pnpm -C ui --filter @halo-dev/design-tokens build
+pnpm -C ui --filter @halo-dev/components build
+pnpm -C ui typecheck
+pnpm -C ui test:unit
+```
+
+The `@halo-dev/design-tokens` build validates that the color, size, font-size, radius, font, and shadow keys and values in `tailwind.css` and both UnoCSS presets match exactly.
+
+For UI changes, also check light/dark variable switching and primary color and radius changes in a real browser.

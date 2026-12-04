@@ -54,10 +54,10 @@
     "@internationalized/date": "catalog:",
     "@tanstack/vue-table": "^9.3.1",
     "@tanstack/vue-virtual": "^3.13.35",
-    "floating-vue": "^5.2.2",
     "reka-ui": "catalog:"
   },
   "devDependencies": {
+    "@halo-dev/design-tokens": "workspace:*",
     "@storybook/addon-a11y": "^10.5.7",
     "@storybook/addon-docs": "^10.5.7",
     "@storybook/addon-links": "^10.5.7",
@@ -72,6 +72,6 @@
   },
   "peerDependencies": {
     "vue": "^3.5.x",
-    "vue-router": "~5.1.0"
+    "vue-router": "~5.6.1"
   }
 }

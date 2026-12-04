@@ -107,7 +107,7 @@ const alignItems = computed(() => {
     <div
       class="relative inline-block h-full max-w-full overflow-hidden rounded-md text-center transition-all"
       :class="{
-        'rounded ring-2': selected,
+        'ring-primary rounded-md ring-2': selected,
       }"
       :style="{
         width: initialization ? '100%' : node.attrs.width,
@@ -130,7 +130,7 @@ const alignItems = computed(() => {
         ></video>
         <div
           v-if="src"
-          class="absolute top-0 left-0 hidden w-full cursor-pointer justify-end gap-2 bg-gradient-to-b from-gray-300 to-transparent p-2 ease-in-out group-hover:flex"
+          class="from-surface-muted/90 absolute top-0 left-0 hidden w-full cursor-pointer justify-end gap-2 bg-gradient-to-b to-transparent p-2 ease-in-out group-hover:flex"
         >
           <VButton
             v-if="
@@ -175,14 +175,14 @@ const alignItems = computed(() => {
           @on-upload-abort="resetUpload"
         >
           <template #icon>
-            <MingcuteVideoLine class="text-primary text-xl" />
+            <MingcuteVideoLine class="text-primary-strong text-xl" />
           </template>
           <template #uploading="{ progress }">
-            <div class="absolute top-0 size-full bg-black/20">
+            <div class="bg-scrim absolute top-0 size-full">
               <div class="absolute top-[50%] w-full space-y-2 text-white">
                 <div class="px-10">
                   <div
-                    class="relative h-4 w-full overflow-hidden rounded-full bg-gray-200"
+                    class="bg-surface-muted relative h-4 w-full overflow-hidden rounded-full"
                   >
                     <div
                       class="bg-primary h-full"
@@ -202,23 +202,24 @@ const alignItems = computed(() => {
                   </div>
                 </div>
 
-                <div
+                <button
                   class="inline-block cursor-pointer text-sm hover:opacity-70"
+                  type="button"
                   @click="handleUploadAbort"
                 >
                   {{ i18n.global.t("editor.common.button.cancel") }}
-                </div>
+                </button>
               </div>
             </div>
           </template>
           <template #error>
-            <div class="absolute top-0 size-full bg-black/20">
+            <div class="bg-scrim absolute top-0 size-full">
               <div class="absolute top-[50%] w-full space-y-2 text-white">
                 <div class="px-10">
                   <div
-                    class="relative h-4 w-full overflow-hidden rounded-full bg-gray-200"
+                    class="bg-surface-muted relative h-4 w-full overflow-hidden rounded-full"
                   >
-                    <div class="size-full bg-red-600"></div>
+                    <div class="bg-danger size-full"></div>
                     <div
                       class="absolute top-0 left-[50%] -translate-x-[50%] text-xs leading-4 text-white"
                     >
@@ -226,12 +227,13 @@ const alignItems = computed(() => {
                     </div>
                   </div>
                 </div>
-                <div
+                <button
                   class="inline-block cursor-pointer text-sm hover:opacity-70"
+                  type="button"
                   @click="handleUploadRetry"
                 >
                   {{ i18n.global.t("editor.extensions.upload.click_retry") }}
-                </div>
+                </button>
               </div>
             </div>
           </template>

@@ -85,8 +85,14 @@ window.addEventListener(
 </template>
 
 <style>
+html {
+  background-color: var(--ui-color-background);
+  color: var(--ui-color-foreground);
+}
+
 body {
-  background: #eff4f9;
+  background-color: var(--ui-color-background);
+  color: var(--ui-color-foreground);
 }
 
 html,

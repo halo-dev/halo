@@ -111,7 +111,7 @@ const pluginUpgradeModalVisible = ref(false);
     @close="conditionsModalVisible = false"
   />
   <div class="rounded-b-base overflow-hidden">
-    <div class="flex items-center justify-between bg-white px-4 py-4 sm:px-6">
+    <div class="bg-surface flex items-center justify-between px-4 py-4 sm:px-6">
       <div>
         <h3 class="text-lg leading-6 font-medium text-gray-900">
           {{ $t("core.plugin.detail.header.title") }}
@@ -204,7 +204,7 @@ const pluginUpgradeModalVisible = ref(false);
       v-if="errorAlertVisible && lastCondition"
       class="w-full px-4 pb-2 sm:px-6"
     >
-      <VAlert type="error" :title="lastCondition.reason" :closable="false">
+      <VAlert color="danger" :title="lastCondition.reason" :closable="false">
         <template #description>
           <div class="overflow-x-auto">
             <pre>{{ lastCondition.message }}</pre>

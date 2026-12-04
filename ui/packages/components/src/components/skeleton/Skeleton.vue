@@ -77,15 +77,15 @@ const styles = computed<CSSProperties>(() => {
 @reference "../../styles/tailwind.css";
 
 :where(.skeleton) {
-  --v-skeleton-bg: theme("colors.gray.100");
-  --v-skeleton-highlight: theme("colors.gray.200");
+  --v-skeleton-bg: var(--ui-color-surface-muted);
+  --v-skeleton-highlight: var(--ui-color-border);
   --v-skeleton-duration: 1.25s;
 
   display: block;
   width: 100%;
   height: 1rem;
   overflow: hidden;
-  border-radius: theme("borderRadius.base");
+  border-radius: var(--ui-radius);
   background-color: var(--v-skeleton-bg);
 }
 

@@ -294,6 +294,13 @@ async function slugUniqueValidation(node: FormKitNode) {
 
   return !pagesWithSameSlug.total;
 }
+
+const showPublishButton = computed(() => {
+  return (
+    props.publishSupport &&
+    formState.value.metadata.labels?.[singlePageLabels.PUBLISHED] !== "true"
+  );
+});
 </script>
 
 <template>
@@ -349,8 +356,12 @@ async function slugUniqueValidation(node: FormKitNode) {
               :help="$t('core.page.settings.fields.slug.help')"
             >
               <template #suffix>
-                <div
+                <button
                   v-tooltip="
+                    $t('core.page.settings.fields.slug.refresh_message')
+                  "
+                  type="button"
+                  :aria-label="
                     $t('core.page.settings.fields.slug.refresh_message')
                   "
                   class="group flex h-full cursor-pointer items-center border-l px-3 transition-all hover:bg-gray-100"
@@ -359,7 +370,7 @@ async function slugUniqueValidation(node: FormKitNode) {
                   <IconRefreshLine
                     class="h-4 w-4 text-gray-500 group-hover:text-gray-700"
                   />
-                </div>
+                </button>
               </template>
             </FormKit>
             <FormKit
@@ -481,24 +492,26 @@ async function slugUniqueValidation(node: FormKitNode) {
       <div class="flex items-center justify-between">
         <VSpace>
           <VButton
-            v-if="
-              publishSupport &&
-              formState.metadata.labels?.[singlePageLabels.PUBLISHED] !== 'true'
-            "
+            v-if="showPublishButton"
             :loading="publishing"
-            type="secondary"
+            color="primary"
             @click="handlePublishClick()"
           >
             {{ $t("core.common.buttons.publish") }}
           </VButton>
           <VButton
             :loading="isSubmitting"
-            type="secondary"
+            color="primary"
+            variant="soft"
             @click="handleSaveClick"
           >
-            {{ $t("core.common.buttons.save") }}
+            {{
+              showPublishButton
+                ? $t("core.common.buttons.save_only")
+                : $t("core.common.buttons.save")
+            }}
           </VButton>
-          <VButton type="default" @click="modal?.close()">
+          <VButton color="neutral" @click="modal?.close()">
             {{ $t("core.common.buttons.close") }}
           </VButton>
         </VSpace>
@@ -508,7 +521,7 @@ async function slugUniqueValidation(node: FormKitNode) {
             formState.metadata.labels?.[singlePageLabels.PUBLISHED] === 'true'
           "
           :loading="publishCanceling"
-          type="danger"
+          color="danger"
           variant="ghost"
           @click="handleUnpublish()"
         >

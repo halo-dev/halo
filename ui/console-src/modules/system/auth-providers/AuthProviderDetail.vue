@@ -9,6 +9,7 @@ import {
   VCard,
   VDescription,
   VDescriptionItem,
+  VPageShell,
   VPageHeader,
   VTabbar,
 } from "@halo-dev/components";
@@ -189,17 +190,19 @@ const description = computed(() => {
 </script>
 
 <template>
-  <VPageHeader :loading="authProviderLoading" :title="displayName">
-    <template #icon>
-      <VAvatar
-        :src="authProvider?.spec.logo"
-        :alt="authProvider?.spec.displayName"
-        size="sm"
-      />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :loading="authProviderLoading" :title="displayName">
+        <template #icon>
+          <VAvatar
+            :src="authProvider?.spec.logo"
+            :alt="authProvider?.spec.displayName"
+            size="sm"
+          />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #header>
         <VTabbar
@@ -207,10 +210,10 @@ const description = computed(() => {
           :items="tabs"
           flush
           class="w-full"
-          type="outline"
+          variant="outline"
         ></VTabbar>
       </template>
-      <div class="bg-white">
+      <div class="bg-surface">
         <div v-if="activeTab === 'detail'">
           <VDescription>
             <VDescriptionItem
@@ -263,7 +266,7 @@ const description = computed(() => {
             />
           </VDescription>
         </div>
-        <div v-if="activeTab === 'setting'" class="bg-white p-4">
+        <div v-if="activeTab === 'setting'" class="bg-surface p-4">
           <div>
             <FormKit
               v-if="settingGroup && formSchema && configMapData"
@@ -284,7 +287,7 @@ const description = computed(() => {
             <div class="flex justify-start">
               <VButton
                 :loading="isSubmitting"
-                type="secondary"
+                color="primary"
                 @click="$formkit.submit(settingGroup || '')"
               >
                 {{ $t("core.common.buttons.save") }}
@@ -294,5 +297,5 @@ const description = computed(() => {
         </div>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

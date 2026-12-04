@@ -156,7 +156,7 @@ function handleVerify({ password, code }: VerifyCodeRequest) {
       <VSpace>
         <VButton
           :loading="isVerifying"
-          type="secondary"
+          color="primary"
           @click="$formkit.submit('email-verify-form')"
         >
           {{ $t("core.common.buttons.verify") }}

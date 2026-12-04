@@ -110,7 +110,7 @@ const showDisplayNameForm = ref(false);
     </template>
     <div>
       <VLoading v-if="isLoading" />
-      <div v-else class="overflow-hidden bg-white">
+      <div v-else class="bg-surface overflow-hidden">
         <VDescription>
           <VDescriptionItem
             :label="$t('core.attachment.detail_modal.fields.preview')"
@@ -165,10 +165,17 @@ const showDisplayNameForm = ref(false);
                 {{ attachment?.spec.displayName }}
               </span>
               <HasPermission :permissions="['system:attachments:manage']">
-                <IconRiPencilFill
-                  class="cursor-pointer text-sm text-gray-600 hover:text-gray-900"
+                <VButton
+                  :label="$t('core.common.buttons.edit')"
+                  variant="ghost"
+                  shape="circle"
+                  size="sm"
                   @click="showDisplayNameForm = true"
-                />
+                >
+                  <template #icon>
+                    <IconRiPencilFill />
+                  </template>
+                </VButton>
               </HasPermission>
             </div>
           </VDescriptionItem>
@@ -201,7 +208,7 @@ const showDisplayNameForm = ref(false);
 
     <template #footer>
       <VSpace>
-        <VButton type="default" @click="modal?.close()">
+        <VButton color="neutral" @click="modal?.close()">
           {{ $t("core.common.buttons.close_and_shortcut") }}
         </VButton>
         <slot name="footer" />

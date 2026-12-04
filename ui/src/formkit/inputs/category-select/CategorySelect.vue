@@ -122,6 +122,8 @@ const dropdownVisible = ref(false);
 const text = ref("");
 const inputRef = useTemplateRef<HTMLInputElement>("inputRef");
 
+const listboxId = computed(() => `${props.context.id}-listbox`);
+
 let blockEscapeKeyup = false;
 
 // Escape closes the panel through the popover itself. The surrounding modal
@@ -443,6 +445,11 @@ const handleDelete = () => {
           ref="inputRef"
           :value="text"
           :class="context.classes.input"
+          :aria-label="context.label"
+          :aria-controls="listboxId"
+          :aria-expanded="dropdownVisible"
+          aria-autocomplete="list"
+          role="combobox"
           type="text"
           :disabled="!canViewCategories"
           :placeholder="canViewCategories ? undefined : noPermissionMessage()"
@@ -460,25 +467,36 @@ const handleDelete = () => {
           { 'cursor-not-allowed opacity-60': !canViewCategories },
         ]"
       >
-        <IconArrowRight class="rotate-90 text-gray-500 hover:text-gray-700" />
+        <IconArrowRight
+          class="text-foreground-muted hover:text-foreground-secondary rotate-90"
+        />
       </div>
     </div>
     <template #content>
       <div :class="context.classes['dropdown-wrapper']">
-        <ul class="p-1">
+        <ul
+          :id="listboxId"
+          :aria-multiselectable="multiple || undefined"
+          class="p-1"
+          role="listbox"
+        >
           <HasPermission
             v-if="allowCreate && text.trim()"
             :permissions="categoryManagePermissions"
           >
             <li
               id="category-create"
-              class="group flex cursor-pointer items-center justify-between rounded p-2"
+              class="group rounded-base flex cursor-pointer items-center justify-between p-2"
               :class="{
-                'bg-gray-100': selectedCategory === undefined,
+                'bg-surface-muted': selectedCategory === undefined,
               }"
+              :aria-selected="false"
+              role="option"
               @click="handleCreateCategory"
             >
-              <span class="text-xs text-gray-700 group-hover:text-gray-900">
+              <span
+                class="text-foreground-secondary group-hover:text-foreground text-xs"
+              >
                 {{
                   $t("core.formkit.category_select.creation_label", {
                     text: text,

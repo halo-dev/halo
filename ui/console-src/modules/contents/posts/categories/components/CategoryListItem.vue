@@ -6,6 +6,7 @@ import {
   IconList,
   IconMore,
   Toast,
+  VButton,
   VDropdown,
   VDropdownItem,
   VStatusDot,
@@ -80,7 +81,7 @@ const handleOpenCreateByParentModal = () => {
     <div class="min-w-0 flex-1 shrink">
       <div
         v-permission="['system:posts:manage']"
-        class="drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all group-hover:flex hover:bg-gray-200"
+        class="drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all group-hover:flex! hover:bg-gray-200 [@media(hover:none)]:flex!"
       >
         <IconList class="h-3.5 w-3.5" />
       </div>
@@ -131,11 +132,16 @@ const handleOpenCreateByParentModal = () => {
         {{ utils.date.format(category.metadata.creationTimestamp) }}
       </span>
       <VDropdown v-if="utils.permission.has(['system:posts:manage'])">
-        <div
-          class="cursor-pointer rounded p-1 transition-all group-hover:bg-gray-200/60 hover:text-blue-600"
-          @click.stop
-        >
-          <IconMore />
+        <div @click.stop>
+          <VButton
+            size="sm"
+            variant="ghost"
+            :label="$t('core.common.buttons.more')"
+          >
+            <template #icon>
+              <IconMore />
+            </template>
+          </VButton>
         </div>
         <template #popper>
           <VDropdownItem @click="handleOpenEditingModal">

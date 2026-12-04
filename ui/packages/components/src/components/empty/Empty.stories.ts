@@ -24,17 +24,17 @@ const meta: Meta<typeof VEmpty> = {
       >
         <template v-if="args.showActions" #actions>
           <VSpace spacing="sm">
+            <VButton color="primary">
+              <template #icon>
+                <IconAddCircle />
+              </template>
+              新建文章
+            </VButton>
             <VButton>
               <template #icon>
                 <IconRefreshLine />
               </template>
               清空筛选
-            </VButton>
-            <VButton type="primary">
-              <template #icon>
-                <IconAddCircle />
-              </template>
-              新建文章
             </VButton>
           </VSpace>
         </template>

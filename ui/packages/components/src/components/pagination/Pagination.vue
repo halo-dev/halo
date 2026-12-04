@@ -192,6 +192,7 @@ watch([() => props.page, totalPages], clampPage);
           :aria-label="prevLabelText"
           :disabled="!hasPrevious"
           class="pagination__btn pagination__btn--prev"
+          type="button"
           @click="previous"
         >
           <IconArrowLeft aria-hidden="true" />
@@ -200,6 +201,7 @@ watch([() => props.page, totalPages], clampPage);
           :aria-label="nextLabelText"
           :disabled="!hasNext"
           class="pagination__btn pagination__btn--next"
+          type="button"
           @click="next"
         >
           <IconArrowRight aria-hidden="true" />
@@ -249,10 +251,10 @@ watch([() => props.page, totalPages], clampPage);
 @reference "../../styles/tailwind.css";
 
 .pagination {
-  @apply flex flex-1 items-center gap-2 bg-white;
+  @apply flex flex-1 items-center gap-2;
 
   .pagination__total {
-    @apply hidden text-sm text-gray-500 sm:block;
+    @apply text-foreground-muted hidden text-sm sm:block;
   }
 
   .pagination__controller {
@@ -264,7 +266,12 @@ watch([() => props.page, totalPages], clampPage);
   }
 
   .pagination__btn {
-    @apply rounded-base focus-visible:ring-primary relative inline-flex h-8 cursor-pointer items-center border border-gray-300 bg-white px-2 py-1.5 text-sm font-medium text-gray-500 outline-hidden focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset hover:enabled:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
+    @apply rounded-base focus-visible:ring-ring border-input bg-surface text-foreground-muted hover:enabled:bg-surface-subtle disabled:bg-surface-subtle disabled:text-foreground-subtle relative inline-flex cursor-pointer items-center border py-0 font-medium outline-hidden focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50;
+
+    height: var(--ui-control-height-md);
+    padding-inline: var(--ui-control-padding-x-md);
+    font-size: var(--ui-control-font-size-md);
+    line-height: var(--ui-control-line-height-md);
 
     &.pagination__btn--prev {
       @apply rounded-r-none;
@@ -280,11 +287,16 @@ watch([() => props.page, totalPages], clampPage);
   }
 
   .pagination__select {
-    @apply rounded-base focus:border-primary focus-visible:ring-primary h-8 cursor-pointer border border-solid border-gray-300 bg-white px-2 py-0 pr-10 text-sm text-gray-800 outline-hidden focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-50;
+    @apply rounded-base focus:border-ring focus-visible:ring-ring border-input bg-surface text-foreground disabled:bg-surface-subtle disabled:text-foreground-subtle cursor-pointer border border-solid py-0 pr-10 outline-hidden focus-visible:ring-1 focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50;
+
+    height: var(--ui-control-height-md);
+    padding-inline-start: var(--ui-control-padding-x-md);
+    font-size: var(--ui-control-font-size-md);
+    line-height: var(--ui-control-line-height-md);
   }
 
   .pagination__select-label {
-    @apply text-sm text-gray-500;
+    @apply text-foreground-muted text-sm;
   }
 }
 </style>

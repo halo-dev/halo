@@ -116,7 +116,7 @@ const {
             </th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100 bg-white">
+        <tbody class="bg-surface divide-y divide-gray-100">
           <template
             v-for="(reasonType, index) in data?.reasonTypes"
             :key="reasonType.name"

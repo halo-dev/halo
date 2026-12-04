@@ -89,12 +89,12 @@ const { isLoading: isMutating, mutate } = useMutation({
 
       <StickyBlock
         v-permission="['*']"
-        class="rounded-b-base -mx-4 -mb-4 rounded-t-lg bg-white p-4 pt-5"
+        class="rounded-b-base bg-surface -mx-4 -mb-4 rounded-t-lg p-4 pt-5"
         position="bottom"
       >
         <VButton
           :loading="isMutating"
-          type="secondary"
+          color="primary"
           @click="$formkit.submit(name)"
         >
           {{ $t("core.common.buttons.save") }}

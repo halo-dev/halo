@@ -22,19 +22,19 @@ const { t } = useComponentsI18n();
 const icons: Record<ToastType, { icon: Raw<Component>; color: string }> = {
   success: {
     icon: markRaw(IconCheckboxCircle),
-    color: "text-green-500",
+    color: "text-success-strong",
   },
   info: {
     icon: markRaw(IconInformation),
-    color: "text-sky-500",
+    color: "text-info-strong",
   },
   warning: {
     icon: markRaw(IconErrorWarning),
-    color: "text-orange-500",
+    color: "text-warning-strong",
   },
   error: {
     icon: markRaw(IconForbidLine),
-    color: "text-red-500",
+    color: "text-danger-strong",
   },
 };
 
@@ -45,7 +45,7 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
     if (props.toast.status === "loading") {
       return {
         icon: markRaw(IconRefreshLine),
-        color: "text-sky-500",
+        color: "text-info-strong",
         spin: true,
       };
     }
@@ -161,7 +161,7 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
 }
 
 .toast-body {
-  @apply flex items-start gap-2.5 rounded-lg bg-white px-3.5 py-2.5 text-sm shadow-lg ring-1 ring-black/5;
+  @apply bg-surface ring-border flex items-start gap-2.5 rounded-lg px-3.5 py-2.5 text-sm shadow-lg ring-1;
 }
 
 .toast-icon {
@@ -177,11 +177,11 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
 }
 
 .toast-title {
-  @apply font-medium text-gray-900;
+  @apply text-foreground font-medium;
 }
 
 .toast-description {
-  @apply break-words text-gray-700;
+  @apply text-foreground-secondary break-words;
 }
 
 .toast-actions {
@@ -189,11 +189,11 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
 }
 
 .toast-action {
-  @apply text-primary focus-visible:ring-primary cursor-pointer rounded px-2 py-1 text-sm font-medium transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:outline-hidden;
+  @apply text-primary-strong focus-visible:ring-ring rounded-base hover:bg-surface-muted cursor-pointer px-2 py-1 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-hidden;
 }
 
 .toast-control {
-  @apply focus-visible:ring-primary -my-0.5 -mr-1 flex shrink-0 cursor-pointer items-center justify-center rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden;
+  @apply focus-visible:ring-ring rounded-base text-foreground-muted hover:bg-surface-muted hover:text-foreground -my-0.5 -mr-1 flex shrink-0 cursor-pointer items-center justify-center p-1 transition-colors focus-visible:ring-2 focus-visible:outline-hidden;
 
   svg {
     @apply h-4 w-4;
@@ -201,10 +201,10 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
 }
 
 .toast-count {
-  @apply absolute -top-1.5 -right-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-500 px-1;
+  @apply bg-danger absolute -top-1.5 -right-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1;
 
   span {
-    @apply text-[0.7rem] leading-none text-white tabular-nums;
+    @apply text-danger-foreground text-[0.7rem] leading-none tabular-nums;
   }
 }
 

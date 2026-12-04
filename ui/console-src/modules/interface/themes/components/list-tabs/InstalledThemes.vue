@@ -175,7 +175,7 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
 
 <template>
   <div id="installed-themes-wrapper">
-    <div class=":uno: mb-3 block w-full rounded bg-gray-50 px-3 py-2">
+    <div class=":uno: mb-3 block w-full rounded-sm bg-gray-50 px-3 py-2">
       <div
         class=":uno: relative flex flex-col items-start sm:flex-row sm:items-center"
       >
@@ -186,7 +186,7 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
             sync
           />
           <VDropdown v-else>
-            <VButton type="danger">{{
+            <VButton color="danger">{{
               $t("core.common.buttons.uninstall")
             }}</VButton>
             <template #popper>
@@ -229,18 +229,18 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
       >
         <template #actions>
           <VSpace>
-            <VButton :loading="isFetching" @click="refetch()">
-              {{ $t("core.common.buttons.refresh") }}
-            </VButton>
             <VButton
               v-permission="['system:themes:manage']"
-              type="secondary"
+              color="primary"
               @click="activeTabId = 'local-upload'"
             >
               <template #icon>
                 <IconAddCircle />
               </template>
               {{ $t("core.theme.common.buttons.install") }}
+            </VButton>
+            <VButton :loading="isFetching" @click="refetch()">
+              {{ $t("core.common.buttons.refresh") }}
             </VButton>
           </VSpace>
         </template>

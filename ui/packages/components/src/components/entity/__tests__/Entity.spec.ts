@@ -88,10 +88,13 @@ describe("Entity", () => {
       },
     });
 
-    const trigger = wrapper.get(".entity-dropdown-trigger");
+    const trigger = wrapper.get(".entity-dropdown button");
 
     expect(trigger.element.tagName).toBe("BUTTON");
     expect(trigger.attributes("type")).toBe("button");
+    expect(trigger.classes()).toContain("btn-icon-only");
+    expect(trigger.classes()).toContain("btn-sm");
+    expect(trigger.classes()).toContain("btn-ghost");
     expect(trigger.attributes("aria-haspopup")).toBe("menu");
     expect(trigger.attributes("aria-label")).toBe("More actions");
     expect(trigger.attributes("aria-expanded")).toBe("false");
@@ -103,33 +106,8 @@ describe("Entity", () => {
     wrapper.findComponent({ name: "VDropdown" }).vm.$emit("update:shown", true);
     await nextTick();
 
-    const openTrigger = wrapper.get(".entity-dropdown-trigger");
+    const openTrigger = wrapper.get(".entity-dropdown button");
 
     expect(openTrigger.attributes("aria-expanded")).toBe("true");
-    expect(openTrigger.classes()).toContain("bg-gray-200/60");
-    expect(openTrigger.classes()).toContain("text-blue-600");
-  });
-
-  it("keeps the selected trigger background when the dropdown is open", async () => {
-    const wrapper = mount(VEntity, {
-      props: { isSelected: true },
-      global: {
-        stubs: {
-          VDropdown: VDropdownStub,
-        },
-      },
-      slots: {
-        dropdownItems: () => h("button", "Edit"),
-      },
-    });
-
-    wrapper.findComponent({ name: "VDropdown" }).vm.$emit("update:shown", true);
-    await nextTick();
-
-    const trigger = wrapper.get(".entity-dropdown-trigger");
-
-    expect(trigger.attributes("aria-expanded")).toBe("true");
-    expect(trigger.classes()).toContain("!bg-gray-300/60");
-    expect(trigger.classes()).toContain("text-blue-600");
   });
 });

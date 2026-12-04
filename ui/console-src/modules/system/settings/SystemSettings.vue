@@ -5,6 +5,7 @@ import {
   IconSettings,
   VCard,
   VLoading,
+  VPageShell,
   VPageHeader,
   VTabbar,
 } from "@halo-dev/components";
@@ -13,6 +14,7 @@ import { useQuery } from "@tanstack/vue-query";
 import { useRouteQuery } from "@vueuse/router";
 import type { Component, Raw } from "vue";
 import {
+  computed,
   defineAsyncComponent,
   markRaw,
   provide,
@@ -40,6 +42,17 @@ const tabs = shallowRef<Tab[]>([
 
 const activeTab = useRouteQuery<string>("tab", "basic");
 provide<Ref<string>>("activeTab", activeTab);
+
+const isLoadingTabs = computed(
+  () => tabs.value.length === 1 && tabs.value[0]?.id === "loading"
+);
+
+function handleActiveTabUpdate(id: string | number) {
+  if (isLoadingTabs.value) {
+    return;
+  }
+  activeTab.value = String(id);
+}
 
 const { data: setting } = useQuery({
   queryKey: ["system-setting"],
@@ -85,28 +98,31 @@ const { data: setting } = useQuery({
 provide<Ref<Setting | undefined>>("setting", setting);
 </script>
 <template>
-  <VPageHeader :title="$t('core.setting.title')">
-    <template #icon>
-      <IconSettings />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.setting.title')">
+        <template #icon>
+          <IconSettings />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush overflow="visible">
       <template #header>
         <VTabbar
-          v-model:active-id="activeTab"
+          :active-id="isLoadingTabs ? undefined : activeTab"
           :items="tabs.map((item) => ({ id: item.id, label: item.label }))"
           flush
           class="w-full"
-          type="outline"
+          variant="outline"
+          @update:active-id="handleActiveTabUpdate"
         ></VTabbar>
       </template>
-      <div class="rounded-b-base bg-white">
+      <div class="rounded-b-base bg-surface">
         <template v-for="tab in tabs" :key="tab.id">
           <component :is="tab.component" v-if="activeTab === tab.id" />
         </template>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

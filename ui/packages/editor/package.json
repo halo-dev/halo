@@ -40,6 +40,7 @@
     "@floating-ui/dom": "^1.8.0",
     "@halo-dev/api-client": "workspace:*",
     "@halo-dev/components": "workspace:*",
+    "@halo-dev/content-css": "workspace:*",
     "@halo-dev/ui-shared": "workspace:*",
     "@tiptap/core": "catalog:",
     "@tiptap/extension-audio": "catalog:",
@@ -76,7 +77,6 @@
     "@tiptap/suggestion": "catalog:",
     "@tiptap/vue-3": "catalog:",
     "@tiptap/y-tiptap": "catalog:",
-    "github-markdown-css": "^5.9.0",
     "linkifyjs": "^4.3.2",
     "prosemirror-collab": "^1.3.1",
     "prosemirror-markdown": "^1.13.5",
@@ -86,6 +86,7 @@
     "scroll-into-view-if-needed": "^3.1.0"
   },
   "devDependencies": {
+    "@halo-dev/design-tokens": "workspace:*",
     "@types/linkifyjs": "^2.1.7",
     "vitest": "catalog:"
   },

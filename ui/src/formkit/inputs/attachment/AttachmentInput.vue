@@ -150,7 +150,7 @@ const canViewAttachment = computed(() => {
       v-for="(item, index) in currentValue"
       :key="item"
       data-draggable="true"
-      class="group/attachment-item relative overflow-hidden rounded-lg border bg-white"
+      class="group/attachment-item bg-surface relative overflow-hidden rounded-lg border"
       :style="{ width: width, aspectRatio: aspectRatio }"
     >
       <AttachmentPreview :url="item" />
@@ -164,15 +164,19 @@ const canViewAttachment = computed(() => {
       >
         <template #default="{ shown }">
           <button
+            :aria-label="$t('core.common.buttons.more')"
             type="button"
-            class="inline-flex size-5 items-center justify-center rounded transition-all"
+            class="inline-flex size-5 items-center justify-center rounded-sm transition-all"
             :class="{
               'bg-primary opacity-100': shown,
               'bg-primary/80 hover:bg-primary active:bg-primary/80 opacity-0 group-hover/attachment-item:opacity-100':
                 !shown,
             }"
           >
-            <MingcuteMore2Line class="size-4 text-white" />
+            <MingcuteMore2Line
+              aria-hidden="true"
+              class="text-primary-foreground size-4"
+            />
           </button>
         </template>
         <template #popper>
@@ -212,11 +216,13 @@ const canViewAttachment = computed(() => {
       :auto-hide="openCustomLinkKey !== 'add'"
     >
       <button
+        :aria-label="$t('core.common.buttons.add')"
         type="button"
         class="group/trigger hover:border-primary inline-flex size-full items-center justify-center rounded-lg border border-dashed transition-colors"
       >
         <IconAddCircle
-          class="group-hover/trigger:text-primary text-gray-600 transition-colors"
+          aria-hidden="true"
+          class="group-hover/trigger:text-primary-strong text-foreground-secondary transition-colors"
         />
       </button>
       <template #popper>

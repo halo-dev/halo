@@ -187,12 +187,12 @@ function handleDragEnter(index: number, event: DragEvent) {
   event.preventDefault();
   dragOverIndex.value = index;
   const target = event.currentTarget as HTMLElement;
-  target.classList.add("ring-2", "ring-blue-500");
+  target.classList.add("ring-2", "ring-primary");
 }
 
 function handleDragLeave(event: DragEvent) {
   const target = event.currentTarget as HTMLElement;
-  target.classList.remove("ring-2", "ring-blue-500");
+  target.classList.remove("ring-2", "ring-primary");
 }
 
 function handleDrop(targetIndex: number, event: DragEvent) {
@@ -200,7 +200,7 @@ function handleDrop(targetIndex: number, event: DragEvent) {
   event.stopPropagation();
 
   const target = event.currentTarget as HTMLElement;
-  target.classList.remove("ring-2", "ring-blue-500");
+  target.classList.remove("ring-2", "ring-primary");
 
   if (draggedIndex.value === null || draggedIndex.value === targetIndex) {
     return;
@@ -238,15 +238,15 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
 <template>
   <node-view-wrapper
     as="div"
-    class="mt-2 p-0.5"
+    class="mt-2 mb-4 p-0.5"
     :class="{
-      'rounded ring-2': selected,
+      'ring-primary rounded-md ring-2': selected,
     }"
     @click="handleSetFocus"
   >
     <div
       v-if="images.length === 0"
-      class="relative flex h-full items-center justify-center rounded-md border border-gray-200 bg-gray-50 before:pb-[62.5%]"
+      class="border-border bg-surface-subtle relative flex h-full items-center justify-center rounded-md border before:pb-[62.5%]"
     >
       <VSpace>
         <VButton
@@ -338,7 +338,7 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
                   )
                 "
                 aria-label="Delete"
-                class="text-grey-900 group pointer-events-none relative flex size-8 cursor-pointer items-center justify-center rounded-md bg-white/90 transition-all group-focus-within/actions:pointer-events-auto group-hover/image:pointer-events-auto hover:bg-white hover:text-black active:!bg-white/80 [@media(hover:none)]:pointer-events-auto"
+                class="text-foreground group bg-surface/90 hover:bg-surface active:!bg-surface/80 pointer-events-none relative flex size-8 cursor-pointer items-center justify-center rounded-md transition-all group-focus-within/actions:pointer-events-auto group-hover/image:pointer-events-auto [@media(hover:none)]:pointer-events-auto"
                 type="button"
                 @click.stop="removeImage(groupIndex * groupSize + imgIndex)"
               >

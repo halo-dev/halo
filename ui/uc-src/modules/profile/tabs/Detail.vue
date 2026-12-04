@@ -44,7 +44,7 @@ const emailVerifyModal = ref(false);
             :description="
               $t('core.uc_profile.detail.email_not_set.description')
             "
-            type="warning"
+            color="warning"
             :closable="false"
           >
             <template #actions>
@@ -69,7 +69,7 @@ const emailVerifyModal = ref(false);
                 :description="
                   $t('core.uc_profile.detail.email_not_verified.description')
                 "
-                type="warning"
+                color="warning"
                 :closable="false"
               >
                 <template #actions>

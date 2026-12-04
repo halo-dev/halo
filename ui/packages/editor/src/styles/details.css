@@ -5,8 +5,8 @@
     display: flex;
     gap: 0.25rem;
     margin: 1.5rem 0;
-    border: 1px solid theme("colors.gray.200");
-    border-radius: 0.5rem;
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-radius-lg);
     padding: 0.5rem;
 
     summary {
@@ -17,22 +17,22 @@
     > button {
       align-items: center;
       background: transparent;
-      border-radius: 4px;
+      border-radius: var(--ui-radius-sm);
       display: flex;
       font-size: 0.625rem;
       height: 1.25rem;
       justify-content: center;
       line-height: 1;
-      margin-top: 0.1rem;
+      margin-top: 0.25rem !important;
       padding: 0;
       width: 1.25rem;
 
       &:hover {
-        background-color: theme("colors.gray.100");
+        background-color: var(--ui-color-surface-muted);
       }
 
       &:active {
-        background-color: theme("colors.gray.200");
+        background-color: var(--ui-color-border);
       }
 
       &::before {

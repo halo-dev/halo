@@ -93,7 +93,7 @@ const handleFocusout = (event: FocusEvent) => {
           v-if="showPlaceholder"
           class="pointer-events-none absolute inset-y-0 left-0 w-full truncate text-sm"
         >
-          <span class="w-full text-gray-400">
+          <span class="text-foreground-muted w-full">
             {{ placeholder }}
           </span>
         </span>

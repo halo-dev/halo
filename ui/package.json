@@ -44,6 +44,8 @@
     "@halo-dev/api-client": "workspace:*",
     "@halo-dev/components": "workspace:*",
     "@halo-dev/console-shared": "workspace:*",
+    "@halo-dev/content-css": "workspace:*",
+    "@halo-dev/design-tokens": "workspace:*",
     "@halo-dev/richtext-editor": "workspace:*",
     "@halo-dev/ui-shared": "workspace:*",
     "@he-tree/tree-utils": "0.1.0-alpha.6",
@@ -70,7 +72,7 @@
     "core-js": "^3.50.0",
     "cropperjs": "^1.5.13",
     "crypto-js": "^4.2.0",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "emoji-mart": "^5.6.0",
     "es-toolkit": "^1.50.0",
     "fuse.js": "^7.5.0",
@@ -84,6 +86,7 @@
     "pinia": "^4.0.3",
     "pretty-bytes": "^6.0.0",
     "qrcode": "^1.5.4",
+    "reka-ui": "catalog:",
     "sanitize-html": "^2.18.1",
     "short-unique-id": "^5.3.2",
     "transliteration": "^2.6.1",
@@ -94,7 +97,7 @@
     "vue-draggable-plus": "^0.4.1",
     "vue-grid-layout": "3.0.0-beta1",
     "vue-i18n": "^11.4.14",
-    "vue-router": "5.1.0"
+    "vue-router": "5.6.1"
   },
   "devDependencies": {
     "@iconify-json/fluent": "^1.2.55",
@@ -120,7 +123,6 @@
     "@types/object-hash": "^3.0.6",
     "@types/sanitize-html": "^2.16.1",
     "@types/ua-parser-js": "^0.7.39",
-    "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vitejs/plugin-vue-jsx": "^5.1.6",
     "@vitest/eslint-plugin": "^1.6.27",

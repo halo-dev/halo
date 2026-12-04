@@ -74,19 +74,19 @@ defineExpose({
       <span class="flex min-w-0 flex-1 items-center gap-2.5 font-normal">
         <MingcuteDotsLine
           v-if="!isDraft"
-          class="drag-handle size-4 flex-none cursor-move text-gray-500"
+          class="drag-handle text-foreground-muted size-4 flex-none cursor-move"
           :class="dragHandleClass"
           @click.stop
         />
         <span
-          class="line-clamp-1 flex min-w-0 flex-1 items-center gap-2 text-sm whitespace-nowrap text-gray-900"
+          class="text-foreground line-clamp-1 flex min-w-0 flex-1 items-center gap-2 text-sm whitespace-nowrap"
         >
           <ArrayItemLabels
             v-if="!isDraft"
             :labels="labels"
             :link-images="false"
           />
-          <span v-else class="text-gray-500">
+          <span v-else class="text-foreground-muted">
             {{ $t("core.formkit.array.new_item") }}
           </span>
         </span>
@@ -102,7 +102,7 @@ defineExpose({
       />
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
         <VSpace>
-          <VButton type="secondary" size="sm" @click="formRef?.submit()">
+          <VButton color="primary" size="sm" @click="formRef?.submit()">
             {{ $t("core.common.buttons.save") }}
           </VButton>
           <VButton size="sm" @click="emit('cancel')">
@@ -111,7 +111,7 @@ defineExpose({
         </VSpace>
         <VButton
           v-if="removeControl"
-          type="danger"
+          color="danger"
           variant="ghost"
           size="sm"
           :disabled="!canRemove"

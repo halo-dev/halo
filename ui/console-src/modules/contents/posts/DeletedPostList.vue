@@ -19,6 +19,7 @@ import {
   VEntityContainer,
   VEntityField,
   VLoading,
+  VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
@@ -206,28 +207,30 @@ watch(
 );
 </script>
 <template>
-  <VPageHeader :title="$t('core.deleted_post.title')">
-    <template #icon>
-      <IconDeleteBin class="text-green-600" />
-    </template>
-    <template #actions>
-      <VButton :route="{ name: 'Posts' }" size="sm">
-        {{ $t("core.common.buttons.back") }}
-      </VButton>
-      <VButton
-        v-permission="['system:posts:manage']"
-        :route="{ name: 'PostEditor' }"
-        type="secondary"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.deleted_post.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconDeleteBin class="text-green-600" />
         </template>
-        {{ $t("core.common.buttons.new") }}
-      </VButton>
+        <template #actions>
+          <VButton :route="{ name: 'Posts' }" size="sm">
+            {{ $t("core.common.buttons.back") }}
+          </VButton>
+          <VButton
+            v-permission="['system:posts:manage']"
+            :route="{ name: 'PostEditor' }"
+            color="primary"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.new") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -246,10 +249,10 @@ watch(
           <div class="flex w-full flex-1 items-center sm:w-auto">
             <SearchInput v-if="!selectedPostNames.length" v-model="keyword" />
             <VSpace v-else>
-              <VButton type="danger" @click="handleDeletePermanentlyInBatch">
+              <VButton color="danger" @click="handleDeletePermanentlyInBatch">
                 {{ $t("core.common.buttons.delete_permanently") }}
               </VButton>
-              <VButton type="default" @click="handleRecoveryInBatch">
+              <VButton color="neutral" @click="handleRecoveryInBatch">
                 {{ $t("core.common.buttons.restore") }}
               </VButton>
             </VSpace>
@@ -276,11 +279,11 @@ watch(
         >
           <template #actions>
             <VSpace>
+              <VButton :route="{ name: 'Posts' }" color="primary">
+                {{ $t("core.common.buttons.back") }}
+              </VButton>
               <VButton @click="refetch">
                 {{ $t("core.common.buttons.refresh") }}
-              </VButton>
-              <VButton :route="{ name: 'Posts' }" type="secondary">
-                {{ $t("core.common.buttons.back") }}
               </VButton>
             </VSpace>
           </template>
@@ -433,5 +436,5 @@ watch(
         />
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

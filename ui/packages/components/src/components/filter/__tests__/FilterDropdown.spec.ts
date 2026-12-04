@@ -101,8 +101,8 @@ describe("FilterDropdown", () => {
     const wrapper = mountDropdown();
     const button = wrapper.get("button");
 
-    expect(button.classes()).toContain("hover:bg-gray-100");
-    expect(button.classes()).not.toContain("border-gray-300");
+    expect(button.classes()).toContain("hover:bg-surface-muted");
+    expect(button.classes()).not.toContain("border-input");
   });
 
   it("applies the outline trigger variant", () => {
@@ -110,8 +110,9 @@ describe("FilterDropdown", () => {
     const button = wrapper.get("button");
 
     expect(button.classes()).toContain("border");
-    expect(button.classes()).toContain("bg-white");
-    expect(button.classes()).toContain("border-gray-300");
+    expect(button.classes()).toContain("border-input");
+    expect(button.classes()).toContain("bg-surface");
+    expect(button.classes()).not.toContain("border-border");
   });
 
   it("highlights the trigger while the panel is open", async () => {
@@ -120,8 +121,8 @@ describe("FilterDropdown", () => {
     wrapper.getComponent({ name: "VPopover" }).vm.$emit("update:open", true);
     await wrapper.vm.$nextTick();
 
-    expect(wrapper.get("button").classes()).toContain("bg-gray-100");
-    expect(wrapper.get("button").classes()).toContain("text-gray-900");
+    expect(wrapper.get("button").classes()).toContain("bg-surface-muted");
+    expect(wrapper.get("button").classes()).toContain("text-foreground");
   });
 
   it("emits undefined when selecting the clear option", async () => {

@@ -100,7 +100,7 @@ defineExpose({
   <div
     role="listbox"
     :aria-label="i18n.global.t('editor.extensions.commands_menu.label')"
-    class="relative flex max-h-72 w-60 flex-col gap-1 overflow-x-hidden overflow-y-auto rounded-lg border bg-white p-1.5 shadow-md"
+    class="bg-surface relative flex max-h-72 w-60 flex-col gap-1 overflow-x-hidden overflow-y-auto rounded-lg border p-1.5 shadow-md"
   >
     <template v-if="displayItems.length">
       <button
@@ -110,19 +110,19 @@ defineExpose({
         type="button"
         role="option"
         :aria-selected="index === selectedIndex"
-        :class="{ 'bg-gray-100': index === selectedIndex }"
-        class="group flex w-full items-center gap-3 rounded p-1.5 transition-colors hover:bg-gray-100"
+        :class="{ 'bg-surface-muted': index === selectedIndex }"
+        class="group hover:bg-surface-muted flex w-full items-center gap-3 rounded-sm p-1.5 transition-colors"
         @click="handleSelectItem(index)"
       >
         <div
-          class="size-6 flex-none rounded bg-gray-100 p-1 group-hover:bg-white"
-          :class="{ '!bg-white': index === selectedIndex }"
+          class="group-hover:bg-surface bg-surface-muted size-6 flex-none rounded-sm p-1"
+          :class="{ '!bg-surface': index === selectedIndex }"
         >
           <component :is="item.icon" class="size-full" />
         </div>
         <div
-          class="min-w-0 flex-1 shrink text-left text-sm text-gray-600 group-hover:font-medium group-hover:text-gray-900"
-          :class="{ 'font-medium text-gray-900': index === selectedIndex }"
+          class="text-foreground-secondary group-hover:text-foreground min-w-0 flex-1 shrink text-left text-sm group-hover:font-medium"
+          :class="{ 'text-foreground font-medium': index === selectedIndex }"
         >
           {{ i18n.global.t(item.title) }}
         </div>
@@ -130,7 +130,7 @@ defineExpose({
     </template>
     <div
       v-else
-      class="flex items-center justify-center p-1 text-sm text-gray-600"
+      class="text-foreground-secondary flex items-center justify-center p-1 text-sm"
     >
       <span>
         {{ i18n.global.t("editor.extensions.commands_menu.no_results") }}

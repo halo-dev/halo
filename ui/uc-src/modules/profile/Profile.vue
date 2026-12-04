@@ -4,6 +4,7 @@ import {
   VDropdown,
   VDropdownItem,
   VLoading,
+  VPageShell,
   VTabbar,
 } from "@halo-dev/components";
 import { stores, type UserProfileTab } from "@halo-dev/ui-shared";
@@ -130,54 +131,65 @@ const activeTab = useRouteQuery<string>("tab", tabs.value[0].id, {
     @close="passwordChangeModal = false"
   />
 
-  <header class="bg-white">
-    <div class="p-4">
-      <div class="flex items-center justify-between gap-4">
-        <div class="flex min-w-0 flex-row items-center gap-5">
-          <div class="group relative h-20 w-20 shrink-0">
-            <UserAvatar
-              :name="currentUser?.user.metadata.name"
-              is-current-user
-            />
-          </div>
-          <div class="min-w-0">
-            <h1 class="truncate text-lg font-bold text-gray-900">
-              {{ currentUser?.user.spec.displayName }}
-            </h1>
-            <span class="block truncate text-sm text-gray-600">
-              @{{ currentUser?.user.metadata.name }}
-            </span>
+  <VPageShell bleed>
+    <template #header>
+      <header class="bg-surface">
+        <div
+          class="px-[var(--ui-page-padding-inline)] py-[var(--ui-page-padding-block)]"
+        >
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex min-w-0 flex-row items-center gap-5">
+              <div class="group relative h-20 w-20 shrink-0">
+                <UserAvatar
+                  :name="currentUser?.user.metadata.name"
+                  is-current-user
+                />
+              </div>
+              <div class="min-w-0">
+                <h1 class="truncate text-lg font-bold text-gray-900">
+                  {{ currentUser?.user.spec.displayName }}
+                </h1>
+                <span class="block truncate text-sm text-gray-600">
+                  @{{ currentUser?.user.metadata.name }}
+                </span>
+              </div>
+            </div>
+            <div class="shrink-0">
+              <VDropdown>
+                <VButton color="neutral">
+                  {{ $t("core.common.buttons.edit") }}
+                </VButton>
+                <template #popper>
+                  <VDropdownItem @click="editingModal = true">
+                    {{ $t("core.uc_profile.actions.update_profile.title") }}
+                  </VDropdownItem>
+                  <VDropdownItem @click="passwordChangeModal = true">
+                    {{ changePasswordLabel }}
+                  </VDropdownItem>
+                </template>
+              </VDropdown>
+            </div>
           </div>
         </div>
-        <div class="shrink-0">
-          <VDropdown>
-            <VButton type="default">
-              {{ $t("core.common.buttons.edit") }}
-            </VButton>
-            <template #popper>
-              <VDropdownItem @click="editingModal = true">
-                {{ $t("core.uc_profile.actions.update_profile.title") }}
-              </VDropdownItem>
-              <VDropdownItem @click="passwordChangeModal = true">
-                {{ changePasswordLabel }}
-              </VDropdownItem>
-            </template>
-          </VDropdown>
+      </header>
+    </template>
+
+    <section class="bg-surface">
+      <div
+        class="px-[var(--ui-page-padding-inline)] py-[var(--ui-page-padding-block)]"
+      >
+        <VTabbar
+          v-model:active-id="activeTab"
+          :items="tabbarItems"
+          class="w-full"
+          variant="outline"
+        ></VTabbar>
+        <div class="mt-2">
+          <template v-for="tab in tabs" :key="tab.id">
+            <component :is="tab.component" v-if="activeTab === tab.id" />
+          </template>
         </div>
       </div>
-    </div>
-  </header>
-  <section class="bg-white p-4">
-    <VTabbar
-      v-model:active-id="activeTab"
-      :items="tabbarItems"
-      class="w-full"
-      type="outline"
-    ></VTabbar>
-    <div class="mt-2">
-      <template v-for="tab in tabs" :key="tab.id">
-        <component :is="tab.component" v-if="activeTab === tab.id" />
-      </template>
-    </div>
-  </section>
+    </section>
+  </VPageShell>
 </template>

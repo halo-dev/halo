@@ -84,19 +84,27 @@ const gap = computed(() => {
 </script>
 <template>
   <div class="flex flex-wrap" :style="{ gap: gap }">
-    <div
+    <button
       v-for="option in options"
       :key="String(option.value)"
-      class="group/item flex cursor-pointer flex-col items-center justify-center gap-2"
+      :aria-label="
+        renderType === 'color'
+          ? option.label || String(option.value)
+          : undefined
+      "
+      :aria-pressed="isSelected(option.value)"
+      class="group/item flex cursor-pointer flex-col items-center justify-center gap-2 border-0 bg-transparent p-0"
+      type="button"
       @click="handleSelect(option.value)"
     >
-      <div
+      <span
         class="border-2 p-0.5 transition-all duration-200"
         :class="[
           isSelected(option.value)
             ? 'border-primary shadow-md'
-            : 'border-transparent group-hover/item:border-gray-300 group-hover/item:shadow-xs',
+            : 'group-hover/item:border-input border-transparent group-hover/item:shadow-xs',
           renderType === 'color' ? 'rounded-full' : 'rounded-lg',
+          'inline-flex',
         ]"
       >
         <img
@@ -106,34 +114,34 @@ const gap = computed(() => {
           :style="{ height: size }"
           class="rounded-md object-cover"
         />
-        <div
+        <span
           v-if="renderType === 'color'"
           :style="{ backgroundColor: option.render, height: size, width: size }"
-          class="rounded-full"
-        ></div>
+          class="block rounded-full"
+        ></span>
         <span
           v-if="renderType === 'text'"
           class="flex items-center justify-center rounded-md p-1 text-base font-medium"
           :class="
             isSelected(option.value)
-              ? 'text-primary'
-              : 'text-gray-600 group-hover/item:text-gray-900'
+              ? 'text-primary-strong'
+              : 'text-foreground-secondary group-hover/item:text-foreground'
           "
         >
           {{ option.render || option.label || option.value }}
         </span>
-      </div>
-      <label
+      </span>
+      <span
         v-if="option.label && renderType !== 'text'"
         class="cursor-pointer text-sm transition-colors duration-200 select-none"
         :class="
           isSelected(option.value)
-            ? 'font-semibold text-gray-900'
-            : 'text-gray-500 group-hover/item:text-gray-700'
+            ? 'text-foreground font-semibold'
+            : 'text-foreground-muted group-hover/item:text-foreground-secondary'
         "
       >
         {{ option.label }}
-      </label>
-    </div>
+      </span>
+    </button>
   </div>
 </template>

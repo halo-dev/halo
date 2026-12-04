@@ -126,7 +126,7 @@ const editFormId = `icon-edit-form-${utils.id.uuid()}`;
       <button
         v-tooltip="$t('core.formkit.iconify.placeholder')"
         type="button"
-        class="inline-flex h-9 items-center justify-center rounded-lg border bg-white px-2 transition-all hover:bg-gray-50 hover:shadow active:bg-gray-100"
+        class="bg-surface rounded-base hover:bg-surface-subtle active:bg-surface-muted inline-flex h-[var(--ui-control-height-md)] items-center justify-center border px-2 transition-all hover:shadow"
         :aria-label="$t('core.formkit.iconify.placeholder')"
       >
         <div
@@ -147,7 +147,7 @@ const editFormId = `icon-edit-form-${utils.id.uuid()}`;
             v-html="sanitizedSvg"
           ></div>
         </div>
-        <div v-else class="text-sm text-gray-600">
+        <div v-else class="text-foreground-secondary text-sm">
           {{ $t("core.formkit.iconify.placeholder") }}
         </div>
       </button>
@@ -162,8 +162,8 @@ const editFormId = `icon-edit-form-${utils.id.uuid()}`;
             v-tooltip="$t('core.formkit.iconify.operations.edit')"
             type="button"
             :aria-label="$t('core.formkit.iconify.operations.edit')"
-            class="text-gray-500 opacity-0 transition-all group-hover/iconify-input:opacity-100 hover:text-gray-900"
-            :class="{ '!text-gray-900 !opacity-100': open }"
+            class="text-foreground-muted hover:text-foreground opacity-0 transition-all group-hover/iconify-input:opacity-100"
+            :class="{ '!text-foreground !opacity-100': open }"
           >
             <RiCodeSSlashLine />
           </button>
@@ -199,7 +199,7 @@ const editFormId = `icon-edit-form-${utils.id.uuid()}`;
               ></FormKit>
             </FormKit>
             <div class="mt-4">
-              <VButton type="secondary" @click="$formkit.submit(editFormId)">
+              <VButton color="primary" @click="$formkit.submit(editFormId)">
                 {{ $t("core.common.buttons.save") }}
               </VButton>
             </div>
@@ -211,7 +211,7 @@ const editFormId = `icon-edit-form-${utils.id.uuid()}`;
         v-tooltip="$t('core.common.buttons.delete')"
         type="button"
         :aria-label="$t('core.common.buttons.delete')"
-        class="text-gray-500 opacity-0 transition-all group-hover/iconify-input:opacity-100 hover:text-gray-900"
+        class="text-foreground-muted hover:text-foreground opacity-0 transition-all group-hover/iconify-input:opacity-100"
         @click="context.node.input(undefined)"
       >
         <IconClose />

@@ -157,7 +157,7 @@ function onDraftClear() {
 }
 
 const footerButtonClasses =
-  "rounded py-1 text-sm text-gray-500 transition-colors hover:text-gray-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary";
+  "rounded-base py-1 text-sm text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 </script>
 
 <template>
@@ -217,7 +217,7 @@ const footerButtonClasses =
       />
       <div
         v-if="mode === 'datetime-range'"
-        class="flex items-center justify-between gap-2 border-t border-gray-100 px-3 py-2"
+        class="border-border flex items-center justify-between gap-2 border-t px-3 py-2"
       >
         <button
           type="button"
@@ -228,7 +228,7 @@ const footerButtonClasses =
         </button>
         <button
           type="button"
-          class="bg-primary hover:bg-primary/90 focus-visible:ring-primary rounded px-3 py-1.5 text-sm font-medium text-white transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-60"
+          class="bg-primary hover:bg-primary-hover focus-visible:ring-ring text-primary-foreground rounded-base px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-60"
           :disabled="hasPartialDraft"
           @click="onConfirm"
         >

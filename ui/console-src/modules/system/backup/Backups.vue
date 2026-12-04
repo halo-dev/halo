@@ -5,6 +5,7 @@ import {
   VButton,
   VCard,
   VLoading,
+  VPageShell,
   VPageHeader,
   VTabbar,
 } from "@halo-dev/components";
@@ -65,21 +66,23 @@ onMounted(async () => {
 </script>
 
 <template>
-  <VPageHeader :title="$t('core.backup.title')">
-    <template #icon>
-      <IconServerLine />
-    </template>
-    <template #actions>
-      <VButton type="secondary" @click="createModalVisible = true">
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.backup.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconServerLine />
         </template>
-        {{ $t("core.backup.operations.create.button") }}
-      </VButton>
+        <template #actions>
+          <VButton color="primary" @click="createModalVisible = true">
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.backup.operations.create.button") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #header>
         <VTabbar
@@ -87,16 +90,16 @@ onMounted(async () => {
           :items="tabs.map((item) => ({ id: item.id, label: item.label }))"
           flush
           class="w-full"
-          type="outline"
+          variant="outline"
         ></VTabbar>
       </template>
-      <div class="bg-white">
+      <div class="bg-surface">
         <template v-for="tab in tabs" :key="tab.id">
           <component :is="tab.component" v-if="activeTab === tab.id" />
         </template>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
   <BackupCreateModal
     v-if="createModalVisible"
     @close="createModalVisible = false"

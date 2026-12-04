@@ -297,8 +297,14 @@ async function slugUniqueValidation(node: FormKitNode) {
               }"
             >
               <template #suffix>
-                <div
+                <button
                   v-tooltip="
+                    $t(
+                      'core.post_category.editing_modal.fields.slug.refresh_message'
+                    )
+                  "
+                  type="button"
+                  :aria-label="
                     $t(
                       'core.post_category.editing_modal.fields.slug.refresh_message'
                     )
@@ -309,7 +315,7 @@ async function slugUniqueValidation(node: FormKitNode) {
                   <IconRefreshLine
                     class="h-4 w-4 text-gray-500 group-hover:text-gray-700"
                   />
-                </div>
+                </button>
               </template>
             </FormKit>
             <FormKit
@@ -429,7 +435,7 @@ async function slugUniqueValidation(node: FormKitNode) {
           <SubmitButton
             :loading="saving && !keepAddingSubmit"
             :disabled="saving && keepAddingSubmit"
-            type="secondary"
+            color="primary"
             :text="$t('core.common.buttons.submit')"
             @submit="handleSubmit"
           >
@@ -444,7 +450,7 @@ async function slugUniqueValidation(node: FormKitNode) {
           </VButton>
         </VSpace>
         <VButton @click="modal?.close()">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </div>
     </template>

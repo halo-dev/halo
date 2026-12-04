@@ -169,47 +169,58 @@ const handleScrollIntoView = () => {
   <VPopover v-model:open="isFocus" :offset="0" match-trigger-width>
     <div class="relative inline-block w-full" @keydown="handleOptionKeydown">
       <div class="h-8">
-        <div
-          class="select-input box-border grid size-full cursor-pointer items-center rounded-md px-3 text-sm"
+        <span class="absolute top-0 bottom-0 left-3">
+          <input
+            ref="inputRef"
+            v-model="inputValue"
+            class="m-0 h-full cursor-auto appearance-none border-none bg-transparent p-0 ps-0 pe-0 outline-hidden"
+            :placeholder="isFocus ? displayLabel : ''"
+            @blur="handleInputBlur"
+            @click.stop
+            @focus="handleInputFocus"
+          />
+        </span>
+        <button
+          class="select-input box-border grid size-full cursor-pointer items-center rounded-md px-3 text-left text-sm"
           :class="{
-            'bg-white': isFocus,
+            'bg-surface': isFocus,
             'border-[1px]': isFocus,
           }"
+          :aria-expanded="isFocus"
+          aria-haspopup="listbox"
+          tabindex="-1"
+          type="button"
           @click.stop="inputRef?.focus()"
         >
-          <span class="absolute top-0 bottom-0">
-            <input
-              ref="inputRef"
-              v-model="inputValue"
-              class="m-0 h-full cursor-auto appearance-none border-none bg-transparent p-0 ps-0 pe-0 outline-hidden"
-              :placeholder="isFocus ? displayLabel : ''"
-              @focus="handleInputFocus"
-              @blur="handleInputBlur"
-            />
-          </span>
           <span v-show="!isFocus" class="text-sm text-ellipsis">
             {{ displayLabel }}
           </span>
-          <span class="justify-self-end" @click="inputRef?.focus()">
+          <span class="justify-self-end" aria-hidden="true">
             <MingcuteDownLine />
           </span>
-        </div>
+        </button>
       </div>
     </div>
 
     <template #content>
-      <div class="bg-white">
-        <div ref="select" class="select max-h-64 cursor-pointer p-1">
+      <div class="bg-surface">
+        <div
+          ref="select"
+          class="select max-h-64 cursor-pointer overflow-hidden overflow-y-auto p-1"
+          role="listbox"
+        >
           <template v-if="filterOptions && filterOptions.length > 0">
             <div
               v-for="(option, index) in filterOptions"
               :key="option.value"
               :index="index"
-              class="flex h-8 w-full items-center rounded-md px-3 py-1 text-base hover:bg-zinc-100"
+              :aria-selected="option.value === value"
+              class="hover:bg-surface-subtle flex h-8 w-full items-center rounded-md px-3 py-1 text-base"
               :class="{
-                'bg-zinc-200': option.value === value,
-                'bg-zinc-100': selectedIndex === index,
+                'bg-surface-muted': option.value === value,
+                'bg-surface-subtle': selectedIndex === index,
               }"
+              role="option"
               @mousedown="handleSelectOption(option)"
             >
               <span class="flex-1 text-sm text-ellipsis">

@@ -1,13 +1,17 @@
 .halo-rich-text-editor {
   .has-node-selected {
     &.code-node {
-      border-color: rgba(47, 142, 244);
+      border-color: var(--ui-color-ring);
     }
   }
 
   .ProseMirror-selectednode {
-    background-color: rgba(47, 142, 244, 0.1);
-    border-radius: 4px;
+    background-color: color-mix(
+      in oklab,
+      var(--ui-color-ring) 10%,
+      transparent
+    );
+    border-radius: var(--ui-radius-sm);
 
     & {
       &.code-node,
@@ -15,14 +19,15 @@
       iframe,
       video,
       audio {
-        border-color: rgba(47, 142, 244);
+        border-color: var(--ui-color-ring);
         background-color: transparent;
       }
     }
   }
 
   [data-node-view-wrapper].ProseMirror-selectednode {
-    outline: 2px solid rgba(47, 142, 244);
-    box-shadow: 0 0 0 3px rgba(47, 142, 244, 0.14);
+    outline: 2px solid var(--ui-color-ring);
+    box-shadow: 0 0 0 3px
+      color-mix(in oklab, var(--ui-color-ring) 14%, transparent);
   }
 }

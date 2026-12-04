@@ -158,6 +158,11 @@ function handleMoveWidget(widget: SimpleWidget, direction: -1 | 1) {
                 <ActionButton
                   v-if="index > 0"
                   class="bg-gray-200"
+                  :aria-label="
+                    $t(
+                      'core.dashboard.widgets.presets.stack.config_modal.operations.move_up.label'
+                    )
+                  "
                   @click="handleMoveWidget(widget, -1)"
                 >
                   <IconArrowUpLine class="text-gray-600" />
@@ -165,6 +170,11 @@ function handleMoveWidget(widget: SimpleWidget, direction: -1 | 1) {
                 <ActionButton
                   v-if="index < (widgets?.length || 0) - 1"
                   class="bg-gray-200"
+                  :aria-label="
+                    $t(
+                      'core.dashboard.widgets.presets.stack.config_modal.operations.move_down.label'
+                    )
+                  "
                   @click="handleMoveWidget(widget, 1)"
                 >
                   <IconArrowDownLine class="text-gray-600" />
@@ -184,7 +194,7 @@ function handleMoveWidget(widget: SimpleWidget, direction: -1 | 1) {
     <template #footer>
       <VSpace>
         <VButton
-          type="secondary"
+          color="primary"
           @click="$formkit.submit('stack-widget-config-form')"
         >
           {{ $t("core.common.buttons.save") }}

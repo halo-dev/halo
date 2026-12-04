@@ -171,7 +171,7 @@ useQuery({
       </VAlert>
     </div>
     <div v-if="showUploader" class="flex flex-col px-4 pb-3">
-      <VTabs v-model:active-id="activeTabId" type="pills">
+      <VTabs v-model:active-id="activeTabId" variant="pills">
         <VTabItem
           id="local"
           :label="$t('core.backup.restore.tabs.local.label')"
@@ -225,7 +225,7 @@ useQuery({
           <div class="pt-5">
             <VButton
               :loading="downloading"
-              type="secondary"
+              color="primary"
               @click="$formkit.submit('restore-remote-download-form')"
             >
               {{ $t("core.backup.operations.remote_download.button") }}
@@ -237,41 +237,46 @@ useQuery({
           :label="$t('core.backup.restore.tabs.backup.label')"
         >
           <VLoading v-if="isLoadingBackupFiles" />
-          <VEntityContainer v-else-if="backupFiles?.length">
-            <VEntity
-              v-for="backupFile in backupFiles"
-              :key="backupFile.filename"
-            >
-              <template #start>
-                <VEntityField
-                  :title="backupFile.filename"
-                  :description="prettyBytes(backupFile.size || 0)"
-                >
-                </VEntityField>
-              </template>
-              <template #end>
-                <VEntityField v-if="backupFile.lastModifiedTime">
-                  <template #description>
-                    <span class="truncate text-xs text-gray-500 tabular-nums">
-                      {{ utils.date.format(backupFile.lastModifiedTime) }}
-                    </span>
-                  </template>
-                </VEntityField>
-                <VEntityField v-permission="['system:migrations:manage']">
-                  <template #description>
-                    <VButton
-                      size="sm"
-                      @click="handleRestoreFromBackup(backupFile)"
-                    >
-                      {{
-                        $t("core.backup.operations.restore_by_backup.button")
-                      }}
-                    </VButton>
-                  </template>
-                </VEntityField>
-              </template>
-            </VEntity>
-          </VEntityContainer>
+          <div
+            v-else-if="backupFiles?.length"
+            class="rounded-base overflow-hidden border"
+          >
+            <VEntityContainer>
+              <VEntity
+                v-for="backupFile in backupFiles"
+                :key="backupFile.filename"
+              >
+                <template #start>
+                  <VEntityField
+                    :title="backupFile.filename"
+                    :description="prettyBytes(backupFile.size || 0)"
+                  >
+                  </VEntityField>
+                </template>
+                <template #end>
+                  <VEntityField v-if="backupFile.lastModifiedTime">
+                    <template #description>
+                      <span class="truncate text-xs text-gray-500 tabular-nums">
+                        {{ utils.date.format(backupFile.lastModifiedTime) }}
+                      </span>
+                    </template>
+                  </VEntityField>
+                  <VEntityField v-permission="['system:migrations:manage']">
+                    <template #description>
+                      <VButton
+                        size="sm"
+                        @click="handleRestoreFromBackup(backupFile)"
+                      >
+                        {{
+                          $t("core.backup.operations.restore_by_backup.button")
+                        }}
+                      </VButton>
+                    </template>
+                  </VEntityField>
+                </template>
+              </VEntity>
+            </VEntityContainer>
+          </div>
 
           <VEmpty
             v-else
@@ -330,13 +335,13 @@ useQuery({
       <VSpace>
         <SubmitButton
           :loading="isRestoring"
-          type="secondary"
+          color="primary"
           :text="$t('core.common.buttons.submit')"
           @submit="$formkit.submit('restore-backup-password-form')"
         >
         </SubmitButton>
         <VButton @click="restoreTarget = undefined">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </VSpace>
     </template>

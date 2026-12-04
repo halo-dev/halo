@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { inject, ref, useSlots, watch } from "vue";
+import { computed, inject, ref, useSlots, watch } from "vue";
 import { IconArrowRight } from "../../icons/icons";
+import { useComponentsI18n } from "../../locales";
 import { menuContextKey } from "./context";
 
 const props = withDefaults(
@@ -8,11 +9,13 @@ const props = withDefaults(
     id?: string;
     title?: string;
     active?: boolean;
+    manualExpand?: boolean;
   }>(),
   {
     id: "",
     title: "",
     active: false,
+    manualExpand: false,
   }
 );
 
@@ -24,12 +27,39 @@ const slots = useSlots();
 
 const open = ref(false);
 
+const userCollapsed = ref(false);
+
+const { t } = useComponentsI18n();
+
 const menu = inject(menuContextKey, undefined);
 
+const activeDescendant = computed(() => {
+  if (!props.id) {
+    return false;
+  }
+  const prefix = `${props.id}/`;
+  return (menu?.openIds.value ?? []).some((id) => id.startsWith(prefix));
+});
+
+const autoExpanded = computed(
+  () =>
+    activeDescendant.value ||
+    ((menu?.openIds.value?.includes(props.id) ?? false) && !props.manualExpand)
+);
+
 watch(
-  () => menu?.openIds.value?.includes(props.id) ?? false,
-  (matched) => {
-    if (matched) {
+  [() => menu?.openIds.value?.includes(props.id) ?? false, activeDescendant],
+  ([, hasActiveDescendant]) => {
+    if (!autoExpanded.value) {
+      userCollapsed.value = false;
+      return;
+    }
+
+    if (hasActiveDescendant) {
+      userCollapsed.value = false;
+    }
+
+    if (!userCollapsed.value) {
       open.value = true;
     }
   },
@@ -37,7 +67,7 @@ watch(
 );
 
 function handleClick() {
-  if (!open.value) {
+  if (!props.manualExpand && !open.value) {
     handleExpand();
   }
   emit("select", props.id);
@@ -46,6 +76,16 @@ function handleClick() {
 function handleExpand() {
   if (slots.default) {
     open.value = !open.value;
+    if (open.value) {
+      userCollapsed.value = false;
+    }
+  }
+}
+
+function handleDoubleClick() {
+  if (props.manualExpand || open.value) {
+    handleExpand();
+    userCollapsed.value = !open.value && autoExpanded.value;
   }
 }
 </script>
@@ -61,8 +101,12 @@ function handleExpand() {
     @keydown.enter.stop.prevent="handleClick"
     @keydown.space.stop.prevent="handleClick"
   >
-    <div :class="{ active }" class="menu-item-title">
-      <span v-if="$slots.icon" class="menu-icon mr-2.5 self-center">
+    <div
+      :class="{ active }"
+      class="menu-item-title"
+      @dblclick="handleDoubleClick"
+    >
+      <span v-if="$slots.icon" class="menu-icon self-center">
         <slot name="icon" />
       </span>
       <span
@@ -71,14 +115,19 @@ function handleExpand() {
       >
         {{ title }}
       </span>
-      <span
+      <button
         v-if="$slots.default"
+        type="button"
+        :aria-expanded="open"
+        :aria-label="open ? t('common.collapse') : t('common.expand')"
         :class="{ open }"
-        class="menu-icon-collapse self-center transition-all"
+        class="menu-icon-collapse inline-flex items-center justify-center self-center leading-none transition-all"
         @click.stop="handleExpand"
+        @dblclick.stop
+        @keydown.stop
       >
         <IconArrowRight aria-hidden="true" />
-      </span>
+      </button>
     </div>
 
     <Transition name="submenus-show">
@@ -93,15 +142,29 @@ function handleExpand() {
 @reference "../../styles/tailwind.css";
 
 .menu-item {
-  @apply cursor-pointer;
+  --menu-icon-size: calc(var(--ui-control-font-size-md) * 1.2);
+  --menu-icon-gap: 0.625rem;
+  --menu-item-padding-x: 0.5rem;
+
+  @apply cursor-pointer outline-hidden;
+
+  &:focus-visible .menu-item-title {
+    outline: 2px solid var(--ui-color-primary);
+    outline-offset: -2px;
+  }
 }
 
 .menu-item-title {
-  @apply rounded-base relative flex px-2 py-[0.4rem] text-base font-normal transition-all select-none;
+  @apply rounded-base relative flex font-normal transition-all select-none;
+
+  padding-inline: var(--menu-item-padding-x);
+  min-height: var(--ui-control-height-md);
+  font-size: var(--ui-control-font-size-md);
+  line-height: var(--ui-control-line-height-md);
 
   &:hover,
   &.active {
-    @apply bg-gray-100 font-medium;
+    @apply bg-surface-muted font-medium;
   }
 
   &.active::after {
@@ -111,17 +174,34 @@ function handleExpand() {
     width: 3px;
     height: 26px;
     content: "";
-    background: theme("colors.secondary");
-    border-radius: 6px;
+    background: var(--ui-color-neutral);
+    border-radius: var(--ui-radius-md);
   }
 }
 
+.menu-icon {
+  @apply shrink-0 self-center;
+
+  width: var(--menu-icon-size);
+  margin-right: var(--menu-icon-gap);
+}
+
 .menu-icon-collapse {
-  @apply rounded-full p-0.5 group-hover:bg-gray-200;
+  @apply group-hover:bg-border cursor-pointer rounded-full p-0.5;
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-color-primary);
+    outline-offset: 1px;
+  }
+
+  &:active {
+    @apply bg-border-strong;
+    scale: 0.85;
+  }
 
   &.open {
-    @apply bg-gray-200;
-    transform: rotate(90deg);
+    @apply bg-border;
+    rotate: 90deg;
   }
 }
 
@@ -150,12 +230,21 @@ function handleExpand() {
 .sub-menu-items {
   @apply my-1;
 
-  /* Align child labels with the parent label text: px-2 + icon (1.2em) + mr-2.5,
-     minus this row's own p-1.5. */
-  padding-left: calc(0.5rem + 1.2rem + 0.625rem - 0.375rem);
+  /* Align child icons with the parent label text: parent padding + icon + gap,
+     minus this row's own padding. */
+  padding-left: calc(
+    var(--menu-item-padding-x) + var(--menu-icon-size) + var(--menu-icon-gap) -
+      0.375rem
+  );
+
+  .menu-item {
+    --menu-item-padding-x: 0.375rem;
+  }
 
   .menu-item-title {
-    @apply p-1.5 text-sm;
+    min-height: var(--ui-control-height-sm);
+    font-size: var(--ui-control-font-size-md);
+    line-height: var(--ui-control-line-height-md);
   }
 }
 </style>

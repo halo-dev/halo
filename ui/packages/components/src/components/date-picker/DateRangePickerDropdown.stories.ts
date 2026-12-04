@@ -42,13 +42,13 @@ const meta = {
             <template #trigger="{ open }">
               <button
                 type="button"
-                class="flex h-9 w-full items-center justify-between gap-2 rounded-base border border-gray-300 bg-white px-3 text-sm text-gray-900 transition-colors hover:border-gray-400 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary"
+                class="flex h-9 w-full items-center justify-between gap-2 rounded-base border border-border-strong bg-surface px-3 text-sm text-foreground transition-colors hover:border-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
                 :class="open ? 'border-primary' : ''"
               >
-                <span class="truncate" :class="displayValue ? '' : 'text-gray-400'">
+                <span class="truncate" :class="displayValue ? '' : 'text-foreground-subtle'">
                   {{ displayValue ?? "Select date range" }}
                 </span>
-                <IconCalendar class="h-4 w-4 shrink-0 text-gray-400" />
+                <IconCalendar class="h-4 w-4 shrink-0 text-foreground-subtle" />
               </button>
             </template>
           </VDateRangePickerDropdown>

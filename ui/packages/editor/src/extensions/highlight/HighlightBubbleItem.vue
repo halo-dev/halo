@@ -40,8 +40,9 @@ function handleUnsetColor() {
     </BubbleButton>
     <template #prefix>
       <div class="p-1">
-        <div
-          class="flex cursor-pointer items-center gap-2 rounded p-1 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+        <button
+          class="text-foreground-secondary hover:bg-surface-muted hover:text-foreground flex w-full cursor-pointer items-center gap-2 rounded-sm p-1 text-xs"
+          type="button"
           @click="handleUnsetColor"
         >
           <div class="inline-flex items-center gap-2">
@@ -50,21 +51,22 @@ function handleUnsetColor() {
               {{ i18n.global.t("editor.extensions.highlight.unset") }}
             </span>
           </div>
-        </div>
+        </button>
       </div>
       <div class="p-1">
-        <div
-          class="flex cursor-pointer items-center gap-2 rounded p-1 hover:bg-gray-100"
+        <button
+          class="hover:bg-surface-muted flex w-full cursor-pointer items-center gap-2 rounded-sm p-1"
+          type="button"
           @click="handleSetColor()"
         >
           <div
-            class="size-5 cursor-pointer rounded-xs ring-gray-300 ring-offset-1 hover:ring-1"
+            class="ring-offset-surface ring-border size-5 cursor-pointer rounded-xs ring-offset-1 hover:ring-1"
             :style="{ 'background-color': '#fff8c5' }"
           ></div>
-          <span class="text-xs text-gray-600">
+          <span class="text-foreground-secondary text-xs">
             {{ i18n.global.t("editor.common.button.restore_default") }}
           </span>
-        </div>
+        </button>
       </div>
     </template>
   </ColorPickerDropdown>

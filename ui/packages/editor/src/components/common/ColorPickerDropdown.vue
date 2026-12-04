@@ -73,14 +73,17 @@ function onColorChange(color: Payload) {
     <template #content>
       <slot name="prefix" />
       <div class="grid grid-cols-9 gap-1.5 p-2 pt-1">
-        <div
+        <button
           v-for="item in getColors()"
           :key="item.color"
           :style="{ backgroundColor: item.color }"
-          class="size-5 cursor-pointer rounded-xs ring-gray-300 ring-offset-1 hover:ring-1"
+          :aria-label="item.name"
+          :aria-pressed="modelValue === item.color"
+          class="ring-offset-surface ring-border size-5 cursor-pointer rounded-xs ring-offset-1 hover:ring-1"
           :title="item.name"
+          type="button"
           @click="handleSetColor(item.color)"
-        ></div>
+        ></button>
       </div>
 
       <VPopover
@@ -91,7 +94,7 @@ function onColorChange(color: Payload) {
       >
         <div class="p-1">
           <div
-            class="flex cursor-pointer items-center justify-between rounded p-1 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+            class="text-foreground-secondary hover:bg-surface-muted hover:text-foreground flex cursor-pointer items-center justify-between rounded-sm p-1 text-xs"
           >
             <div class="inline-flex items-center gap-2">
               <MingcutePaletteLine />
