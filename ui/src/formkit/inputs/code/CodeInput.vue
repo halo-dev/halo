@@ -52,7 +52,7 @@ const editorHeight = computed(() => {
         :class="{ 'bg-surface !fixed inset-0 z-[99999] !block': fullscreen }"
         class="group relative h-[var(--ui-control-height-md)] w-full"
       >
-        <VPageHeader v-if="fullscreen" :title="context.label" class="border-b">
+        <VPageHeader v-if="fullscreen" :title="context.label">
           <template #actions>
             <VButton @click="fullscreen = false">
               {{ $t("core.formkit.code.fullscreen.exit") }}
