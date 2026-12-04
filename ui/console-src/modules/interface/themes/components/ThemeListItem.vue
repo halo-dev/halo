@@ -192,12 +192,13 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="inline-flex items-center gap-2">
-            <div
-              class="text-foreground hover:text-foreground-secondary relative block cursor-pointer text-sm font-medium transition-all hover:underline sm:text-base"
+            <button
+              type="button"
+              class="text-foreground hover:text-foreground-secondary focus-visible:ring-ring relative block cursor-pointer text-left text-sm font-medium transition-all hover:underline focus-visible:ring-2 focus-visible:outline-hidden sm:text-base"
               @click="emit('select', theme)"
             >
               {{ theme.spec.displayName }}
-            </div>
+            </button>
             <span class="text-foreground-muted text-xs sm:text-sm">
               {{ theme.spec.version }}
             </span>

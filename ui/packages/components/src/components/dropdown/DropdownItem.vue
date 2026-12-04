@@ -128,18 +128,20 @@ function onNestedTriggerKeydown(event: KeyboardEvent) {
     </div>
   </DropdownMenuItem>
 
-  <div
+  <button
     v-else
     v-bind="$attrs"
     :aria-disabled="disabled ? 'true' : undefined"
-    class="dropdown-item-wrapper"
+    class="dropdown-item-wrapper text-left"
     :class="[
       `dropdown-item-wrapper--${type}`,
       { [`dropdown-item-wrapper--${type}--selected`]: selected },
       { 'dropdown-item-wrapper--disabled': disabled },
     ]"
-    role="button"
+    :disabled="disabled"
+    :role="itemRole"
     :tabindex="disabled ? -1 : 0"
+    type="button"
     @click="onClick"
   >
     <div class="flex items-center gap-3">
@@ -149,7 +151,7 @@ function onNestedTriggerKeydown(event: KeyboardEvent) {
     </div>
 
     <slot name="suffix-icon"></slot>
-  </div>
+  </button>
 </template>
 
 <style>

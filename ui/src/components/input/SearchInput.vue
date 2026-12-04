@@ -53,14 +53,17 @@ function onInput(value?: unknown) {
     @keyup.enter="onKeywordChange"
   >
     <template v-if="modelValue" #suffix>
-      <div
+      <button
+        :aria-label="$t('core.common.buttons.clear')"
         class="group bg-surface flex h-full cursor-pointer items-center px-2 transition-all hover:bg-gray-50"
+        type="button"
         @click="handleReset"
       >
         <IconCloseCircle
+          aria-hidden="true"
           class="h-4 w-4 text-gray-500 group-hover:text-gray-700"
         />
-      </div>
+      </button>
     </template>
   </FormKit>
 </template>

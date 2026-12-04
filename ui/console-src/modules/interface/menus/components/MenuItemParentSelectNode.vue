@@ -31,6 +31,9 @@ function getMenuItemLabel(menuItem: MenuItem) {
       :class="{
         'bg-surface-muted': selectedName === menuItem.metadata.name,
       }"
+      :aria-current="
+        selectedName === menuItem.metadata.name ? 'true' : undefined
+      "
       @click="emit('select', menuItem.metadata.name)"
     >
       <span class="text-foreground-secondary flex-1 truncate text-xs">

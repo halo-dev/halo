@@ -2,6 +2,7 @@
 import {
   IconRiPencilFill,
   VAlert,
+  VButton,
   VDescriptionItem,
 } from "@halo-dev/components";
 import { stores } from "@halo-dev/ui-shared";
@@ -37,10 +38,17 @@ const showExternalUrlForm = ref(false);
       <span v-else>
         {{ $t("core.overview.fields_values.external_url.not_setup") }}
       </span>
-      <IconRiPencilFill
-        class="text-foreground-muted hover:text-foreground cursor-pointer text-sm"
+      <VButton
+        size="xs"
+        variant="ghost"
+        shape="circle"
+        :label="$t('core.common.buttons.edit')"
         @click="showExternalUrlForm = true"
-      />
+      >
+        <template #icon>
+          <IconRiPencilFill />
+        </template>
+      </VButton>
     </div>
     <ExternalUrlForm v-else @close="showExternalUrlForm = false" />
     <VAlert

@@ -192,6 +192,7 @@ watch([() => props.page, totalPages], clampPage);
           :aria-label="prevLabelText"
           :disabled="!hasPrevious"
           class="pagination__btn pagination__btn--prev"
+          type="button"
           @click="previous"
         >
           <IconArrowLeft aria-hidden="true" />
@@ -200,6 +201,7 @@ watch([() => props.page, totalPages], clampPage);
           :aria-label="nextLabelText"
           :disabled="!hasNext"
           class="pagination__btn pagination__btn--next"
+          type="button"
           @click="next"
         >
           <IconArrowRight aria-hidden="true" />
