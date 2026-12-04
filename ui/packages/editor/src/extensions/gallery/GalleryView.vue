@@ -238,7 +238,7 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
 <template>
   <node-view-wrapper
     as="div"
-    class="mt-2 p-0.5"
+    class="mt-2 mb-4 p-0.5"
     :class="{
       'ring-primary rounded-md ring-2': selected,
     }"

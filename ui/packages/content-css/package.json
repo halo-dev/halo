@@ -1,0 +1,41 @@
+{
+  "name": "@halo-dev/content-css",
+  "version": "2.28.0",
+  "description": "Halo content typography for rich text rendered outside the editor",
+  "keywords": [
+    "@halo-dev/content-css",
+    "css",
+    "halo",
+    "halo-content",
+    "markdown",
+    "rich-text"
+  ],
+  "homepage": "https://github.com/halo-dev/halo/tree/main/ui/packages/content-css#readme",
+  "bugs": {
+    "url": "https://github.com/halo-dev/halo/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "@halo-dev",
+    "url": "https://github.com/halo-dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/halo-dev/halo.git",
+    "directory": "ui/packages/content-css"
+  },
+  "style": "./src/content.css",
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/content.css",
+    "./content.css": "./src/content.css",
+    "./tokens.css": "./src/tokens.css",
+    "./tokens-dark.css": "./src/tokens-dark.css",
+    "./presets/halo-ui.css": "./src/presets/halo-ui.css",
+    "./package.json": "./package.json"
+  }
+}
