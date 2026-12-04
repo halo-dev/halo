@@ -211,7 +211,7 @@ watch(
     <template #header>
       <VPageHeader :title="$t('core.deleted_post.title')">
         <template #icon>
-          <IconDeleteBin class="text-green-600" />
+          <IconDeleteBin class="text-success-strong" />
         </template>
         <template #actions>
           <VButton :route="{ name: 'Posts' }" size="sm">
@@ -338,25 +338,25 @@ watch(
                     <VSpace wrap :spacing="[10, 4]">
                       <p
                         v-if="post.categories.length"
-                        class="inline-flex flex-wrap gap-1 text-xs text-gray-500"
+                        class="text-foreground-muted inline-flex flex-wrap gap-1 text-xs"
                       >
                         {{ $t("core.post.list.fields.categories") }}
                         <span
                           v-for="(category, categoryIndex) in post.categories"
                           :key="categoryIndex"
-                          class="cursor-pointer hover:text-gray-900"
+                          class="hover:text-foreground cursor-pointer"
                         >
                           {{ category.spec.displayName }}
                         </span>
                       </p>
-                      <span class="text-xs text-gray-500">
+                      <span class="text-foreground-muted text-xs">
                         {{
                           $t("core.post.list.fields.visits", {
                             visits: post.stats.visit,
                           })
                         }}
                       </span>
-                      <span class="text-xs text-gray-500">
+                      <span class="text-foreground-muted text-xs">
                         {{
                           $t("core.post.list.fields.comments", {
                             comments: post.stats.totalComment || 0,

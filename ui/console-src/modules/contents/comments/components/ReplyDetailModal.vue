@@ -234,7 +234,7 @@ const replyEditingModalVisible = ref(false);
                 ),
                 html: true,
               }"
-              class="bg-surface-muted text-foreground-secondary hover:text-foreground mr-1 inline-flex cursor-pointer flex-row items-center gap-1 rounded px-1 py-0.5 text-xs font-medium hover:underline"
+              class="bg-surface-muted text-foreground-secondary hover:text-foreground mr-1 inline-flex cursor-pointer flex-row items-center gap-1 rounded-sm px-1 py-0.5 text-xs font-medium hover:underline"
             >
               <IconReplyLine />
               <span>{{ quoteReply.owner.displayName }}</span> </span

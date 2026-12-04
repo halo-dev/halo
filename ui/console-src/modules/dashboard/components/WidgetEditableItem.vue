@@ -60,7 +60,7 @@ function handleSaveConfig(config: Record<string, unknown>) {
       @update:config="handleSaveConfig"
     />
     <div
-      class="pointer-events-none absolute top-0 right-0 z-[100] inline-flex h-8 items-center overflow-hidden rounded-tr-lg bg-gray-100 opacity-0 transition-opacity group-hover/grid-item:pointer-events-auto group-hover/grid-item:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100"
+      class="bg-surface-muted pointer-events-none absolute top-0 right-0 z-[100] inline-flex h-8 items-center overflow-hidden rounded-tr-lg opacity-0 transition-opacity group-hover/grid-item:pointer-events-auto group-hover/grid-item:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100"
     >
       <ActionButton
         v-if="widgetDefinition?.configFormKitSchema"
@@ -71,7 +71,7 @@ function handleSaveConfig(config: Record<string, unknown>) {
         <IconSettings />
       </ActionButton>
       <ActionButton
-        class="bg-red-500"
+        class="bg-danger"
         :aria-label="$t('core.common.buttons.remove')"
         @click="emit('remove')"
       >

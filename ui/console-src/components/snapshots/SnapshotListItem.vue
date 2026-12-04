@@ -99,7 +99,7 @@ const snapshotLabel = computed(() => {
 <template>
   <div
     class="group relative flex flex-col gap-5 p-4"
-    :class="{ 'bg-gray-50': isSelected }"
+    :class="{ 'bg-surface-subtle': isSelected }"
   >
     <button
       type="button"
@@ -144,7 +144,7 @@ const snapshotLabel = computed(() => {
     <div
       class="pointer-events-none relative z-10 flex h-6 items-end justify-between gap-2"
     >
-      <div class="flex-1 truncate text-xs text-gray-600">
+      <div class="text-foreground-muted flex-1 truncate text-xs">
         {{ snapshot.spec.owner }}
       </div>
       <div

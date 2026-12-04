@@ -74,7 +74,7 @@ const commentText = computed(() => {
       >
         <template v-if="isPublished" #description>
           <VSpace>
-            <span class="text-xs text-gray-500">
+            <span class="text-foreground-muted text-xs">
               {{
                 $t("core.dashboard.widgets.presets.recent_published.visits", {
                   visits: post.stats.visit || 0,
@@ -106,7 +106,7 @@ const commentText = computed(() => {
               :href="previewUrl"
               :title="previewUrl"
               :aria-label="$t('core.common.buttons.open_in_new_window')"
-              class="focus-visible:ring-ring rounded-sm text-gray-600 opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 hover:text-gray-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
+              class="focus-visible:ring-ring text-foreground-muted hover:text-foreground rounded-sm opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
             >
               <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
             </a>
