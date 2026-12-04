@@ -379,10 +379,10 @@ function handleToggleUploadView() {
             <button
               type="button"
               :aria-label="$t('core.common.buttons.preview')"
-              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 cursor-pointer p-0 text-white transition-all group-hover:block"
+              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 cursor-pointer items-center justify-center p-0 text-white transition-all group-focus-within:flex group-hover:flex"
               @click.stop="handleOpenDetail(attachment)"
             >
-              <IconEye class="h-6 w-6" />
+              <IconEye aria-hidden="true" class="h-6 w-6" />
             </button>
           </template>
         </AttachmentGridListItem>
@@ -403,6 +403,7 @@ function handleToggleUploadView() {
               <input
                 :checked="isChecked(attachment)"
                 :disabled="isDisabled(attachment)"
+                :aria-label="attachment.spec.displayName"
                 type="checkbox"
                 @click="handleSelect(attachment)"
               />

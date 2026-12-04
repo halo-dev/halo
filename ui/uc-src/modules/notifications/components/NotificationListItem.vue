@@ -21,6 +21,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   read: [notification: Notification];
   delete: [notification: Notification];
+  select: [notification: Notification, event: MouseEvent];
 }>();
 
 const content = computed(() => {
@@ -67,11 +68,12 @@ const content = computed(() => {
           />
         </svg>
       </div>
-      <component
-        :is="isSelectMode ? 'div' : 'button'"
-        :type="isSelectMode ? undefined : 'button'"
-        class="flex min-w-0 flex-1 items-center justify-between"
-        :class="{ 'text-left': !isSelectMode }"
+      <button
+        type="button"
+        class="flex min-w-0 flex-1 items-center justify-between text-left"
+        :aria-current="!isSelectMode && isSelected ? 'true' : undefined"
+        :aria-pressed="isSelectMode ? isChecked : undefined"
+        @click.stop="emit('select', notification, $event)"
       >
         <div
           class="truncate text-sm"
@@ -85,7 +87,7 @@ const content = computed(() => {
           state="warning"
           animate
         />
-      </component>
+      </button>
     </div>
     <div
       v-if="notification.spec?.htmlContent"

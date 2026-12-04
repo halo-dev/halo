@@ -82,4 +82,43 @@ describe("CodeBlockSelect", () => {
 
     expect(wrapper.get(".text-ellipsis.text-sm").text()).toBe("None");
   });
+
+  it("exposes combobox semantics and the active option", async () => {
+    const wrapper = mount(CodeBlockSelect, {
+      props: {
+        options,
+        ariaLabel: "Language",
+      },
+      attachTo: document.body,
+      global: {
+        stubs: {
+          VPopover: { template: "<div><slot /></div>" },
+        },
+      },
+    });
+    const input = wrapper.get("input");
+
+    expect(
+      wrapper.get(".relative.inline-block.w-full").attributes("role")
+    ).toBe("group");
+    expect(input.attributes("role")).toBe("combobox");
+    expect(input.attributes("aria-label")).toBe("Language");
+    expect(input.attributes("aria-expanded")).toBe("false");
+
+    const listboxId = input.attributes("aria-controls");
+    expect(listboxId).toBeTruthy();
+
+    await input.trigger("focus");
+    await wrapper.vm.$nextTick();
+
+    expect(input.attributes("aria-expanded")).toBe("true");
+
+    await wrapper
+      .get(".relative.inline-block.w-full")
+      .trigger("keydown", { key: "ArrowDown" });
+
+    const activeOptionId = input.attributes("aria-activedescendant");
+    expect(activeOptionId).toBe(`${listboxId}-option-0`);
+    wrapper.unmount();
+  });
 });

@@ -136,6 +136,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Attachment>(
     >
       <input
         :checked="selectedAttachmentNames.has(attachment.metadata.name)"
+        :aria-label="attachment.spec.displayName"
         type="checkbox"
         @click="emit('select', attachment)"
       />

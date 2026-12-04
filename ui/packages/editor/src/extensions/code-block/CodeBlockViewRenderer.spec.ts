@@ -62,4 +62,53 @@ describe("CodeBlockViewRenderer", () => {
     await languageSelect.vm.$emit("update:modelValue", "");
     expect(updateAttributes).toHaveBeenCalledWith({ language: null });
   });
+
+  it("gives the code block toolbars accessible names", () => {
+    const wrapper = shallowMount(CodeBlockViewRenderer, {
+      props: {
+        node: {
+          attrs: {
+            language: "javascript",
+            collapsed: false,
+          },
+          textContent: "console.log('hello')",
+        },
+        updateAttributes: vi.fn(),
+        editor: {
+          state: {},
+          options: {
+            element: document.createElement("div"),
+          },
+          commands: {
+            focus: vi.fn(),
+          },
+        },
+        extension: {
+          options: {
+            languages: [{ label: "JavaScript", value: "javascript" }],
+            themes: [],
+          },
+        },
+        getPos: () => 0,
+        selected: false,
+      } as unknown as NodeViewProps,
+      global: {
+        stubs: {
+          NodeViewWrapper: { template: "<div><slot /></div>" },
+          NodeViewContent: true,
+        },
+        directives: {
+          tooltip: {},
+        },
+      },
+    });
+
+    const labels = wrapper
+      .findAll("button")
+      .map((button) => button.attributes("aria-label"));
+
+    expect(labels).toContain("Collapse code block");
+    expect(labels).toContain("Copy code");
+    wrapper.unmount();
+  });
 });

@@ -26,6 +26,7 @@ const emit = defineEmits<{
 <template>
   <div
     class="group rounded-base bg-surface ring-border relative inline-flex cursor-pointer flex-col overflow-hidden ring-1 transition-all hover:shadow"
+    role="listitem"
     :class="{
       '!ring-primary': isSelected,
       '!ring-danger': attachment.metadata.deletionTimestamp,
@@ -93,7 +94,7 @@ const emit = defineEmits<{
       v-if="!attachment.metadata.deletionTimestamp"
       v-permission="['system:attachments:manage']"
       :class="{
-        '!flex': isSelected,
+        '!pointer-events-auto !flex !opacity-100': isSelected,
       }"
       class="from-scrim pointer-events-none absolute top-0 left-0 flex h-1/3 w-full cursor-pointer justify-end bg-gradient-to-b to-transparent opacity-0 transition-opacity ease-in-out group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
     >
