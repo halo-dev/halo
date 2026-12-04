@@ -33,6 +33,10 @@ const props = withDefaults(
     idKey?: string;
     labelKey?: string;
     flush?: boolean;
+    /** Center the tab items when they do not fill the tab bar. */
+    centered?: boolean;
+    /** Stretch the tab items to fill the tab bar with equal widths. */
+    stretch?: boolean;
   }>(),
   {
     activeId: undefined,
@@ -43,6 +47,8 @@ const props = withDefaults(
     idKey: "id",
     labelKey: "label",
     flush: false,
+    centered: false,
+    stretch: false,
   }
 );
 
@@ -147,9 +153,11 @@ const handleChange = (id: string | number) => {
     <div class="tabs-bar-wrapper">
       <VTabbar
         :active-id="resolvedActiveId"
+        :centered="centered"
         :direction="direction"
         :flush="flush"
         :items="tabItems"
+        :stretch="stretch"
         :variant="resolvedVariant"
         :size="size"
         @change="handleChange"
