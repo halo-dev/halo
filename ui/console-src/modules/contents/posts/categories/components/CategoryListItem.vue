@@ -76,18 +76,18 @@ const handleOpenCreateByParentModal = () => {
 </script>
 <template>
   <div
-    class="group relative flex w-full items-center justify-between px-4 py-3 hover:bg-gray-50"
+    class="group hover:bg-surface-subtle relative flex w-full items-center justify-between px-4 py-3"
   >
     <div class="min-w-0 flex-1 shrink">
       <div
         v-permission="['system:posts:manage']"
-        class="drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all group-hover:flex! hover:bg-gray-200 [@media(hover:none)]:flex!"
+        class="drag-element bg-surface-muted hover:bg-border absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center transition-all group-hover:flex! [@media(hover:none)]:flex!"
       >
         <IconList class="h-3.5 w-3.5" />
       </div>
       <div class="flex flex-col gap-1">
         <div class="inline-flex items-center gap-2">
-          <span class="truncate text-sm font-medium text-gray-900">
+          <span class="text-foreground truncate text-sm font-medium">
             {{ category.spec.displayName }}
           </span>
         </div>
@@ -96,7 +96,7 @@ const handleOpenCreateByParentModal = () => {
           :href="category.status?.permalink"
           :title="category.status?.permalink"
           target="_blank"
-          class="truncate text-xs text-gray-500 group-hover:text-gray-900"
+          class="text-foreground-muted group-hover:text-foreground truncate text-xs"
         >
           {{ category.status.permalink }}
         </a>
@@ -112,23 +112,23 @@ const handleOpenCreateByParentModal = () => {
       <IconEyeOff
         v-if="category.spec.hideFromList"
         v-tooltip="$t('core.post_category.list.fields.hide_from_list')"
-        class="cursor-pointer text-sm transition-all hover:text-blue-600"
+        class="hover:text-primary-strong cursor-pointer text-sm transition-all"
       />
       <GridiconsLinkBreak
         v-if="category.spec.preventParentPostCascadeQuery"
         v-tooltip="
           $t('core.post_category.list.fields.prevent_parent_post_cascade_query')
         "
-        class="cursor-pointer text-sm transition-all hover:text-blue-600"
+        class="hover:text-primary-strong cursor-pointer text-sm transition-all"
       />
-      <span class="truncate text-xs text-gray-500">
+      <span class="text-foreground-muted truncate text-xs">
         {{
           $t("core.common.fields.post_count", {
             count: category.status?.postCount || 0,
           })
         }}
       </span>
-      <span class="truncate text-xs text-gray-500 tabular-nums">
+      <span class="text-foreground-muted truncate text-xs tabular-nums">
         {{ utils.date.format(category.metadata.creationTimestamp) }}
       </span>
       <VDropdown v-if="utils.permission.has(['system:posts:manage'])">

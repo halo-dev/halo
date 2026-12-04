@@ -73,7 +73,7 @@ const commentText = computed(() => {
       >
         <template v-if="isPublished" #description>
           <VSpace>
-            <span class="text-xs text-gray-500">
+            <span class="text-foreground-muted text-xs">
               {{
                 $t("core.dashboard.widgets.presets.recent_published.visits", {
                   visits: post.stats.visit || 0,
@@ -81,7 +81,7 @@ const commentText = computed(() => {
               }}
             </span>
             <span
-              class="cursor-pointer text-xs text-gray-500 hover:text-gray-900 hover:underline"
+              class="text-foreground-muted hover:text-foreground cursor-pointer text-xs hover:underline"
               @click="commentListVisible = true"
             >
               {{ commentText }}
@@ -103,7 +103,7 @@ const commentText = computed(() => {
               target="_blank"
               :href="previewUrl"
               :title="previewUrl"
-              class="text-gray-600 opacity-0 transition-all group-hover:opacity-100 hover:text-gray-900"
+              class="text-foreground-muted hover:text-foreground opacity-0 transition-all group-hover:opacity-100"
             >
               <IconExternalLinkLine class="h-3.5 w-3.5" />
             </a>

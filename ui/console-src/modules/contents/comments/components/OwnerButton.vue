@@ -8,10 +8,10 @@ defineProps<{
 </script>
 <template>
   <div
-    class="-m-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg p-1 transition-colors hover:bg-gray-100"
+    class="hover:bg-surface-muted -m-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg p-1 transition-colors"
   >
     <VAvatar circle :src="owner?.avatar" :alt="owner?.displayName" size="xs" />
-    <span class="text-sm font-medium text-gray-900">
+    <span class="text-foreground text-sm font-medium">
       {{ owner?.displayName }}
     </span>
   </div>

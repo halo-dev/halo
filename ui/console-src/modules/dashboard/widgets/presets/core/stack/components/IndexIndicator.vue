@@ -19,10 +19,12 @@ const emit = defineEmits<{
   >
     <button
       v-if="total > 1"
-      class="group flex h-7 w-7 items-center justify-center rounded-full bg-transparent transition-all duration-200 hover:bg-gray-100 focus:outline-hidden"
+      class="group hover:bg-surface-muted flex h-7 w-7 items-center justify-center rounded-full bg-transparent transition-all duration-200 focus:outline-hidden"
       @click="emit('prev')"
     >
-      <IconArrowLeft class="text-gray-400 group-hover:text-gray-900" />
+      <IconArrowLeft
+        class="text-foreground-subtle group-hover:text-foreground"
+      />
     </button>
 
     <div class="flex items-center gap-2">
@@ -36,7 +38,8 @@ const emit = defineEmits<{
           class="h-2 w-2 transform rounded-full transition-all duration-200 ease-in-out"
           :class="{
             'bg-primary scale-150': index === i - 1,
-            'bg-gray-300 group-hover:bg-gray-400': index !== i - 1,
+            'bg-border-strong group-hover:bg-foreground-subtle':
+              index !== i - 1,
           }"
         />
       </div>
@@ -44,10 +47,12 @@ const emit = defineEmits<{
 
     <button
       v-if="total > 1"
-      class="group flex h-7 w-7 items-center justify-center rounded-full bg-transparent transition-all duration-200 hover:bg-gray-100 focus:outline-hidden"
+      class="group hover:bg-surface-muted flex h-7 w-7 items-center justify-center rounded-full bg-transparent transition-all duration-200 focus:outline-hidden"
       @click="emit('next')"
     >
-      <IconArrowRight class="text-gray-400 group-hover:text-gray-900" />
+      <IconArrowRight
+        class="text-foreground-subtle group-hover:text-foreground"
+      />
     </button>
   </div>
 </template>

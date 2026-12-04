@@ -16,22 +16,24 @@ const { data: stats } = useDashboardStats();
   <WidgetCard>
     <div class="flex h-full px-4 py-3">
       <div class="flex items-center gap-4">
-        <span class="rounded-full bg-gray-100 p-2.5 text-gray-600">
+        <span
+          class="bg-surface-muted text-foreground-secondary rounded-full p-2.5"
+        >
           <IconUserSettings class="h-5 w-5" />
         </span>
 
         <div class="flex flex-col">
-          <span class="text-sm text-gray-500">
+          <span class="text-foreground-muted text-sm">
             {{ $t("core.dashboard.widgets.presets.user_stats.title") }}
           </span>
           <NumberFlow
             v-if="config.enable_animation"
-            class="text-2xl font-medium text-gray-900"
+            class="text-foreground text-2xl font-medium"
             :value="stats?.users || 0"
             :format="{ notation: 'compact' }"
           >
           </NumberFlow>
-          <span v-else class="text-2xl font-medium text-gray-900">
+          <span v-else class="text-foreground text-2xl font-medium">
             {{ stats?.users || 0 }}
           </span>
         </div>

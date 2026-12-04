@@ -41,7 +41,7 @@ function handleClick() {
       </div>
       <span
         aria-hidden="true"
-        class="pointer-events-none absolute top-6 right-6 text-gray-300 transition-all group-hover:translate-x-1 group-hover:text-gray-400"
+        class="text-foreground-subtle group-hover:text-foreground-muted pointer-events-none absolute top-6 right-6 transition-all group-hover:translate-x-1"
       >
         <IconArrowRight />
       </span>

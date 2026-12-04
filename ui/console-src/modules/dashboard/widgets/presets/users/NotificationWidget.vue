@@ -49,7 +49,7 @@ function handleRouteToNotification(notification: Notification) {
   >
     <template #actions>
       <a
-        class="text-sm text-gray-600 hover:text-gray-900"
+        class="text-foreground-secondary hover:text-foreground text-sm"
         href="/uc/notifications"
       >
         {{ $t("core.common.buttons.view_all") }}
@@ -87,7 +87,9 @@ function handleRouteToNotification(notification: Notification) {
           <template #end>
             <VEntityField>
               <template #description>
-                <span class="truncate text-xs text-gray-500 tabular-nums">
+                <span
+                  class="text-foreground-muted truncate text-xs tabular-nums"
+                >
                   {{
                     utils.date.timeAgo(notification.metadata.creationTimestamp)
                   }}

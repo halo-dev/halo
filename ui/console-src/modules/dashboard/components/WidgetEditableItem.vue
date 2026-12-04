@@ -60,7 +60,7 @@ function handleSaveConfig(config: Record<string, unknown>) {
       @update:config="handleSaveConfig"
     />
     <div
-      class="absolute top-0 right-0 z-[100] hidden h-8 items-center overflow-hidden rounded-tr-lg bg-gray-100 group-hover/grid-item:inline-flex"
+      class="bg-surface-muted absolute top-0 right-0 z-[100] hidden h-8 items-center overflow-hidden rounded-tr-lg group-hover/grid-item:inline-flex"
     >
       <ActionButton
         v-if="widgetDefinition?.configFormKitSchema"
@@ -69,7 +69,7 @@ function handleSaveConfig(config: Record<string, unknown>) {
       >
         <IconSettings />
       </ActionButton>
-      <ActionButton class="bg-red-500" @click="emit('remove')">
+      <ActionButton class="bg-danger" @click="emit('remove')">
         <IconCloseCircle />
       </ActionButton>
     </div>

@@ -207,7 +207,7 @@ function handleCleanup() {
             <VLoading v-if="isLoading" />
             <Transition v-else appear name="fade">
               <ul
-                class="box-border h-full w-full divide-y divide-gray-100"
+                class="divide-border box-border h-full w-full divide-y"
                 role="list"
               >
                 <li

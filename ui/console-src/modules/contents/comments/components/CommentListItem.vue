@@ -357,13 +357,13 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
               <VTag v-if="comment.comment.spec.hidden">
                 {{ $t("core.comment.list.fields.private") }}
               </VTag>
-              <span class="text-sm whitespace-nowrap text-gray-900">
+              <span class="text-foreground text-sm whitespace-nowrap">
                 {{ $t("core.comment.text.commented_on") }}
               </span>
               <RouterLink
                 v-tooltip="`${subjectRefResult.label}`"
                 :to="subjectRefResult.route || $route"
-                class="inline-block max-w-md truncate text-sm font-medium text-gray-900 hover:text-gray-600"
+                class="text-foreground hover:text-foreground-secondary inline-block max-w-md truncate text-sm font-medium"
               >
                 {{ subjectRefResult.title }}
               </RouterLink>
@@ -371,7 +371,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                 v-if="comment.permalink || subjectRefResult.externalUrl"
                 :href="comment.permalink || subjectRefResult.externalUrl"
                 target="_blank"
-                class="invisible text-gray-600 group-hover:visible hover:text-gray-900"
+                class="text-foreground-muted hover:text-foreground invisible group-hover:visible"
               >
                 <IconExternalLinkLine class="h-3.5 w-3.5" />
               </a>
@@ -381,7 +381,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
             />
             <div class="flex items-center gap-3 text-xs">
               <span
-                class="cursor-pointer text-gray-700 select-none hover:text-gray-900"
+                class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
                 @click="handleToggleShowReplies"
               >
                 {{
@@ -392,7 +392,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
               </span>
               <span
                 v-if="pendingReplyCount > 0"
-                class="cursor-pointer text-gray-700 select-none hover:text-gray-900"
+                class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
                 @click="handleToggleShowReplies"
               >
                 {{
@@ -409,7 +409,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
               />
               <HasPermission :permissions="['system:comments:manage']">
                 <span
-                  class="cursor-pointer text-gray-700 select-none hover:text-gray-900"
+                  class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
                   @click="replyModal = true"
                 >
                   {{ $t("core.comment.operations.reply.button") }}

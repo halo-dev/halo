@@ -290,7 +290,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedReply>(
             <div>
               <a
                 v-if="quoteReply"
-                class="bg-surface-muted text-foreground-secondary hover:text-foreground mr-1 inline-flex flex-row items-center gap-1 rounded px-1 py-0.5 text-xs font-medium hover:underline"
+                class="bg-surface-muted text-foreground-secondary hover:text-foreground mr-1 inline-flex flex-row items-center gap-1 rounded-sm px-1 py-0.5 text-xs font-medium hover:underline"
                 href="javascript:void(0)"
                 @mouseenter="handleShowQuoteReply(true)"
                 @mouseleave="handleShowQuoteReply(false)"

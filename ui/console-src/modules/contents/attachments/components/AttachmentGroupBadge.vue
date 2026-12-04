@@ -163,8 +163,8 @@ const onEditingModalClose = () => {
 <template>
   <button
     type="button"
-    class="border-border bg-surface inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-gray-50 hover:shadow-xs"
-    :class="{ '!bg-gray-100 shadow-xs': isSelected }"
+    class="border-border bg-surface text-foreground hover:bg-surface-subtle inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium hover:shadow-xs"
+    :class="{ '!bg-surface-muted shadow-xs': isSelected }"
   >
     <div class="inline-flex w-full flex-1 gap-x-2 text-left break-all">
       <slot name="text">

@@ -45,13 +45,13 @@ const { mutate: changeVisibleMutation } = useMutation({
       <IconEye
         v-if="singlePage.page.spec.visible === 'PUBLIC'"
         v-tooltip="$t('core.page.filters.visible.items.public')"
-        class="cursor-pointer text-sm transition-all hover:text-blue-600"
+        class="hover:text-primary-strong cursor-pointer text-sm transition-all"
         @click="changeVisibleMutation(singlePage.page)"
       />
       <IconEyeOff
         v-if="singlePage.page.spec.visible === 'PRIVATE'"
         v-tooltip="$t('core.page.filters.visible.items.private')"
-        class="cursor-pointer text-sm transition-all hover:text-blue-600"
+        class="hover:text-primary-strong cursor-pointer text-sm transition-all"
         @click="changeVisibleMutation(singlePage.page)"
       />
     </template>

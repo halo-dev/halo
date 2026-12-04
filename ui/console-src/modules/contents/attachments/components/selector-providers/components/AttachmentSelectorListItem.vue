@@ -47,7 +47,9 @@ const policyDisplayName = computed(() => {
     <template #start>
       <VEntityField>
         <template #description>
-          <div class="bg-surface h-10 w-10 rounded border p-1 hover:shadow-xs">
+          <div
+            class="bg-surface rounded-base h-10 w-10 border p-1 hover:shadow-xs"
+          >
             <AttachmentFileTypeIcon
               :display-ext="false"
               :file-name="attachment.spec.displayName"
@@ -63,10 +65,10 @@ const policyDisplayName = computed(() => {
       >
         <template #description>
           <VSpace>
-            <span class="text-xs text-gray-500">
+            <span class="text-foreground-muted text-xs">
               {{ attachment.spec.mediaType }}
             </span>
-            <span class="text-xs text-gray-500">
+            <span class="text-foreground-muted text-xs">
               {{ prettyBytes(attachment.spec.size || 0) }}
             </span>
           </VSpace>
@@ -87,7 +89,7 @@ const policyDisplayName = computed(() => {
       </VEntityField>
       <VEntityField>
         <template #description>
-          <span class="truncate text-xs text-gray-500 tabular-nums">
+          <span class="text-foreground-muted truncate text-xs tabular-nums">
             {{ utils.date.format(attachment.metadata.creationTimestamp) }}
           </span>
         </template>

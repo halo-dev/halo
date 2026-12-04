@@ -43,14 +43,14 @@ const emit = defineEmits<{
               v-if="tag.status?.permalink"
               :title="tag.status?.permalink"
               target="_blank"
-              class="truncate text-xs text-gray-500 group-hover:text-gray-900"
+              class="text-foreground-muted group-hover:text-foreground truncate text-xs"
             >
               {{ tag.status.permalink }}
             </div>
             <a
               target="_blank"
               :href="tag.status?.permalink"
-              class="text-gray-600 opacity-0 transition-all group-hover:opacity-100 hover:text-gray-900"
+              class="text-foreground-muted hover:text-foreground opacity-0 transition-all group-hover:opacity-100"
             >
               <IconExternalLinkLine class="h-3.5 w-3.5" />
             </a>
@@ -77,7 +77,7 @@ const emit = defineEmits<{
       />
       <VEntityField>
         <template #description>
-          <span class="truncate text-xs text-gray-500 tabular-nums">
+          <span class="text-foreground-muted truncate text-xs tabular-nums">
             {{ utils.date.format(tag.metadata.creationTimestamp) }}
           </span>
         </template>

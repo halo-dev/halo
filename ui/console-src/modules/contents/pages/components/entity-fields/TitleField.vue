@@ -76,7 +76,7 @@ const commentText = computed(() => {
         <a
           target="_blank"
           :href="externalUrl"
-          class="text-gray-600 opacity-0 transition-all group-hover:opacity-100 hover:text-gray-900"
+          class="text-foreground-muted hover:text-foreground opacity-0 transition-all group-hover:opacity-100"
         >
           <IconExternalLinkLine class="h-3.5 w-3.5" />
         </a>
@@ -85,7 +85,7 @@ const commentText = computed(() => {
     <template #description>
       <div class="flex w-full flex-col gap-1">
         <VSpace class="w-full">
-          <span class="text-xs text-gray-500">
+          <span class="text-foreground-muted text-xs">
             {{
               $t("core.page.list.fields.visits", {
                 visits: singlePage.stats.visit || 0,
@@ -93,7 +93,7 @@ const commentText = computed(() => {
             }}
           </span>
           <span
-            class="cursor-pointer text-xs text-gray-500 hover:text-gray-900 hover:underline"
+            class="text-foreground-muted hover:text-foreground cursor-pointer text-xs hover:underline"
             @click="commentListVisible = true"
           >
             {{ commentText }}

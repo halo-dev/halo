@@ -206,7 +206,7 @@ const availableItems = computed(() => {
         </div>
         <IconSettings
           v-if="editMode"
-          class="cursor-pointer hover:text-gray-600"
+          class="hover:text-foreground-secondary cursor-pointer"
           @click="configVisible = true"
         />
       </div>

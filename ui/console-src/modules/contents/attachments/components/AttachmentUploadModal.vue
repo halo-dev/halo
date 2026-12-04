@@ -92,7 +92,7 @@ const onGroupEditingModalClose = async () => {
   >
     <div class="w-full p-4">
       <div class="mb-2">
-        <span class="text-sm text-gray-800">
+        <span class="text-foreground text-sm">
           {{ $t("core.attachment.upload_modal.filters.policy.label") }}
         </span>
       </div>
@@ -136,7 +136,7 @@ const onGroupEditingModalClose = async () => {
         />
       </div>
       <div class="mb-2">
-        <span class="text-sm text-gray-800">
+        <span class="text-foreground text-sm">
           {{ $t("core.attachment.upload_modal.filters.group.label") }}
         </span>
       </div>
