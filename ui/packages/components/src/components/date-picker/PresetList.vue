@@ -22,7 +22,7 @@ function onSelect(preset: DatePickerPreset<DateRangeValue>) {
       v-for="preset in props.presets"
       :key="preset.label"
       type="button"
-      class="focus-visible:ring-ring text-foreground-secondary hover:bg-surface-muted hover:text-foreground rounded px-2 py-1.5 text-left text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
+      class="focus-visible:ring-ring text-foreground-secondary hover:bg-surface-muted hover:text-foreground rounded-base px-2 py-1.5 text-left text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
       @click="onSelect(preset)"
     >
       {{ preset.label }}

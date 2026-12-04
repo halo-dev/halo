@@ -88,9 +88,9 @@ function onUpdate(value: DateValue | undefined) {
 }
 
 const navButtonClasses =
-  "inline-flex h-7 w-7 items-center justify-center rounded text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-control-sm w-control-sm items-center justify-center rounded-base text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
 const dayClasses =
-  "inline-flex h-8 w-8 items-center justify-center whitespace-nowrap rounded-md text-sm font-normal text-foreground-secondary transition-colors hover:bg-surface-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[today]:font-semibold data-[outside-view]:text-foreground-subtle data-[disabled]:pointer-events-none data-[disabled]:text-foreground-subtle data-[unavailable]:text-foreground-subtle data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary";
+  "inline-flex h-control-md w-control-md items-center justify-center whitespace-nowrap rounded-md text-sm font-normal text-foreground-secondary transition-colors hover:bg-surface-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[today]:font-semibold data-[outside-view]:text-foreground-subtle data-[disabled]:pointer-events-none data-[disabled]:text-foreground-subtle data-[unavailable]:text-foreground-subtle data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary";
 </script>
 
 <template>
@@ -138,7 +138,7 @@ const dayClasses =
               <CalendarHeadCell
                 v-for="day in weekDays"
                 :key="day"
-                class="text-foreground-subtle h-8 w-8 text-center text-xs font-normal"
+                class="text-foreground-subtle h-control-md w-control-md text-center text-xs font-normal"
               >
                 {{ day }}
               </CalendarHeadCell>

@@ -1,8 +1,14 @@
 <script lang="ts" setup>
-import type { Plugin } from "@halo-dev/api-client";
-import { VButton, VModal } from "@halo-dev/components";
+import type { Condition, Plugin } from "@halo-dev/api-client";
+import {
+  VButton,
+  VModal,
+  VTable,
+  createTableColumnHelper,
+} from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
 
 withDefaults(defineProps<{ plugin: Plugin }>(), {});
 
@@ -10,7 +16,38 @@ const emit = defineEmits<{
   (event: "close"): void;
 }>();
 
+const { t } = useI18n();
+
 const modal = ref();
+
+const column = createTableColumnHelper<Condition>();
+
+const columns = computed(() =>
+  column.columns([
+    column.accessor("type", {
+      header: t("core.plugin.conditions_modal.fields.type"),
+    }),
+    column.accessor("status", {
+      header: t("core.plugin.conditions_modal.fields.status"),
+    }),
+    column.accessor("reason", {
+      header: t("core.plugin.conditions_modal.fields.reason"),
+      cell: (info) => info.getValue() || "-",
+    }),
+    column.accessor("message", {
+      header: t("core.plugin.conditions_modal.fields.message"),
+      cell: (info) => info.getValue() || "-",
+      meta: { width: 400, tdClass: "whitespace-normal" },
+    }),
+    column.accessor("lastTransitionTime", {
+      header: t("core.plugin.conditions_modal.fields.last_transition_time"),
+    }),
+  ])
+);
+
+function getConditionRowKey(condition: Condition) {
+  return condition.type;
+}
 </script>
 
 <template>
@@ -22,67 +59,22 @@ const modal = ref();
     layer-closable
     @close="emit('close')"
   >
-    <table class="divide-border min-w-full divide-y">
-      <thead class="bg-surface-subtle">
-        <tr>
-          <th
-            class="text-foreground px-4 py-3 text-left text-sm font-semibold sm:w-96"
-            scope="col"
-          >
-            {{ $t("core.plugin.conditions_modal.fields.type") }}
-          </th>
-          <th
-            scope="col"
-            class="text-foreground px-4 py-3 text-left text-sm font-semibold"
-          >
-            {{ $t("core.plugin.conditions_modal.fields.status") }}
-          </th>
-          <th
-            scope="col"
-            class="text-foreground px-4 py-3 text-left text-sm font-semibold"
-          >
-            {{ $t("core.plugin.conditions_modal.fields.reason") }}
-          </th>
-          <th
-            scope="col"
-            class="text-foreground px-4 py-3 text-left text-sm font-semibold"
-          >
-            {{ $t("core.plugin.conditions_modal.fields.message") }}
-          </th>
-          <th
-            scope="col"
-            class="text-foreground px-4 py-3 text-left text-sm font-semibold"
-          >
-            {{ $t("core.plugin.conditions_modal.fields.last_transition_time") }}
-          </th>
-        </tr>
-      </thead>
-      <tbody class="bg-surface divide-border divide-y">
-        <tr
-          v-for="(condition, index) in plugin?.status?.conditions"
-          :key="index"
-        >
-          <td class="text-foreground px-4 py-3 text-sm whitespace-nowrap">
-            {{ condition.type }}
-          </td>
-          <td class="text-foreground-muted px-4 py-3 text-sm whitespace-nowrap">
-            {{ condition.status }}
-          </td>
-          <td class="text-foreground-muted px-4 py-3 text-sm whitespace-nowrap">
-            {{ condition.reason || "-" }}
-          </td>
-          <td class="text-foreground-muted px-4 py-3 text-sm whitespace-nowrap">
-            <pre>{{ condition.message || "-" }}</pre>
-          </td>
-          <td
-            v-tooltip="utils.date.format(condition.lastTransitionTime)"
-            class="text-foreground-muted px-4 py-3 text-sm whitespace-nowrap"
-          >
-            {{ utils.date.timeAgo(condition.lastTransitionTime) }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <VTable
+      :columns="columns"
+      :data="plugin.status?.conditions ?? []"
+      :row-key="getConditionRowKey"
+    >
+      <template #cell-message="{ original }">
+        <pre class="break-words whitespace-pre-wrap">{{
+          original.message || "-"
+        }}</pre>
+      </template>
+      <template #cell-lastTransitionTime="{ original }">
+        <span v-tooltip="utils.date.format(original.lastTransitionTime)">
+          {{ utils.date.timeAgo(original.lastTransitionTime) }}
+        </span>
+      </template>
+    </VTable>
 
     <template #footer>
       <VButton @click="modal.close()">

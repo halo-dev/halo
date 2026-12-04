@@ -21,7 +21,8 @@ const props = withDefaults(
      */
     sticky?: boolean;
     /**
-     * Draws a bottom border. Enabled automatically when `sticky` is set.
+     * Draws a bottom border. Enabled by default, and always enabled when
+     * `sticky` is set.
      */
     bordered?: boolean;
     /**
@@ -37,7 +38,7 @@ const props = withDefaults(
     title: undefined,
     subtitle: undefined,
     sticky: false,
-    bordered: false,
+    bordered: true,
     loading: false,
     truncate: true,
   }
@@ -145,7 +146,11 @@ onMounted(updateStuck);
   --page-header-bg: var(--ui-color-surface);
   --page-header-text: var(--ui-color-foreground);
   --page-header-subtle: var(--ui-color-foreground-muted);
-  --page-header-border: var(--ui-color-border);
+  --page-header-border: color-mix(
+    in oklab,
+    var(--ui-color-border) 50%,
+    var(--ui-color-surface)
+  );
   --page-header-hover: var(--ui-color-surface-muted);
 
   box-sizing: border-box;
