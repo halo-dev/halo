@@ -26,7 +26,6 @@ import java.lang.annotation.Target;
  * private List<Slide> slides;
  * }</pre>
  *
- * @see LocalizableAnnotations
  * @since 2.28.0
  */
 @Retention(RetentionPolicy.RUNTIME)

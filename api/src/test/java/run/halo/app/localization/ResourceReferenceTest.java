@@ -3,6 +3,7 @@ package run.halo.app.localization;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import run.halo.app.core.extension.content.Post;
 import run.halo.app.extension.Metadata;
@@ -49,5 +50,19 @@ class ResourceReferenceTest {
         metadata.setName("changed");
 
         assertThat(reference).isEqualTo(new ResourceReference(Post.GVK, "original"));
+    }
+
+    @Test
+    void roundTripsBothIdentityKinds() throws Exception {
+        var mapper = JsonMapper.builder().build();
+        var external = ResourceReference.external("example", "notice", "42");
+
+        var encoded = mapper.writeValueAsString(external);
+
+        assertThat(mapper.readValue(encoded, ResourceReference.class)).isEqualTo(external);
+        assertThat(mapper.readTree(encoded).get("gvk").isNull()).isTrue();
+        var extension = new ResourceReference(Post.GVK, "42");
+        assertThat(mapper.readValue(mapper.writeValueAsString(extension), ResourceReference.class))
+                .isEqualTo(extension);
     }
 }

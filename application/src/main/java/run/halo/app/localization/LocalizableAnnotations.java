@@ -22,8 +22,8 @@ import run.halo.app.extension.Extension;
 import run.halo.app.extension.GroupVersionKind;
 
 /**
- * Compiles explicitly registered classes into the same schemas used by programmatic descriptors. Jackson's actual
- * serialized property names determine pointers; annotations determine semantics. Ignored, write-only, unwrapped,
+ * Compiles explicitly registered Extension classes into the same schemas used by programmatic descriptors. Jackson's
+ * actual serialized property names determine pointers; annotations determine semantics. Ignored, write-only, unwrapped,
  * custom-serialized and ambiguous declarations are rejected rather than guessed. Dynamic keys and separately stored
  * documents remain programmatic declarations.
  *
@@ -32,13 +32,10 @@ import run.halo.app.extension.GroupVersionKind;
  *
  * <pre>{@code
  * var annotations = new LocalizableAnnotations(mapper);
- * var fields = annotations.fields(Notice.class);
- * var descriptor = annotations.descriptor(Notice.class);
+ * var descriptor = annotations.descriptor(Article.class);
  * }</pre>
- *
- * @since 2.28.0
  */
-public final class LocalizableAnnotations {
+final class LocalizableAnnotations {
     private static final String POINTER_SEPARATOR = "/";
 
     private static final String POINTER_TILDE_ESCAPE = "~0";
@@ -50,24 +47,15 @@ public final class LocalizableAnnotations {
         @Override
         protected Declaration computeValue(Class<?> type) {
             if (!hasDeclarations(type)) {
-                return new Declaration(List.of(), List.of(), List.of(), null, null);
+                return new Declaration(List.of(), List.of(), null, null);
             }
             var state = new CollectionState(
-                    new ArrayList<>(),
-                    new ArrayList<>(),
-                    new ArrayList<>(),
-                    new ArrayList<>(),
-                    new ArrayList<>(),
-                    new HashSet<>());
+                    new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new HashSet<>());
             collect(mapper.constructType(type), "", state);
             validateFields(state.fields());
             validateLinkPointers(state.fields(), state.linkPointers());
-            if (state.identities().size() > 1) {
-                throw invalid("A resource must declare at most one localization identity");
-            }
             return new Declaration(
                     List.copyOf(state.fields()),
-                    List.copyOf(state.identities()),
                     List.copyOf(state.linkPointers()),
                     catalogField(state.titleFields(), "title"),
                     catalogField(state.summaryFields(), "summary"));
@@ -75,43 +63,24 @@ public final class LocalizableAnnotations {
     };
 
     /** Creates a compiler using the same mapping rules as the public resource representation. */
-    public LocalizableAnnotations(ObjectMapper mapper) {
+    LocalizableAnnotations(ObjectMapper mapper) {
         this.mapper = Objects.requireNonNull(mapper);
     }
 
     /** Returns immutable declarations; explicit semantic keys must be unique across all traversed objects. */
-    public List<LocalizableField> fields(Class<?> type) {
+    List<LocalizableField> fields(Class<?> type) {
         return declarations.get(type).fields();
     }
 
-    /** Returns the one declared stable identity pointer, rejecting missing or ambiguous identity declarations. */
-    public String identityPointer(Class<?> type) {
-        var identities = declarations.get(type).identities();
-        if (identities.isEmpty()) {
-            throw invalid("A non-Extension resource requires @LocalizationId");
-        }
-        return identities.getFirst();
-    }
-
-    /** Returns the declared semantic key used as the resource title, or null when omitted. */
-    public String titleField(Class<?> type) {
-        return declarations.get(type).titleField();
-    }
-
-    /** Returns the declared semantic key used as the resource summary, or null when omitted. */
-    public String summaryField(Class<?> type) {
-        return declarations.get(type).summaryField();
-    }
-
     /** Returns the declared source-owned public URL pointers. */
-    public List<String> linkPointers(Class<?> type) {
+    List<String> linkPointers(Class<?> type) {
         return declarations.get(type).linkPointers();
     }
 
     /**
      * Creates an Extension descriptor from annotations. The caller registers the type through the normal SchemeManager.
      */
-    public ResourceLocalizationDescriptor descriptor(Class<? extends Extension> type) {
+    ResourceLocalizationDescriptor descriptor(Class<? extends Extension> type) {
         var declaration = declarations.get(type);
         var fields = declaration.fields();
         var metadata = type.getAnnotation(LocalizableResource.class);
@@ -163,10 +132,6 @@ public final class LocalizableAnnotations {
 
     private void collect(Property property, String parent, CollectionState state) {
         var path = parent + POINTER_SEPARATOR + escape(property.definition().getName());
-        if (property.identity()) {
-            validateIdentity(property);
-            state.identities().add(path);
-        }
         if (property.link()) {
             validateLink(property);
             state.linkPointers().add(path);
@@ -250,9 +215,6 @@ public final class LocalizableAnnotations {
         enter(type, ancestors);
         var builder = LocalizableSchema.object();
         for (var property : properties(type)) {
-            if (property.identity()) {
-                throw invalid("Use a preserved property and identityField for array item identities");
-            }
             if (property.titleField() || property.summaryField()) {
                 throw invalid("Title and summary markers require a top-level localized property");
             }
@@ -312,7 +274,6 @@ public final class LocalizableAnnotations {
                 member.getType(),
                 markers.annotation(),
                 markers.nested(),
-                markers.identity(),
                 markers.link(),
                 markers.titleField(),
                 markers.summaryField());
@@ -322,7 +283,6 @@ public final class LocalizableAnnotations {
         return new Markers(
                 annotation(definition, rootType, Localizable.class),
                 annotation(definition, rootType, LocalizableNested.class) != null,
-                annotation(definition, rootType, LocalizationId.class) != null,
                 annotation(definition, rootType, LocalizableLink.class) != null,
                 annotation(definition, rootType, LocalizableSearchTitle.class) != null,
                 annotation(definition, rootType, LocalizableSearchSummary.class) != null);
@@ -335,8 +295,7 @@ public final class LocalizableAnnotations {
         if (markers.catalog() && !markers.localizedOnly()) {
             throw invalid("Title and summary markers require a localized field");
         }
-        if (markers.link()
-                && (markers.annotation() != null || markers.nested() || markers.identity() || markers.catalog())) {
+        if (markers.link() && (markers.annotation() != null || markers.nested() || markers.catalog())) {
             throw invalid("Public links cannot be translated or nested localization fields");
         }
         if (markers.conflicting()) {
@@ -465,7 +424,6 @@ public final class LocalizableAnnotations {
     private static boolean declared(AnnotatedElement member) {
         return member.isAnnotationPresent(Localizable.class)
                 || member.isAnnotationPresent(LocalizableNested.class)
-                || member.isAnnotationPresent(LocalizationId.class)
                 || member.isAnnotationPresent(LocalizableLink.class)
                 || member.isAnnotationPresent(LocalizableSearchTitle.class)
                 || member.isAnnotationPresent(LocalizableSearchSummary.class);
@@ -482,22 +440,6 @@ public final class LocalizableAnnotations {
                 || serializer.contentConverter() != com.fasterxml.jackson.databind.util.Converter.None.class) {
             throw invalid("Custom serialization requires a programmatic descriptor");
         }
-    }
-
-    private static void validateIdentity(Property property) {
-        var raw = property.type().getRawClass();
-        if (raw == String.class
-                || raw == Byte.class
-                || raw == Short.class
-                || raw == Integer.class
-                || raw == Long.class
-                || raw == java.math.BigInteger.class) {
-            return;
-        }
-        if (raw == byte.class || raw == short.class || raw == int.class || raw == long.class) {
-            return;
-        }
-        throw invalid("Localization identities must be text or integers");
     }
 
     private static void validateLink(Property property) {
@@ -596,21 +538,15 @@ public final class LocalizableAnnotations {
 
     private record CollectionState(
             List<LocalizableField> fields,
-            List<String> identities,
             List<String> linkPointers,
             List<String> titleFields,
             List<String> summaryFields,
             Set<Class<?>> ancestors) {}
 
     private record Markers(
-            Localizable annotation,
-            boolean nested,
-            boolean identity,
-            boolean link,
-            boolean titleField,
-            boolean summaryField) {
+            Localizable annotation, boolean nested, boolean link, boolean titleField, boolean summaryField) {
         boolean declared() {
-            return annotation != null || nested || identity || link || titleField || summaryField;
+            return annotation != null || nested || link || titleField || summaryField;
         }
 
         boolean catalog() {
@@ -618,11 +554,11 @@ public final class LocalizableAnnotations {
         }
 
         boolean localizedOnly() {
-            return annotation != null && !nested && !identity;
+            return annotation != null && !nested;
         }
 
         boolean conflicting() {
-            return (annotation != null && nested) || (identity && (annotation != null || nested || link));
+            return annotation != null && nested;
         }
     }
 
@@ -633,15 +569,10 @@ public final class LocalizableAnnotations {
             JavaType type,
             Localizable annotation,
             boolean nested,
-            boolean identity,
             boolean link,
             boolean titleField,
             boolean summaryField) {}
 
     private record Declaration(
-            List<LocalizableField> fields,
-            List<String> identities,
-            List<String> linkPointers,
-            String titleField,
-            String summaryField) {}
+            List<LocalizableField> fields, List<String> linkPointers, String titleField, String summaryField) {}
 }

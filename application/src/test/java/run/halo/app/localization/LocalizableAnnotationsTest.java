@@ -75,18 +75,6 @@ class LocalizableAnnotationsTest {
     }
 
     @Test
-    void recordsUseSerializedNamesAndExplicitStableKeys() {
-        var fields = annotations.fields(Product.class);
-        assertThat(annotations.identityPointer(Product.class)).isEqualTo("/product_id");
-        assertThat(fields).extracting(LocalizableField::key).containsExactly("heading", "artwork", "destination");
-        assertThat(fields).extracting(LocalizableField::pointer).containsExactly("/display_title", "/visual", "/link");
-        assertThat(fields)
-                .extracting(field -> field.schema().type())
-                .containsExactly(
-                        LocalizableSchema.Type.TEXT, LocalizableSchema.Type.IMAGE, LocalizableSchema.Type.LINK);
-    }
-
-    @Test
     void annotatedGettersAndInheritedFieldsAreSupported() {
         var fields = annotations.fields(GetterResource.class);
         assertThat(fields).extracting(LocalizableField::pointer).containsExactly("/inherited", "/renamed");
@@ -195,21 +183,6 @@ class LocalizableAnnotationsTest {
     }
 
     @Test
-    void identityCannotBeTranslatedOrMissing() {
-        assertThatThrownBy(() -> annotations.identityPointer(TranslatedId.class))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> annotations.identityPointer(Title.class)).isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    void identitiesRejectFractionalOrAmbiguousNumbersAtDeclarationTime() {
-        assertThatThrownBy(() -> annotations.identityPointer(FractionalId.class))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("integers");
-        assertThat(annotations.identityPointer(IntegerId.class)).isEqualTo("/id");
-    }
-
-    @Test
     void extensionRootFieldsAreSupported() {
         var descriptor = annotations.descriptor(RootFieldExtension.class);
         assertThat(descriptor.fields()).extracting(LocalizableField::pointer).containsExactly("/outside");
@@ -240,20 +213,6 @@ class LocalizableAnnotationsTest {
         }
     }
 
-    record Product(
-            @JsonProperty("product_id") @LocalizationId String id,
-
-            @JsonProperty("display_title") @Localizable(key = "heading")
-            String title,
-
-            @Localizable(key = "artwork", type = LocalizableSchema.Type.IMAGE)
-            String visual,
-
-            @Localizable(key = "destination", type = LocalizableSchema.Type.LINK)
-            String link,
-
-            String privateValue) {}
-
     record LinkedResource(
             @LocalizableNested LinkedResourceSpec spec,
 
@@ -266,12 +225,9 @@ class LocalizableAnnotationsTest {
         record LinkedResourceStatus(@LocalizableLink String href) {}
     }
 
-    record NonTextLink(
-            @LocalizationId String id, @LocalizableLink Integer destination) {}
+    record NonTextLink(@LocalizableLink Integer destination) {}
 
     record TranslatedLink(
-            @LocalizationId String id,
-
             @LocalizableLink @Localizable(key = "destination")
             String destination) {}
 
@@ -384,13 +340,6 @@ class LocalizableAnnotationsTest {
     record Untyped(
             @Localizable(key = "array", type = LocalizableSchema.Type.ARRAY)
             List<Object> values) {}
-
-    record FractionalId(@LocalizationId double id) {}
-
-    record IntegerId(@LocalizationId java.math.BigInteger id) {}
-
-    record TranslatedId(
-            @LocalizationId @Localizable(key = "id") String id) {}
 
     static class Conflicting {
         @Localizable(key = "field")
