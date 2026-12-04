@@ -108,18 +108,20 @@ const { data: contentProvider } = useContentProviderExtensionPoint();
             />
             <HasPermission :permissions="['system:comments:manage']">
               <div class="flex items-center gap-3 text-xs">
-                <span
-                  class="cursor-pointer select-none text-gray-700 hover:text-gray-900"
+                <button
+                  type="button"
+                  class="cursor-pointer select-none border-0 bg-transparent p-0 text-gray-700 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   @click="detailModalVisible = true"
                 >
                   {{ $t("core.comment.operations.review.button") }}
-                </span>
-                <span
-                  class="cursor-pointer select-none text-gray-700 hover:text-red-600"
+                </button>
+                <button
+                  type="button"
+                  class="cursor-pointer select-none border-0 bg-transparent p-0 text-gray-700 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   @click="handleDelete"
                 >
                   {{ $t("core.common.buttons.delete") }}
-                </span>
+                </button>
               </div>
             </HasPermission>
           </div>

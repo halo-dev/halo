@@ -89,7 +89,13 @@ onMounted(() => {
       </div>
       <div ref="navbarScroller" class="sidebar__content">
         <div class="sidebar__search-wrapper">
-          <div class="sidebar__search" @click="globalSearchVisible = true">
+          <button
+            type="button"
+            class="sidebar__search"
+            :aria-label="$t('core.sidebar.search.placeholder')"
+            aria-haspopup="dialog"
+            @click="globalSearchVisible = true"
+          >
             <span class="sidebar__search-icon">
               <IconSearch />
             </span>
@@ -99,7 +105,7 @@ onMounted(() => {
             <div class="sidebar__search-shortcut">
               {{ `${isMac ? "⌘" : "Ctrl"}+K` }}
             </div>
-          </div>
+          </button>
         </div>
         <MenuLoading v-if="isLoading" />
         <RoutesMenu v-else :menus="data?.menus || []" />
@@ -181,16 +187,24 @@ onMounted(() => {
 
   &__search {
     display: flex;
+    width: 100%;
     cursor: pointer;
     align-items: center;
+    border: 0;
     border-radius: 0.25rem;
     background-color: theme("colors.gray.100");
     padding: 0.5rem;
     color: theme("colors.gray.400");
+    text-align: left;
     transition: all;
 
     &:hover {
       color: theme("colors.gray.900");
+    }
+
+    &:focus-visible {
+      outline: 2px solid theme("colors.primary");
+      outline-offset: 2px;
     }
   }
 

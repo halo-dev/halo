@@ -77,6 +77,8 @@
   "core.dashboard.widgets.presets.stack.config_modal.fields.auto_play.label": "Auto play",
   "core.dashboard.widgets.presets.stack.config_modal.fields.auto_play_interval.label": "Auto play interval",
   "core.dashboard.widgets.presets.stack.config_modal.fields.widgets.label": "Widgets",
+  "core.dashboard.widgets.presets.stack.config_modal.operations.move_down.label": "Move down",
+  "core.dashboard.widgets.presets.stack.config_modal.operations.move_up.label": "Move up",
   "core.dashboard.widgets.presets.stack.config_modal.toast.nest_warning": "You cannot add a stack widget to a stack widget",
   "core.dashboard_designer.title": "Edit Dashboard",
   "core.dashboard_designer.actions.add_widget": "Add Widget",

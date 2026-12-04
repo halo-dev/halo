@@ -105,11 +105,20 @@ async function handleSave(config: StackWidgetConfig) {
         <div class="flex-1 shrink text-base font-medium">
           {{ $t("core.dashboard.widgets.presets.stack.title") }}
         </div>
-        <IconSettings
+        <VButton
           v-if="editMode"
-          class="cursor-pointer hover:text-gray-600"
+          size="xs"
+          ghost
+          circle
+          :aria-label="
+            $t('core.dashboard.widgets.presets.stack.config_modal.title')
+          "
           @click="configVisible = true"
-        />
+        >
+          <template #icon>
+            <IconSettings />
+          </template>
+        </VButton>
       </div>
     </div>
 
@@ -123,7 +132,7 @@ async function handleSave(config: StackWidgetConfig) {
     </TransitionGroup>
 
     <div
-      class="absolute bottom-2 left-0 right-0 z-10 flex justify-center opacity-0 transition-all duration-200 group-hover/stack-item:opacity-100"
+      class="absolute bottom-2 left-0 right-0 z-10 flex justify-center opacity-0 transition-all duration-200 focus-within:opacity-100 group-hover/stack-item:opacity-100"
     >
       <IndexIndicator
         :index="index"

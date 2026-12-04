@@ -2,6 +2,7 @@
 import type { ListedPost } from "@halo-dev/api-client";
 import {
   IconExternalLinkLine,
+  VButton,
   VEntity,
   VEntityField,
   VSpace,
@@ -80,12 +81,9 @@ const commentText = computed(() => {
                 })
               }}
             </span>
-            <span
-              class="cursor-pointer text-xs text-gray-500 hover:text-gray-900 hover:underline"
-              @click="commentListVisible = true"
-            >
+            <VButton size="xs" ghost @click="commentListVisible = true">
               {{ commentText }}
-            </span>
+            </VButton>
           </VSpace>
           <SubjectQueryCommentListModal
             v-if="commentListVisible"

@@ -76,6 +76,8 @@
   "core.dashboard.widgets.presets.stack.config_modal.fields.auto_play.label": "自動切換",
   "core.dashboard.widgets.presets.stack.config_modal.fields.auto_play_interval.label": "自動切換間隔",
   "core.dashboard.widgets.presets.stack.config_modal.fields.widgets.label": "部件",
+  "core.dashboard.widgets.presets.stack.config_modal.operations.move_down.label": "下移",
+  "core.dashboard.widgets.presets.stack.config_modal.operations.move_up.label": "上移",
   "core.dashboard.widgets.presets.stack.config_modal.toast.nest_warning": "不能將堆疊部件添加到堆疊部件中",
   "core.dashboard.widgets.common_form.fields.enable_animation.label": "啟用動畫",
   "core.dashboard_designer.title": "編輯儀表盤",

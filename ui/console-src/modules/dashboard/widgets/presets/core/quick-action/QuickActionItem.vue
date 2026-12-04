@@ -24,8 +24,13 @@ function handleClick() {
 <template>
   <template v-if="utils.permission.has(item.permissions || [])">
     <div
-      class="group relative cursor-pointer rounded-lg bg-gray-50 p-4 transition-all hover:bg-gray-100"
+      role="button"
+      tabindex="0"
+      :aria-label="item.title"
+      class="group relative cursor-pointer rounded-lg bg-gray-50 p-4 transition-all hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       @click="handleClick"
+      @keydown.enter.prevent="handleClick"
+      @keydown.space.prevent="handleClick"
     >
       <div>
         <span

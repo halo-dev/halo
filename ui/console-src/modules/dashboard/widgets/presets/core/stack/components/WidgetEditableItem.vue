@@ -52,17 +52,22 @@ function handleSaveConfig(config: Record<string, unknown>) {
       @update:config="handleSaveConfig"
     />
     <div
-      class="absolute right-0 top-0 hidden h-8 items-center overflow-hidden rounded-tr-lg bg-gray-100 group-hover/grid-item:inline-flex"
+      class="pointer-events-none absolute right-0 top-0 inline-flex h-8 items-center overflow-hidden rounded-tr-lg bg-gray-100 opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-hover/grid-item:pointer-events-auto group-hover/grid-item:opacity-100"
     >
       <slot name="actions" />
       <ActionButton
         v-if="widgetDefinition?.configFormKitSchema"
         class="bg-black"
+        :aria-label="$t('core.dashboard_designer.config_modal.title')"
         @click="configModalVisible = true"
       >
         <IconSettings />
       </ActionButton>
-      <ActionButton class="bg-red-500" @click="emit('remove')">
+      <ActionButton
+        class="bg-red-500"
+        :aria-label="$t('core.common.buttons.remove')"
+        @click="emit('remove')"
+      >
         <IconCloseCircle />
       </ActionButton>
     </div>
