@@ -97,7 +97,8 @@ const handleKeydown = (event: KeyboardEvent) => {
       v-if="hasLabel()"
       :class="{
         'order-last': labelPosition === 'right',
-        'switch-label-disabled': disabled || loading,
+        'switch-label-disabled': disabled,
+        'switch-label-loading': loading,
       }"
       :for="getLabelFor()"
       class="switch-label"
@@ -109,7 +110,8 @@ const handleKeydown = (event: KeyboardEvent) => {
       v-bind="getControlAttrs()"
       :aria-busy="loading ? 'true' : undefined"
       :class="{
-        'switch-disabled': disabled || loading,
+        'switch-disabled': disabled,
+        'switch-loading': loading,
       }"
       :disabled="disabled || loading"
       :model-value="modelValue"
@@ -119,7 +121,10 @@ const handleKeydown = (event: KeyboardEvent) => {
       @keydown="handleKeydown"
       @update:model-value="handleUpdate"
     >
-      <SwitchThumb aria-hidden="true" class="switch-indicator">
+      <SwitchThumb
+        aria-hidden="true"
+        class="switch-indicator text-foreground dark:text-foreground-inverse"
+      >
         <svg
           v-if="loading"
           class="animate-spin"
@@ -128,7 +133,7 @@ const handleKeydown = (event: KeyboardEvent) => {
           xmlns="http://www.w3.org/2000/svg"
         >
           <circle
-            class="opacity-0"
+            class="opacity-25"
             cx="12"
             cy="12"
             r="10"
@@ -136,7 +141,7 @@ const handleKeydown = (event: KeyboardEvent) => {
             stroke-width="4"
           ></circle>
           <path
-            class="opacity-30"
+            class="opacity-75"
             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             fill="currentColor"
           ></path>
@@ -156,7 +161,7 @@ const handleKeydown = (event: KeyboardEvent) => {
     @apply relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out;
 
     &[data-state="unchecked"] {
-      @apply bg-gray-200;
+      @apply bg-input;
     }
 
     &[data-state="checked"] {
@@ -167,8 +172,12 @@ const handleKeydown = (event: KeyboardEvent) => {
       @apply cursor-not-allowed opacity-60;
     }
 
+    &.switch-loading {
+      @apply cursor-not-allowed;
+    }
+
     .switch-indicator {
-      @apply pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out; /* design-token-allow */
+      @apply pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out; /* design-token-allow */
 
       &[data-state="unchecked"] {
         @apply translate-x-0;
@@ -181,10 +190,14 @@ const handleKeydown = (event: KeyboardEvent) => {
   }
 
   .switch-label {
-    @apply cursor-pointer text-sm font-medium text-gray-700;
+    @apply text-foreground-secondary cursor-pointer text-sm font-medium;
 
     &.switch-label-disabled {
       @apply cursor-not-allowed opacity-60;
+    }
+
+    &.switch-label-loading {
+      @apply cursor-not-allowed;
     }
   }
 }
