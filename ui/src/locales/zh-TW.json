@@ -366,7 +366,6 @@
   "core.attachment.empty.actions.upload": "上傳附件",
   "core.attachment.operations.delete.title": "刪除附件",
   "core.attachment.operations.delete_in_batch.title": "刪除所選附件",
-  "core.attachment.operations.deselect_items.button": "取消選擇",
   "core.attachment.operations.move.button": "移動",
   "core.attachment.operations.move.toast_success": "移動成功",
   "core.attachment.filters.storage_policy.label": "存儲策略",

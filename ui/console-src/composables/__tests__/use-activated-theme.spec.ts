@@ -57,6 +57,7 @@ async function setup(
           ThemeListItem: true,
           ThemePreviewModal: true,
           SearchInput: true,
+          VActionBar: true,
         },
         plugins: [
           [VueQueryPlugin, { queryClient: client }],
