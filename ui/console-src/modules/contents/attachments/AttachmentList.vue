@@ -5,6 +5,8 @@ import {
   IconArrowLeft,
   IconArrowRight,
   IconDatabase2Line,
+  IconDeleteBin,
+  IconExchange,
   IconFolder,
   IconGrid,
   IconList,
@@ -496,12 +498,15 @@ watch(
     :count="selectedAttachmentNames.size"
     @close="selectedAttachmentNames.clear()"
   >
-    <VButton color="danger" variant="soft" @click="handleDeleteInBatch">
-      {{ $t("core.common.buttons.delete") }}
-    </VButton>
     <VDropdown v-if="groups?.length" placement="top">
-      <VButton color="info" variant="soft">
-        {{ $t("core.attachment.operations.move.button") }}
+      <VButton
+        variant="ghost"
+        shape="circle"
+        :label="$t('core.attachment.operations.move.button')"
+      >
+        <template #icon>
+          <IconExchange />
+        </template>
       </VButton>
       <template #popper>
         <VDropdownItem
@@ -513,5 +518,16 @@ watch(
         </VDropdownItem>
       </template>
     </VDropdown>
+    <VButton
+      color="danger"
+      variant="soft"
+      shape="circle"
+      :label="$t('core.common.buttons.delete')"
+      @click="handleDeleteInBatch"
+    >
+      <template #icon>
+        <IconDeleteBin />
+      </template>
+    </VButton>
   </VActionBar>
 </template>

@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import { VActionBar } from ".";
-import { IconDeleteBin, IconSendPlaneFill } from "../../icons/icons";
+import {
+  IconClose,
+  IconDeleteBin,
+  IconSave,
+  IconSendPlaneFill,
+} from "../../icons/icons";
 import { VButton } from "../button";
 
 const meta: Meta<typeof VActionBar> = {
@@ -9,7 +14,9 @@ const meta: Meta<typeof VActionBar> = {
   tags: ["autodocs"],
   render: (args) => ({
     components: {
+      IconClose,
       IconDeleteBin,
+      IconSave,
       IconSendPlaneFill,
       VActionBar,
       VButton,
@@ -23,13 +30,16 @@ const meta: Meta<typeof VActionBar> = {
         <p>The bar stays centered in the content area and clears the selection when closed.</p>
       </div>
       <VActionBar v-bind="args">
-        <VButton size="sm" variant="soft" color="primary">
+        <VButton
+          label="Publish"
+          color="primary"
+          variant="solid"
+          shape="circle"
+        >
           <template #icon><IconSendPlaneFill /></template>
-          Publish
         </VButton>
-        <VButton size="sm" variant="soft" color="danger">
+        <VButton label="Delete" color="danger" variant="soft" shape="circle">
           <template #icon><IconDeleteBin /></template>
-          Delete
         </VButton>
       </VActionBar>
     `,
@@ -53,6 +63,8 @@ export const CustomSummary: Story = {
   },
   render: (args) => ({
     components: {
+      IconClose,
+      IconSave,
       VActionBar,
       VButton,
     },
@@ -62,8 +74,12 @@ export const CustomSummary: Story = {
     template: `
       <VActionBar v-bind="args">
         <template #summary>Unsaved changes</template>
-        <VButton size="sm" variant="soft" color="primary">Save</VButton>
-        <VButton size="sm" variant="soft" color="warning">Discard</VButton>
+        <VButton label="Save" color="primary" variant="solid" shape="circle">
+          <template #icon><IconSave /></template>
+        </VButton>
+        <VButton label="Discard" color="warning" variant="ghost" shape="circle">
+          <template #icon><IconClose /></template>
+        </VButton>
       </VActionBar>
     `,
   }),

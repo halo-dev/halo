@@ -7,7 +7,11 @@ import {
   IconArrowLeft,
   IconArrowRight,
   IconBookRead,
+  IconDeleteBin,
+  IconListSettings,
   IconRefreshLine,
+  IconSendPlaneFill,
+  IconStopCircle,
   Toast,
   VActionBar,
   VButton,
@@ -591,17 +595,48 @@ watch(
     :count="selectedPostNames.length"
     @close="selectedPostNames = []"
   >
-    <VButton color="primary" variant="soft" @click="handlePublishInBatch">
-      {{ $t("core.common.buttons.publish") }}
+    <VButton
+      color="primary"
+      variant="solid"
+      shape="circle"
+      :label="$t('core.common.buttons.publish')"
+      @click="handlePublishInBatch"
+    >
+      <template #icon>
+        <IconSendPlaneFill />
+      </template>
     </VButton>
-    <VButton color="warning" variant="soft" @click="handleCancelPublishInBatch">
-      {{ $t("core.common.buttons.cancel_publish") }}
+    <VButton
+      color="warning"
+      variant="ghost"
+      shape="circle"
+      :label="$t('core.common.buttons.cancel_publish')"
+      @click="handleCancelPublishInBatch"
+    >
+      <template #icon>
+        <IconStopCircle />
+      </template>
     </VButton>
-    <VButton color="info" variant="soft" @click="handleOpenBatchSettingModal">
-      {{ $t("core.post.operations.batch_setting.button") }}
+    <VButton
+      variant="ghost"
+      shape="circle"
+      :label="$t('core.post.operations.batch_setting.button')"
+      @click="handleOpenBatchSettingModal"
+    >
+      <template #icon>
+        <IconListSettings />
+      </template>
     </VButton>
-    <VButton color="danger" variant="soft" @click="handleDeleteInBatch">
-      {{ $t("core.common.buttons.delete") }}
+    <VButton
+      color="danger"
+      variant="soft"
+      shape="circle"
+      :label="$t('core.common.buttons.delete')"
+      @click="handleDeleteInBatch"
+    >
+      <template #icon>
+        <IconDeleteBin />
+      </template>
     </VButton>
   </VActionBar>
 </template>

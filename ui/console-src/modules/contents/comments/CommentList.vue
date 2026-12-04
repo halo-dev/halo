@@ -3,6 +3,8 @@ import type { ListedComment } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
+  IconCheck,
+  IconDeleteBin,
   IconMessage,
   IconRefreshLine,
   Toast,
@@ -343,11 +345,27 @@ const handleApproveInBatch = async () => {
     :count="selectedCommentNames.length"
     @close="selectedCommentNames = []"
   >
-    <VButton color="primary" variant="soft" @click="handleApproveInBatch">
-      {{ $t("core.comment.operations.approve_comment_in_batch.button") }}
+    <VButton
+      color="primary"
+      variant="solid"
+      shape="circle"
+      :label="$t('core.comment.operations.approve_comment_in_batch.button')"
+      @click="handleApproveInBatch"
+    >
+      <template #icon>
+        <IconCheck />
+      </template>
     </VButton>
-    <VButton color="danger" variant="soft" @click="handleDeleteInBatch">
-      {{ $t("core.common.buttons.delete") }}
+    <VButton
+      color="danger"
+      variant="soft"
+      shape="circle"
+      :label="$t('core.common.buttons.delete')"
+      @click="handleDeleteInBatch"
+    >
+      <template #icon>
+        <IconDeleteBin />
+      </template>
     </VButton>
   </VActionBar>
 </template>

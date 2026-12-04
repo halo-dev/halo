@@ -4,6 +4,9 @@ import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
   IconAddCircle,
+  IconCheck,
+  IconDeleteBin,
+  IconForbidLine,
   IconLockPasswordLine,
   IconRefreshLine,
   IconShieldUser,
@@ -434,27 +437,39 @@ function onCreationModalClose() {
   >
     <VButton
       v-permission="['*']"
-      color="warning"
-      variant="soft"
-      @click="handleEnableOrDisableInBatch('disable')"
+      color="primary"
+      variant="solid"
+      shape="circle"
+      :label="$t('core.common.buttons.enable')"
+      @click="handleEnableOrDisableInBatch('enable')"
     >
-      {{ $t("core.common.buttons.disable") }}
+      <template #icon>
+        <IconCheck />
+      </template>
     </VButton>
     <VButton
       v-permission="['*']"
-      color="primary"
-      variant="soft"
-      @click="handleEnableOrDisableInBatch('enable')"
+      color="warning"
+      variant="ghost"
+      shape="circle"
+      :label="$t('core.common.buttons.disable')"
+      @click="handleEnableOrDisableInBatch('disable')"
     >
-      {{ $t("core.common.buttons.enable") }}
+      <template #icon>
+        <IconForbidLine />
+      </template>
     </VButton>
     <VButton
       v-permission="['*']"
       color="danger"
       variant="soft"
+      shape="circle"
+      :label="$t('core.common.buttons.delete')"
       @click="handleDeleteInBatch"
     >
-      {{ $t("core.common.buttons.delete") }}
+      <template #icon>
+        <IconDeleteBin />
+      </template>
     </VButton>
   </VActionBar>
 </template>

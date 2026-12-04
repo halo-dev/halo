@@ -298,7 +298,7 @@ body:has(.drawer-panel[data-state="open"]) .action-bar {
     width: 100%;
   }
 
-  .action-bar .action-bar__actions .btn {
+  .action-bar .action-bar__actions .btn:not(.btn-icon-only) {
     flex: 1 1 calc(50% - 0.25rem);
     width: 100%;
   }

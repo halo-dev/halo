@@ -9,6 +9,7 @@ import {
   Dialog,
   IconAddCircle,
   IconDeleteBin,
+  IconHistoryLine,
   IconRefreshLine,
   Toast,
   VActionBar,
@@ -405,14 +406,26 @@ watch(
     @close="selectedPageNames = []"
   >
     <VButton
+      color="primary"
+      variant="solid"
+      shape="circle"
+      :label="$t('core.common.buttons.restore')"
+      @click="handleRecoveryInBatch"
+    >
+      <template #icon>
+        <IconHistoryLine />
+      </template>
+    </VButton>
+    <VButton
       color="danger"
       variant="soft"
+      shape="circle"
+      :label="$t('core.common.buttons.delete_permanently')"
       @click="handleDeletePermanentlyInBatch"
     >
-      {{ $t("core.common.buttons.delete_permanently") }}
-    </VButton>
-    <VButton color="primary" variant="soft" @click="handleRecoveryInBatch">
-      {{ $t("core.common.buttons.restore") }}
+      <template #icon>
+        <IconDeleteBin />
+      </template>
     </VButton>
   </VActionBar>
 </template>

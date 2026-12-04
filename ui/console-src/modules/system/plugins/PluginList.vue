@@ -7,6 +7,9 @@ import {
 } from "@halo-dev/api-client";
 import {
   IconAddCircle,
+  IconCheck,
+  IconDeleteBin,
+  IconForbidLine,
   IconPlug,
   IconRefreshLine,
   IconSettings,
@@ -381,21 +384,36 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
   >
     <VButton
       color="primary"
-      variant="soft"
+      variant="solid"
+      shape="circle"
+      :label="$t('core.common.buttons.activate')"
       @click="handleChangeStatusInBatch(true)"
     >
-      {{ $t("core.common.buttons.activate") }}
+      <template #icon>
+        <IconCheck />
+      </template>
     </VButton>
     <VButton
       color="warning"
-      variant="soft"
+      variant="ghost"
+      shape="circle"
+      :label="$t('core.common.buttons.inactivate')"
       @click="handleChangeStatusInBatch(false)"
     >
-      {{ $t("core.common.buttons.inactivate") }}
+      <template #icon>
+        <IconForbidLine />
+      </template>
     </VButton>
     <VDropdown placement="top">
-      <VButton color="danger" variant="soft">
-        {{ $t("core.common.buttons.uninstall") }}
+      <VButton
+        color="danger"
+        variant="soft"
+        shape="circle"
+        :label="$t('core.common.buttons.uninstall')"
+      >
+        <template #icon>
+          <IconDeleteBin />
+        </template>
       </VButton>
       <template #popper>
         <VDropdownItem type="danger" @click="handleUninstallInBatch(false)">
