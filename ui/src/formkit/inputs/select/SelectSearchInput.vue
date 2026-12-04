@@ -3,6 +3,7 @@ import { ref } from "vue";
 
 defineProps<{
   searchable: boolean;
+  ariaLabel?: string;
 }>();
 
 const emit = defineEmits<{
@@ -23,6 +24,7 @@ const inputValue = ref("");
         v-model="inputValue"
         type="text"
         :readonly="!searchable"
+        :aria-label="ariaLabel"
         autocomplete="off"
         class="m-0 h-full w-full cursor-auto !appearance-none border-none bg-transparent p-0 ps-0 pe-0 text-base outline-hidden"
         :class="{

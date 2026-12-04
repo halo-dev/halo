@@ -176,7 +176,7 @@ const editingModalVisible = ref(false);
               :aria-label="$t('core.common.buttons.open_in_new_window')"
               class="text-foreground-muted hover:text-foreground"
             >
-              <IconExternalLinkLine class="h-3.5 w-3.5" />
+              <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
             </a>
           </div>
         </VDescriptionItem>

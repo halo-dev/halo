@@ -1192,6 +1192,8 @@
   "core.common.buttons.revoke": "撤销",
   "core.common.buttons.disable": "禁用",
   "core.common.buttons.enable": "启用",
+  "core.common.buttons.make_public": "设为公开",
+  "core.common.buttons.make_private": "设为私有",
   "core.common.buttons.retry": "重试",
   "core.common.buttons.unfold": "展开",
   "core.common.buttons.fold": "收起",

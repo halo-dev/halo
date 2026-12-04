@@ -18,8 +18,10 @@ const meta: Meta<typeof VTabs> = {
       <div class="max-w-3xl">
         <VTabs
           v-model:activeId="activeId"
+          :centered="args.centered"
           :variant="args.variant"
           :size="args.size"
+          :stretch="args.stretch"
           :direction="args.direction"
         >
           <VTabItem id="general" label="基础设置">
@@ -66,9 +68,17 @@ const meta: Meta<typeof VTabs> = {
       control: { type: "select" },
       options: ["xs", "sm", "md", "lg", "xl"],
     },
+    centered: {
+      control: "boolean",
+    },
+    stretch: {
+      control: "boolean",
+    },
   },
   args: {
+    centered: false,
     direction: "row",
+    stretch: false,
     variant: "default",
     size: "md",
   },
@@ -88,6 +98,18 @@ export const Pills: Story = {
 export const Outline: Story = {
   args: {
     variant: "outline",
+  },
+};
+
+export const Centered: Story = {
+  args: {
+    centered: true,
+  },
+};
+
+export const Stretch: Story = {
+  args: {
+    stretch: true,
   },
 };
 

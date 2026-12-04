@@ -1183,6 +1183,8 @@
   "core.common.buttons.revoke": "撤銷",
   "core.common.buttons.disable": "禁用",
   "core.common.buttons.enable": "啟用",
+  "core.common.buttons.make_public": "設為公開",
+  "core.common.buttons.make_private": "設為私有",
   "core.common.buttons.retry": "重試",
   "core.common.buttons.unfold": "展開",
   "core.common.buttons.fold": "收起",

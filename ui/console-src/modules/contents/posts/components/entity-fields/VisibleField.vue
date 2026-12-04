@@ -1,7 +1,13 @@
 <script lang="ts" setup>
 import type { ListedPost, Post } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
-import { IconEye, IconEyeOff, Toast, VEntityField } from "@halo-dev/components";
+import {
+  IconEye,
+  IconEyeOff,
+  Toast,
+  VButton,
+  VEntityField,
+} from "@halo-dev/components";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useI18n } from "vue-i18n";
 
@@ -42,18 +48,22 @@ const { mutate: changeVisibleMutation } = useMutation({
 <template>
   <VEntityField>
     <template #description>
-      <IconEye
-        v-if="post.post.spec.visible === 'PUBLIC'"
-        v-tooltip="$t('core.post.filters.visible.items.public')"
-        class="hover:text-primary-strong cursor-pointer text-sm transition-all"
+      <VButton
+        :label="
+          post.post.spec.visible === 'PUBLIC'
+            ? $t('core.common.buttons.make_private')
+            : $t('core.common.buttons.make_public')
+        "
+        size="xs"
+        variant="ghost"
+        shape="circle"
         @click="changeVisibleMutation(post.post)"
-      />
-      <IconEyeOff
-        v-if="post.post.spec.visible === 'PRIVATE'"
-        v-tooltip="$t('core.post.filters.visible.items.private')"
-        class="hover:text-primary-strong cursor-pointer text-sm transition-all"
-        @click="changeVisibleMutation(post.post)"
-      />
+      >
+        <template #icon>
+          <IconEye v-if="post.post.spec.visible === 'PUBLIC'" />
+          <IconEyeOff v-else />
+        </template>
+      </VButton>
     </template>
   </VEntityField>
 </template>

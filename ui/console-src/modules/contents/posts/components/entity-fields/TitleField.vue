@@ -77,9 +77,10 @@ const commentText = computed(() => {
         <a
           target="_blank"
           :href="externalUrl"
-          class="text-foreground-muted hover:text-foreground opacity-0 transition-all group-hover:opacity-100"
+          :aria-label="$t('core.common.buttons.open_in_new_window')"
+          class="focus-visible:ring-ring text-foreground-muted hover:text-foreground rounded-sm opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
         >
-          <IconExternalLinkLine class="h-3.5 w-3.5" />
+          <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
         </a>
       </VSpace>
     </template>

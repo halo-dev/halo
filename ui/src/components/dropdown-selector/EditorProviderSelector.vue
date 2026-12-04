@@ -31,15 +31,17 @@ fetchEditorProviders();
 <template>
   <VDropdown>
     <div
-      class="group flex w-full cursor-pointer items-center gap-2 rounded p-1 hover:bg-gray-100"
+      class="group hover:bg-surface-muted flex w-full cursor-pointer items-center gap-2 rounded-sm p-1"
     >
       <VAvatar v-if="provider?.logo" :src="provider.logo" size="xs"></VAvatar>
       <div
-        class="text-sm whitespace-nowrap text-gray-600 select-none group-hover:text-gray-900"
+        class="text-foreground-secondary group-hover:text-foreground text-sm whitespace-nowrap select-none"
       >
         {{ provider?.displayName }}
       </div>
-      <IconExchange class="h-4 w-4 text-gray-600 group-hover:text-gray-900" />
+      <IconExchange
+        class="text-foreground-secondary group-hover:text-foreground h-4 w-4"
+      />
     </div>
     <template #popper>
       <VDropdownItem

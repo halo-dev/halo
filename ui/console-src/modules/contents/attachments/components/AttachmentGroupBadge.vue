@@ -167,7 +167,8 @@ const onEditingModalClose = () => {
   >
     <button
       type="button"
-      class="inline-flex min-w-0 flex-1 items-center gap-2 text-left"
+      :aria-pressed="group ? isSelected : undefined"
+      class="focus-visible:ring-ring inline-flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left focus-visible:ring-2 focus-visible:outline-hidden"
     >
       <span class="inline-flex w-full flex-1 gap-x-2 text-left break-all">
         <slot name="text">
