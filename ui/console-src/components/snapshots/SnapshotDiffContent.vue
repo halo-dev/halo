@@ -206,7 +206,7 @@ const handleDiffScroll = () => {
           {{ $t("core.snapshots.diff_mode.old_version") }}
         </div>
         <div
-          class="snapshot-content markdown-body"
+          class="snapshot-content halo-content"
           v-html="sanitizedOldContent"
         ></div>
       </VScrollArea>
@@ -220,7 +220,7 @@ const handleDiffScroll = () => {
           {{ $t("core.snapshots.diff_mode.new_version") }}
         </div>
         <div
-          class="snapshot-content markdown-body"
+          class="snapshot-content halo-content"
           v-html="sanitizedNewContent"
         ></div>
       </VScrollArea>
@@ -252,7 +252,7 @@ const handleDiffScroll = () => {
             </template>
           </VTooltipComponent>
         </div>
-        <div class="snapshot-content markdown-body" v-html="diffContent"></div>
+        <div class="snapshot-content halo-content" v-html="diffContent"></div>
       </VScrollArea>
     </div>
   </div>
@@ -263,64 +263,6 @@ const handleDiffScroll = () => {
   height: 100%;
   width: 100%;
   padding: 1rem;
-
-  p {
-    margin-top: 0.75em;
-    margin-bottom: 0;
-  }
-
-  pre {
-    background: var(--ui-color-code-background);
-    padding: 0.75rem 1rem;
-    margin: 0;
-
-    code {
-      color: var(--ui-color-code-foreground);
-      background: none;
-      font-size: 0.8rem;
-      padding: 0 !important;
-      border-radius: 0;
-    }
-  }
-
-  ul[data-type="taskList"] {
-    list-style: none;
-    padding: 0;
-
-    p {
-      margin: 0;
-    }
-
-    li {
-      display: flex;
-
-      > label {
-        flex: 0 0 auto;
-        margin-right: 0.5rem;
-        user-select: none;
-      }
-
-      > div {
-        flex: 1 1 auto;
-      }
-    }
-  }
-
-  ul {
-    list-style: disc !important;
-  }
-
-  ol {
-    list-style: decimal !important;
-  }
-
-  code br {
-    display: initial;
-  }
-
-  div > :first-child {
-    margin-top: 0 !important;
-  }
 
   .vdd-removed {
     background-color: var(--ui-color-danger-soft);

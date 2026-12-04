@@ -97,7 +97,8 @@ describe("Switch", () => {
     const button = wrapper.get("button");
 
     expect(button.attributes("aria-busy")).toBe("true");
-    expect(button.classes()).toContain("switch-disabled");
+    expect(button.classes()).toContain("switch-loading");
+    expect(button.classes()).not.toContain("switch-disabled");
     expect(wrapper.get(".switch-indicator svg").classes()).toContain(
       "animate-spin"
     );

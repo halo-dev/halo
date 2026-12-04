@@ -1,7 +1,7 @@
 /* eslint-disable vue/one-component-per-file -- Test-local host components keep the reactive menu state isolated. */
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
-import { defineComponent, h, ref } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import { VMenu, VMenuItem } from "../index";
 
 describe("MenuItem", () => {
@@ -120,6 +120,83 @@ describe("MenuItem", () => {
     expect(parent.attributes("aria-expanded")).toBe("false");
   });
 
+  it("collapses an auto-expanded submenu on double click when manualExpand is enabled", async () => {
+    const openIds = ref<string[]>(["/content", "/content/posts"]);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: openIds.value }, () => [
+              h(
+                VMenuItem,
+                { id: "/content", title: "Content", manualExpand: true },
+                () => h(VMenuItem, { id: "/content/posts", title: "Posts" })
+              ),
+            ]);
+        },
+      })
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+    const title = parent.get(".menu-item-title");
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+
+    await title.trigger("dblclick");
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+
+    openIds.value = ["/content"];
+    await nextTick();
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+  });
+
+  it("collapses an auto-expanded submenu on double click when manualExpand is disabled", async () => {
+    const openIds = ref<string[]>(["/content", "/content/posts"]);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: openIds.value }, () => [
+              h(VMenuItem, { id: "/content", title: "Content" }, () =>
+                h(VMenuItem, { id: "/content/posts", title: "Posts" })
+              ),
+            ]);
+        },
+      })
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+    const title = parent.get(".menu-item-title");
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+
+    await title.trigger("dblclick");
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+
+    openIds.value = ["/content"];
+    await nextTick();
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+
+    openIds.value = ["/content", "/content/tags"];
+    await nextTick();
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+
+    openIds.value = [];
+    await nextTick();
+
+    openIds.value = ["/content"];
+    await nextTick();
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+  });
+
   it("does not toggle the parent from a child item's double click", async () => {
     const openIds = ref<string[]>(["/content"]);
 
@@ -146,7 +223,7 @@ describe("MenuItem", () => {
     expect(parent.attributes("aria-expanded")).toBe("false");
   });
 
-  it("does not toggle from double click when manualExpand is disabled", async () => {
+  it("does not expand a closed submenu on double click when manualExpand is disabled", async () => {
     const wrapper = mount(VMenuItem, {
       props: { id: "/content", title: "Content" },
       slots: { default: "<li>Child</li>" },

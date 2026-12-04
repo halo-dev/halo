@@ -2,8 +2,7 @@
   figure {
     display: flex !important;
     flex-direction: column;
-    margin: 0 !important;
-    margin-top: 0.5rem !important;
+    margin: 0.5rem 0 var(--halo-content-block-gap) !important;
     max-width: 100%;
 
     img,

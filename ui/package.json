@@ -44,6 +44,7 @@
     "@halo-dev/api-client": "workspace:*",
     "@halo-dev/components": "workspace:*",
     "@halo-dev/console-shared": "workspace:*",
+    "@halo-dev/content-css": "workspace:*",
     "@halo-dev/design-tokens": "workspace:*",
     "@halo-dev/richtext-editor": "workspace:*",
     "@halo-dev/ui-shared": "workspace:*",

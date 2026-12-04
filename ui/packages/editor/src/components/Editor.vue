@@ -49,7 +49,7 @@ watch(
         <editor-content
           :editor="editor"
           :style="contentStyles"
-          class="editor-main-content markdown-body"
+          class="editor-main-content halo-content"
         />
       </div>
       <div v-if="$slots.extra" class="editor-entry-extra">

@@ -34,7 +34,9 @@ while ((match = declaration.exec(css))) {
   tailwind.set(match[1], normalize(match[2]));
 }
 
-const unocss = flatten(presetHaloDesignTokens().theme.colors);
+const wind3 = presetHaloDesignTokens();
+const wind4 = presetHaloDesignTokens({ preset: "wind4" });
+const unocss = flatten(wind3.theme.colors);
 const problems = [];
 
 const compare = (label, expected, actual) => {
@@ -56,6 +58,7 @@ const compare = (label, expected, actual) => {
 };
 
 compare("color", tailwind, unocss);
+compare("Wind4 color", tailwind, flatten(wind4.theme.colors));
 
 const spacing = new Map();
 const spacingDeclaration = /--spacing-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
@@ -63,14 +66,43 @@ while ((match = spacingDeclaration.exec(css))) {
   spacing.set(match[1], normalize(match[2]));
 }
 
-const spacingUno = flatten(presetHaloDesignTokens().theme.spacing ?? {});
+const spacingUno = flatten(wind3.theme.spacing ?? {});
 compare("spacing", spacing, spacingUno);
 
-const heightUno = flatten(presetHaloDesignTokens().theme.height ?? {});
+const heightUno = flatten(wind3.theme.height ?? {});
 compare("height", spacing, heightUno);
 
-const widthUno = flatten(presetHaloDesignTokens().theme.width ?? {});
+const widthUno = flatten(wind3.theme.width ?? {});
 compare("width", spacing, widthUno);
+
+compare("Wind4 spacing", spacing, flatten(wind4.theme.spacing ?? {}));
+
+const radius = new Map();
+const radiusDeclaration = /--radius-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
+while ((match = radiusDeclaration.exec(css))) {
+  radius.set(match[1], normalize(match[2]));
+}
+
+compare("radius", radius, flatten(wind3.theme.borderRadius ?? {}));
+compare("Wind4 radius", radius, flatten(wind4.theme.radius ?? {}));
+
+const fontFamily = new Map();
+const fontDeclaration = /--font-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
+while ((match = fontDeclaration.exec(css))) {
+  fontFamily.set(match[1], normalize(match[2]));
+}
+
+compare("font family", fontFamily, flatten(wind3.theme.fontFamily ?? {}));
+compare("Wind4 font family", fontFamily, flatten(wind4.theme.font ?? {}));
+
+const shadow = new Map();
+const shadowDeclaration = /--shadow-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
+while ((match = shadowDeclaration.exec(css))) {
+  shadow.set(match[1], normalize(match[2]));
+}
+
+compare("shadow", shadow, flatten(wind3.theme.boxShadow ?? {}));
+compare("Wind4 shadow", shadow, flatten(wind4.theme.shadow ?? {}));
 
 const fontSize = new Map();
 const textDeclaration = /--text-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
@@ -83,31 +115,84 @@ while ((match = textDeclaration.exec(css))) {
   }
 }
 
-const fontSizeUno = new Map();
-for (const [name, value] of Object.entries(
-  presetHaloDesignTokens().theme.fontSize ?? {}
-)) {
-  if (Array.isArray(value)) {
-    fontSizeUno.set(name, normalize(String(value[0])));
-    const lineHeight = value[1];
-    if (typeof lineHeight === "string") {
-      fontSizeUno.set(`line-height:${name}`, normalize(lineHeight));
-    } else if (
-      lineHeight &&
-      typeof lineHeight === "object" &&
-      "lineHeight" in lineHeight
-    ) {
-      fontSizeUno.set(
-        `line-height:${name}`,
-        normalize(String(lineHeight.lineHeight))
-      );
+const toFontSizeMap = (values) => {
+  const result = new Map();
+
+  for (const [name, value] of Object.entries(values)) {
+    if (Array.isArray(value)) {
+      result.set(name, normalize(String(value[0])));
+      const lineHeight = value[1];
+      if (typeof lineHeight === "string") {
+        result.set(`line-height:${name}`, normalize(lineHeight));
+      } else if (
+        lineHeight &&
+        typeof lineHeight === "object" &&
+        "lineHeight" in lineHeight
+      ) {
+        result.set(
+          `line-height:${name}`,
+          normalize(String(lineHeight.lineHeight))
+        );
+      }
+    } else if (typeof value === "string") {
+      result.set(name, normalize(value));
+    } else if (value && typeof value === "object") {
+      result.set(name, normalize(String(value.fontSize)));
+      if (value.lineHeight) {
+        result.set(`line-height:${name}`, normalize(String(value.lineHeight)));
+      }
     }
-  } else if (typeof value === "string") {
-    fontSizeUno.set(name, normalize(value));
   }
+
+  return result;
+};
+
+compare("font size", fontSize, toFontSizeMap(wind3.theme.fontSize ?? {}));
+compare("Wind4 font size", fontSize, toFontSizeMap(wind4.theme.text ?? {}));
+
+const defaultRingWidth = /--default-ring-width\s*:\s*([\s\S]*?);/.exec(
+  css
+)?.[1];
+const wind3RingWidth = wind3.theme.ringWidth?.DEFAULT;
+const wind4RingShortcut = wind4.shortcuts?.find(
+  ([name]) => name === "ring"
+)?.[1];
+
+if (!defaultRingWidth) {
+  problems.push("missing in Tailwind default ring width");
 }
 
-compare("font size", fontSize, fontSizeUno);
+if (!wind3RingWidth) {
+  problems.push("missing in UnoCSS Wind3 default ring width");
+}
+
+if (
+  defaultRingWidth &&
+  wind3RingWidth &&
+  normalize(defaultRingWidth) !== normalize(wind3RingWidth)
+) {
+  problems.push(
+    "value mismatch for Wind3 default ring width:\n" +
+      `  tailwind: ${normalize(defaultRingWidth)}\n` +
+      `  unocss: ${normalize(wind3RingWidth)}`
+  );
+}
+
+if (!wind4RingShortcut) {
+  problems.push("missing in UnoCSS Wind4 default ring width");
+}
+
+if (defaultRingWidth && wind4RingShortcut) {
+  const expected = `ring-[length:${normalize(defaultRingWidth)}]`;
+
+  if (normalize(wind4RingShortcut) !== normalize(expected)) {
+    problems.push(
+      "value mismatch for Wind4 default ring width:\n" +
+        `  tailwind: ${normalize(defaultRingWidth)}\n` +
+        `  unocss: ${normalize(wind4RingShortcut)}`
+    );
+  }
+}
 
 if (problems.length) {
   console.error("Design token mappings are out of sync:\n");

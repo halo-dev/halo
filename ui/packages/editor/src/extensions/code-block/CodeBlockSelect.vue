@@ -199,7 +199,10 @@ const handleScrollIntoView = () => {
 
     <template #content>
       <div class="bg-surface">
-        <div ref="select" class="select max-h-64 cursor-pointer p-1">
+        <div
+          ref="select"
+          class="select max-h-64 cursor-pointer overflow-hidden overflow-y-auto p-1"
+        >
           <template v-if="filterOptions && filterOptions.length > 0">
             <div
               v-for="(option, index) in filterOptions"
