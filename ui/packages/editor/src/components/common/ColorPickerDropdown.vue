@@ -73,14 +73,17 @@ function onColorChange(color: Payload) {
     <template #content>
       <slot name="prefix" />
       <div class="grid grid-cols-9 gap-1.5 p-2 pt-1">
-        <div
+        <button
           v-for="item in getColors()"
           :key="item.color"
           :style="{ backgroundColor: item.color }"
+          :aria-label="item.name"
+          :aria-pressed="modelValue === item.color"
           class="ring-offset-surface ring-border size-5 cursor-pointer rounded-xs ring-offset-1 hover:ring-1"
           :title="item.name"
+          type="button"
           @click="handleSetColor(item.color)"
-        ></div>
+        ></button>
       </div>
 
       <VPopover
