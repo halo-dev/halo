@@ -100,7 +100,7 @@ useQuery({
   <template v-else>
     <div class="flex items-center gap-2">
       <VLoading class="!inline-flex !py-0" />
-      <div class="text-xs text-gray-600">
+      <div class="text-foreground-secondary text-xs">
         {{ $t("core.overview.external_url_form.tips.restarting") }}
       </div>
     </div>

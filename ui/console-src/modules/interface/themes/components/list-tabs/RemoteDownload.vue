@@ -87,7 +87,7 @@ const handleCatchExistsException = async (
             <a
               href="https://www.halo.run/store/apps"
               target="_blank"
-              class="underline-offset-2 hover:text-gray-900 hover:underline"
+              class="hover:text-foreground underline-offset-2 hover:underline"
             >
               {{ $t("core.common.text.official_app_store") }}
             </a>

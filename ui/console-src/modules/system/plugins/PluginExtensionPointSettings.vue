@@ -81,7 +81,7 @@ watch(
           <div
             class="bg-surface flex h-12 flex-none items-center border-b px-4"
           >
-            <h2 class="font-semibold text-gray-900">
+            <h2 class="text-foreground font-semibold">
               {{
                 $t(
                   "core.plugin.extension-settings.extension-point-definition.title"
@@ -90,7 +90,7 @@ watch(
             </h2>
           </div>
           <VScrollArea class="min-h-0 flex-1" content-class="pb-12">
-            <ul class="w-full divide-y divide-gray-100" role="list">
+            <ul class="divide-border w-full divide-y" role="list">
               <li
                 v-for="extensionPointDefinition in extensionPointDefinitions"
                 :key="extensionPointDefinition.metadata.name"
@@ -104,7 +104,7 @@ watch(
                       ? 'true'
                       : undefined
                   "
-                  class="focus-visible:ring-ring relative flex w-full cursor-pointer flex-col space-y-1.5 px-4 py-2.5 text-left hover:bg-gray-50 focus-visible:ring-2 focus-visible:outline-hidden"
+                  class="hover:bg-surface-subtle focus-visible:ring-ring relative flex w-full cursor-pointer flex-col space-y-1.5 px-4 py-2.5 text-left focus-visible:ring-2 focus-visible:outline-hidden"
                   @click="
                     selectedExtensionPointDefinitionName =
                       extensionPointDefinition.metadata.name
@@ -119,11 +119,11 @@ watch(
                     class="bg-primary absolute inset-y-0 left-0 w-0.5"
                   ></span>
                   <span
-                    class="line-clamp-1 text-sm font-medium break-words text-gray-900"
+                    class="text-foreground line-clamp-1 text-sm font-medium break-words"
                   >
                     {{ extensionPointDefinition.spec.displayName }}
                   </span>
-                  <span class="line-clamp-2 text-xs text-gray-600">
+                  <span class="text-foreground-secondary line-clamp-2 text-xs">
                     {{ extensionPointDefinition.spec.description }}
                   </span>
                 </button>
@@ -135,10 +135,10 @@ watch(
           <div
             class="bg-surface sticky top-0 z-10 flex h-12 items-center space-x-3 border-b px-4"
           >
-            <h2 class="font-semibold text-gray-900">
+            <h2 class="text-foreground font-semibold">
               {{ selectedExtensionPointDefinition?.spec.displayName }}
             </h2>
-            <small class="line-clamp-1 text-gray-600">
+            <small class="text-foreground-secondary line-clamp-1">
               {{ selectedExtensionPointDefinition?.spec.description }}
             </small>
           </div>
