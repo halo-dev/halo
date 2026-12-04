@@ -162,12 +162,12 @@ function onSubmit() {
       <div class="md:grid md:grid-cols-4 md:gap-6">
         <div class="md:col-span-1">
           <div class="sticky top-0">
-            <span class="text-base font-medium text-gray-900">
+            <span class="text-foreground text-base font-medium">
               {{ $t("core.uc_profile.pat.creation_modal.groups.general") }}
             </span>
           </div>
         </div>
-        <div class="mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0">
+        <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0">
           <!-- @vue-ignore -->
           <FormKit
             id="pat-creation-form"
@@ -207,7 +207,7 @@ function onSubmit() {
         </div>
       </div>
       <div v-if="roleTemplateGroups.length" class="py-5">
-        <div class="border-t border-gray-200"></div>
+        <div class="border-border border-t"></div>
       </div>
       <div
         v-if="roleTemplateGroups.length"
@@ -215,7 +215,7 @@ function onSubmit() {
       >
         <div class="md:col-span-1">
           <div class="sticky top-0">
-            <span class="text-base font-medium text-gray-900">
+            <span class="text-foreground text-base font-medium">
               {{ $t("core.uc_profile.pat.creation_modal.groups.permissions") }}
             </span>
           </div>
@@ -232,7 +232,7 @@ function onSubmit() {
                 "
                 :closable="false"
               />
-              <ul class="mt-3 space-y-2 text-sm text-gray-900">
+              <ul class="text-foreground mt-3 space-y-2 text-sm">
                 <li v-for="(role, index) in availableRoles" :key="index">
                   <label
                     class="rounded-base hover:border-primary inline-flex w-full cursor-pointer flex-row items-center gap-4 border p-5"
@@ -244,7 +244,7 @@ function onSubmit() {
                       name="roles"
                     />
                     <div class="flex flex-1 flex-col gap-y-3">
-                      <span class="font-medium text-gray-900">
+                      <span class="text-foreground font-medium">
                         {{
                           $t(
                             `core.rbac.${
@@ -269,20 +269,20 @@ function onSubmit() {
                 $t('core.uc_profile.pat.creation_modal.groups.permissions')
               "
             >
-              <dl class="divide-y divide-gray-100">
+              <dl class="divide-border divide-y">
                 <div
                   v-for="(group, groupIndex) in roleTemplateGroups"
                   :key="group.module || groupIndex"
                   class="bg-surface flex flex-col gap-3 py-5 first:pt-0"
                 >
-                  <dt class="text-sm font-medium text-gray-900">
+                  <dt class="text-foreground text-sm font-medium">
                     <div>
                       {{
                         $t(`core.rbac.${group.module}`, group.module as string)
                       }}
                     </div>
                   </dt>
-                  <dd class="text-sm text-gray-900">
+                  <dd class="text-foreground text-sm">
                     <ul class="space-y-2">
                       <li
                         v-for="(roleTemplate, index) in group.roles"
@@ -298,7 +298,7 @@ function onSubmit() {
                             @change="handleRoleTemplateSelect"
                           />
                           <div class="flex flex-1 flex-col gap-y-3">
-                            <span class="font-medium text-gray-900">
+                            <span class="text-foreground font-medium">
                               {{
                                 $t(
                                   `core.rbac.${
@@ -318,7 +318,7 @@ function onSubmit() {
                                   rbacAnnotations.DEPENDENCIES
                                 ]
                               "
-                              class="text-xs text-gray-400"
+                              class="text-foreground-subtle text-xs"
                             >
                               {{
                                 $t("core.role.common.text.dependent_on", {

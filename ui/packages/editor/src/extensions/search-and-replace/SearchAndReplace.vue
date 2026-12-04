@@ -174,7 +174,7 @@ watch(
           <div class="mx-2 min-w-[130px] text-sm">
             <span
               v-if="findState.findCount === 0"
-              :class="{ 'text-red-600': searchTerm.length > 0 }"
+              :class="{ 'text-danger-strong': searchTerm.length > 0 }"
             >
               {{
                 i18n.global.t("editor.extensions.search_and_replace.not_found")

@@ -97,11 +97,11 @@ const {
 
   <Transition v-else appear name="fade">
     <div class="rounded-base box-border h-full w-full overflow-auto border">
-      <table class="min-w-full divide-y divide-gray-100">
-        <thead class="bg-gray-50">
+      <table class="divide-border min-w-full divide-y">
+        <thead class="bg-surface-subtle">
           <tr>
             <th
-              class="px-4 py-3 text-left text-sm font-semibold text-gray-900 sm:w-96"
+              class="text-foreground px-4 py-3 text-left text-sm font-semibold sm:w-96"
               scope="col"
             >
               {{ $t("core.uc_profile.notification-preferences.fields.type") }}
@@ -110,13 +110,13 @@ const {
               v-for="notifier in data?.notifiers"
               :key="notifier.name"
               scope="col"
-              class="px-4 py-3 text-left text-sm font-semibold text-gray-900"
+              class="text-foreground px-4 py-3 text-left text-sm font-semibold"
             >
               {{ notifier.displayName }}
             </th>
           </tr>
         </thead>
-        <tbody class="bg-surface divide-y divide-gray-100">
+        <tbody class="bg-surface divide-border divide-y">
           <template
             v-for="(reasonType, index) in data?.reasonTypes"
             :key="reasonType.name"
@@ -124,14 +124,14 @@ const {
             <HasPermission :permissions="reasonType.uiPermissions || []">
               <tr>
                 <td
-                  class="px-4 py-3 text-sm font-medium whitespace-nowrap text-gray-900"
+                  class="text-foreground px-4 py-3 text-sm font-medium whitespace-nowrap"
                 >
                   {{ reasonType.displayName }}
                 </td>
                 <td
                   v-for="(notifier, notifierIndex) in data?.notifiers"
                   :key="notifier.name"
-                  class="px-4 py-3 text-sm whitespace-nowrap text-gray-500"
+                  class="text-foreground-muted px-4 py-3 text-sm whitespace-nowrap"
                 >
                   <VSwitch
                     :model-value="data?.stateMatrix?.[index][notifierIndex]"

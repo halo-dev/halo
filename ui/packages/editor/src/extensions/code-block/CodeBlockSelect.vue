@@ -168,7 +168,7 @@ const handleScrollIntoView = () => {
 <template>
   <VPopover v-model:open="isFocus" :offset="0" match-trigger-width>
     <div class="relative inline-block w-full" @keydown="handleOptionKeydown">
-      <div class="h-8">
+      <div class="h-control-md">
         <div
           class="select-input box-border grid size-full cursor-pointer items-center rounded-md px-3 text-sm"
           :class="{
@@ -208,7 +208,7 @@ const handleScrollIntoView = () => {
               v-for="(option, index) in filterOptions"
               :key="option.value"
               :index="index"
-              class="hover:bg-surface-subtle flex h-8 w-full items-center rounded-md px-3 py-1 text-base"
+              class="hover:bg-surface-subtle h-control-md flex w-full items-center rounded-md px-3 py-1 text-base"
               :class="{
                 'bg-surface-muted': option.value === value,
                 'bg-surface-subtle': selectedIndex === index,
@@ -222,7 +222,7 @@ const handleScrollIntoView = () => {
           </template>
           <template v-else>
             <div
-              class="flex h-8 w-full items-center rounded-md px-3 py-1 text-base"
+              class="h-control-md flex w-full items-center rounded-md px-3 py-1 text-base"
             >
               <span class="flex-1 text-sm text-ellipsis">No options</span>
             </div>
