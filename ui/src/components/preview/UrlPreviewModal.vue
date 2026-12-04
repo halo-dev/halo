@@ -56,9 +56,9 @@ const iframeClasses = computed(() => {
     return "w-full h-full";
   }
   if (deviceActiveId.value === "tablet") {
-    return "w-2/3 h-2/3 ring-2 rounded ring-gray-300";
+    return "w-2/3 h-2/3 ring-2 rounded-sm ring-border";
   }
-  return "w-96 h-[50rem] ring-2 rounded ring-gray-300";
+  return "w-96 h-[50rem] ring-2 rounded-sm ring-border";
 });
 </script>
 <template>

@@ -81,15 +81,22 @@ function handleUpdate(value?: FilterDropdownValue) {
       <div class="flex min-w-0 flex-1 flex-col">
         <span
           class="truncate text-sm"
-          :class="selected ? 'font-medium text-gray-900' : 'text-gray-700'"
+          :class="
+            selected
+              ? 'text-foreground font-medium'
+              : 'text-foreground-secondary'
+          "
         >
           {{ option.label }}
         </span>
-        <span v-if="option.description" class="truncate text-xs text-gray-500">
+        <span
+          v-if="option.description"
+          class="text-foreground-muted truncate text-xs"
+        >
           {{ option.description }}
         </span>
       </div>
-      <span class="shrink-0 text-xs text-gray-500">
+      <span class="text-foreground-muted shrink-0 text-xs">
         {{ getPostCount(option) }}
       </span>
     </template>

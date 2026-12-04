@@ -79,7 +79,7 @@ const sizeOptions = computed<SegmentedControlOption<string>[]>(() =>
       target="_blank"
       :href="item.permalink"
     >
-      <span v-if="!item.permalink" class="text-red-400">
+      <span v-if="!item.permalink" class="text-danger">
         {{ $t("core.common.status.loading_error") }}
       </span>
       <UseImage
@@ -91,18 +91,18 @@ const sizeOptions = computed<SegmentedControlOption<string>[]>(() =>
         :src="item.permalink"
       >
         <template #loading>
-          <span class="text-gray-400">
+          <span class="text-foreground-muted">
             {{ $t("core.common.status.loading") }}...
           </span>
         </template>
         <template #error>
-          <span class="text-red-400">
+          <span class="text-danger">
             {{ $t("core.common.status.loading_error") }}
           </span>
         </template>
         <template #default>
           <Transition appear name="fade">
-            <img :src="item.permalink" class="max-w-full rounded" />
+            <img :src="item.permalink" class="max-w-full rounded-sm" />
           </Transition>
         </template>
       </UseImage>

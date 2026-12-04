@@ -212,7 +212,7 @@ defineExpose({
         class="block h-full w-full object-cover"
       />
       <div class="absolute bottom-3 left-1/2 -translate-x-1/2">
-        <ul class="flex rounded-md bg-gray-100 p-0.5 opacity-75">
+        <ul class="bg-surface-elevated flex rounded-md p-0.5 opacity-75">
           <li
             v-for="toolbar in toolbarItems"
             :key="toolbar.name"
@@ -220,7 +220,7 @@ defineExpose({
           >
             <button
               type="button"
-              class="p-2 hover:rounded-md hover:bg-gray-200"
+              class="hover:bg-surface-muted p-2 hover:rounded-md"
               @click="toolbar.onClick"
             >
               <component :is="toolbar.icon" />
@@ -234,26 +234,26 @@ defineExpose({
       class="mb-4 flex justify-around sm:mb-0 sm:inline-block sm:justify-start"
     >
       <div
-        class="preview overflow-hidden rounded-md border border-gray-300 shadow-md sm:mb-4"
+        class="preview border-border-strong overflow-hidden rounded-md border shadow-md sm:mb-4"
         :style="{ width: `${cropperWidth}px`, height: `${cropperHeight}px` }"
       ></div>
       <div class="flex flex-col justify-between sm:flex-row">
         <div
-          class="preview overflow-hidden rounded-full border border-gray-300"
+          class="preview border-border-strong overflow-hidden rounded-full border"
           :style="{
             width: `${cropperWidth * 0.5}px`,
             height: `${cropperWidth * 0.5}px`,
           }"
         ></div>
         <div
-          class="preview overflow-hidden rounded-full border border-gray-300"
+          class="preview border-border-strong overflow-hidden rounded-full border"
           :style="{
             width: `${cropperWidth * 0.3}px`,
             height: `${cropperWidth * 0.3}px`,
           }"
         ></div>
         <div
-          class="preview overflow-hidden rounded-full border border-gray-300"
+          class="preview border-border-strong overflow-hidden rounded-full border"
           :style="{
             width: `${cropperWidth * 0.2}px`,
             height: `${cropperWidth * 0.2}px`,

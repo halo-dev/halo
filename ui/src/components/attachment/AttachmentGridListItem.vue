@@ -28,11 +28,11 @@ const emit = defineEmits<{
     class="group rounded-base bg-surface ring-border relative inline-flex cursor-pointer flex-col overflow-hidden ring-1 transition-all hover:shadow"
     :class="{
       '!ring-primary': isSelected,
-      '!ring-red-600': attachment.metadata.deletionTimestamp,
+      '!ring-danger': attachment.metadata.deletionTimestamp,
       'pointer-events-none !cursor-not-allowed opacity-50': isDisabled,
     }"
   >
-    <div class="block aspect-[5/4] overflow-hidden bg-gray-100">
+    <div class="bg-surface-muted block aspect-[5/4] overflow-hidden">
       <AttachmentFileTypeIcon
         v-if="!attachment.status?.permalink"
         :file-name="attachment.spec.displayName"
@@ -77,14 +77,14 @@ const emit = defineEmits<{
 
     <p
       v-tooltip="attachment.spec.displayName"
-      class="block cursor-pointer truncate px-2 py-1 text-center text-xs font-medium text-gray-700"
+      class="text-foreground-secondary block cursor-pointer truncate px-2 py-1 text-center text-xs font-medium"
     >
       {{ attachment.spec.displayName }}
     </p>
 
     <div
       v-if="attachment.metadata.deletionTimestamp"
-      class="absolute top-1 right-1 text-xs text-red-300"
+      class="text-danger absolute top-1 right-1 text-xs"
     >
       {{ $t("core.common.status.deleting") }}...
     </div>
@@ -95,7 +95,7 @@ const emit = defineEmits<{
       :class="{
         '!flex': isSelected,
       }"
-      class="absolute top-0 left-0 hidden h-1/3 w-full cursor-pointer justify-end bg-gradient-to-b from-gray-300 to-transparent ease-in-out group-hover:flex"
+      class="from-scrim absolute top-0 left-0 hidden h-1/3 w-full cursor-pointer justify-end bg-gradient-to-b to-transparent ease-in-out group-hover:flex"
     >
       <slot name="actions" />
       <IconCheckboxFill

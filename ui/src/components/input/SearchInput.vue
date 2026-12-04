@@ -54,11 +54,11 @@ function onInput(value?: unknown) {
   >
     <template v-if="modelValue" #suffix>
       <div
-        class="group bg-surface flex h-full cursor-pointer items-center px-2 transition-all hover:bg-gray-50"
+        class="group bg-surface hover:bg-surface-subtle flex h-full cursor-pointer items-center px-2 transition-all"
         @click="handleReset"
       >
         <IconCloseCircle
-          class="h-4 w-4 text-gray-500 group-hover:text-gray-700"
+          class="text-foreground-muted group-hover:text-foreground-secondary h-4 w-4"
         />
       </div>
     </template>

@@ -289,7 +289,7 @@ const customFormOpen = computed({
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 divide-y divide-gray-100">
+  <div class="divide-border flex flex-col gap-3 divide-y">
     <FormKit
       v-if="annotations && annotationSettings.length > 0"
       :id="specFormId"
