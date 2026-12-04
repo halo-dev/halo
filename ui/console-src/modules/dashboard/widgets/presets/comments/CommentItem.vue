@@ -8,6 +8,7 @@ import {
   Dialog,
   IconExternalLinkLine,
   Toast,
+  VButton,
   VEntity,
   VEntityField,
   VStatusDot,
@@ -106,18 +107,21 @@ const { data: contentProvider } = useContentProviderExtensionPoint();
             />
             <HasPermission :permissions="['system:comments:manage']">
               <div class="flex items-center gap-3 text-xs">
-                <span
-                  class="cursor-pointer text-gray-700 select-none hover:text-gray-900"
+                <VButton
+                  size="xs"
+                  variant="ghost"
                   @click="detailModalVisible = true"
                 >
                   {{ $t("core.comment.operations.review.button") }}
-                </span>
-                <span
-                  class="cursor-pointer text-gray-700 select-none hover:text-red-600"
+                </VButton>
+                <VButton
+                  size="xs"
+                  variant="ghost"
+                  color="danger"
                   @click="handleDelete"
                 >
                   {{ $t("core.common.buttons.delete") }}
-                </span>
+                </VButton>
               </div>
             </HasPermission>
           </div>

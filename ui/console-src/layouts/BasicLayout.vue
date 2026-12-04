@@ -101,6 +101,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
             type="button"
             class="sidebar__search"
             :aria-label="$t('core.sidebar.search.placeholder')"
+            :aria-expanded="commandPaletteVisible"
             aria-haspopup="dialog"
             @click="commandPaletteVisible = true"
           >
