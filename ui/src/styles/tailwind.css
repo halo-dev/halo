@@ -2,6 +2,7 @@
 @import "@halo-dev/design-tokens/tokens.css";
 @import "@halo-dev/design-tokens/tailwind.css";
 @import "@halo-dev/design-tokens/base.css";
+@import "./omarchy.css";
 
 @plugin "@tailwindcss/forms";
 @plugin "@formkit/themes/tailwindcss";

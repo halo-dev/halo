@@ -1,0 +1,156 @@
+/*
+ * Experimental Omarchy skin.
+ *
+ * Omarchy 4.5 on this machine ships Tokyo Night (dark) and Lupine (light).
+ * Both variants use JetBrains Mono and square corners. This file only
+ * overrides semantic design tokens, so components keep their layout and
+ * state behavior.
+ */
+
+@font-face {
+  font-family: "JetBrains Mono Omarchy";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/ui-assets/fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono Omarchy";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/ui-assets/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+:root[data-theme="dark"][data-theme-style="omarchy"] {
+  color-scheme: dark;
+
+  --ui-color-background: #1a1b26; /* design-token-allow */
+  --ui-color-surface: #1e2030; /* design-token-allow */
+  --ui-color-surface-subtle: #1f2335; /* design-token-allow */
+  --ui-color-surface-muted: #292e42; /* design-token-allow */
+  --ui-color-surface-elevated: #24283b; /* design-token-allow */
+  --ui-color-overlay: rgb(13 14 20 / 0.72); /* design-token-allow */
+  --ui-color-scrim: rgb(0 0 0 / 0.55); /* design-token-allow */
+  --ui-color-scrim-strong: rgb(0 0 0 / 0.72); /* design-token-allow */
+
+  --ui-color-foreground: #c0caf5; /* design-token-allow */
+  --ui-color-foreground-secondary: #a9b1d6; /* design-token-allow */
+  --ui-color-foreground-muted: #7f87b0; /* design-token-allow */
+  --ui-color-foreground-subtle: #565f89; /* design-token-allow */
+  --ui-color-foreground-inverse: #1a1b26; /* design-token-allow */
+  --ui-color-inverse: #c0caf5; /* design-token-allow */
+
+  --ui-color-border: #2f334d; /* design-token-allow */
+  --ui-color-border-strong: #3b4261; /* design-token-allow */
+  --ui-color-input: #3b4261; /* design-token-allow */
+
+  --ui-color-primary: #7aa2f7; /* design-token-allow */
+  --ui-color-primary-foreground: #13141c; /* design-token-allow */
+  --ui-color-ring: #7aa2f7; /* design-token-allow */
+
+  --ui-color-neutral: #a9b1d6; /* design-token-allow */
+  --ui-color-neutral-foreground: #13141c; /* design-token-allow */
+
+  --ui-color-danger: #f7768e; /* design-token-allow */
+  --ui-color-danger-foreground: #13141c; /* design-token-allow */
+  --ui-color-success: #9ece6a; /* design-token-allow */
+  --ui-color-success-foreground: #13141c; /* design-token-allow */
+  --ui-color-warning: #e0af68; /* design-token-allow */
+  --ui-color-warning-foreground: #13141c; /* design-token-allow */
+  --ui-color-info: #7dcfff; /* design-token-allow */
+  --ui-color-info-foreground: #13141c; /* design-token-allow */
+
+  --ui-color-code-background: #16161e; /* design-token-allow */
+  --ui-color-code-foreground: #c0caf5; /* design-token-allow */
+  --ui-color-mix: #ffffff; /* design-token-allow */
+
+  --ui-radius: 0px;
+
+  --ui-font-sans:
+    "JetBrains Mono Omarchy", "JetBrainsMono Nerd Font", ui-monospace,
+    SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Mono CJK SC",
+    "Noto Sans SC", "PingFang SC", sans-serif;
+  --ui-font-mono:
+    "JetBrains Mono Omarchy", "JetBrainsMono Nerd Font", ui-monospace,
+    SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Mono CJK SC", monospace;
+}
+
+/*
+ * Lupine is Omarchy's built-in light theme. Its paper-like surfaces use a
+ * blue accent and the same monospace, square-corner treatment as Tokyo Night.
+ */
+:root[data-theme="light"][data-theme-style="omarchy"] {
+  color-scheme: light;
+
+  --ui-color-background: #fafafa; /* design-token-allow */
+  --ui-color-surface: #ffffff; /* design-token-allow */
+  --ui-color-surface-subtle: #f5f5f5; /* design-token-allow */
+  --ui-color-surface-muted: #ececec; /* design-token-allow */
+  --ui-color-surface-elevated: #ffffff; /* design-token-allow */
+  --ui-color-overlay: rgb(33 33 33 / 0.32); /* design-token-allow */
+  --ui-color-scrim: rgb(0 0 0 / 0.35); /* design-token-allow */
+  --ui-color-scrim-strong: rgb(0 0 0 / 0.55); /* design-token-allow */
+
+  --ui-color-foreground: #212121; /* design-token-allow */
+  --ui-color-foreground-secondary: #424242; /* design-token-allow */
+  --ui-color-foreground-muted: #757575; /* design-token-allow */
+  --ui-color-foreground-subtle: #9e9e9e; /* design-token-allow */
+  --ui-color-foreground-inverse: #fafafa; /* design-token-allow */
+  --ui-color-inverse: #212121; /* design-token-allow */
+
+  --ui-color-border: #dedede; /* design-token-allow */
+  --ui-color-border-strong: #d0d0d0; /* design-token-allow */
+  --ui-color-input: #d0d0d0; /* design-token-allow */
+
+  --ui-color-primary: #3264eb; /* design-token-allow */
+  --ui-color-primary-foreground: #ffffff; /* design-token-allow */
+  --ui-color-ring: #3264eb; /* design-token-allow */
+
+  --ui-color-neutral: #424242; /* design-token-allow */
+  --ui-color-neutral-foreground: #ffffff; /* design-token-allow */
+
+  --ui-color-danger: #c900c4; /* design-token-allow */
+  --ui-color-danger-foreground: #ffffff; /* design-token-allow */
+  --ui-color-success: #4a2fd0; /* design-token-allow */
+  --ui-color-success-foreground: #ffffff; /* design-token-allow */
+  --ui-color-warning: #026fde; /* design-token-allow */
+  --ui-color-warning-foreground: #ffffff; /* design-token-allow */
+  --ui-color-info: #0c67de; /* design-token-allow */
+  --ui-color-info-foreground: #ffffff; /* design-token-allow */
+
+  --ui-color-code-background: #f5f5f5; /* design-token-allow */
+  --ui-color-code-foreground: #212121; /* design-token-allow */
+  --ui-color-mix: #000000; /* design-token-allow */
+
+  --ui-radius: 0px;
+
+  --ui-font-sans:
+    "JetBrains Mono Omarchy", "JetBrainsMono Nerd Font", ui-monospace,
+    SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Mono CJK SC",
+    "Noto Sans SC", "PingFang SC", sans-serif;
+  --ui-font-mono:
+    "JetBrains Mono Omarchy", "JetBrainsMono Nerd Font", ui-monospace,
+    SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Mono CJK SC", monospace;
+}
+
+body {
+  font-variant-ligatures: none;
+}
+
+/*
+ * The vendored markdown stylesheet binds its colors to semantic tokens but
+ * keeps GitHub's hard-coded system font stack. Follow the skin typeface.
+ */
+:root[data-theme-style="omarchy"] .markdown-body {
+  font-family: var(--ui-font-sans);
+}
