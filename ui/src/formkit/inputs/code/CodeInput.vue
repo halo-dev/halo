@@ -71,11 +71,12 @@ const editorHeight = computed(() => {
         <button
           v-if="!fullscreen"
           v-tooltip="$t('core.formkit.code.fullscreen.enter')"
+          :aria-label="$t('core.formkit.code.fullscreen.enter')"
           class="bg-primary text-primary-foreground absolute right-2 bottom-2 inline-flex cursor-pointer items-center justify-center rounded-full p-1.5 opacity-0 transition-all group-hover:opacity-100 hover:!opacity-90 hover:shadow"
           type="button"
           @click="fullscreen = true"
         >
-          <RiFullscreenLine class="text-xs" />
+          <RiFullscreenLine aria-hidden="true" class="text-xs" />
         </button>
       </div>
     </Teleport>

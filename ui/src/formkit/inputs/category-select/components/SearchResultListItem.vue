@@ -48,12 +48,15 @@ const label = computed(() => {
 </script>
 
 <template>
-  <li :id="`category-${category.metadata.name}`">
+  <li role="none">
     <div
+      :id="`category-${category.metadata.name}`"
       class="flex cursor-pointer items-center justify-between rounded p-2 hover:bg-gray-100"
       :class="{
         'bg-gray-100': selectedCategoryName === category.metadata.name,
       }"
+      :aria-selected="isSelected?.(category) ?? false"
+      role="option"
       @click="emit('select', category)"
     >
       <span
