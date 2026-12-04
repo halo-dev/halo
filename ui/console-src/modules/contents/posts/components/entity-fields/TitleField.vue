@@ -106,12 +106,13 @@ const commentText = computed(() => {
               })
             }}
           </span>
-          <span
+          <button
+            type="button"
             class="cursor-pointer text-xs text-gray-500 hover:text-gray-900 hover:underline"
             @click="commentListVisible = true"
           >
             {{ commentText }}
-          </span>
+          </button>
           <span v-if="post.post.spec.pinned" class="text-xs text-gray-500">
             {{ $t("core.post.list.fields.pinned") }}
           </span>

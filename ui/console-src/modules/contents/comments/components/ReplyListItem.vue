@@ -292,12 +292,13 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedReply>(
             </div>
             <HasPermission :permissions="['system:comments:manage']">
               <div class="flex items-center gap-3 text-xs">
-                <span
+                <button
+                  type="button"
                   class="cursor-pointer select-none text-gray-700 hover:text-gray-900"
                   @click="replyModal = true"
                 >
                   {{ $t("core.comment.operations.reply.button") }}
-                </span>
+                </button>
               </div>
             </HasPermission>
           </div>

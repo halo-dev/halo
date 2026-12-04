@@ -373,10 +373,14 @@ function handleToggleUploadView() {
           @click="handleSelect(attachment)"
         >
           <template #actions>
-            <IconEye
-              class="mr-1 mt-1 hidden h-6 w-6 cursor-pointer text-white transition-all hover:text-primary group-hover:block"
+            <button
+              type="button"
+              :aria-label="$t('core.common.buttons.preview')"
+              class="mr-1 mt-1 hidden h-6 w-6 cursor-pointer p-0 text-white transition-all hover:text-primary group-hover:block"
               @click.stop="handleOpenDetail(attachment)"
-            />
+            >
+              <IconEye class="h-6 w-6" />
+            </button>
           </template>
         </AttachmentGridListItem>
       </div>

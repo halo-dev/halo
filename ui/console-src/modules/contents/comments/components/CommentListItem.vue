@@ -362,6 +362,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                 v-if="comment.permalink || subjectRefResult.externalUrl"
                 :href="comment.permalink || subjectRefResult.externalUrl"
                 target="_blank"
+                :aria-label="$t('core.common.buttons.open_in_new_window')"
                 class="invisible text-gray-600 hover:text-gray-900 group-hover:visible"
               >
                 <IconExternalLinkLine class="h-3.5 w-3.5" />
@@ -371,7 +372,8 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
               :content="comment?.comment?.spec.content"
             />
             <div class="flex items-center gap-3 text-xs">
-              <span
+              <button
+                type="button"
                 class="cursor-pointer select-none text-gray-700 hover:text-gray-900"
                 @click="handleToggleShowReplies"
               >
@@ -380,9 +382,10 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                     count: comment?.comment?.status?.replyCount || 0,
                   })
                 }}
-              </span>
-              <span
+              </button>
+              <button
                 v-if="pendingReplyCount > 0"
+                type="button"
                 class="cursor-pointer select-none text-gray-700 hover:text-gray-900"
                 @click="handleToggleShowReplies"
               >
@@ -391,7 +394,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                     count: pendingReplyCount,
                   })
                 }}
-              </span>
+              </button>
               <VStatusDot
                 v-show="(comment?.comment?.status?.unreadReplyCount || 0) > 0"
                 v-tooltip="$t('core.comment.list.fields.has_new_replies')"
@@ -399,12 +402,13 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                 animate
               />
               <HasPermission :permissions="['system:comments:manage']">
-                <span
+                <button
+                  type="button"
                   class="cursor-pointer select-none text-gray-700 hover:text-gray-900"
                   @click="replyModal = true"
                 >
                   {{ $t("core.comment.operations.reply.button") }}
-                </span>
+                </button>
               </HasPermission>
             </div>
           </div>

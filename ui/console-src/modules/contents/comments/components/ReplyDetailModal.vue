@@ -183,6 +183,7 @@ const replyEditingModalVisible = ref(false);
               v-if="reply.permalink || subjectRefResult.externalUrl"
               :href="reply.permalink || subjectRefResult.externalUrl"
               target="_blank"
+              :aria-label="$t('core.common.buttons.open_in_new_window')"
               class="text-gray-600 hover:text-gray-900"
             >
               <IconExternalLinkLine class="h-3.5 w-3.5" />

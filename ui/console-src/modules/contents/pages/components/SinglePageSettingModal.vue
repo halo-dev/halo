@@ -349,8 +349,12 @@ async function slugUniqueValidation(node: FormKitNode) {
               :help="$t('core.page.settings.fields.slug.help')"
             >
               <template #suffix>
-                <div
+                <button
                   v-tooltip="
+                    $t('core.page.settings.fields.slug.refresh_message')
+                  "
+                  type="button"
+                  :aria-label="
                     $t('core.page.settings.fields.slug.refresh_message')
                   "
                   class="group flex h-full cursor-pointer items-center border-l px-3 transition-all hover:bg-gray-100"
@@ -359,7 +363,7 @@ async function slugUniqueValidation(node: FormKitNode) {
                   <IconRefreshLine
                     class="h-4 w-4 text-gray-500 group-hover:text-gray-700"
                   />
-                </div>
+                </button>
               </template>
             </FormKit>
             <FormKit

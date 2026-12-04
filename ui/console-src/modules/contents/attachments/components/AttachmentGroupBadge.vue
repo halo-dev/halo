@@ -165,12 +165,14 @@ const onEditingModalClose = () => {
 </script>
 
 <template>
-  <button
-    type="button"
+  <div
     class="inline-flex h-full w-full items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-gray-50 hover:shadow-sm"
     :class="{ '!bg-gray-100 shadow-sm': isSelected }"
   >
-    <div class="inline-flex w-full flex-1 gap-x-2 break-all text-left">
+    <button
+      type="button"
+      class="inline-flex w-full flex-1 items-center gap-x-2 break-all text-left"
+    >
       <slot name="text">
         {{ group?.spec.displayName }}
       </slot>
@@ -180,14 +182,21 @@ const onEditingModalClose = () => {
         state="warning"
         animate
       />
-    </div>
+    </button>
     <div class="flex-none">
       <HasPermission
         v-if="features.actions"
         :permissions="['system:attachments:manage']"
       >
         <VDropdown>
-          <IconMore @click.stop />
+          <button
+            type="button"
+            :aria-label="$t('core.common.buttons.more')"
+            class="inline-flex items-center justify-center rounded-md p-1 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+            @click.stop
+          >
+            <IconMore />
+          </button>
           <template #popper>
             <VDropdownItem @click="editingModalVisible = true">
               {{ $t("core.attachment.group_list.operations.rename.button") }}
@@ -231,5 +240,5 @@ const onEditingModalClose = () => {
       :group="group"
       @close="onEditingModalClose"
     />
-  </button>
+  </div>
 </template>

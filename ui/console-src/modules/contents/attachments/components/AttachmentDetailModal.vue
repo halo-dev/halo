@@ -166,10 +166,18 @@ const showDisplayNameForm = ref(false);
                 {{ attachment?.spec.displayName }}
               </span>
               <HasPermission :permissions="['system:attachments:manage']">
-                <IconRiPencilFill
-                  class="cursor-pointer text-sm text-gray-600 hover:text-gray-900"
+                <VButton
+                  v-tooltip="$t('core.common.buttons.edit')"
+                  size="sm"
+                  circle
+                  ghost
+                  :aria-label="$t('core.common.buttons.edit')"
                   @click="showDisplayNameForm = true"
-                />
+                >
+                  <template #icon>
+                    <IconRiPencilFill />
+                  </template>
+                </VButton>
               </HasPermission>
             </div>
           </VDescriptionItem>
