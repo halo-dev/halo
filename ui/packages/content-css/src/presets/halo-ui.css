@@ -21,6 +21,8 @@
     --halo-content-surface-subtle: var(--ui-color-surface-subtle);
     --halo-content-code-bg: var(--ui-color-surface-muted);
     --halo-content-code-text: var(--ui-color-foreground);
+    --halo-content-code-block-bg: var(--ui-color-code-background);
+    --halo-content-code-block-text: var(--ui-color-code-foreground);
     --halo-content-mark-bg: var(--ui-color-warning-soft);
     --halo-content-mark-text: var(--ui-color-foreground);
     --halo-content-focus: var(--ui-color-ring);

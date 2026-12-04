@@ -89,23 +89,26 @@ public tokens to theme values to make content match the site:
 
 The main tokens are:
 
-| Token                          | Purpose                           |
-| ------------------------------ | --------------------------------- |
-| `--halo-content-font-sans`     | Body font family                  |
-| `--halo-content-font-mono`     | Code and keyboard font family     |
-| `--halo-content-font-size`     | Base font size                    |
-| `--halo-content-line-height`   | Base line height                  |
-| `--halo-content-text`          | Body text color                   |
-| `--halo-content-heading`       | Heading color                     |
-| `--halo-content-muted`         | Secondary text color              |
-| `--halo-content-link`          | Link color                        |
-| `--halo-content-border`        | Borders and rules                 |
-| `--halo-content-surface`       | Table headers and subtle surfaces |
-| `--halo-content-code-bg`       | Inline and block code background  |
-| `--halo-content-radius`        | Content block radius              |
-| `--halo-content-paragraph-gap` | Paragraph spacing                 |
-| `--halo-content-heading-gap`   | Space above headings              |
-| `--halo-content-block-gap`     | Space after blocks                |
+| Token                            | Purpose                           |
+| -------------------------------- | --------------------------------- |
+| `--halo-content-font-sans`       | Body font family                  |
+| `--halo-content-font-mono`       | Code and keyboard font family     |
+| `--halo-content-font-size`       | Base font size                    |
+| `--halo-content-line-height`     | Base line height                  |
+| `--halo-content-text`            | Body text color                   |
+| `--halo-content-heading`         | Heading color                     |
+| `--halo-content-muted`           | Secondary text color              |
+| `--halo-content-link`            | Link color                        |
+| `--halo-content-border`          | Borders and rules                 |
+| `--halo-content-surface`         | Table headers and subtle surfaces |
+| `--halo-content-code-bg`         | Inline code background            |
+| `--halo-content-code-text`       | Inline code text color            |
+| `--halo-content-code-block-bg`   | Code block background             |
+| `--halo-content-code-block-text` | Code block text color             |
+| `--halo-content-radius`          | Content block radius              |
+| `--halo-content-paragraph-gap`   | Paragraph spacing                 |
+| `--halo-content-heading-gap`     | Space above headings              |
+| `--halo-content-block-gap`       | Space after blocks                |
 
 The complete contract lives in `src/tokens.css`.
 The default dark overrides live in `src/tokens-dark.css`.
@@ -116,8 +119,10 @@ The package covers Markdown typography and Halo editor nodes, including:
 
 - headings, paragraphs, lists, task lists, blockquotes and rules
 - links, emphasis, highlights, keyboard keys and footnotes
-- tables, including the editor's `.halo-table-wrapper`
-- inline code, code blocks and media inside figures
+- tables, including automatic horizontal scrolling and the editor's
+  `.halo-table-wrapper`
+- inline code, code blocks, and block-level audio, video, iframe and picture
+  media, including media inside figures
 - `details` disclosures, galleries and columns
 
 This release intentionally does not override the editor's inline layout styles

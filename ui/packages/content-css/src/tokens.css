@@ -25,6 +25,8 @@
     --halo-content-surface-subtle: rgb(128 128 128 / 0.05);
     --halo-content-code-bg: rgb(128 128 128 / 0.12);
     --halo-content-code-text: inherit;
+    --halo-content-code-block-bg: var(--halo-content-code-bg);
+    --halo-content-code-block-text: var(--halo-content-code-text);
     --halo-content-mark-bg: rgb(250 204 21 / 0.35);
     --halo-content-mark-text: inherit;
     --halo-content-focus: #3b82f6;

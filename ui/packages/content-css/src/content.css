@@ -24,6 +24,7 @@
     line-height: var(--halo-content-line-height);
     overflow-wrap: break-word;
     text-size-adjust: 100%;
+    accent-color: var(--halo-content-link);
 
     *,
     *::before,
@@ -156,6 +157,10 @@
     p {
       margin-top: 0;
       margin-bottom: var(--halo-content-paragraph-gap);
+    }
+
+    p:empty {
+      min-height: calc(1em * var(--halo-content-line-height));
     }
 
     blockquote {
@@ -296,9 +301,9 @@
       padding: 1em;
       overflow: auto;
       line-height: 1.6;
-      color: var(--halo-content-code-text);
+      color: var(--halo-content-code-block-text);
       tab-size: 2;
-      background: var(--halo-content-code-bg);
+      background: var(--halo-content-code-block-bg);
       border-radius: var(--halo-content-radius);
     }
 
@@ -317,12 +322,17 @@
     }
 
     table {
-      width: 100%;
+      display: block;
+      width: max-content;
+      min-width: 100%;
       max-width: 100%;
       margin: 0 0 var(--halo-content-block-gap);
+      overflow-x: auto;
+      overflow-y: hidden;
       font-variant-numeric: tabular-nums;
       border-spacing: 0;
       border-collapse: collapse;
+      overscroll-behavior-inline: contain;
     }
 
     th,
@@ -331,6 +341,16 @@
       text-align: left;
       vertical-align: top;
       border: 1px solid var(--halo-content-border);
+    }
+
+    th[align="center"],
+    td[align="center"] {
+      text-align: center;
+    }
+
+    th[align="right"],
+    td[align="right"] {
+      text-align: right;
     }
 
     th {
@@ -357,6 +377,10 @@
 
     .halo-table-wrapper > table {
       display: table;
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      overflow: visible;
       margin-bottom: 0;
     }
 
@@ -375,9 +399,13 @@
       padding-left: 20px;
     }
 
+    audio,
     video,
-    audio {
+    iframe,
+    picture {
+      display: block;
       max-width: 100%;
+      margin: 0 0 var(--halo-content-block-gap);
     }
 
     video {
@@ -388,6 +416,7 @@
     iframe {
       max-width: 100%;
       border: 0;
+      border-radius: var(--halo-content-image-radius);
     }
 
     figure {
@@ -403,6 +432,15 @@
       display: block;
       max-width: 100%;
       height: auto;
+      margin: 0;
+    }
+
+    figure > audio,
+    figure > iframe,
+    figure > picture {
+      display: block;
+      max-width: 100%;
+      margin: 0;
     }
 
     figcaption {

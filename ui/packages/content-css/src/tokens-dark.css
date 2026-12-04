@@ -7,6 +7,7 @@
 @layer components {
   :where([data-theme="dark"], .dark) :is(.halo-content, .markdown-body),
   :is(.halo-content, .markdown-body):where([data-theme="dark"], .dark) {
+    color-scheme: dark;
     --halo-content-muted: #9ca3af;
     --halo-content-link: #60a5fa;
     --halo-content-link-hover: #93c5fd;
