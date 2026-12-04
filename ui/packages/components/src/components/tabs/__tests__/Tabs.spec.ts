@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { Fragment, defineComponent, h, markRaw } from "vue";
-import { VTabItem, VTabs } from "../index";
+import { VTabItem, VTabs, type TabsType, type TabsVariant } from "../index";
 
 describe("Tabs", () => {
   it("should render", () => {
@@ -188,6 +188,63 @@ describe("Tabs", () => {
     });
 
     expect(wrapper.get(".tabbar-wrapper").classes()).toContain("is-flush");
+  });
+
+  it("passes the centered and stretch props through to the tab bar", () => {
+    const wrapper = mount(VTabs, {
+      props: { activeId: "basic", centered: true, stretch: true },
+      slots: {
+        default: () => [
+          h(VTabItem, { id: "basic", label: "Basic" }, () => "Basic panel"),
+        ],
+      },
+    });
+
+    const tabbar = wrapper.get(".tabbar-wrapper");
+    expect(tabbar.classes()).toContain("is-centered");
+    expect(tabbar.classes()).toContain("is-stretch");
+  });
+
+  it("resolves the tab bar variant from variant or the deprecated type prop", () => {
+    const mountTabs = (props: { type?: TabsType; variant?: TabsVariant }) =>
+      mount(VTabs, {
+        props: { activeId: "basic", ...props },
+        slots: {
+          default: () => [
+            h(VTabItem, { id: "basic", label: "Basic" }, () => "Basic panel"),
+          ],
+        },
+      });
+
+    expect(
+      mountTabs({ variant: "pills" }).get(".tabbar-wrapper").classes()
+    ).toContain("tabbar-pills");
+    expect(
+      mountTabs({ type: "pills" }).get(".tabbar-wrapper").classes()
+    ).toContain("tabbar-pills");
+
+    const preferred = mountTabs({ type: "pills", variant: "outline" });
+    expect(preferred.get(".tabbar-wrapper").classes()).toContain(
+      "tabbar-outline"
+    );
+    expect(preferred.get(".tabbar-wrapper").classes()).not.toContain(
+      "tabbar-pills"
+    );
+  });
+
+  it("passes the size through to the tab bar", () => {
+    const wrapper = mount(VTabs, {
+      props: { activeId: "basic", size: "sm" },
+      slots: {
+        default: () => [
+          h(VTabItem, { id: "basic", label: "Basic" }, () => "Basic panel"),
+        ],
+      },
+    });
+
+    expect(wrapper.get(".tabbar-wrapper").classes()).toContain(
+      "tabbar-size-sm"
+    );
   });
 
   it("treats a bare disabled attribute as disabled", () => {

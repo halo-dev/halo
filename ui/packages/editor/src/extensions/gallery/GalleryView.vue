@@ -238,15 +238,15 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
 <template>
   <node-view-wrapper
     as="div"
-    class="mt-2 p-0.5"
+    class="mt-2 mb-4 p-0.5"
     :class="{
-      'ring-primary rounded ring-2': selected,
+      'ring-primary rounded-md ring-2': selected,
     }"
     @click="handleSetFocus"
   >
     <div
       v-if="images.length === 0"
-      class="relative flex h-full items-center justify-center rounded-md border border-gray-200 bg-gray-50 before:pb-[62.5%]"
+      class="border-border bg-surface-subtle relative flex h-full items-center justify-center rounded-md border before:pb-[62.5%]"
     >
       <VSpace>
         <VButton
@@ -317,7 +317,7 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
             @load="handleImageLoad($event, groupIndex * groupSize + imgIndex)"
           />
           <div
-            class="group/actions pointer-events-none absolute inset-0 bg-gradient-to-t from-black/0 via-black/5 to-black/30 p-1 opacity-0 transition-all group-hover/image:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+            class="group/actions via-scrim/10 to-scrim/75 pointer-events-none absolute inset-0 bg-gradient-to-t from-transparent p-1 opacity-0 transition-all group-hover/image:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
           >
             <div class="flex justify-end gap-1">
               <GalleryImageAlt

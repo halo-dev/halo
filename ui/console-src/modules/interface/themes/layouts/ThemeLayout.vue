@@ -12,6 +12,7 @@ import {
   VCard,
   VEmpty,
   VLoading,
+  VPageShell,
   VPageHeader,
   VSpace,
   VTabbar,
@@ -187,49 +188,51 @@ watch(
 </script>
 <template>
   <BasicLayout>
-    <VPageHeader
-      :loading="selectedThemeLoading"
-      :title="selectedTheme?.spec.displayName"
-    >
-      <template #icon>
-        <IconPalette />
-      </template>
-      <template #actions>
-        <VButton
-          v-if="hasThemeQuery && activeThemeError"
-          @click="refetchActiveTheme()"
-          >{{ $t("core.common.buttons.retry") }}</VButton
-        >
-        <VButton
-          v-if="selectedTheme && isActivationKnown && !isActivated"
-          v-permission="['system:themes:manage']"
-          size="sm"
-          color="primary"
-          @click="handleActiveTheme(true)"
-        >
-          {{ $t("core.common.buttons.activate") }}
-        </VButton>
-        <VButton
-          v-if="selectedTheme"
-          color="neutral"
-          size="sm"
-          @click="previewModal = true"
+    <VPageShell>
+      <template #header>
+        <VPageHeader
+          :loading="selectedThemeLoading"
+          :title="selectedTheme?.spec.displayName"
         >
           <template #icon>
-            <IconEye />
+            <IconPalette />
           </template>
-          {{ $t("core.common.buttons.preview") }}
-        </VButton>
-        <VButton color="primary" @click="themesModal = true">
-          <template #icon>
-            <IconListSettings />
+          <template #actions>
+            <VButton
+              v-if="hasThemeQuery && activeThemeError"
+              @click="refetchActiveTheme()"
+              >{{ $t("core.common.buttons.retry") }}</VButton
+            >
+            <VButton
+              v-if="selectedTheme && isActivationKnown && !isActivated"
+              v-permission="['system:themes:manage']"
+              size="sm"
+              color="primary"
+              @click="handleActiveTheme(true)"
+            >
+              {{ $t("core.common.buttons.activate") }}
+            </VButton>
+            <VButton
+              v-if="selectedTheme"
+              color="neutral"
+              size="sm"
+              @click="previewModal = true"
+            >
+              <template #icon>
+                <IconEye />
+              </template>
+              {{ $t("core.common.buttons.preview") }}
+            </VButton>
+            <VButton color="primary" @click="themesModal = true">
+              <template #icon>
+                <IconListSettings />
+              </template>
+              {{ $t("core.theme.actions.management") }}
+            </VButton>
           </template>
-          {{ $t("core.theme.actions.management") }}
-        </VButton>
+        </VPageHeader>
       </template>
-    </VPageHeader>
 
-    <div class="m-0 md:m-4">
       <VLoading
         v-if="
           (themeName && themesLoading) || (!hasThemeQuery && activeThemeLoading)
@@ -263,14 +266,14 @@ watch(
       >
         <template #actions>
           <VSpace>
-            <VButton @click="themesModal = true">
-              {{ $t("core.theme.common.buttons.install") }}
-            </VButton>
             <VButton color="primary" @click="themesModal = true">
               <template #icon>
                 <IconExchange />
               </template>
               {{ $t("core.theme.empty.actions.switch") }}
+            </VButton>
+            <VButton @click="themesModal = true">
+              {{ $t("core.theme.common.buttons.install") }}
             </VButton>
           </VSpace>
         </template>
@@ -284,7 +287,7 @@ watch(
               :items="tabs.map((item) => ({ id: item.id, label: item.label }))"
               flush
               class="w-full"
-              type="outline"
+              variant="outline"
               @change="handleTabChange"
             ></VTabbar>
           </template>
@@ -319,7 +322,7 @@ watch(
           </div>
         </VCard>
       </div>
-    </div>
+    </VPageShell>
 
     <ThemeListModal
       v-if="themesModal"

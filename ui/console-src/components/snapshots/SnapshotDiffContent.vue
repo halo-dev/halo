@@ -181,7 +181,7 @@ const handleDiffScroll = () => {
     </div>
 
     <div v-if="snapshotNames?.length !== 2" class="flex justify-center py-10">
-      <span class="text-gray-600">
+      <span class="text-foreground-muted">
         {{ $t("core.snapshots.diff_mode.select_two_tip") }}
       </span>
     </div>
@@ -206,7 +206,7 @@ const handleDiffScroll = () => {
           {{ $t("core.snapshots.diff_mode.old_version") }}
         </div>
         <div
-          class="snapshot-content markdown-body"
+          class="snapshot-content halo-content"
           v-html="sanitizedOldContent"
         ></div>
       </VScrollArea>
@@ -220,7 +220,7 @@ const handleDiffScroll = () => {
           {{ $t("core.snapshots.diff_mode.new_version") }}
         </div>
         <div
-          class="snapshot-content markdown-body"
+          class="snapshot-content halo-content"
           v-html="sanitizedNewContent"
         ></div>
       </VScrollArea>
@@ -236,15 +236,15 @@ const handleDiffScroll = () => {
           <VTooltipComponent theme="dropdown" :triggers="['hover']">
             <IconInformation class="size-4" />
             <template #popper>
-              <div class="w-52">
+              <div class="w-52 p-2">
                 <ul class="flex flex-col gap-2">
-                  <li class="bg-danger-soft rounded px-1 py-0.5 line-through">
+                  <li class="bg-danger-soft rounded-sm px-2 py-1 line-through">
                     {{ $t("core.snapshots.diff_mode.legend.removed") }}
                   </li>
-                  <li class="bg-success-soft rounded px-1 py-0.5">
+                  <li class="bg-success-soft rounded-sm px-2 py-1">
                     {{ $t("core.snapshots.diff_mode.legend.added") }}
                   </li>
-                  <li class="bg-info-soft rounded px-1 py-0.5">
+                  <li class="bg-info-soft rounded-sm px-2 py-1">
                     {{ $t("core.snapshots.diff_mode.legend.modified") }}
                   </li>
                 </ul>
@@ -252,7 +252,7 @@ const handleDiffScroll = () => {
             </template>
           </VTooltipComponent>
         </div>
-        <div class="snapshot-content markdown-body" v-html="diffContent"></div>
+        <div class="snapshot-content halo-content" v-html="diffContent"></div>
       </VScrollArea>
     </div>
   </div>
@@ -263,64 +263,6 @@ const handleDiffScroll = () => {
   height: 100%;
   width: 100%;
   padding: 1rem;
-
-  p {
-    margin-top: 0.75em;
-    margin-bottom: 0;
-  }
-
-  pre {
-    background: var(--ui-color-code-background);
-    padding: 0.75rem 1rem;
-    margin: 0;
-
-    code {
-      color: var(--ui-color-code-foreground);
-      background: none;
-      font-size: 0.8rem;
-      padding: 0 !important;
-      border-radius: 0;
-    }
-  }
-
-  ul[data-type="taskList"] {
-    list-style: none;
-    padding: 0;
-
-    p {
-      margin: 0;
-    }
-
-    li {
-      display: flex;
-
-      > label {
-        flex: 0 0 auto;
-        margin-right: 0.5rem;
-        user-select: none;
-      }
-
-      > div {
-        flex: 1 1 auto;
-      }
-    }
-  }
-
-  ul {
-    list-style: disc !important;
-  }
-
-  ol {
-    list-style: decimal !important;
-  }
-
-  code br {
-    display: initial;
-  }
-
-  div > :first-child {
-    margin-top: 0 !important;
-  }
 
   .vdd-removed {
     background-color: var(--ui-color-danger-soft);

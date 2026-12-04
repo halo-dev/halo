@@ -10,6 +10,7 @@ import {
   VButton,
   VCard,
   VLoading,
+  VPageShell,
   VPageHeader,
   VScrollArea,
 } from "@halo-dev/components";
@@ -175,43 +176,41 @@ function handleCleanup() {
 </script>
 
 <template>
-  <VPageHeader :title="title">
-    <template #icon>
-      <IconHistoryLine />
+  <VPageShell fill class="h-dvh">
+    <template #header>
+      <VPageHeader :title="title">
+        <template #icon>
+          <IconHistoryLine />
+        </template>
+        <template #actions>
+          <VButton size="sm" variant="ghost" @click="$router.back()">
+            {{ $t("core.common.buttons.back") }}
+          </VButton>
+          <VButton size="sm" @click="handleToggleDiffMode">
+            {{
+              diffMode
+                ? $t("core.snapshots.diff_mode.toggle.disable")
+                : $t("core.snapshots.diff_mode.toggle.enable")
+            }}
+          </VButton>
+          <VButton size="sm" color="danger" @click="handleCleanup">
+            {{ $t("core.snapshots.operations.cleanup.button") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-    <template #actions>
-      <VButton size="sm" variant="ghost" @click="$router.back()">
-        {{ $t("core.common.buttons.back") }}
-      </VButton>
-      <VButton size="sm" @click="handleToggleDiffMode">
-        {{
-          diffMode
-            ? $t("core.snapshots.diff_mode.toggle.disable")
-            : $t("core.snapshots.diff_mode.toggle.enable")
-        }}
-      </VButton>
-      <VButton size="sm" color="danger" @click="handleCleanup">
-        {{ $t("core.snapshots.operations.cleanup.button") }}
-      </VButton>
-    </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
-    <VCard style="height: calc(100vh - 5.5rem)" flush :body-class="['h-full']">
+    <VCard full-height flush :body-class="['h-full']">
       <div class="grid h-full grid-cols-12 divide-y sm:divide-x sm:divide-y-0">
         <div class="relative col-span-12 h-full sm:col-span-3 xl:col-span-2">
           <VScrollArea class="h-full w-full">
             <VLoading v-if="isLoading" />
             <Transition v-else appear name="fade">
               <ul
-                class="box-border h-full w-full divide-y divide-gray-100"
+                class="divide-border box-border h-full w-full divide-y"
                 role="list"
               >
-                <li
-                  v-for="snapshot in snapshots"
-                  :key="snapshot.metadata.name"
-                  @click="handleSelectSnapshot(snapshot.metadata.name)"
-                >
+                <li v-for="snapshot in snapshots" :key="snapshot.metadata.name">
                   <SnapshotListItem
                     :snapshot="snapshot"
                     :cache-key="cacheKey"
@@ -222,6 +221,7 @@ function handleCleanup() {
                     :base-snapshot="baseSnapshot"
                     :head-snapshot="headSnapshot"
                     :selected-snapshot-names="selectedSnapshotNames"
+                    @select="handleSelectSnapshot(snapshot.metadata.name)"
                   />
                 </li>
               </ul>
@@ -246,5 +246,5 @@ function handleCleanup() {
         </div>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

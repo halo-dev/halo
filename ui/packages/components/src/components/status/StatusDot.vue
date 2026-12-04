@@ -85,7 +85,7 @@ const style = computed((): CSSProperties | undefined => {
   }
 
   .status-dot-text {
-    @apply text-xs whitespace-nowrap text-gray-500;
+    @apply text-foreground-muted text-xs whitespace-nowrap;
   }
 
   .status-dot-label {

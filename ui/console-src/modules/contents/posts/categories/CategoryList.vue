@@ -7,6 +7,7 @@ import {
   VCard,
   VEmpty,
   VLoading,
+  VPageShell,
   VPageHeader,
   VSpace,
 } from "@halo-dev/components";
@@ -66,25 +67,28 @@ async function handleUpdatePosition() {
 </script>
 <template>
   <CategoryEditingModal v-if="creationModal" @close="creationModal = false" />
-  <VPageHeader :title="$t('core.post_category.title')">
-    <template #icon>
-      <IconBookRead />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.post_category.title')">
+        <template #icon>
+          <IconBookRead />
+        </template>
+
+        <template #actions>
+          <VButton
+            v-permission="['system:posts:manage']"
+            color="primary"
+            @click="creationModal = true"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.new") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
 
-    <template #actions>
-      <VButton
-        v-permission="['system:posts:manage']"
-        color="primary"
-        @click="creationModal = true"
-      >
-        <template #icon>
-          <IconAddCircle />
-        </template>
-        {{ $t("core.common.buttons.new") }}
-      </VButton>
-    </template>
-  </VPageHeader>
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -109,9 +113,6 @@ async function handleUpdatePosition() {
         >
           <template #actions>
             <VSpace>
-              <VButton @click="handleFetchCategories">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton
                 v-permission="['system:posts:manage']"
                 color="primary"
@@ -121,6 +122,9 @@ async function handleUpdatePosition() {
                   <IconAddCircle />
                 </template>
                 {{ $t("core.common.buttons.new") }}
+              </VButton>
+              <VButton @click="handleFetchCategories">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>
@@ -143,13 +147,13 @@ async function handleUpdatePosition() {
         </Draggable>
       </Transition>
     </VCard>
-  </div>
+  </VPageShell>
 </template>
 <style scoped>
 @reference "../../../../../src/styles/tailwind.css";
 
 :deep(.vtlist-inner) {
-  @apply divide-y divide-gray-100;
+  @apply divide-border divide-y;
 }
 :deep(.he-tree-drag-placeholder) {
   box-sizing: border-box;

@@ -202,7 +202,8 @@ describe("createGlobalSearchProviders", () => {
         title: "Posts",
         group: "core.components.global_search.groups.console",
       });
-      expect(items[0].route).toMatchObject({ name: "Posts" });
+      expect(items[0].route).toBe("/Posts");
+      expect(() => JSON.stringify(items[0].route)).not.toThrow();
     });
 
     it("excludes routes that require permissions the user does not have", () => {
@@ -543,7 +544,7 @@ describe("createGlobalSearchProviders", () => {
       expect(items[0]).toMatchObject({
         id: "settings:basic",
         title: "Basic",
-        route: { name: "SystemSetting", params: { group: "basic" } },
+        route: { name: "SystemSetting", query: { tab: "basic" } },
       });
     });
 

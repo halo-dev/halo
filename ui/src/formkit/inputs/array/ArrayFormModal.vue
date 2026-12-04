@@ -45,7 +45,7 @@ const handleSubmit = (data: Record<string, unknown>) => {
           {{ $t("core.common.buttons.submit") }}
         </VButton>
         <VButton @click="modal?.close()">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </VSpace>
     </template>

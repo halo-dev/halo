@@ -76,14 +76,14 @@ function onEditFormSubmit({ value }: { value: string }) {
     <VPopover class="inline-flex" content-class="!p-0">
       <button
         type="button"
-        aria-label="Choose color"
-        class="bg-surface inline-flex h-8 items-center justify-center rounded-lg px-2 transition-all hover:opacity-80 hover:shadow active:opacity-70"
+        :aria-label="$t('core.formkit.color.placeholder')"
+        class="bg-surface h-control-md inline-flex items-center justify-center rounded-lg px-2 transition-all hover:opacity-80 hover:shadow active:opacity-70"
         :style="{
           backgroundColor: context._value,
         }"
         :class="[
           { 'text-white': isHighContrast },
-          { 'text-gray-900 ring-1 ring-gray-200': !isHighContrast },
+          { 'text-foreground ring-border ring-1': !isHighContrast },
         ]"
       >
         <span class="text-sm">
@@ -105,8 +105,8 @@ function onEditFormSubmit({ value }: { value: string }) {
             v-tooltip="$t('core.formkit.color.operations.edit')"
             type="button"
             :aria-label="$t('core.formkit.color.operations.edit')"
-            class="text-gray-500 opacity-0 transition-all group-hover/color-input:opacity-100 hover:text-gray-900"
-            :class="{ '!text-gray-900 !opacity-100': open }"
+            class="text-foreground-muted hover:text-foreground opacity-0 transition-all group-hover/color-input:opacity-100"
+            :class="{ '!text-foreground !opacity-100': open }"
           >
             <RiCodeSSlashLine />
           </button>
@@ -138,7 +138,7 @@ function onEditFormSubmit({ value }: { value: string }) {
         v-tooltip="$t('core.common.buttons.delete')"
         type="button"
         :aria-label="$t('core.common.buttons.delete')"
-        class="text-gray-500 opacity-0 transition-all group-hover/color-input:opacity-100 hover:text-gray-900"
+        class="text-foreground-muted hover:text-foreground opacity-0 transition-all group-hover/color-input:opacity-100"
         @click="context.node.input(undefined)"
       >
         <IconClose />

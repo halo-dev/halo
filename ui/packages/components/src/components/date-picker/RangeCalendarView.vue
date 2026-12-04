@@ -107,9 +107,9 @@ function onUpdate(value: DateRange) {
 }
 
 const navButtonClasses =
-  "inline-flex h-7 w-7 items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-control-sm w-control-sm items-center justify-center rounded-base text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
 const dayClasses =
-  "inline-flex h-8 w-8 items-center justify-center whitespace-nowrap text-sm font-normal text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[today]:font-semibold data-[outside-view]:text-gray-300 data-[disabled]:pointer-events-none data-[disabled]:text-gray-300 data-[unavailable]:text-gray-300 data-[highlighted]:rounded-none data-[highlighted]:bg-primary/10 data-[highlighted]:text-primary-strong data-[highlighted]:hover:bg-primary/10 data-[selected]:rounded-none data-[selected]:bg-primary/10 data-[selected]:text-primary-strong data-[selected]:hover:bg-primary/10 data-[selection-end]:rounded-r-md data-[selection-end]:bg-primary data-[selection-end]:text-primary-foreground data-[selection-end]:hover:bg-primary data-[selection-start]:rounded-l-md data-[selection-start]:bg-primary data-[selection-start]:text-primary-foreground data-[selection-start]:hover:bg-primary";
+  "inline-flex h-control-md w-control-md items-center justify-center whitespace-nowrap text-sm font-normal text-foreground-secondary transition-colors hover:bg-surface-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[today]:font-semibold data-[outside-view]:text-foreground-subtle data-[disabled]:pointer-events-none data-[disabled]:text-foreground-subtle data-[unavailable]:text-foreground-subtle data-[highlighted]:rounded-none data-[highlighted]:bg-primary/10 data-[highlighted]:text-primary-strong data-[highlighted]:hover:bg-primary/10 data-[selected]:rounded-none data-[selected]:bg-primary/10 data-[selected]:text-primary-strong data-[selected]:hover:bg-primary/10 data-[selection-end]:rounded-r-md data-[selection-end]:bg-primary data-[selection-end]:text-primary-foreground data-[selection-end]:hover:bg-primary data-[selection-start]:rounded-l-md data-[selection-start]:bg-primary data-[selection-start]:text-primary-foreground data-[selection-start]:hover:bg-primary";
 </script>
 
 <template>
@@ -143,7 +143,7 @@ const dayClasses =
       >
         <IconArrowLeft />
       </RangeCalendarPrev>
-      <RangeCalendarHeading class="text-sm font-medium text-gray-900" />
+      <RangeCalendarHeading class="text-foreground text-sm font-medium" />
       <RangeCalendarNext
         :aria-label="t('common.next')"
         :class="navButtonClasses"
@@ -163,7 +163,7 @@ const dayClasses =
               <RangeCalendarHeadCell
                 v-for="day in weekDays"
                 :key="day"
-                class="h-8 w-8 text-center text-xs font-normal text-gray-400"
+                class="text-foreground-subtle h-control-md w-control-md text-center text-xs font-normal"
               >
                 {{ day }}
               </RangeCalendarHeadCell>

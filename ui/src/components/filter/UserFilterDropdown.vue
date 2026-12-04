@@ -142,14 +142,18 @@ function handleUpdate(value?: FilterDropdownValue) {
       />
       <div class="flex min-w-0 flex-1 flex-col">
         <span
-          class="truncate text-sm group-hover:text-gray-900"
-          :class="selected ? 'font-medium text-gray-900' : 'text-gray-700'"
+          class="group-hover:text-foreground truncate text-sm"
+          :class="
+            selected
+              ? 'text-foreground font-medium'
+              : 'text-foreground-secondary'
+          "
         >
           {{ option.label }}
         </span>
         <span
           v-if="showUsername(option)"
-          class="truncate text-xs text-gray-500"
+          class="text-foreground-muted truncate text-xs"
         >
           {{ option.description }}
         </span>

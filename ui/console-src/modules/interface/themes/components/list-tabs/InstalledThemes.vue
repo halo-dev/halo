@@ -176,7 +176,7 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
 
 <template>
   <div id="installed-themes-wrapper">
-    <div class=":uno: mb-3 block w-full rounded bg-gray-50 px-3 py-2">
+    <div class=":uno: bg-surface-subtle mb-3 block w-full rounded-sm px-3 py-2">
       <div
         class=":uno: relative flex flex-col items-start sm:flex-row sm:items-center"
       >
@@ -205,9 +205,6 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
       >
         <template #actions>
           <VSpace>
-            <VButton :loading="isFetching" @click="refetch()">
-              {{ $t("core.common.buttons.refresh") }}
-            </VButton>
             <VButton
               v-permission="['system:themes:manage']"
               color="primary"
@@ -217,6 +214,9 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
                 <IconAddCircle />
               </template>
               {{ $t("core.theme.common.buttons.install") }}
+            </VButton>
+            <VButton :loading="isFetching" @click="refetch()">
+              {{ $t("core.common.buttons.refresh") }}
             </VButton>
           </VSpace>
         </template>

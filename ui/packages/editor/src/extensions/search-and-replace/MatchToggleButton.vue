@@ -6,11 +6,11 @@ defineProps<{
 <template>
   <button
     type="button"
-    class="rounded p-0.5 transition-all"
+    class="rounded-sm p-0.5 transition-all"
     :class="{
-      'text-gray-600 hover:bg-gray-100 hover:text-gray-900 active:bg-gray-200':
+      'text-foreground-secondary hover:bg-surface-muted hover:text-foreground active:bg-surface-muted':
         !isActive,
-      'bg-primary/20 outline-primary/50 hover:bg-primary/30 text-gray-900 outline outline-1':
+      'bg-primary/20 outline-primary/50 hover:bg-primary/30 text-foreground outline outline-1':
         isActive,
     }"
   >

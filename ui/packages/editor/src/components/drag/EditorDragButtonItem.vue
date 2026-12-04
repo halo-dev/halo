@@ -102,9 +102,9 @@ defineExpose({
   >
     <component :is="props.component" v-if="props.component" v-bind="props" />
     <template v-else>
-      <div
+      <button
         :class="[
-          'flex w-full rounded px-2 py-2 text-sm text-gray-600 transition-colors',
+          'text-foreground-secondary flex w-full rounded-sm px-2 py-2 text-left text-sm transition-colors',
           {
             'bg-surface-muted !text-foreground': props.isActive?.({
               editor: props.editor,
@@ -113,7 +113,7 @@ defineExpose({
             }),
           },
           {
-            'cursor-pointer hover:bg-gray-100 hover:text-gray-900 active:!bg-gray-200':
+            'hover:bg-surface-muted hover:text-foreground active:!bg-surface-muted cursor-pointer':
               !props.isActive?.({
                 editor: props.editor,
                 node: props.node,
@@ -122,20 +122,16 @@ defineExpose({
           },
           props.class,
         ]"
+        :title="displayTitle"
+        type="button"
         @click="handleDragButtonItemClick()"
       >
-        <button type="button" :title="displayTitle" class="flex-grow">
-          <div class="flex items-center gap-2">
-            <component
-              :is="props.icon"
-              :style="props.iconStyle"
-              class="size-4"
-            />
-            <span class="flex flex-grow justify-start px-0.5">
-              {{ displayTitle }}
-            </span>
-          </div>
-        </button>
+        <div class="flex flex-grow items-center gap-2">
+          <component :is="props.icon" :style="props.iconStyle" class="size-4" />
+          <span class="flex flex-grow justify-start px-0.5">
+            {{ displayTitle }}
+          </span>
+        </div>
         <div v-if="isChildrenComponent" class="flex items-center gap-2">
           <MaterialSymbolsArrowForwardIosRounded class="size-3" />
         </div>
@@ -143,7 +139,7 @@ defineExpose({
           v-else-if="props.keyboard"
           :shortcuts="[props.keyboard]"
         />
-      </div>
+      </button>
     </template>
 
     <template #popper>

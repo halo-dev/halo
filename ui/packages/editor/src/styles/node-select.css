@@ -11,7 +11,7 @@
       var(--ui-color-ring) 10%,
       transparent
     );
-    border-radius: 4px;
+    border-radius: var(--ui-radius-sm);
 
     & {
       &.code-node,

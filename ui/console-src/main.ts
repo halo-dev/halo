@@ -15,6 +15,7 @@ import { setupCoreModules, setupUiPluginRuntime } from "@/setup/setupModules";
 import "core-js/es/object/has-own";
 import { setupUserPermissions } from "@/setup/setupUserPermissions";
 import { setupVueQuery } from "@/setup/setupVueQuery";
+import { useThemeStore } from "@/stores/theme";
 import App from "./App.vue";
 import router from "./router";
 
@@ -26,6 +27,7 @@ setupVueQuery(app);
 setupApiClient();
 
 app.use(createPinia());
+useThemeStore();
 
 function setupAppComponents(options?: SetupComponentsOptions) {
   if (componentsReady) {

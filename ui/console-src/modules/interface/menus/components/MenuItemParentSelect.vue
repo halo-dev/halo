@@ -132,7 +132,9 @@ function getMenuItemLabel(menuItem: MenuItem) {
         @keydown.space.prevent="toggleDropdown"
       />
       <div class="inline-flex h-full cursor-pointer items-center px-1">
-        <IconArrowRight class="rotate-90 text-gray-500 hover:text-gray-700" />
+        <IconArrowRight
+          class="text-foreground-muted hover:text-foreground-secondary rotate-90"
+        />
       </div>
     </div>
 

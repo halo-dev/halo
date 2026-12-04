@@ -29,7 +29,7 @@ const colorValue = computed(() => {
 <template>
   <div
     v-if="colorValue"
-    class="size-4 rounded-full border border-gray-200"
+    class="border-border size-4 rounded-full border"
     :style="{
       backgroundColor: colorValue,
     }"

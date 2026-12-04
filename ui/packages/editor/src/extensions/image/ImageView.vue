@@ -310,7 +310,7 @@ const isPercentageWidth = computed(() => {
       ref="resizeRef"
       class="group relative inline-block max-w-full overflow-hidden rounded-md text-center"
       :class="{
-        'ring-primary rounded ring-2': selected,
+        'ring-primary rounded-md ring-2': selected,
         'resize-container': !!src || !!fileBase64,
       }"
       :style="{
@@ -341,7 +341,7 @@ const isPercentageWidth = computed(() => {
 
         <div
           v-if="src"
-          class="absolute top-0 left-0 hidden w-full cursor-pointer justify-end gap-2 rounded-md bg-gradient-to-b from-gray-300 to-transparent p-2 ease-in-out group-hover:flex"
+          class="from-surface-muted/90 absolute top-0 left-0 hidden w-full cursor-pointer justify-end gap-2 rounded-md bg-gradient-to-b to-transparent p-2 ease-in-out group-hover:flex"
         >
           <VButton
             v-if="
@@ -379,9 +379,9 @@ const isPercentageWidth = computed(() => {
             <template v-if="retryFlag">
               <div class="px-10">
                 <div
-                  class="relative h-4 w-full overflow-hidden rounded-full bg-gray-200"
+                  class="bg-surface-muted relative h-4 w-full overflow-hidden rounded-full"
                 >
-                  <div class="size-full bg-red-600"></div>
+                  <div class="bg-danger size-full"></div>
                   <div
                     class="absolute top-0 left-[50%] -translate-x-[50%] text-xs leading-4 text-white"
                   >
@@ -389,17 +389,18 @@ const isPercentageWidth = computed(() => {
                   </div>
                 </div>
               </div>
-              <div
+              <button
                 class="inline-block cursor-pointer text-sm hover:opacity-70"
+                type="button"
                 @click="handleUploadRetry"
               >
                 {{ i18n.global.t("editor.extensions.upload.click_retry") }}
-              </div>
+              </button>
             </template>
             <template v-else>
               <div class="px-10">
                 <div
-                  class="relative h-4 w-full overflow-hidden rounded-full bg-gray-200"
+                  class="bg-surface-muted relative h-4 w-full overflow-hidden rounded-full"
                 >
                   <div
                     class="bg-primary h-full"
@@ -419,12 +420,13 @@ const isPercentageWidth = computed(() => {
                 </div>
               </div>
 
-              <div
+              <button
                 class="inline-block cursor-pointer text-sm hover:opacity-70"
+                type="button"
                 @click="handleUploadAbort"
               >
                 {{ i18n.global.t("editor.common.button.cancel") }}
-              </div>
+              </button>
             </template>
           </div>
         </div>

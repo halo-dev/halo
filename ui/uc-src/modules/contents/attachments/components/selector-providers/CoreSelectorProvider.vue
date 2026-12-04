@@ -18,13 +18,15 @@ import {
   VFilterDropdownGroup,
   VLoading,
   VPagination,
+  VSegmentedControl,
   VSpace,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import type { AttachmentLike } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
 import { useLocalStorage } from "@vueuse/core";
 import { throttle } from "es-toolkit/compat";
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, markRaw, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import AttachmentGridListItem from "@/components/attachment/AttachmentGridListItem.vue";
 import type { UppyUploadSuccessResponse } from "@/components/upload/types";
@@ -144,18 +146,18 @@ const handleSelect = async (attachment: Attachment | undefined) => {
 };
 
 // View type
-const viewTypes = [
+const viewTypes = computed<SegmentedControlOption<string>[]>(() => [
   {
-    name: "list",
-    tooltip: t("core.uc_attachment.filters.view_type.items.list"),
-    icon: IconList,
+    value: "list",
+    icon: markRaw(IconList),
+    ariaLabel: t("core.uc_attachment.filters.view_type.items.list"),
   },
   {
-    name: "grid",
-    tooltip: t("core.uc_attachment.filters.view_type.items.grid"),
-    icon: IconGrid,
+    value: "grid",
+    icon: markRaw(IconGrid),
+    ariaLabel: t("core.uc_attachment.filters.view_type.items.grid"),
   },
-];
+]);
 
 const viewType = useLocalStorage("attachment-selector-view-type", "grid");
 
@@ -239,7 +241,7 @@ function onUploaded(response: UppyUploadSuccessResponse) {
 }
 </script>
 <template>
-  <div class="mb-3 block w-full rounded bg-gray-50 px-3 py-2">
+  <div class="bg-surface-subtle mb-3 block w-full rounded-sm px-3 py-2">
     <div class="relative flex flex-col items-start sm:flex-row sm:items-center">
       <div class="flex w-full flex-1 items-center sm:w-auto">
         <SearchInput v-model="keyword" />
@@ -289,20 +291,12 @@ function onUploaded(response: UppyUploadSuccessResponse) {
             />
           </VFilterDropdownGroup>
 
-          <div class="flex flex-row gap-2">
-            <div
-              v-for="item in viewTypes"
-              :key="item.name"
-              v-tooltip="`${item.tooltip}`"
-              :class="{
-                'text-foreground bg-gray-200 font-bold': viewType === item.name,
-              }"
-              class="cursor-pointer rounded p-1 hover:bg-gray-200"
-              @click="viewType = item.name"
-            >
-              <component :is="item.icon" class="h-4 w-4" />
-            </div>
-          </div>
+          <VSegmentedControl
+            v-model="viewType"
+            :aria-label="$t('core.uc_attachment.filters.view_type.label')"
+            :options="viewTypes"
+            size="sm"
+          />
 
           <div class="flex flex-row gap-2">
             <VButton
@@ -375,14 +369,14 @@ function onUploaded(response: UppyUploadSuccessResponse) {
   >
     <template #actions>
       <VSpace>
-        <VButton @click="handleFetchAttachments">
-          {{ $t("core.common.buttons.refresh") }}
-        </VButton>
         <VButton color="primary" @click="uploadVisible = true">
           <template #icon>
             <IconUpload />
           </template>
           {{ $t("core.uc_attachment.empty.actions.upload") }}
+        </VButton>
+        <VButton @click="handleFetchAttachments">
+          {{ $t("core.common.buttons.refresh") }}
         </VButton>
       </VSpace>
     </template>
@@ -404,10 +398,14 @@ function onUploaded(response: UppyUploadSuccessResponse) {
           @click="handleSelect(attachment)"
         >
           <template #actions>
-            <IconEye
-              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 cursor-pointer text-white transition-all group-hover:block"
+            <button
+              :aria-label="$t('core.common.buttons.preview')"
+              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 items-center justify-center text-white transition-all group-focus-within:flex group-hover:flex"
+              type="button"
               @click.stop="handleOpenDetail(attachment)"
-            />
+            >
+              <IconEye aria-hidden="true" class="h-6 w-6" />
+            </button>
           </template>
         </AttachmentGridListItem>
       </div>

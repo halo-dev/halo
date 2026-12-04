@@ -6,9 +6,9 @@ defineProps<{
 <template>
   <button
     type="button"
-    class="rounded p-1"
+    class="rounded-sm p-1"
     :class="{
-      'text-gray-600 opacity-100 hover:bg-gray-100 hover:text-gray-900 active:bg-gray-200':
+      'text-foreground-secondary hover:bg-surface-muted hover:text-foreground active:bg-surface-muted opacity-100':
         !disabled,
       'opacity-50': disabled,
     }"

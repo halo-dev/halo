@@ -67,11 +67,6 @@
       padding-bottom: 150px;
       margin: 0 auto;
 
-      p {
-        margin-top: 0.75em;
-        margin-bottom: 0;
-      }
-
       p.is-empty::before {
         content: attr(data-placeholder);
         float: left;
@@ -80,14 +75,20 @@
         height: 0;
       }
 
+      .code-node {
+        background-color: var(--ui-color-code-background);
+        color: var(--ui-color-code-foreground);
+      }
+
       pre {
         background-color: transparent;
+        color: inherit;
         padding: 0.75rem 1rem;
         margin: 0;
+        border-radius: 0;
 
         code {
           background: none;
-          font-size: 0.8rem;
           padding: 0 !important;
           border-radius: 0;
         }
@@ -106,7 +107,6 @@
 
           > label {
             flex: 0 0 auto;
-            margin-right: 0.5rem;
             user-select: none;
           }
 

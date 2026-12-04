@@ -175,7 +175,7 @@ const replyEditingModalVisible = ref(false);
             <RouterLink
               v-tooltip="`${subjectRefResult.label}`"
               :to="subjectRefResult.route || $route"
-              class="inline-block text-sm hover:text-gray-600"
+              class="hover:text-foreground-secondary inline-block text-sm"
             >
               {{ subjectRefResult.title }}
             </RouterLink>
@@ -183,9 +183,10 @@ const replyEditingModalVisible = ref(false);
               v-if="reply.permalink || subjectRefResult.externalUrl"
               :href="reply.permalink || subjectRefResult.externalUrl"
               target="_blank"
-              class="text-gray-600 hover:text-gray-900"
+              :aria-label="$t('core.common.buttons.open_in_new_window')"
+              class="text-foreground-secondary hover:text-foreground"
             >
-              <IconExternalLinkLine class="h-3.5 w-3.5" />
+              <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
             </a>
           </div>
         </VDescriptionItem>
@@ -233,7 +234,7 @@ const replyEditingModalVisible = ref(false);
                 ),
                 html: true,
               }"
-              class="mr-1 inline-flex cursor-pointer flex-row items-center gap-1 rounded bg-slate-100 px-1 py-0.5 text-xs font-medium text-slate-700 hover:bg-slate-200 hover:text-slate-800 hover:underline"
+              class="bg-surface-muted text-foreground-secondary hover:text-foreground mr-1 inline-flex cursor-pointer flex-row items-center gap-1 rounded-sm px-1 py-0.5 text-xs font-medium hover:underline"
             >
               <IconReplyLine />
               <span>{{ quoteReply.owner.displayName }}</span> </span

@@ -12,7 +12,6 @@ import {
   IconForbidLine,
   IconPlug,
   IconRefreshLine,
-  IconSettings,
   VActionBar,
   VButton,
   VCard,
@@ -23,6 +22,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VSpace,
 } from "@halo-dev/components";
@@ -185,37 +185,27 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
     @close="pluginInstallationModalVisible = false"
   />
 
-  <VPageHeader :title="$t('core.plugin.title')">
-    <template #icon>
-      <IconPlug />
-    </template>
-    <template #actions>
-      <HasPermission :permissions="['*']">
-        <VButton
-          size="sm"
-          @click="$router.push({ name: 'PluginExtensionPointSettings' })"
-        >
-          <template #icon>
-            <IconSettings />
-          </template>
-          {{ $t("core.plugin.actions.extension-point-settings") }}
-        </VButton>
-      </HasPermission>
-
-      <VButton
-        v-permission="['system:plugins:manage']"
-        color="primary"
-        @click="pluginInstallationModalVisible = true"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.plugin.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconPlug />
         </template>
-        {{ $t("core.common.buttons.install") }}
-      </VButton>
+        <template #actions>
+          <VButton
+            v-permission="['system:plugins:manage']"
+            color="primary"
+            @click="pluginInstallationModalVisible = true"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.install") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -271,14 +261,16 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                     <span
                       class="truncate text-sm"
                       :class="
-                        selected ? 'font-medium text-gray-900' : 'text-gray-700'
+                        selected
+                          ? 'text-foreground font-medium'
+                          : 'text-foreground-secondary'
                       "
                     >
                       {{ option.label }}
                     </span>
                     <span
                       v-if="option.description"
-                      class="truncate text-xs text-gray-500"
+                      class="text-foreground-muted truncate text-xs"
                       :title="option.description"
                     >
                       {{ option.description }}
@@ -286,7 +278,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                   </div>
                   <span
                     v-if="option.count"
-                    class="shrink-0 text-xs text-gray-500"
+                    class="text-foreground-muted shrink-0 text-xs"
                   >
                     {{ option.count }}
                   </span>
@@ -334,9 +326,6 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
         >
           <template #actions>
             <VSpace>
-              <VButton :loading="isFetching" @click="refetch()">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton
                 v-permission="['system:plugins:manage']"
                 color="primary"
@@ -346,6 +335,9 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                   <IconAddCircle />
                 </template>
                 {{ $t("core.plugin.empty.actions.install") }}
+              </VButton>
+              <VButton :loading="isFetching" @click="refetch()">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>
@@ -365,7 +357,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
 
       <template #footer>
         <div class="flex h-8 items-center">
-          <span class="text-sm text-gray-500">
+          <span class="text-foreground-muted text-sm">
             {{
               $t("core.components.pagination.total_label", {
                 total: results?.length,
@@ -375,7 +367,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
         </div>
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 
   <VActionBar
     :open="selectedNames.length > 0"

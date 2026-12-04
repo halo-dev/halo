@@ -178,11 +178,41 @@ import { defineConfig, presetWind3 } from "unocss";
 import presetHaloDesignTokens from "@halo-dev/design-tokens/unocss";
 
 export default defineConfig({
-  presets: [presetWind3(), presetHaloDesignTokens()],
+  presets: [
+    presetWind3({
+      dark: {
+        dark: '[data-theme="dark"]',
+      },
+    }),
+    presetHaloDesignTokens(),
+  ],
 });
 ```
 
-The host has already injected the variables; the preset only generates utility classes with the same names as Tailwind and does not redeclare the variables. The preset currently supports `presetWind3`; `presetWind4` changes the theme key names and needs a separate mapping.
+Halo marks themes with `data-theme`, not the `.dark` class. Pass the `dark` option to `presetWind3` or `presetWind4`; otherwise `dark:` utilities generate `.dark` selectors and do not work.
+
+When using `presetWind4`, switch to the Wind4 theme key mapping with the `preset` option:
+
+```ts
+import { defineConfig, presetWind4 } from "unocss";
+import presetHaloDesignTokens from "@halo-dev/design-tokens/unocss";
+
+export default defineConfig({
+  presets: [
+    presetWind4({
+      dark: {
+        dark: '[data-theme="dark"]',
+      },
+      preflights: {
+        reset: false,
+      },
+    }),
+    presetHaloDesignTokens({ preset: "wind4" }),
+  ],
+});
+```
+
+The Halo host already provides a global reset; disable the UnoCSS reset so plugin styles do not affect the host or other plugins. Both mappings expose the same utility names. The host has already injected the variables; the preset only generates utility classes and does not redeclare the variables.
 
 ## Runtime themes
 
@@ -216,7 +246,7 @@ Nested theme scopes also work; for example, the Storybook playground only sets `
 - Component-internal variables are named `--v-*` and only handle component state; they are not a theme API.
 - `bg-white` in existing pages should be migrated to `bg-surface`; exceptions are controls such as switch thumbs that intentionally stay white; image and video overlays use `bg-scrim`.
 - Tag background colors come from user content; the foreground is computed by the WCAG contrast utility in `utils/color.ts` (supports hex and opaque `oklch()`), and is an explicit exception to the color-literal rule.
-- When user content colors or color picker presets genuinely need literals, add a `design-token-allow` comment at the end of the line; the scan rejects hex, rgb, and oklch literals. Files such as the color picker and editor color extension user content palettes are exempted by file in the script; other files must annotate line by line.
+- When user content colors or color picker presets genuinely need literals, add a `design-token-allow` comment at the end of the line; the scan rejects hex, rgb, and oklch literals, as well as `fill-*`/`stroke-*` utilities using `white`, `black`, or the legacy `gray-*` palette. Files such as the color picker and editor color extension user content palettes are exempted by file in the script; other files must annotate line by line.
 
 ## Props migration
 
@@ -260,6 +290,6 @@ pnpm -C ui typecheck
 pnpm -C ui test:unit
 ```
 
-The `@halo-dev/design-tokens` build validates that the color, size, and font-size keys and values in `tailwind.css` and the UnoCSS preset match exactly.
+The `@halo-dev/design-tokens` build validates that the color, size, font-size, radius, font, and shadow keys and values in `tailwind.css` and both UnoCSS presets match exactly.
 
 For UI changes, also check light/dark variable switching and primary color and radius changes in a real browser.

@@ -112,11 +112,11 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
             size="lg"
           />
           <div>
-            <h3 class="text-lg leading-6 font-medium text-gray-900">
+            <h3 class="text-foreground text-lg leading-6 font-medium">
               {{ selectedTheme?.spec.displayName }}
             </h3>
             <p class="mt-1 flex max-w-2xl items-center gap-2">
-              <span class="text-sm text-gray-500">
+              <span class="text-foreground-muted text-sm">
                 {{ selectedTheme?.spec.version }}
               </span>
               <VTag v-if="isActivationKnown">
@@ -170,7 +170,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
         </VDropdown>
       </div>
     </div>
-    <div class="border-t border-gray-200">
+    <div class="border-border border-t">
       <VDescription>
         <VDescriptionItem label="ID" :content="selectedTheme?.metadata.name" />
         <VDescriptionItem
@@ -183,7 +183,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
           <a
             v-if="selectedTheme?.spec.author"
             :href="selectedTheme.spec.author.website || '#'"
-            class="hover:text-gray-600"
+            class="hover:text-foreground-secondary"
             target="_blank"
           >
             {{ selectedTheme.spec.author.name }}
@@ -204,7 +204,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
           <a
             v-if="selectedTheme?.spec.homepage"
             :href="selectedTheme.spec.homepage"
-            class="hover:text-gray-600"
+            class="hover:text-foreground-secondary"
             target="_blank"
           >
             {{ selectedTheme.spec.homepage }}
@@ -217,7 +217,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
           <a
             v-if="selectedTheme?.spec.repo"
             :href="selectedTheme.spec.repo"
-            class="hover:text-gray-600"
+            class="hover:text-foreground-secondary"
             target="_blank"
           >
             {{ selectedTheme.spec.repo }}
@@ -230,7 +230,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
           <a
             v-if="selectedTheme?.spec.issues"
             :href="selectedTheme.spec.issues"
-            class="hover:text-gray-600"
+            class="hover:text-foreground-secondary"
             target="_blank"
           >
             {{ selectedTheme.spec.issues }}
@@ -273,12 +273,12 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
               <VStatusDot :state="pageLayoutDotState" />
               <span>{{ $t(pageLayoutLabelKey) }}</span>
             </div>
-            <p class="text-xs text-gray-500">
+            <p class="text-foreground-muted text-xs">
               {{ $t(pageLayoutDescriptionKey) }}
             </p>
             <p
               v-if="pageLayoutDiagnostic"
-              class="text-xs break-all text-gray-500"
+              class="text-foreground-muted text-xs break-all"
             >
               {{ pageLayoutDiagnostic }}
             </p>

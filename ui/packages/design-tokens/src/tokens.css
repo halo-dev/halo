@@ -29,7 +29,7 @@
   color-scheme: light;
 
   --ui-color-background: oklch(
-    0.9648 calc(0.0086 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+    0.99 calc(0.003 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
   );
   --ui-color-surface: oklch(1 0 0);
   --ui-color-surface-subtle: oklch(
@@ -206,8 +206,7 @@
   --ui-shadow-xl:
     0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --ui-shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
-  --ui-shadow-up:
-    0 -4px 6px -1px rgb(0 0 0 / 0.1), 0 -2px 4px -2px rgb(0 0 0 / 0.1);
+  --ui-shadow-up: 0 -5px 10px -5px rgb(0 0 0 / 0.1);
 
   --ui-focus-ring-width: 3px;
 }
@@ -302,8 +301,7 @@
   --ui-shadow-xl:
     0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
   --ui-shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.65);
-  --ui-shadow-up:
-    0 -4px 6px -1px rgb(0 0 0 / 0.5), 0 -2px 4px -2px rgb(0 0 0 / 0.4);
+  --ui-shadow-up: 0 -5px 10px -5px rgb(0 0 0 / 0.35);
 }
 
 /*
@@ -460,4 +458,16 @@
 ::selection {
   color: var(--ui-color-foreground);
   background-color: var(--ui-color-primary-soft);
+}
+
+:root {
+  --ui-page-padding-block: 0.75rem;
+  --ui-page-padding-inline: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --ui-page-padding-block: 1rem;
+    --ui-page-padding-inline: 1rem;
+  }
 }

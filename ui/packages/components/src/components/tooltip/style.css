@@ -1,12 +1,74 @@
-.v-popper__popper.v-popper--theme-tooltip {
+/* The directive host is layout-free; only the teleported tooltip is visible. */
+.v-tooltip-directive-trigger {
+  display: none;
+}
+
+.v-popper__popper {
+  z-index: 10000;
+  top: 0;
+  left: 0;
+  outline: none;
+  animation: v-tooltip-fade-in 150ms ease-out;
+}
+
+.v-popper__inner {
+  position: relative;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.v-popper__inner > div {
+  position: relative;
+  z-index: 1;
+  max-width: inherit;
+  max-height: inherit;
+}
+
+.v-popper--theme-tooltip {
   pointer-events: none;
 
   .v-popper__inner {
+    border-radius: var(--ui-radius-md);
     background: var(--ui-color-inverse);
+    padding: 7px 12px 6px;
     color: var(--ui-color-foreground-inverse);
   }
 
-  .v-popper__arrow-outer {
-    border-color: var(--ui-color-inverse);
+  .v-tooltip-arrow {
+    fill: var(--ui-color-inverse);
+  }
+}
+
+.v-popper--theme-dropdown {
+  pointer-events: auto;
+
+  .v-popper__inner {
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-color-surface-elevated);
+    color: var(--ui-color-foreground);
+    box-shadow: var(--ui-shadow-lg);
+  }
+
+  .v-tooltip-arrow {
+    fill: var(--ui-color-surface-elevated);
+    stroke: var(--ui-color-border);
+    stroke-width: 1.2px;
+  }
+}
+
+@keyframes v-tooltip-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-popper__popper {
+    animation: none;
   }
 }

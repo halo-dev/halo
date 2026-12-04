@@ -514,7 +514,7 @@ function handleKeydown(event: KeyboardEvent) {
     margin-inline-end: -2px;
     padding: 0;
     border: 0;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-xs);
     background: transparent;
     color: inherit;
     cursor: pointer;

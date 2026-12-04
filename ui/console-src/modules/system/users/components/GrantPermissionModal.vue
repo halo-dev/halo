@@ -119,13 +119,13 @@ const currentRoleTemplates = computed(() => {
       <div v-if="selectedRoleNames.length">
         <div
           v-if="selectedRoleNames.includes(SUPER_ROLE_NAME)"
-          class="mt-4 text-sm text-gray-600"
+          class="text-foreground-secondary mt-4 text-sm"
         >
           {{ $t("core.user.grant_permission_modal.roles_preview.all") }}
         </div>
 
         <div v-else-if="currentRoleTemplates?.length" class="mt-4 space-y-3">
-          <span class="text-sm text-gray-600">
+          <span class="text-foreground-secondary text-sm">
             {{ $t("core.user.grant_permission_modal.roles_preview.includes") }}
           </span>
           <RolesView :role-templates="currentRoleTemplates" />
@@ -143,7 +143,7 @@ const currentRoleTemplates = computed(() => {
         >
         </SubmitButton>
         <VButton @click="modal?.close()">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </VSpace>
     </template>

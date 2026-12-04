@@ -77,12 +77,12 @@ const handleCreateOrUpdateRole = async () => {
       <div class="md:grid md:grid-cols-4 md:gap-6">
         <div class="md:col-span-1">
           <div class="sticky top-0">
-            <span class="text-base font-medium text-gray-900">
+            <span class="text-foreground text-base font-medium">
               {{ $t("core.role.editing_modal.groups.general") }}
             </span>
           </div>
         </div>
-        <div class="mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0">
+        <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0">
           <FormKit
             v-if="formState.metadata.annotations"
             id="role-form"
@@ -125,24 +125,24 @@ const handleCreateOrUpdateRole = async () => {
         </div>
       </div>
       <div class="py-5">
-        <div class="border-t border-gray-200"></div>
+        <div class="border-border border-t"></div>
       </div>
       <div class="md:grid md:grid-cols-4 md:gap-6">
         <div class="md:col-span-1">
           <div class="sticky top-0">
-            <span class="text-base font-medium text-gray-900">
+            <span class="text-foreground text-base font-medium">
               {{ $t("core.role.editing_modal.groups.permissions") }}
             </span>
           </div>
         </div>
-        <div class="mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0">
-          <dl class="divide-y divide-gray-100">
+        <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0">
+          <dl class="divide-border divide-y">
             <div
               v-for="(group, groupIndex) in roleTemplateGroups"
               :key="groupIndex"
-              class="bg-surface flex flex-col gap-3 py-5 first:pt-0"
+              class="flex flex-col gap-3 py-5 first:pt-0"
             >
-              <dt class="text-sm font-medium text-gray-900">
+              <dt class="text-foreground text-sm font-medium">
                 <div>
                   {{ $t(`core.rbac.${group.module}`, group.module as string) }}
                 </div>
@@ -151,7 +151,7 @@ const handleCreateOrUpdateRole = async () => {
                     group.roles.length &&
                     group.roles[0].metadata.labels?.[pluginLabels.NAME]
                   "
-                  class="mt-3 text-xs text-gray-500"
+                  class="text-foreground-muted mt-3 text-xs"
                 >
                   <i18n-t
                     keypath="core.role.common.text.provided_by_plugin"
@@ -167,7 +167,7 @@ const handleCreateOrUpdateRole = async () => {
                             ],
                           },
                         }"
-                        class="hover:text-blue-600"
+                        class="hover:text-primary-strong"
                       >
                         {{
                           group.roles[0].metadata.labels?.[pluginLabels.NAME]
@@ -177,7 +177,7 @@ const handleCreateOrUpdateRole = async () => {
                   </i18n-t>
                 </div>
               </dt>
-              <dd class="text-sm text-gray-900">
+              <dd class="text-foreground text-sm">
                 <ul class="space-y-2">
                   <li
                     v-for="roleTemplate in group.roles"
@@ -193,7 +193,7 @@ const handleCreateOrUpdateRole = async () => {
                         @change="handleRoleTemplateSelect"
                       />
                       <div class="flex flex-1 flex-col gap-y-3">
-                        <span class="font-medium text-gray-900">
+                        <span class="text-foreground font-medium">
                           {{
                             $t(
                               `core.rbac.${
@@ -213,7 +213,7 @@ const handleCreateOrUpdateRole = async () => {
                               rbacAnnotations.DEPENDENCIES
                             ]
                           "
-                          class="text-xs text-gray-400"
+                          class="text-foreground-subtle text-xs"
                         >
                           {{
                             $t("core.role.common.text.dependent_on", {
@@ -249,7 +249,7 @@ const handleCreateOrUpdateRole = async () => {
         >
         </SubmitButton>
         <VButton @click="modal?.close()">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </VSpace>
     </template>

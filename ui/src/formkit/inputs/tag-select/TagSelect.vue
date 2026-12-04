@@ -58,6 +58,15 @@ const dropdownVisible = ref(false);
 const text = ref("");
 const inputRef = useTemplateRef<HTMLInputElement>("inputRef");
 
+const listboxId = computed(() => `${props.context.id}-listbox`);
+
+const activeOptionId = computed(() => {
+  if (!dropdownVisible.value || !selectedTag.value) {
+    return undefined;
+  }
+  return selectedTag.value.metadata.name;
+});
+
 let blockEscapeKeyup = false;
 
 // Escape closes the panel through the popover itself. The surrounding modal
@@ -347,7 +356,11 @@ const handleDelete = () => {
     :offset="10"
     content-class="!p-0 overflow-hidden"
   >
-    <div :class="context.classes['post-tags-wrapper']" @keydown="handleKeydown">
+    <div
+      :class="context.classes['post-tags-wrapper']"
+      role="group"
+      @keydown="handleKeydown"
+    >
       <!-- Keep chip interactions from toggling the popover through the trigger. -->
       <div :class="context.classes['post-tags']" @click.stop>
         <div
@@ -361,6 +374,12 @@ const handleDelete = () => {
           ref="inputRef"
           :value="text"
           :class="context.classes.input"
+          :aria-label="context.label"
+          :aria-controls="listboxId"
+          :aria-expanded="dropdownVisible"
+          :aria-activedescendant="activeOptionId"
+          aria-autocomplete="list"
+          role="combobox"
           type="text"
           :disabled="!canViewTags"
           :placeholder="canViewTags ? undefined : noPermissionMessage()"
@@ -377,25 +396,36 @@ const handleDelete = () => {
           { 'cursor-not-allowed opacity-60': !canViewTags },
         ]"
       >
-        <IconArrowRight class="rotate-90 text-gray-500 hover:text-gray-700" />
+        <IconArrowRight
+          class="text-foreground-muted hover:text-foreground-secondary rotate-90"
+        />
       </div>
     </div>
     <template #content>
       <div :class="context.classes['dropdown-wrapper']">
-        <ul class="p-1">
+        <ul
+          :id="listboxId"
+          :aria-multiselectable="multiple || undefined"
+          class="p-1"
+          role="listbox"
+        >
           <HasPermission
             v-if="text.trim()"
             :permissions="['system:posts:manage']"
           >
             <li
               id="tag-create"
-              class="group flex cursor-pointer items-center justify-between rounded p-2"
+              class="group rounded-base flex cursor-pointer items-center justify-between p-2"
               :class="{
-                'bg-gray-100': selectedTag === undefined,
+                'bg-surface-muted': selectedTag === undefined,
               }"
+              :aria-selected="false"
+              role="option"
               @click="handleCreateTag"
             >
-              <span class="text-xs text-gray-700 group-hover:text-gray-900">
+              <span
+                class="text-foreground-secondary group-hover:text-foreground text-xs"
+              >
                 {{
                   $t("core.formkit.tag_select.creation_label", { text: text })
                 }}
@@ -406,10 +436,13 @@ const handleDelete = () => {
             v-for="tag in searchResults"
             :id="tag.metadata.name"
             :key="tag.metadata.name"
-            class="group flex cursor-pointer items-center justify-between rounded p-2 hover:bg-gray-100"
+            class="group rounded-base hover:bg-surface-muted flex cursor-pointer items-center justify-between p-2"
             :class="{
-              'bg-gray-100': selectedTag?.metadata.name === tag.metadata.name,
+              'bg-surface-muted':
+                selectedTag?.metadata.name === tag.metadata.name,
             }"
+            :aria-selected="isSelected(tag)"
+            role="option"
             @click="handleSelect(tag)"
           >
             <div class="inline-flex items-center overflow-hidden">

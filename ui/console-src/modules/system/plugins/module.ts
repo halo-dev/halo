@@ -1,5 +1,5 @@
 import BasicLayout from "@console/layouts/BasicLayout.vue";
-import { IconPlug } from "@halo-dev/components";
+import { IconPlug, IconSettings } from "@halo-dev/components";
 import { definePlugin } from "@halo-dev/ui-shared";
 import { markRaw } from "vue";
 import type { RouteRecordRaw } from "vue-router";
@@ -29,6 +29,7 @@ export default definePlugin({
           group: "system",
           icon: markRaw(IconPlug),
           priority: 0,
+          manualExpand: true,
         },
       },
       children: [
@@ -45,6 +46,13 @@ export default definePlugin({
             title: "core.plugin.extension-settings.title",
             hideFooter: true,
             permissions: ["*"],
+            menu: {
+              name: /* @x18n-key */ "core.sidebar.menu.items.plugin_extension_settings",
+              group: "system",
+              icon: markRaw(IconSettings),
+              priority: 0,
+              mobile: false,
+            },
           },
         },
         {

@@ -41,6 +41,27 @@ class DefaultSuperAdminInitializerTest {
     }
 
     @Test
+    void createAdminShouldMarkSetupEmailAsVerified() {
+        var passwordEncoder = mock(PasswordEncoder.class);
+        var initializer = new DefaultSuperAdminInitializer(null, passwordEncoder);
+
+        var admin = initializer.createAdmin("admin", "password", "Admin@Example.com");
+
+        assertThat(admin.getSpec().getEmail()).isEqualTo("admin@example.com");
+        assertThat(admin.getSpec().isEmailVerified()).isTrue();
+    }
+
+    @Test
+    void createAdminShouldNotMarkBlankEmailAsVerified() {
+        var passwordEncoder = mock(PasswordEncoder.class);
+        var initializer = new DefaultSuperAdminInitializer(null, passwordEncoder);
+
+        var admin = initializer.createAdmin("admin", "password", " ");
+
+        assertThat(admin.getSpec().isEmailVerified()).isFalse();
+    }
+
+    @Test
     void shouldCreateAdminAndSuperRoleBinding() {
         var client = mock(ReactiveExtensionClient.class);
         var initializer = new DefaultSuperAdminInitializer(client, passwordEncoder);

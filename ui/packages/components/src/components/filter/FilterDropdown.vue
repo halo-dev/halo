@@ -894,22 +894,22 @@ defineExpose({
       >
         <div
           v-if="title"
-          class="border-b border-gray-100 px-4 pt-3 pb-2 text-sm font-semibold text-gray-900"
+          class="border-border text-foreground border-b px-4 pt-3 pb-2 text-sm font-semibold"
         >
           {{ title }}
         </div>
-        <div v-if="showSearch" class="border-b border-gray-100 p-3">
+        <div v-if="showSearch" class="border-border border-b p-3">
           <div
             class="focus-within:border-ring focus-within:ring-ring border-input bg-surface relative flex h-[var(--ui-control-height-md)] items-center rounded-md border transition focus-within:ring-1"
           >
             <IconSearch
-              class="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-gray-400"
+              class="text-foreground-subtle pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2"
             />
             <input
               ref="searchInputRef"
               v-model="keyword"
               type="text"
-              class="h-full w-full bg-transparent py-0 pr-3 pl-8 text-sm text-gray-900 outline-hidden"
+              class="text-foreground h-full w-full bg-transparent py-0 pr-3 pl-8 text-sm outline-hidden"
               :placeholder="searchPlaceholderText"
               :aria-label="searchPlaceholderText"
               role="combobox"
@@ -936,7 +936,7 @@ defineExpose({
           <template v-for="row in visibleRows" :key="row.key">
             <div
               v-if="row.kind === 'group'"
-              class="px-2 pt-2 pb-1 text-xs font-medium text-gray-500"
+              class="text-foreground-muted px-2 pt-2 pb-1 text-xs font-medium"
               role="presentation"
             >
               {{ row.label }}
@@ -945,15 +945,15 @@ defineExpose({
               v-else
               :id="row.id"
               :data-option-id="row.id"
-              class="group relative flex min-h-8 w-full cursor-pointer items-center gap-2 rounded py-1.5 pr-2 text-left transition-colors select-none"
+              class="group relative flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-sm py-1.5 pr-2 text-left transition-colors select-none"
               :class="[
                 row.option.disabled
                   ? 'cursor-not-allowed opacity-70'
-                  : 'cursor-pointer hover:bg-gray-100',
+                  : 'hover:bg-surface-muted cursor-pointer',
                 isRowSelected(row)
-                  ? 'bg-gray-100'
+                  ? 'bg-surface-muted'
                   : activeKey === row.key
-                    ? 'bg-gray-50'
+                    ? 'bg-surface-subtle'
                     : '',
               ]"
               :style="{ paddingLeft: `${8 + row.depth * 16}px` }"
@@ -981,22 +981,22 @@ defineExpose({
                 <component
                   :is="row.option.icon"
                   v-if="row.option.icon"
-                  class="h-4 w-4 shrink-0 text-gray-500"
+                  class="text-foreground-muted h-4 w-4 shrink-0"
                 />
                 <div class="flex min-w-0 flex-1 flex-col">
                   <span
                     class="truncate text-sm"
                     :class="
                       isRowSelected(row)
-                        ? 'text-gray-900'
-                        : 'text-gray-700 group-hover:text-gray-900'
+                        ? 'text-foreground'
+                        : 'text-foreground-secondary group-hover:text-foreground'
                     "
                   >
                     {{ row.option.label }}
                   </span>
                   <span
                     v-if="row.option.description"
-                    class="truncate text-xs text-gray-500"
+                    class="text-foreground-muted truncate text-xs"
                   >
                     {{ row.option.description }}
                   </span>
@@ -1011,7 +1011,7 @@ defineExpose({
               </span>
               <span
                 v-if="row.hasChildren"
-                class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-200 hover:text-gray-600"
+                class="text-foreground-subtle hover:bg-surface-muted hover:text-foreground-secondary flex h-5 w-5 shrink-0 items-center justify-center rounded-sm transition-colors"
                 aria-hidden="true"
                 @click.stop="toggleRow(row)"
               >
@@ -1024,7 +1024,7 @@ defineExpose({
           </template>
           <div
             v-if="loading"
-            class="flex items-center justify-center py-3 text-gray-400"
+            class="text-foreground-subtle flex items-center justify-center py-3"
           >
             <slot name="loading">
               <VLoading />
@@ -1032,7 +1032,7 @@ defineExpose({
           </div>
           <div
             v-else-if="!dataOptionRows.length"
-            class="px-3 py-8 text-center text-sm text-gray-500"
+            class="text-foreground-muted px-3 py-8 text-center text-sm"
           >
             <slot name="empty">{{ emptyLabel }}</slot>
           </div>

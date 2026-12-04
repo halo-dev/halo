@@ -23,7 +23,7 @@ const onSelect = (icon: IconifyValue) => {
 
 <template>
   <div class="w-full">
-    <VTabs v-model:active-id="activeTab" type="outline">
+    <VTabs v-model:active-id="activeTab" variant="outline">
       <VTabItem
         id="collections"
         :label="$t('core.formkit.iconify.tabs.collections')"
@@ -45,12 +45,12 @@ const onSelect = (icon: IconifyValue) => {
       </VTabItem>
     </VTabs>
 
-    <div class="mt-2 flex justify-end text-xs text-gray-500">
+    <div class="text-foreground-muted mt-2 flex justify-end text-xs">
       <i18n-t keypath="core.formkit.iconify.copyright" tag="span">
         <template #url>
           <a
             href="https://iconify.design"
-            class="text-gray-900 hover:underline"
+            class="text-foreground hover:underline"
             rel="noopener noreferrer"
             target="_blank"
           >

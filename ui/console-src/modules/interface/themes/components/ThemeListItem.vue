@@ -149,15 +149,15 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
 
 <template>
   <div
-    class="group bg-surface relative flex grid-cols-1 flex-col overflow-hidden rounded p-0 shadow-xs transition-all duration-500 hover:shadow-md hover:ring-1 sm:grid sm:grid-cols-7 sm:p-2"
-    :class="{ 'ring-1': isSelected }"
+    class="group bg-surface ring-border relative flex grid-cols-1 flex-col overflow-hidden rounded-sm p-0 ring-1 transition-all duration-500 hover:shadow-md sm:grid sm:grid-cols-7 sm:p-2"
+    :class="{ '!ring-primary': isSelected }"
   >
     <div class="col-span-2">
       <div class="relative block">
         <div class="aspect-[16/9]">
           <div
             v-if="screenshot"
-            class="h-full w-full overflow-hidden rounded bg-gray-100"
+            class="bg-surface-muted h-full w-full overflow-hidden rounded-sm"
           >
             <img
               class="h-full w-full object-cover"
@@ -167,17 +167,17 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
           </div>
           <div
             v-else
-            class="h-full w-full transform-gpu rounded-none bg-cover bg-center bg-no-repeat sm:rounded"
+            class="h-full w-full transform-gpu rounded-none bg-cover bg-center bg-no-repeat sm:rounded-sm"
             :style="{
               backgroundImage: logo ? `url(${logo})` : undefined,
             }"
           >
             <div
-              class="flex h-full w-full items-center justify-center rounded-none backdrop-blur-3xl sm:rounded"
+              class="flex h-full w-full items-center justify-center rounded-none backdrop-blur-3xl sm:rounded-sm"
             >
               <img
                 v-if="logo"
-                class="h-16 w-16 rounded"
+                class="h-16 w-16 rounded-sm"
                 :src="logo"
                 :alt="theme.spec.displayName"
               />
@@ -192,13 +192,14 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="inline-flex items-center gap-2">
-            <div
-              class="text-foreground relative block cursor-pointer text-sm font-medium transition-all hover:text-gray-600 hover:underline sm:text-base"
+            <button
+              type="button"
+              class="text-foreground hover:text-foreground-secondary focus-visible:ring-ring relative block cursor-pointer text-left text-sm font-medium transition-all hover:underline focus-visible:ring-2 focus-visible:outline-hidden sm:text-base"
               @click="emit('select', theme)"
             >
               {{ theme.spec.displayName }}
-            </div>
-            <span class="text-xs text-gray-500 sm:text-sm">
+            </button>
+            <span class="text-foreground-muted text-xs sm:text-sm">
               {{ theme.spec.version }}
             </span>
             <VTag v-if="isActivated" color="primary">
@@ -221,7 +222,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
           </div>
         </div>
         <p
-          class="mt-2 line-clamp-1 text-xs font-normal text-gray-500 sm:text-sm"
+          class="text-foreground-muted mt-2 line-clamp-1 text-xs font-normal sm:text-sm"
         >
           {{ theme.spec.description }}
         </p>
@@ -232,13 +233,13 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
         <div v-if="theme.spec.author" class="inline-flex items-center gap-1.5">
           <a
             v-if="theme.spec.author.website"
-            class="text-xs text-gray-700 hover:text-gray-900"
+            class="text-foreground-secondary hover:text-foreground text-xs"
             :href="theme.spec.author.website"
             target="_blank"
           >
             {{ theme.spec.author.name }}
           </a>
-          <span v-else class="text-xs text-gray-700">
+          <span v-else class="text-foreground-secondary text-xs">
             {{ theme.spec.author.name }}
           </span>
         </div>

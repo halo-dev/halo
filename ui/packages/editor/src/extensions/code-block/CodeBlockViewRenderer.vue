@@ -94,7 +94,7 @@ const handleCopyCode = () => {
 <template>
   <node-view-wrapper
     as="div"
-    class="code-node mt-3 overflow-hidden rounded border-[1px]"
+    class="code-node my-4 overflow-hidden rounded-sm border-[1px]"
   >
     <div
       contenteditable="false"
@@ -107,10 +107,18 @@ const handleCopyCode = () => {
         <div class="flex items-center pr-3">
           <button
             type="button"
-            class="flex size-8 cursor-pointer items-center justify-center rounded transition-colors hover:bg-gray-200 active:!bg-gray-300"
+            :aria-label="
+              i18n.global.t(
+                collapsed
+                  ? 'editor.common.codeblock.expand'
+                  : 'editor.common.codeblock.collapse'
+              )
+            "
+            class="hover:bg-border active:!bg-border-strong focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
             @click.stop="collapsed = !collapsed"
           >
             <MingcuteRightSmallFill
+              aria-hidden="true"
               class="size-6 transition-all"
               :class="{ 'rotate-90': !collapsed }"
             />
@@ -120,11 +128,18 @@ const handleCopyCode = () => {
           <CodeBlockSelect
             v-model="selectedLanguage"
             :options="languageOptions"
+            :aria-label="
+              i18n.global.t('editor.common.codeblock.language.title')
+            "
           >
           </CodeBlockSelect>
         </div>
         <div v-if="themeOptions && themeOptions.length > 0" class="w-48">
-          <CodeBlockSelect v-model="selectedTheme" :options="themeOptions">
+          <CodeBlockSelect
+            v-model="selectedTheme"
+            :options="themeOptions"
+            :aria-label="i18n.global.t('editor.common.codeblock.theme.title')"
+          >
           </CodeBlockSelect>
         </div>
       </div>
@@ -135,16 +150,22 @@ const handleCopyCode = () => {
               ? i18n.global.t('editor.common.codeblock.copy_code')
               : i18n.global.t('editor.common.codeblock.copy_code_success')
           "
+          :aria-label="i18n.global.t('editor.common.codeblock.copy_code')"
           type="button"
-          class="flex size-8 cursor-pointer items-center justify-center rounded"
-          :class="{ 'hover:bg-gray-200 active:!bg-gray-300': ready }"
+          class="focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded-sm focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
+          :class="{ 'hover:bg-border active:!bg-border-strong': ready }"
           @click="handleCopyCode"
         >
           <MingcuteCheckCircleLine
             v-if="!ready"
-            class="size-4 text-green-500"
+            aria-hidden="true"
+            class="text-success size-4"
           />
-          <MingcuteCopyLine v-else class="size-4 text-gray-500" />
+          <MingcuteCopyLine
+            v-else
+            aria-hidden="true"
+            class="text-foreground-muted size-4"
+          />
         </button>
       </div>
     </div>

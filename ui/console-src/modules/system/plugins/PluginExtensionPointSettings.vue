@@ -9,6 +9,8 @@ import {
   IconSettings,
   VButton,
   VCard,
+  VScrollArea,
+  VPageShell,
   VPageHeader,
 } from "@halo-dev/components";
 import { useQuery } from "@tanstack/vue-query";
@@ -59,25 +61,27 @@ watch(
 </script>
 
 <template>
-  <VPageHeader :title="$t('core.plugin.extension-settings.title')">
-    <template #icon>
-      <IconSettings />
+  <VPageShell fill>
+    <template #header>
+      <VPageHeader :title="$t('core.plugin.extension-settings.title')">
+        <template #icon>
+          <IconSettings />
+        </template>
+        <template #actions>
+          <VButton size="sm" @click="$router.back()">
+            {{ $t("core.common.buttons.back") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-    <template #actions>
-      <VButton size="sm" @click="$router.back()">
-        {{ $t("core.common.buttons.back") }}
-      </VButton>
-    </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
-    <VCard style="height: calc(100vh - 5.5rem)" flush :body-class="['h-full']">
+    <VCard full-height flush :body-class="['h-full']">
       <div class="flex h-full divide-x">
-        <div class="w-72 flex-none">
+        <div class="flex w-72 flex-none flex-col">
           <div
-            class="bg-surface sticky top-0 z-10 flex h-12 items-center border-b px-4"
+            class="bg-surface flex h-12 flex-none items-center border-b px-4"
           >
-            <h2 class="font-semibold text-gray-900">
+            <h2 class="text-foreground font-semibold">
               {{
                 $t(
                   "core.plugin.extension-settings.extension-point-definition.title"
@@ -85,49 +89,56 @@ watch(
               }}
             </h2>
           </div>
-          <ul
-            class="box-border h-full w-full divide-y divide-gray-100 overflow-auto pb-12"
-            role="list"
-          >
-            <li
-              v-for="extensionPointDefinition in extensionPointDefinitions"
-              :key="extensionPointDefinition.metadata.name"
-              class="relative cursor-pointer"
-              @click="
-                selectedExtensionPointDefinitionName =
-                  extensionPointDefinition.metadata.name
-              "
-            >
-              <div
-                v-show="
-                  selectedExtensionPointDefinitionName ===
-                  extensionPointDefinition.metadata.name
-                "
-                class="bg-primary absolute inset-y-0 left-0 w-0.5"
-              ></div>
-              <div
-                class="flex flex-col space-y-1.5 px-4 py-2.5 hover:bg-gray-50"
+          <VScrollArea class="min-h-0 flex-1" content-class="pb-12">
+            <ul class="divide-border w-full divide-y" role="list">
+              <li
+                v-for="extensionPointDefinition in extensionPointDefinitions"
+                :key="extensionPointDefinition.metadata.name"
+                class="relative"
               >
-                <h3
-                  class="line-clamp-1 text-sm font-medium break-words text-gray-900"
+                <button
+                  type="button"
+                  :aria-current="
+                    selectedExtensionPointDefinitionName ===
+                    extensionPointDefinition.metadata.name
+                      ? 'true'
+                      : undefined
+                  "
+                  class="hover:bg-surface-subtle focus-visible:ring-ring relative flex w-full cursor-pointer flex-col space-y-1.5 px-4 py-2.5 text-left focus-visible:ring-2 focus-visible:outline-hidden"
+                  @click="
+                    selectedExtensionPointDefinitionName =
+                      extensionPointDefinition.metadata.name
+                  "
                 >
-                  {{ extensionPointDefinition.spec.displayName }}
-                </h3>
-                <p class="line-clamp-2 text-xs text-gray-600">
-                  {{ extensionPointDefinition.spec.description }}
-                </p>
-              </div>
-            </li>
-          </ul>
+                  <span
+                    v-show="
+                      selectedExtensionPointDefinitionName ===
+                      extensionPointDefinition.metadata.name
+                    "
+                    aria-hidden="true"
+                    class="bg-primary absolute inset-y-0 left-0 w-0.5"
+                  ></span>
+                  <span
+                    class="text-foreground line-clamp-1 text-sm font-medium break-words"
+                  >
+                    {{ extensionPointDefinition.spec.displayName }}
+                  </span>
+                  <span class="text-foreground-secondary line-clamp-2 text-xs">
+                    {{ extensionPointDefinition.spec.description }}
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </VScrollArea>
         </div>
         <div class="flex min-w-0 flex-1 shrink flex-col overflow-auto">
           <div
             class="bg-surface sticky top-0 z-10 flex h-12 items-center space-x-3 border-b px-4"
           >
-            <h2 class="font-semibold text-gray-900">
+            <h2 class="text-foreground font-semibold">
               {{ selectedExtensionPointDefinition?.spec.displayName }}
             </h2>
-            <small class="line-clamp-1 text-gray-600">
+            <small class="text-foreground-secondary line-clamp-1">
               {{ selectedExtensionPointDefinition?.spec.description }}
             </small>
           </div>
@@ -144,5 +155,5 @@ watch(
         </div>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

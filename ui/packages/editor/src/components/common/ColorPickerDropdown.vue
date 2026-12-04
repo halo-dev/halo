@@ -73,14 +73,17 @@ function onColorChange(color: Payload) {
     <template #content>
       <slot name="prefix" />
       <div class="grid grid-cols-9 gap-1.5 p-2 pt-1">
-        <div
+        <button
           v-for="item in getColors()"
           :key="item.color"
           :style="{ backgroundColor: item.color }"
-          class="ring-offset-surface size-5 cursor-pointer rounded-xs ring-gray-300 ring-offset-1 hover:ring-1"
+          :aria-label="item.name"
+          :aria-pressed="modelValue === item.color"
+          class="ring-offset-surface ring-border size-5 cursor-pointer rounded-xs ring-offset-1 hover:ring-1"
           :title="item.name"
+          type="button"
           @click="handleSetColor(item.color)"
-        ></div>
+        ></button>
       </div>
 
       <VPopover
@@ -90,19 +93,20 @@ function onColorChange(color: Payload) {
         :close-on-focus-outside="false"
       >
         <div class="p-1">
-          <div
-            class="flex cursor-pointer items-center justify-between rounded p-1 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+          <button
+            type="button"
+            class="text-foreground-secondary hover:bg-surface-muted hover:text-foreground focus-visible:ring-ring flex w-full cursor-pointer items-center justify-between rounded-sm p-1 text-left text-xs focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
           >
-            <div class="inline-flex items-center gap-2">
-              <MingcutePaletteLine />
+            <span class="inline-flex items-center gap-2">
+              <MingcutePaletteLine aria-hidden="true" />
               <span>
                 {{ i18n.global.t("editor.components.color_picker.more_color") }}
               </span>
-            </div>
-            <div>
-              <MingcuteRightLine />
-            </div>
-          </div>
+            </span>
+            <span>
+              <MingcuteRightLine aria-hidden="true" />
+            </span>
+          </button>
         </div>
         <template #content>
           <Sketch model-value="#000" @update:model-value="onColorChange" />

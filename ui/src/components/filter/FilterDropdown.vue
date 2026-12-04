@@ -42,8 +42,12 @@ function handleSelect(item: {
 <template>
   <VDropdown>
     <div
-      class="hover:text-foreground flex cursor-pointer items-center text-sm text-gray-700 select-none"
-      :class="{ 'font-semibold text-gray-700': modelValue !== undefined }"
+      class="hover:text-foreground flex cursor-pointer items-center text-sm select-none"
+      :class="
+        modelValue !== undefined
+          ? 'text-foreground font-semibold'
+          : 'text-foreground-secondary'
+      "
     >
       <span v-if="!selectedItem" class="mr-0.5">
         {{ label }}

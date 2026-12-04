@@ -9,6 +9,7 @@ import {
   VCard,
   VDescription,
   VDescriptionItem,
+  VPageShell,
   VPageHeader,
   VTabbar,
 } from "@halo-dev/components";
@@ -189,17 +190,19 @@ const description = computed(() => {
 </script>
 
 <template>
-  <VPageHeader :loading="authProviderLoading" :title="displayName">
-    <template #icon>
-      <VAvatar
-        :src="authProvider?.spec.logo"
-        :alt="authProvider?.spec.displayName"
-        size="sm"
-      />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :loading="authProviderLoading" :title="displayName">
+        <template #icon>
+          <VAvatar
+            :src="authProvider?.spec.logo"
+            :alt="authProvider?.spec.displayName"
+            size="sm"
+          />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #header>
         <VTabbar
@@ -207,7 +210,7 @@ const description = computed(() => {
           :items="tabs"
           flush
           class="w-full"
-          type="outline"
+          variant="outline"
         ></VTabbar>
       </template>
       <div class="bg-surface">
@@ -294,5 +297,5 @@ const description = computed(() => {
         </div>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

@@ -23,6 +23,7 @@ import {
   VFilterDropdown,
   VFilterDropdownGroup,
   VLoading,
+  VPageShell,
   VPageHeader,
   VPagination,
   VSegmentedControl,
@@ -257,31 +258,33 @@ watch(
     v-if="policyVisible"
     @close="policyVisible = false"
   />
-  <VPageHeader :title="$t('core.attachment.title')">
-    <template #icon>
-      <IconFolder />
-    </template>
-    <template #actions>
-      <VButton v-permission="['*']" size="sm" @click="policyVisible = true">
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.attachment.title')">
         <template #icon>
-          <IconDatabase2Line />
+          <IconFolder />
         </template>
-        {{ $t("core.attachment.actions.storage_policies") }}
-      </VButton>
-      <VButton
-        v-permission="['system:attachments:manage']"
-        color="primary"
-        @click="uploadVisible = true"
-      >
-        <template #icon>
-          <IconUpload />
+        <template #actions>
+          <VButton v-permission="['*']" size="sm" @click="policyVisible = true">
+            <template #icon>
+              <IconDatabase2Line />
+            </template>
+            {{ $t("core.attachment.actions.storage_policies") }}
+          </VButton>
+          <VButton
+            v-permission="['system:attachments:manage']"
+            color="primary"
+            @click="uploadVisible = true"
+          >
+            <template #icon>
+              <IconUpload />
+            </template>
+            {{ $t("core.common.buttons.upload") }}
+          </VButton>
         </template>
-        {{ $t("core.common.buttons.upload") }}
-      </VButton>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <div class="flex flex-col gap-2 sm:flex-row">
       <div class="w-full">
         <VCard :flush="viewType === 'list'">
@@ -295,6 +298,11 @@ watch(
               >
                 <input
                   v-model="checkedAll"
+                  :aria-label="
+                    $t(
+                      'core.attachment.select_modal.operations.select_page.button'
+                    )
+                  "
                   type="checkbox"
                   @change="handleCheckAllChange"
                 />
@@ -432,9 +440,6 @@ watch(
             >
               <template #actions>
                 <VSpace>
-                  <VButton @click="handleFetchAttachments">
-                    {{ $t("core.common.buttons.refresh") }}
-                  </VButton>
                   <VButton
                     v-permission="['system:attachments:manage']"
                     color="primary"
@@ -444,6 +449,9 @@ watch(
                       <IconUpload />
                     </template>
                     {{ $t("core.attachment.empty.actions.upload") }}
+                  </VButton>
+                  <VButton @click="handleFetchAttachments">
+                    {{ $t("core.common.buttons.refresh") }}
                   </VButton>
                 </VSpace>
               </template>
@@ -491,7 +499,7 @@ watch(
         </VCard>
       </div>
     </div>
-  </div>
+  </VPageShell>
 
   <VActionBar
     :open="selectedAttachmentNames.size > 0"

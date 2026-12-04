@@ -32,6 +32,10 @@ const props = defineProps({
     type: String,
     default: "",
   },
+  label: {
+    type: String,
+    default: undefined,
+  },
   options: {
     type: Array as PropType<SelectOption[]>,
     required: false,
@@ -260,6 +264,7 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
       ref="selectContainerRef"
       class="select-container relative w-full items-center"
       :class="{ 'pointer-events-none opacity-60': disabled }"
+      role="group"
     >
       <!--
         The row keeps the same height as the tag and category triggers, so the
@@ -267,12 +272,13 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
         the same distance below their field.
       -->
       <div
-        class="relative flex h-full min-h-7 items-center rounded-md ps-3 pe-9 text-sm"
+        class="min-h-control-sm relative flex h-full items-center rounded-md ps-3 pe-9 text-sm"
       >
         <component
           :is="multiple ? MultipleSelectSelector : SelectSelector"
           v-bind="{
             placeholder: placeholder,
+            label: label,
             isDropdownVisible,
             selectedOptions,
             sortable,
@@ -285,7 +291,7 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
         ></component>
       </div>
       <span
-        class="absolute inset-y-0 right-2.5 flex items-center text-gray-500"
+        class="text-foreground-muted absolute inset-y-0 right-2.5 flex items-center"
       >
         <IconArrowDownLine
           class="pointer-events-none"
@@ -298,7 +304,7 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
           v-if="hasClearable"
           type="button"
           :aria-label="$t('core.common.buttons.clear')"
-          class="focus-visible:ring-ring hidden h-6 w-6 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors group-focus-within/select:inline-flex group-hover/select:inline-flex hover:text-gray-700 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
+          class="focus-visible:ring-ring size-control-xs text-foreground-muted hover:text-foreground-secondary hidden cursor-pointer items-center justify-center rounded-sm transition-colors group-focus-within/select:inline-flex group-hover/select:inline-flex focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
           @click.stop="clearAllSelectedOptions"
         >
           <IconCloseCircle class="h-4 w-4" aria-hidden="true" />

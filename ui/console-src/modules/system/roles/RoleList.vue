@@ -16,6 +16,7 @@ import {
   VEntityContainer,
   VEntityField,
   VLoading,
+  VPageShell,
   VPageHeader,
   VStatusDot,
   VTag,
@@ -194,25 +195,27 @@ const handleDelete = async (role: Role) => {
     @close="onEditingModalClose"
   />
 
-  <VPageHeader :title="$t('core.role.title')">
-    <template #icon>
-      <IconShieldUser />
-    </template>
-    <template #actions>
-      <VButton
-        v-permission="['system:roles:manage']"
-        color="primary"
-        @click="editingModal = true"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.role.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconShieldUser />
         </template>
-        {{ $t("core.common.buttons.new") }}
-      </VButton>
+        <template #actions>
+          <VButton
+            v-permission="['system:roles:manage']"
+            color="primary"
+            @click="editingModal = true"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.new") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -271,7 +274,9 @@ const handleDelete = async (role: Role) => {
               </VEntityField>
               <VEntityField>
                 <template #description>
-                  <span class="truncate text-xs text-gray-500 tabular-nums">
+                  <span
+                    class="text-foreground-muted truncate text-xs tabular-nums"
+                  >
                     {{ utils.date.format(role.metadata.creationTimestamp) }}
                   </span>
                 </template>
@@ -304,5 +309,5 @@ const handleDelete = async (role: Role) => {
         </VEntityContainer>
       </Transition>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

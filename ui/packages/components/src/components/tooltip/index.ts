@@ -1,3 +1,11 @@
-export { Tooltip as VTooltipComponent, vTooltip } from "floating-vue";
-import "floating-vue/dist/style.css";
+export { default as VTooltipComponent } from "./Tooltip.vue";
+export { vTooltip } from "./directive";
+export type {
+  TooltipContent,
+  TooltipDelayOptions,
+  TooltipOptions,
+  TooltipPlacement,
+  TooltipTheme,
+  TooltipTrigger,
+} from "./types";
 import "./style.css";

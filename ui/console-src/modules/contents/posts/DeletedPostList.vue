@@ -21,6 +21,7 @@ import {
   VEntityContainer,
   VEntityField,
   VLoading,
+  VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
@@ -208,28 +209,30 @@ watch(
 );
 </script>
 <template>
-  <VPageHeader :title="$t('core.deleted_post.title')">
-    <template #icon>
-      <IconDeleteBin class="text-green-600" />
-    </template>
-    <template #actions>
-      <VButton :route="{ name: 'Posts' }" size="sm">
-        {{ $t("core.common.buttons.back") }}
-      </VButton>
-      <VButton
-        v-permission="['system:posts:manage']"
-        :route="{ name: 'PostEditor' }"
-        color="primary"
-      >
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.deleted_post.title')">
         <template #icon>
-          <IconAddCircle />
+          <IconDeleteBin class="text-success-strong" />
         </template>
-        {{ $t("core.common.buttons.new") }}
-      </VButton>
+        <template #actions>
+          <VButton :route="{ name: 'Posts' }" size="sm">
+            {{ $t("core.common.buttons.back") }}
+          </VButton>
+          <VButton
+            v-permission="['system:posts:manage']"
+            :route="{ name: 'PostEditor' }"
+            color="primary"
+          >
+            <template #icon>
+              <IconAddCircle />
+            </template>
+            {{ $t("core.common.buttons.new") }}
+          </VButton>
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <template #toolbar>
         <div
@@ -270,11 +273,11 @@ watch(
         >
           <template #actions>
             <VSpace>
-              <VButton @click="refetch">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
               <VButton :route="{ name: 'Posts' }" color="primary">
                 {{ $t("core.common.buttons.back") }}
+              </VButton>
+              <VButton @click="refetch">
+                {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
           </template>
@@ -329,25 +332,25 @@ watch(
                     <VSpace wrap :spacing="[10, 4]">
                       <p
                         v-if="post.categories.length"
-                        class="inline-flex flex-wrap gap-1 text-xs text-gray-500"
+                        class="text-foreground-muted inline-flex flex-wrap gap-1 text-xs"
                       >
                         {{ $t("core.post.list.fields.categories") }}
                         <span
                           v-for="(category, categoryIndex) in post.categories"
                           :key="categoryIndex"
-                          class="cursor-pointer hover:text-gray-900"
+                          class="hover:text-foreground cursor-pointer"
                         >
                           {{ category.spec.displayName }}
                         </span>
                       </p>
-                      <span class="text-xs text-gray-500">
+                      <span class="text-foreground-muted text-xs">
                         {{
                           $t("core.post.list.fields.visits", {
                             visits: post.stats.visit,
                           })
                         }}
                       </span>
-                      <span class="text-xs text-gray-500">
+                      <span class="text-foreground-muted text-xs">
                         {{
                           $t("core.post.list.fields.comments", {
                             comments: post.stats.totalComment || 0,
@@ -427,7 +430,7 @@ watch(
         />
       </template>
     </VCard>
-  </div>
+  </VPageShell>
 
   <VActionBar
     :open="selectedPostNames.length > 0"

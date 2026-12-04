@@ -171,7 +171,7 @@ useQuery({
       </VAlert>
     </div>
     <div v-if="showUploader" class="flex flex-col px-4 pb-3">
-      <VTabs v-model:active-id="activeTabId" type="pills">
+      <VTabs v-model:active-id="activeTabId" variant="pills">
         <VTabItem
           id="local"
           :label="$t('core.backup.restore.tabs.local.label')"
@@ -237,41 +237,48 @@ useQuery({
           :label="$t('core.backup.restore.tabs.backup.label')"
         >
           <VLoading v-if="isLoadingBackupFiles" />
-          <VEntityContainer v-else-if="backupFiles?.length">
-            <VEntity
-              v-for="backupFile in backupFiles"
-              :key="backupFile.filename"
-            >
-              <template #start>
-                <VEntityField
-                  :title="backupFile.filename"
-                  :description="prettyBytes(backupFile.size || 0)"
-                >
-                </VEntityField>
-              </template>
-              <template #end>
-                <VEntityField v-if="backupFile.lastModifiedTime">
-                  <template #description>
-                    <span class="truncate text-xs text-gray-500 tabular-nums">
-                      {{ utils.date.format(backupFile.lastModifiedTime) }}
-                    </span>
-                  </template>
-                </VEntityField>
-                <VEntityField v-permission="['system:migrations:manage']">
-                  <template #description>
-                    <VButton
-                      size="sm"
-                      @click="handleRestoreFromBackup(backupFile)"
-                    >
-                      {{
-                        $t("core.backup.operations.restore_by_backup.button")
-                      }}
-                    </VButton>
-                  </template>
-                </VEntityField>
-              </template>
-            </VEntity>
-          </VEntityContainer>
+          <div
+            v-else-if="backupFiles?.length"
+            class="rounded-base overflow-hidden border"
+          >
+            <VEntityContainer>
+              <VEntity
+                v-for="backupFile in backupFiles"
+                :key="backupFile.filename"
+              >
+                <template #start>
+                  <VEntityField
+                    :title="backupFile.filename"
+                    :description="prettyBytes(backupFile.size || 0)"
+                  >
+                  </VEntityField>
+                </template>
+                <template #end>
+                  <VEntityField v-if="backupFile.lastModifiedTime">
+                    <template #description>
+                      <span
+                        class="text-foreground-muted truncate text-xs tabular-nums"
+                      >
+                        {{ utils.date.format(backupFile.lastModifiedTime) }}
+                      </span>
+                    </template>
+                  </VEntityField>
+                  <VEntityField v-permission="['system:migrations:manage']">
+                    <template #description>
+                      <VButton
+                        size="sm"
+                        @click="handleRestoreFromBackup(backupFile)"
+                      >
+                        {{
+                          $t("core.backup.operations.restore_by_backup.button")
+                        }}
+                      </VButton>
+                    </template>
+                  </VEntityField>
+                </template>
+              </VEntity>
+            </VEntityContainer>
+          </div>
 
           <VEmpty
             v-else
@@ -294,7 +301,7 @@ useQuery({
 
   <div v-else class="flex h-72 flex-col items-center justify-center">
     <VLoading />
-    <div class="text-xs text-gray-600">
+    <div class="text-foreground-secondary text-xs">
       {{ $t("core.backup.restore.tips.complete") }}
     </div>
   </div>
@@ -305,7 +312,7 @@ useQuery({
     :title="$t('core.backup.operations.restore_by_backup.title')"
     @close="restoreTarget = undefined"
   >
-    <p class="mb-4 text-sm text-gray-600">
+    <p class="text-foreground-secondary mb-4 text-sm">
       {{
         $t("core.backup.operations.restore_by_backup.description", {
           filename: restoreTarget.filename,
@@ -336,7 +343,7 @@ useQuery({
         >
         </SubmitButton>
         <VButton @click="restoreTarget = undefined">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </VSpace>
     </template>

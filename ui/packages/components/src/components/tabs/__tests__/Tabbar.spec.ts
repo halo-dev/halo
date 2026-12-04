@@ -12,7 +12,9 @@ import {
   VTabbar,
   type TabbarItem,
   type TabsDirection,
+  type TabsSize,
   type TabsType,
+  type TabsVariant,
 } from "../index";
 
 const items = Array.from({ length: 6 }, (_, index) => ({
@@ -68,7 +70,11 @@ async function mountTabbar(
     direction?: TabsDirection;
     flush?: boolean;
     items?: TabbarItem[];
+    size?: TabsSize;
+    centered?: boolean;
+    stretch?: boolean;
     type?: TabsType;
+    variant?: TabsVariant;
   } = {}
 ) {
   wrapper = mount(VTabbar, {
@@ -207,11 +213,11 @@ describe("Tabbar", () => {
 
   it.each(["default", "pills", "outline"] as const)(
     "supports horizontal overflow for %s tabs",
-    async (type) => {
-      const { wrapper, scrollBy } = await mountTabbar({ type });
+    async (variant) => {
+      const { wrapper, scrollBy } = await mountTabbar({ variant });
       await flushPromises();
 
-      expect(wrapper.classes()).toContain(`tabbar-${type}`);
+      expect(wrapper.classes()).toContain(`tabbar-${variant}`);
       const right = wrapper.get('button[aria-label="Scroll tabs right"]');
       expect(right.attributes("disabled")).toBeUndefined();
 
@@ -222,6 +228,24 @@ describe("Tabbar", () => {
       });
     }
   );
+
+  it("supports the deprecated type prop", async () => {
+    const { wrapper } = await mountTabbar({ type: "pills" });
+    await flushPromises();
+
+    expect(wrapper.classes()).toContain("tabbar-pills");
+  });
+
+  it("prefers variant over the deprecated type prop", async () => {
+    const { wrapper } = await mountTabbar({
+      type: "pills",
+      variant: "outline",
+    });
+    await flushPromises();
+
+    expect(wrapper.classes()).toContain("tabbar-outline");
+    expect(wrapper.classes()).not.toContain("tabbar-pills");
+  });
 
   it("shows scroll controls at the correct boundaries", async () => {
     contentWidth = 800.4;
@@ -522,7 +546,7 @@ describe("Tabbar", () => {
   });
 
   it("applies the flush form without changing keyboard behavior", async () => {
-    const { wrapper } = await mountTabbar({ flush: true, type: "outline" });
+    const { wrapper } = await mountTabbar({ flush: true, variant: "outline" });
     await flushPromises();
 
     expect(wrapper.classes()).toContain("is-flush");
@@ -537,6 +561,17 @@ describe("Tabbar", () => {
     expect(wrapper.emitted("update:activeId")?.at(-1)).toEqual(["tab-2"]);
   });
 
+  it("applies the centered and stretch layout", async () => {
+    const { wrapper } = await mountTabbar({
+      centered: true,
+      stretch: true,
+    });
+    await flushPromises();
+
+    expect(wrapper.classes()).toContain("is-centered");
+    expect(wrapper.classes()).toContain("is-stretch");
+  });
+
   it("labels the tab list and scroller with the built-in text", async () => {
     const { wrapper } = await mountTabbar();
     await flushPromises();
@@ -547,5 +582,16 @@ describe("Tabbar", () => {
     expect(wrapper.get(".tabbar-items").attributes("aria-label")).toBe(
       "Tab list"
     );
+  });
+
+  it("applies the default and explicit sizes", async () => {
+    const { wrapper } = await mountTabbar();
+    await flushPromises();
+
+    expect(wrapper.classes()).toContain("tabbar-size-md");
+
+    await wrapper.setProps({ size: "sm" });
+
+    expect(wrapper.classes()).toContain("tabbar-size-sm");
   });
 });

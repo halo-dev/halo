@@ -17,12 +17,12 @@ function onSelect(preset: DatePickerPreset<DateRangeValue>) {
 </script>
 
 <template>
-  <div class="flex w-28 shrink-0 flex-col gap-0.5 border-r border-gray-100 p-2">
+  <div class="border-border flex w-28 shrink-0 flex-col gap-0.5 border-r p-2">
     <button
       v-for="preset in props.presets"
       :key="preset.label"
       type="button"
-      class="focus-visible:ring-ring rounded px-2 py-1.5 text-left text-sm whitespace-nowrap text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden"
+      class="focus-visible:ring-ring text-foreground-secondary hover:bg-surface-muted hover:text-foreground rounded-base px-2 py-1.5 text-left text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
       @click="onSelect(preset)"
     >
       {{ preset.label }}

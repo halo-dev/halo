@@ -29,6 +29,7 @@ export default definePlugin({
       component: BasicLayout,
       meta: {
         title: "core.attachment.title",
+        searchable: true,
         permissions: ["system:attachments:view"],
         menu: {
           name: /* @x18n-key */ "core.sidebar.menu.items.attachments",

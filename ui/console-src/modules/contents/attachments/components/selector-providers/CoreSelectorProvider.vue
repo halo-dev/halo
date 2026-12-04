@@ -18,12 +18,14 @@ import {
   VFilterDropdownGroup,
   VLoading,
   VPagination,
+  VSegmentedControl,
   VSpace,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import type { AttachmentLike } from "@halo-dev/ui-shared";
 import { useLocalStorage } from "@vueuse/core";
 import { throttle } from "es-toolkit/compat";
-import { computed, ref, watch, watchEffect } from "vue";
+import { computed, markRaw, ref, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import AttachmentGridListItem from "@/components/attachment/AttachmentGridListItem.vue";
 import { attachmentPolicyLabels } from "@/constants/labels";
@@ -151,18 +153,18 @@ function onDetailModalClose() {
 }
 
 // View type
-const viewTypes = [
+const viewTypes = computed<SegmentedControlOption<string>[]>(() => [
   {
-    name: "list",
-    tooltip: t("core.attachment.filters.view_type.items.list"),
-    icon: IconList,
+    value: "list",
+    icon: markRaw(IconList),
+    ariaLabel: t("core.attachment.filters.view_type.items.list"),
   },
   {
-    name: "grid",
-    tooltip: t("core.attachment.filters.view_type.items.grid"),
-    icon: IconGrid,
+    value: "grid",
+    icon: markRaw(IconGrid),
+    ariaLabel: t("core.attachment.filters.view_type.items.grid"),
   },
-];
+]);
 
 const viewType = useLocalStorage("attachment-selector-view-type", "grid");
 
@@ -205,7 +207,7 @@ function handleToggleUploadView() {
 }
 </script>
 <template>
-  <div class="mb-3 block w-full rounded bg-gray-50 px-3 py-2">
+  <div class="rounded-base bg-surface-subtle mb-3 block w-full px-3 py-2">
     <div class="relative flex flex-col items-start sm:flex-row sm:items-center">
       <div class="flex w-full flex-1 items-center sm:w-auto">
         <SearchInput v-model="keyword" />
@@ -259,20 +261,12 @@ function handleToggleUploadView() {
             />
           </VFilterDropdownGroup>
 
-          <div class="flex flex-row gap-2">
-            <div
-              v-for="item in viewTypes"
-              :key="item.name"
-              v-tooltip="`${item.tooltip}`"
-              :class="{
-                'text-foreground bg-gray-200 font-bold': viewType === item.name,
-              }"
-              class="cursor-pointer rounded p-1 hover:bg-gray-200"
-              @click="viewType = item.name"
-            >
-              <component :is="item.icon" class="h-4 w-4" />
-            </div>
-          </div>
+          <VSegmentedControl
+            v-model="viewType"
+            :aria-label="$t('core.attachment.filters.view_type.label')"
+            :options="viewTypes"
+            size="sm"
+          />
 
           <div class="flex flex-row gap-2">
             <VButton
@@ -353,14 +347,14 @@ function handleToggleUploadView() {
   >
     <template #actions>
       <VSpace>
-        <VButton @click="handleFetchAttachments">
-          {{ $t("core.common.buttons.refresh") }}
-        </VButton>
         <VButton color="primary" @click="handleToggleUploadView">
           <template #icon>
             <IconUpload />
           </template>
           {{ $t("core.attachment.empty.actions.upload") }}
+        </VButton>
+        <VButton @click="handleFetchAttachments">
+          {{ $t("core.common.buttons.refresh") }}
         </VButton>
       </VSpace>
     </template>
@@ -382,10 +376,14 @@ function handleToggleUploadView() {
           @click="handleSelect(attachment)"
         >
           <template #actions>
-            <IconEye
-              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 cursor-pointer text-white transition-all group-hover:block"
+            <button
+              type="button"
+              :aria-label="$t('core.common.buttons.preview')"
+              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 cursor-pointer items-center justify-center p-0 text-white transition-all group-focus-within:flex group-hover:flex"
               @click.stop="handleOpenDetail(attachment)"
-            />
+            >
+              <IconEye aria-hidden="true" class="h-6 w-6" />
+            </button>
           </template>
         </AttachmentGridListItem>
       </div>
@@ -405,6 +403,7 @@ function handleToggleUploadView() {
               <input
                 :checked="isChecked(attachment)"
                 :disabled="isDisabled(attachment)"
+                :aria-label="attachment.spec.displayName"
                 type="checkbox"
                 @click="handleSelect(attachment)"
               />

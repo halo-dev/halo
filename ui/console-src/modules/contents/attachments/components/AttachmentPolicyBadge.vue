@@ -33,15 +33,15 @@ const policyTemplate = computed(() => {
 <template>
   <button
     type="button"
-    class="border-border bg-surface inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-gray-50 hover:shadow-xs"
-    :class="{ '!bg-gray-100 shadow-xs': isSelected }"
+    class="border-border bg-surface text-foreground hover:bg-surface-subtle inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium hover:shadow-xs"
+    :class="{ '!bg-surface-muted shadow-xs': isSelected }"
   >
     <div class="inline-flex w-full flex-1 flex-col space-y-0.5 text-left">
       <slot name="text">
         <div>
           {{ policy?.spec.displayName }}
         </div>
-        <div class="text-xs font-normal text-gray-600">
+        <div class="text-foreground-muted text-xs font-normal">
           {{ policyTemplate?.spec?.displayName || "--" }}
         </div>
       </slot>

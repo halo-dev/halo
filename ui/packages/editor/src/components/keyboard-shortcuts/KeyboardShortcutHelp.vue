@@ -163,17 +163,19 @@ onUnmounted(() => {
         class="border-border bg-surface fixed inset-y-0 right-0 z-[1000] flex w-[min(30rem,calc(100vw-1rem))] flex-col border-l shadow-lg"
       >
         <header
-          class="flex min-h-14 flex-none items-center justify-between border-b border-gray-100 px-5"
+          class="border-border flex min-h-14 flex-none items-center justify-between border-b px-5"
         >
           <div class="flex min-w-0 items-center gap-2.5">
-            <MingcuteKeyboardLine class="size-5 flex-none text-gray-500" />
-            <h2 class="truncate text-base font-semibold text-gray-900">
+            <MingcuteKeyboardLine
+              class="text-foreground-muted size-5 flex-none"
+            />
+            <h2 class="text-foreground truncate text-base font-semibold">
               {{ i18n.global.t("editor.shortcuts.title") }}
             </h2>
           </div>
           <button
             type="button"
-            class="flex size-8 flex-none items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+            class="text-foreground-subtle hover:bg-surface-muted hover:text-foreground flex size-8 flex-none items-center justify-center rounded-md transition-colors"
             :aria-label="i18n.global.t('editor.shortcuts.close')"
             @click="close"
           >
@@ -181,8 +183,8 @@ onUnmounted(() => {
           </button>
         </header>
 
-        <div class="flex-none border-b border-gray-100 px-5 pt-3 pb-4">
-          <p class="mb-3 text-xs leading-5 text-gray-500">
+        <div class="border-border flex-none border-b px-5 pt-3 pb-4">
+          <p class="text-foreground-muted mb-3 text-xs leading-5">
             {{ i18n.global.t("editor.shortcuts.description") }}
           </p>
           <label
@@ -192,14 +194,14 @@ onUnmounted(() => {
               {{ i18n.global.t("editor.shortcuts.search") }}
             </span>
             <MingcuteSearch2Line
-              class="group-focus-within:text-primary-strong pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-gray-400 transition-colors"
+              class="group-focus-within:text-primary-strong text-foreground-subtle pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 transition-colors"
             />
             <input
               ref="searchInput"
               v-model="query"
               type="text"
               role="searchbox"
-              class="shortcut-search-input placeholder:text-foreground-muted block size-full rounded-lg bg-transparent !pr-20 !pl-9 text-sm text-gray-900 outline-hidden"
+              class="shortcut-search-input placeholder:text-foreground-muted text-foreground block size-full rounded-lg bg-transparent !pr-20 !pl-9 text-sm outline-hidden"
               :placeholder="
                 i18n.global.t('editor.shortcuts.search_placeholder')
               "
@@ -208,12 +210,12 @@ onUnmounted(() => {
               v-if="query"
               class="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1.5"
             >
-              <span class="text-xs text-gray-400 tabular-nums">
+              <span class="text-foreground-subtle text-xs tabular-nums">
                 {{ filteredShortcuts.length }}
               </span>
               <button
                 type="button"
-                class="flex size-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+                class="text-foreground-subtle hover:bg-surface-muted hover:text-foreground flex size-6 items-center justify-center rounded-md transition-colors"
                 :aria-label="i18n.global.t('editor.shortcuts.clear_search')"
                 @click="clearSearch"
               >
@@ -231,15 +233,15 @@ onUnmounted(() => {
               :aria-labelledby="`shortcut-category-${group.category}`"
             >
               <div
-                class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-gray-200 px-1 pb-2"
+                class="border-border grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-1 pb-2"
               >
                 <h3
                   :id="`shortcut-category-${group.category}`"
-                  class="text-sm font-semibold text-gray-900"
+                  class="text-foreground text-sm font-semibold"
                 >
                   {{ group.label }}
                 </h3>
-                <span class="text-xs font-medium text-gray-400">
+                <span class="text-foreground-subtle text-xs font-medium">
                   {{ i18n.global.t("editor.shortcuts.key_column") }}
                 </span>
               </div>
@@ -247,15 +249,15 @@ onUnmounted(() => {
                 <div
                   v-for="shortcut in group.shortcuts"
                   :key="shortcut.id"
-                  class="grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-gray-100 px-1 py-2.5 transition-colors hover:bg-gray-50/70"
+                  class="border-border hover:bg-surface-subtle/70 grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-1 py-2.5 transition-colors"
                 >
                   <div class="min-w-0">
-                    <div class="text-sm text-gray-700">
+                    <div class="text-foreground text-sm">
                       {{ shortcut.label }}
                     </div>
                     <p
                       v-if="shortcut.description"
-                      class="mt-0.5 text-xs leading-4 text-gray-400"
+                      class="text-foreground-subtle mt-0.5 text-xs leading-4"
                     >
                       {{ shortcut.description }}
                     </p>
@@ -271,14 +273,14 @@ onUnmounted(() => {
             class="flex min-h-72 flex-col items-center justify-center px-6 text-center"
           >
             <div
-              class="mb-3 flex size-11 items-center justify-center rounded-full bg-gray-100 text-gray-400"
+              class="bg-surface-muted text-foreground-subtle mb-3 flex size-11 items-center justify-center rounded-full"
             >
               <MingcuteSearch3Line class="size-5" />
             </div>
-            <p class="text-sm font-medium text-gray-700">
+            <p class="text-foreground text-sm font-medium">
               {{ i18n.global.t("editor.shortcuts.empty_title") }}
             </p>
-            <p class="mt-1 text-xs text-gray-400">
+            <p class="text-foreground-subtle mt-1 text-xs">
               {{ i18n.global.t("editor.shortcuts.empty_description") }}
             </p>
           </div>

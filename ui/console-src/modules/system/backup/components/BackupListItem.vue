@@ -138,10 +138,10 @@ const { data: operationItems } = useOperationItemExtensionPoint<Backup>(
       >
         <template v-if="backup.status?.filename" #description>
           <VSpace wrap>
-            <span class="text-xs text-gray-500">
+            <span class="text-foreground-muted text-xs">
               {{ backup.status?.filename }}
             </span>
-            <span class="text-xs text-gray-500">
+            <span class="text-foreground-muted text-xs">
               {{ prettyBytes(backup.status?.size || 0) }}
             </span>
           </VSpace>
@@ -172,7 +172,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Backup>(
         v-if="backup.spec?.expiresAt && backup.status?.phase === 'SUCCEEDED'"
       >
         <template #description>
-          <span class="truncate text-xs text-gray-500 tabular-nums">
+          <span class="text-foreground-muted truncate text-xs tabular-nums">
             {{
               $t("core.backup.list.fields.expiresAt", {
                 expiresAt: utils.date.timeAgo(backup.spec?.expiresAt),
@@ -183,7 +183,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Backup>(
       </VEntityField>
       <VEntityField v-if="backup.metadata.creationTimestamp">
         <template #description>
-          <span class="truncate text-xs text-gray-500 tabular-nums">
+          <span class="text-foreground-muted truncate text-xs tabular-nums">
             {{ utils.date.format(backup.metadata.creationTimestamp) }}
           </span>
         </template>

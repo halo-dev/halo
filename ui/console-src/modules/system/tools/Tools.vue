@@ -7,6 +7,7 @@ import {
   VEntity,
   VEntityContainer,
   VEntityField,
+  VPageShell,
   VPageHeader,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
@@ -70,13 +71,15 @@ onMounted(() => {
 </script>
 
 <template>
-  <VPageHeader :title="$t('core.tool.title')">
-    <template #icon>
-      <IconToolsFill />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="$t('core.tool.title')">
+        <template #icon>
+          <IconToolsFill />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class="m-0 md:m-4">
     <VCard flush>
       <VEmpty
         v-if="!routes?.length"
@@ -115,5 +118,5 @@ onMounted(() => {
         </VEntity>
       </VEntityContainer>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

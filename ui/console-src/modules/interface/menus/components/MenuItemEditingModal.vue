@@ -371,13 +371,13 @@ onMounted(() => {
         <div class="md:grid md:grid-cols-4 md:gap-6">
           <div class="md:col-span-1">
             <div class="sticky top-0">
-              <span class="text-base font-medium text-gray-900">
+              <span class="text-foreground text-base font-medium">
                 {{ $t("core.menu.menu_item_editing_modal.groups.general") }}
               </span>
             </div>
           </div>
           <div
-            class="formkit-stack mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0"
+            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0"
           >
             <FormKit
               v-model="selectedParentMenuItem"
@@ -480,18 +480,18 @@ onMounted(() => {
     </FormKit>
 
     <div class="py-5">
-      <div class="border-t border-gray-200"></div>
+      <div class="border-border border-t"></div>
     </div>
 
     <div class="md:grid md:grid-cols-4 md:gap-6">
       <div class="md:col-span-1">
         <div class="sticky top-0">
-          <span class="text-base font-medium text-gray-900">
+          <span class="text-foreground text-base font-medium">
             {{ $t("core.menu.menu_item_editing_modal.groups.annotations") }}
           </span>
         </div>
       </div>
-      <div class="mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0">
+      <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0">
         <AnnotationsForm
           :key="formState.metadata.name"
           ref="annotationsFormRef"
@@ -513,7 +513,7 @@ onMounted(() => {
         >
         </SubmitButton>
         <VButton @click="modal?.close()">
-          {{ $t("core.common.buttons.cancel_and_shortcut") }}
+          {{ $t("core.common.buttons.cancel") }}
         </VButton>
       </VSpace>
     </template>

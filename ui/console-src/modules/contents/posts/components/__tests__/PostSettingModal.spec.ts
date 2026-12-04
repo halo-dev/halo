@@ -8,6 +8,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { defineComponent, h, nextTick } from "vue";
 import { createI18n } from "vue-i18n";
+import { postLabels } from "@/constants/labels";
 import PostSettingModal from "../PostSettingModal.vue";
 
 const plugins = [
@@ -203,5 +204,38 @@ describe("PostSettingModal", () => {
       "content.halo.run/description": "from-setting-form",
       "custom.halo.run/field": "custom-value",
     });
+  });
+
+  it("uses a soft primary save button and labels it 'Save only' when publish is available", () => {
+    utils.permission.setUserPermissions([]);
+
+    const wrapper = mountSettingModal(createPost());
+    const buttonTexts = wrapper
+      .findAll("button")
+      .map((button) => button.text());
+    const saveButton = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Save only");
+
+    expect(buttonTexts).toContain("Save only");
+    expect(saveButton?.classes()).toContain("btn-primary");
+    expect(saveButton?.classes()).toContain("btn-soft");
+  });
+
+  it("labels the save button 'Save' when publish is unavailable", () => {
+    utils.permission.setUserPermissions([]);
+
+    const post = createPost();
+    post.metadata.labels = {
+      [postLabels.PUBLISHED]: "true",
+    };
+
+    const wrapper = mountSettingModal(post);
+    const buttonTexts = wrapper
+      .findAll("button")
+      .map((button) => button.text());
+
+    expect(buttonTexts).toContain("Save");
+    expect(buttonTexts).not.toContain("Save only");
   });
 });

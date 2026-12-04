@@ -54,8 +54,10 @@ const handleBindAuth = (authProvider: ListedAuthProvider) => {
 <template>
   <Transition v-if="authProviders?.length" appear name="fade">
     <div class="rounded-base overflow-hidden border">
-      <div class="flex items-center justify-between bg-gray-50 px-4 py-3">
-        <span class="text-sm font-semibold text-gray-900">
+      <div
+        class="bg-surface-subtle flex items-center justify-between px-4 py-3"
+      >
+        <span class="text-foreground text-sm font-semibold">
           {{ $t("core.uc_profile.auth_providers.title") }}
         </span>
       </div>

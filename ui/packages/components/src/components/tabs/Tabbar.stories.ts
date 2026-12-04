@@ -26,10 +26,13 @@ const meta: Meta<typeof VTabbar> = {
       <div class="max-w-2xl">
         <VTabbar
           v-model:activeId="activeId"
+          :centered="args.centered"
           :direction="args.direction"
           :flush="args.flush"
           :items="items"
-          :type="args.type"
+          :stretch="args.stretch"
+          :variant="args.variant"
+          :size="args.size"
         />
       </div>
     `,
@@ -42,15 +45,31 @@ const meta: Meta<typeof VTabbar> = {
     flush: {
       control: "boolean",
     },
-    type: {
+    variant: {
       control: { type: "select" },
       options: ["default", "pills", "outline"],
     },
+    type: {
+      table: { disable: true },
+    },
+    size: {
+      control: { type: "select" },
+      options: ["xs", "sm", "md", "lg", "xl"],
+    },
+    centered: {
+      control: "boolean",
+    },
+    stretch: {
+      control: "boolean",
+    },
   },
   args: {
+    centered: false,
     direction: "row",
     flush: false,
-    type: "default",
+    stretch: false,
+    variant: "default",
+    size: "md",
   },
 };
 
@@ -58,6 +77,31 @@ export default meta;
 type Story = StoryObj<typeof VTabbar>;
 
 export const Default: Story = {};
+
+export const Sizes: Story = {
+  render: () => ({
+    components: { VTabbar },
+    setup() {
+      const activeId = shallowRef("general");
+      const sizes = ["xs", "sm", "md", "lg", "xl"] as const;
+      const items = [
+        { id: "general", label: "基础设置" },
+        { id: "post", label: "文章设置" },
+        { id: "seo", label: "SEO 设置" },
+      ];
+
+      return { activeId, items, sizes };
+    },
+    template: `
+      <div class="max-w-2xl space-y-4">
+        <div v-for="size in sizes" :key="size">
+          <div class="mb-1 text-xs text-foreground-muted">{{ size }}</div>
+          <VTabbar v-model:activeId="activeId" :items="items" :size="size" />
+        </div>
+      </div>
+    `,
+  }),
+};
 
 const overflowDecorator = () => ({
   template: '<div class="w-72"><story /></div>',
@@ -69,14 +113,14 @@ export const Overflow: Story = {
 
 export const OverflowPills: Story = {
   args: {
-    type: "pills",
+    variant: "pills",
   },
   decorators: [overflowDecorator],
 };
 
 export const OverflowOutline: Story = {
   args: {
-    type: "outline",
+    variant: "outline",
   },
   decorators: [overflowDecorator],
 };
@@ -105,7 +149,7 @@ export const FlushCardHeader: Story = {
             :items="items"
             class="w-full"
             flush
-            type="outline"
+            variant="outline"
           />
         </div>
         <div class="p-4 text-sm text-foreground-muted">卡片内容</div>
@@ -116,14 +160,26 @@ export const FlushCardHeader: Story = {
 
 export const Pills: Story = {
   args: {
-    type: "pills",
+    variant: "pills",
+  },
+};
+
+export const Centered: Story = {
+  args: {
+    centered: true,
+  },
+};
+
+export const Stretch: Story = {
+  args: {
+    stretch: true,
   },
 };
 
 export const Column: Story = {
   args: {
     direction: "column",
-    type: "outline",
+    variant: "outline",
   },
 };
 
@@ -145,13 +201,13 @@ export const WithIcons: Story = {
         <VTabbar
           v-model:activeId="activeId"
           :items="items"
-          :type="args.type"
+          :variant="args.variant"
         />
       </div>
     `,
   }),
   args: {
-    type: "outline",
+    variant: "outline",
   },
 };
 
@@ -191,7 +247,7 @@ export const WithBadge: Story = {
     },
     template: `
       <div class="max-w-2xl">
-        <VTabbar v-model:activeId="activeId" :items="items" type="pills" />
+        <VTabbar v-model:activeId="activeId" :items="items" variant="pills" />
       </div>
     `,
   }),

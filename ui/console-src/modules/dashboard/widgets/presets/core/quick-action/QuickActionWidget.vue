@@ -204,17 +204,22 @@ const availableItems = computed(() => {
         <div class="flex-1 shrink text-base font-medium">
           {{ $t("core.dashboard.widgets.presets.quickaction.title") }}
         </div>
-        <IconSettings
+        <VButton
           v-if="editMode"
-          class="cursor-pointer hover:text-gray-600"
+          size="xs"
+          variant="ghost"
+          shape="circle"
+          :label="$t('core.dashboard_designer.config_modal.title')"
           @click="configVisible = true"
-        />
+        >
+          <template #icon>
+            <IconSettings />
+          </template>
+        </VButton>
       </div>
     </template>
     <VScrollArea class="h-full w-full" content-class="py-3 px-4">
-      <div
-        class="grid grid-cols-1 gap-2 overflow-hidden @sm:grid-cols-2 @md:grid-cols-3"
-      >
+      <div class="quick-action-grid grid grid-cols-1 gap-2 @sm:grid-cols-2">
         <template v-for="item in availableItems" :key="item.id">
           <QuickActionItem v-if="!item.component" :item="item" />
           <component :is="item.component" v-else :item="item" />
@@ -268,3 +273,9 @@ const availableItems = computed(() => {
     </template>
   </VModal>
 </template>
+
+<style scoped>
+.quick-action-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+</style>

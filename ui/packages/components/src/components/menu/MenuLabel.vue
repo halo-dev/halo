@@ -7,6 +7,6 @@
 @reference "../../styles/tailwind.css";
 
 .menu-label {
-  @apply px-2 py-2.5 text-sm font-normal text-gray-500;
+  @apply text-foreground-muted px-2 py-2.5 text-sm font-normal;
 }
 </style>

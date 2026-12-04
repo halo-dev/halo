@@ -46,7 +46,7 @@
   },
   "peerDependencies": {
     "vue": "^3.5.x",
-    "vue-router": "~5.1.0"
+    "vue-router": "~5.6.1"
   },
   "inlinedDependencies": {
     "@formkit/core": "2.10.0",
