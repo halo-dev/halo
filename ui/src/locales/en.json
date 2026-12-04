@@ -1192,6 +1192,8 @@
   "core.common.buttons.revoke": "Revoke",
   "core.common.buttons.disable": "Disable",
   "core.common.buttons.enable": "Enable",
+  "core.common.buttons.make_public": "Make public",
+  "core.common.buttons.make_private": "Make private",
   "core.common.buttons.retry": "Retry",
   "core.common.buttons.unfold": "Unfold",
   "core.common.buttons.fold": "Fold",

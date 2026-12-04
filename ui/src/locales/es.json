@@ -998,6 +998,8 @@
   "core.common.buttons.revoke": "Revocar",
   "core.common.buttons.disable": "Deshabilitar",
   "core.common.buttons.enable": "Habilitar",
+  "core.common.buttons.make_public": "Hacer público",
+  "core.common.buttons.make_private": "Hacer privado",
   "core.common.buttons.retry": "Reintentar",
   "core.common.buttons.unfold": "Desplegar",
   "core.common.buttons.fold": "Plegar",

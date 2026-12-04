@@ -32,6 +32,10 @@ const props = defineProps({
     type: String,
     default: "",
   },
+  label: {
+    type: String,
+    default: undefined,
+  },
   options: {
     type: Array as PropType<SelectOption[]>,
     required: false,
@@ -260,6 +264,7 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
       ref="selectContainerRef"
       class="select-container relative w-full items-center"
       :class="{ 'pointer-events-none opacity-60': disabled }"
+      role="group"
     >
       <!--
         The row keeps the same height as the tag and category triggers, so the
@@ -273,6 +278,7 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
           :is="multiple ? MultipleSelectSelector : SelectSelector"
           v-bind="{
             placeholder: placeholder,
+            label: label,
             isDropdownVisible,
             selectedOptions,
             sortable,

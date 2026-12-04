@@ -295,6 +295,11 @@ watch(
               >
                 <input
                   v-model="checkedAll"
+                  :aria-label="
+                    $t(
+                      'core.attachment.select_modal.operations.select_page.button'
+                    )
+                  "
                   type="checkbox"
                   @change="handleCheckAllChange"
                 />

@@ -124,6 +124,13 @@ const inputRef = useTemplateRef<HTMLInputElement>("inputRef");
 
 const listboxId = computed(() => `${props.context.id}-listbox`);
 
+const activeOptionId = computed(() => {
+  if (!dropdownVisible.value || !selectedCategory.value) {
+    return undefined;
+  }
+  return `category-${getCategoryFromNode(selectedCategory.value).metadata.name}`;
+});
+
 let blockEscapeKeyup = false;
 
 // Escape closes the panel through the popover itself. The surrounding modal
@@ -432,7 +439,7 @@ const handleDelete = () => {
     :offset="10"
     content-class="!p-0 overflow-hidden"
   >
-    <div :class="context.classes['post-categories-wrapper']">
+    <div :class="context.classes['post-categories-wrapper']" role="group">
       <!-- Keep chip interactions from toggling the popover through the trigger. -->
       <div :class="context.classes['post-categories']" @click.stop>
         <CategoryTag
@@ -448,6 +455,7 @@ const handleDelete = () => {
           :aria-label="context.label"
           :aria-controls="listboxId"
           :aria-expanded="dropdownVisible"
+          :aria-activedescendant="activeOptionId"
           aria-autocomplete="list"
           role="combobox"
           type="text"

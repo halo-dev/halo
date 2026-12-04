@@ -372,9 +372,9 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                 :href="comment.permalink || subjectRefResult.externalUrl"
                 target="_blank"
                 :aria-label="$t('core.common.buttons.open_in_new_window')"
-                class="invisible text-gray-600 group-hover:visible hover:text-gray-900"
+                class="focus-visible:ring-ring rounded-sm text-gray-600 opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 hover:text-gray-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
               >
-                <IconExternalLinkLine class="h-3.5 w-3.5" />
+                <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
               </a>
             </div>
             <CollapsibleCommentContent

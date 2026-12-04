@@ -930,6 +930,10 @@ function handleMarkAllAsRead() {
                       :is-checked="
                         selectedNames.has(row.notification.metadata.name)
                       "
+                      @select="
+                        (notification, event) =>
+                          handleItemClick(notification, row.index, event)
+                      "
                       @read="handleMarkAsRead"
                       @delete="handleDeleteNotification"
                     />

@@ -622,6 +622,7 @@ const handleNextPage = async () => {
     :multiple="selectProps.multiple"
     :sortable="selectProps.sortable"
     :placeholder="selectProps.placeholder"
+    :label="context.label"
     :loading="isLoading"
     :next-loading="isFetchingMore"
     :options="options"

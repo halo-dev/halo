@@ -1,7 +1,13 @@
 <script lang="ts" setup>
 import type { ListedSinglePage, SinglePage } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
-import { IconEye, IconEyeOff, Toast, VEntityField } from "@halo-dev/components";
+import {
+  IconEye,
+  IconEyeOff,
+  Toast,
+  VButton,
+  VEntityField,
+} from "@halo-dev/components";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useI18n } from "vue-i18n";
 
@@ -42,18 +48,22 @@ const { mutate: changeVisibleMutation } = useMutation({
 <template>
   <VEntityField>
     <template #description>
-      <IconEye
-        v-if="singlePage.page.spec.visible === 'PUBLIC'"
-        v-tooltip="$t('core.page.filters.visible.items.public')"
-        class="cursor-pointer text-sm transition-all hover:text-blue-600"
+      <VButton
+        :label="
+          singlePage.page.spec.visible === 'PUBLIC'
+            ? $t('core.common.buttons.make_private')
+            : $t('core.common.buttons.make_public')
+        "
+        size="xs"
+        variant="ghost"
+        shape="circle"
         @click="changeVisibleMutation(singlePage.page)"
-      />
-      <IconEyeOff
-        v-if="singlePage.page.spec.visible === 'PRIVATE'"
-        v-tooltip="$t('core.page.filters.visible.items.private')"
-        class="cursor-pointer text-sm transition-all hover:text-blue-600"
-        @click="changeVisibleMutation(singlePage.page)"
-      />
+      >
+        <template #icon>
+          <IconEye v-if="singlePage.page.spec.visible === 'PUBLIC'" />
+          <IconEyeOff v-else />
+        </template>
+      </VButton>
     </template>
   </VEntityField>
 </template>

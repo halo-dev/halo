@@ -416,9 +416,9 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
             v-if="nodeProps.removeControl"
             :aria-label="$t('core.common.buttons.delete')"
             :disabled="arrayValue.length <= (nodeProps.min ?? 0)"
-            class="flex size-4 flex-none items-center justify-center text-gray-500 opacity-0 transition-opacity group-hover/item:opacity-100 hover:text-gray-900"
+            class="focus-visible:ring-ring flex size-4 flex-none items-center justify-center rounded-sm text-gray-500 opacity-0 transition-opacity group-focus-within/item:opacity-100 group-hover/item:opacity-100 hover:text-gray-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
             :class="{
-              'pointer-events-none cursor-not-allowed opacity-50 group-hover/item:opacity-50 hover:text-gray-500':
+              'pointer-events-none cursor-not-allowed opacity-50 group-focus-within/item:opacity-50 group-hover/item:opacity-50 hover:text-gray-500':
                 arrayValue.length <= (nodeProps.min ?? 0),
             }"
             type="button"
