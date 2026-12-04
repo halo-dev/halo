@@ -569,32 +569,35 @@ const expandedCover = ref(false);
               :label="$t('core.components.default_editor.tabs.toc.title')"
             >
               <ul v-if="headingNodes?.length" class="space-y-1">
-                <li
-                  v-for="(node, index) in headingNodes"
-                  :key="index"
-                  :class="[
-                    { 'bg-surface-muted': node.id === selectedHeadingNode?.id },
-                  ]"
-                  class="group rounded-base text-foreground-secondary hover:bg-surface-muted hover:text-foreground cursor-pointer truncate px-1.5 py-1 text-sm"
-                  @click="handleSelectHeadingNode(node)"
-                >
-                  <div
-                    :style="{
-                      paddingLeft: `${(node.level - 1) * 0.8}rem`,
-                    }"
-                    class="flex items-center gap-2"
+                <li v-for="(node, index) in headingNodes" :key="index">
+                  <button
+                    :class="[
+                      {
+                        'bg-surface-muted': node.id === selectedHeadingNode?.id,
+                      },
+                    ]"
+                    class="group rounded-base text-foreground-secondary hover:bg-surface-muted hover:text-foreground focus-visible:ring-ring block w-full cursor-pointer truncate px-1.5 py-1 text-left text-sm focus-visible:ring-2 focus-visible:outline-hidden"
+                    type="button"
+                    @click="handleSelectHeadingNode(node)"
                   >
-                    <component
-                      :is="headingIcons[node.level]"
-                      class="group-hover:bg-surface bg-surface-muted h-4 w-4 rounded-xs p-0.5"
-                      :class="[
-                        {
-                          '!bg-surface': node.id === selectedHeadingNode?.id,
-                        },
-                      ]"
-                    />
-                    <span class="flex-1 truncate">{{ node.text }}</span>
-                  </div>
+                    <div
+                      :style="{
+                        paddingLeft: `${(node.level - 1) * 0.8}rem`,
+                      }"
+                      class="flex items-center gap-2"
+                    >
+                      <component
+                        :is="headingIcons[node.level]"
+                        class="group-hover:bg-surface bg-surface-muted h-4 w-4 rounded-xs p-0.5"
+                        :class="[
+                          {
+                            '!bg-surface': node.id === selectedHeadingNode?.id,
+                          },
+                        ]"
+                      />
+                      <span class="flex-1 truncate">{{ node.text }}</span>
+                    </div>
+                  </button>
                 </li>
               </ul>
               <div v-else class="flex flex-col items-center py-10">

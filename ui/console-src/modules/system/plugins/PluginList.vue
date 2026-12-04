@@ -288,14 +288,16 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                     <span
                       class="truncate text-sm"
                       :class="
-                        selected ? 'font-medium text-gray-900' : 'text-gray-700'
+                        selected
+                          ? 'text-foreground font-medium'
+                          : 'text-foreground-secondary'
                       "
                     >
                       {{ option.label }}
                     </span>
                     <span
                       v-if="option.description"
-                      class="truncate text-xs text-gray-500"
+                      class="text-foreground-muted truncate text-xs"
                       :title="option.description"
                     >
                       {{ option.description }}
@@ -303,7 +305,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                   </div>
                   <span
                     v-if="option.count"
-                    class="shrink-0 text-xs text-gray-500"
+                    class="text-foreground-muted shrink-0 text-xs"
                   >
                     {{ option.count }}
                   </span>
@@ -382,7 +384,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
 
       <template #footer>
         <div class="flex h-8 items-center">
-          <span class="text-sm text-gray-500">
+          <span class="text-foreground-muted text-sm">
             {{
               $t("core.components.pagination.total_label", {
                 total: results?.length,

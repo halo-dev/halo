@@ -110,14 +110,19 @@ const groupControlOptions = computed<SegmentedControlOption<string>[]>(() => {
               (activeId === '' || item.group === activeId) &&
               utils.permission.has(item.permissions || [])
             "
+            role="button"
+            tabindex="0"
+            :aria-label="`${t('core.dashboard_designer.actions.add_widget')} ${t(item.group)}`"
             :style="{
               width: `${item.defaultSize.w * 100}px`,
               height: `${item.defaultSize.h * 36}px`,
             }"
-            class="cursor-pointer p-2"
+            class="focus-visible:ring-ring cursor-pointer p-2 focus-visible:ring-2 focus-visible:outline-hidden"
             @click="emit('add-widget', item)"
+            @keydown.enter.prevent="emit('add-widget', item)"
+            @keydown.space.prevent="emit('add-widget', item)"
           >
-            <div class="pointer-events-none h-full w-full">
+            <div class="pointer-events-none h-full w-full" inert>
               <component
                 :is="item.component"
                 preview-mode

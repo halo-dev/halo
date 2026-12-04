@@ -58,6 +58,28 @@ const rowVirtualizer = useVirtualizer(rowVirtualizerOptions);
 const virtualRows = computed(() => rowVirtualizer.value.getVirtualItems());
 const totalSize = computed(() => rowVirtualizer.value.getTotalSize());
 
+const activeDescendant = computed(() => {
+  const index = results.value.findIndex(
+    ({ item }) => item.key === modelValue.value
+  );
+  return index === -1 ? undefined : `collection-${modelValue.value}`;
+});
+
+function moveSelection(delta: number) {
+  if (!results.value.length) {
+    return;
+  }
+  const currentIndex = results.value.findIndex(
+    ({ item }) => item.key === modelValue.value
+  );
+  const nextIndex = Math.min(
+    Math.max(currentIndex + delta, 0),
+    results.value.length - 1
+  );
+  modelValue.value = results.value[nextIndex].item.key;
+  rowVirtualizer.value.scrollToIndex(nextIndex);
+}
+
 watch(
   () => results.value,
   (value) => {
@@ -83,7 +105,15 @@ watch(
   <div
     v-else
     ref="container"
+    :aria-activedescendant="activeDescendant"
+    :aria-label="$t('core.formkit.iconify.tabs.collections')"
     class="size-full min-h-0 flex-1 shrink overflow-auto"
+    role="listbox"
+    tabindex="0"
+    @keydown.down.prevent="moveSelection(1)"
+    @keydown.end.prevent="moveSelection(results.length)"
+    @keydown.home.prevent="moveSelection(-results.length)"
+    @keydown.up.prevent="moveSelection(-1)"
   >
     <div
       :style="{
@@ -94,11 +124,14 @@ watch(
     >
       <div
         v-for="virtualRow in virtualRows"
+        :id="`collection-${results[virtualRow.index].item.key}`"
         :key="virtualRow.index"
-        class="rounded-base absolute left-0 flex w-full cursor-pointer items-center justify-between gap-2 border p-2 transition-all"
+        :aria-selected="modelValue === results[virtualRow.index].item.key"
+        class="rounded-base focus-visible:ring-ring absolute left-0 flex w-full cursor-pointer items-center justify-between gap-2 border p-2 transition-all focus-visible:ring-2 focus-visible:outline-hidden"
         :class="{
           'border-primary': modelValue === results[virtualRow.index].item.key,
         }"
+        role="option"
         :style="{
           height: `${ROW_HEIGHT}px`,
           transform: `translateY(${virtualRow.start}px)`,
@@ -109,10 +142,10 @@ watch(
           <div class="line-clamp-1 text-sm">
             {{ results[virtualRow.index].item.value.name }}
           </div>
-          <div class="line-clamp-1 text-xs text-gray-600">
+          <div class="text-foreground-secondary line-clamp-1 text-xs">
             {{ results[virtualRow.index].item.value.license.title }}
           </div>
-          <div class="text-xs text-gray-600">
+          <div class="text-foreground-secondary text-xs">
             {{ results[virtualRow.index].item.value.total }}
           </div>
         </div>

@@ -32,6 +32,10 @@ const props = withDefaults(
 
 const { cacheKey, name } = toRefs(props);
 
+const emit = defineEmits<{
+  (event: "select"): void;
+}>();
+
 async function handleRestore() {
   Dialog.warning({
     title: t("core.snapshots.operations.revert.title"),
@@ -79,17 +83,38 @@ const isHead = computed(() => {
 const isBase = computed(() => {
   return props.baseSnapshot === props.snapshot.metadata.name;
 });
+
+const snapshotLabel = computed(() => {
+  return [
+    utils.date.timeAgo(props.snapshot.metadata.creationTimestamp),
+    isReleased.value ? t("core.snapshots.status.released") : "",
+    isHead.value ? t("core.snapshots.status.draft") : "",
+    isBase.value ? t("core.snapshots.status.base") : "",
+    props.snapshot.spec.owner,
+  ]
+    .filter(Boolean)
+    .join(" ");
+});
 </script>
 <template>
   <div
-    class="group relative flex cursor-pointer flex-col gap-5 p-4"
+    class="group relative flex flex-col gap-5 p-4"
     :class="{ 'bg-gray-50': isSelected }"
   >
+    <button
+      type="button"
+      class="focus-visible:ring-ring absolute inset-0 z-0 cursor-pointer focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
+      :aria-label="snapshotLabel"
+      :aria-pressed="isSelected"
+      @click="emit('select')"
+    ></button>
     <div
       v-if="isSelected"
-      class="bg-primary absolute inset-y-0 left-0 w-0.5"
+      class="bg-primary pointer-events-none absolute inset-y-0 left-0 z-10 w-0.5"
     ></div>
-    <div class="flex items-center justify-between">
+    <div
+      class="pointer-events-none relative z-10 flex items-center justify-between"
+    >
       <div
         class="truncate text-sm"
         :class="{
@@ -116,13 +141,15 @@ const isBase = computed(() => {
         />
       </div>
     </div>
-    <div class="flex h-6 items-end justify-between gap-2">
+    <div
+      class="pointer-events-none relative z-10 flex h-6 items-end justify-between gap-2"
+    >
       <div class="flex-1 truncate text-xs text-gray-600">
         {{ snapshot.spec.owner }}
       </div>
       <div
         v-if="!isReleased"
-        class="hidden flex-none space-x-2 group-hover:block"
+        class="pointer-events-auto hidden flex-none space-x-2 group-focus-within:block group-hover:block"
       >
         <VButton v-if="!isHead" size="xs" @click="handleRestore()">
           {{ $t("core.snapshots.operations.revert.button") }}

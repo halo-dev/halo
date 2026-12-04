@@ -397,33 +397,38 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
         <div
           v-for="(item, index) in arrayValue"
           :key="getItemKey(item)"
-          class="group/item flex h-12 items-center gap-2.5 rounded-md border bg-gray-50 px-2 transition-colors hover:bg-gray-100 active:bg-gray-200"
-          @click="handleOpenArrayModal(item, index)"
+          class="group/item focus-within:ring-ring bg-surface-subtle hover:bg-surface-muted active:bg-surface-muted flex h-12 items-center gap-2.5 rounded-md border px-2 transition-colors focus-within:ring-2 focus-within:outline-hidden"
         >
           <MingcuteDotsLine
-            class="drag-handle size-4 flex-none cursor-move text-gray-500"
+            class="drag-handle text-foreground-muted size-4 flex-none cursor-move"
             :class="dragHandleClass"
           />
-          <div
-            class="line-clamp-1 flex min-w-0 flex-1 shrink cursor-pointer items-center gap-2 text-sm whitespace-nowrap text-gray-900"
+          <button
+            class="text-foreground line-clamp-1 flex min-w-0 flex-1 shrink cursor-pointer items-center gap-2 text-left text-sm whitespace-nowrap focus-visible:outline-hidden"
+            type="button"
+            @click="handleOpenArrayModal(item, index)"
           >
             <ArrayItemLabels
               :labels="formattedItemLabels.get(getItemKey(item))"
             />
-          </div>
-          <IconClose
+          </button>
+          <button
             v-if="nodeProps.removeControl"
+            :aria-label="$t('core.common.buttons.delete')"
             :disabled="arrayValue.length <= (nodeProps.min ?? 0)"
-            class="size-4 flex-none cursor-pointer text-gray-500 opacity-0 transition-opacity group-hover/item:opacity-100 hover:text-gray-900"
+            class="text-foreground-muted hover:text-foreground flex size-4 flex-none items-center justify-center opacity-0 transition-opacity group-hover/item:opacity-100"
             :class="{
-              'pointer-events-none cursor-not-allowed opacity-50 group-hover/item:opacity-50 hover:text-gray-500':
+              'hover:text-foreground-muted pointer-events-none cursor-not-allowed opacity-50 group-hover/item:opacity-50':
                 arrayValue.length <= (nodeProps.min ?? 0),
             }"
+            type="button"
             @click.stop="handleRemoveItem(index)"
-          />
+          >
+            <IconClose aria-hidden="true" class="size-4" />
+          </button>
         </div>
       </VueDraggable>
-      <div v-else class="text-sm text-gray-500">
+      <div v-else class="text-foreground-muted text-sm">
         {{ nodeProps.emptyText ?? $t("core.formkit.array.empty_text") }}
       </div>
     </template>
@@ -473,7 +478,7 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
       </VAccordion>
       <div
         v-if="arrayValue.length === 0 && !creatingAccordionItem"
-        class="text-sm text-gray-500"
+        class="text-foreground-muted text-sm"
       >
         {{ nodeProps.emptyText ?? $t("core.formkit.array.empty_text") }}
       </div>
@@ -518,7 +523,7 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
 
 .array-accordion.v-accordion--plain {
   .v-accordion-item {
-    @apply overflow-hidden rounded-md border border-gray-200 bg-gray-50 transition-colors;
+    @apply border-border bg-surface-subtle overflow-hidden rounded-md border transition-colors;
   }
 
   .v-accordion-item[data-state="open"] {
@@ -529,16 +534,16 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
     @apply h-12 gap-2.5 px-2 py-0;
 
     &:hover {
-      @apply bg-gray-100;
+      @apply bg-surface-muted;
     }
   }
 
   .v-accordion-item[data-state="open"] .v-accordion-trigger {
-    @apply bg-gray-50;
+    @apply bg-surface-subtle;
   }
 
   .v-accordion-item[data-state="open"] .v-accordion-trigger:hover {
-    @apply bg-gray-100;
+    @apply bg-surface-muted;
   }
 
   .v-accordion-content-inner {

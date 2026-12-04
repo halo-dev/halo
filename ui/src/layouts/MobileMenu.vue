@@ -9,7 +9,7 @@ import {
 import type { MenuGroupType, MenuItemType } from "@halo-dev/ui-shared";
 import type { OverlayScrollbars } from "overlayscrollbars";
 import { inject, nextTick, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { RouterLink, useRoute } from "vue-router";
 import RiArrowLeftLine from "~icons/ri/arrow-left-line";
 import { RoutesMenu } from "@/components/menu/RoutesMenu";
 import UserProfileBanner from "./UserProfileBanner.vue";
@@ -63,12 +63,13 @@ async function handleSelectSearch() {
 </script>
 <template>
   <div v-if="minimenus" class="mobile-nav mobile-nav--fixed">
-    <div
+    <RouterLink
       v-for="(menu, index) in minimenus"
       :key="index"
-      :class="{ 'mobile-nav__item--active': route.path === menu?.path }"
+      :class="{ 'mobile-nav__item--active': route.path === menu.path }"
+      :to="menu.path"
+      :aria-label="$t(menu.name, menu.name)"
       class="mobile-nav__item"
-      @click="$router.push(menu?.path)"
     >
       <div class="mobile-nav__button">
         <div class="mobile-nav__icon-container">
@@ -77,7 +78,7 @@ async function handleSelectSearch() {
           </div>
         </div>
       </div>
-    </div>
+    </RouterLink>
 
     <div
       ref="moreMenuTrigger"

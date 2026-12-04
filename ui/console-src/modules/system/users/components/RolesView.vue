@@ -20,14 +20,14 @@ const { roleTemplateGroups } = useRoleTemplateSelection(roleTemplates);
 </script>
 <template>
   <dl
-    class="rounded-base divide-y divide-gray-100 overflow-hidden border border-gray-100"
+    class="rounded-base divide-border border-border divide-y overflow-hidden border"
   >
     <div
       v-for="(group, index) in roleTemplateGroups"
       :key="index"
-      class="bg-surface px-4 py-5 hover:bg-gray-50 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
+      class="bg-surface hover:bg-surface-subtle px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
     >
-      <dt class="text-sm font-medium text-gray-900">
+      <dt class="text-foreground text-sm font-medium">
         <div>
           {{ $t(`core.rbac.${group.module}`, group.module as string) }}
         </div>
@@ -36,7 +36,7 @@ const { roleTemplateGroups } = useRoleTemplateSelection(roleTemplates);
             group.roles.length &&
             group.roles[0].metadata.labels?.[pluginLabels.NAME]
           "
-          class="mt-3 text-xs text-gray-500"
+          class="text-foreground-muted mt-3 text-xs"
         >
           <i18n-t keypath="core.role.common.text.provided_by_plugin" tag="div">
             <template #plugin>
@@ -47,7 +47,7 @@ const { roleTemplateGroups } = useRoleTemplateSelection(roleTemplates);
                     name: group.roles[0].metadata.labels?.[pluginLabels.NAME],
                   },
                 }"
-                class="hover:text-blue-600"
+                class="hover:text-primary-strong"
               >
                 {{ group.roles[0].metadata.labels?.[pluginLabels.NAME] }}
               </RouterLink>
@@ -55,7 +55,7 @@ const { roleTemplateGroups } = useRoleTemplateSelection(roleTemplates);
           </i18n-t>
         </div>
       </dt>
-      <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+      <dd class="text-foreground mt-1 text-sm sm:col-span-2 sm:mt-0">
         <ul class="space-y-2">
           <li v-for="role in group.roles" :key="role.metadata.name">
             <label
@@ -63,7 +63,7 @@ const { roleTemplateGroups } = useRoleTemplateSelection(roleTemplates);
             >
               <input type="checkbox" disabled checked />
               <div class="flex flex-1 flex-col gap-y-3">
-                <span class="font-medium text-gray-900">
+                <span class="text-foreground font-medium">
                   {{
                     $t(
                       `core.rbac.${
@@ -81,7 +81,7 @@ const { roleTemplateGroups } = useRoleTemplateSelection(roleTemplates);
                   v-if="
                     role.metadata.annotations?.[rbacAnnotations.DEPENDENCIES]
                   "
-                  class="text-xs text-gray-400"
+                  class="text-foreground-subtle text-xs"
                 >
                   {{
                     $t("core.role.common.text.dependent_on", {

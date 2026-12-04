@@ -29,7 +29,7 @@
   color-scheme: light;
 
   --ui-color-background: oklch(
-    0.9648 calc(0.0086 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+    0.99 calc(0.003 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
   );
   --ui-color-surface: oklch(1 0 0);
   --ui-color-surface-subtle: oklch(

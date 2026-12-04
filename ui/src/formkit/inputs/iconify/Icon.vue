@@ -25,7 +25,7 @@ function onSelect(icon: IconifyValue) {
     <button
       v-tooltip="iconName"
       type="button"
-      class="inline-flex size-full items-center justify-center rounded-lg hover:bg-gray-100 active:bg-gray-200"
+      class="hover:bg-surface-subtle active:bg-surface-muted inline-flex size-full items-center justify-center rounded-lg"
       :aria-label="`Select icon: ${iconName}`"
     >
       <IconifyIcon :icon="iconName" class="text-2xl" />

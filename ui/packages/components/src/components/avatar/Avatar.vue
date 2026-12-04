@@ -115,7 +115,7 @@ const placeholderText = computed(() => {
 @reference "../../styles/tailwind.css";
 
 .avatar-wrapper {
-  @apply inline-flex items-center justify-center overflow-hidden bg-gray-100;
+  @apply bg-surface-muted inline-flex items-center justify-center overflow-hidden;
 
   img {
     @apply h-full w-full object-cover;
@@ -130,11 +130,11 @@ const placeholderText = computed(() => {
   }
 
   .avatar-placeholder {
-    @apply text-sm font-medium text-gray-800;
+    @apply text-foreground text-sm font-medium;
   }
 
   .avatar-error {
-    @apply h-5 w-5 text-red-500;
+    @apply text-danger h-5 w-5;
   }
 
   &.avatar-circle {

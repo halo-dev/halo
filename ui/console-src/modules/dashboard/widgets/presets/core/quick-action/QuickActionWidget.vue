@@ -204,11 +204,18 @@ const availableItems = computed(() => {
         <div class="flex-1 shrink text-base font-medium">
           {{ $t("core.dashboard.widgets.presets.quickaction.title") }}
         </div>
-        <IconSettings
+        <VButton
           v-if="editMode"
-          class="cursor-pointer hover:text-gray-600"
+          size="xs"
+          variant="ghost"
+          shape="circle"
+          :label="$t('core.dashboard_designer.config_modal.title')"
           @click="configVisible = true"
-        />
+        >
+          <template #icon>
+            <IconSettings />
+          </template>
+        </VButton>
       </div>
     </template>
     <VScrollArea class="h-full w-full" content-class="py-3 px-4">

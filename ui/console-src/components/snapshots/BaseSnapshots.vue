@@ -210,11 +210,7 @@ function handleCleanup() {
                 class="box-border h-full w-full divide-y divide-gray-100"
                 role="list"
               >
-                <li
-                  v-for="snapshot in snapshots"
-                  :key="snapshot.metadata.name"
-                  @click="handleSelectSnapshot(snapshot.metadata.name)"
-                >
+                <li v-for="snapshot in snapshots" :key="snapshot.metadata.name">
                   <SnapshotListItem
                     :snapshot="snapshot"
                     :cache-key="cacheKey"
@@ -225,6 +221,7 @@ function handleCleanup() {
                     :base-snapshot="baseSnapshot"
                     :head-snapshot="headSnapshot"
                     :selected-snapshot-names="selectedSnapshotNames"
+                    @select="handleSelectSnapshot(snapshot.metadata.name)"
                   />
                 </li>
               </ul>

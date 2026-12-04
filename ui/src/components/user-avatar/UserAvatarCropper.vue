@@ -219,11 +219,12 @@ defineExpose({
             :title="toolbar.title"
           >
             <button
+              :aria-label="toolbar.title"
               type="button"
               class="hover:bg-surface-muted p-2 hover:rounded-md"
               @click="toolbar.onClick"
             >
-              <component :is="toolbar.icon" />
+              <component :is="toolbar.icon" aria-hidden="true" />
             </button>
           </li>
         </ul>

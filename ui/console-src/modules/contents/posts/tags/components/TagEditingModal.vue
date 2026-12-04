@@ -245,8 +245,14 @@ async function slugUniqueValidation(node: FormKitNode) {
               }"
             >
               <template #suffix>
-                <div
+                <button
                   v-tooltip="
+                    $t(
+                      'core.post_tag.editing_modal.fields.slug.refresh_message'
+                    )
+                  "
+                  type="button"
+                  :aria-label="
                     $t(
                       'core.post_tag.editing_modal.fields.slug.refresh_message'
                     )
@@ -257,7 +263,7 @@ async function slugUniqueValidation(node: FormKitNode) {
                   <IconRefreshLine
                     class="h-4 w-4 text-gray-500 group-hover:text-gray-700"
                   />
-                </div>
+                </button>
               </template>
             </FormKit>
             <FormKit

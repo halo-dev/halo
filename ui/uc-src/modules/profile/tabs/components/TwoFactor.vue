@@ -46,8 +46,10 @@ const totpDeletionModalVisible = ref(false);
 <template>
   <Transition v-if="!isLoading" appear name="fade">
     <div class="rounded-base overflow-hidden border">
-      <div class="flex items-center justify-between bg-gray-50 px-4 py-3">
-        <span class="text-sm font-semibold text-gray-900">
+      <div
+        class="bg-surface-subtle flex items-center justify-between px-4 py-3"
+      >
+        <span class="text-foreground text-sm font-semibold">
           {{ $t("core.uc_profile.2fa.methods.title") }}
         </span>
         <label class="flex cursor-pointer items-center space-x-2">
@@ -56,7 +58,7 @@ const totpDeletionModalVisible = ref(false);
             :checked="settings?.enabled"
             @change="onEnabledChange"
           />
-          <span class="text-sm font-medium text-gray-700">
+          <span class="text-foreground-secondary text-sm font-medium">
             {{ $t("core.uc_profile.2fa.operations.enable.button") }}
           </span>
         </label>

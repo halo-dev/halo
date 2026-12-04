@@ -41,7 +41,7 @@ const { isActivated, isActivationKnown, handleActiveTheme } =
         <template #description>
           <div class="w-20">
             <div
-              class="group relative block aspect-[4/3] w-full overflow-hidden rounded border bg-gray-100"
+              class="group rounded-base bg-surface-muted relative block aspect-[4/3] w-full overflow-hidden border"
             >
               <UseImage
                 :src="previewImage"
@@ -52,7 +52,7 @@ const { isActivated, isActivationKnown, handleActiveTheme } =
                   <div
                     class="absolute inset-0 flex items-center justify-center"
                   >
-                    <span class="text-xs text-gray-400">
+                    <span class="text-foreground-subtle text-xs">
                       {{ $t("core.common.status.loading") }}...
                     </span>
                   </div>
@@ -61,7 +61,7 @@ const { isActivated, isActivationKnown, handleActiveTheme } =
                   <div
                     class="absolute inset-0 flex items-center justify-center"
                   >
-                    <span class="text-xs text-red-400">
+                    <span class="text-danger-strong text-xs">
                       {{ $t("core.common.status.loading_error") }}
                     </span>
                   </div>
