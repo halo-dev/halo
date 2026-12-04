@@ -172,7 +172,7 @@ const canViewAttachment = computed(() => {
                 !shown,
             }"
           >
-            <MingcuteMore2Line class="size-4 text-white" />
+            <MingcuteMore2Line class="text-primary-foreground size-4" />
           </button>
         </template>
         <template #popper>
@@ -216,7 +216,7 @@ const canViewAttachment = computed(() => {
         class="group/trigger hover:border-primary inline-flex size-full items-center justify-center rounded-lg border border-dashed transition-colors"
       >
         <IconAddCircle
-          class="group-hover/trigger:text-primary-strong text-gray-600 transition-colors"
+          class="group-hover/trigger:text-primary-strong text-foreground-secondary transition-colors"
         />
       </button>
       <template #popper>

@@ -81,7 +81,7 @@ const editorHeight = computed(() => {
     </Teleport>
 
     <template #fallback>
-      <span class="p-1 text-xs text-gray-400">
+      <span class="text-foreground-muted p-1 text-xs">
         {{ $t("core.common.status.loading") }}...
       </span>
     </template>

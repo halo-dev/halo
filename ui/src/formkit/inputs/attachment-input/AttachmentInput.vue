@@ -42,10 +42,12 @@ const onAttachmentSelect = (attachments: AttachmentLike[]) => {
     :permissions="['uc:attachments:manage', 'system:attachments:view']"
   >
     <div
-      class="group flex h-full cursor-pointer items-center border-l px-[var(--ui-control-padding-x-md)] transition-all hover:bg-gray-100"
+      class="group hover:bg-surface-muted flex h-full cursor-pointer items-center border-l px-[var(--ui-control-padding-x-md)] transition-all"
       @click="attachmentSelectorModalVisible = true"
     >
-      <IconFolder class="h-4 w-4 text-gray-500 group-hover:text-gray-700" />
+      <IconFolder
+        class="text-foreground-muted group-hover:text-foreground-secondary h-4 w-4"
+      />
     </div>
   </HasPermission>
 

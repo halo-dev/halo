@@ -95,7 +95,7 @@ const gap = computed(() => {
         :class="[
           isSelected(option.value)
             ? 'border-primary shadow-md'
-            : 'border-transparent group-hover/item:border-gray-300 group-hover/item:shadow-xs',
+            : 'group-hover/item:border-input border-transparent group-hover/item:shadow-xs',
           renderType === 'color' ? 'rounded-full' : 'rounded-lg',
         ]"
       >
@@ -117,7 +117,7 @@ const gap = computed(() => {
           :class="
             isSelected(option.value)
               ? 'text-primary-strong'
-              : 'text-gray-600 group-hover/item:text-gray-900'
+              : 'text-foreground-secondary group-hover/item:text-foreground'
           "
         >
           {{ option.render || option.label || option.value }}
@@ -128,8 +128,8 @@ const gap = computed(() => {
         class="cursor-pointer text-sm transition-colors duration-200 select-none"
         :class="
           isSelected(option.value)
-            ? 'font-semibold text-gray-900'
-            : 'text-gray-500 group-hover/item:text-gray-700'
+            ? 'text-foreground font-semibold'
+            : 'text-foreground-muted group-hover/item:text-foreground-secondary'
         "
       >
         {{ option.label }}

@@ -25,11 +25,11 @@ function handleChange() {
   >
     <IconEye
       v-if="context.node.props.type !== 'password'"
-      class="h-4 w-4 text-gray-500 group-hover:text-gray-700"
+      class="text-foreground-muted group-hover:text-foreground-secondary h-4 w-4"
     />
     <IconEyeOff
       v-else
-      class="h-4 w-4 text-gray-500 group-hover:text-gray-700"
+      class="text-foreground-muted group-hover:text-foreground-secondary h-4 w-4"
     />
   </div>
 </template>

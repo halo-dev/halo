@@ -43,7 +43,7 @@ const label = computed(() => {
         {{ label }}
       </span>
       <IconClose
-        class="h-4 w-4 cursor-pointer text-gray-600 hover:text-gray-900"
+        class="text-foreground-secondary hover:text-foreground h-4 w-4 cursor-pointer"
         @click="emit('select', category)"
       />
     </div>

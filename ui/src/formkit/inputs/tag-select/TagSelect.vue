@@ -377,7 +377,9 @@ const handleDelete = () => {
           { 'cursor-not-allowed opacity-60': !canViewTags },
         ]"
       >
-        <IconArrowRight class="rotate-90 text-gray-500 hover:text-gray-700" />
+        <IconArrowRight
+          class="text-foreground-muted hover:text-foreground-secondary rotate-90"
+        />
       </div>
     </div>
     <template #content>
@@ -389,13 +391,15 @@ const handleDelete = () => {
           >
             <li
               id="tag-create"
-              class="group flex cursor-pointer items-center justify-between rounded p-2"
+              class="group rounded-base flex cursor-pointer items-center justify-between p-2"
               :class="{
-                'bg-gray-100': selectedTag === undefined,
+                'bg-surface-muted': selectedTag === undefined,
               }"
               @click="handleCreateTag"
             >
-              <span class="text-xs text-gray-700 group-hover:text-gray-900">
+              <span
+                class="text-foreground-secondary group-hover:text-foreground text-xs"
+              >
                 {{
                   $t("core.formkit.tag_select.creation_label", { text: text })
                 }}
@@ -406,9 +410,10 @@ const handleDelete = () => {
             v-for="tag in searchResults"
             :id="tag.metadata.name"
             :key="tag.metadata.name"
-            class="group flex cursor-pointer items-center justify-between rounded p-2 hover:bg-gray-100"
+            class="group rounded-base hover:bg-surface-muted flex cursor-pointer items-center justify-between p-2"
             :class="{
-              'bg-gray-100': selectedTag?.metadata.name === tag.metadata.name,
+              'bg-surface-muted':
+                selectedTag?.metadata.name === tag.metadata.name,
             }"
             @click="handleSelect(tag)"
           >
