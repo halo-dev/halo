@@ -35,6 +35,10 @@ const props = withDefaults(
     idKey?: string;
     labelKey?: string;
     flush?: boolean;
+    /** Center the tab items when they do not fill the tab bar. */
+    centered?: boolean;
+    /** Stretch the tab items to fill the tab bar with equal widths. */
+    stretch?: boolean;
   }>(),
   {
     activeId: undefined,
@@ -46,6 +50,8 @@ const props = withDefaults(
     idKey: "id",
     labelKey: "label",
     flush: false,
+    centered: false,
+    stretch: false,
   }
 );
 
@@ -69,7 +75,11 @@ const classes = computed(() => {
     `tabbar-${resolvedVariant.value}`,
     `tabbar-direction-${props.direction}`,
     `tabbar-size-${props.size}`,
-    { "is-flush": props.flush },
+    {
+      "is-flush": props.flush,
+      "is-centered": props.centered,
+      "is-stretch": props.stretch,
+    },
   ];
 });
 
@@ -776,6 +786,30 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
           @apply border-r-secondary;
         }
       }
+    }
+  }
+
+  /* `safe` keeps the first item reachable when the track overflows. */
+  &.is-centered.tabbar-direction-row {
+    .tabbar-items-track {
+      justify-content: safe center;
+    }
+  }
+
+  &.is-stretch.tabbar-direction-row {
+    .tabbar-items-track {
+      @apply w-full;
+    }
+
+    .tabbar-item {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .tabbar-item-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
 
