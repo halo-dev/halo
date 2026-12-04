@@ -5,5 +5,5 @@ defineOptions({ name: "VDropdownDivider" });
 </script>
 
 <template>
-  <DropdownMenuSeparator class="my-1 h-[1px] w-full bg-gray-100" />
+  <DropdownMenuSeparator class="bg-border my-1 h-[1px] w-full" />
 </template>

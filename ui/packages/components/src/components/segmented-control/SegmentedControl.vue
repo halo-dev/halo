@@ -246,7 +246,7 @@ if (import.meta.env.DEV) {
 @reference "../../styles/tailwind.css";
 
 .segmented-control {
-  @apply rounded-base relative isolate inline-flex w-max items-center gap-0.5 bg-gray-100 p-0.5;
+  @apply rounded-base bg-surface-muted relative isolate inline-flex w-max items-center gap-0.5 p-0.5;
 
   .segmented-control-indicator {
     @apply bg-surface pointer-events-none absolute top-0 left-0 z-0 rounded-xs shadow-xs;
@@ -275,18 +275,18 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item {
-    @apply focus-visible:ring-ring relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xs font-medium whitespace-nowrap text-gray-600 transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+    @apply focus-visible:ring-ring text-foreground-secondary relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xs font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
 
     &:not([data-disabled]):hover {
-      @apply text-gray-900;
+      @apply text-foreground;
     }
 
     &[data-state="checked"] {
-      @apply text-gray-900;
+      @apply text-foreground;
     }
 
     &[data-disabled] {
-      @apply cursor-not-allowed text-gray-400;
+      @apply text-foreground-subtle cursor-not-allowed;
     }
   }
 
