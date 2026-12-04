@@ -35,7 +35,7 @@ export default defineConfig({
     minify: true,
     exports: true,
     dts: {
-      generator: "tsgo",
+      generator: "tsc",
     },
   },
 });
