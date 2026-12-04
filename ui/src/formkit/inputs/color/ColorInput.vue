@@ -76,7 +76,7 @@ function onEditFormSubmit({ value }: { value: string }) {
     <VPopover class="inline-flex" content-class="!p-0">
       <button
         type="button"
-        aria-label="Choose color"
+        :aria-label="$t('core.formkit.color.placeholder')"
         class="bg-surface inline-flex h-8 items-center justify-center rounded-lg px-2 transition-all hover:opacity-80 hover:shadow active:opacity-70"
         :style="{
           backgroundColor: context._value,

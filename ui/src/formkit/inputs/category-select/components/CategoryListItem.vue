@@ -36,12 +36,15 @@ const onSelect = (childCategory: CategoryTreeNode) => {
 </script>
 
 <template>
-  <li :id="`category-${category.category.metadata.name}`">
+  <li role="none">
     <div
+      :id="`category-${category.category.metadata.name}`"
       class="flex cursor-pointer items-center justify-between rounded p-2 hover:bg-gray-100"
       :class="{
         'bg-gray-100': selectedCategoryName === category.category.metadata.name,
       }"
+      :aria-selected="isSelected?.(category) ?? false"
+      role="option"
       @click="emit('select', category)"
     >
       <span
@@ -64,6 +67,7 @@ const onSelect = (childCategory: CategoryTreeNode) => {
     <ul
       v-if="category.children.length > 0"
       class="my-2.5 ml-2.5 border-l pl-1.5"
+      role="group"
     >
       <CategoryListItem
         v-for="childCategory in category.children"
