@@ -41,14 +41,17 @@ const onAttachmentSelect = (attachments: AttachmentLike[]) => {
   <HasPermission
     :permissions="['uc:attachments:manage', 'system:attachments:view']"
   >
-    <div
+    <button
+      :aria-label="$t('core.formkit.attachment.operations.select')"
       class="group hover:bg-surface-muted flex h-full cursor-pointer items-center border-l px-[var(--ui-control-padding-x-md)] transition-all"
+      type="button"
       @click="attachmentSelectorModalVisible = true"
     >
       <IconFolder
+        aria-hidden="true"
         class="text-foreground-muted group-hover:text-foreground-secondary h-4 w-4"
       />
-    </div>
+    </button>
   </HasPermission>
 
   <AttachmentSelectorModal

@@ -164,6 +164,7 @@ const canViewAttachment = computed(() => {
       >
         <template #default="{ shown }">
           <button
+            :aria-label="$t('core.common.buttons.more')"
             type="button"
             class="inline-flex size-5 items-center justify-center rounded-sm transition-all"
             :class="{
@@ -172,7 +173,10 @@ const canViewAttachment = computed(() => {
                 !shown,
             }"
           >
-            <MingcuteMore2Line class="text-primary-foreground size-4" />
+            <MingcuteMore2Line
+              aria-hidden="true"
+              class="text-primary-foreground size-4"
+            />
           </button>
         </template>
         <template #popper>
@@ -212,10 +216,12 @@ const canViewAttachment = computed(() => {
       :auto-hide="openCustomLinkKey !== 'add'"
     >
       <button
+        :aria-label="$t('core.common.buttons.add')"
         type="button"
         class="group/trigger hover:border-primary inline-flex size-full items-center justify-center rounded-lg border border-dashed transition-colors"
       >
         <IconAddCircle
+          aria-hidden="true"
           class="group-hover/trigger:text-primary-strong text-foreground-secondary transition-colors"
         />
       </button>

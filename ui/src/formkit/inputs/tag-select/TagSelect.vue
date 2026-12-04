@@ -58,6 +58,8 @@ const dropdownVisible = ref(false);
 const text = ref("");
 const inputRef = useTemplateRef<HTMLInputElement>("inputRef");
 
+const listboxId = computed(() => `${props.context.id}-listbox`);
+
 let blockEscapeKeyup = false;
 
 // Escape closes the panel through the popover itself. The surrounding modal
@@ -361,6 +363,11 @@ const handleDelete = () => {
           ref="inputRef"
           :value="text"
           :class="context.classes.input"
+          :aria-label="context.label"
+          :aria-controls="listboxId"
+          :aria-expanded="dropdownVisible"
+          aria-autocomplete="list"
+          role="combobox"
           type="text"
           :disabled="!canViewTags"
           :placeholder="canViewTags ? undefined : noPermissionMessage()"
@@ -384,7 +391,12 @@ const handleDelete = () => {
     </div>
     <template #content>
       <div :class="context.classes['dropdown-wrapper']">
-        <ul class="p-1">
+        <ul
+          :id="listboxId"
+          :aria-multiselectable="multiple || undefined"
+          class="p-1"
+          role="listbox"
+        >
           <HasPermission
             v-if="text.trim()"
             :permissions="['system:posts:manage']"
@@ -395,6 +407,8 @@ const handleDelete = () => {
               :class="{
                 'bg-surface-muted': selectedTag === undefined,
               }"
+              :aria-selected="false"
+              role="option"
               @click="handleCreateTag"
             >
               <span
@@ -415,6 +429,8 @@ const handleDelete = () => {
               'bg-surface-muted':
                 selectedTag?.metadata.name === tag.metadata.name,
             }"
+            :aria-selected="isSelected(tag)"
+            role="option"
             @click="handleSelect(tag)"
           >
             <div class="inline-flex items-center overflow-hidden">

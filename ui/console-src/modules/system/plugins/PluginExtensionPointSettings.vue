@@ -94,31 +94,39 @@ watch(
               <li
                 v-for="extensionPointDefinition in extensionPointDefinitions"
                 :key="extensionPointDefinition.metadata.name"
-                class="relative cursor-pointer"
-                @click="
-                  selectedExtensionPointDefinitionName =
-                    extensionPointDefinition.metadata.name
-                "
+                class="relative"
               >
-                <div
-                  v-show="
+                <button
+                  type="button"
+                  :aria-current="
                     selectedExtensionPointDefinitionName ===
                     extensionPointDefinition.metadata.name
+                      ? 'true'
+                      : undefined
                   "
-                  class="bg-primary absolute inset-y-0 left-0 w-0.5"
-                ></div>
-                <div
-                  class="flex flex-col space-y-1.5 px-4 py-2.5 hover:bg-gray-50"
+                  class="focus-visible:ring-ring relative flex w-full cursor-pointer flex-col space-y-1.5 px-4 py-2.5 text-left hover:bg-gray-50 focus-visible:ring-2 focus-visible:outline-hidden"
+                  @click="
+                    selectedExtensionPointDefinitionName =
+                      extensionPointDefinition.metadata.name
+                  "
                 >
-                  <h3
+                  <span
+                    v-show="
+                      selectedExtensionPointDefinitionName ===
+                      extensionPointDefinition.metadata.name
+                    "
+                    aria-hidden="true"
+                    class="bg-primary absolute inset-y-0 left-0 w-0.5"
+                  ></span>
+                  <span
                     class="line-clamp-1 text-sm font-medium break-words text-gray-900"
                   >
                     {{ extensionPointDefinition.spec.displayName }}
-                  </h3>
-                  <p class="line-clamp-2 text-xs text-gray-600">
+                  </span>
+                  <span class="line-clamp-2 text-xs text-gray-600">
                     {{ extensionPointDefinition.spec.description }}
-                  </p>
-                </div>
+                  </span>
+                </button>
               </li>
             </ul>
           </VScrollArea>
