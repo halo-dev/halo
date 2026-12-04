@@ -475,7 +475,9 @@ const handleDelete = () => {
           { 'cursor-not-allowed opacity-60': !canViewCategories },
         ]"
       >
-        <IconArrowRight class="rotate-90 text-gray-500 hover:text-gray-700" />
+        <IconArrowRight
+          class="text-foreground-muted hover:text-foreground-secondary rotate-90"
+        />
       </div>
     </div>
     <template #content>
@@ -492,15 +494,17 @@ const handleDelete = () => {
           >
             <li
               id="category-create"
-              class="group flex cursor-pointer items-center justify-between rounded p-2"
+              class="group rounded-base flex cursor-pointer items-center justify-between p-2"
               :class="{
-                'bg-gray-100': selectedCategory === undefined,
+                'bg-surface-muted': selectedCategory === undefined,
               }"
               :aria-selected="false"
               role="option"
               @click="handleCreateCategory"
             >
-              <span class="text-xs text-gray-700 group-hover:text-gray-900">
+              <span
+                class="text-foreground-secondary group-hover:text-foreground text-xs"
+              >
                 {{
                   $t("core.formkit.category_select.creation_label", {
                     text: text,

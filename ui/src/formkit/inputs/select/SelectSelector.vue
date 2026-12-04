@@ -49,7 +49,7 @@ const showPlaceholder = computed(() => {
       <span
         v-if="showPlaceholder"
         :class="{
-          'text-gray-400': isDropdownVisible || !selectLabel,
+          'text-foreground-muted': isDropdownVisible || !selectLabel,
         }"
       >
         {{ selectLabel || placeholder }}

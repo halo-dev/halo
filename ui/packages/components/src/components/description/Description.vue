@@ -94,7 +94,7 @@ const wrapperClasses = computed(() => ({
     @apply flex items-center justify-between gap-4 px-4 py-3 sm:px-6;
 
     .description-title {
-      @apply text-base font-medium text-gray-900;
+      @apply text-foreground text-base font-medium;
     }
 
     .description-extra {
@@ -104,7 +104,7 @@ const wrapperClasses = computed(() => ({
 
   .description-wrapper {
     &.description-wrapper--divided {
-      @apply divide-y divide-gray-100;
+      @apply divide-border divide-y;
     }
 
     &.description-wrapper--grid {
@@ -160,7 +160,7 @@ const wrapperClasses = computed(() => ({
     }
 
     &.description-wrapper--bordered {
-      @apply rounded-base overflow-hidden border border-gray-100;
+      @apply rounded-base border-border overflow-hidden border;
 
       > .description-item-wrapper:last-child {
         @apply border-b-0;

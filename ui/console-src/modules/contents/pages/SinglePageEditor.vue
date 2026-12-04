@@ -476,7 +476,7 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
 
   <VPageShell fill bleed>
     <template #header>
-      <VPageHeader :title="$t('core.page.title')">
+      <VPageHeader :title="$t('core.page.title')" :bordered="false">
         <template #icon>
           <IconPages />
         </template>

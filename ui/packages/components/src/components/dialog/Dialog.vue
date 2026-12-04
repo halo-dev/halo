@@ -82,19 +82,19 @@ const variants: Record<
 > = {
   success: {
     icon: markRaw(IconCheckboxCircle),
-    colorClass: "text-green-500",
+    colorClass: "text-success-strong",
   },
   info: {
     icon: markRaw(IconInformation),
-    colorClass: "text-sky-500",
+    colorClass: "text-info-strong",
   },
   warning: {
     icon: markRaw(IconErrorWarning),
-    colorClass: "text-orange-500",
+    colorClass: "text-warning-strong",
   },
   error: {
     icon: markRaw(IconForbidLine),
-    colorClass: "text-red-500",
+    colorClass: "text-danger-strong",
   },
 };
 
@@ -373,15 +373,15 @@ defineExpose({
 }
 
 .dialog-title {
-  @apply text-base font-bold text-gray-900;
+  @apply text-foreground text-base font-bold;
 }
 
 .dialog-description {
-  @apply text-sm break-words text-gray-700;
+  @apply text-foreground-secondary text-sm break-words;
 }
 
 .dialog-close {
-  @apply focus-visible:ring-ring -mt-1 -mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50;
+  @apply focus-visible:ring-ring text-foreground-muted hover:bg-surface-muted hover:text-foreground -mt-1 -mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .dialog-footer {

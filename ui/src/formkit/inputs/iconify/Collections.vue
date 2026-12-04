@@ -142,10 +142,10 @@ watch(
           <div class="line-clamp-1 text-sm">
             {{ results[virtualRow.index].item.value.name }}
           </div>
-          <div class="line-clamp-1 text-xs text-gray-600">
+          <div class="text-foreground-secondary line-clamp-1 text-xs">
             {{ results[virtualRow.index].item.value.license.title }}
           </div>
-          <div class="text-xs text-gray-600">
+          <div class="text-foreground-secondary text-xs">
             {{ results[virtualRow.index].item.value.total }}
           </div>
         </div>

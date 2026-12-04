@@ -130,22 +130,22 @@ const missingKeys = computed(() => {
 </script>
 <template>
   <div
-    class="flex items-center gap-2 rounded-lg border border-gray-100 px-2.5 py-2"
+    class="border-border flex items-center gap-2 rounded-lg border px-2.5 py-2"
   >
     <div
       class="inline-flex size-8 flex-none items-center justify-center rounded-full"
       :class="{
-        'bg-indigo-50': !!data,
-        'bg-gray-100': !data,
-        'bg-red-50': !hasPermission,
+        'bg-primary-soft': !!data,
+        'bg-surface-muted': !data,
+        'bg-danger-soft': !hasPermission,
       }"
     >
       <MingcuteFileSecurityLine
         class="size-5"
         :class="{
-          'text-indigo-500': !!data,
-          'text-gray-500': !data,
-          'text-red-500': !hasPermission,
+          'text-primary-strong': !!data,
+          'text-foreground-muted': !data,
+          'text-danger-strong': !hasPermission,
         }"
       />
     </div>
@@ -153,7 +153,7 @@ const missingKeys = computed(() => {
       <div v-if="title" class="line-clamp-1 text-sm font-semibold">
         {{ title }}
       </div>
-      <div class="line-clamp-1 text-xs text-gray-500">
+      <div class="text-foreground-muted line-clamp-1 text-xs">
         {{ description || "--" }}
       </div>
     </div>
@@ -198,7 +198,7 @@ const missingKeys = computed(() => {
 
   <div
     v-if="currentValue && missingKeys.length > 0"
-    class="my-2 flex items-center gap-1 text-xs text-red-500"
+    class="text-danger-strong my-2 flex items-center gap-1 text-xs"
   >
     <IconInformation />
     <span>
