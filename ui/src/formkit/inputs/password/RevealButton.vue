@@ -19,17 +19,25 @@ function handleChange() {
 </script>
 
 <template>
-  <div
+  <button
+    :aria-label="
+      context.node.props.type !== 'password'
+        ? $t('core.formkit.password.hide')
+        : $t('core.formkit.password.show')
+    "
     class="group flex h-full cursor-pointer items-center px-[var(--ui-control-padding-x-md)] transition-all"
+    type="button"
     @click="handleChange"
   >
     <IconEye
       v-if="context.node.props.type !== 'password'"
+      aria-hidden="true"
       class="h-4 w-4 text-gray-500 group-hover:text-gray-700"
     />
     <IconEyeOff
       v-else
+      aria-hidden="true"
       class="h-4 w-4 text-gray-500 group-hover:text-gray-700"
     />
-  </div>
+  </button>
 </template>

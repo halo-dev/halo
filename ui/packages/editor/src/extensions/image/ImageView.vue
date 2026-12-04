@@ -389,12 +389,13 @@ const isPercentageWidth = computed(() => {
                   </div>
                 </div>
               </div>
-              <div
+              <button
                 class="inline-block cursor-pointer text-sm hover:opacity-70"
+                type="button"
                 @click="handleUploadRetry"
               >
                 {{ i18n.global.t("editor.extensions.upload.click_retry") }}
-              </div>
+              </button>
             </template>
             <template v-else>
               <div class="px-10">
@@ -419,12 +420,13 @@ const isPercentageWidth = computed(() => {
                 </div>
               </div>
 
-              <div
+              <button
                 class="inline-block cursor-pointer text-sm hover:opacity-70"
+                type="button"
                 @click="handleUploadAbort"
               >
                 {{ i18n.global.t("editor.common.button.cancel") }}
-              </div>
+              </button>
             </template>
           </div>
         </div>

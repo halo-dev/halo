@@ -31,6 +31,9 @@ function getMenuItemLabel(menuItem: MenuItem) {
       :class="{
         'bg-gray-100': selectedName === menuItem.metadata.name,
       }"
+      :aria-current="
+        selectedName === menuItem.metadata.name ? 'true' : undefined
+      "
       @click="emit('select', menuItem.metadata.name)"
     >
       <span class="flex-1 truncate text-xs text-gray-700">

@@ -904,6 +904,13 @@ function handleMarkAllAsRead() {
                     v-for="row in virtualRows"
                     :key="row.notification.metadata.name"
                     :ref="measureElement"
+                    :aria-current="
+                      !isSelectMode &&
+                      selectedNotificationName ===
+                        row.notification.metadata.name
+                        ? 'true'
+                        : undefined
+                    "
                     :data-index="row.index"
                     class="absolute top-0 left-0 w-full"
                     :class="{ 'border-border border-t': row.index > 0 }"

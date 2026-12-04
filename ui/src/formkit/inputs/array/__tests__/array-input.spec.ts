@@ -166,7 +166,7 @@ describe("array input", () => {
     expect(wrapper.find(".v-accordion").exists()).toBe(false);
     expect(wrapper.findComponent(ArrayFormModal).exists()).toBe(false);
 
-    await wrapper.get(".group\\/item").trigger("click");
+    await wrapper.get(".group\\/item button").trigger("click");
     await settle();
 
     expect(wrapper.findComponent(ArrayFormModal).exists()).toBe(true);
@@ -179,7 +179,7 @@ describe("array input", () => {
     });
     await settle();
 
-    await wrapper.get(".group\\/item").trigger("click");
+    await wrapper.get(".group\\/item button").trigger("click");
     await settle();
 
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
