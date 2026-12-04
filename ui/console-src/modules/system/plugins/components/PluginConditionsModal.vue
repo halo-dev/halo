@@ -22,61 +22,61 @@ const modal = ref();
     layer-closable
     @close="emit('close')"
   >
-    <table class="min-w-full divide-y divide-gray-100">
-      <thead class="bg-gray-50">
+    <table class="divide-border min-w-full divide-y">
+      <thead class="bg-surface-subtle">
         <tr>
           <th
-            class="px-4 py-3 text-left text-sm font-semibold text-gray-900 sm:w-96"
+            class="text-foreground px-4 py-3 text-left text-sm font-semibold sm:w-96"
             scope="col"
           >
             {{ $t("core.plugin.conditions_modal.fields.type") }}
           </th>
           <th
             scope="col"
-            class="px-4 py-3 text-left text-sm font-semibold text-gray-900"
+            class="text-foreground px-4 py-3 text-left text-sm font-semibold"
           >
             {{ $t("core.plugin.conditions_modal.fields.status") }}
           </th>
           <th
             scope="col"
-            class="px-4 py-3 text-left text-sm font-semibold text-gray-900"
+            class="text-foreground px-4 py-3 text-left text-sm font-semibold"
           >
             {{ $t("core.plugin.conditions_modal.fields.reason") }}
           </th>
           <th
             scope="col"
-            class="px-4 py-3 text-left text-sm font-semibold text-gray-900"
+            class="text-foreground px-4 py-3 text-left text-sm font-semibold"
           >
             {{ $t("core.plugin.conditions_modal.fields.message") }}
           </th>
           <th
             scope="col"
-            class="px-4 py-3 text-left text-sm font-semibold text-gray-900"
+            class="text-foreground px-4 py-3 text-left text-sm font-semibold"
           >
             {{ $t("core.plugin.conditions_modal.fields.last_transition_time") }}
           </th>
         </tr>
       </thead>
-      <tbody class="bg-surface divide-y divide-gray-100">
+      <tbody class="bg-surface divide-border divide-y">
         <tr
           v-for="(condition, index) in plugin?.status?.conditions"
           :key="index"
         >
-          <td class="px-4 py-3 text-sm whitespace-nowrap text-gray-900">
+          <td class="text-foreground px-4 py-3 text-sm whitespace-nowrap">
             {{ condition.type }}
           </td>
-          <td class="px-4 py-3 text-sm whitespace-nowrap text-gray-500">
+          <td class="text-foreground-muted px-4 py-3 text-sm whitespace-nowrap">
             {{ condition.status }}
           </td>
-          <td class="px-4 py-3 text-sm whitespace-nowrap text-gray-500">
+          <td class="text-foreground-muted px-4 py-3 text-sm whitespace-nowrap">
             {{ condition.reason || "-" }}
           </td>
-          <td class="px-4 py-3 text-sm whitespace-nowrap text-gray-500">
+          <td class="text-foreground-muted px-4 py-3 text-sm whitespace-nowrap">
             <pre>{{ condition.message || "-" }}</pre>
           </td>
           <td
             v-tooltip="utils.date.format(condition.lastTransitionTime)"
-            class="px-4 py-3 text-sm whitespace-nowrap text-gray-500"
+            class="text-foreground-muted px-4 py-3 text-sm whitespace-nowrap"
           >
             {{ utils.date.timeAgo(condition.lastTransitionTime) }}
           </td>

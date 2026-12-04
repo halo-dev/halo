@@ -38,7 +38,7 @@ const showExternalUrlForm = ref(false);
         {{ $t("core.overview.fields_values.external_url.not_setup") }}
       </span>
       <IconRiPencilFill
-        class="cursor-pointer text-sm text-gray-600 hover:text-gray-900"
+        class="text-foreground-muted hover:text-foreground cursor-pointer text-sm"
         @click="showExternalUrlForm = true"
       />
     </div>

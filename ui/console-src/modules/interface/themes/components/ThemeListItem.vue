@@ -157,7 +157,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
         <div class="aspect-[16/9]">
           <div
             v-if="screenshot"
-            class="h-full w-full overflow-hidden rounded-sm bg-gray-100"
+            class="bg-surface-muted h-full w-full overflow-hidden rounded-sm"
           >
             <img
               class="h-full w-full object-cover"
@@ -193,12 +193,12 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="inline-flex items-center gap-2">
             <div
-              class="text-foreground relative block cursor-pointer text-sm font-medium transition-all hover:text-gray-600 hover:underline sm:text-base"
+              class="text-foreground hover:text-foreground-secondary relative block cursor-pointer text-sm font-medium transition-all hover:underline sm:text-base"
               @click="emit('select', theme)"
             >
               {{ theme.spec.displayName }}
             </div>
-            <span class="text-xs text-gray-500 sm:text-sm">
+            <span class="text-foreground-muted text-xs sm:text-sm">
               {{ theme.spec.version }}
             </span>
             <VTag v-if="isActivated" color="primary">
@@ -221,7 +221,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
           </div>
         </div>
         <p
-          class="mt-2 line-clamp-1 text-xs font-normal text-gray-500 sm:text-sm"
+          class="text-foreground-muted mt-2 line-clamp-1 text-xs font-normal sm:text-sm"
         >
           {{ theme.spec.description }}
         </p>
@@ -232,13 +232,13 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
         <div v-if="theme.spec.author" class="inline-flex items-center gap-1.5">
           <a
             v-if="theme.spec.author.website"
-            class="text-xs text-gray-700 hover:text-gray-900"
+            class="text-foreground-secondary hover:text-foreground text-xs"
             :href="theme.spec.author.website"
             target="_blank"
           >
             {{ theme.spec.author.name }}
           </a>
-          <span v-else class="text-xs text-gray-700">
+          <span v-else class="text-foreground-secondary text-xs">
             {{ theme.spec.author.name }}
           </span>
         </div>

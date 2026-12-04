@@ -56,7 +56,7 @@ function shouldShowPrimaryTag(menu?: Menu) {
   <VDropdown popper-class="w-72">
     <button
       type="button"
-      class="group rounded-base focus-visible:ring-ring -ml-control-x-md h-control-md px-control-x-md flex max-w-full min-w-0 cursor-pointer items-center gap-2 text-left transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:outline-hidden"
+      class="group rounded-base focus-visible:ring-ring -ml-control-x-md h-control-md px-control-x-md hover:bg-surface-muted flex max-w-full min-w-0 cursor-pointer items-center gap-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
       :aria-label="
         $t('core.menu.switcher.label', {
           name:
@@ -65,7 +65,9 @@ function shouldShowPrimaryTag(menu?: Menu) {
         })
       "
     >
-      <span class="text-control-xl min-w-0 truncate font-medium text-gray-900">
+      <span
+        class="text-control-xl text-foreground min-w-0 truncate font-medium"
+      >
         {{
           selectedMenu?.spec.displayName || $t("core.menu.switcher.placeholder")
         }}
@@ -78,7 +80,7 @@ function shouldShowPrimaryTag(menu?: Menu) {
       </VTag>
       <span
         v-if="selectedMenu"
-        class="hidden shrink-0 text-xs text-gray-500 sm:inline"
+        class="text-foreground-muted hidden shrink-0 text-xs sm:inline"
       >
         {{
           $t("core.menu.list.fields.items_count", {
@@ -88,7 +90,7 @@ function shouldShowPrimaryTag(menu?: Menu) {
       </span>
       <span
         v-if="selectedMenu"
-        class="shrink-0 text-xs text-gray-500 sm:hidden"
+        class="text-foreground-muted shrink-0 text-xs sm:hidden"
       >
         {{
           $t("core.menu.switcher.items_count", {
@@ -97,7 +99,7 @@ function shouldShowPrimaryTag(menu?: Menu) {
         }}
       </span>
       <IconArrowDownLine
-        class="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:text-gray-600"
+        class="text-foreground-subtle group-hover:text-foreground-secondary h-4 w-4 shrink-0 transition-transform"
       />
     </button>
 
@@ -130,7 +132,7 @@ function shouldShowPrimaryTag(menu?: Menu) {
             state="warning"
             animate
           />
-          <span v-else class="text-xs whitespace-nowrap text-gray-500">
+          <span v-else class="text-foreground-muted text-xs whitespace-nowrap">
             {{
               $t("core.menu.list.fields.items_count", {
                 count: getMenuItemCount(menu),

@@ -21,7 +21,7 @@ const canViewRoles = computed(() =>
 );
 </script>
 <template>
-  <div class="border-t border-gray-100">
+  <div class="border-border border-t">
     <VDescription>
       <VDescriptionItem
         :label="$t('core.user.detail.fields.display_name')"
@@ -44,12 +44,12 @@ const canViewRoles = computed(() =>
           <RiVerifiedBadgeLine
             v-if="user?.user.spec.emailVerified"
             v-tooltip="$t('core.user.detail.fields.email_verified.tooltip')"
-            class="text-xs text-blue-600"
+            class="text-primary-strong text-xs"
           />
           <IconInformation
             v-else
             v-tooltip="$t('core.user.detail.fields.email_not_verified.tooltip')"
-            class="text-xs text-red-500"
+            class="text-danger-strong text-xs"
           />
         </div>
         <span v-else>
