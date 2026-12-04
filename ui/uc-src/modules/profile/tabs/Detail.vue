@@ -21,7 +21,7 @@ const { currentUser } = storeToRefs(stores.currentUser());
 const emailVerifyModal = ref(false);
 </script>
 <template>
-  <div class="border-t border-gray-100">
+  <div class="border-border border-t">
     <VDescription>
       <VDescriptionItem
         :label="$t('core.uc_profile.detail.fields.display_name')"
@@ -60,7 +60,7 @@ const emailVerifyModal = ref(false);
               <RiVerifiedBadgeLine
                 v-if="currentUser.user.spec.emailVerified"
                 v-tooltip="$t('core.uc_profile.detail.email_verified.tooltip')"
-                class="text-xs text-blue-600"
+                class="text-primary-strong text-xs"
               />
             </div>
             <div v-if="!currentUser.user.spec.emailVerified" class="mt-3">

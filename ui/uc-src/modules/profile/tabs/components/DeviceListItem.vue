@@ -89,7 +89,7 @@ const detailModal = ref(false);
         <template #description>
           <span
             v-tooltip="utils.date.format(device.device.spec.lastAccessedTime)"
-            class="truncate text-xs text-gray-500 tabular-nums"
+            class="text-foreground-muted truncate text-xs tabular-nums"
           >
             {{
               $t("core.uc_profile.device.list.fields.last_accessed_time", {

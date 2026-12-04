@@ -772,7 +772,7 @@ function handleMarkAllAsRead() {
           >
             <div class="sticky top-0 z-10 flex-none">
               <div
-                class="flex items-center justify-start gap-2 border-b border-gray-100 px-4 py-2"
+                class="border-border flex items-center justify-start gap-2 border-b px-4 py-2"
               >
                 <!-- Normal mode actions -->
                 <template v-if="!isSelectMode">
@@ -819,7 +819,7 @@ function handleMarkAllAsRead() {
                     @click="handleDeleteNotifications"
                   >
                     <template #icon>
-                      <IconDeleteBin class="group-hover:text-red-600" />
+                      <IconDeleteBin class="group-hover:text-danger-strong" />
                     </template>
                   </VButton>
                 </template>
@@ -853,7 +853,7 @@ function handleMarkAllAsRead() {
                     @click="handleDeleteSelected"
                   >
                     <template #icon>
-                      <IconDeleteBin class="group-hover:text-red-600" />
+                      <IconDeleteBin class="group-hover:text-danger-strong" />
                     </template>
                   </VButton>
                   <VButton
@@ -904,9 +904,16 @@ function handleMarkAllAsRead() {
                     v-for="row in virtualRows"
                     :key="row.notification.metadata.name"
                     :ref="measureElement"
+                    :aria-current="
+                      !isSelectMode &&
+                      selectedNotificationName ===
+                        row.notification.metadata.name
+                        ? 'true'
+                        : undefined
+                    "
                     :data-index="row.index"
                     class="absolute top-0 left-0 w-full"
-                    :class="{ 'border-t border-gray-100': row.index > 0 }"
+                    :class="{ 'border-border border-t': row.index > 0 }"
                     :style="{ transform: `translateY(${row.start}px)` }"
                     @click="
                       handleItemClick(row.notification, row.index, $event)
@@ -922,6 +929,10 @@ function handleMarkAllAsRead() {
                       :is-select-mode="isSelectMode"
                       :is-checked="
                         selectedNames.has(row.notification.metadata.name)
+                      "
+                      @select="
+                        (notification, event) =>
+                          handleItemClick(notification, row.index, event)
                       "
                       @read="handleMarkAsRead"
                       @delete="handleDeleteNotification"

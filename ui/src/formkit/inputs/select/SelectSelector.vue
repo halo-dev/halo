@@ -5,6 +5,7 @@ import type { SelectOption } from "./types";
 
 const props = defineProps<{
   placeholder?: string;
+  label?: string;
   selectedOptions: SelectOption[];
   isDropdownVisible: boolean;
   searchable: boolean;
@@ -39,12 +40,16 @@ const showPlaceholder = computed(() => {
 </script>
 
 <template>
-  <SelectSearchInput :searchable="searchable" @search="handleSearch">
+  <SelectSearchInput
+    :searchable="searchable"
+    :aria-label="label"
+    @search="handleSearch"
+  >
     <template #placeholder>
       <span
         v-if="showPlaceholder"
         :class="{
-          'text-gray-400': isDropdownVisible || !selectLabel,
+          'text-foreground-muted': isDropdownVisible || !selectLabel,
         }"
       >
         {{ selectLabel || placeholder }}

@@ -241,7 +241,7 @@ function onUploaded(response: UppyUploadSuccessResponse) {
 }
 </script>
 <template>
-  <div class="mb-3 block w-full rounded bg-gray-50 px-3 py-2">
+  <div class="bg-surface-subtle mb-3 block w-full rounded-sm px-3 py-2">
     <div class="relative flex flex-col items-start sm:flex-row sm:items-center">
       <div class="flex w-full flex-1 items-center sm:w-auto">
         <SearchInput v-model="keyword" />
@@ -398,10 +398,14 @@ function onUploaded(response: UppyUploadSuccessResponse) {
           @click="handleSelect(attachment)"
         >
           <template #actions>
-            <IconEye
-              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 cursor-pointer text-white transition-all group-hover:block"
+            <button
+              :aria-label="$t('core.common.buttons.preview')"
+              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 items-center justify-center text-white transition-all group-focus-within:flex group-hover:flex"
+              type="button"
               @click.stop="handleOpenDetail(attachment)"
-            />
+            >
+              <IconEye aria-hidden="true" class="h-6 w-6" />
+            </button>
           </template>
         </AttachmentGridListItem>
       </div>

@@ -36,7 +36,7 @@ function onUpdate(value?: TimeValue) {
 }
 
 const segmentClasses =
-  "inline-flex min-w-5 items-center justify-center rounded px-0.5 text-center outline-hidden transition-colors focus:bg-primary/10 data-[disabled]:text-foreground-subtle";
+  "inline-flex min-w-5 items-center justify-center rounded-base px-0.5 text-center outline-hidden transition-colors focus:bg-primary/10 data-[disabled]:text-foreground-subtle";
 </script>
 
 <template>

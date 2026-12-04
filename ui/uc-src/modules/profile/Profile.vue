@@ -146,10 +146,10 @@ const activeTab = useRouteQuery<string>("tab", tabs.value[0].id, {
                 />
               </div>
               <div class="min-w-0">
-                <h1 class="truncate text-lg font-bold text-gray-900">
+                <h1 class="text-foreground truncate text-lg font-bold">
                   {{ currentUser?.user.spec.displayName }}
                 </h1>
-                <span class="block truncate text-sm text-gray-600">
+                <span class="text-foreground-secondary block truncate text-sm">
                   @{{ currentUser?.user.metadata.name }}
                 </span>
               </div>

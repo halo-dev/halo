@@ -77,9 +77,10 @@ const commentText = computed(() => {
         <a
           target="_blank"
           :href="externalUrl"
-          class="text-gray-600 opacity-0 transition-all group-hover:opacity-100 hover:text-gray-900"
+          :aria-label="$t('core.common.buttons.open_in_new_window')"
+          class="focus-visible:ring-ring text-foreground-muted hover:text-foreground rounded-sm opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
         >
-          <IconExternalLinkLine class="h-3.5 w-3.5" />
+          <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
         </a>
       </VSpace>
     </template>
@@ -88,7 +89,7 @@ const commentText = computed(() => {
         <VSpace wrap :spacing="[10, 4]">
           <p
             v-if="post.categories.length"
-            class="inline-flex flex-wrap gap-1 text-xs text-gray-500"
+            class="text-foreground-muted inline-flex flex-wrap gap-1 text-xs"
           >
             {{ $t("core.post.list.fields.categories") }}
             <a
@@ -97,25 +98,29 @@ const commentText = computed(() => {
               :href="category.status?.permalink"
               :title="category.status?.permalink"
               target="_blank"
-              class="cursor-pointer hover:text-gray-900"
+              class="hover:text-foreground cursor-pointer"
             >
               {{ category.spec.displayName }}
             </a>
           </p>
-          <span class="text-xs text-gray-500">
+          <span class="text-foreground-muted text-xs">
             {{
               $t("core.post.list.fields.visits", {
                 visits: post.stats.visit,
               })
             }}
           </span>
-          <span
-            class="cursor-pointer text-xs text-gray-500 hover:text-gray-900 hover:underline"
+          <button
+            type="button"
+            class="text-foreground-muted hover:text-foreground cursor-pointer text-xs hover:underline"
             @click="commentListVisible = true"
           >
             {{ commentText }}
-          </span>
-          <span v-if="post.post.spec.pinned" class="text-xs text-gray-500">
+          </button>
+          <span
+            v-if="post.post.spec.pinned"
+            class="text-foreground-muted text-xs"
+          >
             {{ $t("core.post.list.fields.pinned") }}
           </span>
         </VSpace>

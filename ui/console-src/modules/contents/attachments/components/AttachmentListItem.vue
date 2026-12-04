@@ -136,6 +136,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Attachment>(
     >
       <input
         :checked="selectedAttachmentNames.has(attachment.metadata.name)"
+        :aria-label="attachment.spec.displayName"
         type="checkbox"
         @click="emit('select', attachment)"
       />
@@ -161,10 +162,10 @@ const { data: operationItems } = useOperationItemExtensionPoint<Attachment>(
       >
         <template #description>
           <VSpace>
-            <span class="text-xs text-gray-500">
+            <span class="text-foreground-muted text-xs">
               {{ attachment.spec.mediaType }}
             </span>
-            <span class="text-xs text-gray-500">
+            <span class="text-foreground-muted text-xs">
               {{ prettyBytes(attachment.spec.size || 0) }}
             </span>
           </VSpace>
@@ -182,7 +183,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Attachment>(
                 name: attachment.spec.ownerName,
               },
             }"
-            class="text-xs text-gray-500"
+            class="text-foreground-muted text-xs"
             :class="{
               'pointer-events-none': !utils.permission.has([
                 'system:users:view',
@@ -204,7 +205,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Attachment>(
       </VEntityField>
       <VEntityField>
         <template #description>
-          <span class="truncate text-xs text-gray-500 tabular-nums">
+          <span class="text-foreground-muted truncate text-xs tabular-nums">
             {{ utils.date.format(attachment.metadata.creationTimestamp) }}
           </span>
         </template>

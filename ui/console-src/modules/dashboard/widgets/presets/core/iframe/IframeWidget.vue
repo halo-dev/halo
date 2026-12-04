@@ -22,7 +22,7 @@ defineProps<{
       v-if="!config.url"
       class="flex h-full w-full items-center justify-center"
     >
-      <span class="text-sm text-gray-600">
+      <span class="text-foreground-muted text-sm">
         {{ $t("core.dashboard.widgets.presets.iframe.empty.title") }}
       </span>
     </div>

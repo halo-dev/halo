@@ -161,29 +161,41 @@ const onEditingModalClose = () => {
 </script>
 
 <template>
-  <button
-    type="button"
-    class="border-border bg-surface inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-gray-50 hover:shadow-xs"
-    :class="{ '!bg-gray-100 shadow-xs': isSelected }"
+  <div
+    class="border-border bg-surface text-foreground hover:bg-surface-subtle inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium hover:shadow-xs"
+    :class="{ '!bg-surface-muted shadow-xs': isSelected }"
   >
-    <div class="inline-flex w-full flex-1 gap-x-2 text-left break-all">
-      <slot name="text">
-        {{ group?.spec.displayName }}
-      </slot>
-      <VStatusDot
-        v-if="group?.metadata.deletionTimestamp"
-        :label="$t('core.common.status.deleting')"
-        state="warning"
-        animate
-      />
-    </div>
+    <button
+      type="button"
+      :aria-pressed="group ? isSelected : undefined"
+      class="focus-visible:ring-ring inline-flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left focus-visible:ring-2 focus-visible:outline-hidden"
+    >
+      <span class="inline-flex w-full flex-1 gap-x-2 text-left break-all">
+        <slot name="text">
+          {{ group?.spec.displayName }}
+        </slot>
+        <VStatusDot
+          v-if="group?.metadata.deletionTimestamp"
+          :label="$t('core.common.status.deleting')"
+          state="warning"
+          animate
+        />
+      </span>
+    </button>
     <div class="flex-none">
       <HasPermission
         v-if="features.actions"
         :permissions="['system:attachments:manage']"
       >
         <VDropdown>
-          <IconMore @click.stop />
+          <button
+            type="button"
+            :aria-label="$t('core.common.buttons.more')"
+            class="text-foreground-muted hover:bg-surface-muted hover:text-foreground inline-flex items-center justify-center rounded-md p-1 transition-colors"
+            @click.stop
+          >
+            <IconMore />
+          </button>
           <template #popper>
             <VDropdownItem @click="editingModalVisible = true">
               {{ $t("core.attachment.group_list.operations.rename.button") }}
@@ -227,5 +239,5 @@ const onEditingModalClose = () => {
       :group="group"
       @close="onEditingModalClose"
     />
-  </button>
+  </div>
 </template>

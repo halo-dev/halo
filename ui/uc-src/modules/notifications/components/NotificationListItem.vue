@@ -21,6 +21,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   read: [notification: Notification];
   delete: [notification: Notification];
+  select: [notification: Notification, event: MouseEvent];
 }>();
 
 const content = computed(() => {
@@ -34,7 +35,7 @@ const content = computed(() => {
 <template>
   <div
     class="group relative flex cursor-pointer flex-col gap-2 p-4"
-    :class="{ 'bg-gray-50': isSelected || isChecked }"
+    :class="{ 'bg-surface-muted': isSelected || isChecked }"
   >
     <div
       v-if="isSelected || isChecked"
@@ -44,7 +45,7 @@ const content = computed(() => {
       <!-- Checkbox shown in batch select mode -->
       <div
         v-if="isSelectMode"
-        class="flex h-4 w-4 flex-none items-center justify-center rounded border transition-colors"
+        class="flex h-4 w-4 flex-none items-center justify-center rounded-sm border transition-colors"
         :class="
           isChecked
             ? 'border-primary bg-primary'
@@ -67,7 +68,13 @@ const content = computed(() => {
           />
         </svg>
       </div>
-      <div class="flex min-w-0 flex-1 items-center justify-between">
+      <button
+        type="button"
+        class="flex min-w-0 flex-1 items-center justify-between text-left"
+        :aria-current="!isSelectMode && isSelected ? 'true' : undefined"
+        :aria-pressed="isSelectMode ? isChecked : undefined"
+        @click.stop="emit('select', notification, $event)"
+      >
         <div
           class="truncate text-sm"
           :class="{ 'font-semibold': notification.spec?.unread }"
@@ -80,33 +87,38 @@ const content = computed(() => {
           state="warning"
           animate
         />
-      </div>
+      </button>
     </div>
     <div
       v-if="notification.spec?.htmlContent"
-      class="line-clamp-1 text-xs text-gray-600"
+      class="text-foreground-secondary line-clamp-1 text-xs"
     >
       {{ content }}
     </div>
     <div class="flex h-6 items-end justify-between">
-      <div class="text-xs text-gray-600">
+      <div class="text-foreground-muted text-xs">
         {{ utils.date.timeAgo(notification.metadata.creationTimestamp) }}
       </div>
       <!-- Action buttons: hidden in batch select mode -->
-      <div v-if="!isSelectMode" class="hidden space-x-2 group-hover:block">
-        <span
+      <div
+        v-if="!isSelectMode"
+        class="pointer-events-none space-x-2 opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+      >
+        <button
           v-if="notification.spec?.unread"
-          class="text-sm text-gray-600 hover:text-gray-900"
+          class="text-foreground-secondary hover:text-foreground text-sm"
+          type="button"
           @click.stop="emit('read', notification)"
         >
           {{ $t("core.uc_notification.operations.mark_as_read.button") }}
-        </span>
-        <span
-          class="text-sm text-red-600 hover:text-red-700"
+        </button>
+        <button
+          class="text-danger-strong hover:text-danger text-sm"
+          type="button"
           @click.stop="emit('delete', notification)"
         >
           {{ $t("core.common.buttons.delete") }}
-        </span>
+        </button>
       </div>
     </div>
   </div>

@@ -26,9 +26,11 @@ const meta: Meta<typeof VTabbar> = {
       <div class="max-w-2xl">
         <VTabbar
           v-model:activeId="activeId"
+          :centered="args.centered"
           :direction="args.direction"
           :flush="args.flush"
           :items="items"
+          :stretch="args.stretch"
           :variant="args.variant"
           :size="args.size"
         />
@@ -54,10 +56,18 @@ const meta: Meta<typeof VTabbar> = {
       control: { type: "select" },
       options: ["xs", "sm", "md", "lg", "xl"],
     },
+    centered: {
+      control: "boolean",
+    },
+    stretch: {
+      control: "boolean",
+    },
   },
   args: {
+    centered: false,
     direction: "row",
     flush: false,
+    stretch: false,
     variant: "default",
     size: "md",
   },
@@ -151,6 +161,18 @@ export const FlushCardHeader: Story = {
 export const Pills: Story = {
   args: {
     variant: "pills",
+  },
+};
+
+export const Centered: Story = {
+  args: {
+    centered: true,
+  },
+};
+
+export const Stretch: Story = {
+  args: {
+    stretch: true,
   },
 };
 

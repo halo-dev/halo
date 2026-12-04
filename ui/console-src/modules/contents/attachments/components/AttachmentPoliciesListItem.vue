@@ -108,7 +108,9 @@ const isSystemProtection = computed(() => {
       </VEntityField>
       <VEntityField v-if="isHidden">
         <template #description>
-          <IconEyeOff class="text-sm transition-all hover:text-blue-600" />
+          <IconEyeOff
+            class="hover:text-primary-strong text-sm transition-all"
+          />
         </template>
       </VEntityField>
       <VEntityField v-if="policy.metadata.deletionTimestamp">
@@ -122,7 +124,7 @@ const isSystemProtection = computed(() => {
       </VEntityField>
       <VEntityField>
         <template #description>
-          <span class="truncate text-xs text-gray-500 tabular-nums">
+          <span class="text-foreground-muted truncate text-xs tabular-nums">
             {{ utils.date.format(policy.metadata.creationTimestamp) }}
           </span>
         </template>

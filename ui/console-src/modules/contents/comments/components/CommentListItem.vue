@@ -357,13 +357,13 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
               <VTag v-if="comment.comment.spec.hidden">
                 {{ $t("core.comment.list.fields.private") }}
               </VTag>
-              <span class="text-sm whitespace-nowrap text-gray-900">
+              <span class="text-foreground text-sm whitespace-nowrap">
                 {{ $t("core.comment.text.commented_on") }}
               </span>
               <RouterLink
                 v-tooltip="`${subjectRefResult.label}`"
                 :to="subjectRefResult.route || $route"
-                class="inline-block max-w-md truncate text-sm font-medium text-gray-900 hover:text-gray-600"
+                class="text-foreground hover:text-foreground-muted inline-block max-w-md truncate text-sm font-medium"
               >
                 {{ subjectRefResult.title }}
               </RouterLink>
@@ -371,17 +371,19 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                 v-if="comment.permalink || subjectRefResult.externalUrl"
                 :href="comment.permalink || subjectRefResult.externalUrl"
                 target="_blank"
-                class="invisible text-gray-600 group-hover:visible hover:text-gray-900"
+                :aria-label="$t('core.common.buttons.open_in_new_window')"
+                class="focus-visible:ring-ring text-foreground-muted hover:text-foreground rounded-sm opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
               >
-                <IconExternalLinkLine class="h-3.5 w-3.5" />
+                <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
               </a>
             </div>
             <CollapsibleCommentContent
               :content="comment?.comment?.spec.content"
             />
             <div class="flex items-center gap-3 text-xs">
-              <span
-                class="cursor-pointer text-gray-700 select-none hover:text-gray-900"
+              <button
+                type="button"
+                class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
                 @click="handleToggleShowReplies"
               >
                 {{
@@ -389,10 +391,11 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                     count: comment?.comment?.status?.replyCount || 0,
                   })
                 }}
-              </span>
-              <span
+              </button>
+              <button
                 v-if="pendingReplyCount > 0"
-                class="cursor-pointer text-gray-700 select-none hover:text-gray-900"
+                type="button"
+                class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
                 @click="handleToggleShowReplies"
               >
                 {{
@@ -400,7 +403,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                     count: pendingReplyCount,
                   })
                 }}
-              </span>
+              </button>
               <VStatusDot
                 v-show="(comment?.comment?.status?.unreadReplyCount || 0) > 0"
                 :label="$t('core.comment.list.fields.has_new_replies')"
@@ -408,12 +411,13 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
                 animate
               />
               <HasPermission :permissions="['system:comments:manage']">
-                <span
-                  class="cursor-pointer text-gray-700 select-none hover:text-gray-900"
+                <button
+                  type="button"
+                  class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
                   @click="replyModal = true"
                 >
                   {{ $t("core.comment.operations.reply.button") }}
-                </span>
+                </button>
               </HasPermission>
             </div>
           </div>

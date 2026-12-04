@@ -256,7 +256,9 @@ useQuery({
                 <template #end>
                   <VEntityField v-if="backupFile.lastModifiedTime">
                     <template #description>
-                      <span class="truncate text-xs text-gray-500 tabular-nums">
+                      <span
+                        class="text-foreground-muted truncate text-xs tabular-nums"
+                      >
                         {{ utils.date.format(backupFile.lastModifiedTime) }}
                       </span>
                     </template>
@@ -299,7 +301,7 @@ useQuery({
 
   <div v-else class="flex h-72 flex-col items-center justify-center">
     <VLoading />
-    <div class="text-xs text-gray-600">
+    <div class="text-foreground-secondary text-xs">
       {{ $t("core.backup.restore.tips.complete") }}
     </div>
   </div>
@@ -310,7 +312,7 @@ useQuery({
     :title="$t('core.backup.operations.restore_by_backup.title')"
     @close="restoreTarget = undefined"
   >
-    <p class="mb-4 text-sm text-gray-600">
+    <p class="text-foreground-secondary mb-4 text-sm">
       {{
         $t("core.backup.operations.restore_by_backup.description", {
           filename: restoreTarget.filename,

@@ -3,6 +3,7 @@ import {
   IconErrorWarning,
   IconRefreshLine,
   IconSearch,
+  VButton,
 } from "@halo-dev/components";
 import {
   ComboboxContent,
@@ -200,7 +201,7 @@ onBeforeUnmount(() => {
               role="status"
             />
             <kbd
-              class="border-border bg-surface text-foreground-subtle hidden flex-none rounded border px-1.5 py-0.5 text-[10px] shadow-xs sm:inline-flex"
+              class="border-border bg-surface text-foreground-subtle hidden flex-none rounded-sm border px-1.5 py-0.5 text-[10px] shadow-xs sm:inline-flex"
             >
               esc
             </kbd>
@@ -295,16 +296,17 @@ onBeforeUnmount(() => {
                     >
                       {{ section.label }}
                     </ComboboxLabel>
-                    <button
-                      v-if="section.action"
-                      type="button"
-                      tabindex="-1"
-                      class="text-foreground-subtle hover:bg-surface-muted hover:text-foreground rounded-sm px-1.5 py-0.5 text-[11px] transition-colors"
-                      @click.stop="section.action.onSelect"
-                      @pointerdown.prevent.stop
-                    >
-                      {{ section.action.label }}
-                    </button>
+                    <span v-if="section.action" class="contents" @click.stop>
+                      <VButton
+                        size="sm"
+                        variant="ghost"
+                        tabindex="-1"
+                        @click="section.action.onSelect"
+                        @pointerdown.prevent.stop
+                      >
+                        {{ section.action.label }}
+                      </VButton>
+                    </span>
                   </div>
 
                   <CommandPaletteItem
@@ -348,12 +350,12 @@ onBeforeUnmount(() => {
               <span v-if="hasResults" class="inline-flex items-center gap-1">
                 {{ t("core.components.global_search.buttons.select") }}
                 <kbd
-                  class="border-border bg-surface text-foreground-muted inline-flex h-5 min-w-5 items-center justify-center rounded border px-1 text-[10px] shadow-xs"
+                  class="border-border bg-surface text-foreground-muted inline-flex h-5 min-w-5 items-center justify-center rounded-sm border px-1 text-[10px] shadow-xs"
                 >
                   ↑
                 </kbd>
                 <kbd
-                  class="border-border bg-surface text-foreground-muted inline-flex h-5 min-w-5 items-center justify-center rounded border px-1 text-[10px] shadow-xs"
+                  class="border-border bg-surface text-foreground-muted inline-flex h-5 min-w-5 items-center justify-center rounded-sm border px-1 text-[10px] shadow-xs"
                 >
                   ↓
                 </kbd>
@@ -361,7 +363,7 @@ onBeforeUnmount(() => {
               <span v-if="hasResults" class="inline-flex items-center gap-1">
                 {{ t("core.common.buttons.confirm") }}
                 <kbd
-                  class="border-border bg-surface text-foreground-muted inline-flex h-5 min-w-5 items-center justify-center rounded border px-1 text-[10px] shadow-xs"
+                  class="border-border bg-surface text-foreground-muted inline-flex h-5 min-w-5 items-center justify-center rounded-sm border px-1 text-[10px] shadow-xs"
                 >
                   ↵
                 </kbd>
@@ -369,7 +371,7 @@ onBeforeUnmount(() => {
               <span class="inline-flex items-center gap-1">
                 {{ t("core.common.buttons.close") }}
                 <kbd
-                  class="border-border bg-surface text-foreground-muted inline-flex h-5 min-w-5 items-center justify-center rounded border px-1 text-[10px] shadow-xs"
+                  class="border-border bg-surface text-foreground-muted inline-flex h-5 min-w-5 items-center justify-center rounded-sm border px-1 text-[10px] shadow-xs"
                 >
                   esc
                 </kbd>

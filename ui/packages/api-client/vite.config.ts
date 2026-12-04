@@ -18,7 +18,7 @@ const sharedConfig: UserConfig = {
   tsconfig: "./tsconfig.json",
   exports: true,
   dts: {
-    tsgo: true,
+    generator: "tsc",
   },
 };
 

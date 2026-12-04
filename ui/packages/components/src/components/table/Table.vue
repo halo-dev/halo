@@ -667,11 +667,11 @@ function getPinBorderClass(column: Column<VTableFeatures, TData>) {
   const pinned = column.getIsPinned();
 
   if (pinned === "start") {
-    return "border-r border-gray-100";
+    return "border-r border-border";
   }
 
   if (pinned === "end") {
-    return "border-l border-gray-100";
+    return "border-l border-border";
   }
 
   return undefined;
@@ -752,7 +752,7 @@ function getSortIcon(sorted: SortDirection | false): Component {
 function getSortIconClass(sorted: SortDirection | false) {
   return [
     "h-4 w-4 shrink-0 transition-colors",
-    sorted ? "text-gray-900" : "text-gray-400",
+    sorted ? "text-foreground" : "text-foreground-subtle",
   ];
 }
 
@@ -778,7 +778,7 @@ defineExpose({
     >
       <caption
         v-if="caption || $slots.caption"
-        class="px-4 py-3 text-left text-sm text-gray-500"
+        class="text-foreground-muted px-4 py-3 text-left text-sm"
       >
         <slot name="caption">{{ caption }}</slot>
       </caption>
@@ -790,7 +790,7 @@ defineExpose({
         />
       </colgroup>
       <thead
-        class="bg-gray-50"
+        class="bg-surface-subtle"
         :class="[ui.thead, sticky ? 'sticky top-0 z-10' : undefined]"
       >
         <tr v-for="headerGroup in headerGroups" :key="headerGroup.id">
@@ -803,10 +803,12 @@ defineExpose({
               :aria-sort="getAriaSort(header)"
               :style="getHeaderStyle(header)"
               :class="[
-                'relative px-4 py-3 text-sm font-semibold whitespace-nowrap text-gray-900',
+                'text-foreground relative px-4 py-3 text-sm font-semibold whitespace-nowrap',
                 getAlignClass(header.column.columnDef.meta),
                 header.column.columnDef.meta?.thClass,
-                header.column.getIsPinned() ? 'z-20 bg-gray-50' : undefined,
+                header.column.getIsPinned()
+                  ? 'bg-surface-subtle z-20'
+                  : undefined,
                 getPinBorderClass(header.column),
                 ui.th,
               ]"
@@ -942,12 +944,12 @@ defineExpose({
           </template>
         </tr>
       </thead>
-      <tbody class="bg-surface divide-y divide-gray-100" :class="ui.tbody">
+      <tbody class="bg-surface divide-border divide-y" :class="ui.tbody">
         <template v-if="rows.length === 0">
           <tr>
             <td
               :colspan="visibleColumnCount"
-              class="px-4 py-8 text-center text-sm text-gray-500"
+              class="text-foreground-muted px-4 py-8 text-center text-sm"
               :class="[ui.td, loading ? ui.loading : ui.empty]"
             >
               <slot v-if="loading" name="loading">
@@ -974,7 +976,9 @@ defineExpose({
             <tr
               class="group"
               :class="[
-                row.getIsSelected() ? 'bg-gray-100' : 'hover:bg-gray-50',
+                row.getIsSelected()
+                  ? 'bg-surface-muted'
+                  : 'hover:bg-surface-subtle',
                 ui.tr,
               ]"
               @click="onRowClick($event, row.original)"
@@ -984,15 +988,15 @@ defineExpose({
                 :key="cell.id"
                 :style="getColumnStyle(cell.column)"
                 :class="[
-                  'px-4 py-3 align-middle text-sm whitespace-nowrap text-gray-500',
+                  'text-foreground-muted px-4 py-3 align-middle text-sm whitespace-nowrap',
                   getAlignClass(cell.column.columnDef.meta),
                   cell.column.columnDef.meta?.tdClass,
                   cell.column.getIsPinned()
                     ? [
                         'sticky z-[1]',
                         row.getIsSelected()
-                          ? 'bg-gray-100'
-                          : 'bg-surface group-hover:bg-gray-50',
+                          ? 'bg-surface-muted'
+                          : 'bg-surface group-hover:bg-surface-subtle',
                       ]
                     : undefined,
                   getPinBorderClass(cell.column),
@@ -1018,7 +1022,7 @@ defineExpose({
             >
               <td
                 :colspan="visibleColumnCount"
-                class="bg-gray-50 px-4 py-4 align-top text-sm text-gray-500"
+                class="bg-surface-subtle text-foreground-muted px-4 py-4 align-top text-sm"
                 :class="ui.td"
               >
                 <slot name="expanded" :row="row" :table="table" />

@@ -131,7 +131,7 @@ watch(
   <div class="flex w-full justify-end sm:max-w-lg">
     <VPopover v-model:open="emojiPickerOpen" content-class="!p-0">
       <IconMotionLine
-        class="h-5 w-5 cursor-pointer text-gray-500 transition-all hover:text-gray-900"
+        class="text-foreground-muted hover:text-foreground h-5 w-5 cursor-pointer transition-all"
       />
       <template #content>
         <div ref="emojiPickerRef"></div>

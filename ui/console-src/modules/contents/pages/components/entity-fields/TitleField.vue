@@ -76,28 +76,30 @@ const commentText = computed(() => {
         <a
           target="_blank"
           :href="externalUrl"
-          class="text-gray-600 opacity-0 transition-all group-hover:opacity-100 hover:text-gray-900"
+          :aria-label="$t('core.common.buttons.open_in_new_window')"
+          class="focus-visible:ring-ring text-foreground-muted hover:text-foreground rounded-sm opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
         >
-          <IconExternalLinkLine class="h-3.5 w-3.5" />
+          <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
         </a>
       </VSpace>
     </template>
     <template #description>
       <div class="flex w-full flex-col gap-1">
         <VSpace class="w-full">
-          <span class="text-xs text-gray-500">
+          <span class="text-foreground-muted text-xs">
             {{
               $t("core.page.list.fields.visits", {
                 visits: singlePage.stats.visit || 0,
               })
             }}
           </span>
-          <span
-            class="cursor-pointer text-xs text-gray-500 hover:text-gray-900 hover:underline"
+          <button
+            type="button"
+            class="text-foreground-muted hover:text-foreground cursor-pointer text-xs hover:underline"
             @click="commentListVisible = true"
           >
             {{ commentText }}
-          </span>
+          </button>
         </VSpace>
       </div>
 

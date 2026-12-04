@@ -190,6 +190,21 @@ describe("Tabs", () => {
     expect(wrapper.get(".tabbar-wrapper").classes()).toContain("is-flush");
   });
 
+  it("passes the centered and stretch props through to the tab bar", () => {
+    const wrapper = mount(VTabs, {
+      props: { activeId: "basic", centered: true, stretch: true },
+      slots: {
+        default: () => [
+          h(VTabItem, { id: "basic", label: "Basic" }, () => "Basic panel"),
+        ],
+      },
+    });
+
+    const tabbar = wrapper.get(".tabbar-wrapper");
+    expect(tabbar.classes()).toContain("is-centered");
+    expect(tabbar.classes()).toContain("is-stretch");
+  });
+
   it("resolves the tab bar variant from variant or the deprecated type prop", () => {
     const mountTabs = (props: { type?: TabsType; variant?: TabsVariant }) =>
       mount(VTabs, {

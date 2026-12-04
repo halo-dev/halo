@@ -28,7 +28,7 @@
   pointer-events: none;
 
   .v-popper__inner {
-    border-radius: 6px;
+    border-radius: var(--ui-radius-md);
     background: var(--ui-color-inverse);
     padding: 7px 12px 6px;
     color: var(--ui-color-foreground-inverse);
@@ -44,7 +44,7 @@
 
   .v-popper__inner {
     border: 1px solid var(--ui-color-border);
-    border-radius: 6px;
+    border-radius: var(--ui-radius-md);
     background: var(--ui-color-surface-elevated);
     color: var(--ui-color-foreground);
     box-shadow: var(--ui-shadow-lg);

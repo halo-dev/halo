@@ -149,7 +149,7 @@ const formats = computed(
       <div
         class="hover:border-primary flex w-full cursor-pointer items-center justify-between space-x-3 rounded-sm border p-3"
       >
-        <div class="flex flex-1 flex-col space-y-2 text-xs text-gray-900">
+        <div class="text-foreground flex flex-1 flex-col space-y-2 text-xs">
           <span class="font-semibold">
             {{ format.label }}
           </span>

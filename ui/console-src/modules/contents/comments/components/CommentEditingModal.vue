@@ -134,7 +134,11 @@ async function handleSubmit() {
         auto-focus
         @update="content = $event.content"
       />
-      <p v-if="errorMessage" role="alert" class="mt-3 text-sm text-red-500">
+      <p
+        v-if="errorMessage"
+        role="alert"
+        class="text-danger-strong mt-3 text-sm"
+      >
         {{ errorMessage }}
       </p>
     </div>

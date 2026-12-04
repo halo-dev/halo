@@ -108,6 +108,18 @@ describe("PageHeader", () => {
     expect(wrapper.classes()).toContain("page-header--stuck");
   });
 
+  it("is bordered by default and can opt out", () => {
+    const bordered = mount(VPageHeader, {
+      props: { title: "Posts" },
+    });
+    expect(bordered.classes()).toContain("page-header--bordered");
+
+    const plain = mount(VPageHeader, {
+      props: { title: "Posts", bordered: false },
+    });
+    expect(plain.classes()).not.toContain("page-header--bordered");
+  });
+
   it("allows the title to wrap when truncate is false", () => {
     const wrapper = mount(VPageHeader, {
       props: { title: "A very long title", truncate: false },

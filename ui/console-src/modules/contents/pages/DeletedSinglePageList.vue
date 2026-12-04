@@ -201,7 +201,7 @@ watch(
     <template #header>
       <VPageHeader :title="$t('core.deleted_page.title')">
         <template #icon>
-          <IconDeleteBin class="text-green-600" />
+          <IconDeleteBin class="text-success-strong" />
         </template>
         <template #actions>
           <VButton :route="{ name: 'SinglePages' }" size="sm">
@@ -328,14 +328,14 @@ watch(
               >
                 <template #description>
                   <VSpace>
-                    <span class="text-xs text-gray-500">
+                    <span class="text-foreground-muted text-xs">
                       {{
                         $t("core.page.list.fields.visits", {
                           visits: singlePage.stats.visit || 0,
                         })
                       }}
                     </span>
-                    <span class="text-xs text-gray-500">
+                    <span class="text-foreground-muted text-xs">
                       {{
                         $t("core.page.list.fields.comments", {
                           comments: singlePage.stats.totalComment || 0,

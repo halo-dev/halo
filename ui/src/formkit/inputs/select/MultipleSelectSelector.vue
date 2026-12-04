@@ -10,11 +10,13 @@ const props = withDefaults(
   defineProps<{
     sortable: boolean;
     placeholder?: string;
+    label?: string;
     selectedOptions: SelectOption[];
     searchable: boolean;
   }>(),
   {
     placeholder: "Select...",
+    label: undefined,
   }
 );
 
@@ -84,6 +86,7 @@ const handleFocusout = (event: FocusEvent) => {
         <MultipleSelectSearchInput
           ref="inputRef"
           :searchable="searchable"
+          :aria-label="label"
           @search="handleSearch"
           @keydown.backspace="handleSearchInputBackspace"
           @focusout="handleFocusout"
@@ -93,7 +96,7 @@ const handleFocusout = (event: FocusEvent) => {
           v-if="showPlaceholder"
           class="pointer-events-none absolute inset-y-0 left-0 w-full truncate text-sm"
         >
-          <span class="w-full text-gray-400">
+          <span class="text-foreground-muted w-full">
             {{ placeholder }}
           </span>
         </span>
