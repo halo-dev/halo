@@ -40,11 +40,11 @@ catalog:
   "@tiptap/suggestion": "3.35.0"
   "@tiptap/vue-3": "3.35.0"
   "@tiptap/y-tiptap": "^3.0.10"
-  "@vitest/ui": 5.1.1
+  "@vitest/ui": 5.1.2
   reka-ui: "2.12.0"
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
-  vite-plus: 1.8.0
-  vitest: 5.1.1
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
+  vitest: 5.1.2
 overrides:
   axios: ^1.20.0
   markdown-it: ^14.3.3
