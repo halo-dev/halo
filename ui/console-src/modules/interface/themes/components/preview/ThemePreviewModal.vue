@@ -245,9 +245,9 @@ const iframeClasses = computed(() => {
     return "w-full h-full";
   }
   if (deviceActiveId.value === "tablet") {
-    return "w-2/3 h-2/3 ring-2 rounded ring-gray-300";
+    return "w-2/3 h-2/3 ring-2 rounded-base ring-border";
   }
-  return "w-96 h-[50rem] ring-2 rounded ring-gray-300";
+  return "w-96 h-[50rem] ring-2 rounded-base ring-border";
 });
 </script>
 <template>
@@ -272,7 +272,7 @@ const iframeClasses = computed(() => {
           delay: 300,
         }"
         :aria-label="$t('core.theme.empty.actions.switch')"
-        :class="{ '!bg-gray-200': themesVisible }"
+        :class="{ '!bg-surface-muted': themesVisible }"
         variant="ghost"
         shape="circle"
         size="sm"
@@ -288,7 +288,7 @@ const iframeClasses = computed(() => {
           delay: 300,
         }"
         :aria-label="$t('core.theme.preview_model.actions.setting')"
-        :class="{ '!bg-gray-200': settingsVisible }"
+        :class="{ '!bg-surface-muted': settingsVisible }"
         variant="ghost"
         shape="circle"
         size="sm"
@@ -332,7 +332,7 @@ const iframeClasses = computed(() => {
       </VButton>
     </template>
     <div
-      class="flex h-full items-center justify-center divide-x divide-gray-100 transition-all"
+      class="divide-border flex h-full items-center justify-center divide-x transition-all"
     >
       <transition
         enter-active-class="transform transition ease-in-out duration-300"

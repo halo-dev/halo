@@ -27,16 +27,16 @@ function getMenuItemLabel(menuItem: MenuItem) {
   <li :id="`menu-item-parent-${menuItem.metadata.name}`">
     <button
       type="button"
-      class="flex w-full cursor-pointer items-center justify-between rounded p-2 text-left hover:bg-gray-100"
+      class="rounded-base hover:bg-surface-muted flex w-full cursor-pointer items-center justify-between p-2 text-left"
       :class="{
-        'bg-gray-100': selectedName === menuItem.metadata.name,
+        'bg-surface-muted': selectedName === menuItem.metadata.name,
       }"
       :aria-current="
         selectedName === menuItem.metadata.name ? 'true' : undefined
       "
       @click="emit('select', menuItem.metadata.name)"
     >
-      <span class="flex-1 truncate text-xs text-gray-700">
+      <span class="text-foreground-secondary flex-1 truncate text-xs">
         {{ getMenuItemLabel(menuItem) }}
       </span>
       <IconCheckboxCircle

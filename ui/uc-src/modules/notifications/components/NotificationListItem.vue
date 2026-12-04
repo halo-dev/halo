@@ -35,7 +35,7 @@ const content = computed(() => {
 <template>
   <div
     class="group relative flex cursor-pointer flex-col gap-2 p-4"
-    :class="{ 'bg-gray-50': isSelected || isChecked }"
+    :class="{ 'bg-surface-muted': isSelected || isChecked }"
   >
     <div
       v-if="isSelected || isChecked"
@@ -45,7 +45,7 @@ const content = computed(() => {
       <!-- Checkbox shown in batch select mode -->
       <div
         v-if="isSelectMode"
-        class="flex h-4 w-4 flex-none items-center justify-center rounded border transition-colors"
+        class="flex h-4 w-4 flex-none items-center justify-center rounded-sm border transition-colors"
         :class="
           isChecked
             ? 'border-primary bg-primary'
@@ -91,12 +91,12 @@ const content = computed(() => {
     </div>
     <div
       v-if="notification.spec?.htmlContent"
-      class="line-clamp-1 text-xs text-gray-600"
+      class="text-foreground-secondary line-clamp-1 text-xs"
     >
       {{ content }}
     </div>
     <div class="flex h-6 items-end justify-between">
-      <div class="text-xs text-gray-600">
+      <div class="text-foreground-muted text-xs">
         {{ utils.date.timeAgo(notification.metadata.creationTimestamp) }}
       </div>
       <!-- Action buttons: hidden in batch select mode -->
@@ -106,14 +106,14 @@ const content = computed(() => {
       >
         <button
           v-if="notification.spec?.unread"
-          class="text-sm text-gray-600 hover:text-gray-900"
+          class="text-foreground-secondary hover:text-foreground text-sm"
           type="button"
           @click.stop="emit('read', notification)"
         >
           {{ $t("core.uc_notification.operations.mark_as_read.button") }}
         </button>
         <button
-          class="text-sm text-red-600 hover:text-red-700"
+          class="text-danger-strong hover:text-danger text-sm"
           type="button"
           @click.stop="emit('delete', notification)"
         >

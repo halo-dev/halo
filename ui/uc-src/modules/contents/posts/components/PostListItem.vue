@@ -165,7 +165,7 @@ function handleDelete() {
               target="_blank"
               :href="externalUrl"
               :aria-label="$t('core.common.buttons.open_in_new_window')"
-              class="focus-visible:ring-ring rounded-sm text-gray-600 opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 hover:text-gray-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
+              class="focus-visible:ring-ring text-foreground-secondary hover:text-foreground rounded-sm opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
             >
               <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
             </a>
@@ -176,7 +176,7 @@ function handleDelete() {
             <VSpace wrap :spacing="[10, 4]">
               <p
                 v-if="post.categories.length"
-                class="inline-flex flex-wrap gap-1 text-xs text-gray-500"
+                class="text-foreground-muted inline-flex flex-wrap gap-1 text-xs"
               >
                 {{ $t("core.post.list.fields.categories") }}
                 <a
@@ -185,26 +185,29 @@ function handleDelete() {
                   :href="category.status?.permalink"
                   :title="category.status?.permalink"
                   target="_blank"
-                  class="cursor-pointer hover:text-gray-900"
+                  class="hover:text-foreground cursor-pointer"
                 >
                   {{ category.spec.displayName }}
                 </a>
               </p>
-              <span class="text-xs text-gray-500">
+              <span class="text-foreground-muted text-xs">
                 {{
                   $t("core.post.list.fields.visits", {
                     visits: post.stats.visit,
                   })
                 }}
               </span>
-              <span class="text-xs text-gray-500">
+              <span class="text-foreground-muted text-xs">
                 {{
                   $t("core.post.list.fields.comments", {
                     comments: post.stats.totalComment || 0,
                   })
                 }}
               </span>
-              <span v-if="post.post.spec.pinned" class="text-xs text-gray-500">
+              <span
+                v-if="post.post.spec.pinned"
+                class="text-foreground-muted text-xs"
+              >
                 {{ $t("core.post.list.fields.pinned") }}
               </span>
             </VSpace>
@@ -240,12 +243,12 @@ function handleDelete() {
           <IconEye
             v-if="post.post.spec.visible === 'PUBLIC'"
             v-tooltip="$t('core.post.filters.visible.items.public')"
-            class="cursor-pointer text-sm transition-all hover:text-blue-600"
+            class="hover:text-primary-strong cursor-pointer text-sm transition-all"
           />
           <IconEyeOff
             v-if="post.post.spec.visible === 'PRIVATE'"
             v-tooltip="$t('core.post.filters.visible.items.private')"
-            class="cursor-pointer text-sm transition-all hover:text-blue-600"
+            class="hover:text-primary-strong cursor-pointer text-sm transition-all"
           />
         </template>
       </VEntityField>
