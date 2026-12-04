@@ -1,9 +1,10 @@
 /*
  * Experimental Omarchy skin.
  *
- * Omarchy 4.5 on this machine runs the Tokyo Night palette with JetBrains
- * Mono and 8px window rounding. This file only overrides semantic design
- * tokens, so components keep their layout and state behavior.
+ * Omarchy 4.5 on this machine ships Tokyo Night (dark) and Lupine (light).
+ * Both variants use JetBrains Mono and square corners. This file only
+ * overrides semantic design tokens, so components keep their layout and
+ * state behavior.
  */
 
 @font-face {
@@ -84,6 +85,64 @@
     SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Mono CJK SC", monospace;
 }
 
+/*
+ * Lupine is Omarchy's built-in light theme. Its paper-like surfaces use a
+ * blue accent and the same monospace, square-corner treatment as Tokyo Night.
+ */
+:root[data-theme="light"][data-theme-style="omarchy"] {
+  color-scheme: light;
+
+  --ui-color-background: #fafafa; /* design-token-allow */
+  --ui-color-surface: #ffffff; /* design-token-allow */
+  --ui-color-surface-subtle: #f5f5f5; /* design-token-allow */
+  --ui-color-surface-muted: #ececec; /* design-token-allow */
+  --ui-color-surface-elevated: #ffffff; /* design-token-allow */
+  --ui-color-overlay: rgb(33 33 33 / 0.32); /* design-token-allow */
+  --ui-color-scrim: rgb(0 0 0 / 0.35); /* design-token-allow */
+  --ui-color-scrim-strong: rgb(0 0 0 / 0.55); /* design-token-allow */
+
+  --ui-color-foreground: #212121; /* design-token-allow */
+  --ui-color-foreground-secondary: #424242; /* design-token-allow */
+  --ui-color-foreground-muted: #757575; /* design-token-allow */
+  --ui-color-foreground-subtle: #9e9e9e; /* design-token-allow */
+  --ui-color-foreground-inverse: #fafafa; /* design-token-allow */
+  --ui-color-inverse: #212121; /* design-token-allow */
+
+  --ui-color-border: #dedede; /* design-token-allow */
+  --ui-color-border-strong: #d0d0d0; /* design-token-allow */
+  --ui-color-input: #d0d0d0; /* design-token-allow */
+
+  --ui-color-primary: #3264eb; /* design-token-allow */
+  --ui-color-primary-foreground: #ffffff; /* design-token-allow */
+  --ui-color-ring: #3264eb; /* design-token-allow */
+
+  --ui-color-neutral: #424242; /* design-token-allow */
+  --ui-color-neutral-foreground: #ffffff; /* design-token-allow */
+
+  --ui-color-danger: #c900c4; /* design-token-allow */
+  --ui-color-danger-foreground: #ffffff; /* design-token-allow */
+  --ui-color-success: #4a2fd0; /* design-token-allow */
+  --ui-color-success-foreground: #ffffff; /* design-token-allow */
+  --ui-color-warning: #026fde; /* design-token-allow */
+  --ui-color-warning-foreground: #ffffff; /* design-token-allow */
+  --ui-color-info: #0c67de; /* design-token-allow */
+  --ui-color-info-foreground: #ffffff; /* design-token-allow */
+
+  --ui-color-code-background: #f5f5f5; /* design-token-allow */
+  --ui-color-code-foreground: #212121; /* design-token-allow */
+  --ui-color-mix: #000000; /* design-token-allow */
+
+  --ui-radius: 0px;
+
+  --ui-font-sans:
+    "JetBrains Mono Omarchy", "JetBrainsMono Nerd Font", ui-monospace,
+    SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Mono CJK SC",
+    "Noto Sans SC", "PingFang SC", sans-serif;
+  --ui-font-mono:
+    "JetBrains Mono Omarchy", "JetBrainsMono Nerd Font", ui-monospace,
+    SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Mono CJK SC", monospace;
+}
+
 body {
   font-variant-ligatures: none;
 }
@@ -92,6 +151,6 @@ body {
  * The vendored markdown stylesheet binds its colors to semantic tokens but
  * keeps GitHub's hard-coded system font stack. Follow the skin typeface.
  */
-:root[data-theme="dark"][data-theme-style="omarchy"] .markdown-body {
+:root[data-theme-style="omarchy"] .markdown-body {
   font-family: var(--ui-font-sans);
 }

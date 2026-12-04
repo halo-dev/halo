@@ -1,6 +1,14 @@
 <!doctype html>
 <html data-theme="dark" data-theme-style="omarchy">
   <head>
+    <script>
+      (() => {
+        const theme = new URLSearchParams(window.location.search).get("theme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+        }
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta content="IE=edge" http-equiv="X-UA-Compatible" />
     <meta content="webkit" name="renderer" />
@@ -13,12 +21,16 @@
     <link href="/ui-assets/favicon.ico" rel="shortcut icon" type="image/x-icon" />
     <link href="/ui-assets/favicon.ico" rel="icon" type="image/x-icon" />
     <meta name="msapplication-TileColor" content="#da532c" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#1a1b26" />
     <style>
       body {
         height: 100%;
         background-color: #1a1b26;
+      }
+
+      html[data-theme="light"] body {
+        background-color: #fafafa;
       }
 
       #loader {
@@ -34,6 +46,11 @@
         width: 30px;
         height: 30px;
         animation: spin 0.6s linear infinite;
+      }
+
+      html[data-theme="light"] #loader {
+        border-color: #ececec;
+        border-top-color: #3264eb;
       }
 
       @keyframes spin {
