@@ -94,6 +94,80 @@ describe("Description", () => {
     );
   });
 
+  it("compensates for the item padding when spanning horizontal items", () => {
+    const wrapper = mountDescription(
+      { columns: 2, layout: "horizontal" },
+      { label: "Name", content: "Halo", span: 2 }
+    );
+    const item = wrapper.get(".description-item-wrapper");
+
+    expect(item.classes()).toContain("description-item--span-2");
+    expect((item.element as HTMLElement).style.gridTemplateColumns).toBe(
+      "calc(20% - 0.4 * var(--description-item-inline-padding)) minmax(0, 1fr)"
+    );
+  });
+
+  it("does not compensate for padding in a bordered description", () => {
+    const wrapper = mountDescription(
+      { columns: 2, layout: "horizontal", bordered: true },
+      { label: "Name", content: "Halo", span: 2 }
+    );
+
+    expect(
+      (wrapper.get(".description-item-wrapper").element as HTMLElement).style
+        .gridTemplateColumns
+    ).toBe("20% minmax(0, 1fr)");
+  });
+
+  it("scales the padding compensation with the span", () => {
+    const wrapper = mountDescription(
+      { columns: 3, layout: "horizontal" },
+      { label: "Name", content: "Halo", span: 3 }
+    );
+
+    expect(
+      (wrapper.get(".description-item-wrapper").element as HTMLElement).style
+        .gridTemplateColumns
+    ).toBe(
+      "calc(13.3333% - 0.5333 * var(--description-item-inline-padding)) minmax(0, 1fr)"
+    );
+  });
+
+  it("keeps the default label width for a single-column horizontal item", () => {
+    const wrapper = mountDescription(
+      { columns: 2, layout: "horizontal" },
+      { label: "Name", content: "Halo" }
+    );
+
+    expect(
+      (wrapper.get(".description-item-wrapper").element as HTMLElement).style
+        .gridTemplateColumns
+    ).toBe("");
+  });
+
+  it("does not scale the label width in a vertical layout", () => {
+    const wrapper = mountDescription(
+      { columns: 2, layout: "vertical" },
+      { label: "Name", content: "Halo", span: 2 }
+    );
+    const item = wrapper.get(".description-item-wrapper");
+
+    expect(item.classes()).toContain("description-item--span-2");
+    expect((item.element as HTMLElement).style.gridTemplateColumns).toBe("");
+  });
+
+  it("keeps an explicit label width when the item spans columns", () => {
+    const wrapper = mountDescription(
+      { columns: 2, layout: "horizontal" },
+      { label: "Name", content: "Halo", span: 2, labelWidth: "120px" }
+    );
+
+    expect(
+      (wrapper.get(".description-item-wrapper").element as HTMLElement).style
+        .gridTemplateColumns
+    ).toBe("120px minmax(0, 1fr)");
+  });
+
   it("applies size, layout and border options", () => {
     const wrapper = mountDescription({
       size: "sm",
