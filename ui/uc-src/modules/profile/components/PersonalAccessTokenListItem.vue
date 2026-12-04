@@ -118,7 +118,7 @@ const lastUsedDescription = computed(() => {
       </VEntityField>
       <VEntityField v-if="!token.spec?.revoked">
         <template #description>
-          <div class="truncate text-xs text-gray-500 tabular-nums">
+          <div class="text-foreground-muted truncate text-xs tabular-nums">
             <span
               v-if="token.spec?.expiresAt"
               v-tooltip="utils.date.format(token.spec.expiresAt)"
