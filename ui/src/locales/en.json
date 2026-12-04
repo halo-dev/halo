@@ -32,6 +32,8 @@
   "core.impersonation.operations.exit.title": "Exit",
   "core.impersonation.operations.exit.tooltip": "Exit switched user",
   "core.sidebar.operations.profile.tooltip": "Profile",
+  "core.sidebar.operations.theme.tooltip.dark": "Switch to dark mode",
+  "core.sidebar.operations.theme.tooltip.light": "Switch to light mode",
   "core.sidebar.operations.visit_homepage.title": "Visit homepage",
   "core.sidebar.profile.aggregate_role": "Aggregate Role",
   "core.uc_sidebar.menu.items.profile": "Profile",

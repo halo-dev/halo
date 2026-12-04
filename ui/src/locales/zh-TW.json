@@ -32,6 +32,8 @@
   "core.impersonation.operations.exit.title": "退出切換",
   "core.impersonation.operations.exit.tooltip": "退出切換身分",
   "core.sidebar.operations.profile.tooltip": "個人中心",
+  "core.sidebar.operations.theme.tooltip.dark": "切換到深色模式",
+  "core.sidebar.operations.theme.tooltip.light": "切換到淺色模式",
   "core.sidebar.operations.visit_homepage.title": "訪問首頁",
   "core.sidebar.profile.aggregate_role": "聚合角色",
   "core.uc_sidebar.menu.items.profile": "我的",

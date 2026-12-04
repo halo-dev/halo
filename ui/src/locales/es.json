@@ -32,6 +32,8 @@
   "core.impersonation.operations.exit.title": "Salir",
   "core.impersonation.operations.exit.tooltip": "Salir del cambio de usuario",
   "core.sidebar.operations.profile.tooltip": "Perfil",
+  "core.sidebar.operations.theme.tooltip.dark": "Cambiar al modo oscuro",
+  "core.sidebar.operations.theme.tooltip.light": "Cambiar al modo claro",
   "core.sidebar.operations.visit_homepage.title": "Visitar página de inicio",
   "core.sidebar.profile.aggregate_role": "Rol agregado",
   "core.dashboard.title": "Panel de control",
