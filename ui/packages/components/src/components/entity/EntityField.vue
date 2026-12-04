@@ -77,7 +77,7 @@ function handleTitleKeydown(event: KeyboardEvent) {
         >
           <RouterLink
             v-if="route"
-            class="hover:text-gray-600"
+            class="hover:text-foreground-secondary"
             :to="route"
             :title="title"
           >
@@ -117,7 +117,7 @@ function handleTitleKeydown(event: KeyboardEvent) {
     @apply inline-flex flex-row items-center gap-2 whitespace-nowrap;
 
     .entity-field-title {
-      @apply truncate text-sm font-medium text-gray-900;
+      @apply text-foreground truncate text-sm font-medium;
 
       &.entity-field-title-clickable {
         @apply cursor-pointer rounded-xs;
@@ -134,7 +134,7 @@ function handleTitleKeydown(event: KeyboardEvent) {
     @apply inline-flex items-center whitespace-nowrap;
 
     .entity-field-description {
-      @apply truncate text-xs text-gray-500;
+      @apply text-foreground-muted truncate text-xs;
     }
   }
 }

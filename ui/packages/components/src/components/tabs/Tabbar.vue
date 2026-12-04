@@ -546,7 +546,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-arrow {
-      @apply focus-visible:ring-ring border-border bg-surface focus-visible:ring-offset-surface pointer-events-auto mx-1 flex shrink-0 cursor-pointer items-center justify-center rounded-full border text-gray-500 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden active:bg-gray-200;
+      @apply focus-visible:ring-ring border-border bg-surface focus-visible:ring-offset-surface text-foreground-muted hover:bg-surface-subtle hover:text-foreground active:bg-surface-muted pointer-events-auto mx-1 flex shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden;
 
       width: var(--tabbar-item-height);
       height: var(--tabbar-item-height);
@@ -635,14 +635,14 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item-badge {
-      @apply inline-flex h-4 min-w-4 items-center justify-center self-center rounded-full bg-gray-200 px-1 text-[11px] leading-none font-medium text-gray-600;
+      @apply bg-border text-foreground-secondary inline-flex h-4 min-w-4 items-center justify-center self-center rounded-full px-1 text-[11px] leading-none font-medium;
     }
 
     &.is-disabled {
-      @apply cursor-not-allowed text-gray-400;
+      @apply text-foreground-subtle cursor-not-allowed;
 
       .tabbar-item-badge {
-        @apply bg-gray-100 text-gray-400;
+        @apply bg-surface-muted text-foreground-subtle;
       }
     }
   }
@@ -651,7 +651,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     --tabbar-line-width: 2px;
 
     border-bottom-width: var(--tabbar-line-width);
-    @apply border-b-gray-100;
+    @apply border-b-border;
 
     .tabbar-items {
       /* Align the active underline with the bar's bottom line. */
@@ -663,7 +663,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item {
-      @apply border-b-gray-100;
+      @apply border-b-border;
 
       border-bottom-width: var(--tabbar-line-width);
       padding-inline: var(--tabbar-item-padding-x);
@@ -673,7 +673,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
       }
 
       &.is-disabled.tabbar-item-active {
-        @apply border-b-gray-300 text-gray-400;
+        @apply border-b-border-strong text-foreground-subtle;
       }
     }
   }
@@ -684,38 +684,38 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item {
-      @apply rounded-base text-gray-600;
+      @apply rounded-base text-foreground-secondary;
 
       padding-inline: var(--tabbar-item-padding-x);
 
       &.tabbar-item-active {
-        @apply bg-gray-100 text-gray-900;
+        @apply bg-surface-muted text-foreground;
       }
 
       &:not(.is-disabled):hover {
-        @apply bg-gray-100;
+        @apply bg-surface-muted;
       }
 
       &.is-disabled {
-        @apply bg-transparent text-gray-400;
+        @apply text-foreground-subtle bg-transparent;
       }
     }
   }
 
   &.tabbar-outline {
-    @apply rounded-base bg-gray-100 px-1 py-0.5;
+    @apply rounded-base bg-surface-muted px-1 py-0.5;
 
     .tabbar-items-track {
       @apply justify-start gap-1;
     }
 
     .tabbar-item {
-      @apply rounded-xs text-gray-600;
+      @apply text-foreground-secondary rounded-xs;
 
       padding-inline: var(--tabbar-item-padding-x);
 
       &.tabbar-item-active {
-        @apply bg-surface text-gray-900 shadow-xs;
+        @apply bg-surface text-foreground shadow-xs;
       }
 
       &:not(.is-disabled):hover {
@@ -723,7 +723,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
       }
 
       &.is-disabled {
-        @apply bg-transparent text-gray-400;
+        @apply text-foreground-subtle bg-transparent;
       }
     }
   }
@@ -761,7 +761,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
       border-bottom-width: 0;
       @apply border-b-0;
       border-right-width: 2px;
-      @apply border-r-gray-100;
+      @apply border-r-border;
 
       .tabbar-items {
         margin-bottom: 0;
