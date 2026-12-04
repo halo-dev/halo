@@ -1,0 +1,378 @@
+package run.halo.app.localization;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import java.util.List;
+import lombok.Data;
+import org.junit.jupiter.api.Test;
+import run.halo.app.extension.AbstractExtension;
+import run.halo.app.extension.Extension;
+import run.halo.app.extension.GVK;
+
+class LocalizableAnnotationsTest {
+    private final JsonMapper mapper = JsonMapper.builder().build();
+    private final LocalizableAnnotations annotations = new LocalizableAnnotations(mapper);
+
+    @Test
+    void annotatedExtensionUsesTheSharedDescriptorContract() {
+        assertDescriptor(
+                ArticleExtension.class,
+                "example.article.title",
+                "title",
+                "excerpt",
+                LocalizableField.text("title", "/spec/title")
+                        .label("example.localization.field.title")
+                        .required(true),
+                LocalizableField.image("cover", "/spec/cover").label("example.localization.field.cover"),
+                LocalizableField.text("excerpt", "/spec/excerpt")
+                        .label("example.localization.field.excerpt")
+                        .multiline(true));
+        assertThat(annotations.linkPointers(ArticleExtension.class)).containsExactly("/spec/permalink");
+        assertThat(annotations.fields(ArticleExtension.class)).isSameAs(annotations.fields(ArticleExtension.class));
+    }
+
+    @Test
+    void publicLinksAreDeclaredSeparatelyFromTranslatedFields() {
+        assertThat(annotations.linkPointers(LinkedResource.class))
+                .containsExactlyInAnyOrder("/spec/href", "/status/href");
+        assertThat(annotations.fields(LinkedResource.class))
+                .extracting(LocalizableField::key)
+                .containsExactly("heading");
+    }
+
+    @Test
+    void invalidPublicLinkDeclarationsAreRejected() {
+        assertThatThrownBy(() -> annotations.linkPointers(NonTextLink.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("string");
+        assertThatThrownBy(() -> annotations.linkPointers(TranslatedLink.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Public links");
+    }
+
+    private void assertDescriptor(
+            Class<? extends Extension> type, String label, String title, LocalizableField.Builder... fields) {
+        assertDescriptor(type, label, title, null, fields);
+    }
+
+    private void assertDescriptor(
+            Class<? extends Extension> type,
+            String label,
+            String title,
+            String summary,
+            LocalizableField.Builder... fields) {
+        var descriptor = annotations.descriptor(type);
+        assertThat(descriptor.displayName()).isEqualTo(label);
+        assertThat(descriptor.titleField()).isEqualTo(title);
+        assertThat(descriptor.summaryField()).isEqualTo(summary);
+        assertThat(descriptor.fields()).isEqualTo(LocalizableField.list(fields));
+    }
+
+    @Test
+    void annotatedGettersAndInheritedFieldsAreSupported() {
+        var fields = annotations.fields(GetterResource.class);
+        assertThat(fields).extracting(LocalizableField::pointer).containsExactly("/inherited", "/renamed");
+        assertThat(fields).extracting(LocalizableField::key).containsExactly("base", "getter");
+    }
+
+    @Test
+    void annotationsDeclaredOnInterfaceAccessorsAreSupported() {
+        var fields = annotations.fields(InterfaceResource.class);
+        assertThat(fields).extracting(LocalizableField::pointer).containsExactly("/display_title");
+        assertThat(fields).extracting(LocalizableField::key).containsExactly("heading");
+    }
+
+    @Test
+    void nestedObjectsCreateIndependentUnitsAndEscapeJsonPointers() {
+        var field = annotations.fields(Nested.class).getFirst();
+        assertThat(field.key()).isEqualTo("heading");
+        assertThat(field.pointer()).isEqualTo("/details/title~1~0");
+    }
+
+    @Test
+    void arraySchemaPreservesNumbersAndUnknownMembersAndSupportsTextTranslation() throws Exception {
+        var schema = annotations.fields(Gallery.class).getFirst().schema();
+        assertThat(schema.type()).isEqualTo(LocalizableSchema.Type.ARRAY);
+        assertThat(schema.identityField()).isEqualTo("id");
+        assertThat(schema.independentStructure()).isTrue();
+        assertThat(schema.items().properties().get("title").supportsGeneration())
+                .isTrue();
+        assertThat(schema.items().properties().get("image").supportsGeneration())
+                .isFalse();
+        var source = mapper.readTree("""
+            [{"id":"a","title":"Source","image":"/one.png","price":12,"private":"keep"}]
+            """);
+        var translated = mapper.readTree("""
+            [{"id":"a","title":"Translated","image":"/two.png","price":999,"private":"replace"}]
+            """);
+        assertThatThrownBy(() -> LocalizableValues.project(schema, source, translated))
+                .isInstanceOf(IllegalArgumentException.class);
+        var permitted = mapper.readTree("""
+            [{"id":"a","title":"Translated","image":"/two.png"}]
+            """);
+        var projected = LocalizableValues.project(schema, source, permitted);
+        assertThat(projected.at("/0/title").asText()).isEqualTo("Translated");
+        assertThat(projected.at("/0/image").asText()).isEqualTo("/two.png");
+        assertThat(projected.at("/0/price").asInt()).isEqualTo(12);
+        assertThat(projected.at("/0/private").asText()).isEqualTo("keep");
+    }
+
+    @Test
+    void scalarArraysAndNestedArraysUseDeclaredItemSemantics() {
+        var fields = annotations.fields(Labels.class);
+        assertThat(fields.getFirst().schema().items().type()).isEqualTo(LocalizableSchema.Type.TEXT);
+        assertThat(fields.get(1).schema().items().policy()).isEqualTo(LocalizableSchema.Policy.PRESERVE);
+        var nested = annotations.fields(NestedGallery.class).getFirst().schema();
+        assertThat(nested.items().properties().get("labels").items().type()).isEqualTo(LocalizableSchema.Type.TEXT);
+    }
+
+    @Test
+    void ignoredAnnotatedFieldsAreRejected() {
+        assertThatThrownBy(() -> annotations.fields(Ignored.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("ignored");
+    }
+
+    @Test
+    void ignoredGetterCannotHideAnnotatedField() {
+        assertThatThrownBy(() -> annotations.fields(IgnoredGetter.class)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void writeOnlyFieldsAreRejected() {
+        assertThatThrownBy(() -> annotations.fields(WriteOnly.class)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void readOnlyAndClassIgnoredFieldsAreRejected() {
+        assertThatThrownBy(() -> annotations.fields(ReadOnly.class)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> annotations.fields(ClassIgnored.class)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void unwrappedObjectsRequireExplicitDescriptors() {
+        assertThatThrownBy(() -> annotations.fields(Unwrapped.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Unwrapped");
+    }
+
+    @Test
+    void conflictingAccessorDeclarationsAreRejected() {
+        assertThatThrownBy(() -> annotations.fields(Conflicting.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Conflicting");
+    }
+
+    @Test
+    void duplicateKeysAcrossNestedObjectsAreRejected() {
+        assertThatThrownBy(() -> annotations.fields(Duplicates.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Duplicate");
+    }
+
+    @Test
+    void recursiveAndUntypedDeclarationsAreRejected() {
+        assertThatThrownBy(() -> annotations.fields(Recursive.class)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> annotations.fields(Untyped.class)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void extensionRootFieldsAreSupported() {
+        var descriptor = annotations.descriptor(RootFieldExtension.class);
+        assertThat(descriptor.fields()).extracting(LocalizableField::pointer).containsExactly("/outside");
+    }
+
+    @Data
+    @GVK(group = "example.com", version = "v1", kind = "Article", plural = "articles", singular = "article")
+    @LocalizableResource(label = "example.article.title")
+    static class ArticleExtension extends AbstractExtension {
+        @LocalizableNested
+        private Spec spec;
+
+        @Data
+        static class Spec {
+            @LocalizableSearchTitle
+            @Localizable(key = "title", label = "example.localization.field.title", required = true)
+            private String title;
+
+            @Localizable(key = "cover", type = LocalizableSchema.Type.IMAGE, label = "example.localization.field.cover")
+            private String cover;
+
+            @LocalizableSearchSummary
+            @Localizable(key = "excerpt", label = "example.localization.field.excerpt", multiline = true)
+            private String excerpt;
+
+            @LocalizableLink
+            private String permalink;
+        }
+    }
+
+    record LinkedResource(
+            @LocalizableNested LinkedResourceSpec spec,
+
+            @LocalizableNested LinkedResourceStatus status) {
+        record LinkedResourceSpec(
+                @Localizable(key = "heading") String title,
+
+                @LocalizableLink String href) {}
+
+        record LinkedResourceStatus(@LocalizableLink String href) {}
+    }
+
+    record NonTextLink(@LocalizableLink Integer destination) {}
+
+    record TranslatedLink(
+            @LocalizableLink @Localizable(key = "destination")
+            String destination) {}
+
+    static class Base {
+        @Localizable(key = "base")
+        public String inherited;
+    }
+
+    static class GetterResource extends Base {
+        private String title;
+
+        @JsonProperty("renamed")
+        @Localizable(key = "getter")
+        public String getTitle() {
+            return title;
+        }
+
+        public void setTitle(String value) {
+            title = value;
+        }
+    }
+
+    interface InterfaceFields {
+        @JsonProperty("display_title")
+        @Localizable(key = "heading")
+        String getTitle();
+
+        @JsonProperty("display_title")
+        void setTitle(String value);
+    }
+
+    static class InterfaceResource implements InterfaceFields {
+        private String title;
+
+        @Override
+        public String getTitle() {
+            return title;
+        }
+
+        @Override
+        public void setTitle(String value) {
+            title = value;
+        }
+    }
+
+    record Nested(@LocalizableNested Title details) {}
+
+    record Title(
+            @JsonProperty("title/~") @Localizable(key = "heading")
+            String title) {}
+
+    record Gallery(
+            @Localizable(
+                    key = "gallery",
+                    type = LocalizableSchema.Type.ARRAY,
+                    identityField = "id",
+                    independentStructure = true)
+            List<Slide> slides) {}
+
+    record Slide(
+            @Localizable(policy = Localizable.Operation.PRESERVE)
+            String id,
+
+            @Localizable String title,
+
+            @Localizable(type = LocalizableSchema.Type.IMAGE)
+            String image,
+
+            @Localizable(type = LocalizableSchema.Type.NUMBER)
+            int price,
+
+            String privateValue) {}
+
+    record Labels(
+            @Localizable(key = "labels", type = LocalizableSchema.Type.ARRAY, itemType = LocalizableSchema.Type.TEXT)
+            List<String> labels,
+
+            @Localizable(
+                    key = "ids",
+                    type = LocalizableSchema.Type.ARRAY,
+                    itemType = LocalizableSchema.Type.TEXT,
+                    itemPolicy = Localizable.Operation.PRESERVE)
+            List<String> ids) {}
+
+    record NestedGallery(
+            @Localizable(key = "gallery", type = LocalizableSchema.Type.ARRAY)
+            List<Labels> groups) {}
+
+    record Ignored(@JsonIgnore @Localizable(key = "hidden") String hidden) {}
+
+    record WriteOnly(
+            @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) @Localizable(key = "hidden")
+            String hidden) {}
+
+    record ReadOnly(
+            @JsonProperty(access = JsonProperty.Access.READ_ONLY) @Localizable(key = "title")
+            String title) {}
+
+    @JsonIgnoreProperties("title")
+    record ClassIgnored(@Localizable(key = "title") String title) {}
+
+    record Unwrapped(@JsonUnwrapped @LocalizableNested Title title) {}
+
+    record Duplicates(
+            @LocalizableNested Title first,
+            @LocalizableNested Title second) {}
+
+    record Recursive(@LocalizableNested Recursive child) {}
+
+    record Untyped(
+            @Localizable(key = "array", type = LocalizableSchema.Type.ARRAY)
+            List<Object> values) {}
+
+    static class Conflicting {
+        @Localizable(key = "field")
+        private String title;
+
+        @Localizable(key = "getter")
+        public String getTitle() {
+            return title;
+        }
+
+        public void setTitle(String value) {
+            title = value;
+        }
+    }
+
+    static class IgnoredGetter {
+        @Localizable(key = "hidden")
+        private String title;
+
+        @JsonIgnore
+        public String getTitle() {
+            return title;
+        }
+
+        public void setTitle(String value) {
+            title = value;
+        }
+    }
+
+    @Data
+    @GVK(group = "example.com", version = "v1", kind = "RootField", plural = "root-fields", singular = "root-field")
+    static class RootFieldExtension extends AbstractExtension {
+        @Localizable(key = "outside")
+        private String outside;
+    }
+}
