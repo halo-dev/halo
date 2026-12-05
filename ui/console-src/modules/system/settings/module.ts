@@ -26,6 +26,23 @@ export default definePlugin({
           name: "SystemSetting",
           component: () => import("./SystemSettings.vue"),
         },
+        {
+          path: "code-injection",
+          name: "SystemSettingCodeInjection",
+          component: () => import("./SystemSettingCodeInjection.vue"),
+          meta: {
+            title: /* @x18n-key */ "core.setting.sections.code_injection.title",
+          },
+        },
+        {
+          path: "notifiers/:name",
+          name: "SystemSettingNotifier",
+          component: () => import("./SystemSettingNotifier.vue"),
+          meta: {
+            title: /* @x18n-key */ "core.setting.sections.notification.title",
+            permissions: ["system:notifier:configuration"],
+          },
+        },
       ],
     },
   ],
