@@ -11,7 +11,7 @@ const meta: Meta<typeof VSkeleton> = {
       return { args };
     },
     template: `
-      <div class="max-w-xl rounded border border-border bg-surface p-6">
+      <div class="max-w-xl rounded-base border border-border bg-surface p-6">
         <VSkeleton v-bind="args" />
       </div>
     `,
@@ -33,7 +33,7 @@ export const Shapes: Story = {
   render: () => ({
     components: { VSkeleton },
     template: `
-      <div class="max-w-xl space-y-6 rounded border border-border bg-surface p-6">
+      <div class="max-w-xl space-y-6 rounded-base border border-border bg-surface p-6">
         <div>
           <p class="mb-2 text-xs font-medium text-foreground-muted">Rect</p>
           <VSkeleton width="100%" height="2.5rem" />
@@ -55,7 +55,7 @@ export const Animations: Story = {
   render: () => ({
     components: { VSkeleton },
     template: `
-      <div class="max-w-xl space-y-5 rounded border border-border bg-surface p-6">
+      <div class="max-w-xl space-y-5 rounded-base border border-border bg-surface p-6">
         <div>
           <p class="mb-2 text-xs font-medium text-foreground-muted">Shimmer</p>
           <VSkeleton width="100%" height="1rem" />
@@ -77,7 +77,7 @@ export const TextLines: Story = {
   render: () => ({
     components: { VSkeletonText },
     template: `
-      <div class="max-w-xl rounded border border-border bg-surface p-6">
+      <div class="max-w-xl rounded-base border border-border bg-surface p-6">
         <VSkeletonText />
       </div>
     `,
@@ -88,7 +88,7 @@ export const CardSkeleton: Story = {
   render: () => ({
     components: { VSkeleton, VSkeletonText },
     template: `
-      <div class="max-w-xl rounded border border-border bg-surface p-5">
+      <div class="max-w-xl rounded-base border border-border bg-surface p-5">
         <div class="flex items-start gap-3">
           <VSkeleton width="2.5rem" shape="circle" />
           <div class="min-w-0 flex-1 space-y-2">
