@@ -2,7 +2,7 @@ import type { Component } from "vue";
 
 export type FilterDropdownValue = string | number | boolean;
 
-export type FilterDropdownVariant = "default" | "outline";
+export type FilterDropdownVariant = "default" | "outline" | "plain" | "inline";
 
 /**
  * Spacing between the filters in a `VFilterDropdownGroup`. The values are
@@ -45,6 +45,34 @@ export interface FilterDropdownOption {
    * Allow consumers to attach arbitrary data for custom option slots.
    */
   [key: string]: unknown;
+}
+
+export interface FilterDropdownOptionSlotProps {
+  option: FilterDropdownOption;
+  selected: boolean;
+  active: boolean;
+  depth: number;
+  expanded: boolean;
+  hasChildren: boolean;
+}
+
+export interface FilterTabItem {
+  /**
+   * The text displayed in the tab.
+   */
+  label: string;
+  /**
+   * The value emitted when the tab is selected.
+   */
+  value: string | number;
+  /**
+   * Optional count displayed next to the label.
+   */
+  count?: number;
+  /**
+   * Whether the tab can be selected.
+   */
+  disabled?: boolean;
 }
 
 export interface FilterDropdownGroup {

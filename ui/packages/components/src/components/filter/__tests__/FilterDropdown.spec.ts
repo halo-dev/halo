@@ -76,13 +76,14 @@ describe("FilterDropdown", () => {
     expect(wrapper.get("button").text()).toContain("Author：Alice");
   });
 
-  it("renders the clear option and uses it as the trigger label", () => {
+  it("renders the clear option without showing it as the trigger label", () => {
     const wrapper = mountDropdown({
       showClearOption: true,
       clearLabel: "All",
     });
 
-    expect(wrapper.get("button").text()).toContain("Author：All");
+    expect(wrapper.get("button").text()).toContain("Author");
+    expect(wrapper.get("button").text()).not.toContain("All");
     expect(wrapper.findAll("[data-option-id]")).toHaveLength(3);
     expect(
       wrapper.findAll('[role="option"]')[0].attributes("aria-selected")
