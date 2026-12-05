@@ -101,7 +101,7 @@ export const Wrap: Story = {
           :style="{
             padding: '4px 8px',
             background: 'var(--ui-color-surface-muted)',
-            borderRadius: '4px',
+            borderRadius: 'var(--ui-radius)',
           }"
         >
           Tag {{ item }}

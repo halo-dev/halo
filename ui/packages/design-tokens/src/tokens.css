@@ -101,14 +101,18 @@
 
   --ui-color-mix: oklch(0 0 0);
 
-  --ui-radius: 4px;
-  --ui-radius-xs: calc(var(--ui-radius) * 0.5);
-  --ui-radius-sm: var(--ui-radius);
-  --ui-radius-md: calc(var(--ui-radius) * 1.5);
-  --ui-radius-lg: calc(var(--ui-radius) * 2);
-  --ui-radius-xl: calc(var(--ui-radius) * 3);
-  --ui-radius-2xl: calc(var(--ui-radius) * 4);
-  --ui-radius-3xl: calc(var(--ui-radius) * 6);
+  /*
+   * `--ui-radius` is the default corner radius. The scale is derived from
+   * it with fixed ratios; at the 6px default this yields 2/4/6/8/12/16/24.
+   */
+  --ui-radius: 6px;
+  --ui-radius-xs: calc(var(--ui-radius) / 3);
+  --ui-radius-sm: calc(var(--ui-radius) / 3 * 2);
+  --ui-radius-md: var(--ui-radius);
+  --ui-radius-lg: calc(var(--ui-radius) / 3 * 4);
+  --ui-radius-xl: calc(var(--ui-radius) * 2);
+  --ui-radius-2xl: calc(var(--ui-radius) / 3 * 8);
+  --ui-radius-3xl: calc(var(--ui-radius) * 4);
 
   /*
    * Control sizing follows Nuxt UI's five-step scale. Controls share the

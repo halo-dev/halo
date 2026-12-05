@@ -316,7 +316,7 @@ function emptyPalette(): ThemePalette {
     foreground: "#000000",
     border: "#000000",
     input: "#000000",
-    radius: "4px",
+    radius: "6px",
   };
 }
 
@@ -376,6 +376,13 @@ const themeStyle = computed<ThemeStyle>(() => {
   const current = palette.value;
   const style: ThemeStyle = {
     "--ui-radius": current.radius,
+    "--ui-radius-xs": "calc(var(--ui-radius) / 3)",
+    "--ui-radius-sm": "calc(var(--ui-radius) / 3 * 2)",
+    "--ui-radius-md": "var(--ui-radius)",
+    "--ui-radius-lg": "calc(var(--ui-radius) / 3 * 4)",
+    "--ui-radius-xl": "calc(var(--ui-radius) * 2)",
+    "--ui-radius-2xl": "calc(var(--ui-radius) / 3 * 8)",
+    "--ui-radius-3xl": "calc(var(--ui-radius) * 4)",
   };
 
   for (const field of colorFields) {
@@ -406,6 +413,13 @@ const exportedCss = computed(() => {
         (field) => `  ${field.variable}: ${current[field.key]};`
       ),
       `  --ui-radius: ${current.radius};`,
+      `  --ui-radius-xs: calc(var(--ui-radius) / 3);`,
+      `  --ui-radius-sm: calc(var(--ui-radius) / 3 * 2);`,
+      `  --ui-radius-md: var(--ui-radius);`,
+      `  --ui-radius-lg: calc(var(--ui-radius) / 3 * 4);`,
+      `  --ui-radius-xl: calc(var(--ui-radius) * 2);`,
+      `  --ui-radius-2xl: calc(var(--ui-radius) / 3 * 8);`,
+      `  --ui-radius-3xl: calc(var(--ui-radius) * 4);`,
     ].join("\n");
 
   return `/* Halo UI theme */
@@ -461,7 +475,7 @@ function readPalette(theme: ThemeMode): ThemePalette {
     foreground: read("--ui-color-foreground"),
     border: read("--ui-color-border"),
     input: read("--ui-color-input"),
-    radius: read("--ui-radius") || "4px",
+    radius: read("--ui-radius") || "6px",
   };
 
   probe.remove();

@@ -54,7 +54,7 @@ const meta: Meta<typeof VEntity> = {
       return { args, posts };
     },
     template: `
-      <div class="max-w-4xl rounded border border-border bg-surface">
+      <div class="max-w-4xl rounded-base border border-border bg-surface">
         <VEntityContainer>
           <VEntity
             v-for="post in posts"
@@ -62,7 +62,7 @@ const meta: Meta<typeof VEntity> = {
             :is-selected="args.isSelected && post.selected"
           >
             <template #checkbox>
-              <input class="h-4 w-4 rounded border-border-strong text-primary" type="checkbox" :checked="post.selected" />
+              <input class="h-4 w-4 rounded-xs border-border-strong text-primary" type="checkbox" :checked="post.selected" />
             </template>
             <template #start>
               <VAvatar :alt="post.title" circle size="sm" />
@@ -124,7 +124,7 @@ export const WithFooter: Story = {
       return { args };
     },
     template: `
-      <div class="max-w-4xl rounded border border-border bg-surface">
+      <div class="max-w-4xl rounded-base border border-border bg-surface">
         <VEntityContainer>
           <VEntity
             v-for="index in 3"
