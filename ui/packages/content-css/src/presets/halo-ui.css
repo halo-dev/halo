@@ -26,7 +26,7 @@
     --halo-content-mark-bg: var(--ui-color-warning-soft);
     --halo-content-mark-text: var(--ui-color-foreground);
     --halo-content-focus: var(--ui-color-ring);
-    --halo-content-selection-bg: var(--ui-color-primary-soft);
+    --halo-content-selection-bg: var(--ui-color-selection-background);
     --halo-content-radius: var(--ui-radius-md);
   }
 
