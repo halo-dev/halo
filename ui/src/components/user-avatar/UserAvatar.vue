@@ -174,21 +174,20 @@ const hasAvatar = computed(() => {
     <VDropdown
       v-if="utils.permission.has(['system:users:manage']) || isCurrentUser"
     >
-      <div
-        class="bg-scrim-strong absolute top-0 right-0 left-0 hidden h-full w-full cursor-pointer items-center rounded-full border-0 text-center transition-all duration-300 group-hover:flex"
+      <button
+        type="button"
+        class="bg-scrim-strong focus-visible:ring-ring absolute inset-0 flex h-full w-full cursor-pointer items-center justify-center rounded-full border-0 p-0 text-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden pointer-coarse:opacity-100"
         :class="{
-          '!flex': !hasAvatar,
+          'opacity-100': !hasAvatar,
         }"
+        :aria-label="$t('core.components.user_avatar.actions.change_avatar')"
       >
         <IconAddCircle
           v-if="!hasAvatar"
-          class="inline-block w-full self-center text-2xl text-white"
+          class="inline-block text-2xl text-white"
         />
-        <IconRiPencilFill
-          v-else
-          class="inline-block w-full self-center text-2xl text-white"
-        />
-      </div>
+        <IconRiPencilFill v-else class="inline-block text-2xl text-white" />
+      </button>
       <template #popper>
         <VDropdownItem @click="open()">
           {{ $t("core.common.buttons.upload") }}
