@@ -14,8 +14,10 @@
 
 Run from the repo root:
 
-- `pnpm -C ui install` / `pnpm -C ui dev` — install dependencies / run the dev server.
+- `pnpm -C ui install` — install dependencies.
 - `pnpm -C ui build` — production build.
+- `pnpm -C ui build:dev` — development diagnostics build with source maps and Vue dev runtime.
+- `./gradlew :application:bootRun -PuiDev --args="--spring.profiles.active=dev"` — build the diagnostics UI into the backend and serve it on one port.
 - `pnpm -C ui typecheck` — `vue-tsc` type checking.
 - `pnpm -C ui lint` — ESLint (fails on any warning).
 - `pnpm -C ui format` / `pnpm -C ui format:check` — Prettier formatting.

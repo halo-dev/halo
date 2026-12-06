@@ -440,24 +440,24 @@ Halo SHALL treat a full Console or User Center page load as the supported module
 - **THEN** its content-hashed startup filenames and the catalog version SHALL change
 - **THEN** another unchanged provider SHALL retain its existing direct resource URLs
 
-### Requirement: Development and packaged runtime parity
+### Requirement: Single-origin development and packaged runtime parity
 
-Halo SHALL support ESM UI providers in both the proxied UI development topology and the packaged production topology.
+Halo SHALL support ESM UI providers when Console or User Center is served from Halo's single origin, including the development diagnostics build, and in the packaged production topology.
 
-#### Scenario: Proxied development Console loads an ESM provider
+#### Scenario: Development diagnostics Console loads an ESM provider
 
-- **WHEN** a developer opens a Console or User Center route through the Halo development server while the UI development server is running independently
-- **THEN** the proxied HTML SHALL contain the development Import Map before module entries
-- **THEN** Halo UI runtime modules SHALL load from the UI development server
+- **WHEN** a developer opens a Console or User Center route from Halo's single origin using the development diagnostics build
+- **THEN** the HTML SHALL contain the root-relative development Import Map before module entries
+- **THEN** Halo UI runtime modules SHALL load from the Halo origin
 - **THEN** APIs and plugin or theme provider resources SHALL continue loading from the Halo backend
 
 #### Scenario: Development page uses a deep route
 
-- **WHEN** a developer opens a nested Console or User Center route through the Halo development server
-- **THEN** the proxied entry, Import Map, shared runtime modules, provider entries, and provider chunks SHALL resolve successfully without relying on the UI development server as the document origin
+- **WHEN** a developer opens a nested Console or User Center route from Halo's single origin
+- **THEN** the entry, Import Map, shared runtime modules, provider entries, and provider chunks SHALL resolve successfully without a separate UI development server
 
 #### Scenario: Packaged application loads an ESM provider
 
-- **WHEN** Halo runs from a built application artifact without a UI development server
+- **WHEN** Halo runs from a built application artifact
 - **THEN** the packaged Console and User Center HTML SHALL map shared dependencies to packaged content-hashed runtime assets
 - **THEN** all host and provider runtime resources SHALL load without development-server URLs

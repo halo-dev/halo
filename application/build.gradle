@@ -107,9 +107,15 @@ tasks.register('createChecksums', Checksum) {
 }
 
 tasks.register('copyUiDist', Copy) {
-    from project(':ui').layout.buildDirectory.dir('dist')
+    // -PuiDev serves the single-origin UI diagnostics build.
+    if (project.hasProperty('uiDev')) {
+        dependsOn ':ui:doBuildDev'
+        from project(':ui').layout.buildDirectory.dir('dist-dev')
+    } else {
+        from project(':ui').layout.buildDirectory.dir('dist')
+        mustRunAfter ':ui:doBuild'
+    }
     into layout.buildDirectory.dir('resources/main')
-    mustRunAfter ':ui:doBuild'
 }
 
 tasks.named('classes') {
