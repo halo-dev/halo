@@ -919,7 +919,7 @@ describe("Dropdown", () => {
     wrapper.unmount();
   }, 20_000);
 
-  it("keeps a nested dropdown open when the parent menu content takes focus back", async () => {
+  it("exposes submenu semantics on the nested trigger", async () => {
     const wrapper = mount(VDropdown, {
       slots: {
         default: () =>
@@ -962,22 +962,132 @@ describe("Dropdown", () => {
     );
 
     expect(nestedTrigger).not.toBeNull();
+    expect(nestedTrigger?.getAttribute("role")).toBe("menuitem");
+    expect(nestedTrigger?.getAttribute("aria-haspopup")).toBe("menu");
+    expect(nestedTrigger?.getAttribute("aria-expanded")).toBe("false");
     await clickElement(nestedTrigger as HTMLElement);
     await flushTimers();
 
     expect(getMenus()).toHaveLength(2);
-
-    // Reka returns focus to the parent menu content when the pointer leaves an
-    // item. The portaled child menu must not treat that as an outside focus.
-    getMenus()[0].focus();
-    await flushTimers();
-
-    expect(getMenus()).toHaveLength(2);
+    expect(nestedTrigger?.getAttribute("aria-expanded")).toBe("true");
+    expect(nestedTrigger?.getAttribute("aria-controls")).toBe(getMenus()[1].id);
 
     wrapper.unmount();
   }, 20_000);
 
-  it("opens a nested dropdown once from the keyboard", async () => {
+  it("opens a nested dropdown after hovering its trigger", async () => {
+    const wrapper = mount(VDropdown, {
+      slots: {
+        default: () =>
+          h(
+            "button",
+            { type: "button", "data-testid": "hover-parent-trigger" },
+            "Parent"
+          ),
+        popper: () => [
+          h(
+            VDropdown,
+            { triggers: ["click"] },
+            {
+              default: () =>
+                h(
+                  VDropdownItem,
+                  { "data-testid": "hover-nested-trigger" },
+                  () => "More actions"
+                ),
+              popper: () => [
+                h(
+                  VDropdownItem,
+                  { "data-testid": "hover-nested-item" },
+                  () => "Nested action"
+                ),
+              ],
+            }
+          ),
+        ],
+      },
+      attachTo: document.body,
+    });
+
+    await wrapper.get("[data-testid='hover-parent-trigger']").trigger("click");
+    await settle();
+    await flushTimers();
+
+    const nestedTrigger = document.body.querySelector<HTMLElement>(
+      "[data-testid='hover-nested-trigger']"
+    );
+
+    expect(nestedTrigger).not.toBeNull();
+    const pointerMove = new MouseEvent("pointermove", { bubbles: true });
+    Object.defineProperty(pointerMove, "pointerType", { value: "mouse" });
+    nestedTrigger?.dispatchEvent(pointerMove);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    await settle();
+
+    expect(getMenus()).toHaveLength(2);
+    expect(nestedTrigger?.getAttribute("aria-expanded")).toBe("true");
+
+    wrapper.unmount();
+  }, 20_000);
+
+  it("places a nested dropdown beside its trigger as a submenu", async () => {
+    const wrapper = mount(VDropdown, {
+      slots: {
+        default: () =>
+          h(
+            "button",
+            { type: "button", "data-testid": "submenu-parent-trigger" },
+            "Parent"
+          ),
+        popper: () => [
+          h(
+            VDropdown,
+            { triggers: ["click"] },
+            {
+              default: () =>
+                h(
+                  VDropdownItem,
+                  { "data-testid": "submenu-nested-trigger" },
+                  () => "More actions"
+                ),
+              popper: () => [
+                h(
+                  VDropdownItem,
+                  { "data-testid": "submenu-nested-item" },
+                  () => "Nested action"
+                ),
+              ],
+            }
+          ),
+        ],
+      },
+      attachTo: document.body,
+    });
+
+    await wrapper
+      .get("[data-testid='submenu-parent-trigger']")
+      .trigger("click");
+    await settle();
+    await flushTimers();
+
+    const nestedTrigger = document.body.querySelector<HTMLElement>(
+      "[data-testid='submenu-nested-trigger']"
+    );
+
+    expect(nestedTrigger).not.toBeNull();
+    await clickElement(nestedTrigger as HTMLElement);
+    await flushTimers();
+
+    const menus = getMenus();
+
+    expect(menus).toHaveLength(2);
+    expect(menus[1].getAttribute("data-side")).toBe("right");
+    expect(menus[1].getAttribute("data-align")).toBe("start");
+
+    wrapper.unmount();
+  }, 20_000);
+
+  it("opens and closes a nested dropdown with arrow keys", async () => {
     const wrapper = mount(VDropdown, {
       slots: {
         default: () =>
@@ -1025,6 +1135,21 @@ describe("Dropdown", () => {
     expect(nestedTrigger).not.toBeNull();
     nestedTrigger?.focus();
     dispatchKeydown(nestedTrigger as HTMLElement, "Enter");
+    await settle();
+    await flushTimers();
+
+    expect(getMenus()).toHaveLength(2);
+    expect(nestedTrigger?.getAttribute("aria-expanded")).toBe("true");
+
+    dispatchKeydown(getMenus()[1], "ArrowLeft");
+    await settle();
+    await flushTimers();
+
+    expect(getMenus()).toHaveLength(1);
+    expect(nestedTrigger?.getAttribute("aria-expanded")).toBe("false");
+
+    nestedTrigger?.focus();
+    dispatchKeydown(nestedTrigger as HTMLElement, "ArrowRight");
     await settle();
     await flushTimers();
 

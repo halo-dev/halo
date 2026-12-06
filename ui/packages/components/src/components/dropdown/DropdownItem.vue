@@ -1,7 +1,11 @@
 <script lang="ts" setup>
 import { DropdownMenuItem } from "reka-ui";
-import { computed, inject, ref } from "vue";
-import { dropdownRootContextKey, useDropdownMenuScope } from "./scope";
+import { computed, inject } from "vue";
+import {
+  dropdownRootContextKey,
+  useDropdownMenuScope,
+  useDropdownSubTriggerScope,
+} from "./scope";
 
 const props = withDefaults(
   defineProps<{
@@ -29,20 +33,16 @@ const emit = defineEmits<{
 defineOptions({ name: "VDropdownItem", inheritAttrs: false });
 
 const inMenu = useDropdownMenuScope();
+const isSubmenuTrigger = useDropdownSubTriggerScope();
 const dropdown = inject(dropdownRootContextKey, null);
-const itemRef = ref<HTMLElement | null>(null);
 
 const itemRole = computed(() => {
   if (!inMenu) {
     return "button";
   }
 
-  return props.checkable ? "menuitemradio" : "menuitem";
+  return props.checkable && !isSubmenuTrigger ? "menuitemradio" : "menuitem";
 });
-
-function isNestedTrigger(element: Element | null) {
-  return inMenu && element?.getAttribute("aria-haspopup") === "menu";
-}
 
 function onClick(event: MouseEvent) {
   if (props.disabled) {
@@ -51,60 +51,20 @@ function onClick(event: MouseEvent) {
 
   emit("click", event);
 
-  if (inMenu && !isNestedTrigger(event.currentTarget as Element)) {
+  if (inMenu && !isSubmenuTrigger) {
     dropdown?.notifySelection();
-  }
-}
-
-function onSelect(event: Event) {
-  if (isNestedTrigger(itemRef.value)) {
-    event.preventDefault();
-  }
-}
-
-/**
- * A nested dropdown trigger is both a menu item of the parent menu and the
- * trigger of the child menu. Reka registers handlers for both roles on the
- * same element, so handle Enter/Space once here to avoid toggling the child
- * twice.
- */
-function onNestedTriggerKeydown(event: KeyboardEvent) {
-  if (!isNestedTrigger(event.currentTarget as Element) || props.disabled) {
-    return;
-  }
-
-  if (!["Enter", " ", "ArrowRight"].includes(event.key)) {
-    return;
-  }
-
-  const element = event.currentTarget as HTMLElement | null;
-
-  if (!element) {
-    return;
-  }
-
-  event.preventDefault();
-  event.stopImmediatePropagation();
-
-  if (
-    event.key !== "ArrowRight" ||
-    element.getAttribute("aria-expanded") !== "true"
-  ) {
-    element.click();
   }
 }
 </script>
 
 <template>
   <DropdownMenuItem
-    v-if="inMenu"
+    v-if="inMenu && !isSubmenuTrigger"
     v-bind="$attrs"
     as-child
     :disabled="disabled"
-    @select="onSelect"
   >
     <div
-      ref="itemRef"
       :aria-checked="checkable ? selected : undefined"
       :aria-disabled="disabled ? 'true' : undefined"
       class="dropdown-item-wrapper"
@@ -116,7 +76,6 @@ function onNestedTriggerKeydown(event: KeyboardEvent) {
       :role="itemRole"
       tabindex="-1"
       @click="onClick"
-      @keydown.capture="onNestedTriggerKeydown"
     >
       <div class="flex items-center gap-3">
         <slot name="prefix-icon" />
@@ -127,6 +86,29 @@ function onNestedTriggerKeydown(event: KeyboardEvent) {
       <slot name="suffix-icon"></slot>
     </div>
   </DropdownMenuItem>
+
+  <div
+    v-else-if="inMenu"
+    v-bind="$attrs"
+    :aria-disabled="disabled ? 'true' : undefined"
+    class="dropdown-item-wrapper"
+    :class="[
+      `dropdown-item-wrapper--${type}`,
+      { [`dropdown-item-wrapper--${type}--selected`]: selected },
+      { 'dropdown-item-wrapper--disabled': disabled },
+    ]"
+    :role="itemRole"
+    tabindex="-1"
+    @click="onClick"
+  >
+    <div class="flex items-center gap-3">
+      <slot name="prefix-icon" />
+
+      <slot />
+    </div>
+
+    <slot name="suffix-icon"></slot>
+  </div>
 
   <button
     v-else
