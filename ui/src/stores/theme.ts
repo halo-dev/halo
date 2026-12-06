@@ -10,13 +10,32 @@ function isTheme(value: string | null): value is Theme {
   return value === "light" || value === "dark";
 }
 
-function readStoredTheme(): Theme {
+function readStoredTheme(): Theme | null {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
-    return isTheme(value) ? value : DEFAULT_THEME;
+    return isTheme(value) ? value : null;
   } catch {
-    return DEFAULT_THEME;
+    return null;
   }
+}
+
+function readInitialTheme(): Theme {
+  const queryTheme = new URLSearchParams(window.location.search).get("theme");
+  if (isTheme(queryTheme)) {
+    return queryTheme;
+  }
+
+  const storedTheme = readStoredTheme();
+  if (storedTheme) {
+    return storedTheme;
+  }
+
+  const documentTheme = document.documentElement.dataset.theme;
+  if (documentTheme === "light" || documentTheme === "dark") {
+    return documentTheme;
+  }
+
+  return DEFAULT_THEME;
 }
 
 function applyTheme(theme: Theme) {
@@ -32,7 +51,7 @@ function persistTheme(theme: Theme) {
 }
 
 export const useThemeStore = defineStore("theme", () => {
-  const theme = ref<Theme>(readStoredTheme());
+  const theme = ref<Theme>(readInitialTheme());
   const isDark = computed(() => theme.value === "dark");
 
   applyTheme(theme.value);
