@@ -12,6 +12,10 @@ export interface SegmentedControlOption<
   value: T;
   label?: string;
   icon?: Component;
+  /**
+   * Optional count rendered next to the label.
+   */
+  count?: number;
   disabled?: boolean;
   /**
    * Accessible name of the option. Required for icon-only options and also

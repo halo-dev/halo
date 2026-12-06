@@ -238,6 +238,13 @@ if (import.meta.env.DEV) {
         <span v-if="option.label" class="segmented-control-item-label">
           {{ option.label }}
         </span>
+        <span
+          v-if="option.count !== undefined"
+          class="segmented-control-item-count"
+          aria-hidden="true"
+        >
+          {{ option.count }}
+        </span>
       </button>
     </RadioGroupItem>
   </RadioGroupRoot>
@@ -292,6 +299,14 @@ if (import.meta.env.DEV) {
 
   .segmented-control-item-icon {
     @apply flex shrink-0 items-center justify-center;
+  }
+
+  .segmented-control-item-count {
+    @apply bg-surface text-foreground-muted flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-medium tabular-nums;
+  }
+
+  .segmented-control-item[data-state="checked"] .segmented-control-item-count {
+    @apply bg-primary/10 text-primary;
   }
 }
 

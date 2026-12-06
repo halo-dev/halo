@@ -13,6 +13,25 @@ export interface FilterTriggerState {
 export function getFilterTriggerClasses(state: FilterTriggerState) {
   const highlighted = state.selected || state.open;
 
+  if (state.variant === "inline") {
+    return [
+      "inline-flex h-7 cursor-pointer select-none items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs leading-none transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
+      state.selected
+        ? "bg-primary/8 text-foreground font-medium"
+        : "text-foreground-secondary hover:bg-surface-muted hover:text-foreground",
+    ];
+  }
+
+  if (state.variant === "plain") {
+    return [
+      "inline-flex h-[var(--ui-control-height-md)] cursor-pointer select-none items-center whitespace-nowrap rounded-md px-[var(--ui-control-padding-x-xs)] leading-[var(--ui-control-line-height-md)] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
+      highlighted ? "text-foreground" : "text-foreground-secondary",
+      state.open
+        ? "bg-surface-muted"
+        : "hover:bg-surface-muted hover:text-foreground",
+    ];
+  }
+
   return [
     "inline-flex h-[var(--ui-control-height-md)] cursor-pointer select-none items-center whitespace-nowrap rounded-md text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
     highlighted ? "text-foreground" : "text-foreground-secondary",

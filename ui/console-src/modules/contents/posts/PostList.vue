@@ -13,19 +13,22 @@ import {
   VCard,
   VEmpty,
   VEntityContainer,
+  VFilterBar,
   VFilterDropdown,
-  VFilterDropdownGroup,
   VLoading,
   VPageShell,
   VPageHeader,
   VPagination,
+  VSegmentedControl,
   VSpace,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import { useQuery } from "@tanstack/vue-query";
+import { useDebounce } from "@vueuse/core";
 import { useRouteQuery } from "@vueuse/router";
 import { chunk } from "es-toolkit";
 import type { Ref } from "vue";
-import { provide, ref, watch } from "vue";
+import { computed, provide, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import CategoryFilterDropdown from "@/components/filter/CategoryFilterDropdown.vue";
 import TagFilterDropdown from "@/components/filter/TagFilterDropdown.vue";
@@ -54,15 +57,118 @@ const size = useRouteQuery<number>("size", 20, {
 const selectedVisible = useRouteQuery<
   "PUBLIC" | "INTERNAL" | "PRIVATE" | undefined
 >("visible");
-const selectedPublishStatus = useRouteQuery<string | undefined>("status");
+type PostPublishStatus = "published" | "draft" | "scheduled";
+
+const publishStatusQuery = useRouteQuery<string | undefined>("status");
+const selectedPublishStatus = computed<PostPublishStatus | undefined>({
+  get: () => {
+    const value = publishStatusQuery.value;
+
+    if (!value) {
+      return undefined;
+    }
+
+    if (value === "published" || value === "draft" || value === "scheduled") {
+      return value;
+    }
+
+    // Keep old bookmarked URLs working. The status query used to store a raw
+    // label selector instead of a stable tab value.
+    if (value.includes(`${postLabels.SCHEDULING_PUBLISH}=true`)) {
+      return "scheduled";
+    }
+
+    if (value.includes(`${postLabels.PUBLISHED}=true`)) {
+      return "published";
+    }
+
+    if (value.includes(`${postLabels.PUBLISHED}=false`)) {
+      return "draft";
+    }
+
+    return undefined;
+  },
+  set: (value) => {
+    publishStatusQuery.value = value;
+  },
+});
 const selectedSort = useRouteQuery<string | undefined>("sort");
 const selectedCategory = useRouteQuery<string | undefined>("category");
 const selectedTag = useRouteQuery<string | undefined>("tag");
 const selectedContributor = useRouteQuery<string | undefined>("contributor");
 const keyword = useRouteQuery<string>("keyword", "");
+const debouncedKeyword = useDebounce(keyword, 300);
+
+const selectedStatusTab = computed({
+  get: () => selectedPublishStatus.value ?? "all",
+  set: (value: string | number) => {
+    selectedPublishStatus.value =
+      value === "all"
+        ? undefined
+        : (value as "published" | "draft" | "scheduled");
+  },
+});
 const total = ref(0);
 const hasPrevious = ref(false);
 const hasNext = ref(false);
+
+const sortOptions = computed(() => [
+  {
+    label: t("core.post.filters.sort.items.publish_time_desc"),
+    value: "spec.publishTime,desc",
+  },
+  {
+    label: t("core.post.filters.sort.items.publish_time_asc"),
+    value: "spec.publishTime,asc",
+  },
+  {
+    label: t("core.post.filters.sort.items.create_time_desc"),
+    value: "metadata.creationTimestamp,desc",
+  },
+  {
+    label: t("core.post.filters.sort.items.create_time_asc"),
+    value: "metadata.creationTimestamp,asc",
+  },
+  {
+    label: t("core.post.filters.sort.items.last_modify_time_desc"),
+    value: "status.lastModifyTime,desc",
+  },
+  {
+    label: t("core.post.filters.sort.items.last_modify_time_asc"),
+    value: "status.lastModifyTime,asc",
+  },
+  {
+    label: t("core.post.filters.sort.items.visit_desc"),
+    value: "stats.visit,desc",
+  },
+  {
+    label: t("core.post.filters.sort.items.comment_desc"),
+    value: "stats.totalComment,desc",
+  },
+]);
+
+function buildListSelectors() {
+  const labelSelector: string[] = [`${postLabels.DELETED}=false`];
+  const fieldSelector: string[] = [];
+
+  if (selectedCategory.value) {
+    fieldSelector.push(`spec.categories=${selectedCategory.value}`);
+  }
+
+  if (selectedTag.value) {
+    fieldSelector.push(`spec.tags=${selectedTag.value}`);
+  }
+
+  if (selectedContributor.value) {
+    fieldSelector.push(`status.contributors=${selectedContributor.value}`);
+  }
+
+  if (selectedVisible.value) {
+    fieldSelector.push(`spec.visible=${selectedVisible.value}`);
+  }
+
+  return { labelSelector, fieldSelector };
+}
 
 watch(
   () => [
@@ -98,27 +204,15 @@ const {
     keyword,
   ],
   queryFn: async () => {
-    const labelSelector: string[] = ["content.halo.run/deleted=false"];
-    const fieldSelector: string[] = [];
+    const { labelSelector, fieldSelector } = buildListSelectors();
 
-    if (selectedCategory.value) {
-      fieldSelector.push(`spec.categories=${selectedCategory.value}`);
-    }
-
-    if (selectedTag.value) {
-      fieldSelector.push(`spec.tags=${selectedTag.value}`);
-    }
-
-    if (selectedContributor.value) {
-      fieldSelector.push(`status.contributors=${selectedContributor.value}`);
-    }
-
-    if (selectedVisible.value) {
-      fieldSelector.push(`spec.visible=${selectedVisible.value}`);
-    }
-
-    if (selectedPublishStatus.value !== undefined) {
-      labelSelector.push(selectedPublishStatus.value);
+    if (selectedPublishStatus.value === "published") {
+      labelSelector.push(`${postLabels.PUBLISHED}=true`);
+    } else if (selectedPublishStatus.value === "draft") {
+      labelSelector.push(`${postLabels.PUBLISHED}=false`);
+      labelSelector.push(`${postLabels.SCHEDULING_PUBLISH}!=true`);
+    } else if (selectedPublishStatus.value === "scheduled") {
+      labelSelector.push(`${postLabels.SCHEDULING_PUBLISH}=true`);
     }
 
     const { data } = await consoleApiClient.content.post.listPosts({
@@ -126,7 +220,7 @@ const {
       fieldSelector,
       page: page.value,
       size: size.value,
-      sort: [selectedSort.value].filter(Boolean) as string[],
+      sort: selectedSort.value ? [selectedSort.value] : undefined,
       keyword: keyword.value,
     });
 
@@ -168,6 +262,112 @@ const {
   },
 });
 
+interface PostStatusCounts {
+  all: number;
+  published: number;
+  draft: number;
+  scheduled: number;
+}
+
+const { data: statusCounts, refetch: refetchStatusCounts } =
+  useQuery<PostStatusCounts>({
+    queryKey: [
+      "post-status-counts",
+      selectedVisible,
+      selectedCategory,
+      selectedTag,
+      selectedContributor,
+      debouncedKeyword,
+    ],
+    queryFn: async () => {
+      const countByStatus = async (status: PostPublishStatus | "all") => {
+        const { labelSelector, fieldSelector } = buildListSelectors();
+
+        if (status === "published") {
+          labelSelector.push(`${postLabels.PUBLISHED}=true`);
+        } else if (status === "draft") {
+          labelSelector.push(`${postLabels.PUBLISHED}=false`);
+          labelSelector.push(`${postLabels.SCHEDULING_PUBLISH}!=true`);
+        } else if (status === "scheduled") {
+          labelSelector.push(`${postLabels.SCHEDULING_PUBLISH}=true`);
+        }
+
+        const { data } = await consoleApiClient.content.post.listPosts({
+          labelSelector,
+          fieldSelector,
+          page: 1,
+          size: 1,
+          keyword: debouncedKeyword.value,
+        });
+
+        return data.total;
+      };
+
+      const [all, published, draft, scheduled] = await Promise.all([
+        countByStatus("all"),
+        countByStatus("published"),
+        countByStatus("draft"),
+        countByStatus("scheduled"),
+      ]);
+
+      return {
+        all,
+        published,
+        draft,
+        scheduled,
+      };
+    },
+    staleTime: 30_000,
+  });
+
+function refreshList() {
+  return Promise.all([refetch(), refetchStatusCounts()]);
+}
+
+const statusTabItems = computed<SegmentedControlOption<string>[]>(() => [
+  {
+    label: t("core.common.filters.item_labels.all"),
+    value: "all",
+    count: statusCounts.value?.all,
+  },
+  {
+    label: t("core.post.filters.status.items.published"),
+    value: "published",
+    count: statusCounts.value?.published,
+  },
+  {
+    label: t("core.post.filters.status.items.draft"),
+    value: "draft",
+    count: statusCounts.value?.draft,
+  },
+  {
+    label: t("core.post.filters.status.items.scheduling"),
+    value: "scheduled",
+    count: statusCounts.value?.scheduled,
+  },
+]);
+
+const hasActiveFilters = computed(
+  () =>
+    !!selectedPublishStatus.value ||
+    !!selectedVisible.value ||
+    !!selectedCategory.value ||
+    !!selectedTag.value ||
+    !!selectedContributor.value ||
+    !!selectedSort.value ||
+    !!keyword.value.trim()
+);
+
+function resetAllFilters() {
+  selectedSort.value = undefined;
+  selectedPublishStatus.value = undefined;
+  selectedVisible.value = undefined;
+  selectedCategory.value = undefined;
+  selectedTag.value = undefined;
+  selectedContributor.value = undefined;
+  keyword.value = "";
+}
+
 const handleOpenSettingModal = async (post: Post) => {
   const { data } = await coreApiClient.content.post.getPost({
     name: post.metadata.name,
@@ -179,7 +379,7 @@ const handleOpenSettingModal = async (post: Post) => {
 const onSettingModalClose = () => {
   selectedPost.value = undefined;
   settingModal.value = false;
-  refetch();
+  refreshList();
 };
 
 const handleSelectPrevious = async () => {
@@ -261,7 +461,7 @@ const handleDeleteInBatch = async () => {
         );
       }
 
-      await refetch();
+      await refreshList();
       selectedPostNames.value = [];
 
       Toast.success(t("core.common.toast.delete_success"));
@@ -284,7 +484,7 @@ const handlePublishInBatch = async () => {
         );
       }
 
-      await refetch();
+      await refreshList();
       selectedPostNames.value = [];
 
       Toast.success(t("core.common.toast.publish_success"));
@@ -307,7 +507,7 @@ const handleCancelPublishInBatch = async () => {
         );
       }
 
-      await refetch();
+      await refreshList();
       selectedPostNames.value = [];
 
       Toast.success(t("core.common.toast.cancel_publish_success"));
@@ -396,199 +596,156 @@ watch(
       </VPageHeader>
     </template>
 
-    <VCard flush>
-      <template #toolbar>
-        <div
-          class="relative flex flex-col flex-wrap items-start gap-4 sm:flex-row sm:items-center"
-        >
+    <div class="flex flex-col gap-4">
+      <div class="overflow-x-auto">
+        <VSegmentedControl
+          v-model="selectedStatusTab"
+          :aria-label="$t('core.common.filters.labels.status')"
+          :options="statusTabItems"
+        />
+      </div>
+      <VCard flush>
+        <template #toolbar>
           <div
-            v-permission="['system:posts:manage']"
-            class="hidden items-center sm:flex"
+            class="relative flex min-w-0 flex-nowrap items-center gap-2 lg:gap-3"
           >
-            <input
-              v-model="checkedAll"
-              type="checkbox"
-              @change="handleCheckAllChange"
-            />
-          </div>
-          <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput v-if="!selectedPostNames.length" v-model="keyword" />
-            <VSpace v-else>
-              <VButton @click="handlePublishInBatch">
-                {{ $t("core.common.buttons.publish") }}
-              </VButton>
-              <VButton @click="handleCancelPublishInBatch">
-                {{ $t("core.common.buttons.cancel_publish") }}
-              </VButton>
-              <VButton @click="handleOpenBatchSettingModal">
-                {{ $t("core.post.operations.batch_setting.button") }}
-              </VButton>
-              <VButton color="danger" @click="handleDeleteInBatch">
-                {{ $t("core.common.buttons.delete") }}
-              </VButton>
-            </VSpace>
-          </div>
-          <VSpace spacing="sm" wrap>
-            <VFilterDropdownGroup
-              :clear-label="$t('core.common.buttons.reset')"
-              :has-external-filters="!!selectedContributor"
-              @clear="selectedContributor = undefined"
+            <div
+              v-permission="['system:posts:manage']"
+              class="flex shrink-0 items-center"
             >
-              <VFilterDropdown
-                v-model="selectedPublishStatus"
-                :label="$t('core.common.filters.labels.status')"
-                show-clear-option
-                :clear-label="t('core.common.filters.item_labels.all')"
-                :options="[
-                  {
-                    label: t('core.post.filters.status.items.published'),
-                    value: `${postLabels.PUBLISHED}=true`,
-                  },
-                  {
-                    label: t('core.post.filters.status.items.draft'),
-                    value: `${postLabels.PUBLISHED}=false`,
-                  },
-                  {
-                    label: t('core.post.filters.status.items.scheduling'),
-                    value: `${postLabels.SCHEDULING_PUBLISH}=true`,
-                  },
-                ]"
+              <input
+                v-model="checkedAll"
+                type="checkbox"
+                @change="handleCheckAllChange"
               />
-              <VFilterDropdown
-                v-model="selectedVisible"
-                :label="$t('core.post.filters.visible.label')"
-                show-clear-option
-                :clear-label="t('core.common.filters.item_labels.all')"
-                :options="[
-                  {
-                    label: t('core.post.filters.visible.items.public'),
-                    value: 'PUBLIC',
-                  },
-                  {
-                    label: t('core.post.filters.visible.items.private'),
-                    value: 'PRIVATE',
-                  },
-                ]"
-              />
-              <CategoryFilterDropdown
-                v-model="selectedCategory"
-                :label="$t('core.post.filters.category.label')"
-              />
-              <TagFilterDropdown
-                v-model="selectedTag"
-                :label="$t('core.post.filters.tag.label')"
-              />
-              <HasPermission :permissions="['system:users:view']">
-                <UserFilterDropdown
-                  v-model="selectedContributor"
-                  :label="$t('core.post.filters.author.label')"
+            </div>
+            <div class="flex min-w-0 flex-1 items-center">
+              <SearchInput v-if="!selectedPostNames.length" v-model="keyword" />
+              <VSpace v-else>
+                <VButton @click="handlePublishInBatch">
+                  {{ $t("core.common.buttons.publish") }}
+                </VButton>
+                <VButton @click="handleCancelPublishInBatch">
+                  {{ $t("core.common.buttons.cancel_publish") }}
+                </VButton>
+                <VButton @click="handleOpenBatchSettingModal">
+                  {{ $t("core.post.operations.batch_setting.button") }}
+                </VButton>
+                <VButton color="danger" @click="handleDeleteInBatch">
+                  {{ $t("core.common.buttons.delete") }}
+                </VButton>
+              </VSpace>
+            </div>
+            <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+              <VFilterBar class="min-w-0" @clear-all="resetAllFilters">
+                <VFilterDropdown
+                  v-model="selectedVisible"
+                  :label="$t('core.post.filters.visible.label')"
+                  show-clear-option
+                  :clear-label="t('core.common.filters.item_labels.all')"
+                  :options="[
+                    {
+                      label: t('core.post.filters.visible.items.public'),
+                      value: 'PUBLIC',
+                    },
+                    {
+                      label: t('core.post.filters.visible.items.private'),
+                      value: 'PRIVATE',
+                    },
+                  ]"
                 />
-              </HasPermission>
-              <VFilterDropdown
-                v-model="selectedSort"
-                :label="$t('core.common.filters.labels.sort')"
-                show-clear-option
-                :clear-label="t('core.common.filters.item_labels.default')"
-                :options="[
-                  {
-                    label: t('core.post.filters.sort.items.publish_time_desc'),
-                    value: 'spec.publishTime,desc',
-                  },
-                  {
-                    label: t('core.post.filters.sort.items.publish_time_asc'),
-                    value: 'spec.publishTime,asc',
-                  },
-                  {
-                    label: t('core.post.filters.sort.items.create_time_desc'),
-                    value: 'metadata.creationTimestamp,desc',
-                  },
-                  {
-                    label: t('core.post.filters.sort.items.create_time_asc'),
-                    value: 'metadata.creationTimestamp,asc',
-                  },
-                  {
-                    label: t(
-                      'core.post.filters.sort.items.last_modify_time_desc'
-                    ),
-                    value: 'status.lastModifyTime,desc',
-                  },
-                  {
-                    label: t(
-                      'core.post.filters.sort.items.last_modify_time_asc'
-                    ),
-                    value: 'status.lastModifyTime,asc',
-                  },
-                  {
-                    label: t('core.post.filters.sort.items.visit_desc'),
-                    value: 'stats.visit,desc',
-                  },
-                  {
-                    label: t('core.post.filters.sort.items.comment_desc'),
-                    value: 'stats.totalComment,desc',
-                  },
-                ]"
-              />
-            </VFilterDropdownGroup>
-            <div class="flex flex-row gap-2">
+                <CategoryFilterDropdown
+                  v-model="selectedCategory"
+                  :label="$t('core.post.filters.category.label')"
+                />
+                <TagFilterDropdown
+                  v-model="selectedTag"
+                  :label="$t('core.post.filters.tag.label')"
+                />
+                <HasPermission :permissions="['system:users:view']">
+                  <UserFilterDropdown
+                    v-model="selectedContributor"
+                    :label="$t('core.post.filters.author.label')"
+                  />
+                </HasPermission>
+                <VFilterDropdown
+                  v-model="selectedSort"
+                  :label="$t('core.common.filters.labels.sort')"
+                  show-clear-option
+                  :clear-label="t('core.common.filters.item_labels.default')"
+                  :options="sortOptions"
+                />
+              </VFilterBar>
               <VButton
                 :label="$t('core.common.buttons.refresh')"
                 variant="ghost"
                 size="sm"
-                @click="refetch()"
+                @click="refreshList()"
               >
                 <template #icon>
                   <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
                 </template>
               </VButton>
             </div>
-          </VSpace>
-        </div>
-      </template>
-      <VLoading v-if="isLoading" />
-      <Transition v-else-if="!posts?.length" appear name="fade">
-        <VEmpty
-          :message="$t('core.post.empty.message')"
-          :title="$t('core.post.empty.title')"
-        >
-          <template #actions>
-            <VSpace>
-              <VButton
-                v-permission="['system:posts:manage']"
-                :route="{ name: 'PostEditor' }"
-                color="primary"
-              >
-                <template #icon>
-                  <IconAddCircle />
-                </template>
-                {{ $t("core.common.buttons.new") }}
-              </VButton>
-              <VButton @click="refetch">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
-            </VSpace>
-          </template>
-        </VEmpty>
-      </Transition>
-      <Transition v-else appear name="fade">
-        <VEntityContainer>
-          <PostListItem
-            v-for="post in posts"
-            :key="post.post.metadata.name"
-            :post="post"
-            :is-selected="checkSelection(post.post)"
-            @open-setting-modal="handleOpenSettingModal"
-          />
-        </VEntityContainer>
-      </Transition>
+          </div>
+        </template>
+        <VLoading v-if="isLoading" />
+        <Transition v-else-if="!posts?.length" appear name="fade">
+          <VEmpty
+            :message="
+              hasActiveFilters
+                ? $t('core.post.empty.filtered.message')
+                : $t('core.post.empty.message')
+            "
+            :title="
+              hasActiveFilters
+                ? $t('core.post.empty.filtered.title')
+                : $t('core.post.empty.title')
+            "
+          >
+            <template #actions>
+              <VSpace>
+                <VButton v-if="hasActiveFilters" @click="resetAllFilters">
+                  {{ $t("core.post.empty.clear_filters") }}
+                </VButton>
+                <VButton
+                  v-permission="['system:posts:manage']"
+                  :route="{ name: 'PostEditor' }"
+                  color="primary"
+                >
+                  <template #icon>
+                    <IconAddCircle />
+                  </template>
+                  {{ $t("core.common.buttons.new") }}
+                </VButton>
+                <VButton @click="refreshList">
+                  {{ $t("core.common.buttons.refresh") }}
+                </VButton>
+              </VSpace>
+            </template>
+          </VEmpty>
+        </Transition>
+        <Transition v-else appear name="fade">
+          <VEntityContainer>
+            <PostListItem
+              v-for="post in posts"
+              :key="post.post.metadata.name"
+              :post="post"
+              :is-selected="checkSelection(post.post)"
+              @open-setting-modal="handleOpenSettingModal"
+            />
+          </VEntityContainer>
+        </Transition>
 
-      <template #footer>
-        <VPagination
-          v-model:page="page"
-          v-model:size="size"
-          :total="total"
-          :size-options="[20, 30, 50, 100]"
-        />
-      </template>
-    </VCard>
+        <template #footer>
+          <VPagination
+            v-model:page="page"
+            v-model:size="size"
+            :total="total"
+            :size-options="[20, 30, 50, 100]"
+          />
+        </template>
+      </VCard>
+    </div>
   </VPageShell>
 </template>

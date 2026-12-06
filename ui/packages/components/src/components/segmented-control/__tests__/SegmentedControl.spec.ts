@@ -108,6 +108,24 @@ describe("SegmentedControl", () => {
     wrapper.unmount();
   });
 
+  it("renders optional counts next to the labels", () => {
+    const wrapper = mountControl({
+      options: [
+        { value: "all", label: "全部", count: 5 },
+        { value: "published", label: "已发布", count: 0 },
+        { value: "draft", label: "草稿" },
+      ],
+    });
+    const counts = wrapper.findAll(".segmented-control-item-count");
+
+    expect(counts).toHaveLength(2);
+    expect(counts[0].text()).toBe("5");
+    expect(counts[1].text()).toBe("0");
+    expect(counts[0].attributes("aria-hidden")).toBe("true");
+
+    wrapper.unmount();
+  });
+
   it("emits the next value when another option is clicked", async () => {
     const wrapper = mountControl();
     const radios = wrapper.findAll('[role="radio"]');
