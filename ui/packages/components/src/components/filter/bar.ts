@@ -10,7 +10,6 @@ export interface FilterBarEntry {
   isActive: () => boolean;
   getSummary: () => string | undefined;
   clear: () => void;
-  getTrigger: () => HTMLElement | undefined;
   getOptions: () => FilterDropdownItem[];
   getValue: () => FilterDropdownValue | undefined;
   getShowClearOption: () => boolean;
@@ -35,9 +34,6 @@ export type FilterBarOptionSlot = (
 export interface FilterBarContext {
   register: (id: symbol, entry: FilterBarEntry) => void;
   unregister: (id: symbol) => void;
-  isOverflowed: (id: symbol) => boolean;
-  requestMeasure: () => void;
-  openEntry: (id: symbol) => void;
 }
 
 export const filterBarKey: InjectionKey<FilterBarContext> = Symbol("FilterBar");

@@ -6,7 +6,6 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
-  watch,
 } from "vue";
 import { IconArrowDown } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
@@ -175,8 +174,6 @@ const triggerClasses = computed(() =>
   })
 );
 
-const isOverflowed = computed(() => bar?.isOverflowed(barEntryId) ?? false);
-
 function isGroup(item: FilterDropdownItem): item is FilterDropdownGroup {
   return Array.isArray((item as FilterDropdownGroup).options);
 }
@@ -233,9 +230,11 @@ const triggerAriaLabel = computed(() => {
     return props.ariaLabel;
   }
 
-  const value = selectedValueLabel.value ?? t("filter.all");
+  const value = selectedValueLabel.value;
 
-  return `${props.label}：${value}。${t("filter.open")}`;
+  return value
+    ? `${props.label}：${value}。${t("filter.open")}`
+    : `${props.label}。${t("filter.open")}`;
 });
 
 function show() {
@@ -244,10 +243,6 @@ function show() {
 
 function hide() {
   popover.value?.hide();
-}
-
-function openInBar() {
-  bar?.openEntry(barEntryId);
 }
 
 function clearSelection() {
@@ -306,19 +301,6 @@ function onTriggerKeyup(event: KeyboardEvent) {
   }
 }
 
-watch(
-  () => props.modelValue,
-  () => {
-    bar?.requestMeasure();
-  }
-);
-
-watch(isOverflowed, (overflowed) => {
-  if (overflowed && isOpen.value) {
-    hide();
-  }
-});
-
 onMounted(() => {
   group?.register(groupEntryId, {
     isActive: () => props.modelValue !== undefined,
@@ -330,7 +312,6 @@ onMounted(() => {
     isActive: () => props.modelValue !== undefined,
     getSummary: () => selectedValueLabel.value,
     clear: clearSelection,
-    getTrigger: () => triggerRef.value,
     getOptions: () => props.options,
     getValue: () => props.modelValue,
     getShowClearOption: () => props.showClearOption,
@@ -364,38 +345,7 @@ defineExpose({
 </script>
 
 <template>
-  <button
-    v-if="bar"
-    ref="triggerRef"
-    type="button"
-    :class="[
-      triggerClasses,
-      isOverflowed ? 'pointer-events-none invisible' : '',
-    ]"
-    :disabled="disabled"
-    :aria-hidden="isOverflowed || undefined"
-    :aria-label="triggerAriaLabel"
-    :tabindex="isOverflowed ? -1 : undefined"
-    aria-haspopup="dialog"
-    @click="openInBar"
-  >
-    <slot
-      name="trigger"
-      :selected-option="selectedOption"
-      :label="label"
-      :is-selected="modelValue !== undefined"
-    >
-      <span
-        v-if="modelValue !== undefined"
-        class="bg-primary h-1.5 w-1.5 shrink-0 rounded-full"
-        aria-hidden="true"
-      />
-      <span class="truncate">{{ label }}</span>
-      <IconArrowDown class="shrink-0" />
-    </slot>
-  </button>
   <VPopover
-    v-else
     ref="popover"
     :open="isOpen"
     :disabled="disabled"
@@ -407,14 +357,9 @@ defineExpose({
     <button
       ref="triggerRef"
       type="button"
-      :class="[
-        triggerClasses,
-        isOverflowed ? 'pointer-events-none invisible' : '',
-      ]"
+      :class="triggerClasses"
       :disabled="disabled"
-      :aria-hidden="isOverflowed || undefined"
       :aria-label="triggerAriaLabel"
-      :tabindex="isOverflowed ? -1 : undefined"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"
       @keydown.down.prevent="show"
@@ -427,16 +372,25 @@ defineExpose({
         :label="label"
         :is-selected="modelValue !== undefined"
       >
-        <span v-if="!selectedOption" class="truncate">
-          {{ label }}
-        </span>
-        <span v-else class="flex min-w-0 items-center">
-          <span class="shrink-0">{{ label }}：</span>
-          <span class="max-w-40 truncate">{{ selectedOption.label }}</span>
-        </span>
-        <span class="shrink-0">
-          <IconArrowDown />
-        </span>
+        <template v-if="!selectedOption">
+          <span class="truncate">
+            {{ label }}
+          </span>
+          <span class="shrink-0">
+            <IconArrowDown />
+          </span>
+        </template>
+        <template v-else>
+          <span class="flex min-w-0 items-center">
+            <span class="text-foreground-muted shrink-0">{{ label }}：</span>
+            <span class="text-foreground max-w-40 truncate font-medium">{{
+              selectedOption.label
+            }}</span>
+          </span>
+          <span class="shrink-0">
+            <IconArrowDown />
+          </span>
+        </template>
       </slot>
     </button>
     <template #content>

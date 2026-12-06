@@ -1,12 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
-import { computed, ref } from "vue";
-import {
-  VFilterBar,
-  VFilterDropdown,
-  VFilterTabs,
-  type FilterDropdownOption,
-  type FilterTabItem,
-} from ".";
+import { ref } from "vue";
+import { VFilterBar, VFilterDropdown, type FilterDropdownOption } from ".";
 
 const visibilityOptions: FilterDropdownOption[] = [
   { label: "Public", value: "public" },
@@ -36,25 +30,15 @@ const meta = {
   component: VFilterBar,
   tags: ["autodocs"],
   render: (args) => ({
-    components: { VFilterBar, VFilterDropdown, VFilterTabs },
+    components: { VFilterBar, VFilterDropdown },
     setup() {
-      const status = ref("all");
       const visibility = ref<string>();
       const category = ref<string>();
       const tag = ref<string>();
       const author = ref<string>();
 
-      const statusTabs = computed<FilterTabItem[]>(() => [
-        { label: "All", value: "all", count: 12 },
-        { label: "Published", value: "published", count: 8 },
-        { label: "Draft", value: "draft", count: 3 },
-        { label: "Scheduled", value: "scheduled", count: 1 },
-      ]);
-
       return {
         args,
-        status,
-        statusTabs,
         visibility,
         category,
         tag,
@@ -66,71 +50,34 @@ const meta = {
       };
     },
     template: `
-      <div class="flex flex-col gap-6 p-4">
-        <div class="w-[46rem] max-w-full">
-          <VFilterBar v-bind="args">
-            <template #start>
-              <VFilterTabs v-model="status" :items="statusTabs" />
-            </template>
-            <VFilterDropdown
-              v-model="visibility"
-              label="Visibility"
-              show-clear-option
-              clear-label="All"
-              :options="visibilityOptions"
-            />
-            <VFilterDropdown
-              v-model="category"
-              label="Category"
-              searchable
-              :options="categoryOptions"
-            />
-            <VFilterDropdown
-              v-model="tag"
-              label="Tag"
-              searchable
-              :options="tagOptions"
-            />
-            <VFilterDropdown
-              v-model="author"
-              label="Author"
-              searchable
-              :options="authorOptions"
-            />
-          </VFilterBar>
-        </div>
-        <div class="w-[32rem] max-w-full">
-          <VFilterBar v-bind="args">
-            <template #start>
-              <VFilterTabs v-model="status" :items="statusTabs" />
-            </template>
-            <VFilterDropdown
-              v-model="visibility"
-              label="Visibility"
-              show-clear-option
-              clear-label="All"
-              :options="visibilityOptions"
-            />
-            <VFilterDropdown
-              v-model="category"
-              label="Category"
-              searchable
-              :options="categoryOptions"
-            />
-            <VFilterDropdown
-              v-model="tag"
-              label="Tag"
-              searchable
-              :options="tagOptions"
-            />
-            <VFilterDropdown
-              v-model="author"
-              label="Author"
-              searchable
-              :options="authorOptions"
-            />
-          </VFilterBar>
-        </div>
+      <div class="max-w-4xl p-4">
+        <VFilterBar v-bind="args">
+          <VFilterDropdown
+            v-model="visibility"
+            label="Visibility"
+            show-clear-option
+            clear-label="All"
+            :options="visibilityOptions"
+          />
+          <VFilterDropdown
+            v-model="category"
+            label="Category"
+            searchable
+            :options="categoryOptions"
+          />
+          <VFilterDropdown
+            v-model="tag"
+            label="Tag"
+            searchable
+            :options="tagOptions"
+          />
+          <VFilterDropdown
+            v-model="author"
+            label="Author"
+            searchable
+            :options="authorOptions"
+          />
+        </VFilterBar>
       </div>
     `,
   }),
@@ -139,4 +86,4 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Adaptive: Story = {};
+export const Responsive: Story = {};

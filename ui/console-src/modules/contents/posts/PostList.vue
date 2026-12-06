@@ -4,10 +4,8 @@ import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
   IconAddCircle,
-  IconArrowDown,
   IconArrowLeft,
   IconArrowRight,
-  IconArrowUpDownLine,
   IconBookRead,
   IconRefreshLine,
   Toast,
@@ -17,13 +15,13 @@ import {
   VEntityContainer,
   VFilterBar,
   VFilterDropdown,
-  VFilterTabs,
   VLoading,
   VPageShell,
   VPageHeader,
   VPagination,
+  VSegmentedControl,
   VSpace,
-  type FilterTabItem,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import { useQuery } from "@tanstack/vue-query";
 import { useDebounce } from "@vueuse/core";
@@ -94,10 +92,7 @@ const selectedPublishStatus = computed<PostPublishStatus | undefined>({
     publishStatusQuery.value = value;
   },
 });
-const selectedSort = useRouteQuery<string>(
-  "sort",
-  "metadata.creationTimestamp,desc"
-);
+const selectedSort = useRouteQuery<string | undefined>("sort");
 const selectedCategory = useRouteQuery<string | undefined>("category");
 const selectedTag = useRouteQuery<string | undefined>("tag");
 const selectedContributor = useRouteQuery<string | undefined>("contributor");
@@ -151,16 +146,6 @@ const sortOptions = computed(() => [
     value: "stats.totalComment,desc",
   },
 ]);
-
-const selectedSortLabel = computed(
-  () =>
-    sortOptions.value.find((option) => option.value === selectedSort.value)
-      ?.label ?? selectedSort.value
-);
-
-const sortAriaLabel = computed(
-  () => `${t("core.common.filters.labels.sort")}：${selectedSortLabel.value}`
-);
 
 function buildListSelectors() {
   const labelSelector: string[] = [`${postLabels.DELETED}=false`];
@@ -235,7 +220,7 @@ const {
       fieldSelector,
       page: page.value,
       size: size.value,
-      sort: [selectedSort.value].filter(Boolean),
+      sort: selectedSort.value ? [selectedSort.value] : undefined,
       keyword: keyword.value,
     });
 
@@ -339,7 +324,7 @@ function refreshList() {
   return Promise.all([refetch(), refetchStatusCounts()]);
 }
 
-const statusTabItems = computed<FilterTabItem[]>(() => [
+const statusTabItems = computed<SegmentedControlOption<string>[]>(() => [
   {
     label: t("core.common.filters.item_labels.all"),
     value: "all",
@@ -369,10 +354,12 @@ const hasActiveFilters = computed(
     !!selectedCategory.value ||
     !!selectedTag.value ||
     !!selectedContributor.value ||
+    !!selectedSort.value ||
     !!keyword.value.trim()
 );
 
 function resetAllFilters() {
+  selectedSort.value = undefined;
   selectedPublishStatus.value = undefined;
   selectedVisible.value = undefined;
   selectedCategory.value = undefined;
@@ -609,13 +596,22 @@ watch(
       </VPageHeader>
     </template>
 
-    <VCard flush>
-      <template #toolbar>
-        <div class="@container flex flex-col gap-3">
-          <div class="relative flex flex-wrap items-center gap-4">
+    <div class="flex flex-col gap-4">
+      <div class="overflow-x-auto">
+        <VSegmentedControl
+          v-model="selectedStatusTab"
+          :aria-label="$t('core.common.filters.labels.status')"
+          :options="statusTabItems"
+        />
+      </div>
+      <VCard flush>
+        <template #toolbar>
+          <div
+            class="relative flex min-w-0 flex-nowrap items-center gap-2 lg:gap-3"
+          >
             <div
               v-permission="['system:posts:manage']"
-              class="hidden items-center sm:flex"
+              class="flex shrink-0 items-center"
             >
               <input
                 v-model="checkedAll"
@@ -640,28 +636,46 @@ watch(
                 </VButton>
               </VSpace>
             </div>
-            <div class="flex shrink-0 flex-row items-center gap-2 sm:ml-auto">
-              <VFilterDropdown
-                v-model="selectedSort"
-                :label="$t('core.common.filters.labels.sort')"
-                :options="sortOptions"
-                :title="$t('core.common.filters.labels.sort')"
-                :aria-label="sortAriaLabel"
-                :deselectable="false"
-                placement="bottom-end"
-                variant="plain"
-                panel-width="16rem"
-              >
-                <template #trigger="{ selectedOption }">
-                  <IconArrowUpDownLine class="h-4 w-4 shrink-0" />
-                  <span class="truncate @max-[680px]:hidden">
-                    {{ selectedOption?.label }}
-                  </span>
-                  <IconArrowDown
-                    class="h-3.5 w-3.5 shrink-0 @max-[680px]:hidden"
+            <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+              <VFilterBar class="min-w-0" @clear-all="resetAllFilters">
+                <VFilterDropdown
+                  v-model="selectedVisible"
+                  :label="$t('core.post.filters.visible.label')"
+                  show-clear-option
+                  :clear-label="t('core.common.filters.item_labels.all')"
+                  :options="[
+                    {
+                      label: t('core.post.filters.visible.items.public'),
+                      value: 'PUBLIC',
+                    },
+                    {
+                      label: t('core.post.filters.visible.items.private'),
+                      value: 'PRIVATE',
+                    },
+                  ]"
+                />
+                <CategoryFilterDropdown
+                  v-model="selectedCategory"
+                  :label="$t('core.post.filters.category.label')"
+                />
+                <TagFilterDropdown
+                  v-model="selectedTag"
+                  :label="$t('core.post.filters.tag.label')"
+                />
+                <HasPermission :permissions="['system:users:view']">
+                  <UserFilterDropdown
+                    v-model="selectedContributor"
+                    :label="$t('core.post.filters.author.label')"
                   />
-                </template>
-              </VFilterDropdown>
+                </HasPermission>
+                <VFilterDropdown
+                  v-model="selectedSort"
+                  :label="$t('core.common.filters.labels.sort')"
+                  show-clear-option
+                  :clear-label="t('core.common.filters.item_labels.default')"
+                  :options="sortOptions"
+                />
+              </VFilterBar>
               <VButton
                 :label="$t('core.common.buttons.refresh')"
                 variant="ghost"
@@ -674,103 +688,64 @@ watch(
               </VButton>
             </div>
           </div>
-          <VFilterBar @clear-all="resetAllFilters">
-            <template #start>
-              <VFilterTabs
-                v-model="selectedStatusTab"
-                :items="statusTabItems"
-                :label="$t('core.common.filters.labels.status')"
-              />
+        </template>
+        <VLoading v-if="isLoading" />
+        <Transition v-else-if="!posts?.length" appear name="fade">
+          <VEmpty
+            :message="
+              hasActiveFilters
+                ? $t('core.post.empty.filtered.message')
+                : $t('core.post.empty.message')
+            "
+            :title="
+              hasActiveFilters
+                ? $t('core.post.empty.filtered.title')
+                : $t('core.post.empty.title')
+            "
+          >
+            <template #actions>
+              <VSpace>
+                <VButton v-if="hasActiveFilters" @click="resetAllFilters">
+                  {{ $t("core.post.empty.clear_filters") }}
+                </VButton>
+                <VButton
+                  v-permission="['system:posts:manage']"
+                  :route="{ name: 'PostEditor' }"
+                  color="primary"
+                >
+                  <template #icon>
+                    <IconAddCircle />
+                  </template>
+                  {{ $t("core.common.buttons.new") }}
+                </VButton>
+                <VButton @click="refreshList">
+                  {{ $t("core.common.buttons.refresh") }}
+                </VButton>
+              </VSpace>
             </template>
-            <VFilterDropdown
-              v-model="selectedVisible"
-              :label="$t('core.post.filters.visible.label')"
-              show-clear-option
-              :clear-label="t('core.common.filters.item_labels.all')"
-              :options="[
-                {
-                  label: t('core.post.filters.visible.items.public'),
-                  value: 'PUBLIC',
-                },
-                {
-                  label: t('core.post.filters.visible.items.private'),
-                  value: 'PRIVATE',
-                },
-              ]"
+          </VEmpty>
+        </Transition>
+        <Transition v-else appear name="fade">
+          <VEntityContainer>
+            <PostListItem
+              v-for="post in posts"
+              :key="post.post.metadata.name"
+              :post="post"
+              :is-selected="checkSelection(post.post)"
+              @open-setting-modal="handleOpenSettingModal"
             />
-            <CategoryFilterDropdown
-              v-model="selectedCategory"
-              :label="$t('core.post.filters.category.label')"
-            />
-            <TagFilterDropdown
-              v-model="selectedTag"
-              :label="$t('core.post.filters.tag.label')"
-            />
-            <HasPermission :permissions="['system:users:view']">
-              <UserFilterDropdown
-                v-model="selectedContributor"
-                :label="$t('core.post.filters.author.label')"
-              />
-            </HasPermission>
-          </VFilterBar>
-        </div>
-      </template>
-      <VLoading v-if="isLoading" />
-      <Transition v-else-if="!posts?.length" appear name="fade">
-        <VEmpty
-          :message="
-            hasActiveFilters
-              ? $t('core.post.empty.filtered.message')
-              : $t('core.post.empty.message')
-          "
-          :title="
-            hasActiveFilters
-              ? $t('core.post.empty.filtered.title')
-              : $t('core.post.empty.title')
-          "
-        >
-          <template #actions>
-            <VSpace>
-              <VButton v-if="hasActiveFilters" @click="resetAllFilters">
-                {{ $t("core.post.empty.clear_filters") }}
-              </VButton>
-              <VButton
-                v-permission="['system:posts:manage']"
-                :route="{ name: 'PostEditor' }"
-                color="primary"
-              >
-                <template #icon>
-                  <IconAddCircle />
-                </template>
-                {{ $t("core.common.buttons.new") }}
-              </VButton>
-              <VButton @click="refreshList">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
-            </VSpace>
-          </template>
-        </VEmpty>
-      </Transition>
-      <Transition v-else appear name="fade">
-        <VEntityContainer>
-          <PostListItem
-            v-for="post in posts"
-            :key="post.post.metadata.name"
-            :post="post"
-            :is-selected="checkSelection(post.post)"
-            @open-setting-modal="handleOpenSettingModal"
-          />
-        </VEntityContainer>
-      </Transition>
+          </VEntityContainer>
+        </Transition>
 
-      <template #footer>
-        <VPagination
-          v-model:page="page"
-          v-model:size="size"
-          :total="total"
-          :size-options="[20, 30, 50, 100]"
-        />
-      </template>
-    </VCard>
+        <template #footer>
+          <VPagination
+            v-model:page="page"
+            v-model:size="size"
+            :total="total"
+            :size-options="[20, 30, 50, 100]"
+          />
+        </template>
+      </VCard>
+    </div>
   </VPageShell>
 </template>
