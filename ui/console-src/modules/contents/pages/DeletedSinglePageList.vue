@@ -9,8 +9,10 @@ import {
   Dialog,
   IconAddCircle,
   IconDeleteBin,
+  IconHistoryLine,
   IconRefreshLine,
   Toast,
+  VActionBar,
   VButton,
   VCard,
   VDropdownItem,
@@ -237,15 +239,7 @@ watch(
             />
           </div>
           <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput v-if="!selectedPageNames.length" v-model="keyword" />
-            <VSpace v-else>
-              <VButton color="danger" @click="handleDeletePermanentlyInBatch">
-                {{ $t("core.common.buttons.delete_permanently") }}
-              </VButton>
-              <VButton color="neutral" @click="handleRecoveryInBatch">
-                {{ $t("core.common.buttons.restore") }}
-              </VButton>
-            </VSpace>
+            <SearchInput v-model="keyword" />
           </div>
           <VButton
             :label="$t('core.common.buttons.refresh')"
@@ -409,4 +403,33 @@ watch(
       </template>
     </VCard>
   </VPageShell>
+
+  <VActionBar
+    :open="selectedPageNames.length > 0"
+    :count="selectedPageNames.length"
+    @close="selectedPageNames = []"
+  >
+    <VButton
+      color="primary"
+      variant="solid"
+      shape="circle"
+      :label="$t('core.common.buttons.restore')"
+      @click="handleRecoveryInBatch"
+    >
+      <template #icon>
+        <IconHistoryLine />
+      </template>
+    </VButton>
+    <VButton
+      color="danger"
+      variant="soft"
+      shape="circle"
+      :label="$t('core.common.buttons.delete_permanently')"
+      @click="handleDeletePermanentlyInBatch"
+    >
+      <template #icon>
+        <IconDeleteBin />
+      </template>
+    </VButton>
+  </VActionBar>
 </template>

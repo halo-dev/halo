@@ -373,7 +373,6 @@
   "core.attachment.empty.actions.upload": "上传附件",
   "core.attachment.operations.delete.title": "删除附件",
   "core.attachment.operations.delete_in_batch.title": "删除所选附件",
-  "core.attachment.operations.deselect_items.button": "取消选择",
   "core.attachment.operations.move.button": "移动",
   "core.attachment.operations.move.toast_success": "移动成功",
   "core.attachment.filters.storage_policy.label": "存储策略",

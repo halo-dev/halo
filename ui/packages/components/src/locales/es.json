@@ -1,4 +1,9 @@
 {
+  "action_bar.actions": "Acciones para los elementos seleccionados",
+  "action_bar.clear": "Limpiar selección",
+  "action_bar.generic_actions": "Acciones",
+  "action_bar.item_selected": "elemento seleccionado",
+  "action_bar.items_selected": "elementos seleccionados",
   "common.close": "Cerrar",
   "common.confirm": "Confirmar",
   "common.cancel": "Cancelar",

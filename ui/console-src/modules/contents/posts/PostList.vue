@@ -7,8 +7,13 @@ import {
   IconArrowLeft,
   IconArrowRight,
   IconBookRead,
+  IconDeleteBin,
+  IconListSettings,
   IconRefreshLine,
+  IconSendPlaneFill,
+  IconStopCircle,
   Toast,
+  VActionBar,
   VButton,
   VCard,
   VEmpty,
@@ -412,21 +417,7 @@ watch(
             />
           </div>
           <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput v-if="!selectedPostNames.length" v-model="keyword" />
-            <VSpace v-else>
-              <VButton @click="handlePublishInBatch">
-                {{ $t("core.common.buttons.publish") }}
-              </VButton>
-              <VButton @click="handleCancelPublishInBatch">
-                {{ $t("core.common.buttons.cancel_publish") }}
-              </VButton>
-              <VButton @click="handleOpenBatchSettingModal">
-                {{ $t("core.post.operations.batch_setting.button") }}
-              </VButton>
-              <VButton color="danger" @click="handleDeleteInBatch">
-                {{ $t("core.common.buttons.delete") }}
-              </VButton>
-            </VSpace>
+            <SearchInput v-model="keyword" />
           </div>
           <VSpace spacing="sm" wrap>
             <VFilterDropdownGroup
@@ -591,4 +582,54 @@ watch(
       </template>
     </VCard>
   </VPageShell>
+
+  <VActionBar
+    :open="selectedPostNames.length > 0"
+    :count="selectedPostNames.length"
+    @close="selectedPostNames = []"
+  >
+    <VButton
+      color="primary"
+      variant="solid"
+      shape="circle"
+      :label="$t('core.common.buttons.publish')"
+      @click="handlePublishInBatch"
+    >
+      <template #icon>
+        <IconSendPlaneFill />
+      </template>
+    </VButton>
+    <VButton
+      color="warning"
+      variant="ghost"
+      shape="circle"
+      :label="$t('core.common.buttons.cancel_publish')"
+      @click="handleCancelPublishInBatch"
+    >
+      <template #icon>
+        <IconStopCircle />
+      </template>
+    </VButton>
+    <VButton
+      variant="ghost"
+      shape="circle"
+      :label="$t('core.post.operations.batch_setting.button')"
+      @click="handleOpenBatchSettingModal"
+    >
+      <template #icon>
+        <IconListSettings />
+      </template>
+    </VButton>
+    <VButton
+      color="danger"
+      variant="soft"
+      shape="circle"
+      :label="$t('core.common.buttons.delete')"
+      @click="handleDeleteInBatch"
+    >
+      <template #icon>
+        <IconDeleteBin />
+      </template>
+    </VButton>
+  </VActionBar>
 </template>

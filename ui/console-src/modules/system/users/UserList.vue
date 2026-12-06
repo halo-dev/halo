@@ -4,9 +4,13 @@ import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
   IconAddCircle,
+  IconCheck,
+  IconDeleteBin,
+  IconForbidLine,
   IconRefreshLine,
   IconUserSettings,
   Toast,
+  VActionBar,
   VButton,
   VCard,
   VEmpty,
@@ -270,28 +274,7 @@ function onCreationModalClose() {
             />
           </div>
           <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput v-if="!selectedUserNames.length" v-model="keyword" />
-            <VSpace v-else>
-              <VButton
-                v-permission="['*']"
-                @click="handleEnableOrDisableInBatch('disable')"
-              >
-                {{ $t("core.common.buttons.disable") }}
-              </VButton>
-              <VButton
-                v-permission="['*']"
-                @click="handleEnableOrDisableInBatch('enable')"
-              >
-                {{ $t("core.common.buttons.enable") }}
-              </VButton>
-              <VButton
-                v-permission="['*']"
-                color="danger"
-                @click="handleDeleteInBatch"
-              >
-                {{ $t("core.common.buttons.delete") }}
-              </VButton>
-            </VSpace>
+            <SearchInput v-model="keyword" />
           </div>
           <VSpace spacing="sm" wrap>
             <VFilterDropdownGroup
@@ -428,4 +411,47 @@ function onCreationModalClose() {
       </template>
     </VCard>
   </VPageShell>
+
+  <VActionBar
+    :open="selectedUserNames.length > 0"
+    :count="selectedUserNames.length"
+    @close="selectedUserNames = []"
+  >
+    <VButton
+      v-permission="['*']"
+      color="primary"
+      variant="solid"
+      shape="circle"
+      :label="$t('core.common.buttons.enable')"
+      @click="handleEnableOrDisableInBatch('enable')"
+    >
+      <template #icon>
+        <IconCheck />
+      </template>
+    </VButton>
+    <VButton
+      v-permission="['*']"
+      color="warning"
+      variant="ghost"
+      shape="circle"
+      :label="$t('core.common.buttons.disable')"
+      @click="handleEnableOrDisableInBatch('disable')"
+    >
+      <template #icon>
+        <IconForbidLine />
+      </template>
+    </VButton>
+    <VButton
+      v-permission="['*']"
+      color="danger"
+      variant="soft"
+      shape="circle"
+      :label="$t('core.common.buttons.delete')"
+      @click="handleDeleteInBatch"
+    >
+      <template #icon>
+        <IconDeleteBin />
+      </template>
+    </VButton>
+  </VActionBar>
 </template>

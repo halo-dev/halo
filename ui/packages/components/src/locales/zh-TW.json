@@ -1,4 +1,9 @@
 {
+  "action_bar.actions": "已選項目的操作",
+  "action_bar.clear": "取消選擇",
+  "action_bar.generic_actions": "操作",
+  "action_bar.item_selected": "項已選取",
+  "action_bar.items_selected": "項已選取",
   "common.close": "關閉",
   "common.confirm": "確定",
   "common.cancel": "取消",

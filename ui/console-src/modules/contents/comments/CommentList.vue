@@ -3,9 +3,12 @@ import type { ListedComment } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
+  IconCheck,
+  IconDeleteBin,
   IconMessage,
   IconRefreshLine,
   Toast,
+  VActionBar,
   VButton,
   VCard,
   VEmpty,
@@ -207,20 +210,7 @@ const handleApproveInBatch = async () => {
             />
           </div>
           <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput
-              v-if="!selectedCommentNames.length"
-              v-model="keyword"
-            />
-            <VSpace v-else>
-              <VButton color="primary" @click="handleApproveInBatch">
-                {{
-                  $t("core.comment.operations.approve_comment_in_batch.button")
-                }}
-              </VButton>
-              <VButton color="danger" @click="handleDeleteInBatch">
-                {{ $t("core.common.buttons.delete") }}
-              </VButton>
-            </VSpace>
+            <SearchInput v-model="keyword" />
           </div>
           <VSpace spacing="sm" wrap>
             <VFilterDropdownGroup
@@ -352,4 +342,33 @@ const handleApproveInBatch = async () => {
       </template>
     </VCard>
   </VPageShell>
+
+  <VActionBar
+    :open="selectedCommentNames.length > 0"
+    :count="selectedCommentNames.length"
+    @close="selectedCommentNames = []"
+  >
+    <VButton
+      color="primary"
+      variant="solid"
+      shape="circle"
+      :label="$t('core.comment.operations.approve_comment_in_batch.button')"
+      @click="handleApproveInBatch"
+    >
+      <template #icon>
+        <IconCheck />
+      </template>
+    </VButton>
+    <VButton
+      color="danger"
+      variant="soft"
+      shape="circle"
+      :label="$t('core.common.buttons.delete')"
+      @click="handleDeleteInBatch"
+    >
+      <template #icon>
+        <IconDeleteBin />
+      </template>
+    </VButton>
+  </VActionBar>
 </template>

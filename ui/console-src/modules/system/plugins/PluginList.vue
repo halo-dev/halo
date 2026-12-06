@@ -7,8 +7,12 @@ import {
 } from "@halo-dev/api-client";
 import {
   IconAddCircle,
+  IconCheck,
+  IconDeleteBin,
+  IconForbidLine,
   IconPlug,
   IconRefreshLine,
+  VActionBar,
   VButton,
   VCard,
   VDropdown,
@@ -218,38 +222,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
             />
           </div>
           <div class="flex w-full flex-1 items-center gap-2 sm:w-auto">
-            <SearchInput v-if="!selectedNames.length" v-model="keyword" sync />
-            <VSpace v-else>
-              <VButton @click="handleChangeStatusInBatch(true)">
-                {{ $t("core.common.buttons.activate") }}
-              </VButton>
-              <VButton @click="handleChangeStatusInBatch(false)">
-                {{ $t("core.common.buttons.inactivate") }}
-              </VButton>
-              <VDropdown>
-                <VButton color="danger">
-                  {{ $t("core.common.buttons.uninstall") }}
-                </VButton>
-                <template #popper>
-                  <VDropdownItem
-                    type="danger"
-                    @click="handleUninstallInBatch(false)"
-                  >
-                    {{ $t("core.common.buttons.uninstall") }}
-                  </VDropdownItem>
-                  <VDropdownItem
-                    type="danger"
-                    @click="handleUninstallInBatch(true)"
-                  >
-                    {{
-                      $t(
-                        "core.plugin.operations.uninstall_and_delete_config.button"
-                      )
-                    }}
-                  </VDropdownItem>
-                </template>
-              </VDropdown>
-            </VSpace>
+            <SearchInput v-model="keyword" sync />
           </div>
           <VSpace spacing="sm" wrap>
             <VFilterDropdownGroup
@@ -395,4 +368,53 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
       </template>
     </VCard>
   </VPageShell>
+
+  <VActionBar
+    :open="selectedNames.length > 0"
+    :count="selectedNames.length"
+    @close="selectedNames = []"
+  >
+    <VButton
+      color="primary"
+      variant="solid"
+      shape="circle"
+      :label="$t('core.common.buttons.activate')"
+      @click="handleChangeStatusInBatch(true)"
+    >
+      <template #icon>
+        <IconCheck />
+      </template>
+    </VButton>
+    <VButton
+      color="warning"
+      variant="ghost"
+      shape="circle"
+      :label="$t('core.common.buttons.inactivate')"
+      @click="handleChangeStatusInBatch(false)"
+    >
+      <template #icon>
+        <IconForbidLine />
+      </template>
+    </VButton>
+    <VDropdown placement="top">
+      <VButton
+        color="danger"
+        variant="soft"
+        shape="circle"
+        :label="$t('core.common.buttons.uninstall')"
+      >
+        <template #icon>
+          <IconDeleteBin />
+        </template>
+      </VButton>
+      <template #popper>
+        <VDropdownItem type="danger" @click="handleUninstallInBatch(false)">
+          {{ $t("core.common.buttons.uninstall") }}
+        </VDropdownItem>
+        <VDropdownItem type="danger" @click="handleUninstallInBatch(true)">
+          {{ $t("core.plugin.operations.uninstall_and_delete_config.button") }}
+        </VDropdownItem>
+      </template>
+    </VDropdown>
+  </VActionBar>
 </template>
