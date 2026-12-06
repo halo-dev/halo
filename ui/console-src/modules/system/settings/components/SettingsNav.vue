@@ -7,14 +7,20 @@ const props = withDefaults(
     sections: SettingSection[];
     activeId?: string;
     dirtyIds?: ReadonlySet<string>;
+    disabledIds?: ReadonlySet<string>;
     orientation?: "vertical" | "horizontal";
   }>(),
   {
     activeId: undefined,
     dirtyIds: () => new Set<string>(),
+    disabledIds: () => new Set<string>(),
     orientation: "vertical",
   }
 );
+
+function isDisabled(id: string) {
+  return props.disabledIds.has(id);
+}
 
 const emit = defineEmits<{
   (event: "select", id: string): void;
@@ -41,7 +47,7 @@ const strip = ref<HTMLElement>();
 watch(
   () => props.activeId,
   async (id) => {
-    if (props.orientation !== "horizontal" || !id) {
+    if (props.orientation !== "horizontal" || !id || isDisabled(id)) {
       return;
     }
     await nextTick();
@@ -77,11 +83,18 @@ watch(
         <li v-for="section in group.sections" :key="section.id">
           <button
             type="button"
-            :aria-current="section.id === activeId ? 'location' : undefined"
+            :aria-current="
+              section.id === activeId && !isDisabled(section.id)
+                ? 'location'
+                : undefined
+            "
+            :disabled="isDisabled(section.id)"
             :class="
-              section.id === activeId
-                ? 'bg-primary-soft text-primary-strong font-medium'
-                : 'text-foreground-secondary hover:bg-surface-muted hover:text-foreground'
+              isDisabled(section.id)
+                ? 'text-foreground-subtle cursor-not-allowed opacity-50'
+                : section.id === activeId
+                  ? 'bg-primary-soft text-primary-strong font-medium'
+                  : 'text-foreground-secondary hover:bg-surface-muted hover:text-foreground'
             "
             class="rounded-base flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-sm transition-colors"
             @click="emit('select', section.id)"
@@ -89,9 +102,11 @@ watch(
             <component
               :is="section.icon"
               :class="
-                section.id === activeId
-                  ? 'text-primary'
-                  : 'text-foreground-muted'
+                isDisabled(section.id)
+                  ? 'text-foreground-subtle'
+                  : section.id === activeId
+                    ? 'text-primary'
+                    : 'text-foreground-muted'
               "
               class="size-4 flex-none"
               aria-hidden="true"
@@ -118,11 +133,18 @@ watch(
       :key="section.id"
       type="button"
       :data-section-id="section.id"
-      :aria-current="section.id === activeId ? 'location' : undefined"
+      :aria-current="
+        section.id === activeId && !isDisabled(section.id)
+          ? 'location'
+          : undefined
+      "
+      :disabled="isDisabled(section.id)"
       :class="
-        section.id === activeId
-          ? 'bg-primary-soft text-primary-strong font-medium'
-          : 'text-foreground-secondary'
+        isDisabled(section.id)
+          ? 'text-foreground-subtle cursor-not-allowed opacity-50'
+          : section.id === activeId
+            ? 'bg-primary-soft text-primary-strong font-medium'
+            : 'text-foreground-secondary'
       "
       class="rounded-base flex flex-none items-center gap-1.5 px-2.5 py-1.5 text-sm whitespace-nowrap"
       @click="emit('select', section.id)"
@@ -130,7 +152,11 @@ watch(
       <component
         :is="section.icon"
         :class="
-          section.id === activeId ? 'text-primary' : 'text-foreground-muted'
+          isDisabled(section.id)
+            ? 'text-foreground-subtle'
+            : section.id === activeId
+              ? 'text-primary'
+              : 'text-foreground-muted'
         "
         class="size-4 flex-none"
         aria-hidden="true"

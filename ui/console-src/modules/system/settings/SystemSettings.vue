@@ -28,8 +28,18 @@ const { dirtySections } = provideSettingsDirtyState();
 
 const keyword = ref("");
 const { results } = useSettingsSearch(sections, keyword);
-const visibleSections = computed(() =>
-  results.value.map((result) => result.section)
+// Searching keeps every section in the navigation; the ones without a match
+// are disabled there instead of disappearing.
+const disabledIds = computed(
+  () =>
+    new Set(
+      results.value
+        .filter((result) => !result.matched)
+        .map((result) => result.section.id)
+    )
+);
+const visibleResults = computed(() =>
+  results.value.filter((result) => result.matched)
 );
 
 watch(keyword, () => window.scrollTo({ top: 0 }));
@@ -52,7 +62,7 @@ function setSectionElement(id: string, element: unknown) {
 }
 
 const { activeId, scrollTo } = useSectionScrollSpy(
-  () => visibleSections.value.map((section) => section.id),
+  () => visibleResults.value.map((result) => result.section.id),
   {
     getElement: (id) => sectionElements.get(id),
     offset: () => scrollMargin.value + 24,
@@ -96,9 +106,10 @@ watch(
       <aside class="hidden w-52 flex-none lg:block">
         <SettingsNav
           class="sticky top-[var(--ui-page-padding-block)]"
-          :sections="visibleSections"
+          :sections="sections"
           :active-id="activeId"
           :dirty-ids="dirtySections"
+          :disabled-ids="disabledIds"
           @select="scrollTo"
         />
       </aside>
@@ -110,12 +121,13 @@ watch(
         >
           <SettingsSearch v-model="keyword" />
           <SettingsNav
-            v-if="visibleSections.length"
+            v-if="sections.length"
             class="mt-2 lg:hidden"
             orientation="horizontal"
-            :sections="visibleSections"
+            :sections="sections"
             :active-id="activeId"
             :dirty-ids="dirtySections"
+            :disabled-ids="disabledIds"
             @select="scrollTo"
           />
         </div>
@@ -123,7 +135,7 @@ watch(
         <VLoading v-if="isLoading" />
 
         <VEmpty
-          v-else-if="!results.length"
+          v-else-if="!visibleResults.length"
           :title="$t('core.setting.search_empty')"
         >
           <template #actions>
@@ -135,7 +147,7 @@ watch(
 
         <div v-else class="space-y-4 pt-1">
           <section
-            v-for="{ section, hits } in results"
+            v-for="{ section, hits } in visibleResults"
             :key="section.id"
             :ref="(element) => setSectionElement(section.id, element)"
             :style="{ scrollMarginTop: `${scrollMargin}px` }"

@@ -1,13 +1,15 @@
+import {
+  IconBookRead,
+  IconFolder,
+  IconMessage,
+  IconUserSettings,
+} from "@halo-dev/components";
 import { markRaw } from "vue";
-import RiArticleLine from "~icons/ri/article-line";
-import RiChat3Line from "~icons/ri/chat-3-line";
 import RiCodeSSlashLine from "~icons/ri/code-s-slash-line";
-import RiFolderImageLine from "~icons/ri/folder-image-line";
 import RiGlobalLine from "~icons/ri/global-line";
 import RiNotification3Line from "~icons/ri/notification-3-line";
 import RiRouteLine from "~icons/ri/route-line";
 import RiSearchEyeLine from "~icons/ri/search-eye-line";
-import RiUserSettingsLine from "~icons/ri/user-settings-line";
 import AttachmentSummary from "./AttachmentSummary.vue";
 import BasicSummary from "./BasicSummary.vue";
 import CodeInjectionSummary from "./CodeInjectionSummary.vue";
@@ -102,7 +104,7 @@ export const settingSectionDefinitions: SettingSectionDefinition[] = [
   {
     id: "post",
     title: /* @x18n-key */ "core.setting.sections.post.title",
-    icon: markRaw(RiArticleLine),
+    icon: markRaw(IconBookRead),
     category: "content",
     priority: 10,
     summary: markRaw(PostSummary),
@@ -118,7 +120,7 @@ export const settingSectionDefinitions: SettingSectionDefinition[] = [
   {
     id: "comment",
     title: /* @x18n-key */ "core.setting.sections.comment.title",
-    icon: markRaw(RiChat3Line),
+    icon: markRaw(IconMessage),
     category: "content",
     priority: 20,
     instant: true,
@@ -126,7 +128,7 @@ export const settingSectionDefinitions: SettingSectionDefinition[] = [
   {
     id: "attachment",
     title: /* @x18n-key */ "core.setting.sections.attachment.title",
-    icon: markRaw(RiFolderImageLine),
+    icon: markRaw(IconFolder),
     category: "content",
     priority: 30,
     summary: markRaw(AttachmentSummary),
@@ -135,7 +137,7 @@ export const settingSectionDefinitions: SettingSectionDefinition[] = [
   {
     id: "user",
     title: /* @x18n-key */ "core.setting.sections.user.title",
-    icon: markRaw(RiUserSettingsLine),
+    icon: markRaw(IconUserSettings),
     category: "user",
     priority: 10,
     summary: markRaw(UserSummary),

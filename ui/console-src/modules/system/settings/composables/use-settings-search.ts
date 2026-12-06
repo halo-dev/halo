@@ -49,14 +49,20 @@ export function searchSettingSection(
   return matched ? [] : undefined;
 }
 
+export interface SettingSearchResult {
+  section: SettingSection;
+  hits: string[];
+  matched: boolean;
+}
+
 export function useSettingsSearch(
   sections: MaybeRefOrGetter<SettingSection[]>,
   keyword: MaybeRefOrGetter<string>
 ) {
-  const results = computed(() =>
-    toValue(sections).flatMap((section) => {
+  const results = computed<SettingSearchResult[]>(() =>
+    toValue(sections).map((section) => {
       const hits = searchSettingSection(section, toValue(keyword));
-      return hits ? [{ section, hits }] : [];
+      return { section, hits: hits ?? [], matched: hits !== undefined };
     })
   );
 
