@@ -78,8 +78,3 @@ tasks.register('typecheck', PnpmTask) {
 tasks.named('check') {
   dependsOn tasks.named('lint'), tasks.named('typecheck'), tasks.named('test')
 }
-
-tasks.register('dev', PnpmTask) {
-  dependsOn tasks.named('pnpmInstall')
-  pnpmCommand = ['run', 'dev']
-}
