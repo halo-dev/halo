@@ -25,7 +25,7 @@ const meta: Meta<typeof VDrawer> = {
               抽屉适合承载次级任务或上下文操作，不会打断当前的阅读和编辑流程。
             </p>
           </div>
-          <div class="rounded bg-surface-subtle p-4 text-sm text-foreground-secondary">
+          <div class="rounded-sm bg-surface-subtle p-4 text-sm text-foreground-secondary">
             固定头部和底部操作区，正文区域独立滚动，内容再长也不会撑破抽屉。
           </div>
           <div v-for="index in 12" :key="index" class="text-sm text-foreground-secondary">

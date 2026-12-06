@@ -720,7 +720,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item {
-      @apply text-foreground-secondary rounded-xs;
+      @apply text-foreground-secondary rounded-sm;
 
       padding-inline: var(--tabbar-item-padding-x);
 
