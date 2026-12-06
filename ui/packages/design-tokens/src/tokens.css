@@ -317,6 +317,11 @@
     var(--ui-color-primary) 12%,
     transparent
   );
+  --ui-color-selection-background: color-mix(
+    in oklab,
+    var(--ui-color-primary) 30%,
+    transparent
+  );
   --ui-color-primary-strong: color-mix(
     in oklab,
     var(--ui-color-primary) 52%,
@@ -457,7 +462,7 @@
 
 ::selection {
   color: var(--ui-color-foreground);
-  background-color: var(--ui-color-primary-soft);
+  background-color: var(--ui-color-selection-background);
 }
 
 :root {
