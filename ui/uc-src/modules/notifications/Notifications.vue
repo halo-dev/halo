@@ -1005,13 +1005,13 @@ function handleMarkAllAsRead() {
       <template #actions>
         <VButton
           v-if="selectedNotification"
+          color="danger"
           variant="ghost"
           size="sm"
-          class="group"
           @click="handleDeleteNotification(selectedNotification)"
         >
           <template #icon>
-            <IconDeleteBin class="group-hover:text-danger-strong" />
+            <IconDeleteBin />
           </template>
           {{ $t("core.common.buttons.delete") }}
         </VButton>
