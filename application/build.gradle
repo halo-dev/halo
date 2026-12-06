@@ -106,10 +106,16 @@ tasks.register('createChecksums', Checksum) {
     checksumAlgorithm = Checksum.Algorithm.SHA256
 }
 
-tasks.register('copyUiDist', Copy) {
-    from project(':ui').layout.buildDirectory.dir('dist')
-    into layout.buildDirectory.dir('resources/main')
-    mustRunAfter ':ui:doBuild'
+tasks.register('copyUiDist', Sync) {
+    // -PuiDev serves the single-origin UI diagnostics build.
+    if (project.hasProperty('uiDev')) {
+        dependsOn ':ui:doBuildDev'
+        from project(':ui').layout.buildDirectory.dir('dist-dev/ui')
+    } else {
+        from project(':ui').layout.buildDirectory.dir('dist/ui')
+        mustRunAfter ':ui:doBuild'
+    }
+    into layout.buildDirectory.dir('resources/main/ui')
 }
 
 tasks.named('classes') {

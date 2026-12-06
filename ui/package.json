@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "prepare": "cd .. && husky ui/.husky",
-    "dev": "vp run app:dev",
     "build": "vp run app:build",
+    "build:dev": "vp run app:build:dev",
     "build:packages": "vp run --cache --filter @halo-dev/* build",
     "api-client:gen": "vp run --filter @halo-dev/api-client gen",
     "test:unit": "vp run app:test:unit",
