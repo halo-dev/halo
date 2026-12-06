@@ -8,6 +8,7 @@ import {
   Toast,
   VButton,
   VCard,
+  VDrawer,
   VEmpty,
   VLoading,
   VPageShell,
@@ -16,7 +17,7 @@ import {
   VSegmentedControl,
   type SegmentedControlOption,
 } from "@halo-dev/components";
-import { stores } from "@halo-dev/ui-shared";
+import { stores, utils } from "@halo-dev/ui-shared";
 import {
   useInfiniteQuery,
   useIsMutating,
@@ -29,6 +30,7 @@ import {
   measureElement as measureElementSize,
   useVirtualizer,
 } from "@tanstack/vue-virtual";
+import { useMediaQuery } from "@vueuse/core";
 import { useRouteQuery } from "@vueuse/router";
 import { chunk } from "es-toolkit";
 import {
@@ -198,7 +200,10 @@ const selectedNotificationFromList = computed(() =>
 
 // Deep links and notifications that dropped out of the loaded pages are
 // fetched by name instead of through the list endpoint.
-const { data: selectedNotificationById } = useQuery({
+const {
+  data: selectedNotificationById,
+  isFetching: isSelectedNotificationFetching,
+} = useQuery({
   queryKey: ["user-notification", selectedNotificationName],
   enabled: computed(
     () =>
@@ -226,6 +231,36 @@ const selectedNotification = computed(
     selectedNotificationById.value ??
     undefined
 );
+
+const isMobile = useMediaQuery("(max-width: 39.999rem)");
+
+const isMobileDrawerOpen = computed(
+  () => isMobile.value && !!selectedNotificationName.value
+);
+
+const selectedNotificationLoading = computed(
+  () =>
+    !!selectedNotificationName.value &&
+    !selectedNotification.value &&
+    isSelectedNotificationFetching.value
+);
+
+const selectedNotificationTitle = computed(
+  () =>
+    selectedNotification.value?.spec?.title || t("core.uc_notification.title")
+);
+
+const selectedNotificationTime = computed(() =>
+  selectedNotification.value
+    ? utils.date.timeAgo(selectedNotification.value.metadata.creationTimestamp)
+    : undefined
+);
+
+function handleMobileDrawerVisibility(visible: boolean) {
+  if (!visible) {
+    selectedNotificationName.value = undefined;
+  }
+}
 
 function updateCachedNotificationReadState(name: string) {
   queryClient.setQueriesData<InfiniteData<NotificationPage>>(
@@ -765,10 +800,10 @@ function handleMarkAllAsRead() {
       </div>
       <VCard class="min-h-0 flex-1" flush :body-class="['h-full']">
         <div
-          class="grid h-full grid-cols-12 divide-y sm:divide-x sm:divide-y-0"
+          class="flex h-full min-h-0 flex-col sm:grid sm:grid-cols-12 sm:divide-x"
         >
           <div
-            class="relative col-span-12 flex h-full flex-col overflow-hidden sm:col-span-6 lg:col-span-5 xl:col-span-3"
+            class="relative col-span-12 flex h-full min-h-0 flex-1 flex-col overflow-hidden sm:col-span-6 lg:col-span-5 xl:col-span-3"
           >
             <div class="sticky top-0 z-10 flex-none">
               <div
@@ -949,12 +984,44 @@ function handleMarkAllAsRead() {
             </VScrollArea>
           </div>
           <div
-            class="col-span-12 min-h-0 sm:col-span-6 lg:col-span-7 xl:col-span-9"
+            class="col-span-12 hidden min-h-0 sm:col-span-6 sm:block lg:col-span-7 xl:col-span-9"
           >
             <NotificationContent :notification="selectedNotification" />
           </div>
         </div>
       </VCard>
     </div>
+
+    <VDrawer
+      v-if="isMobile"
+      :visible="isMobileDrawerOpen"
+      placement="bottom"
+      size="90dvh"
+      show-handle
+      :title="selectedNotificationTitle"
+      :description="selectedNotificationTime"
+      @update:visible="handleMobileDrawerVisibility"
+    >
+      <template #actions>
+        <VButton
+          v-if="selectedNotification"
+          color="danger"
+          variant="ghost"
+          size="sm"
+          @click="handleDeleteNotification(selectedNotification)"
+        >
+          <template #icon>
+            <IconDeleteBin />
+          </template>
+          {{ $t("core.common.buttons.delete") }}
+        </VButton>
+      </template>
+      <VLoading v-if="selectedNotificationLoading" />
+      <NotificationContent
+        v-else
+        :notification="selectedNotification"
+        :scrollable="false"
+      />
+    </VDrawer>
   </VPageShell>
 </template>
