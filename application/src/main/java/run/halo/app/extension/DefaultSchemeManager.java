@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
@@ -16,6 +18,7 @@ import run.halo.app.extension.index.IndexEngine;
 import run.halo.app.extension.index.IndexSnapshotManager;
 import run.halo.app.extension.index.IndexSpecs;
 import run.halo.app.extension.index.ValueIndexSpec;
+import run.halo.app.extension.storage.ExtensionStorageRegistry;
 
 @Component
 public class DefaultSchemeManager implements SchemeManager {
@@ -28,13 +31,25 @@ public class DefaultSchemeManager implements SchemeManager {
 
     private final ApplicationEventPublisher eventPublisher;
 
+    private final ExtensionStorageRegistry storageRegistry;
+
     public DefaultSchemeManager(
             IndexEngine indexEngine,
             ApplicationEventPublisher eventPublisher,
             ObjectProvider<IndexSnapshotManager> snapshots) {
+        this(indexEngine, eventPublisher, snapshots, ExtensionStorageRegistry.empty());
+    }
+
+    @Autowired
+    public DefaultSchemeManager(
+            IndexEngine indexEngine,
+            ApplicationEventPublisher eventPublisher,
+            ObjectProvider<IndexSnapshotManager> snapshots,
+            @Nullable ExtensionStorageRegistry storageRegistry) {
         this.snapshots = snapshots;
         this.indexEngine = indexEngine;
         this.eventPublisher = eventPublisher;
+        this.storageRegistry = storageRegistry == null ? ExtensionStorageRegistry.empty() : storageRegistry;
         // we have to use CopyOnWriteArrayList at here to prevent concurrent modification between
         // registering and listing.
         schemes = new CopyOnWriteArrayList<>();
@@ -46,11 +61,14 @@ public class DefaultSchemeManager implements SchemeManager {
         if (schemes.contains(scheme)) {
             return;
         }
-        var indexSpecs = new DefaultIndexSpecs<E>();
-        if (specsConsumer != null) {
-            specsConsumer.accept(indexSpecs);
+        boolean usesInMemoryIndex = storageRegistry.usesInMemoryIndex(type);
+        if (usesInMemoryIndex) {
+            var indexSpecs = new DefaultIndexSpecs<E>();
+            if (specsConsumer != null) {
+                specsConsumer.accept(indexSpecs);
+            }
+            indexEngine.getIndicesManager().add(type, indexSpecs.getIndexSpecs());
         }
-        indexEngine.getIndicesManager().add(type, indexSpecs.getIndexSpecs());
         schemes.add(scheme);
         try {
             eventPublisher.publishEvent(new SchemeAddedEvent(this, scheme));
@@ -58,7 +76,9 @@ public class DefaultSchemeManager implements SchemeManager {
             // Failed or cancelled initialization must not make the next registration a no-op.
             schemes.remove(scheme);
             try {
-                indexEngine.getIndicesManager().remove(type);
+                if (usesInMemoryIndex) {
+                    indexEngine.getIndicesManager().remove(type);
+                }
                 eventPublisher.publishEvent(new SchemeRemovedEvent(this, scheme));
             } catch (RuntimeException | Error cleanupFailure) {
                 if (cleanupFailure != failure) {
@@ -72,10 +92,14 @@ public class DefaultSchemeManager implements SchemeManager {
     @Override
     public synchronized void unregister(Scheme scheme) {
         if (schemes.contains(scheme)) {
-            snapshots.getObject().unregister(scheme, () -> {
-                indexEngine.getIndicesManager().remove(scheme.type());
+            if (storageRegistry.usesInMemoryIndex(scheme.type())) {
+                snapshots.getObject().unregister(scheme, () -> {
+                    indexEngine.getIndicesManager().remove(scheme.type());
+                    schemes.remove(scheme);
+                });
+            } else {
                 schemes.remove(scheme);
-            });
+            }
             eventPublisher.publishEvent(new SchemeRemovedEvent(this, scheme));
         }
     }

@@ -10,6 +10,8 @@ public enum InitializationPhase {
 
     SCHEME(Integer.MIN_VALUE + 100),
 
+    EXTENSION_STORAGE_MIGRATION,
+
     EXTENSION_RESOURCES,
 
     THEME_ROUTER_FUNCTIONS,

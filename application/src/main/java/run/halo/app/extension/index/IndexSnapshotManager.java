@@ -24,6 +24,7 @@ import run.halo.app.extension.Extension;
 import run.halo.app.extension.ExtensionStoreUtil;
 import run.halo.app.extension.Scheme;
 import run.halo.app.extension.SchemeManager;
+import run.halo.app.extension.storage.ExtensionStorageRegistry;
 import run.halo.app.extension.store.ExtensionStore;
 import run.halo.app.extension.store.ExtensionStoreRepository;
 import run.halo.app.infra.InitializationPhase;
@@ -44,6 +45,7 @@ public class IndexSnapshotManager implements ApplicationContextAware, SmartLifec
     private final IndexSnapshotWriteBarrier writes;
     private final IndexEngine engine;
     private final ObjectProvider<SchemeManager> schemes;
+    private final ExtensionStorageRegistry storageRegistry;
     private ApplicationContext applicationContext;
     private volatile boolean ready;
     private volatile boolean running;
@@ -54,11 +56,22 @@ public class IndexSnapshotManager implements ApplicationContextAware, SmartLifec
             IndexSnapshotWriteBarrier writes,
             IndexEngine engine,
             ObjectProvider<SchemeManager> schemes) {
+        this(workDir, repository, writes, engine, schemes, ExtensionStorageRegistry.empty());
+    }
+
+    public IndexSnapshotManager(
+            Path workDir,
+            ExtensionStoreRepository repository,
+            IndexSnapshotWriteBarrier writes,
+            IndexEngine engine,
+            ObjectProvider<SchemeManager> schemes,
+            ExtensionStorageRegistry storageRegistry) {
         this.directory = workDir.resolve("indices").resolve("snapshots");
         this.repository = repository;
         this.writes = writes;
         this.engine = engine;
         this.schemes = schemes;
+        this.storageRegistry = storageRegistry;
     }
 
     @Override
@@ -149,6 +162,9 @@ public class IndexSnapshotManager implements ApplicationContextAware, SmartLifec
         var manager = schemes.getObject();
         synchronized (manager) {
             for (var scheme : manager.schemes()) {
+                if (!storageRegistry.usesInMemoryIndex(scheme.type())) {
+                    continue;
+                }
                 var prefix = ExtensionStoreUtil.buildStoreNamePrefix(scheme);
                 try {
                     withFrozen(prefix, () -> save(scheme, prefix));
@@ -224,7 +240,7 @@ public class IndexSnapshotManager implements ApplicationContextAware, SmartLifec
         return ENGINE_VERSION + "|" + scheme.type().getName() + "|" + scheme.groupVersionKind();
     }
 
-    static String checkpointName(String prefix) {
+    public static String checkpointName(String prefix) {
         try {
             return TYPE_CHECKPOINT_PREFIX
                     + HexFormat.of()

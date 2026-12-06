@@ -18,6 +18,8 @@ import org.springframework.transaction.ReactiveTransactionManager;
 import reactor.core.publisher.Mono;
 import run.halo.app.extension.*;
 import run.halo.app.extension.index.IndexEngine;
+import run.halo.app.extension.storage.ExtensionStorage;
+import run.halo.app.extension.storage.ExtensionStorageRegistry;
 import run.halo.app.extension.store.ExtensionStore;
 import run.halo.app.extension.store.ReactiveExtensionStoreClient;
 
@@ -110,6 +112,29 @@ class GcReconcilerTest {
         assertNull(result);
         verify(converter).convertTo(any());
         verify(storeClient).delete("fake-store-name", 1L);
+    }
+
+    @Test
+    void shouldHardDeleteViaRelationalStorageWithoutTouchingLegacyStoreOrIndex() {
+        @SuppressWarnings("unchecked")
+        ExtensionStorage<FakeExtension> relationalStorage = mock(ExtensionStorage.class);
+        when(relationalStorage.extensionType()).thenReturn(FakeExtension.class);
+        when(relationalStorage.hardDelete("fake", 3L)).thenReturn(Mono.empty());
+
+        var registry = new ExtensionStorageRegistry(java.util.List.of(relationalStorage));
+        var relationalReconciler =
+                new GcReconciler(client, storeClient, converter, schemeManager, indexEngine, txManager, registry);
+
+        var fake = createExtension();
+        fake.getMetadata().setVersion(3L);
+        fake.getMetadata().setDeletionTimestamp(Instant.now());
+        fake.getMetadata().setFinalizers(null);
+        when(client.fetch(FakeExtension.class, "fake")).thenReturn(Optional.of(fake));
+
+        var result = relationalReconciler.reconcile(createGcRequest());
+        assertNull(result);
+        verify(relationalStorage).hardDelete("fake", 3L);
+        verifyNoInteractions(converter, storeClient, indexEngine);
     }
 
     GcRequest createGcRequest() {

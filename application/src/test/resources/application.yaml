@@ -38,3 +38,8 @@ logging:
   level:
     run.halo.app: debug
     org.springframework.r2dbc: DEBUG
+
+r2dbc:
+  migrate:
+    resources-path: classpath:/db/migration/${spring.sql.init.platform}/*.sql
+    dialect: ${spring.sql.init.platform}
