@@ -153,6 +153,8 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 @reference "../../src/styles/tailwind.css";
 
 .layout {
+  --sidebar-width: 15rem;
+
   display: flex;
   min-height: 100vh;
 }
@@ -160,7 +162,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 .sidebar {
   position: fixed;
   z-index: 1;
-  width: theme("width.64");
+  width: var(--sidebar-width);
   height: 100%;
   background-color: var(--ui-color-surface);
   box-shadow: var(--ui-shadow-sm);
@@ -254,8 +256,8 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
   flex-direction: column;
 
   @media (min-width: theme("screens.md")) {
-    width: calc(100% - 16rem);
-    margin-left: theme("width.64");
+    width: calc(100% - var(--sidebar-width));
+    margin-left: var(--sidebar-width);
     padding-bottom: 0;
   }
 
