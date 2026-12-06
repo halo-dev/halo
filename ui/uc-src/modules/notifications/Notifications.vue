@@ -807,7 +807,7 @@ function handleMarkAllAsRead() {
           >
             <div class="sticky top-0 z-10 flex-none">
               <div
-                class="border-border flex items-center justify-start gap-2 border-b px-4 py-2"
+                class="border-border flex items-center justify-start gap-2 border-b py-2 pr-4 pl-2.5"
               >
                 <!-- Normal mode actions -->
                 <template v-if="!isSelectMode">
