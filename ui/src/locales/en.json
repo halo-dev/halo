@@ -1290,6 +1290,8 @@
   "core.uc_post.operations.cancel_publish.title": "Cancel publish",
   "core.uc_post.operations.delete.title": "Delete post",
   "core.uc_post.operations.delete.description": "This action will move the post to the recycle bin, where it will be managed by the site administrator.",
+  "core.uc_post.filters.status.items.pending_approval": "Pending approval",
+  "core.uc_post.filters.status.items.failed": "Failed",
   "core.uc_post.publish_modal.title": "Publish post",
   "core.uc_post.setting_modal.title": "Post settings",
   "core.uc_post.title": "My posts",

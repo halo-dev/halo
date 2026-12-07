@@ -1282,6 +1282,8 @@
   "core.uc_post.operations.cancel_publish.title": "取消發布",
   "core.uc_post.operations.delete.title": "刪除文章",
   "core.uc_post.operations.delete.description": "該操作會將文章放入回收站，後續由網站管理員進行管理。",
+  "core.uc_post.filters.status.items.pending_approval": "待審核",
+  "core.uc_post.filters.status.items.failed": "失敗",
   "core.uc_post.publish_modal.title": "發布文章",
   "core.uc_post.setting_modal.title": "文章設定",
   "core.uc_post.title": "我的文章",
