@@ -159,16 +159,17 @@ WORK=$(mktemp -d /tmp/verify-halo-XXXXXX)
 Start with the `dev` profile (commands below reuse `$PORT`):
 
 ```bash
-./gradlew :application:bootRun --args="--spring.profiles.active=dev --server.port=$PORT --halo.work-dir=$WORK/workdir --halo.ui.proxy.enabled=false --halo.external-url=http://127.0.0.1:$PORT/" --console=plain
+./gradlew :application:bootRun --args="--spring.profiles.active=dev --server.port=$PORT --halo.work-dir=$WORK/workdir --halo.external-url=http://127.0.0.1:$PORT/" --console=plain
 ```
 
 Wait until `http://127.0.0.1:$PORT/actuator/health` is UP; first startup/migration may take 1–2 minutes.
 
 3. Initialize a temporary admin via `POST /system/setup` (form) and keep the one-time password. The `dev` profile has `halo.security.basic-auth.disabled: false`, so Basic Auth works and `curl -u` can perform writes; whether Basic Auth is enabled depends on the current profile's `application-*.yaml`. `/apis/**`, `/actuator/**`, `/system/setup`, and `/sudo/**` are CSRF-exempt.
 4. Choose probes from the OpenAPI paths relevant to the change (`api-docs/openapi/v3_0/aggregated.json` and `apis_{console,uc,public,extension}.api_v1alpha1.json`); do not invent request bodies from memory. Use admin for management APIs, and admin or a disposable user for UC (`POST /apis/api.console.halo.run/v1alpha1/users`, flat body `{name,email,password,displayName}`). A normal user hitting management APIs should usually get 403 (depending on role configuration).
-5. UI verification — **mandatory whenever the change touches `ui/`**. **Default to building the UI into the backend**, not `pnpm dev`:
-   - **Build into the backend (default)**: `./gradlew :ui:doBuild :application:copyUiDist` (`copyUiDist` only `mustRunAfter :ui:doBuild`; it does not trigger the UI build, so run both explicitly). Start with `--halo.ui.proxy.enabled=false` and open `http://127.0.0.1:$PORT/console` (unauthenticated requests redirect with 302 to `/login`). Everything runs on the one backend port, and the browser tests the real production bundle.
-   - **Vite dev server (only when hot reload is genuinely needed)**: `pnpm -C ui dev`. The Vite port is hard-coded to 3000 in `ui/vite.config.ts`, and the `dev` profile proxies to `http://localhost:3000/`; an occupied 3000 would force edits across repo config or several overrides. Check `lsof -nP -iTCP:3000 -sTCP:LISTEN` first, and if it is taken, fall back to the build path instead of changing ports. Vite has no API proxy of its own; the backend proxies UI requests to Vite, so the entry point is still the backend port's `/console`.
+5. UI verification — **mandatory whenever the change touches `ui/`**. Build the UI into the backend; there is no separate dev server:
+   - Production bundle: `./gradlew :ui:doBuild :application:copyUiDist` (`copyUiDist` only `mustRunAfter :ui:doBuild`; it does not trigger the UI build, so run both explicitly).
+   - Diagnostics bundle: `./gradlew :application:bootRun -PuiDev` (development Vue runtime, source maps, unminified assets).
+   - Open `http://127.0.0.1:$PORT/console` (unauthenticated requests redirect with 302 to `/login`). Everything runs on the one backend port.
    - Then use real browser automation (e.g. `agent-browser`) to log in, navigate to the affected page, and exercise the change. At minimum: capture the page with the change visible (and the empty/filled, success/error states the change affects), save the screenshots under `/tmp/verify-*`, and attach/show them to the user in the final reply. Check the Network panel for failed requests and console errors.
    - "No real browser" is a blocked verification, not a valid stopping point: report FAIL/unverified with the blocker instead of claiming the UI works.
 6. Persist all evidence under `/tmp/verify-*`; cleanup: kill only the port processes you started, remove the temporary workdir, confirm the port is free, and check `git status` for stray files. Test data lives in the temporary workdir and is removed with it.

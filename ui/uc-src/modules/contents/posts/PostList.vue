@@ -8,8 +8,8 @@ import {
   VCard,
   VEmpty,
   VEntityContainer,
+  VFilterBar,
   VFilterDropdown,
-  VFilterDropdownGroup,
   VLoading,
   VPageShell,
   VPageHeader,
@@ -122,7 +122,8 @@ const {
           <SearchInput v-model="keyword" />
 
           <VSpace spacing="sm" wrap>
-            <VFilterDropdownGroup
+            <VFilterBar
+              mode="inline"
               :clear-label="$t('core.common.buttons.reset')"
             >
               <VFilterDropdown
@@ -141,7 +142,7 @@ const {
                   },
                 ]"
               />
-            </VFilterDropdownGroup>
+            </VFilterBar>
             <VButton
               :label="$t('core.common.buttons.refresh')"
               variant="ghost"

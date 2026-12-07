@@ -17,8 +17,8 @@ import {
   VDropdownItem,
   VEmpty,
   VEntityContainer,
+  VFilterBar,
   VFilterDropdown,
-  VFilterDropdownGroup,
   VLoading,
   VPageShell,
   VPageHeader,
@@ -333,7 +333,8 @@ watch(
                 </VSpace>
               </div>
               <VSpace spacing="sm" wrap>
-                <VFilterDropdownGroup
+                <VFilterBar
+                  mode="inline"
                   :clear-label="$t('core.common.buttons.reset')"
                   :has-external-filters="!!selectedUser"
                   @clear="selectedUser = undefined"
@@ -424,7 +425,7 @@ watch(
                       },
                     ]"
                   />
-                </VFilterDropdownGroup>
+                </VFilterBar>
                 <VSegmentedControl
                   v-model="viewType"
                   :aria-label="$t('core.attachment.filters.view_type.label')"

@@ -14,8 +14,8 @@ import {
   VButton,
   VEmpty,
   VEntityContainer,
+  VFilterBar,
   VFilterDropdown,
-  VFilterDropdownGroup,
   VLoading,
   VPagination,
   VSegmentedControl,
@@ -214,7 +214,8 @@ function handleToggleUploadView() {
       </div>
       <div class="mt-4 flex sm:mt-0">
         <VSpace spacing="sm">
-          <VFilterDropdownGroup
+          <VFilterBar
+            mode="inline"
             :clear-label="$t('core.common.buttons.reset')"
             :has-external-filters="!!selectedPolicy || !!selectedGroup"
             @clear="handleClearExternalFilters"
@@ -259,7 +260,7 @@ function handleToggleUploadView() {
                 },
               ]"
             />
-          </VFilterDropdownGroup>
+          </VFilterBar>
 
           <VSegmentedControl
             v-model="viewType"

@@ -4,7 +4,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { VDatePickerDropdown, VDateRangePickerDropdown } from "..";
-import { VFilterDateRangeDropdown, VFilterDropdownGroup } from "../../filter";
+import { VFilterBar, VFilterDateRangeDropdown } from "../../filter";
 import type { DateRangeValue } from "../types";
 
 const VPopoverStub = defineComponent({
@@ -161,18 +161,22 @@ describe("FilterDateRangeDropdown", () => {
     const Host = defineComponent({
       setup() {
         return () =>
-          h(VFilterDropdownGroup, null, {
-            default: () => [
-              h(VFilterDateRangeDropdown, {
-                label: "Created at",
-                modelValue: value.value,
-                "onUpdate:modelValue": (next?: DateRangeValue) => {
-                  value.value = next;
-                },
-                defaultPickerValue: "2026-11-01",
-              }),
-            ],
-          });
+          h(
+            VFilterBar,
+            { mode: "inline" },
+            {
+              default: () => [
+                h(VFilterDateRangeDropdown, {
+                  label: "Created at",
+                  modelValue: value.value,
+                  "onUpdate:modelValue": (next?: DateRangeValue) => {
+                    value.value = next;
+                  },
+                  defaultPickerValue: "2026-11-01",
+                }),
+              ],
+            }
+          );
       },
     });
 
@@ -187,8 +191,12 @@ describe("FilterDateRangeDropdown", () => {
       end: "2026-11-19",
     });
 
-    expect(wrapper.get('button[aria-haspopup="dialog"]').text()).toContain(
-      "Created at: 2026-11-01 ~ 2026-11-19"
+    const trigger = wrapper.get('button[aria-haspopup="dialog"]');
+
+    expect(trigger.text()).toContain("Created at");
+    expect(trigger.text()).not.toContain(":");
+    expect(trigger.get("[data-filter-trigger-value]").text()).toBe(
+      "2026-11-01 ~ 2026-11-19"
     );
   });
 
@@ -207,7 +215,7 @@ describe("FilterDateRangeDropdown", () => {
     });
   });
 
-  it("registers with the filter group and is cleared with it", async () => {
+  it("registers with the filter bar and is cleared with it", async () => {
     const { wrapper, value } = mountFilter({
       start: "2026-11-01",
       end: "2026-11-19",

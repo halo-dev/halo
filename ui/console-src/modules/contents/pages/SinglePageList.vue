@@ -13,8 +13,8 @@ import {
   VCard,
   VEmpty,
   VEntityContainer,
+  VFilterBar,
   VFilterDropdown,
-  VFilterDropdownGroup,
   VLoading,
   VPageShell,
   VPageHeader,
@@ -325,7 +325,8 @@ watch(selectedPageNames, (newValue) => {
             </VSpace>
           </div>
           <VSpace spacing="sm" wrap>
-            <VFilterDropdownGroup
+            <VFilterBar
+              mode="inline"
               :clear-label="$t('core.common.buttons.reset')"
               :has-external-filters="!!selectedContributor"
               @clear="selectedContributor = undefined"
@@ -392,7 +393,7 @@ watch(selectedPageNames, (newValue) => {
                   },
                 ]"
               />
-            </VFilterDropdownGroup>
+            </VFilterBar>
             <div class="flex flex-row gap-2">
               <VButton
                 :label="$t('core.common.buttons.refresh')"

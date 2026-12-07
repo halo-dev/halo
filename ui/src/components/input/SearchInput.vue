@@ -2,6 +2,7 @@
 import { getNode, reset } from "@formkit/core";
 import { IconCloseCircle } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
+import { nextTick, watch } from "vue";
 
 const props = withDefaults(
   defineProps<{
@@ -38,6 +39,19 @@ function onInput(value?: unknown) {
     emit("update:modelValue", (value || "") as string);
   }
 }
+
+watch(
+  () => props.modelValue,
+  async (value) => {
+    await nextTick();
+    const node = getNode(id);
+
+    if (node && node._value !== value) {
+      await node.input(value);
+    }
+  },
+  { flush: "post" }
+);
 </script>
 
 <template>

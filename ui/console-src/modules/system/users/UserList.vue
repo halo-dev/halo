@@ -11,8 +11,8 @@ import {
   VCard,
   VEmpty,
   VEntityContainer,
+  VFilterBar,
   VFilterDropdown,
-  VFilterDropdownGroup,
   VLoading,
   VPageShell,
   VPageHeader,
@@ -294,7 +294,8 @@ function onCreationModalClose() {
             </VSpace>
           </div>
           <VSpace spacing="sm" wrap>
-            <VFilterDropdownGroup
+            <VFilterBar
+              mode="inline"
               :clear-label="$t('core.common.buttons.reset')"
             >
               <VFilterDropdown
@@ -351,7 +352,7 @@ function onCreationModalClose() {
                   },
                 ]"
               />
-            </VFilterDropdownGroup>
+            </VFilterBar>
             <div class="flex flex-row gap-2">
               <VButton
                 :label="$t('core.common.buttons.refresh')"
