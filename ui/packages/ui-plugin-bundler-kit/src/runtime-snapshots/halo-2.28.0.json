@@ -640,6 +640,7 @@
         "ExtensionPointDefinitionV1alpha1ApiFactory",
         "ExtensionPointDefinitionV1alpha1ApiFp",
         "ExtensionPointSpecTypeEnum",
+        "GetSinglePageStatusCountsVisibleEnum",
         "GetThumbnailByUriSizeEnum",
         "GetThumbnailByUriWidthEnum",
         "GroupV1alpha1Api",

@@ -16,6 +16,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
@@ -24,6 +25,7 @@ import reactor.core.publisher.Mono;
 import run.halo.app.content.CategoryService;
 import run.halo.app.content.Contributor;
 import run.halo.app.content.PostQuery;
+import run.halo.app.content.PostStatusCounts;
 import run.halo.app.content.Stats;
 import run.halo.app.core.counter.CounterService;
 import run.halo.app.core.extension.Counter;
@@ -141,6 +143,36 @@ class PostServiceImplTest {
         verify(counterService, never()).getByNames(anyCollection());
         verify(userService, never()).getUsersOrGhosts(anyList());
         verify(client, never()).listAll(any(), any(ListOptions.class), any(Sort.class));
+    }
+
+    @Test
+    void shouldCountPostsByStatusWithIndependentStatusFilters() {
+        var query = mock(PostQuery.class);
+        when(query.toListOptionsWithoutPublishPhase()).thenReturn(new ListOptions());
+        when(client.countBy(eq(Post.class), any(ListOptions.class)))
+                .thenReturn(Mono.just(10L), Mono.just(6L), Mono.just(3L), Mono.just(1L));
+
+        var result = postService.getStatusCounts(query).block();
+
+        assertThat(result).isEqualTo(new PostStatusCounts(10, 6, 3, 1));
+
+        var listOptionsCaptor = ArgumentCaptor.forClass(ListOptions.class);
+        verify(client, times(4)).countBy(eq(Post.class), listOptionsCaptor.capture());
+        var captured = listOptionsCaptor.getAllValues();
+        assertThat(captured.get(0).getLabelSelector()).isNull();
+        assertThat(captured.get(1).getLabelSelector().getConditions())
+                .singleElement()
+                .satisfies(condition -> assertThat(condition.toString())
+                        .isEqualTo("metadata.labels['content.halo.run/published'] = 'true'"));
+        assertThat(captured.get(2).getLabelSelector().getConditions())
+                .extracting(condition -> condition.toString())
+                .containsExactly(
+                        "metadata.labels['content.halo.run/published'] = 'false'",
+                        "metadata.labels['content.halo.run/scheduling-publish'] <> 'true'");
+        assertThat(captured.get(3).getLabelSelector().getConditions())
+                .singleElement()
+                .satisfies(condition -> assertThat(condition.toString())
+                        .isEqualTo("metadata.labels['content.halo.run/scheduling-publish'] = 'true'"));
     }
 
     static Post post(String name, String owner, List<String> tags, List<String> categories) {

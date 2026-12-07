@@ -23,6 +23,8 @@ public interface SinglePageService {
 
     Mono<ListResult<ListedSinglePage>> list(SinglePageQuery listRequest);
 
+    Mono<SinglePageStatusCounts> getStatusCounts(SinglePageQuery query);
+
     Mono<SinglePage> draft(SinglePageRequest pageRequest);
 
     Mono<SinglePage> update(SinglePageRequest pageRequest);

@@ -3493,6 +3493,67 @@
         ]
       }
     },
+    "/apis/api.console.halo.run/v1alpha1/posts/stats": {
+      "get": {
+        "description": "Count posts by publish status with the same filters as the post list.",
+        "operationId": "GetPostStatusCounts",
+        "parameters": [
+          {
+            "description": "Label selector. e.g.: hidden!\u003dtrue",
+            "in": "query",
+            "name": "labelSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
+            "in": "query",
+            "name": "fieldSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Keyword used to match post title, slug, or excerpt.",
+            "in": "query",
+            "name": "keyword",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Category metadata name used to include posts in that category and its child categories.",
+            "in": "query",
+            "name": "categoryWithChildren",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostStatusCounts"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "PostV1alpha1Console"
+        ]
+      }
+    },
     "/apis/api.console.halo.run/v1alpha1/posts/{name}": {
       "put": {
         "description": "Update post metadata, spec, and content in one request.",
@@ -4170,6 +4231,83 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/SinglePage"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "SinglePageV1alpha1Console"
+        ]
+      }
+    },
+    "/apis/api.console.halo.run/v1alpha1/singlepages/stats": {
+      "get": {
+        "description": "Count single pages by publish status with the same filters as the single page list.",
+        "operationId": "GetSinglePageStatusCounts",
+        "parameters": [
+          {
+            "description": "Label selector. e.g.: hidden!\u003dtrue",
+            "in": "query",
+            "name": "labelSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
+            "in": "query",
+            "name": "fieldSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Contributor user names used to filter single pages. A page matches when any listed contributor appears in status.contributors.",
+            "in": "query",
+            "name": "contributor",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Filter single pages by visibility, such as PUBLIC, INTERNAL, or PRIVATE.",
+            "in": "query",
+            "name": "visible",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PUBLIC",
+                "INTERNAL",
+                "PRIVATE"
+              ]
+            }
+          },
+          {
+            "description": "Keyword used to match single page title, slug, or excerpt.",
+            "in": "query",
+            "name": "keyword",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SinglePageStatusCounts"
                 }
               }
             },
@@ -21582,6 +21720,38 @@
           }
         }
       },
+      "PostStatusCounts": {
+        "type": "object",
+        "description": "Post counts grouped by console publish status.",
+        "properties": {
+          "all": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total number of posts matching the filters."
+          },
+          "draft": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of draft posts matching the filters."
+          },
+          "published": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of published posts matching the filters."
+          },
+          "scheduled": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of scheduled posts matching the filters."
+          }
+        },
+        "required": [
+          "all",
+          "draft",
+          "published",
+          "scheduled"
+        ]
+      },
       "PostVo": {
         "type": "object",
         "description": "A value object for {@link Post Post}.",
@@ -23528,6 +23698,32 @@
             "description": "Current publishing phase, such as DRAFT, PENDING_APPROVAL, PUBLISHED, or FAILED."
           }
         }
+      },
+      "SinglePageStatusCounts": {
+        "type": "object",
+        "description": "Single page counts grouped by console publish status.",
+        "properties": {
+          "all": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total number of single pages matching the filters."
+          },
+          "draft": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of draft single pages matching the filters."
+          },
+          "published": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of published single pages matching the filters."
+          }
+        },
+        "required": [
+          "all",
+          "draft",
+          "published"
+        ]
       },
       "SinglePageVo": {
         "type": "object",
