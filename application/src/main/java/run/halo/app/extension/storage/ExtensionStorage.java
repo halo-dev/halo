@@ -41,6 +41,14 @@ public interface ExtensionStorage<E extends Extension> {
     Mono<E> update(E extension);
 
     /**
+     * Updates an extension when the previously persisted state is already known, allowing implementations to skip
+     * unnecessary relation writes (such as unchanged {@code metadata.labels}).
+     */
+    default Mono<E> update(@Nullable E previous, E extension) {
+        return update(extension);
+    }
+
+    /**
      * Permanently removes the extension row and its associated data (labels, child tables) during garbage collection.
      */
     Mono<Void> hardDelete(String name, @Nullable Long version);

@@ -31,7 +31,7 @@ import run.halo.app.extension.index.IndexEngine;
 
 /**
  * Full Spring Boot integration test verifying that {@link RememberMeToken} runs end-to-end on its dedicated SQL table
- * ({@code remember_me_tokens}) via {@code r2dbc-migrate}, has zero in-memory indices, works with
+ * ({@code remember_me_tokens}) initialized via {@code schema-*.sql}, has zero in-memory indices, works with
  * {@link PersistentRememberMeTokenRepository} and generic Extension REST APIs (including {@code labelSelector},
  * {@code fieldSelector}, and JSON Patch), and never writes to the legacy {@code extensions} table.
  */

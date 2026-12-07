@@ -119,7 +119,7 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
                     long initialVersion = 0L;
                     metadata.setVersion(initialVersion);
                     return executeInsert(extension, initialVersion)
-                            .then(syncRelations(extension))
+                            .then(insertRelations(extension))
                             .thenReturn(extension)
                             .onErrorMap(
                                     DuplicateKeyException.class,
@@ -135,6 +135,11 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
 
     @Override
     public Mono<E> update(E extension) {
+        return update(null, extension);
+    }
+
+    @Override
+    public Mono<E> update(@Nullable E previous, E extension) {
         return Mono.defer(() -> {
                     var metadata = extension.getMetadata();
                     Assert.notNull(metadata, "Extension metadata must not be null");
@@ -144,6 +149,12 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
                         return Mono.error(new OptimisticLockingFailureException(
                                 "Cannot update extension without version: " + metadata.getName()));
                     }
+                    boolean labelsChanged = previous == null
+                            || !labelsEqual(
+                                    previous.getMetadata() == null
+                                            ? null
+                                            : previous.getMetadata().getLabels(),
+                                    metadata.getLabels());
                     long nextVersion = expectedVersion + 1L;
                     return executeUpdate(extension, expectedVersion, nextVersion)
                             .flatMap(rowsUpdated -> {
@@ -153,7 +164,7 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
                                                     + metadata.getName() + "' and version " + expectedVersion));
                                 }
                                 metadata.setVersion(nextVersion);
-                                return syncRelations(extension).thenReturn(extension);
+                                return syncRelations(extension, labelsChanged).thenReturn(extension);
                             });
                 })
                 .as(transactionalOperator::transactional);
@@ -389,12 +400,34 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
         return value == null ? spec.bindNull(name, type) : spec.bind(name, value);
     }
 
-    private Mono<Void> syncRelations(E extension) {
+    private Mono<Void> insertRelations(E extension) {
         var name = extension.getMetadata().getName();
         var labels = extension.getMetadata().getLabels();
-        return labelStorage
-                .replaceLabels(mapping.resourceType(), name, labels)
-                .then(mapping.syncChildTables(extension));
+        return labelStorage.insertLabels(mapping.resourceType(), name, labels).then(mapping.syncChildTables(extension));
+    }
+
+    private Mono<Void> syncRelations(E extension) {
+        return syncRelations(extension, true);
+    }
+
+    private Mono<Void> syncRelations(E extension, boolean syncLabels) {
+        var name = extension.getMetadata().getName();
+        var labels = extension.getMetadata().getLabels();
+        Mono<Void> labelSync =
+                syncLabels ? labelStorage.replaceLabels(mapping.resourceType(), name, labels) : Mono.empty();
+        return labelSync.then(mapping.syncChildTables(extension));
+    }
+
+    private static boolean labelsEqual(@Nullable Map<String, String> previous, @Nullable Map<String, String> current) {
+        boolean prevEmpty = CollectionUtils.isEmpty(previous);
+        boolean currEmpty = CollectionUtils.isEmpty(current);
+        if (prevEmpty && currEmpty) {
+            return true;
+        }
+        if (prevEmpty || currEmpty) {
+            return false;
+        }
+        return Objects.equals(previous, current);
     }
 
     private E readEntityWithoutRelations(Readable row) {

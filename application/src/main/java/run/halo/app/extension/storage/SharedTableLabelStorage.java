@@ -40,15 +40,14 @@ public class SharedTableLabelStorage implements LabelStorageStrategy {
     }
 
     @Override
-    public Mono<Void> replaceLabels(String resourceType, String resourceName, @Nullable Map<String, String> labels) {
-        var deleteMono = deleteLabels(resourceType, resourceName);
+    public Mono<Void> insertLabels(String resourceType, String resourceName, @Nullable Map<String, String> labels) {
         if (CollectionUtils.isEmpty(labels)) {
-            return deleteMono;
+            return Mono.empty();
         }
         var insertSql = "INSERT INTO " + tableName
                 + " (resource_type, resource_name, label_key, label_value)"
                 + " VALUES (:resourceType, :resourceName, :labelKey, :labelValue)";
-        return deleteMono.then(Flux.fromIterable(labels.entrySet())
+        return Flux.fromIterable(labels.entrySet())
                 .concatMap(entry -> databaseClient
                         .sql(insertSql)
                         .bind("resourceType", resourceType)
@@ -57,7 +56,16 @@ public class SharedTableLabelStorage implements LabelStorageStrategy {
                         .bind("labelValue", entry.getValue() == null ? "" : entry.getValue())
                         .fetch()
                         .rowsUpdated())
-                .then());
+                .then();
+    }
+
+    @Override
+    public Mono<Void> replaceLabels(String resourceType, String resourceName, @Nullable Map<String, String> labels) {
+        var deleteMono = deleteLabels(resourceType, resourceName);
+        if (CollectionUtils.isEmpty(labels)) {
+            return deleteMono;
+        }
+        return deleteMono.then(insertLabels(resourceType, resourceName, labels));
     }
 
     @Override

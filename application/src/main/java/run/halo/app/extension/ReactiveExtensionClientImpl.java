@@ -548,7 +548,7 @@ public class ReactiveExtensionClientImpl implements ReactiveExtensionClient, Dis
                     }
 
                     var onlyStatusChanged = storage.isOnlyStatusChanged(old, newReal);
-                    var updatedMono = storage.update(newReal);
+                    var updatedMono = storage.update(old, newReal);
                     if (!onlyStatusChanged) {
                         updatedMono = updatedMono.flatMap(updated -> Mono.fromCallable(() -> {
                                     watchers.onUpdate(old, updated);
@@ -566,7 +566,8 @@ public class ReactiveExtensionClientImpl implements ReactiveExtensionClient, Dis
         schemeManager.get(extension.groupVersionKind());
         extension.getMetadata().setDeletionTimestamp(Instant.now());
         var realExt = (R) convertToRealExtension(extension);
-        return storage.update(realExt)
+        // Soft delete only mutates deletionTimestamp and never modifies labels.
+        return storage.update(realExt, realExt)
                 .flatMap(deleted -> Mono.fromCallable(() -> {
                             watchers.onDelete(deleted);
                             return adaptReturnType(extension, deleted);

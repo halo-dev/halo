@@ -13,6 +13,11 @@ import reactor.core.publisher.Mono;
  */
 public interface LabelStorageStrategy {
 
+    /** Inserts labels for a newly created resource without issuing a redundant delete. */
+    default Mono<Void> insertLabels(String resourceType, String resourceName, @Nullable Map<String, String> labels) {
+        return replaceLabels(resourceType, resourceName, labels);
+    }
+
     /** Replaces all labels for the given resource within the caller's active transaction. */
     Mono<Void> replaceLabels(String resourceType, String resourceName, @Nullable Map<String, String> labels);
 

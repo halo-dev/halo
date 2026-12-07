@@ -60,9 +60,6 @@ class RelationalBackupRestoreIntegrationTest {
         ((R2dbcMappingContext) template.getConverter().getMappingContext()).setForceQuote(false);
         var dbClient = template.getDatabaseClient();
         executeSqlScript(dbClient, "schema-h2.sql");
-        executeSqlScript(dbClient, "db/migration/h2/V1__create_extension_labels.sql");
-        executeSqlScript(dbClient, "db/migration/h2/V2__create_extension_storage_migrations.sql");
-        executeSqlScript(dbClient, "db/migration/h2/V3__create_remember_me_tokens.sql");
 
         var txManager = new R2dbcTransactionManager(factory);
         var repository = new R2dbcRepositoryFactory(template).getRepository(ExtensionStoreRepository.class);

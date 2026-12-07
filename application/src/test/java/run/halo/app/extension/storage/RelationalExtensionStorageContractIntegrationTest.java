@@ -2,7 +2,13 @@ package run.halo.app.extension.storage;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 import io.r2dbc.spi.ConnectionFactories;
 import io.r2dbc.spi.ConnectionFactory;
@@ -61,6 +67,8 @@ class RelationalExtensionStorageContractIntegrationTest {
     private EngineHarness relational;
 
     private RememberMeTokenStorage relationalStorage;
+
+    private LabelStorageStrategy relationalLabelStorageSpy;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -486,6 +494,49 @@ class RelationalExtensionStorageContractIntegrationTest {
         assertThat(remainingLabels).isZero();
     }
 
+    @Test
+    void labelWritesShouldSkipDeleteOnCreateAndSkipReplaceWhenLabelsUnchanged() {
+        var initial = token(
+                "tok-label-opt",
+                "alice",
+                "s-opt",
+                "v-1",
+                Instant.parse("2026-04-01T00:00:00Z"),
+                null,
+                Map.of("env", "prod"));
+
+        // 1. Create uses insertLabels directly (no redundant DELETE)
+        var created = relational.client.create(initial).block();
+        assertThat(created).isNotNull();
+        verify(relationalLabelStorageSpy).insertLabels(anyString(), anyString(), any());
+        verify(relationalLabelStorageSpy, never()).deleteLabels(anyString(), anyString());
+        verify(relationalLabelStorageSpy, never()).replaceLabels(anyString(), anyString(), any());
+
+        // 2. Update with unchanged labels skips replaceLabels entirely
+        clearInvocations(relationalLabelStorageSpy);
+        var rotated = copyOf(created);
+        rotated.getSpec().setPreviousTokenValue("v-1");
+        rotated.getSpec().setTokenValue("v-2");
+        var updated1 = relational.client.update(rotated).block();
+        assertThat(updated1.getMetadata().getVersion()).isEqualTo(1L);
+        verify(relationalLabelStorageSpy, never()).replaceLabels(anyString(), anyString(), any());
+        verify(relationalLabelStorageSpy, never()).deleteLabels(anyString(), anyString());
+
+        // 3. Soft delete also skips replaceLabels
+        clearInvocations(relationalLabelStorageSpy);
+        var deleted = relational.client.delete(copyOf(updated1)).block();
+        assertThat(deleted.getMetadata().getDeletionTimestamp()).isNotNull();
+        verify(relationalLabelStorageSpy, never()).replaceLabels(anyString(), anyString(), any());
+        verify(relationalLabelStorageSpy, never()).deleteLabels(anyString(), anyString());
+
+        // 4. Update with changed labels calls replaceLabels
+        clearInvocations(relationalLabelStorageSpy);
+        var relabeled = copyOf(deleted);
+        relabeled.getMetadata().setLabels(Map.of("env", "staging"));
+        relational.client.update(relabeled).block();
+        verify(relationalLabelStorageSpy).replaceLabels(anyString(), anyString(), any());
+    }
+
     private void assertParity(ListOptions options, Sort sort) {
         var legacyNames = legacy.client
                 .listAllNames(RememberMeToken.class, options, sort)
@@ -527,9 +578,6 @@ class RelationalExtensionStorageContractIntegrationTest {
         ((R2dbcMappingContext) template.getConverter().getMappingContext()).setForceQuote(false);
         var dbClient = template.getDatabaseClient();
         executeSqlScript(dbClient, "schema-h2.sql");
-        executeSqlScript(dbClient, "db/migration/h2/V1__create_extension_labels.sql");
-        executeSqlScript(dbClient, "db/migration/h2/V2__create_extension_storage_migrations.sql");
-        executeSqlScript(dbClient, "db/migration/h2/V3__create_remember_me_tokens.sql");
 
         var txManager = new R2dbcTransactionManager(factory);
         var repository = new R2dbcRepositoryFactory(template).getRepository(ExtensionStoreRepository.class);
@@ -538,7 +586,8 @@ class RelationalExtensionStorageContractIntegrationTest {
 
         ExtensionStorageRegistry registry;
         if (useRelational) {
-            var labelStorage = new SharedTableLabelStorage(dbClient);
+            var labelStorage = spy(new SharedTableLabelStorage(dbClient));
+            relationalLabelStorageSpy = labelStorage;
             var translator = new SqlQueryTranslator(labelStorage, DefaultConversionService.getSharedInstance());
             relationalStorage = new RememberMeTokenStorage(dbClient, txManager, labelStorage, translator);
             registry = new ExtensionStorageRegistry(List.of(relationalStorage));
