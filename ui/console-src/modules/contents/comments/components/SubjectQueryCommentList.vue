@@ -1,16 +1,15 @@
 <script lang="ts" setup>
 import {
-  IconRefreshLine,
   VButton,
+  VCard,
   VEmpty,
   VEntityContainer,
-  VFilterBar,
   VFilterDropdown,
+  VListToolbar,
   VLoading,
   VPagination,
-  VSpace,
 } from "@halo-dev/components";
-import { ref, toRefs, watch } from "vue";
+import { computed, ref, toRefs, watch } from "vue";
 import UserFilterDropdown from "@/components/filter/UserFilterDropdown.vue";
 import useCommentsFetch from "../composables/use-comments-fetch";
 import CommentListItem from "./CommentListItem.vue";
@@ -55,106 +54,126 @@ watch(
     page.value = 1;
   }
 );
+
+const hasActiveFilters = computed(
+  () =>
+    selectedApprovedStatus.value !== undefined ||
+    selectedSort.value !== undefined ||
+    selectedUser.value !== undefined ||
+    !!keyword.value.trim()
+);
+
+function resetAllFilters() {
+  selectedApprovedStatus.value = undefined;
+  selectedSort.value = undefined;
+  selectedUser.value = undefined;
+  keyword.value = "";
+}
 </script>
 <template>
   <div>
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
-      <SearchInput v-model="keyword" />
-      <VSpace spacing="sm" wrap>
-        <VFilterBar
-          mode="inline"
-          :clear-label="$t('core.common.buttons.reset')"
-          :has-external-filters="!!selectedUser"
-          @clear="selectedUser = undefined"
+    <VCard flush>
+      <template #toolbar>
+        <VListToolbar
+          :selectable="false"
+          :refreshing="isFetching"
+          @refresh="refetch"
+          @clear-filters="resetAllFilters"
         >
-          <VFilterDropdown
-            v-model="selectedApprovedStatus"
-            :label="$t('core.common.filters.labels.status')"
-            show-clear-option
-            :clear-label="$t('core.common.filters.item_labels.all')"
-            :options="[
-              {
-                label: $t('core.comment.filters.status.items.approved'),
-                value: 'true',
-              },
-              {
-                label: $t('core.comment.filters.status.items.pending_review'),
-                value: 'false',
-              },
-            ]"
-          />
-          <HasPermission :permissions="['system:users:view']">
-            <UserFilterDropdown
-              v-model="selectedUser"
-              :label="$t('core.comment.filters.owner.label')"
+          <template #search>
+            <SearchInput v-model="keyword" />
+          </template>
+          <template #filters>
+            <VFilterDropdown
+              v-model="selectedApprovedStatus"
+              :label="$t('core.common.filters.labels.status')"
+              show-clear-option
+              :clear-label="$t('core.common.filters.item_labels.all')"
+              :options="[
+                {
+                  label: $t('core.comment.filters.status.items.approved'),
+                  value: 'true',
+                },
+                {
+                  label: $t('core.comment.filters.status.items.pending_review'),
+                  value: 'false',
+                },
+              ]"
             />
-          </HasPermission>
-          <VFilterDropdown
-            v-model="selectedSort"
-            :label="$t('core.common.filters.labels.sort')"
-            show-clear-option
-            :clear-label="$t('core.common.filters.item_labels.default')"
-            :options="[
-              {
-                label: $t(
-                  'core.comment.filters.sort.items.last_reply_time_desc'
-                ),
-                value: 'status.lastReplyTime,desc',
-              },
-              {
-                label: $t(
-                  'core.comment.filters.sort.items.last_reply_time_asc'
-                ),
-                value: 'status.lastReplyTime,asc',
-              },
-              {
-                label: $t('core.comment.filters.sort.items.reply_count_desc'),
-                value: 'status.replyCount,desc',
-              },
-              {
-                label: $t('core.comment.filters.sort.items.reply_count_asc'),
-                value: 'status.replyCount,asc',
-              },
-              {
-                label: $t('core.comment.filters.sort.items.create_time_desc'),
-                value: 'metadata.creationTimestamp,desc',
-              },
-              {
-                label: $t('core.comment.filters.sort.items.create_time_asc'),
-                value: 'metadata.creationTimestamp,asc',
-              },
-            ]"
-          />
-        </VFilterBar>
-        <div class="flex flex-row gap-2">
-          <VButton
-            :label="$t('core.common.buttons.refresh')"
-            variant="ghost"
-            size="sm"
-            @click="refetch()"
-          >
-            <template #icon>
-              <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
-            </template>
-          </VButton>
-        </div>
-      </VSpace>
-    </div>
-    <VLoading v-if="isLoading" />
-    <Transition v-else-if="!comments?.items.length" appear name="fade">
-      <VEmpty
-        :message="$t('core.comment.empty.message')"
-        :title="$t('core.comment.empty.title')"
-      >
-        <template #actions>
-          <VButton @click="refetch">
-            {{ $t("core.common.buttons.refresh") }}
-          </VButton>
-        </template>
-      </VEmpty>
-    </Transition>
-    <Transition v-else appear name="fade">
-      <div class="rounded-base overflow-hidden border">
+            <HasPermission :permissions="['system:users:view']">
+              <UserFilterDropdown
+                v-model="selectedUser"
+                :label="$t('core.comment.filters.owner.label')"
+              />
+            </HasPermission>
+            <VFilterDropdown
+              v-model="selectedSort"
+              :label="$t('core.common.filters.labels.sort')"
+              show-clear-option
+              :clear-label="$t('core.common.filters.item_labels.default')"
+              :options="[
+                {
+                  label: $t(
+                    'core.comment.filters.sort.items.last_reply_time_desc'
+                  ),
+                  value: 'status.lastReplyTime,desc',
+                },
+                {
+                  label: $t(
+                    'core.comment.filters.sort.items.last_reply_time_asc'
+                  ),
+                  value: 'status.lastReplyTime,asc',
+                },
+                {
+                  label: $t('core.comment.filters.sort.items.reply_count_desc'),
+                  value: 'status.replyCount,desc',
+                },
+                {
+                  label: $t('core.comment.filters.sort.items.reply_count_asc'),
+                  value: 'status.replyCount,asc',
+                },
+                {
+                  label: $t('core.comment.filters.sort.items.create_time_desc'),
+                  value: 'metadata.creationTimestamp,desc',
+                },
+                {
+                  label: $t('core.comment.filters.sort.items.create_time_asc'),
+                  value: 'metadata.creationTimestamp,asc',
+                },
+              ]"
+            />
+          </template>
+        </VListToolbar>
+      </template>
+      <VLoading v-if="isLoading" />
+      <Transition v-else-if="!comments?.items.length" appear name="fade">
+        <VEmpty
+          :message="
+            hasActiveFilters
+              ? $t('core.comment.empty.filtered.message')
+              : $t('core.comment.empty.message')
+          "
+          :title="
+            hasActiveFilters
+              ? $t('core.comment.empty.filtered.title')
+              : $t('core.comment.empty.title')
+          "
+        >
+          <template #actions>
+            <VButton
+              v-if="hasActiveFilters"
+              color="primary"
+              @click="resetAllFilters"
+            >
+              {{ $t("core.comment.empty.clear_filters") }}
+            </VButton>
+            <VButton v-else @click="refetch">
+              {{ $t("core.common.buttons.refresh") }}
+            </VButton>
+          </template>
+        </VEmpty>
+      </Transition>
+      <Transition v-else appear name="fade">
         <VEntityContainer>
           <CommentListItem
             v-for="comment in comments.items"
@@ -163,8 +182,8 @@ watch(
           >
           </CommentListItem>
         </VEntityContainer>
-      </div>
-    </Transition>
+      </Transition>
+    </VCard>
     <div class="mt-4">
       <VPagination
         v-model:page="page"

@@ -12,12 +12,15 @@ import {
   VButton,
   VCard,
   VDropdownItem,
+  VEmpty,
   VEntity,
   VEntityContainer,
   VEntityField,
+  VListToolbar,
   VLoading,
   VPageShell,
   VPageHeader,
+  VSpace,
   VStatusDot,
   VTag,
 } from "@halo-dev/components";
@@ -45,6 +48,7 @@ const { data: roleTemplates } = useFetchRoleTemplates();
 const {
   data: roles,
   isLoading,
+  isFetching,
   refetch,
 } = useQuery<Role[]>({
   queryKey: ["roles"],
@@ -84,6 +88,8 @@ const {
 });
 
 const keyword = ref("");
+
+const hasSearchKeyword = computed(() => !!keyword.value.trim());
 
 const searchResults = computed(() => {
   if (!fuse || !keyword.value) {
@@ -218,19 +224,57 @@ const handleDelete = async (role: Role) => {
 
     <VCard flush>
       <template #toolbar>
-        <div
-          class="relative flex flex-col items-start sm:flex-row sm:items-center"
+        <VListToolbar
+          :selectable="false"
+          :refreshing="isFetching"
+          @refresh="refetch"
         >
-          <div class="flex w-full flex-1 sm:w-auto">
-            <FormKit
-              v-model="keyword"
-              :placeholder="$t('core.common.placeholder.search')"
-              type="text"
-            ></FormKit>
-          </div>
-        </div>
+          <template #search>
+            <SearchInput v-model="keyword" sync />
+          </template>
+        </VListToolbar>
       </template>
       <VLoading v-if="isLoading" />
+      <Transition v-else-if="!searchResults.length" appear name="fade">
+        <VEmpty
+          :message="
+            hasSearchKeyword
+              ? $t('core.role.empty.filtered.message')
+              : $t('core.role.empty.message')
+          "
+          :title="
+            hasSearchKeyword
+              ? $t('core.role.empty.filtered.title')
+              : $t('core.role.empty.title')
+          "
+        >
+          <template #actions>
+            <VSpace>
+              <VButton
+                v-if="hasSearchKeyword"
+                color="primary"
+                @click="keyword = ''"
+              >
+                {{ $t("core.role.empty.clear_search") }}
+              </VButton>
+              <VButton
+                v-else
+                v-permission="['system:roles:manage']"
+                color="primary"
+                @click="editingModal = true"
+              >
+                <template #icon>
+                  <IconAddCircle />
+                </template>
+                {{ $t("core.common.buttons.new") }}
+              </VButton>
+              <VButton @click="refetch()">
+                {{ $t("core.common.buttons.refresh") }}
+              </VButton>
+            </VSpace>
+          </template>
+        </VEmpty>
+      </Transition>
       <Transition v-else appear name="fade">
         <VEntityContainer>
           <VEntity v-for="role in searchResults" :key="role.metadata.name">

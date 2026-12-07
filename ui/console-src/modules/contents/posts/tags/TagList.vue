@@ -4,21 +4,22 @@ import { coreApiClient } from "@halo-dev/api-client";
 import {
   IconAddCircle,
   IconBookRead,
-  IconRefreshLine,
   VButton,
   VCard,
   VEmpty,
   VEntityContainer,
-  VFilterBar,
   VFilterDropdown,
+  VListToolbar,
   VLoading,
   VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
+  type ListToolbarAction,
 } from "@halo-dev/components";
+import { utils } from "@halo-dev/ui-shared";
 import { useRouteQuery } from "@vueuse/router";
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import TagEditingModal from "./components/TagEditingModal.vue";
 import TagListItem from "./components/TagListItem.vue";
@@ -30,7 +31,9 @@ const editingModal = ref(false);
 const selectedTag = ref<Tag>();
 
 const selectedTagNames = ref<string[]>([]);
-const checkedAll = ref(false);
+const canManageTags = computed(() =>
+  utils.permission.has(["system:posts:manage"])
+);
 
 const keyword = useRouteQuery<string>("keyword", "");
 const page = useRouteQuery<number>("page", 1, {
@@ -58,6 +61,38 @@ const {
   sort: selectedSort,
 });
 
+const sortOptions = computed(() => [
+  {
+    label: t("core.post.tag.filters.sort.items.create_time_desc"),
+    value: "metadata.creationTimestamp,desc",
+  },
+  {
+    label: t("core.post.tag.filters.sort.items.create_time_asc"),
+    value: "metadata.creationTimestamp,asc",
+  },
+  {
+    label: t("core.post.tag.filters.sort.items.display_name_desc"),
+    value: "spec.displayName,desc",
+  },
+  {
+    label: t("core.post.tag.filters.sort.items.display_name_asc"),
+    value: "spec.displayName,asc",
+  },
+  {
+    label: t("core.post.tag.filters.sort.items.post_desc"),
+    value: "status.postCount,desc",
+  },
+]);
+
+const hasActiveFilters = computed(
+  () => !!selectedSort.value || !!keyword.value?.trim()
+);
+
+function resetAllFilters() {
+  selectedSort.value = undefined;
+  keyword.value = "";
+}
+
 const handleOpenEditingModal = (tag?: Tag) => {
   selectedTag.value = tag;
   editingModal.value = true;
@@ -69,13 +104,21 @@ const handleDeleteTagInBatch = () => {
   });
 };
 
-const handleCheckAllChange = () => {
-  if (checkedAll.value) {
+const handleSelectAllChange = (checked: boolean) => {
+  if (checked) {
     selectedTagNames.value = tags.value?.map((tag) => tag.metadata.name) || [];
   } else {
     selectedTagNames.value = [];
   }
 };
+
+const batchActions = computed<ListToolbarAction[]>(() => [
+  {
+    label: t("core.common.buttons.delete"),
+    color: "danger",
+    onClick: handleDeleteTagInBatch,
+  },
+]);
 
 const handleSelectPrevious = async () => {
   if (!tags.value) return;
@@ -141,10 +184,6 @@ onMounted(async () => {
     editingModal.value = true;
   }
 });
-
-watch(selectedTagNames, (newVal) => {
-  checkedAll.value = newVal.length === tags.value?.length;
-});
 </script>
 <template>
   <TagEditingModal
@@ -177,98 +216,65 @@ watch(selectedTagNames, (newVal) => {
 
     <VCard flush>
       <template #toolbar>
-        <div
-          class="relative flex h-9 flex-col flex-wrap items-start gap-4 sm:flex-row sm:items-center"
+        <VListToolbar
+          :selectable="canManageTags"
+          :selected-count="selectedTagNames.length"
+          :item-count="tags?.length || 0"
+          :refreshing="isFetching"
+          :batch-actions="batchActions"
+          @select-all-change="handleSelectAllChange"
+          @clear-filters="resetAllFilters"
+          @refresh="handleFetchTags"
         >
-          <HasPermission :permissions="['system:posts:manage']">
-            <div class="hidden items-center sm:flex">
-              <input
-                v-model="checkedAll"
-                type="checkbox"
-                @change="handleCheckAllChange"
-              />
-            </div>
-          </HasPermission>
-          <div class="flex w-full flex-1 items-center sm:w-auto">
-            <VSpace v-if="selectedTagNames.length > 0">
-              <VButton color="danger" @click="handleDeleteTagInBatch">
-                {{ $t("core.common.buttons.delete") }}
-              </VButton>
-            </VSpace>
-            <SearchInput v-else v-model="keyword" />
-          </div>
-          <VSpace spacing="sm" wrap>
-            <VFilterBar
-              mode="inline"
-              :clear-label="$t('core.common.buttons.reset')"
-            >
-              <VFilterDropdown
-                v-model="selectedSort"
-                :label="$t('core.common.filters.labels.sort')"
-                show-clear-option
-                :clear-label="t('core.common.filters.item_labels.default')"
-                :options="[
-                  {
-                    label: t(
-                      'core.post.tag.filters.sort.items.create_time_desc'
-                    ),
-                    value: 'metadata.creationTimestamp,desc',
-                  },
-                  {
-                    label: t(
-                      'core.post.tag.filters.sort.items.create_time_asc'
-                    ),
-                    value: 'metadata.creationTimestamp,asc',
-                  },
-                  {
-                    label: t(
-                      'core.post.tag.filters.sort.items.display_name_desc'
-                    ),
-                    value: 'spec.displayName,desc',
-                  },
-                  {
-                    label: t(
-                      'core.post.tag.filters.sort.items.display_name_asc'
-                    ),
-                    value: 'spec.displayName,asc',
-                  },
-                  {
-                    label: t('core.post.tag.filters.sort.items.post_desc'),
-                    value: 'status.postCount,desc',
-                  },
-                ]"
-              />
-            </VFilterBar>
-            <div class="flex flex-row gap-2">
-              <VButton
-                :label="$t('core.common.buttons.refresh')"
-                variant="ghost"
-                size="sm"
-                @click="handleFetchTags()"
-              >
-                <template #icon>
-                  <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
-                </template>
-              </VButton>
-            </div>
-          </VSpace>
-        </div>
+          <template #search>
+            <SearchInput v-model="keyword" />
+          </template>
+          <template #filters>
+            <VFilterDropdown
+              v-model="selectedSort"
+              :label="$t('core.common.filters.labels.sort')"
+              show-clear-option
+              :clear-label="t('core.common.filters.item_labels.default')"
+              :options="sortOptions"
+            />
+          </template>
+        </VListToolbar>
       </template>
       <VLoading v-if="isLoading" />
       <Transition v-else-if="!tags?.length" appear name="fade">
         <VEmpty
-          :message="$t('core.post_tag.empty.message')"
-          :title="$t('core.post_tag.empty.title')"
+          :message="
+            hasActiveFilters
+              ? $t('core.post_tag.empty.filtered.message')
+              : $t('core.post_tag.empty.message')
+          "
+          :title="
+            hasActiveFilters
+              ? $t('core.post_tag.empty.filtered.title')
+              : $t('core.post_tag.empty.title')
+          "
         >
           <template #actions>
             <VSpace>
-              <VButton color="primary" @click="editingModal = true">
+              <VButton
+                v-if="hasActiveFilters"
+                color="primary"
+                @click="resetAllFilters"
+              >
+                {{ $t("core.post_tag.empty.clear_filters") }}
+              </VButton>
+              <VButton
+                v-else
+                v-permission="['system:posts:manage']"
+                color="primary"
+                @click="editingModal = true"
+              >
                 <template #icon>
                   <IconAddCircle />
                 </template>
                 {{ $t("core.common.buttons.new") }}
               </VButton>
-              <VButton @click="() => handleFetchTags">
+              <VButton @click="handleFetchTags()">
                 {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
