@@ -63,6 +63,16 @@ public class CommentServiceImpl extends AbstractCommentService implements Commen
     }
 
     @Override
+    public Mono<CommentStatusCounts> getStatusCounts(CommentQuery query) {
+        var all = client.countBy(Comment.class, query.toListOptionsWithoutApproved());
+        var approved = client.countBy(Comment.class, query.toListOptionsWithApproved("true"));
+        var pending = client.countBy(Comment.class, query.toListOptionsWithApproved("false"));
+
+        return Mono.zip(all, approved, pending)
+                .map(counts -> new CommentStatusCounts(counts.getT1(), counts.getT2(), counts.getT3()));
+    }
+
+    @Override
     public Mono<Comment> create(Comment comment) {
         if (comment.getSpec() == null
                 || comment.getSpec().getContent() == null

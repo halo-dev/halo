@@ -471,6 +471,75 @@
         ]
       }
     },
+    "/apis/api.console.halo.run/v1alpha1/comments/stats": {
+      "get": {
+        "description": "Count comments by approval status with the same filters as the comment list.",
+        "operationId": "GetCommentStatusCounts",
+        "parameters": [
+          {
+            "description": "Label selector. e.g.: hidden!\u003dtrue",
+            "in": "query",
+            "name": "labelSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
+            "in": "query",
+            "name": "fieldSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Keyword used to match the raw comment text.",
+            "in": "query",
+            "name": "keyword",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Kind of the commenter identity. Defaults to User when ownerName is provided.",
+            "in": "query",
+            "name": "ownerKind",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Name of the commenter identity to filter by.",
+            "in": "query",
+            "name": "ownerName",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentStatusCounts"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "CommentV1alpha1Console"
+        ]
+      }
+    },
     "/apis/api.console.halo.run/v1alpha1/comments/{name}/content": {
       "put": {
         "description": "Update only the body of an existing comment. Requires its current version.",
@@ -4715,6 +4784,32 @@
             "description": "Total number of approved and non-hidden replies under this comment."
           }
         }
+      },
+      "CommentStatusCounts": {
+        "type": "object",
+        "description": "Comment counts grouped by console approval status.",
+        "properties": {
+          "all": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total number of comments matching the filters."
+          },
+          "approved": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of approved comments matching the filters."
+          },
+          "pending": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of comments matching the filters that are pending review or have pending replies."
+          }
+        },
+        "required": [
+          "all",
+          "approved",
+          "pending"
+        ]
       },
       "Condition": {
         "type": "object",

@@ -28,6 +28,8 @@ import type { CommentContentRequest } from '../models';
 // @ts-ignore
 import type { CommentRequest } from '../models';
 // @ts-ignore
+import type { CommentStatusCounts } from '../models';
+// @ts-ignore
 import type { ListedCommentList } from '../models';
 // @ts-ignore
 import type { Reply } from '../models';
@@ -120,6 +122,68 @@ export const CommentV1alpha1ConsoleApiAxiosParamCreator = function (configuratio
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(replyRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Count comments by approval status with the same filters as the comment list.
+         * @param {Array<string>} [labelSelector] Label selector. e.g.: hidden!&#x3D;true
+         * @param {Array<string>} [fieldSelector] Field selector. e.g.: metadata.name&#x3D;&#x3D;halo
+         * @param {string} [keyword] Keyword used to match the raw comment text.
+         * @param {string} [ownerKind] Kind of the commenter identity. Defaults to User when ownerName is provided.
+         * @param {string} [ownerName] Name of the commenter identity to filter by.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getCommentStatusCounts: async (labelSelector?: Array<string>, fieldSelector?: Array<string>, keyword?: string, ownerKind?: string, ownerName?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/apis/api.console.halo.run/v1alpha1/comments/stats`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication basicAuth required
+            // http basic authentication required
+            setBasicAuthToObject(localVarRequestOptions, configuration)
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (labelSelector) {
+                localVarQueryParameter['labelSelector'] = labelSelector;
+            }
+
+            if (fieldSelector) {
+                localVarQueryParameter['fieldSelector'] = fieldSelector;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
+            }
+
+            if (ownerKind !== undefined) {
+                localVarQueryParameter['ownerKind'] = ownerKind;
+            }
+
+            if (ownerName !== undefined) {
+                localVarQueryParameter['ownerName'] = ownerName;
+            }
+
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -289,6 +353,22 @@ export const CommentV1alpha1ConsoleApiFp = function(configuration?: Configuratio
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Count comments by approval status with the same filters as the comment list.
+         * @param {Array<string>} [labelSelector] Label selector. e.g.: hidden!&#x3D;true
+         * @param {Array<string>} [fieldSelector] Field selector. e.g.: metadata.name&#x3D;&#x3D;halo
+         * @param {string} [keyword] Keyword used to match the raw comment text.
+         * @param {string} [ownerKind] Kind of the commenter identity. Defaults to User when ownerName is provided.
+         * @param {string} [ownerName] Name of the commenter identity to filter by.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getCommentStatusCounts(labelSelector?: Array<string>, fieldSelector?: Array<string>, keyword?: string, ownerKind?: string, ownerName?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommentStatusCounts>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getCommentStatusCounts(labelSelector, fieldSelector, keyword, ownerKind, ownerName, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['CommentV1alpha1ConsoleApi.getCommentStatusCounts']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * List comments with pagination, sorting, keyword, and commenter filters.
          * @param {number} [page] Page number. Default is 0.
          * @param {number} [size] Size number. Default is 0.
@@ -349,6 +429,15 @@ export const CommentV1alpha1ConsoleApiFactory = function (configuration?: Config
             return localVarFp.createReply(requestParameters.name, requestParameters.replyRequest, options).then((request) => request(axios, basePath));
         },
         /**
+         * Count comments by approval status with the same filters as the comment list.
+         * @param {CommentV1alpha1ConsoleApiGetCommentStatusCountsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getCommentStatusCounts(requestParameters: CommentV1alpha1ConsoleApiGetCommentStatusCountsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<CommentStatusCounts> {
+            return localVarFp.getCommentStatusCounts(requestParameters.labelSelector, requestParameters.fieldSelector, requestParameters.keyword, requestParameters.ownerKind, requestParameters.ownerName, options).then((request) => request(axios, basePath));
+        },
+        /**
          * List comments with pagination, sorting, keyword, and commenter filters.
          * @param {CommentV1alpha1ConsoleApiListCommentsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
@@ -386,6 +475,36 @@ export interface CommentV1alpha1ConsoleApiCreateReplyRequest {
     readonly name: string
 
     readonly replyRequest: ReplyRequest
+}
+
+/**
+ * Request parameters for getCommentStatusCounts operation in CommentV1alpha1ConsoleApi.
+ */
+export interface CommentV1alpha1ConsoleApiGetCommentStatusCountsRequest {
+    /**
+     * Label selector. e.g.: hidden!&#x3D;true
+     */
+    readonly labelSelector?: Array<string>
+
+    /**
+     * Field selector. e.g.: metadata.name&#x3D;&#x3D;halo
+     */
+    readonly fieldSelector?: Array<string>
+
+    /**
+     * Keyword used to match the raw comment text.
+     */
+    readonly keyword?: string
+
+    /**
+     * Kind of the commenter identity. Defaults to User when ownerName is provided.
+     */
+    readonly ownerKind?: string
+
+    /**
+     * Name of the commenter identity to filter by.
+     */
+    readonly ownerName?: string
 }
 
 /**
@@ -469,6 +588,16 @@ export class CommentV1alpha1ConsoleApi extends BaseAPI {
      */
     public createReply(requestParameters: CommentV1alpha1ConsoleApiCreateReplyRequest, options?: RawAxiosRequestConfig) {
         return CommentV1alpha1ConsoleApiFp(this.configuration).createReply(requestParameters.name, requestParameters.replyRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Count comments by approval status with the same filters as the comment list.
+     * @param {CommentV1alpha1ConsoleApiGetCommentStatusCountsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getCommentStatusCounts(requestParameters: CommentV1alpha1ConsoleApiGetCommentStatusCountsRequest = {}, options?: RawAxiosRequestConfig) {
+        return CommentV1alpha1ConsoleApiFp(this.configuration).getCommentStatusCounts(requestParameters.labelSelector, requestParameters.fieldSelector, requestParameters.keyword, requestParameters.ownerKind, requestParameters.ownerName, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
