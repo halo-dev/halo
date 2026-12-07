@@ -108,20 +108,22 @@ describe("SegmentedControl", () => {
     wrapper.unmount();
   });
 
-  it("renders optional counts next to the labels", () => {
+  it("renders optional badges next to the labels", () => {
     const wrapper = mountControl({
       options: [
-        { value: "all", label: "全部", count: 5 },
-        { value: "published", label: "已发布", count: 0 },
-        { value: "draft", label: "草稿" },
+        { value: "all", label: "全部", badge: 5 },
+        { value: "published", label: "已发布", badge: 0 },
+        { value: "draft", label: "草稿", badge: "New" },
+        { value: "scheduled", label: "计划发布", badge: "" },
       ],
     });
-    const counts = wrapper.findAll(".segmented-control-item-count");
+    const badges = wrapper.findAll(".segmented-control-item-badge");
 
-    expect(counts).toHaveLength(2);
-    expect(counts[0].text()).toBe("5");
-    expect(counts[1].text()).toBe("0");
-    expect(counts[0].attributes("aria-hidden")).toBe("true");
+    expect(badges).toHaveLength(3);
+    expect(badges[0].text()).toBe("5");
+    expect(badges[1].text()).toBe("0");
+    expect(badges[2].text()).toBe("New");
+    expect(badges[0].attributes("aria-hidden")).toBe("true");
 
     wrapper.unmount();
   });

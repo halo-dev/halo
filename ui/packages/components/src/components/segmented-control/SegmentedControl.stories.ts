@@ -17,6 +17,13 @@ const deviceOptions: SegmentedControlOption<string>[] = [
   { value: "phone", icon: markRaw(IconPhone), ariaLabel: "手机" },
 ];
 
+const badgeOptions: SegmentedControlOption<string>[] = [
+  { value: "", label: "全部", badge: 12 },
+  { value: "published", label: "已发布", badge: 8 },
+  { value: "draft", label: "草稿", badge: 0 },
+  { value: "scheduled", label: "计划发布", badge: "New" },
+];
+
 const meta: Meta<typeof VSegmentedControl> = {
   title: "Components/SegmentedControl",
   component: VSegmentedControl,
@@ -70,6 +77,24 @@ export default meta;
 type Story = StoryObj<typeof VSegmentedControl>;
 
 export const Default: Story = {};
+
+export const WithBadges: Story = {
+  render: () => ({
+    components: { VSegmentedControl },
+    setup() {
+      const value = ref("");
+
+      return { badgeOptions, value };
+    },
+    template: `
+      <VSegmentedControl
+        v-model="value"
+        aria-label="内容状态"
+        :options="badgeOptions"
+      />
+    `,
+  }),
+};
 
 export const ExtraSmall: Story = {
   args: {

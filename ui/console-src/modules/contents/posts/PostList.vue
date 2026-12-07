@@ -331,22 +331,22 @@ const statusTabItems = computed<SegmentedControlOption<string>[]>(() => [
   {
     label: t("core.common.filters.item_labels.all"),
     value: "all",
-    count: statusCounts.value?.all,
+    badge: statusCounts.value?.all,
   },
   {
     label: t("core.post.filters.status.items.published"),
     value: "published",
-    count: statusCounts.value?.published,
+    badge: statusCounts.value?.published,
   },
   {
     label: t("core.post.filters.status.items.draft"),
     value: "draft",
-    count: statusCounts.value?.draft,
+    badge: statusCounts.value?.draft,
   },
   {
     label: t("core.post.filters.status.items.scheduling"),
     value: "scheduled",
-    count: statusCounts.value?.scheduled,
+    badge: statusCounts.value?.scheduled,
   },
 ]);
 
