@@ -197,8 +197,10 @@ const isInteractive = computed(() => {
 });
 
 const classes = computed(() => {
+  const hasCustomColor = Boolean(resolvedCustomColor.value);
+
   return [
-    `tag-${resolvedColor.value}`,
+    ...(hasCustomColor ? [] : [`tag-${resolvedColor.value}`]),
     `tag-${props.size}`,
     {
       "tag-outline":
@@ -211,7 +213,7 @@ const classes = computed(() => {
       "tag-interactive": isInteractive.value && !props.disabled,
       "tag-checked": props.checkable && isChecked.value,
       "tag-disabled": props.disabled,
-      "tag-custom": Boolean(resolvedCustomColor.value),
+      "tag-custom": hasCustomColor,
     },
   ];
 });

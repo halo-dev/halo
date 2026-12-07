@@ -104,6 +104,15 @@ describe("Tag", () => {
     expect(tag.classes()).toContain("tag-custom");
   });
 
+  it("should not apply a semantic fallback class to custom colors", () => {
+    const tag = mount(VTag, {
+      props: { color: "#4CCBA0", clickable: true, checkable: true },
+    });
+
+    expect(tag.classes()).toContain("tag-custom");
+    expect(tag.classes()).not.toContain("tag-neutral");
+  });
+
   it("should support customColor and keep the legacy color overload", () => {
     const current = mount(VTag, { props: { customColor: "#4CCBA0" } });
     expect(current.element.style.getPropertyValue("--tag-custom-bg")).toBe(
