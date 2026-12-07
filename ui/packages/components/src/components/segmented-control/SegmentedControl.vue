@@ -308,7 +308,7 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item-badge {
-    @apply bg-border text-foreground-secondary flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[11px] leading-none font-medium tabular-nums;
+    @apply bg-surface-fill text-foreground-secondary flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[11px] leading-none font-medium tabular-nums;
   }
 
   .segmented-control-item[data-state="checked"] .segmented-control-item-badge {

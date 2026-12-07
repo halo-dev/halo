@@ -21,7 +21,9 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
       "inline-flex h-[var(--ui-control-height-md)] cursor-pointer select-none items-center gap-1 whitespace-nowrap rounded-base px-1.5 text-xs leading-none transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
       state.selected
         ? "bg-primary/8 text-foreground font-medium"
-        : "text-foreground-secondary hover:bg-surface-muted hover:text-foreground",
+        : state.open
+          ? "bg-surface-selected text-foreground"
+          : "text-foreground-secondary hover:bg-surface-hover hover:text-foreground",
     ];
   }
 
@@ -30,8 +32,8 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
       "inline-flex h-[var(--ui-control-height-md)] cursor-pointer select-none items-center whitespace-nowrap rounded-base px-[var(--ui-control-padding-x-xs)] leading-[var(--ui-control-line-height-md)] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
       highlighted ? "text-foreground" : "text-foreground-secondary",
       state.open
-        ? "bg-surface-muted"
-        : "hover:bg-surface-muted hover:text-foreground",
+        ? "bg-surface-selected"
+        : "hover:bg-surface-hover hover:text-foreground",
     ];
   }
 
@@ -44,13 +46,13 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
           "border border-input bg-surface px-[var(--ui-control-padding-x-md)]",
           state.open
             ? "border-ring"
-            : "hover:bg-surface-muted hover:text-foreground",
+            : "hover:bg-surface-hover hover:text-foreground",
         ]
       : [
-          "px-[var(--ui-control-padding-x-xs)] active:bg-surface-muted",
+          "px-[var(--ui-control-padding-x-xs)] active:bg-surface-pressed",
           state.open
-            ? "bg-surface-muted"
-            : "hover:bg-surface-muted hover:text-foreground",
+            ? "bg-surface-selected"
+            : "hover:bg-surface-hover hover:text-foreground",
         ],
   ];
 }

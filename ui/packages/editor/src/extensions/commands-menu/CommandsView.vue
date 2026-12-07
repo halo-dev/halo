@@ -110,8 +110,8 @@ defineExpose({
         type="button"
         role="option"
         :aria-selected="index === selectedIndex"
-        :class="{ 'bg-surface-muted': index === selectedIndex }"
-        class="group hover:bg-surface-muted flex w-full items-center gap-3 rounded-sm p-1.5 transition-colors"
+        :class="{ 'bg-surface-hover': index === selectedIndex }"
+        class="group hover:bg-surface-hover flex w-full items-center gap-3 rounded-sm p-1.5 transition-colors"
         @click="handleSelectItem(index)"
       >
         <div

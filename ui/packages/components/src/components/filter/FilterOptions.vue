@@ -764,11 +764,13 @@ defineExpose({
           :class="[
             row.option.disabled
               ? 'cursor-not-allowed opacity-70'
-              : 'hover:bg-surface-muted cursor-pointer',
+              : isRowSelected(row)
+                ? 'cursor-pointer'
+                : 'hover:bg-surface-hover cursor-pointer',
             isRowSelected(row)
-              ? 'bg-surface-muted'
+              ? 'bg-surface-selected'
               : activeKey === row.key
-                ? 'bg-surface-subtle'
+                ? 'bg-surface-hover'
                 : '',
           ]"
           :style="{ paddingLeft: `${8 + row.depth * 16}px` }"
@@ -826,7 +828,7 @@ defineExpose({
           </span>
           <span
             v-if="row.hasChildren"
-            class="text-foreground-subtle hover:bg-surface-muted hover:text-foreground-secondary flex h-5 w-5 shrink-0 items-center justify-center rounded-sm transition-colors"
+            class="text-foreground-subtle hover:bg-surface-hover hover:text-foreground-secondary flex h-5 w-5 shrink-0 items-center justify-center rounded-sm transition-colors"
             aria-hidden="true"
             @click.stop="toggleRow(row)"
           >

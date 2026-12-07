@@ -235,7 +235,7 @@ function onContentAnimationEnd() {
   @apply text-foreground-secondary flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-3 text-left text-sm font-medium outline-hidden transition-colors;
 
   &:hover {
-    @apply bg-surface-muted;
+    @apply bg-surface-hover;
   }
 
   &:focus-visible {
@@ -255,7 +255,7 @@ function onContentAnimationEnd() {
 .v-accordion--bordered .v-accordion-trigger,
 .v-accordion--default .v-accordion-trigger {
   &:hover {
-    @apply bg-surface-subtle;
+    @apply bg-surface-hover-subtle;
   }
 }
 
@@ -264,7 +264,7 @@ function onContentAnimationEnd() {
 .v-accordion--filled .v-accordion-trigger[data-state="closed"],
 .v-accordion--separated .v-accordion-trigger[data-state="closed"] {
   &:hover {
-    @apply bg-surface-muted;
+    @apply bg-surface-hover;
   }
 }
 

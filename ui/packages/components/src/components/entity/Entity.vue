@@ -82,10 +82,10 @@ const dropdownOpen = ref(false);
 @reference "../../styles/tailwind.css";
 
 .entity-wrapper {
-  @apply focus-within:bg-surface-subtle hover:bg-surface-subtle relative w-full transition-colors;
+  @apply focus-within:bg-surface-subtle hover:bg-surface-hover-subtle relative w-full transition-colors;
 
   &.entity-selected {
-    @apply bg-surface-muted;
+    @apply bg-surface-selected;
   }
 
   .entity-selected-indicator {

@@ -51,9 +51,11 @@ const label = computed(() => {
   <li role="none">
     <div
       :id="`category-${category.metadata.name}`"
-      class="rounded-base hover:bg-surface-muted flex cursor-pointer items-center justify-between p-2"
+      class="rounded-base flex cursor-pointer items-center justify-between p-2"
       :class="{
-        'bg-surface-muted': selectedCategoryName === category.metadata.name,
+        'bg-surface-selected': selectedCategoryName === category.metadata.name,
+        'hover:bg-surface-hover':
+          selectedCategoryName !== category.metadata.name,
       }"
       :aria-selected="isSelected?.(category) ?? false"
       role="option"

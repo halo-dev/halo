@@ -108,7 +108,7 @@ describe("FilterDropdown", () => {
     const wrapper = mountDropdown();
     const button = wrapper.get("button");
 
-    expect(button.classes()).toContain("hover:bg-surface-muted");
+    expect(button.classes()).toContain("hover:bg-surface-hover");
     expect(button.classes()).not.toContain("border-input");
   });
 
@@ -128,7 +128,7 @@ describe("FilterDropdown", () => {
     expect(button.classes()).toContain("border");
     expect(button.classes()).toContain("border-input");
     expect(button.classes()).toContain("bg-surface");
-    expect(button.classes()).toContain("hover:bg-surface-muted");
+    expect(button.classes()).toContain("hover:bg-surface-hover");
     expect(button.classes()).not.toContain("border-border");
   });
 
@@ -138,7 +138,7 @@ describe("FilterDropdown", () => {
     wrapper.getComponent({ name: "VPopover" }).vm.$emit("update:open", true);
     await wrapper.vm.$nextTick();
 
-    expect(wrapper.get("button").classes()).toContain("bg-surface-muted");
+    expect(wrapper.get("button").classes()).toContain("bg-surface-selected");
     expect(wrapper.get("button").classes()).toContain("text-foreground");
   });
 

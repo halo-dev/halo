@@ -349,7 +349,7 @@ defineExpose({
                 :key="id"
                 :ref="(element) => setEntryRowRef(id, element)"
                 type="button"
-                class="hover:bg-surface-muted flex w-full items-center justify-between gap-3 rounded-sm px-2.5 py-2.5 text-left transition-colors"
+                class="hover:bg-surface-hover flex w-full items-center justify-between gap-3 rounded-sm px-2.5 py-2.5 text-left transition-colors"
                 @click="activeEntryId = id"
               >
                 <span
@@ -391,7 +391,7 @@ defineExpose({
             <div class="border-border border-t p-2">
               <button
                 type="button"
-                class="bg-surface-muted text-foreground hover:bg-surface-subtle flex h-8 w-full items-center justify-center rounded-md border border-transparent text-sm transition-colors"
+                class="bg-surface-muted text-foreground hover:bg-surface-hover-subtle flex h-8 w-full items-center justify-center rounded-md border border-transparent text-sm transition-colors"
                 @click="isOpen = false"
               >
                 {{ t("filter.done") }}
@@ -404,7 +404,7 @@ defineExpose({
             >
               <button
                 type="button"
-                class="text-foreground-muted hover:bg-surface-muted hover:text-foreground flex h-7 w-7 items-center justify-center rounded-sm transition-colors"
+                class="text-foreground-muted hover:bg-surface-hover hover:text-foreground flex h-7 w-7 items-center justify-center rounded-sm transition-colors"
                 :aria-label="t('filter.back')"
                 @click="returnToEntryList()"
               >
