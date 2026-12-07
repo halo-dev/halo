@@ -220,9 +220,12 @@ describe("PluginList author filter", () => {
     expect(router.currentRoute.value.query.authorWebsite).toBe(
       "https://zulu.example"
     );
-    expect(authorFilter.get("button").text()).toBe(
-      "core.plugin.filters.author.label：Zulu"
+    expect(authorFilter.get("button").text()).toContain(
+      "core.plugin.filters.author.label"
     );
+    expect(
+      authorFilter.get("button").get("[data-filter-trigger-value]").text()
+    ).toBe("Zulu");
   });
 
   it("groups and filters by both name and website, including URL restoration and clearing", async () => {
@@ -292,9 +295,12 @@ describe("PluginList author filter", () => {
     });
     await flushPromises();
     expect(names()).toEqual([]);
-    expect(authorFilter.get("button").text()).toBe(
-      "core.plugin.filters.author.label：Shared"
+    expect(authorFilter.get("button").text()).toContain(
+      "core.plugin.filters.author.label"
     );
+    expect(
+      authorFilter.get("button").get("[data-filter-trigger-value]").text()
+    ).toBe("Shared");
     expect(router.currentRoute.value.query.authorWebsite).toBe(secondWebsite);
     await wrapper
       .get('[aria-label="core.common.buttons.reset"]')

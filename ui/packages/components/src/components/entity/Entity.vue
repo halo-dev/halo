@@ -93,7 +93,7 @@ const dropdownOpen = ref(false);
   }
 
   .entity-checkbox {
-    @apply hidden sm:inline-flex;
+    @apply inline-flex;
   }
 
   .entity-start-wrapper,

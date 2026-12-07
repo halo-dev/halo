@@ -10,8 +10,8 @@ import {
   VCard,
   VEmpty,
   VEntityContainer,
+  VFilterBar,
   VFilterDropdown,
-  VFilterDropdownGroup,
   VLoading,
   VPageShell,
   VPageHeader,
@@ -223,7 +223,8 @@ const handleApproveInBatch = async () => {
             </VSpace>
           </div>
           <VSpace spacing="sm" wrap>
-            <VFilterDropdownGroup
+            <VFilterBar
+              mode="inline"
               :clear-label="$t('core.common.buttons.reset')"
               :has-external-filters="!!selectedUser"
               @clear="selectedUser = undefined"
@@ -292,7 +293,7 @@ const handleApproveInBatch = async () => {
                   },
                 ]"
               />
-            </VFilterDropdownGroup>
+            </VFilterBar>
             <div class="flex flex-row gap-2">
               <VButton
                 :label="$t('core.common.buttons.refresh')"
