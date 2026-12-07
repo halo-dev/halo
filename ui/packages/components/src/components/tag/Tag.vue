@@ -45,6 +45,10 @@ const props = withDefaults(
     theme?: TagTheme;
     size?: TagSize;
     variant?: TagVariant;
+    /**
+     * Show a small status dot before the tag content.
+     */
+    dot?: boolean;
     rounded?: boolean;
     closable?: boolean;
     disabled?: boolean;
@@ -73,6 +77,7 @@ const props = withDefaults(
     theme: undefined,
     size: "md",
     variant: undefined,
+    dot: false,
     rounded: false,
     closable: false,
     disabled: false,
@@ -341,6 +346,7 @@ function handleKeydown(event: KeyboardEvent) {
     @click="activate"
     @keydown="handleKeydown"
   >
+    <span v-if="dot" aria-hidden="true" class="tag-dot-indicator" />
     <span
       v-if="$slots.leftIcon"
       aria-hidden="true"
@@ -495,6 +501,26 @@ function handleKeydown(event: KeyboardEvent) {
     white-space: nowrap;
   }
 
+  .tag-dot-indicator {
+    display: inline-flex;
+    flex: none;
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: 9999px;
+    background: var(--tag-dot-color, currentColor);
+  }
+
+  &.tag-xs .tag-dot-indicator {
+    inline-size: 4px;
+    block-size: 4px;
+  }
+
+  &.tag-lg .tag-dot-indicator,
+  &.tag-xl .tag-dot-indicator {
+    inline-size: 6px;
+    block-size: 6px;
+  }
+
   .tag-icon {
     display: inline-flex;
     flex: none;
@@ -542,36 +568,48 @@ function handleKeydown(event: KeyboardEvent) {
   }
 
   &.tag-neutral {
+    --tag-dot-color: var(--ui-color-foreground-muted);
+
     background: var(--ui-color-neutral);
     border-color: var(--ui-color-neutral);
     color: var(--ui-color-neutral-foreground);
   }
 
   &.tag-primary {
+    --tag-dot-color: var(--ui-color-primary);
+
     background: var(--ui-color-primary);
     border-color: var(--ui-color-primary);
     color: var(--ui-color-primary-foreground);
   }
 
   &.tag-danger {
+    --tag-dot-color: var(--ui-color-danger);
+
     background: var(--ui-color-danger);
     border-color: var(--ui-color-danger);
     color: var(--ui-color-danger-foreground);
   }
 
   &.tag-success {
+    --tag-dot-color: var(--ui-color-success);
+
     background: var(--ui-color-success);
     border-color: var(--ui-color-success);
     color: var(--ui-color-success-foreground);
   }
 
   &.tag-warning {
+    --tag-dot-color: var(--ui-color-warning);
+
     background: var(--ui-color-warning);
     border-color: var(--ui-color-warning);
     color: var(--ui-color-warning-foreground);
   }
 
   &.tag-info {
+    --tag-dot-color: var(--ui-color-info);
+
     background: var(--ui-color-info);
     border-color: var(--ui-color-info);
     color: var(--ui-color-info-foreground);
@@ -690,6 +728,8 @@ function handleKeydown(event: KeyboardEvent) {
   }
 
   &.tag-custom {
+    --tag-dot-color: currentColor;
+
     background: var(--tag-custom-bg);
     border-color: var(--tag-custom-bg);
     color: var(--tag-custom-fg, contrast-color(var(--tag-custom-bg)));
@@ -702,6 +742,11 @@ function handleKeydown(event: KeyboardEvent) {
         var(--tag-custom-fg, var(--ui-color-foreground-inverse)) 45%,
         transparent
       );
+  }
+
+  &.tag-solid,
+  &.tag-checked {
+    --tag-dot-color: currentColor;
   }
 
   &.tag-interactive {

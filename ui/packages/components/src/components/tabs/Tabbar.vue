@@ -12,6 +12,7 @@ import {
 import { IconArrowLeft, IconArrowRight } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
 import { warnDeprecatedProp } from "../../utils/deprecated";
+import { VBadge } from "../badge";
 import type {
   TabbarItem,
   TabsDirection,
@@ -515,9 +516,16 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
           <div v-if="getItemLabel(item)" class="tabbar-item-label">
             {{ getItemLabel(item) }}
           </div>
-          <span v-if="hasBadge(item)" class="tabbar-item-badge">
-            {{ item.badge }}
-          </span>
+          <VBadge
+            v-if="hasBadge(item)"
+            :count="item.badge"
+            class="tabbar-item-badge"
+            color="neutral"
+            rounded
+            show-zero
+            size="xs"
+            variant="soft"
+          />
         </div>
       </div>
     </div>
@@ -645,13 +653,17 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item-badge {
-      @apply bg-surface-fill text-foreground-secondary inline-flex h-4 min-w-4 items-center justify-center self-center rounded-full px-1 text-[11px] leading-none font-medium;
+      @apply self-center;
+
+      .badge-indicator {
+        @apply bg-surface-fill text-foreground-secondary text-[11px] font-medium;
+      }
     }
 
     &.is-disabled {
       @apply text-foreground-subtle cursor-not-allowed;
 
-      .tabbar-item-badge {
+      .tabbar-item-badge .badge-indicator {
         @apply bg-surface-muted text-foreground-subtle;
       }
     }
