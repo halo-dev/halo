@@ -55,7 +55,7 @@ export function transformRouteRulesSchema(
         },
         options: "grid gap-2 sm:grid-cols-2 lg:max-w-3xl",
         option:
-          "rounded-base border border-border px-3 py-2 transition-colors hover:border-border-strong has-[:checked]:border-primary has-[:checked]:bg-primary-soft",
+          "rounded-base min-w-0 border border-border px-3 py-2 transition-colors hover:border-border-strong has-[:checked]:border-primary has-[:checked]:bg-primary-soft",
         wrapper: "flex items-center cursor-pointer",
         label: "min-w-0 break-all font-mono text-sm text-foreground",
         optionHelp:
