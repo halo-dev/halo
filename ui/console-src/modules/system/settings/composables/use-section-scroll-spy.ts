@@ -64,11 +64,18 @@ export function useSectionScrollSpy(
     activeId.value = current;
   }
 
-  function release() {
+  function unlock() {
     locked = false;
     clearTimeout(releaseTimer);
     releaseTimer = undefined;
     window.removeEventListener("scrollend", release);
+  }
+
+  function release() {
+    unlock();
+    // The ids may have changed while locked (for example when a search
+    // filters the section that was clicked), so re-sync the active id.
+    update();
   }
 
   function scrollTo(id: string, behavior: ScrollBehavior = "smooth") {
@@ -76,7 +83,7 @@ export function useSectionScrollSpy(
     if (!element) {
       return;
     }
-    release();
+    unlock();
     activeId.value = id;
     locked = true;
     window.addEventListener("scrollend", release, { once: true });
@@ -91,7 +98,7 @@ export function useSectionScrollSpy(
     () => nextTick(update),
     { immediate: true }
   );
-  onBeforeUnmount(release);
+  onBeforeUnmount(unlock);
 
   return { activeId, scrollTo };
 }
