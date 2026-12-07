@@ -502,8 +502,19 @@
   );
   --ui-color-link-soft: var(--ui-color-primary-soft);
 
+  --ui-scrollbar-size: 10px;
+  --ui-scrollbar-thumb: color-mix(
+    in oklab,
+    var(--ui-color-foreground-subtle) 60%,
+    transparent
+  );
+  --ui-scrollbar-thumb-hover: color-mix(
+    in oklab,
+    var(--ui-color-foreground-muted) 70%,
+    transparent
+  );
+
   accent-color: var(--ui-color-primary);
-  scrollbar-color: var(--ui-color-foreground-subtle) transparent;
 }
 
 ::selection {

@@ -64,8 +64,7 @@ export function requestSudoConfirm(): Promise<void> {
   }).finally(() => {
     inFlight = null;
   });
-  // Open after the failing mutation has finished patching, so VModal is not
-  // inserted into a node OverlayScrollbars already rewrote.
+  // Open after the failing mutation has finished patching.
   nextTick(() => {
     sudoConfirmVisible.value = true;
   });

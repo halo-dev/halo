@@ -1,5 +1,12 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { nextTick } from "vue";
 import MobileMenu from "../MobileMenu.vue";
 
@@ -13,6 +20,10 @@ vi.mock("vue-i18n", () => ({
 }));
 
 enableAutoUnmount(afterEach);
+
+beforeEach(() => {
+  document.body.style.overflow = "";
+});
 
 function mountMobileMenu(options: { searchable?: boolean } = {}) {
   return mount(MobileMenu, {
@@ -88,5 +99,17 @@ describe("MobileMenu", () => {
         '[role="navigation"][aria-label="core.sidebar.search.placeholder"]'
       )
     ).toBeNull();
+  });
+
+  it("locks body scrolling while the drawer is open", async () => {
+    const wrapper = mountMobileMenu();
+    expect(document.body.style.overflow).toBe("");
+
+    await openMoreMenu(wrapper);
+    expect(document.body.style.overflow).toBe("hidden");
+
+    document.body.querySelector<HTMLElement>(".drawer__overlay")?.click();
+    await nextTick();
+    expect(document.body.style.overflow).toBe("");
   });
 });

@@ -7,8 +7,8 @@ import {
   VScrollArea,
 } from "@halo-dev/components";
 import type { MenuGroupType, MenuItemType } from "@halo-dev/ui-shared";
-import type { OverlayScrollbars } from "overlayscrollbars";
-import { inject, nextTick, ref, watch } from "vue";
+import { useScrollLock } from "@vueuse/core";
+import { nextTick, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import RiArrowLeftLine from "~icons/ri/arrow-left-line";
 import { RoutesMenu } from "@/components/menu/RoutesMenu";
@@ -30,21 +30,11 @@ const route = useRoute();
 const moreMenuVisible = ref(false);
 const moreMenuTrigger = ref<HTMLElement | null>(null);
 
-const bodyScrollInstance =
-  inject<() => OverlayScrollbars | null>("bodyScrollInstance");
+const bodyScrollLocked = useScrollLock(document.body);
 
-watch(
-  () => moreMenuVisible.value,
-  (value) => {
-    // Lock body scroll when the drawer is open
-    bodyScrollInstance?.()?.options({
-      overflow: {
-        x: value ? "hidden" : "scroll",
-        y: value ? "hidden" : "scroll",
-      },
-    });
-  }
-);
+watch(moreMenuVisible, (value) => {
+  bodyScrollLocked.value = value;
+});
 
 function handleSelectHome() {
   window.open("/", "_blank");
