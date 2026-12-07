@@ -3,13 +3,12 @@ import { ucApiClient } from "@halo-dev/api-client";
 import {
   IconAddCircle,
   IconBookRead,
-  IconRefreshLine,
   VButton,
   VCard,
   VEmpty,
   VEntityContainer,
   VFilterDropdown,
-  VFilterDropdownGroup,
+  VListToolbar,
   VLoading,
   VPageShell,
   VPageHeader,
@@ -18,9 +17,14 @@ import {
 } from "@halo-dev/components";
 import { useQuery } from "@tanstack/vue-query";
 import { useRouteQuery } from "@vueuse/router";
-import { watch } from "vue";
+import { computed, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { postLabels } from "@/constants/labels";
 import PostListItem from "./components/PostListItem.vue";
+
+type PostPublishPhase = "DRAFT" | "PENDING_APPROVAL" | "PUBLISHED" | "FAILED";
+
+const { t } = useI18n();
 
 const page = useRouteQuery<number>("page", 1, {
   transform: Number,
@@ -30,9 +34,42 @@ const size = useRouteQuery<number>("size", 20, {
 });
 const keyword = useRouteQuery<string>("keyword", "");
 
-const selectedPublishPhase = useRouteQuery<
-  "DRAFT" | "PENDING_APPROVAL" | "PUBLISHED" | "FAILED" | undefined
->("status");
+const selectedPublishPhase = useRouteQuery<PostPublishPhase | undefined>(
+  "status"
+);
+
+const publishPhaseLabels = computed<Record<PostPublishPhase, string>>(() => ({
+  DRAFT: t("core.post.filters.status.items.draft"),
+  PENDING_APPROVAL: t("core.uc_post.filters.status.items.pending_approval"),
+  PUBLISHED: t("core.post.filters.status.items.published"),
+  FAILED: t("core.uc_post.filters.status.items.failed"),
+}));
+
+const publishPhaseOptions = computed(() => [
+  {
+    label: publishPhaseLabels.value.PUBLISHED,
+    value: "PUBLISHED",
+  },
+  {
+    label: publishPhaseLabels.value.DRAFT,
+    value: "DRAFT",
+  },
+]);
+
+const selectedPublishPhaseLabel = computed(() =>
+  selectedPublishPhase.value
+    ? publishPhaseLabels.value[selectedPublishPhase.value]
+    : undefined
+);
+
+const hasActiveFilters = computed(
+  () => !!selectedPublishPhase.value || !!keyword.value.trim()
+);
+
+function resetFilters() {
+  selectedPublishPhase.value = undefined;
+  keyword.value = "";
+}
 
 watch(
   () => [selectedPublishPhase.value, keyword.value],
@@ -116,53 +153,50 @@ const {
 
     <VCard flush>
       <template #toolbar>
-        <div
-          class="relative flex flex-col flex-wrap items-start justify-between gap-4 sm:flex-row sm:items-center"
+        <VListToolbar
+          :selectable="false"
+          :refreshing="isFetching"
+          @clear-filters="resetFilters"
+          @refresh="refetch"
         >
-          <SearchInput v-model="keyword" />
-
-          <VSpace spacing="sm" wrap>
-            <VFilterDropdownGroup
-              :clear-label="$t('core.common.buttons.reset')"
-            >
-              <VFilterDropdown
-                v-model="selectedPublishPhase"
-                :label="$t('core.common.filters.labels.status')"
-                show-clear-option
-                :clear-label="$t('core.common.filters.item_labels.all')"
-                :options="[
-                  {
-                    label: $t('core.post.filters.status.items.published'),
-                    value: 'PUBLISHED',
-                  },
-                  {
-                    label: $t('core.post.filters.status.items.draft'),
-                    value: 'DRAFT',
-                  },
-                ]"
-              />
-            </VFilterDropdownGroup>
-            <VButton
-              :label="$t('core.common.buttons.refresh')"
-              variant="ghost"
-              size="sm"
-              @click="refetch()"
-            >
-              <template #icon>
-                <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
-              </template>
-            </VButton>
-          </VSpace>
-        </div>
+          <template #search>
+            <SearchInput v-model="keyword" />
+          </template>
+          <template #filters>
+            <VFilterDropdown
+              v-model="selectedPublishPhase"
+              :label="$t('core.common.filters.labels.status')"
+              :selected-label="selectedPublishPhaseLabel"
+              show-clear-option
+              :clear-label="$t('core.common.filters.item_labels.all')"
+              :options="publishPhaseOptions"
+            />
+          </template>
+        </VListToolbar>
       </template>
       <VLoading v-if="isLoading" />
       <Transition v-else-if="!posts?.items.length" appear name="fade">
         <VEmpty
-          :message="$t('core.post.empty.message')"
-          :title="$t('core.post.empty.title')"
+          :message="
+            hasActiveFilters
+              ? $t('core.post.empty.filtered.message')
+              : $t('core.post.empty.message')
+          "
+          :title="
+            hasActiveFilters
+              ? $t('core.post.empty.filtered.title')
+              : $t('core.post.empty.title')
+          "
         >
           <template #actions>
-            <VSpace>
+            <VButton
+              v-if="hasActiveFilters"
+              color="primary"
+              @click="resetFilters"
+            >
+              {{ $t("core.post.empty.clear_filters") }}
+            </VButton>
+            <VSpace v-else>
               <VButton
                 v-permission="['system:posts:manage']"
                 :route="{ name: 'PostEditor' }"
@@ -173,7 +207,7 @@ const {
                 </template>
                 {{ $t("core.common.buttons.new") }}
               </VButton>
-              <VButton @click="refetch">
+              <VButton @click="refetch()">
                 {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>

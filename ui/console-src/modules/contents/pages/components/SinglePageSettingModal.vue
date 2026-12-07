@@ -364,7 +364,7 @@ const showPublishButton = computed(() => {
                   :aria-label="
                     $t('core.page.settings.fields.slug.refresh_message')
                   "
-                  class="group hover:bg-surface-muted flex h-full cursor-pointer items-center border-l px-3 transition-all"
+                  class="group hover:bg-surface-hover flex h-full cursor-pointer items-center border-l px-3 transition-all"
                   @click="handleGenerateSlug(true)"
                 >
                   <IconRefreshLine

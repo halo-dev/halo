@@ -175,7 +175,7 @@ onUnmounted(() => {
           </div>
           <button
             type="button"
-            class="text-foreground-subtle hover:bg-surface-muted hover:text-foreground flex size-8 flex-none items-center justify-center rounded-md transition-colors"
+            class="text-foreground-subtle hover:bg-surface-hover hover:text-foreground flex size-8 flex-none items-center justify-center rounded-md transition-colors"
             :aria-label="i18n.global.t('editor.shortcuts.close')"
             @click="close"
           >
@@ -215,7 +215,7 @@ onUnmounted(() => {
               </span>
               <button
                 type="button"
-                class="text-foreground-subtle hover:bg-surface-muted hover:text-foreground flex size-6 items-center justify-center rounded-md transition-colors"
+                class="text-foreground-subtle hover:bg-surface-hover hover:text-foreground flex size-6 items-center justify-center rounded-md transition-colors"
                 :aria-label="i18n.global.t('editor.shortcuts.clear_search')"
                 @click="clearSearch"
               >
@@ -249,7 +249,7 @@ onUnmounted(() => {
                 <div
                   v-for="shortcut in group.shortcuts"
                   :key="shortcut.id"
-                  class="border-border hover:bg-surface-subtle/70 grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-1 py-2.5 transition-colors"
+                  class="border-border hover:bg-surface-hover-subtle grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-1 py-2.5 transition-colors"
                 >
                   <div class="min-w-0">
                     <div class="text-foreground text-sm">

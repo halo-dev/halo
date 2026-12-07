@@ -194,7 +194,6 @@ function handleKeydown(event: KeyboardEvent) {
             class="action-bar__close"
             :label="clearLabel"
             variant="ghost"
-            shape="circle"
             size="sm"
             @click="emit('close')"
           >
@@ -254,6 +253,17 @@ function handleKeydown(event: KeyboardEvent) {
 
 .action-bar__actions {
   @apply flex min-w-0 flex-wrap items-center gap-1;
+}
+
+.action-bar__actions .btn,
+.action-bar__close {
+  --btn-height: var(--ui-control-height-lg);
+  --btn-icon-size: var(--ui-control-icon-size-lg);
+}
+
+.action-bar__actions .btn:not(.btn-circle):not(.btn-round),
+.action-bar__close:not(.btn-circle):not(.btn-round) {
+  border-radius: 0.5rem;
 }
 
 .action-bar__separator {

@@ -272,7 +272,7 @@ const iframeClasses = computed(() => {
           delay: 300,
         }"
         :aria-label="$t('core.theme.empty.actions.switch')"
-        :class="{ '!bg-surface-muted': themesVisible }"
+        :class="{ '!bg-surface-selected': themesVisible }"
         variant="ghost"
         shape="circle"
         size="sm"
@@ -288,7 +288,7 @@ const iframeClasses = computed(() => {
           delay: 300,
         }"
         :aria-label="$t('core.theme.preview_model.actions.setting')"
-        :class="{ '!bg-surface-muted': settingsVisible }"
+        :class="{ '!bg-surface-selected': settingsVisible }"
         variant="ghost"
         shape="circle"
         size="sm"

@@ -712,7 +712,7 @@ function handleKeydown(event: KeyboardEvent) {
     }
 
     &.tag-neutral:hover {
-      background: var(--ui-color-surface-muted);
+      background: var(--ui-color-surface-hover);
       border-color: var(--ui-color-foreground-muted);
       filter: none;
     }

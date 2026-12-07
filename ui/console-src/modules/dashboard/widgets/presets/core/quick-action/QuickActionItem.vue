@@ -27,7 +27,7 @@ function handleClick() {
       role="button"
       tabindex="0"
       :aria-label="item.title"
-      class="group bg-surface-subtle hover:bg-surface-muted focus-visible:ring-ring relative flex h-16 min-w-0 cursor-pointer items-center gap-3 rounded-md px-3 transition-colors focus-visible:ring-2 focus-visible:outline-hidden @md:h-[72px] @md:px-3.5"
+      class="group bg-surface-subtle hover:bg-surface-hover focus-visible:ring-ring relative flex h-16 min-w-0 cursor-pointer items-center gap-3 rounded-md px-3 transition-colors focus-visible:ring-2 focus-visible:outline-hidden @md:h-[72px] @md:px-3.5"
       @click="handleClick"
       @keydown.enter.prevent="handleClick"
       @keydown.space.prevent="handleClick"

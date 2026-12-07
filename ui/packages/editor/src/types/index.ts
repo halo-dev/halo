@@ -30,6 +30,7 @@ export interface ToolbarItemType {
 export interface ToolbarItemComponentProps {
   editor: Editor;
   isActive: boolean;
+  shown?: boolean;
   disabled?: boolean;
   icon?: Component;
   title?: string;

@@ -38,6 +38,7 @@ useResizeObserver(resizeTarget, computeSticky);
 <template>
   <div
     ref="stickyBlock"
+    :data-position="position"
     :class="{ 'sticky-element': true, 'sticky-shadow': isSticky }"
   >
     <slot />
@@ -48,6 +49,11 @@ useResizeObserver(resizeTarget, computeSticky);
 .sticky-element {
   position: sticky;
   bottom: 0;
+}
+
+/* Keep the focus ring of a control directly above the bar from being covered. */
+.sticky-element[data-position="bottom"] {
+  margin-top: 0.375rem;
 }
 
 .sticky-shadow {

@@ -16,7 +16,7 @@ const interactive = computed(() => Boolean(attrs.onClick));
     :type="interactive ? 'button' : undefined"
     :aria-label="interactive ? owner?.displayName : undefined"
     class="-m-1 inline-flex items-center gap-1.5 rounded-lg p-1 transition-colors"
-    :class="{ 'hover:bg-surface-muted cursor-pointer': interactive }"
+    :class="{ 'hover:bg-surface-hover cursor-pointer': interactive }"
   >
     <VAvatar circle :src="owner?.avatar" :alt="owner?.displayName" size="xs" />
     <span class="text-foreground text-sm font-medium">

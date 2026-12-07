@@ -4,13 +4,17 @@ import {
   DropdownMenuContent,
   DropdownMenuPortal,
   DropdownMenuRoot,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  type FocusOutsideEvent,
 } from "reka-ui";
 import { computed, inject, nextTick, provide, ref, watch } from "vue";
 import {
   dropdownRootContextKey,
+  useDropdownMenuScope,
   VDropdownMenuScope,
+  VDropdownSubTriggerScope,
   type VDropdownRootContext,
 } from "./scope";
 import VDropdownTriggerTarget from "./trigger";
@@ -37,6 +41,10 @@ const props = withDefaults(
      * Whether clicking outside or moving focus outside closes the menu.
      */
     autoHide?: boolean;
+    /**
+     * Menu placement for a standalone dropdown. Nested dropdowns use submenu
+     * placement and always open beside their trigger.
+     */
     placement?: VDropdownPlacement;
     distance?: number;
     popperClass?: string | string[] | Record<string, boolean>;
@@ -87,8 +95,7 @@ const parentDropdown = inject<VDropdownRootContext | null>(
   dropdownRootContextKey,
   null
 );
-
-const contentInnerRef = ref<HTMLElement | null>(null);
+const inMenu = useDropdownMenuScope();
 
 const isOpen = ref(props.shown ?? false);
 const hasOpened = ref(isOpen.value);
@@ -178,34 +185,6 @@ function onInteractOutside(event: Event) {
   }
 }
 
-/**
- * Reka returns focus to a menu when the pointer leaves one of its items. A
- * nested dropdown is portaled outside the parent menu content, so the child
- * menu sees that focus move as an outside interaction and closes before the
- * pointer can reach it. Keep the child open while focus lands on a menu
- * content that contains its own trigger.
- */
-function onFocusOutside(event: FocusOutsideEvent) {
-  const target = event.target;
-
-  if (
-    !(target instanceof Element) ||
-    !target.matches("[data-reka-menu-content]")
-  ) {
-    return;
-  }
-
-  const menuContent = contentInnerRef.value?.closest(
-    "[data-reka-menu-content]"
-  );
-  const triggerId = menuContent?.getAttribute("aria-labelledby");
-  const trigger = triggerId ? document.getElementById(triggerId) : null;
-
-  if (trigger && target.contains(trigger)) {
-    event.preventDefault();
-  }
-}
-
 function onTriggerClick(event: MouseEvent) {
   if (programmaticOnly.value) {
     event.preventDefault();
@@ -215,9 +194,19 @@ function onTriggerClick(event: MouseEvent) {
 function onTriggerKeydown(event: KeyboardEvent) {
   if (
     programmaticOnly.value &&
-    ["Enter", " ", "ArrowDown"].includes(event.key)
+    ["Enter", " ", "ArrowDown", "ArrowRight"].includes(event.key)
   ) {
     event.preventDefault();
+
+    if (inMenu) {
+      event.stopImmediatePropagation();
+    }
+  }
+}
+
+function onTriggerPointerMove(event: PointerEvent) {
+  if (programmaticOnly.value) {
+    event.stopImmediatePropagation();
   }
 }
 
@@ -323,8 +312,53 @@ defineExpose({
 </script>
 
 <template>
+  <DropdownMenuSub v-if="inMenu" :open="isOpen" @update:open="onOpenUpdate">
+    <DropdownMenuSubTrigger
+      v-bind="$attrs"
+      as-child
+      @click.capture="onTriggerClick"
+      @keydown.capture="onTriggerKeydown"
+      @pointermove.capture="onTriggerPointerMove"
+    >
+      <VDropdownSubTriggerScope>
+        <slot :shown="isOpen" :show="show" :hide="hide" />
+      </VDropdownSubTriggerScope>
+    </DropdownMenuSubTrigger>
+    <DropdownMenuPortal>
+      <!--
+        Reka places submenus beside their trigger and flips them to the other
+        side when needed. When neither side has enough room, shift the menu
+        back inside the viewport rather than flipping it above or below.
+      -->
+      <DropdownMenuSubContent
+        :class="['v-dropdown-content', 'v-popper__popper', popperClass]"
+        :side-offset="distance"
+        :collision-padding="8"
+        :loop="true"
+        @keydown="onContentKeydown"
+        @interact-outside="onInteractOutside"
+      >
+        <VDropdownMenuScope>
+          <div
+            class="v-dropdown-content-inner v-popper__inner"
+            tabindex="-1"
+            @v-dropdown-close="hide"
+          >
+            <slot name="popper" :shown="isOpen" :hide="hide" />
+          </div>
+        </VDropdownMenuScope>
+        <!-- The SVG is scaled from a 12x6 viewBox, so widen the stroke to keep it at 1px. -->
+        <DropdownMenuArrow
+          v-if="arrow"
+          class="v-dropdown-arrow"
+          :stroke-width="1.2"
+        />
+      </DropdownMenuSubContent>
+    </DropdownMenuPortal>
+  </DropdownMenuSub>
+
   <!-- A single root element keeps directives such as v-permission working. -->
-  <div class="v-dropdown-root">
+  <div v-else class="v-dropdown-root">
     <!--
       The menu is non-modal to match the previous floating-vue dropdowns:
       clicking outside closes it, while `auto-hide="false"` can prevent that.
@@ -357,11 +391,9 @@ defineExpose({
           :loop="true"
           @keydown="onContentKeydown"
           @interact-outside="onInteractOutside"
-          @focus-outside="onFocusOutside"
         >
           <VDropdownMenuScope>
             <div
-              ref="contentInnerRef"
               class="v-dropdown-content-inner v-popper__inner"
               tabindex="-1"
               @v-dropdown-close="hide"

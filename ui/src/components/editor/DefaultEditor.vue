@@ -573,10 +573,13 @@ const expandedCover = ref(false);
                   <button
                     :class="[
                       {
-                        'bg-surface-muted': node.id === selectedHeadingNode?.id,
+                        'bg-surface-selected':
+                          node.id === selectedHeadingNode?.id,
+                        'hover:bg-surface-hover':
+                          node.id !== selectedHeadingNode?.id,
                       },
                     ]"
-                    class="group rounded-base text-foreground-secondary hover:bg-surface-muted hover:text-foreground focus-visible:ring-ring block w-full cursor-pointer truncate px-1.5 py-1 text-left text-sm focus-visible:ring-2 focus-visible:outline-hidden"
+                    class="group rounded-base text-foreground-secondary hover:text-foreground focus-visible:ring-ring block w-full cursor-pointer truncate px-1.5 py-1 text-left text-sm focus-visible:ring-2 focus-visible:outline-hidden"
                     type="button"
                     @click="handleSelectHeadingNode(node)"
                   >

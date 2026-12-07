@@ -6,8 +6,8 @@ import {
   IconAddCircle,
   IconArrowLeft,
   IconArrowRight,
+  IconDeleteBin,
   IconPages,
-  IconRefreshLine,
   Toast,
   VActionBar,
   VButton,
@@ -15,17 +15,21 @@ import {
   VEmpty,
   VEntityContainer,
   VFilterDropdown,
-  VFilterDropdownGroup,
+  VListToolbar,
   VLoading,
   VPageShell,
   VPageHeader,
   VPagination,
+  VSegmentedControl,
   VSpace,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
+import { utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
+import { useDebounce } from "@vueuse/core";
 import { useRouteQuery } from "@vueuse/router";
 import type { Ref } from "vue";
-import { provide, ref, watch } from "vue";
+import { computed, provide, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import UserFilterDropdown from "@/components/filter/UserFilterDropdown.vue";
 import { singlePageLabels } from "@/constants/labels";
@@ -37,18 +41,93 @@ const { t } = useI18n();
 const settingModal = ref(false);
 const selectedSinglePage = ref<SinglePage>();
 const selectedPageNames = ref<string[]>([]);
-const checkedAll = ref(false);
+const canManageSinglePages = computed(() =>
+  utils.permission.has(["system:singlepages:manage"])
+);
 
 provide<Ref<string[]>>("selectedPageNames", selectedPageNames);
 
 // Filters
-const selectedContributor = useRouteQuery<string | undefined>("contributor");
+const page = useRouteQuery<number>("page", 1, {
+  transform: Number,
+});
+const size = useRouteQuery<number>("size", 20, {
+  transform: Number,
+});
 const selectedVisible = useRouteQuery<
   "PUBLIC" | "INTERNAL" | "PRIVATE" | undefined
 >("visible");
-const selectedPublishStatus = useRouteQuery<string | undefined>("status");
+type SinglePagePublishStatus = "published" | "draft";
+
+const publishStatusQuery = useRouteQuery<string | undefined>("status");
+const selectedPublishStatus = computed<SinglePagePublishStatus | undefined>({
+  get: () => {
+    const value = publishStatusQuery.value;
+
+    if (!value) {
+      return undefined;
+    }
+
+    if (value === "published" || value === "draft") {
+      return value;
+    }
+
+    // Keep old bookmarked URLs working. The status query used to store the
+    // published label value directly.
+    if (
+      value === "true" ||
+      value.includes(`${singlePageLabels.PUBLISHED}=true`)
+    ) {
+      return "published";
+    }
+
+    if (
+      value === "false" ||
+      value.includes(`${singlePageLabels.PUBLISHED}=false`)
+    ) {
+      return "draft";
+    }
+
+    return undefined;
+  },
+  set: (value) => {
+    publishStatusQuery.value = value;
+  },
+});
 const selectedSort = useRouteQuery<string | undefined>("sort");
+const selectedContributor = useRouteQuery<string | undefined>("contributor");
 const keyword = useRouteQuery<string>("keyword", "");
+const debouncedKeyword = useDebounce(keyword, 300);
+
+const selectedStatusTab = computed({
+  get: () => selectedPublishStatus.value ?? "all",
+  set: (value: string | number) => {
+    selectedPublishStatus.value =
+      value === "all" ? undefined : (value as SinglePagePublishStatus);
+  },
+});
+const total = ref(0);
+const hasNext = ref(false);
+const hasPrevious = ref(false);
+
+const sortOptions = computed(() => [
+  {
+    label: t("core.page.filters.sort.items.publish_time_desc"),
+    value: "publishTime,desc",
+  },
+  {
+    label: t("core.page.filters.sort.items.publish_time_asc"),
+    value: "publishTime,asc",
+  },
+  {
+    label: t("core.page.filters.sort.items.create_time_desc"),
+    value: "creationTimestamp,desc",
+  },
+  {
+    label: t("core.page.filters.sort.items.create_time_asc"),
+    value: "creationTimestamp,asc",
+  },
+]);
 
 watch(
   () => [
@@ -62,16 +141,6 @@ watch(
     page.value = 1;
   }
 );
-
-const page = useRouteQuery<number>("page", 1, {
-  transform: Number,
-});
-const size = useRouteQuery<number>("size", 20, {
-  transform: Number,
-});
-const total = ref(0);
-const hasNext = ref(false);
-const hasPrevious = ref(false);
 
 const {
   data: singlePages,
@@ -91,16 +160,16 @@ const {
   ],
   queryFn: async () => {
     let contributors: string[] | undefined;
-    const labelSelector: string[] = ["content.halo.run/deleted=false"];
+    const labelSelector: string[] = [`${singlePageLabels.DELETED}=false`];
 
     if (selectedContributor.value) {
       contributors = [selectedContributor.value];
     }
 
-    if (selectedPublishStatus.value !== undefined) {
-      labelSelector.push(
-        `${singlePageLabels.PUBLISHED}=${selectedPublishStatus.value}`
-      );
+    if (selectedPublishStatus.value === "published") {
+      labelSelector.push(`${singlePageLabels.PUBLISHED}=true`);
+    } else if (selectedPublishStatus.value === "draft") {
+      labelSelector.push(`${singlePageLabels.PUBLISHED}=false`);
     }
 
     const { data } = await consoleApiClient.content.singlePage.listSinglePages({
@@ -131,6 +200,102 @@ const {
   },
 });
 
+interface SinglePageStatusCounts {
+  all: number;
+  published: number;
+  draft: number;
+}
+
+const { data: statusCounts, refetch: refetchStatusCounts } =
+  useQuery<SinglePageStatusCounts>({
+    queryKey: [
+      "single-page-status-counts",
+      selectedVisible,
+      selectedContributor,
+      debouncedKeyword,
+    ],
+    queryFn: async () => {
+      const contributors = selectedContributor.value
+        ? [selectedContributor.value]
+        : undefined;
+
+      const countByStatus = async (status: SinglePagePublishStatus | "all") => {
+        const labelSelector = [`${singlePageLabels.DELETED}=false`];
+
+        if (status === "published") {
+          labelSelector.push(`${singlePageLabels.PUBLISHED}=true`);
+        } else if (status === "draft") {
+          labelSelector.push(`${singlePageLabels.PUBLISHED}=false`);
+        }
+
+        const { data } =
+          await consoleApiClient.content.singlePage.listSinglePages({
+            labelSelector,
+            page: 1,
+            size: 1,
+            visible: selectedVisible.value,
+            keyword: debouncedKeyword.value,
+            contributor: contributors,
+          });
+
+        return data.total;
+      };
+
+      const [all, published, draft] = await Promise.all([
+        countByStatus("all"),
+        countByStatus("published"),
+        countByStatus("draft"),
+      ]);
+
+      return {
+        all,
+        published,
+        draft,
+      };
+    },
+    staleTime: 30_000,
+  });
+
+async function refreshList() {
+  await refetch();
+  await refetchStatusCounts();
+}
+
+const statusTabItems = computed<SegmentedControlOption<string>[]>(() => [
+  {
+    label: t("core.common.filters.item_labels.all"),
+    value: "all",
+    badge: statusCounts.value?.all,
+  },
+  {
+    label: t("core.page.filters.status.items.published"),
+    value: "published",
+    badge: statusCounts.value?.published,
+  },
+  {
+    label: t("core.page.filters.status.items.draft"),
+    value: "draft",
+    badge: statusCounts.value?.draft,
+  },
+]);
+
+const hasActiveFilters = computed(
+  () =>
+    !!selectedPublishStatus.value ||
+    !!selectedVisible.value ||
+    !!selectedContributor.value ||
+    !!selectedSort.value ||
+    !!keyword.value.trim()
+);
+
+function resetAllFilters() {
+  selectedSort.value = undefined;
+  selectedPublishStatus.value = undefined;
+  selectedVisible.value = undefined;
+  selectedContributor.value = undefined;
+  keyword.value = "";
+}
+
 const handleOpenSettingModal = async (singlePage: SinglePage) => {
   const { data } = await coreApiClient.content.singlePage.getSinglePage({
     name: singlePage.metadata.name,
@@ -142,7 +307,7 @@ const handleOpenSettingModal = async (singlePage: SinglePage) => {
 const onSettingModalClose = () => {
   selectedSinglePage.value = undefined;
   settingModal.value = false;
-  refetch();
+  refreshList();
 };
 
 const handleSelectPrevious = async () => {
@@ -195,9 +360,7 @@ const checkSelection = (singlePage: SinglePage) => {
   );
 };
 
-const handleCheckAllChange = (e: Event) => {
-  const { checked } = e.target as HTMLInputElement;
-
+const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedPageNames.value =
       singlePages.value?.map((singlePage) => {
@@ -236,17 +399,13 @@ const handleDeleteInBatch = async () => {
           });
         })
       );
-      await refetch();
+      await refreshList();
       selectedPageNames.value = [];
 
       Toast.success(t("core.common.toast.delete_success"));
     },
   });
 };
-
-watch(selectedPageNames, (newValue) => {
-  checkedAll.value = newValue.length === singlePages.value?.length;
-});
 </script>
 
 <template>
@@ -302,46 +461,29 @@ watch(selectedPageNames, (newValue) => {
       </VPageHeader>
     </template>
 
-    <VCard flush>
-      <template #toolbar>
-        <div
-          class="relative flex flex-col flex-wrap items-start gap-4 sm:flex-row sm:items-center"
-        >
-          <div
-            v-permission="['system:singlepages:manage']"
-            class="hidden items-center sm:flex"
+    <div class="flex flex-col gap-4">
+      <div class="overflow-x-auto">
+        <VSegmentedControl
+          v-model="selectedStatusTab"
+          :aria-label="$t('core.common.filters.labels.status')"
+          :options="statusTabItems"
+        />
+      </div>
+      <VCard flush>
+        <template #toolbar>
+          <VListToolbar
+            :selectable="canManageSinglePages"
+            :selected-count="selectedPageNames.length"
+            :item-count="singlePages?.length || 0"
+            :refreshing="isFetching"
+            @select-all-change="handleSelectAllChange"
+            @clear-filters="resetAllFilters"
+            @refresh="refreshList"
           >
-            <input
-              v-model="checkedAll"
-              type="checkbox"
-              @change="handleCheckAllChange"
-            />
-          </div>
-          <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput v-model="keyword" />
-          </div>
-          <VSpace spacing="sm" wrap>
-            <VFilterDropdownGroup
-              :clear-label="$t('core.common.buttons.reset')"
-              :has-external-filters="!!selectedContributor"
-              @clear="selectedContributor = undefined"
-            >
-              <VFilterDropdown
-                v-model="selectedPublishStatus"
-                :label="$t('core.common.filters.labels.status')"
-                show-clear-option
-                :clear-label="t('core.common.filters.item_labels.all')"
-                :options="[
-                  {
-                    label: t('core.page.filters.status.items.published'),
-                    value: 'true',
-                  },
-                  {
-                    label: t('core.page.filters.status.items.draft'),
-                    value: 'false',
-                  },
-                ]"
-              />
+            <template #search>
+              <SearchInput v-model="keyword" />
+            </template>
+            <template #filters>
               <VFilterDropdown
                 v-model="selectedVisible"
                 :label="$t('core.page.filters.visible.label')"
@@ -369,87 +511,74 @@ watch(selectedPageNames, (newValue) => {
                 :label="$t('core.common.filters.labels.sort')"
                 show-clear-option
                 :clear-label="t('core.common.filters.item_labels.default')"
-                :options="[
-                  {
-                    label: t('core.page.filters.sort.items.publish_time_desc'),
-                    value: 'publishTime,desc',
-                  },
-                  {
-                    label: t('core.page.filters.sort.items.publish_time_asc'),
-                    value: 'publishTime,asc',
-                  },
-                  {
-                    label: t('core.page.filters.sort.items.create_time_desc'),
-                    value: 'creationTimestamp,desc',
-                  },
-                  {
-                    label: t('core.page.filters.sort.items.create_time_asc'),
-                    value: 'creationTimestamp,asc',
-                  },
-                ]"
+                :options="sortOptions"
               />
-            </VFilterDropdownGroup>
-            <div class="flex flex-row gap-2">
-              <VButton
-                :label="$t('core.common.buttons.refresh')"
-                variant="ghost"
-                size="sm"
-                @click="refetch()"
-              >
-                <template #icon>
-                  <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
-                </template>
-              </VButton>
-            </div>
-          </VSpace>
-        </div>
-      </template>
-      <VLoading v-if="isLoading" />
-      <Transition v-else-if="!singlePages?.length" appear name="fade">
-        <VEmpty
-          :message="$t('core.page.empty.message')"
-          :title="$t('core.page.empty.title')"
-        >
-          <template #actions>
-            <VSpace>
-              <VButton
-                v-permission="['system:singlepages:manage']"
-                :route="{ name: 'SinglePageEditor' }"
-                color="primary"
-              >
-                <template #icon>
-                  <IconAddCircle />
-                </template>
-                {{ $t("core.common.buttons.new") }}
-              </VButton>
-              <VButton @click="refetch">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
-            </VSpace>
-          </template>
-        </VEmpty>
-      </Transition>
-      <Transition v-else appear name="fade">
-        <VEntityContainer>
-          <SinglePageListItem
-            v-for="singlePage in singlePages"
-            :key="singlePage.page.metadata.name"
-            :single-page="singlePage"
-            :is-selected="checkSelection(singlePage.page)"
-            @open-setting-modal="handleOpenSettingModal"
-          />
-        </VEntityContainer>
-      </Transition>
+            </template>
+          </VListToolbar>
+        </template>
+        <VLoading v-if="isLoading" />
+        <Transition v-else-if="!singlePages?.length" appear name="fade">
+          <VEmpty
+            :message="
+              hasActiveFilters
+                ? $t('core.page.empty.filtered.message')
+                : $t('core.page.empty.message')
+            "
+            :title="
+              hasActiveFilters
+                ? $t('core.page.empty.filtered.title')
+                : $t('core.page.empty.title')
+            "
+          >
+            <template #actions>
+              <VSpace>
+                <VButton
+                  v-if="hasActiveFilters"
+                  color="primary"
+                  @click="resetAllFilters"
+                >
+                  {{ $t("core.page.empty.clear_filters") }}
+                </VButton>
+                <VButton
+                  v-else
+                  v-permission="['system:singlepages:manage']"
+                  :route="{ name: 'SinglePageEditor' }"
+                  color="primary"
+                >
+                  <template #icon>
+                    <IconAddCircle />
+                  </template>
+                  {{ $t("core.common.buttons.new") }}
+                </VButton>
+                <VButton @click="refreshList">
+                  {{ $t("core.common.buttons.refresh") }}
+                </VButton>
+              </VSpace>
+            </template>
+          </VEmpty>
+        </Transition>
+        <Transition v-else appear name="fade">
+          <VEntityContainer>
+            <SinglePageListItem
+              v-for="singlePage in singlePages"
+              :key="singlePage.page.metadata.name"
+              :single-page="singlePage"
+              :is-selected="checkSelection(singlePage.page)"
+              @open-setting-modal="handleOpenSettingModal"
+            />
+          </VEntityContainer>
+        </Transition>
 
-      <template #footer>
-        <VPagination
-          v-model:page="page"
-          v-model:size="size"
-          :total="total"
-          :size-options="[20, 30, 50, 100]"
-        />
-      </template>
-    </VCard>
+        <template #footer>
+          <VPagination
+            v-model:page="page"
+            v-model:size="size"
+            :total="total"
+            :size-options="[20, 30, 50, 100]"
+          />
+        </template>
+      </VCard>
+    </div>
   </VPageShell>
 
   <VActionBar
@@ -457,8 +586,14 @@ watch(selectedPageNames, (newValue) => {
     :count="selectedPageNames.length"
     @close="selectedPageNames = []"
   >
-    <VButton color="danger" variant="soft" @click="handleDeleteInBatch">
-      {{ $t("core.common.buttons.delete") }}
+    <VButton
+      color="danger"
+      :label="$t('core.common.buttons.delete')"
+      @click="handleDeleteInBatch"
+    >
+      <template #icon>
+        <IconDeleteBin />
+      </template>
     </VButton>
   </VActionBar>
 </template>

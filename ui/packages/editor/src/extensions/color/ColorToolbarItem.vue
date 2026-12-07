@@ -43,11 +43,11 @@ function handleUnsetColor() {
     v-model:shown="dropdownShown"
     @update:model-value="handleSetColor"
   >
-    <ToolbarItem v-bind="props" />
+    <ToolbarItem v-bind="props" :shown="dropdownShown" />
     <template #prefix>
       <div class="p-1">
         <button
-          class="hover:bg-surface-muted flex w-full cursor-pointer items-center gap-2 rounded-sm p-1"
+          class="hover:bg-surface-hover flex w-full cursor-pointer items-center gap-2 rounded-sm p-1"
           type="button"
           @click="handleUnsetColor"
         >

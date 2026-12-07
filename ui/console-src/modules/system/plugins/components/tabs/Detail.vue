@@ -326,7 +326,7 @@ const pluginUpgradeModalVisible = ref(false);
             <div
               v-for="(group, groupIndex) in pluginRoleTemplateGroups"
               :key="groupIndex"
-              class="rounded-base bg-surface-subtle hover:bg-surface-muted px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
+              class="rounded-base bg-surface-subtle hover:bg-surface-hover px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
             >
               <dt class="text-foreground text-sm font-medium">
                 {{ group.module }}

@@ -979,7 +979,7 @@ defineExpose({
 }
 
 .drawer-close {
-  @apply focus-visible:ring-ring text-foreground-secondary hover:bg-surface-muted hover:text-foreground inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-hidden;
+  @apply focus-visible:ring-ring text-foreground-secondary hover:bg-surface-hover hover:text-foreground inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-hidden;
 }
 
 .drawer-body {

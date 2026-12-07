@@ -7,8 +7,9 @@ import { computed } from "vue";
 const props = withDefaults(
   defineProps<{
     notification?: Notification;
+    scrollable?: boolean;
   }>(),
-  { notification: undefined }
+  { notification: undefined, scrollable: true }
 );
 
 const content = computed(() => {
@@ -17,10 +18,15 @@ const content = computed(() => {
 </script>
 
 <template>
-  <VScrollArea class="h-full w-full">
+  <VScrollArea v-if="scrollable" class="h-full w-full">
     <div
       class="halo-content halo-content-sm h-full w-full p-2"
       v-html="content"
     ></div>
   </VScrollArea>
+  <div
+    v-else
+    class="halo-content halo-content-sm w-full"
+    v-html="content"
+  ></div>
 </template>

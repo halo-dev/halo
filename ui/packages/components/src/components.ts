@@ -14,6 +14,7 @@ export * from "./components/empty";
 export * from "./components/entity";
 export * from "./components/filter";
 export * from "./components/header";
+export * from "./components/list-toolbar";
 export * from "./components/loading";
 export * from "./components/menu";
 export * from "./components/modal";
