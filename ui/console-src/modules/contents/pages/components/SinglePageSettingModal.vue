@@ -502,7 +502,7 @@ const showPublishButton = computed(() => {
           <VButton
             :loading="isSubmitting"
             color="primary"
-            variant="soft"
+            :variant="showPublishButton ? 'outline' : 'solid'"
             @click="handleSaveClick"
           >
             {{
