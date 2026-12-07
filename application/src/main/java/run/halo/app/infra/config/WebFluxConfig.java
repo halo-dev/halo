@@ -8,7 +8,6 @@ import static run.halo.app.infra.utils.FileUtils.checkDirectoryTraversal;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.web.WebProperties;
 import org.springframework.boot.webflux.autoconfigure.WebFluxRegistrations;
 import org.springframework.context.ApplicationContext;
@@ -45,12 +44,9 @@ import run.halo.app.core.extension.endpoint.CustomEndpoint;
 import run.halo.app.infra.SecureRequestMappingHandlerAdapter;
 import run.halo.app.infra.properties.AttachmentProperties;
 import run.halo.app.infra.properties.HaloProperties;
-import run.halo.app.infra.ui.ProxyFilter;
 import run.halo.app.infra.ui.WebSocketRequestPredicate;
 import run.halo.app.infra.webfilter.AdditionalWebFilterChainProxy;
-import run.halo.app.infra.webfilter.LocaleChangeWebFilter;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
-import run.halo.app.theme.UserLocaleRequestAttributeWriteFilter;
 import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
@@ -205,17 +201,6 @@ public class WebFluxConfig implements WebFluxConfigurer {
 
     private void applyThumbnailChain(ResourceHandlerRegistration registration) {
         registration.resourceChain(false).addTransformer(new ThumbnailResourceTransformer(localThumbnailService));
-    }
-
-    /**
-     * Order of this filter is higher than {@link LocaleChangeWebFilter} to allow change locale in dev mode.
-     * {@link UserLocaleRequestAttributeWriteFilter} is before {@link LocaleChangeWebFilter} to obtain the locale
-     */
-    @ConditionalOnProperty(name = "halo.ui.proxy.enabled", havingValue = "true")
-    @Bean
-    @Order(Ordered.HIGHEST_PRECEDENCE + 2)
-    ProxyFilter uiProxyFilter() {
-        return new ProxyFilter(haloProp.getUi().getProxy(), "/console/**", "/uc/**");
     }
 
     /**

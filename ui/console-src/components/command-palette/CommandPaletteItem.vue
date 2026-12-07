@@ -66,7 +66,7 @@ const contextParts = computed(() =>
   <ComboboxItem
     :value="item.id"
     :text-value="item.title"
-    class="group rounded-base hover:bg-surface-muted data-[highlighted]:bg-surface-muted relative flex cursor-pointer items-center gap-2.5 px-2.5 py-1.5 outline-hidden"
+    class="group rounded-base hover:bg-surface-hover data-[highlighted]:bg-surface-hover relative flex cursor-pointer items-center gap-2.5 px-2.5 py-1.5 outline-hidden"
   >
     <span
       class="rounded-base border-border bg-surface text-foreground-muted flex h-6 w-6 flex-none items-center justify-center border p-1"

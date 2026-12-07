@@ -20,7 +20,7 @@ const meta: Meta<typeof VPageShell> = {
       return { args };
     },
     template: `
-      <div class="h-[36rem] overflow-hidden rounded border border-border bg-background">
+      <div class="h-[36rem] overflow-hidden rounded-base border border-border bg-background">
         <VPageShell :bleed="args.bleed" :fill="args.fill">
           <template #header>
             <VPageHeader

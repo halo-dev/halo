@@ -15,7 +15,7 @@ import {
   VEmpty,
   VEntityContainer,
   VFilterDropdown,
-  VFilterDropdownGroup,
+  VListToolbar,
   VLoading,
   VPagination,
   VSegmentedControl,
@@ -60,6 +60,15 @@ const page = ref(1);
 const size = ref(60);
 const keyword = ref("");
 const selectedSort = ref();
+
+const hasActiveFilters = computed(
+  () => !!selectedSort.value || !!keyword.value.trim()
+);
+
+function resetAllFilters() {
+  selectedSort.value = undefined;
+  keyword.value = "";
+}
 
 const {
   data,
@@ -241,78 +250,77 @@ function onUploaded(response: UppyUploadSuccessResponse) {
 }
 </script>
 <template>
-  <div class="bg-surface-subtle mb-3 block w-full rounded-sm px-3 py-2">
-    <div class="relative flex flex-col items-start sm:flex-row sm:items-center">
-      <div class="flex w-full flex-1 items-center sm:w-auto">
+  <div class="rounded-base bg-surface-subtle mb-3 block w-full px-3 py-2">
+    <VListToolbar
+      :selectable="false"
+      :refreshing="isFetching"
+      @refresh="handleFetchAttachments()"
+      @clear-filters="resetAllFilters"
+    >
+      <template #search>
         <SearchInput v-model="keyword" />
-      </div>
-      <div class="mt-4 flex sm:mt-0">
-        <VSpace spacing="sm">
-          <VFilterDropdownGroup :clear-label="$t('core.common.buttons.reset')">
-            <VFilterDropdown
-              v-model="selectedSort"
-              :label="$t('core.common.filters.labels.sort')"
-              show-clear-option
-              :clear-label="t('core.common.filters.item_labels.default')"
-              :options="[
-                {
-                  label: t(
-                    'core.uc_attachment.filters.sort.items.create_time_desc'
-                  ),
-                  value: 'metadata.creationTimestamp,desc',
-                },
-                {
-                  label: t(
-                    'core.uc_attachment.filters.sort.items.create_time_asc'
-                  ),
-                  value: 'metadata.creationTimestamp,asc',
-                },
-                {
-                  label: t(
-                    'core.uc_attachment.filters.sort.items.display_name_desc'
-                  ),
-                  value: 'spec.displayName,desc',
-                },
-                {
-                  label: t(
-                    'core.uc_attachment.filters.sort.items.display_name_asc'
-                  ),
-                  value: 'spec.displayName,asc',
-                },
-                {
-                  label: t('core.uc_attachment.filters.sort.items.size_desc'),
-                  value: 'spec.size,desc',
-                },
-                {
-                  label: t('core.uc_attachment.filters.sort.items.size_asc'),
-                  value: 'spec.size,asc',
-                },
-              ]"
-            />
-          </VFilterDropdownGroup>
-
+      </template>
+      <template #filters>
+        <VFilterDropdown
+          v-model="selectedSort"
+          :label="$t('core.common.filters.labels.sort')"
+          show-clear-option
+          :clear-label="t('core.common.filters.item_labels.default')"
+          :options="[
+            {
+              label: t(
+                'core.uc_attachment.filters.sort.items.create_time_desc'
+              ),
+              value: 'metadata.creationTimestamp,desc',
+            },
+            {
+              label: t('core.uc_attachment.filters.sort.items.create_time_asc'),
+              value: 'metadata.creationTimestamp,asc',
+            },
+            {
+              label: t(
+                'core.uc_attachment.filters.sort.items.display_name_desc'
+              ),
+              value: 'spec.displayName,desc',
+            },
+            {
+              label: t(
+                'core.uc_attachment.filters.sort.items.display_name_asc'
+              ),
+              value: 'spec.displayName,asc',
+            },
+            {
+              label: t('core.uc_attachment.filters.sort.items.size_desc'),
+              value: 'spec.size,desc',
+            },
+            {
+              label: t('core.uc_attachment.filters.sort.items.size_asc'),
+              value: 'spec.size,asc',
+            },
+          ]"
+        />
+      </template>
+      <template #actions>
+        <div class="flex shrink-0 flex-nowrap items-center gap-2">
           <VSegmentedControl
             v-model="viewType"
             :aria-label="$t('core.uc_attachment.filters.view_type.label')"
             :options="viewTypes"
-            size="sm"
+            size="xs"
           />
-
-          <div class="flex flex-row gap-2">
-            <VButton
-              :label="$t('core.common.buttons.refresh')"
-              variant="ghost"
-              size="sm"
-              @click="handleFetchAttachments()"
-            >
-              <template #icon>
-                <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
-              </template>
-            </VButton>
-          </div>
-        </VSpace>
-      </div>
-    </div>
+          <VButton
+            :label="$t('core.common.buttons.refresh')"
+            variant="ghost"
+            size="sm"
+            @click="handleFetchAttachments()"
+          >
+            <template #icon>
+              <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
+            </template>
+          </VButton>
+        </div>
+      </template>
+    </VListToolbar>
   </div>
 
   <div class="mb-5 space-y-3">
@@ -364,20 +372,37 @@ function onUploaded(response: UppyUploadSuccessResponse) {
 
   <VEmpty
     v-else-if="!data?.total"
-    :message="$t('core.uc_attachment.empty.message')"
-    :title="$t('core.uc_attachment.empty.title')"
+    :message="
+      hasActiveFilters
+        ? $t('core.uc_attachment.empty.filtered.message')
+        : $t('core.uc_attachment.empty.message')
+    "
+    :title="
+      hasActiveFilters
+        ? $t('core.uc_attachment.empty.filtered.title')
+        : $t('core.uc_attachment.empty.title')
+    "
   >
     <template #actions>
       <VSpace>
-        <VButton color="primary" @click="uploadVisible = true">
-          <template #icon>
-            <IconUpload />
-          </template>
-          {{ $t("core.uc_attachment.empty.actions.upload") }}
+        <VButton
+          v-if="hasActiveFilters"
+          color="primary"
+          @click="resetAllFilters"
+        >
+          {{ $t("core.uc_attachment.empty.clear_filters") }}
         </VButton>
-        <VButton @click="handleFetchAttachments">
-          {{ $t("core.common.buttons.refresh") }}
-        </VButton>
+        <template v-else>
+          <VButton color="primary" @click="uploadVisible = true">
+            <template #icon>
+              <IconUpload />
+            </template>
+            {{ $t("core.uc_attachment.empty.actions.upload") }}
+          </VButton>
+          <VButton @click="handleFetchAttachments">
+            {{ $t("core.common.buttons.refresh") }}
+          </VButton>
+        </template>
       </VSpace>
     </template>
   </VEmpty>

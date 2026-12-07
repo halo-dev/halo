@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
   createGlobalBridgeSource,
   selectHostRuntimeSnapshotFile,
@@ -64,8 +64,12 @@ describe("ESM shared runtime", () => {
     ).toBe("halo-2.26.0.json");
   });
 
+  it("skips external setup in test mode", () => {
+    expect(setupLibraryExternal("test")).toEqual([]);
+  });
+
   it("injects all ten development mappings before module entries", () => {
-    const plugin = getRuntimePlugin("serve", 3456);
+    const plugin = getRuntimePlugin("development");
     const transform = plugin.transformIndexHtml;
     if (!transform || typeof transform === "function") {
       throw new Error("Expected object transformIndexHtml hook");
@@ -83,13 +87,13 @@ describe("ESM shared runtime", () => {
     });
     expect(Object.keys(importMap.imports)).toHaveLength(10);
     expect(importMap.imports.vue).toMatch(
-      /^http:\/\/localhost:3456\/ui-assets\/esm-runtime\/vue\.[a-f0-9]{8}\.mjs$/
+      /^\/ui-assets\/esm-runtime\/vue\.[a-f0-9]{8}\.mjs$/
     );
     expect(importMap.imports["@formkit/core"]).toContain("formkit-core.");
   });
 
   it("uses root-relative production bridge URLs and emits hashed assets", () => {
-    const plugin = getRuntimePlugin("build");
+    const plugin = getRuntimePlugin("production");
     const emitted: Array<{ fileName?: string; source?: string | Uint8Array }> =
       [];
     if (typeof plugin.buildStart !== "function") {
@@ -108,57 +112,32 @@ describe("ESM shared runtime", () => {
     );
   });
 
-  it("serves development bridges with module MIME and CORS headers", () => {
-    const plugin = getRuntimePlugin("serve");
-    let middleware:
-      | ((
-          request: { url?: string },
-          response: {
-            statusCode: number;
-            setHeader: ReturnType<typeof vi.fn>;
-            end: ReturnType<typeof vi.fn>;
-          },
-          next: () => void
-        ) => void)
-      | undefined;
-    if (typeof plugin.configureServer !== "function") {
-      throw new Error("Expected configureServer hook");
+  it("uses root-relative development-build bridge URLs and emits hashed assets", () => {
+    const plugin = getRuntimePlugin("development");
+    const importMap = getImportMap(plugin);
+    const emitted: Array<{ fileName?: string; source?: string | Uint8Array }> =
+      [];
+
+    expect(importMap.imports.vue).toMatch(
+      /^\/ui-assets\/esm-runtime\/vue\.[a-f0-9]{8}\.mjs$/
+    );
+
+    if (typeof plugin.buildStart !== "function") {
+      throw new Error("Expected buildStart hook");
     }
-    plugin.configureServer({
-      middlewares: {
-        use(handler: typeof middleware) {
-          middleware = handler;
-        },
+    plugin.buildStart.call({
+      emitFile(file: { fileName?: string; source?: string | Uint8Array }) {
+        emitted.push(file);
+        return "asset";
       },
     } as never);
-    const response = {
-      statusCode: 0,
-      setHeader: vi.fn(),
-      end: vi.fn(),
-    };
-    const next = vi.fn();
-    const vueUrl = getImportMap(plugin).imports.vue as string;
 
-    middleware?.({ url: new URL(vueUrl).pathname }, response, next);
-
-    expect(response.statusCode).toBe(200);
-    expect(response.setHeader).toHaveBeenCalledWith(
-      "Content-Type",
-      "text/javascript; charset=utf-8"
-    );
-    expect(response.setHeader).toHaveBeenCalledWith(
-      "Access-Control-Allow-Origin",
-      "*"
-    );
-    expect(response.end).toHaveBeenCalledWith(
-      expect.stringContaining("export")
-    );
-    expect(next).not.toHaveBeenCalled();
+    expect(emitted).toHaveLength(10);
   });
 });
 
-function getRuntimePlugin(command: "serve" | "build", port?: number) {
-  const plugin = setupLibraryExternal(command, port).find(
+function getRuntimePlugin(mode: "development" | "production") {
+  const plugin = setupLibraryExternal(mode).find(
     (candidate) => candidate && candidate.name === "halo:esm-shared-runtime"
   );
   if (!plugin || Array.isArray(plugin)) {

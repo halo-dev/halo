@@ -238,10 +238,13 @@ const handleScrollIntoView = () => {
               :key="option.value"
               :index="index"
               :aria-selected="option.value === value"
-              class="hover:bg-surface-subtle h-control-md flex w-full items-center rounded-md px-3 py-1 text-base"
+              class="h-control-md flex w-full items-center rounded-md px-3 py-1 text-base"
               :class="{
-                'bg-surface-muted': option.value === value,
-                'bg-surface-subtle': selectedIndex === index,
+                'bg-surface-selected': option.value === value,
+                'bg-surface-hover':
+                  option.value !== value && selectedIndex === index,
+                'hover:bg-surface-hover':
+                  option.value !== value && selectedIndex !== index,
               }"
               role="option"
               @mousedown="handleSelectOption(option)"

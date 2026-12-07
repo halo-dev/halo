@@ -8,7 +8,7 @@ defineProps<{
     type="button"
     class="rounded-sm p-1"
     :class="{
-      'text-foreground-secondary hover:bg-surface-muted hover:text-foreground active:bg-surface-muted opacity-100':
+      'text-foreground-secondary hover:bg-surface-hover hover:text-foreground active:bg-surface-pressed opacity-100':
         !disabled,
       'opacity-50': disabled,
     }"

@@ -263,7 +263,7 @@ function handleClick(event: MouseEvent) {
     opacity: 0.9;
     background-color: var(
       --btn-hover-bg,
-      var(--ui-color-surface-muted)
+      var(--ui-color-surface-hover)
     ) !important;
   }
 
@@ -274,7 +274,10 @@ function handleClick(event: MouseEvent) {
 
   &:not(:disabled):not([aria-disabled="true"]):not(.btn-loading):active {
     opacity: 1;
-    background-color: var(--btn-active-bg, var(--ui-color-border)) !important;
+    background-color: var(
+      --btn-active-bg,
+      var(--ui-color-surface-pressed)
+    ) !important;
   }
 
   &:disabled,
@@ -474,8 +477,8 @@ function handleClick(event: MouseEvent) {
 
 .btn-outline.btn-neutral,
 .btn-outline.btn-secondary {
-  --btn-hover-bg: var(--ui-color-surface-muted);
-  --btn-active-bg: var(--ui-color-border);
+  --btn-hover-bg: var(--ui-color-surface-hover);
+  --btn-active-bg: var(--ui-color-surface-pressed);
 }
 
 .btn-soft {
@@ -489,8 +492,8 @@ function handleClick(event: MouseEvent) {
 
 .btn-soft.btn-neutral,
 .btn-soft.btn-secondary {
-  --btn-hover-bg: var(--ui-color-border);
-  --btn-active-bg: var(--ui-color-border-strong);
+  --btn-hover-bg: var(--ui-color-surface-hover-strong);
+  --btn-active-bg: var(--ui-color-surface-pressed-strong);
 }
 
 .btn-ghost {
@@ -505,7 +508,7 @@ function handleClick(event: MouseEvent) {
 
 .btn-ghost.btn-neutral,
 .btn-ghost.btn-secondary {
-  --btn-hover-bg: var(--ui-color-surface-muted);
-  --btn-active-bg: var(--ui-color-border);
+  --btn-hover-bg: var(--ui-color-surface-hover);
+  --btn-active-bg: var(--ui-color-surface-pressed);
 }
 </style>

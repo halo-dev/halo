@@ -42,10 +42,20 @@ tasks.register('doBuild', PnpmTask) {
   dependsOn tasks.named('pnpmInstall')
   pnpmCommand = ['run', 'build']
   inputs.files(fileTree(layout.projectDirectory) {
-    include 'console-src/**', 'uc-src/**', 'src/**', 'public/**', 'packages/**', '*.js', '*.json', '*.yaml', '*.html'
+    include 'console-src/**', 'uc-src/**', 'src/**', 'public/**', 'packages/**', '*.js', '*.json', '*.yaml', '*.html', '.env', '.env.production'
     exclude '**/node_modules/**', '**/build/**', '**/dist/**'
   })
   outputs.dir(layout.buildDirectory.dir('dist'))
+}
+
+tasks.register('doBuildDev', PnpmTask) {
+  dependsOn tasks.named('pnpmInstall')
+  pnpmCommand = ['run', 'build:dev']
+  inputs.files(fileTree(layout.projectDirectory) {
+    include 'console-src/**', 'uc-src/**', 'src/**', 'public/**', 'packages/**', '*.js', '*.json', '*.yaml', '*.html', '.env', '.env.development'
+    exclude '**/node_modules/**', '**/build/**', '**/dist/**', '**/dist-dev/**'
+  })
+  outputs.dir(layout.buildDirectory.dir('dist-dev'))
 }
 
 tasks.register('test', PnpmTask) {
@@ -67,9 +77,4 @@ tasks.register('typecheck', PnpmTask) {
 
 tasks.named('check') {
   dependsOn tasks.named('lint'), tasks.named('typecheck'), tasks.named('test')
-}
-
-tasks.register('dev', PnpmTask) {
-  dependsOn tasks.named('pnpmInstall')
-  pnpmCommand = ['run', 'dev']
 }

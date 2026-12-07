@@ -43,7 +43,7 @@ const onAttachmentSelect = (attachments: AttachmentLike[]) => {
   >
     <button
       :aria-label="$t('core.formkit.attachment.operations.select')"
-      class="group hover:bg-surface-muted flex h-full cursor-pointer items-center border-l px-[var(--ui-control-padding-x-md)] transition-all"
+      class="group hover:bg-surface-hover flex h-full cursor-pointer items-center border-l px-[var(--ui-control-padding-x-md)] transition-all"
       type="button"
       @click="attachmentSelectorModalVisible = true"
     >

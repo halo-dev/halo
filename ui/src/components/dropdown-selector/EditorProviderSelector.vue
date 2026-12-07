@@ -31,7 +31,7 @@ fetchEditorProviders();
 <template>
   <VDropdown>
     <div
-      class="group hover:bg-surface-muted flex w-full cursor-pointer items-center gap-2 rounded-sm p-1"
+      class="group hover:bg-surface-hover flex w-full cursor-pointer items-center gap-2 rounded-sm p-1"
     >
       <VAvatar v-if="provider?.logo" :src="provider.logo" size="xs"></VAvatar>
       <div

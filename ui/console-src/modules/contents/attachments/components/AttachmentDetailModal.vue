@@ -122,7 +122,7 @@ const showDisplayNameForm = ref(false);
               <video
                 :src="attachment.status?.permalink"
                 controls
-                class="max-w-full rounded sm:max-w-[50%]"
+                class="rounded-base max-w-full sm:max-w-[50%]"
               >
                 {{
                   $t("core.attachment.detail_modal.preview.video_not_support")

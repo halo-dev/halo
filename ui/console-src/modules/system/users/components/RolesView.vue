@@ -25,7 +25,7 @@ const { roleTemplateGroups } = useRoleTemplateSelection(roleTemplates);
     <div
       v-for="(group, index) in roleTemplateGroups"
       :key="index"
-      class="bg-surface hover:bg-surface-subtle px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
+      class="bg-surface hover:bg-surface-hover-subtle px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
     >
       <dt class="text-foreground text-sm font-medium">
         <div>

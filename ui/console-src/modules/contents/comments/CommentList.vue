@@ -1,26 +1,30 @@
 <script lang="ts" setup>
 import type { ListedComment } from "@halo-dev/api-client";
-import { coreApiClient } from "@halo-dev/api-client";
+import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
   IconMessage,
-  IconRefreshLine,
   Toast,
   VButton,
   VCard,
   VEmpty,
   VEntityContainer,
   VFilterDropdown,
-  VFilterDropdownGroup,
+  VListToolbar,
   VLoading,
   VPageShell,
   VPageHeader,
   VPagination,
-  VSpace,
+  VSegmentedControl,
+  type ListToolbarAction,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
+import { utils } from "@halo-dev/ui-shared";
+import { useQuery } from "@tanstack/vue-query";
+import { useDebounce } from "@vueuse/core";
 import { useRouteQuery } from "@vueuse/router";
 import { chunk } from "es-toolkit";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import UserFilterDropdown from "@/components/filter/UserFilterDropdown.vue";
 import CommentListItem from "./components/CommentListItem.vue";
@@ -28,13 +32,49 @@ import useCommentsFetch from "./composables/use-comments-fetch";
 
 const { t } = useI18n();
 
-const checkAll = ref(false);
-const selectedCommentNames = ref<string[]>([]);
+const canManageComments = computed(() =>
+  utils.permission.has(["system:comments:manage"])
+);
 
+// Filters
+const page = useRouteQuery<number>("page", 1, {
+  transform: Number,
+});
+const size = useRouteQuery<number>("size", 20, {
+  transform: Number,
+});
 const keyword = useRouteQuery<string>("keyword", "");
+const debouncedKeyword = useDebounce(keyword, 300);
 const selectedApprovedStatus = useRouteQuery<string | undefined>("approved");
 const selectedSort = useRouteQuery<string | undefined>("sort");
 const selectedUser = useRouteQuery<string | undefined>("user");
+
+const selectedStatusTab = computed({
+  get: () => {
+    if (selectedApprovedStatus.value === "true") {
+      return "approved";
+    }
+
+    if (selectedApprovedStatus.value === "false") {
+      return "pending";
+    }
+
+    return "all";
+  },
+  set: (value: string | number) => {
+    if (value === "approved") {
+      selectedApprovedStatus.value = "true";
+      return;
+    }
+
+    if (value === "pending") {
+      selectedApprovedStatus.value = "false";
+      return;
+    }
+
+    selectedApprovedStatus.value = undefined;
+  },
+});
 
 watch(
   () => [
@@ -47,13 +87,6 @@ watch(
     page.value = 1;
   }
 );
-
-const page = useRouteQuery<number>("page", 1, {
-  transform: Number,
-});
-const size = useRouteQuery<number>("size", 20, {
-  transform: Number,
-});
 
 const {
   data: comments,
@@ -70,10 +103,85 @@ const {
   keyword
 );
 
-// Selection
-const handleCheckAllChange = (e: Event) => {
-  const { checked } = e.target as HTMLInputElement;
+interface CommentStatusCounts {
+  all: number;
+  approved: number;
+  pending: number;
+}
 
+const { data: statusCounts, refetch: refetchStatusCounts } =
+  useQuery<CommentStatusCounts>({
+    queryKey: ["comment-status-counts", selectedUser, debouncedKeyword],
+    queryFn: async () => {
+      const countByStatus = async (approved?: string) => {
+        const { data } = await consoleApiClient.content.comment.listComments({
+          page: 1,
+          size: 1,
+          keyword: debouncedKeyword.value,
+          approved,
+          ownerName: selectedUser.value,
+          ownerKind: selectedUser.value ? "User" : undefined,
+        });
+
+        return data.total;
+      };
+
+      const [all, approved, pending] = await Promise.all([
+        countByStatus(),
+        countByStatus("true"),
+        countByStatus("false"),
+      ]);
+
+      return {
+        all,
+        approved,
+        pending,
+      };
+    },
+    staleTime: 30_000,
+  });
+
+const statusTabItems = computed<SegmentedControlOption<string>[]>(() => [
+  {
+    label: t("core.common.filters.item_labels.all"),
+    value: "all",
+    badge: statusCounts.value?.all,
+  },
+  {
+    label: t("core.comment.filters.status.items.approved"),
+    value: "approved",
+    badge: statusCounts.value?.approved,
+  },
+  {
+    label: t("core.comment.filters.status.items.pending_review"),
+    value: "pending",
+    badge: statusCounts.value?.pending,
+  },
+]);
+
+const hasActiveFilters = computed(
+  () =>
+    !!selectedApprovedStatus.value ||
+    !!selectedSort.value ||
+    !!selectedUser.value ||
+    !!keyword.value.trim()
+);
+
+function resetAllFilters() {
+  selectedApprovedStatus.value = undefined;
+  selectedSort.value = undefined;
+  selectedUser.value = undefined;
+  keyword.value = "";
+}
+
+function refreshList() {
+  return Promise.all([refetch(), refetchStatusCounts()]);
+}
+
+// Selection
+const selectedCommentNames = ref<string[]>([]);
+
+const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedCommentNames.value =
       comments.value?.items.map((comment) => {
@@ -87,13 +195,6 @@ const handleCheckAllChange = (e: Event) => {
 const isSelection = (comment: ListedComment) => {
   return selectedCommentNames.value.includes(comment.comment.metadata.name);
 };
-
-watch(
-  () => selectedCommentNames.value,
-  (newValue) => {
-    checkAll.value = newValue.length === comments.value?.items.length;
-  }
-);
 
 const handleDeleteInBatch = async () => {
   Dialog.warning({
@@ -122,7 +223,7 @@ const handleDeleteInBatch = async () => {
       } catch (e) {
         console.error("Failed to delete comments", e);
       } finally {
-        refetch();
+        refreshList();
       }
     },
   });
@@ -175,11 +276,23 @@ const handleApproveInBatch = async () => {
       } catch (e) {
         console.error("Failed to approve comments in batch", e);
       } finally {
-        refetch();
+        refreshList();
       }
     },
   });
 };
+
+const batchActions = computed<ListToolbarAction[]>(() => [
+  {
+    label: t("core.comment.operations.approve_comment_in_batch.button"),
+    onClick: handleApproveInBatch,
+  },
+  {
+    label: t("core.common.buttons.delete"),
+    color: "danger",
+    onClick: handleDeleteInBatch,
+  },
+]);
 </script>
 <template>
   <VPageShell>
@@ -191,61 +304,30 @@ const handleApproveInBatch = async () => {
       </VPageHeader>
     </template>
 
-    <VCard flush>
-      <template #toolbar>
-        <div
-          class="relative flex flex-col flex-wrap items-start gap-4 sm:flex-row sm:items-center"
-        >
-          <div
-            v-permission="['system:comments:manage']"
-            class="hidden items-center sm:flex"
+    <div class="flex flex-col gap-4">
+      <div class="overflow-x-auto">
+        <VSegmentedControl
+          v-model="selectedStatusTab"
+          :aria-label="$t('core.common.filters.labels.status')"
+          :options="statusTabItems"
+        />
+      </div>
+      <VCard flush>
+        <template #toolbar>
+          <VListToolbar
+            :selectable="canManageComments"
+            :selected-count="selectedCommentNames.length"
+            :item-count="comments?.items.length || 0"
+            :refreshing="isFetching"
+            :batch-actions="batchActions"
+            @select-all-change="handleSelectAllChange"
+            @clear-filters="resetAllFilters"
+            @refresh="refreshList"
           >
-            <input
-              v-model="checkAll"
-              type="checkbox"
-              @change="handleCheckAllChange"
-            />
-          </div>
-          <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput
-              v-if="!selectedCommentNames.length"
-              v-model="keyword"
-            />
-            <VSpace v-else>
-              <VButton color="primary" @click="handleApproveInBatch">
-                {{
-                  $t("core.comment.operations.approve_comment_in_batch.button")
-                }}
-              </VButton>
-              <VButton color="danger" @click="handleDeleteInBatch">
-                {{ $t("core.common.buttons.delete") }}
-              </VButton>
-            </VSpace>
-          </div>
-          <VSpace spacing="sm" wrap>
-            <VFilterDropdownGroup
-              :clear-label="$t('core.common.buttons.reset')"
-              :has-external-filters="!!selectedUser"
-              @clear="selectedUser = undefined"
-            >
-              <VFilterDropdown
-                v-model="selectedApprovedStatus"
-                :label="$t('core.common.filters.labels.status')"
-                show-clear-option
-                :clear-label="t('core.common.filters.item_labels.all')"
-                :options="[
-                  {
-                    label: t('core.comment.filters.status.items.approved'),
-                    value: 'true',
-                  },
-                  {
-                    label: t(
-                      'core.comment.filters.status.items.pending_review'
-                    ),
-                    value: 'false',
-                  },
-                ]"
-              />
+            <template #search>
+              <SearchInput v-model="keyword" />
+            </template>
+            <template #filters>
               <HasPermission :permissions="['system:users:view']">
                 <UserFilterDropdown
                   v-model="selectedUser"
@@ -292,64 +374,67 @@ const handleApproveInBatch = async () => {
                   },
                 ]"
               />
-            </VFilterDropdownGroup>
-            <div class="flex flex-row gap-2">
-              <VButton
-                :label="$t('core.common.buttons.refresh')"
-                variant="ghost"
-                size="sm"
-                @click="refetch()"
-              >
-                <template #icon>
-                  <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
-                </template>
-              </VButton>
-            </div>
-          </VSpace>
-        </div>
-      </template>
-      <VLoading v-if="isLoading" />
-      <Transition v-else-if="!comments?.items.length" appear name="fade">
-        <VEmpty
-          :message="$t('core.comment.empty.message')"
-          :title="$t('core.comment.empty.title')"
-        >
-          <template #actions>
-            <VButton @click="refetch">
-              {{ $t("core.common.buttons.refresh") }}
-            </VButton>
-          </template>
-        </VEmpty>
-      </Transition>
-      <Transition v-else appear name="fade">
-        <VEntityContainer>
-          <CommentListItem
-            v-for="comment in comments.items"
-            :key="comment.comment.metadata.name"
-            :comment="comment"
-            :is-selected="isSelection(comment)"
-            :default-expand-replies="selectedApprovedStatus === 'false'"
-          >
-            <template #checkbox>
-              <input
-                v-model="selectedCommentNames"
-                :value="comment?.comment?.metadata.name"
-                name="comment-checkbox"
-                type="checkbox"
-              />
             </template>
-          </CommentListItem>
-        </VEntityContainer>
-      </Transition>
+          </VListToolbar>
+        </template>
+        <VLoading v-if="isLoading" />
+        <Transition v-else-if="!comments?.items.length" appear name="fade">
+          <VEmpty
+            :message="
+              hasActiveFilters
+                ? $t('core.comment.empty.filtered.message')
+                : $t('core.comment.empty.message')
+            "
+            :title="
+              hasActiveFilters
+                ? $t('core.comment.empty.filtered.title')
+                : $t('core.comment.empty.title')
+            "
+          >
+            <template #actions>
+              <VButton
+                v-if="hasActiveFilters"
+                color="primary"
+                @click="resetAllFilters"
+              >
+                {{ $t("core.comment.empty.clear_filters") }}
+              </VButton>
+              <VButton v-else @click="refreshList">
+                {{ $t("core.common.buttons.refresh") }}
+              </VButton>
+            </template>
+          </VEmpty>
+        </Transition>
+        <Transition v-else appear name="fade">
+          <VEntityContainer>
+            <CommentListItem
+              v-for="comment in comments.items"
+              :key="comment.comment.metadata.name"
+              :comment="comment"
+              :is-selected="isSelection(comment)"
+              :default-expand-replies="selectedApprovedStatus === 'false'"
+            >
+              <template #checkbox>
+                <input
+                  v-model="selectedCommentNames"
+                  :value="comment?.comment?.metadata.name"
+                  name="comment-checkbox"
+                  type="checkbox"
+                />
+              </template>
+            </CommentListItem>
+          </VEntityContainer>
+        </Transition>
 
-      <template #footer>
-        <VPagination
-          v-model:page="page"
-          v-model:size="size"
-          :total="comments?.total || 0"
-          :size-options="[20, 30, 50, 100]"
-        />
-      </template>
-    </VCard>
+        <template #footer>
+          <VPagination
+            v-model:page="page"
+            v-model:size="size"
+            :total="comments?.total || 0"
+            :size-options="[20, 30, 50, 100]"
+          />
+        </template>
+      </VCard>
+    </div>
   </VPageShell>
 </template>

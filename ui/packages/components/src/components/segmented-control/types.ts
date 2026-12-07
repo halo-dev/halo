@@ -12,6 +12,11 @@ export interface SegmentedControlOption<
   value: T;
   label?: string;
   icon?: Component;
+  /**
+   * Optional badge rendered next to the label. Supports short text such as
+   * "New" or a count.
+   */
+  badge?: string | number;
   disabled?: boolean;
   /**
    * Accessible name of the option. Required for icon-only options and also

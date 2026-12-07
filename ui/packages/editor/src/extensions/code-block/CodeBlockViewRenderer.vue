@@ -94,7 +94,7 @@ const handleCopyCode = () => {
 <template>
   <node-view-wrapper
     as="div"
-    class="code-node my-4 overflow-hidden rounded-sm border-[1px]"
+    class="code-node rounded-base my-4 overflow-hidden border-[1px]"
   >
     <div
       contenteditable="false"
@@ -114,7 +114,7 @@ const handleCopyCode = () => {
                   : 'editor.common.codeblock.collapse'
               )
             "
-            class="hover:bg-border active:!bg-border-strong focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
+            class="hover:bg-surface-hover-strong active:!bg-surface-pressed-strong focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
             @click.stop="collapsed = !collapsed"
           >
             <MingcuteRightSmallFill
@@ -153,7 +153,10 @@ const handleCopyCode = () => {
           :aria-label="i18n.global.t('editor.common.codeblock.copy_code')"
           type="button"
           class="focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded-sm focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
-          :class="{ 'hover:bg-border active:!bg-border-strong': ready }"
+          :class="{
+            'hover:bg-surface-hover-strong active:!bg-surface-pressed-strong':
+              ready,
+          }"
           @click="handleCopyCode"
         >
           <MingcuteCheckCircleLine

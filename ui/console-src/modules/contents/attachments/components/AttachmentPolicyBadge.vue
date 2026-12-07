@@ -33,8 +33,8 @@ const policyTemplate = computed(() => {
 <template>
   <button
     type="button"
-    class="border-border bg-surface text-foreground hover:bg-surface-subtle inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium hover:shadow-xs"
-    :class="{ '!bg-surface-muted shadow-xs': isSelected }"
+    class="border-border bg-surface text-foreground hover:bg-surface-hover-subtle inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium hover:shadow-xs"
+    :class="{ '!bg-surface-selected shadow-xs': isSelected }"
   >
     <div class="inline-flex w-full flex-1 flex-col space-y-0.5 text-left">
       <slot name="text">
