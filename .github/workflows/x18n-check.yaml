@@ -1,0 +1,44 @@
+name: x18n Check
+
+on:
+  pull_request:
+    branches:
+      - main
+      - release-*
+    paths:
+      - "ui/**"
+      - "x18n.config.yml"
+      - ".github/workflows/x18n-check.yaml"
+  push:
+    branches:
+      - main
+      - release-*
+    paths:
+      - "ui/**"
+      - "x18n.config.yml"
+      - ".github/workflows/x18n-check.yaml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{github.workflow}} - ${{github.ref}}
+  cancel-in-progress: true
+
+jobs:
+  x18n-check:
+    name: Run x18n check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Environment
+        uses: ./.github/actions/setup-env
+
+      - name: Install UI dependencies
+        working-directory: ui
+        run: vp install --frozen-lockfile
+
+      - name: Run x18n check
+        working-directory: ui
+        run: vp run i18n:check

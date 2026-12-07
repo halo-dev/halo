@@ -426,7 +426,7 @@ const sortDragButtonItems = (items: DragButtonType[]): DragButtonType[] => {
         }"
         :aria-label="i18n.global.t('editor.drag.button.insert_block')"
         type="button"
-        class="hover:bg-surface-muted focus-visible:ring-ring flex size-6 rounded-md p-0.5 focus-visible:ring-2 focus-visible:outline-hidden"
+        class="hover:bg-surface-hover focus-visible:ring-ring flex size-6 rounded-md p-0.5 focus-visible:ring-2 focus-visible:outline-hidden"
         @click="handleInsertBlock"
       >
         <MaterialSymbolsAddRounded aria-hidden="true" class="size-5" />
@@ -450,7 +450,8 @@ const sortDragButtonItems = (items: DragButtonType[]): DragButtonType[] => {
           }"
           :aria-label="i18n.global.t('editor.drag.button.drag_handle')"
           type="button"
-          class="hover:bg-surface-muted focus-visible:ring-ring flex rounded-md p-0.5 focus-visible:ring-2 focus-visible:outline-hidden"
+          class="focus-visible:ring-ring flex rounded-md p-0.5 focus-visible:ring-2 focus-visible:outline-hidden"
+          :class="showMenu ? 'bg-surface-selected' : 'hover:bg-surface-hover'"
           @click="showMenu = true"
         >
           <MaterialSymbolsDragIndicator aria-hidden="true" class="size-5" />

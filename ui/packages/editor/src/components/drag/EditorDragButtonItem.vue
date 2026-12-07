@@ -106,14 +106,14 @@ defineExpose({
         :class="[
           'text-foreground-secondary flex w-full rounded-sm px-2 py-2 text-left text-sm transition-colors',
           {
-            'bg-surface-muted !text-foreground': props.isActive?.({
+            'bg-surface-selected !text-foreground': props.isActive?.({
               editor: props.editor,
               node: props.node,
               pos: props.pos,
             }),
           },
           {
-            'hover:bg-surface-muted hover:text-foreground active:!bg-surface-muted cursor-pointer':
+            'hover:bg-surface-hover hover:text-foreground active:!bg-surface-pressed cursor-pointer':
               !props.isActive?.({
                 editor: props.editor,
                 node: props.node,

@@ -135,6 +135,12 @@ function hasVisibleLabel(option: SegmentedControlOption<T>) {
   return Boolean(option.label);
 }
 
+function hasBadge(option: SegmentedControlOption<T>) {
+  return (
+    option.badge !== undefined && option.badge !== null && option.badge !== ""
+  );
+}
+
 watch(
   () => [
     props.modelValue,
@@ -238,6 +244,13 @@ if (import.meta.env.DEV) {
         <span v-if="option.label" class="segmented-control-item-label">
           {{ option.label }}
         </span>
+        <span
+          v-if="hasBadge(option)"
+          class="segmented-control-item-badge"
+          aria-hidden="true"
+        >
+          {{ option.badge }}
+        </span>
       </button>
     </RadioGroupItem>
   </RadioGroupRoot>
@@ -292,6 +305,14 @@ if (import.meta.env.DEV) {
 
   .segmented-control-item-icon {
     @apply flex shrink-0 items-center justify-center;
+  }
+
+  .segmented-control-item-badge {
+    @apply bg-surface-fill text-foreground-secondary flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[11px] leading-none font-medium tabular-nums;
+  }
+
+  .segmented-control-item[data-state="checked"] .segmented-control-item-badge {
+    @apply bg-primary/10 text-primary;
   }
 }
 

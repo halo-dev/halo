@@ -83,6 +83,7 @@ describe("StickyBlock", () => {
     });
     await nextTick();
 
+    expect(wrapper.attributes("data-position")).toBe("bottom");
     expect(wrapper.classes()).toContain("sticky-shadow");
 
     rectBottom = 700;

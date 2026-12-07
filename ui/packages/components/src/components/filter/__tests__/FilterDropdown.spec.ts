@@ -62,8 +62,12 @@ afterEach(() => {
 describe("FilterDropdown", () => {
   it("renders the selected option label on the trigger", () => {
     const wrapper = mountDropdown({ modelValue: "alice" });
+    const trigger = wrapper.get("button");
+    const value = trigger.get("[data-filter-trigger-value]");
 
-    expect(wrapper.get("button").text()).toContain("Author：Alice");
+    expect(trigger.text()).toContain("Author");
+    expect(trigger.text()).not.toContain("：");
+    expect(value.text()).toBe("Alice");
   });
 
   it("uses selectedLabel when the selected option is not available", () => {
@@ -73,16 +77,19 @@ describe("FilterDropdown", () => {
       selectedLabel: "Alice",
     });
 
-    expect(wrapper.get("button").text()).toContain("Author：Alice");
+    expect(
+      wrapper.get("button").get("[data-filter-trigger-value]").text()
+    ).toBe("Alice");
   });
 
-  it("renders the clear option and uses it as the trigger label", () => {
+  it("renders the clear option without showing it as the trigger label", () => {
     const wrapper = mountDropdown({
       showClearOption: true,
       clearLabel: "All",
     });
 
-    expect(wrapper.get("button").text()).toContain("Author：All");
+    expect(wrapper.get("button").text()).toContain("Author");
+    expect(wrapper.get("button").text()).not.toContain("All");
     expect(wrapper.findAll("[data-option-id]")).toHaveLength(3);
     expect(
       wrapper.findAll('[role="option"]')[0].attributes("aria-selected")
@@ -101,8 +108,17 @@ describe("FilterDropdown", () => {
     const wrapper = mountDropdown();
     const button = wrapper.get("button");
 
-    expect(button.classes()).toContain("hover:bg-surface-muted");
+    expect(button.classes()).toContain("hover:bg-surface-hover");
     expect(button.classes()).not.toContain("border-input");
+  });
+
+  it("matches the form control height and base radius", () => {
+    const wrapper = mountDropdown({ variant: "inline" });
+    const button = wrapper.get("button");
+
+    expect(button.classes()).toContain("h-[var(--ui-control-height-md)]");
+    expect(button.classes()).toContain("rounded-base");
+    expect(button.classes()).not.toContain("h-7");
   });
 
   it("applies the outline trigger variant", () => {
@@ -112,6 +128,7 @@ describe("FilterDropdown", () => {
     expect(button.classes()).toContain("border");
     expect(button.classes()).toContain("border-input");
     expect(button.classes()).toContain("bg-surface");
+    expect(button.classes()).toContain("hover:bg-surface-hover");
     expect(button.classes()).not.toContain("border-border");
   });
 
@@ -121,7 +138,7 @@ describe("FilterDropdown", () => {
     wrapper.getComponent({ name: "VPopover" }).vm.$emit("update:open", true);
     await wrapper.vm.$nextTick();
 
-    expect(wrapper.get("button").classes()).toContain("bg-surface-muted");
+    expect(wrapper.get("button").classes()).toContain("bg-surface-selected");
     expect(wrapper.get("button").classes()).toContain("text-foreground");
   });
 

@@ -101,8 +101,7 @@ const createCustomTheme = (height: string) => {
     },
     "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
       {
-        backgroundColor:
-          "color-mix(in oklab, var(--ui-color-primary) 28%, transparent)",
+        backgroundColor: "var(--ui-color-selection-background)",
       },
     ".cm-activeLine": {
       backgroundColor: "var(--ui-color-surface-muted)",

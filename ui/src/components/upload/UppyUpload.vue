@@ -450,10 +450,16 @@ onUnmounted(() => {
   color: var(--ui-color-foreground-secondary);
 }
 
-.halo-uppy-upload .uppy-DashboardTab-btn:hover,
-.halo-uppy-upload .uppy-DashboardTab-btn:active,
+.halo-uppy-upload .uppy-DashboardTab-btn:hover {
+  background-color: var(--ui-color-surface-hover);
+}
+
+.halo-uppy-upload .uppy-DashboardTab-btn:active {
+  background-color: var(--ui-color-surface-pressed);
+}
+
 .halo-uppy-upload .uppy-DashboardTab-btn:focus {
-  background-color: var(--ui-color-surface-muted);
+  background-color: var(--ui-color-surface-hover-subtle);
 }
 
 .halo-uppy-upload .uppy-DashboardTab-inner,

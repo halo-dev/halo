@@ -108,6 +108,26 @@ describe("SegmentedControl", () => {
     wrapper.unmount();
   });
 
+  it("renders optional badges next to the labels", () => {
+    const wrapper = mountControl({
+      options: [
+        { value: "all", label: "全部", badge: 5 },
+        { value: "published", label: "已发布", badge: 0 },
+        { value: "draft", label: "草稿", badge: "New" },
+        { value: "scheduled", label: "计划发布", badge: "" },
+      ],
+    });
+    const badges = wrapper.findAll(".segmented-control-item-badge");
+
+    expect(badges).toHaveLength(3);
+    expect(badges[0].text()).toBe("5");
+    expect(badges[1].text()).toBe("0");
+    expect(badges[2].text()).toBe("New");
+    expect(badges[0].attributes("aria-hidden")).toBe("true");
+
+    wrapper.unmount();
+  });
+
   it("emits the next value when another option is clicked", async () => {
     const wrapper = mountControl();
     const radios = wrapper.findAll('[role="radio"]');
