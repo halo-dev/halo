@@ -16,10 +16,8 @@ import {
   VPageShell,
   VPageHeader,
   VPagination,
-  VSegmentedControl,
   VSpace,
   type ListToolbarAction,
-  type SegmentedControlOption,
 } from "@halo-dev/components";
 import { stores, utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
@@ -57,29 +55,6 @@ const selectedRoleValue = useRouteQuery<string | undefined>("role");
 const selectedDisabledValue = useRouteQuery<string | undefined>("disabled");
 const selectedSortValue = useRouteQuery<string | undefined>("sort");
 
-const selectedStatusTab = computed({
-  get: () => {
-    if (selectedDisabledValue.value === "false") {
-      return "active";
-    }
-
-    if (selectedDisabledValue.value === "true") {
-      return "disabled";
-    }
-
-    return "all";
-  },
-  set: (value: string | number) => {
-    if (value === "active") {
-      selectedDisabledValue.value = "false";
-    } else if (value === "disabled") {
-      selectedDisabledValue.value = "true";
-    } else {
-      selectedDisabledValue.value = undefined;
-    }
-  },
-});
-
 watch(
   () => [
     selectedRoleValue.value,
@@ -93,19 +68,6 @@ watch(
 );
 
 const total = ref(0);
-
-function buildUserFieldSelector(disabled?: string) {
-  const fieldSelector = [
-    `name!=${ANONYMOUSUSER_NAME}`,
-    `name!=${DELETEDUSER_NAME}`,
-  ];
-
-  if (disabled === "true" || disabled === "false") {
-    fieldSelector.push(`spec.disabled=${disabled}`);
-  }
-
-  return fieldSelector;
-}
 
 const {
   data: users,
@@ -123,11 +85,22 @@ const {
     selectedDisabledValue,
   ],
   queryFn: async () => {
+    const fieldSelector = [
+      `name!=${ANONYMOUSUSER_NAME}`,
+      `name!=${DELETEDUSER_NAME}`,
+    ];
+    if (
+      selectedDisabledValue.value === "true" ||
+      selectedDisabledValue.value === "false"
+    ) {
+      fieldSelector.push(`spec.disabled=${selectedDisabledValue.value}`);
+    }
+
     const { data } = await consoleApiClient.user.listUsers({
       page: page.value,
       size: size.value,
       keyword: keyword.value,
-      fieldSelector: buildUserFieldSelector(selectedDisabledValue.value),
+      fieldSelector,
       sort: [selectedSortValue.value].filter(Boolean) as string[],
       role: selectedRoleValue.value,
     });
@@ -145,64 +118,6 @@ const {
   },
 });
 
-interface UserStatusCounts {
-  all: number;
-  active: number;
-  disabled: number;
-}
-
-const {
-  data: statusCounts,
-  isFetching: isFetchingStatusCounts,
-  refetch: refetchStatusCounts,
-} = useQuery<UserStatusCounts>({
-  queryKey: ["users", "status-counts", selectedRoleValue, keyword],
-  queryFn: async () => {
-    const countByStatus = async (disabled?: string) => {
-      const { data } = await consoleApiClient.user.listUsers({
-        page: 1,
-        size: 1,
-        keyword: keyword.value,
-        fieldSelector: buildUserFieldSelector(disabled),
-        role: selectedRoleValue.value,
-      });
-
-      return data.total;
-    };
-
-    const [all, active, disabled] = await Promise.all([
-      countByStatus(),
-      countByStatus("false"),
-      countByStatus("true"),
-    ]);
-
-    return {
-      all,
-      active,
-      disabled,
-    };
-  },
-  staleTime: 30_000,
-});
-
-const statusTabItems = computed<SegmentedControlOption<string>[]>(() => [
-  {
-    label: t("core.common.filters.item_labels.all"),
-    value: "all",
-    badge: statusCounts.value?.all,
-  },
-  {
-    label: t("core.user.filters.status.items.normal"),
-    value: "active",
-    badge: statusCounts.value?.active,
-  },
-  {
-    label: t("core.user.fields.disabled"),
-    value: "disabled",
-    badge: statusCounts.value?.disabled,
-  },
-]);
-
 const selectableUserCount = computed(
   () =>
     users.value?.filter(
@@ -211,7 +126,7 @@ const selectableUserCount = computed(
 );
 
 function refreshList() {
-  return Promise.all([refetch(), refetchStatusCounts()]);
+  return refetch();
 }
 
 const hasActiveFilters = computed(
@@ -378,148 +293,155 @@ function onCreationModalClose() {
       </VPageHeader>
     </template>
 
-    <div class="flex flex-col gap-4">
-      <div class="overflow-x-auto">
-        <VSegmentedControl
-          v-model="selectedStatusTab"
-          :aria-label="$t('core.common.filters.labels.status')"
-          :options="statusTabItems"
-        />
-      </div>
-      <VCard flush>
-        <template #toolbar>
-          <VListToolbar
-            :selectable="canManageUsers"
-            :selected-count="selectedUserNames.length"
-            :item-count="selectableUserCount"
-            :refreshing="isFetching || isFetchingStatusCounts"
-            :batch-actions="batchActions"
-            @select-all-change="handleSelectAllChange"
-            @clear-filters="resetAllFilters"
-            @refresh="refreshList"
+    <VCard flush>
+      <template #toolbar>
+        <VListToolbar
+          :selectable="canManageUsers"
+          :selected-count="selectedUserNames.length"
+          :item-count="selectableUserCount"
+          :refreshing="isFetching"
+          :batch-actions="batchActions"
+          @select-all-change="handleSelectAllChange"
+          @clear-filters="resetAllFilters"
+          @refresh="refreshList"
+        >
+          <template #search>
+            <SearchInput v-model="keyword" />
+          </template>
+          <template #filters>
+            <VFilterDropdown
+              v-if="utils.permission.has(['system:roles:view'])"
+              v-model="selectedRoleValue"
+              :label="$t('core.user.filters.role.label')"
+              show-clear-option
+              searchable
+              :clear-label="t('core.common.filters.item_labels.all')"
+              :search-placeholder="$t('core.common.placeholder.search')"
+              :empty-text="$t('core.components.global_search.no_results')"
+              :options="
+                roles?.map((role) => {
+                  return {
+                    label:
+                      role.metadata.annotations?.[
+                        rbacAnnotations.DISPLAY_NAME
+                      ] || role.metadata.name,
+                    value: role.metadata.name,
+                    keywords: [role.metadata.name],
+                  };
+                }) || []
+              "
+            />
+            <VFilterDropdown
+              v-model="selectedDisabledValue"
+              :label="$t('core.common.filters.labels.status')"
+              show-clear-option
+              :clear-label="t('core.common.filters.item_labels.all')"
+              :options="[
+                {
+                  label: t('core.user.filters.status.items.normal'),
+                  value: 'false',
+                },
+                {
+                  label: t('core.user.fields.disabled'),
+                  value: 'true',
+                },
+              ]"
+            />
+            <VFilterDropdown
+              v-model="selectedSortValue"
+              :label="$t('core.common.filters.labels.sort')"
+              show-clear-option
+              :clear-label="t('core.common.filters.item_labels.default')"
+              :options="[
+                {
+                  label: t('core.user.filters.sort.items.create_time_desc'),
+                  value: 'metadata.creationTimestamp,desc',
+                },
+                {
+                  label: t('core.user.filters.sort.items.create_time_asc'),
+                  value: 'metadata.creationTimestamp,asc',
+                },
+              ]"
+            />
+          </template>
+        </VListToolbar>
+      </template>
+
+      <VLoading v-if="isLoading" />
+
+      <Transition v-else-if="!users?.length" appear name="fade">
+        <VEmpty
+          :message="
+            hasActiveFilters
+              ? $t('core.user.empty.filtered.message')
+              : $t('core.user.empty.message')
+          "
+          :title="
+            hasActiveFilters
+              ? $t('core.user.empty.filtered.title')
+              : $t('core.user.empty.title')
+          "
+        >
+          <template #actions>
+            <VSpace>
+              <VButton
+                v-if="hasActiveFilters"
+                color="primary"
+                @click="resetAllFilters"
+              >
+                {{ $t("core.user.empty.clear_filters") }}
+              </VButton>
+              <template v-else>
+                <VButton
+                  v-permission="['system:users:manage']"
+                  color="primary"
+                  @click="creationModal = true"
+                >
+                  <template #icon>
+                    <IconAddCircle />
+                  </template>
+                  {{ $t("core.common.buttons.new") }}
+                </VButton>
+                <VButton @click="refreshList">
+                  {{ $t("core.common.buttons.refresh") }}
+                </VButton>
+              </template>
+            </VSpace>
+          </template>
+        </VEmpty>
+      </Transition>
+
+      <Transition v-else appear name="fade">
+        <VEntityContainer>
+          <UserListItem
+            v-for="user in users"
+            :key="user.user.metadata.name"
+            :user="user"
+            :is-selected="checkSelection(user.user)"
           >
-            <template #search>
-              <SearchInput v-model="keyword" />
-            </template>
-            <template #filters>
-              <VFilterDropdown
-                v-if="utils.permission.has(['system:roles:view'])"
-                v-model="selectedRoleValue"
-                :label="$t('core.user.filters.role.label')"
-                show-clear-option
-                searchable
-                :clear-label="t('core.common.filters.item_labels.all')"
-                :search-placeholder="$t('core.common.placeholder.search')"
-                :empty-text="$t('core.components.global_search.no_results')"
-                :options="
-                  roles?.map((role) => {
-                    return {
-                      label:
-                        role.metadata.annotations?.[
-                          rbacAnnotations.DISPLAY_NAME
-                        ] || role.metadata.name,
-                      value: role.metadata.name,
-                      keywords: [role.metadata.name],
-                    };
-                  }) || []
+            <template v-if="canManageUsers" #checkbox>
+              <input
+                v-model="selectedUserNames"
+                :value="user.user.metadata.name"
+                name="user-checkbox"
+                type="checkbox"
+                :disabled="
+                  user.user.metadata.name === currentUser?.user.metadata.name
                 "
               />
-              <VFilterDropdown
-                v-model="selectedSortValue"
-                :label="$t('core.common.filters.labels.sort')"
-                show-clear-option
-                :clear-label="t('core.common.filters.item_labels.default')"
-                :options="[
-                  {
-                    label: t('core.user.filters.sort.items.create_time_desc'),
-                    value: 'metadata.creationTimestamp,desc',
-                  },
-                  {
-                    label: t('core.user.filters.sort.items.create_time_asc'),
-                    value: 'metadata.creationTimestamp,asc',
-                  },
-                ]"
-              />
             </template>
-          </VListToolbar>
-        </template>
+          </UserListItem>
+        </VEntityContainer>
+      </Transition>
 
-        <VLoading v-if="isLoading" />
-
-        <Transition v-else-if="!users?.length" appear name="fade">
-          <VEmpty
-            :message="
-              hasActiveFilters
-                ? $t('core.user.empty.filtered.message')
-                : $t('core.user.empty.message')
-            "
-            :title="
-              hasActiveFilters
-                ? $t('core.user.empty.filtered.title')
-                : $t('core.user.empty.title')
-            "
-          >
-            <template #actions>
-              <VSpace>
-                <VButton
-                  v-if="hasActiveFilters"
-                  color="primary"
-                  @click="resetAllFilters"
-                >
-                  {{ $t("core.user.empty.clear_filters") }}
-                </VButton>
-                <template v-else>
-                  <VButton
-                    v-permission="['system:users:manage']"
-                    color="primary"
-                    @click="creationModal = true"
-                  >
-                    <template #icon>
-                      <IconAddCircle />
-                    </template>
-                    {{ $t("core.common.buttons.new") }}
-                  </VButton>
-                  <VButton @click="refreshList">
-                    {{ $t("core.common.buttons.refresh") }}
-                  </VButton>
-                </template>
-              </VSpace>
-            </template>
-          </VEmpty>
-        </Transition>
-
-        <Transition v-else appear name="fade">
-          <VEntityContainer>
-            <UserListItem
-              v-for="user in users"
-              :key="user.user.metadata.name"
-              :user="user"
-              :is-selected="checkSelection(user.user)"
-            >
-              <template v-if="canManageUsers" #checkbox>
-                <input
-                  v-model="selectedUserNames"
-                  :value="user.user.metadata.name"
-                  name="user-checkbox"
-                  type="checkbox"
-                  :disabled="
-                    user.user.metadata.name === currentUser?.user.metadata.name
-                  "
-                />
-              </template>
-            </UserListItem>
-          </VEntityContainer>
-        </Transition>
-
-        <template #footer>
-          <VPagination
-            v-model:page="page"
-            v-model:size="size"
-            :total="total"
-            :size-options="[20, 30, 50, 100]"
-          />
-        </template>
-      </VCard>
-    </div>
+      <template #footer>
+        <VPagination
+          v-model:page="page"
+          v-model:size="size"
+          :total="total"
+          :size-options="[20, 30, 50, 100]"
+        />
+      </template>
+    </VCard>
   </VPageShell>
 </template>
