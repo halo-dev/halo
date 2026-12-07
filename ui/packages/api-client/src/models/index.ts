@@ -250,6 +250,7 @@ export * from './user-connection-spec';
 export * from './user-device';
 export * from './user-endpoint-listed-user-list';
 export * from './user-list';
+export * from './user-notification-stats';
 export * from './user-permission';
 export * from './user-spec';
 export * from './user-status';

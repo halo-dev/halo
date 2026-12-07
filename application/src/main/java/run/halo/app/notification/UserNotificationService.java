@@ -23,6 +23,14 @@ public interface UserNotificationService {
     Mono<ListResult<Notification>> listByUser(String username, UserNotificationQuery query);
 
     /**
+     * Get notification counts for the user.
+     *
+     * @param username user metadata.name
+     * @return unread and read notification counts
+     */
+    Mono<UserNotificationStats> getStatsByUser(String username);
+
+    /**
      * Get the specified notification.
      *
      * @param name notification name

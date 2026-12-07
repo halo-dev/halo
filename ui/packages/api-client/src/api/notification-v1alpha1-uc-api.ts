@@ -31,6 +31,8 @@ import type { NotificationList } from '../models';
 import type { ReasonTypeNotifierCollectionRequest } from '../models';
 // @ts-ignore
 import type { ReasonTypeNotifierMatrix } from '../models';
+// @ts-ignore
+import type { UserNotificationStats } from '../models';
 /**
  * NotificationV1alpha1UcApi - axios parameter creator
  */
@@ -141,6 +143,47 @@ export const NotificationV1alpha1UcApiAxiosParamCreator = function (configuratio
             const localVarPath = `/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/{name}`
                 .replace('{username}', encodeURIComponent(String(username)))
                 .replace('{name}', encodeURIComponent(String(name)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication basicAuth required
+            // http basic authentication required
+            setBasicAuthToObject(localVarRequestOptions, configuration)
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Get unread and read notification counts for the authenticated user.
+         * @param {string} username User metadata.name
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getUserNotificationStats: async (username: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'username' is not null or undefined
+            assertParamExists('getUserNotificationStats', 'username', username)
+            const localVarPath = `/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/-/stats`
+                .replace('{username}', encodeURIComponent(String(username)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -503,6 +546,18 @@ export const NotificationV1alpha1UcApiFp = function(configuration?: Configuratio
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Get unread and read notification counts for the authenticated user.
+         * @param {string} username User metadata.name
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getUserNotificationStats(username: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserNotificationStats>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getUserNotificationStats(username, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationV1alpha1UcApi.getUserNotificationStats']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * List notification preferences for the authenticated user.
          * @param {string} username User metadata.name
          * @param {*} [options] Override http request option.
@@ -619,6 +674,15 @@ export const NotificationV1alpha1UcApiFactory = function (configuration?: Config
             return localVarFp.getSpecifiedNotification(requestParameters.username, requestParameters.name, options).then((request) => request(axios, basePath));
         },
         /**
+         * Get unread and read notification counts for the authenticated user.
+         * @param {NotificationV1alpha1UcApiGetUserNotificationStatsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getUserNotificationStats(requestParameters: NotificationV1alpha1UcApiGetUserNotificationStatsRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserNotificationStats> {
+            return localVarFp.getUserNotificationStats(requestParameters.username, options).then((request) => request(axios, basePath));
+        },
+        /**
          * List notification preferences for the authenticated user.
          * @param {NotificationV1alpha1UcApiListUserNotificationPreferencesRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
@@ -718,6 +782,16 @@ export interface NotificationV1alpha1UcApiGetSpecifiedNotificationRequest {
      * Notification metadata.name
      */
     readonly name: string
+}
+
+/**
+ * Request parameters for getUserNotificationStats operation in NotificationV1alpha1UcApi.
+ */
+export interface NotificationV1alpha1UcApiGetUserNotificationStatsRequest {
+    /**
+     * User metadata.name
+     */
+    readonly username: string
 }
 
 /**
@@ -846,6 +920,16 @@ export class NotificationV1alpha1UcApi extends BaseAPI {
      */
     public getSpecifiedNotification(requestParameters: NotificationV1alpha1UcApiGetSpecifiedNotificationRequest, options?: RawAxiosRequestConfig) {
         return NotificationV1alpha1UcApiFp(this.configuration).getSpecifiedNotification(requestParameters.username, requestParameters.name, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get unread and read notification counts for the authenticated user.
+     * @param {NotificationV1alpha1UcApiGetUserNotificationStatsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getUserNotificationStats(requestParameters: NotificationV1alpha1UcApiGetUserNotificationStatsRequest, options?: RawAxiosRequestConfig) {
+        return NotificationV1alpha1UcApiFp(this.configuration).getUserNotificationStats(requestParameters.username, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -26,6 +26,7 @@ import run.halo.app.extension.GroupVersion;
 import run.halo.app.extension.ListResult;
 import run.halo.app.notification.UserNotificationQuery;
 import run.halo.app.notification.UserNotificationService;
+import run.halo.app.notification.UserNotificationStats;
 
 /**
  * Custom notification endpoint to managing notification for authenticated user.
@@ -79,6 +80,17 @@ public class UserNotificationEndpoint implements CustomEndpoint {
                                         .description("Notification metadata.name")
                                         .required(true))
                                 .response(responseBuilder().implementation(Notification.class)))
+                .GET("/notifications/-/stats", this::getNotificationStats, builder -> {
+                    builder.operationId("GetUserNotificationStats")
+                            .description("Get unread and read notification counts for the authenticated user.")
+                            .tag(tag)
+                            .parameter(parameterBuilder()
+                                    .in(ParameterIn.PATH)
+                                    .name("username")
+                                    .description("User metadata.name")
+                                    .required(true))
+                            .response(responseBuilder().implementation(UserNotificationStats.class));
+                })
                 .PUT(
                         "/notifications/{name}/mark-as-read",
                         this::markNotificationAsRead,
@@ -209,6 +221,13 @@ public class UserNotificationEndpoint implements CustomEndpoint {
         return notificationService
                 .getByName(username, name)
                 .flatMap(notification -> ServerResponse.ok().bodyValue(notification));
+    }
+
+    private Mono<ServerResponse> getNotificationStats(ServerRequest request) {
+        var username = request.pathVariable("username");
+        return notificationService
+                .getStatsByUser(username)
+                .flatMap(stats -> ServerResponse.ok().bodyValue(stats));
     }
 
     private Mono<ServerResponse> markNotificationAsRead(ServerRequest request) {
