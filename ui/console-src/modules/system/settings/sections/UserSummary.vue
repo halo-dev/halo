@@ -5,6 +5,7 @@ import { utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 import { rbacAnnotations } from "@/constants/annotations";
+import { hasDataPermission } from "@/formkit/utils/permission";
 import SummaryItem from "../components/SummaryItem.vue";
 import {
   EMAIL_NOTIFIER_NAME,
@@ -23,6 +24,13 @@ const defaultRoleName = computed(() =>
   typeof props.data.defaultRole === "string" ? props.data.defaultRole : ""
 );
 
+// The settings page only requires `system:settings:view`; skip the role query
+// when the user cannot read roles.
+const canViewRoles = hasDataPermission([
+  "system:roles:view",
+  "system:roles:manage",
+]);
+
 const { data: defaultRole } = useQuery({
   queryKey: ["core:system:setting:role", defaultRoleName],
   queryFn: async () => {
@@ -31,12 +39,16 @@ const { data: defaultRole } = useQuery({
     });
     return data;
   },
-  enabled: computed(() => allowRegistration.value && !!defaultRoleName.value),
+  enabled: computed(
+    () => allowRegistration.value && !!defaultRoleName.value && canViewRoles
+  ),
 });
 
 const defaultRoleLabel = computed(() => {
   if (!defaultRole.value) {
-    return undefined;
+    // Show the configured name while loading or when the role cannot be read
+    // instead of leaving the row blank.
+    return defaultRoleName.value || undefined;
   }
   return (
     defaultRole.value.metadata.annotations?.[rbacAnnotations.DISPLAY_NAME] ||
