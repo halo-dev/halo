@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { defineComponent, h, nextTick, ref } from "vue";
-import { VFilterBar, VFilterDropdown } from "..";
+import { VFilterBar, VFilterDateRangeDropdown, VFilterDropdown } from "..";
 
 const VPopoverStub = defineComponent({
   name: "VPopover",
@@ -45,56 +45,55 @@ const VPopoverStub = defineComponent({
   },
 });
 
-function mountBar(initial: { status?: string; visible?: string } = {}) {
+function mountBar(
+  initial: { status?: string; visible?: string } = {},
+  barProps: Record<string, unknown> = {}
+) {
   const status = ref<string | undefined>(initial.status);
   const visible = ref<string | undefined>(initial.visible);
 
   const Host = defineComponent({
     setup() {
       return () =>
-        h(
-          VFilterBar,
-          {},
-          {
-            default: () => [
-              h(
-                VFilterDropdown,
-                {
-                  modelValue: status.value,
-                  "onUpdate:modelValue": (value: string | undefined) => {
-                    status.value = value;
-                  },
-                  label: "Status",
-                  showClearOption: true,
-                  clearLabel: "All",
-                  options: [
-                    { label: "Published", value: "published" },
-                    { label: "Draft", value: "draft" },
-                  ],
-                },
-                {
-                  option: (slotProps: { option: { label: string } }) =>
-                    h(
-                      "span",
-                      { "data-custom-option": "" },
-                      `Custom ${slotProps.option.label}`
-                    ),
-                }
-              ),
-              h(VFilterDropdown, {
-                modelValue: visible.value,
+        h(VFilterBar, barProps, {
+          default: () => [
+            h(
+              VFilterDropdown,
+              {
+                modelValue: status.value,
                 "onUpdate:modelValue": (value: string | undefined) => {
-                  visible.value = value;
+                  status.value = value;
                 },
-                label: "Visibility",
+                label: "Status",
+                showClearOption: true,
+                clearLabel: "All",
                 options: [
-                  { label: "Public", value: "public" },
-                  { label: "Private", value: "private" },
+                  { label: "Published", value: "published" },
+                  { label: "Draft", value: "draft" },
                 ],
-              }),
-            ],
-          }
-        );
+              },
+              {
+                option: (slotProps: { option: { label: string } }) =>
+                  h(
+                    "span",
+                    { "data-custom-option": "" },
+                    `Custom ${slotProps.option.label}`
+                  ),
+              }
+            ),
+            h(VFilterDropdown, {
+              modelValue: visible.value,
+              "onUpdate:modelValue": (value: string | undefined) => {
+                visible.value = value;
+              },
+              label: "Visibility",
+              options: [
+                { label: "Public", value: "public" },
+                { label: "Private", value: "private" },
+              ],
+            }),
+          ],
+        });
     },
   });
 
@@ -137,6 +136,30 @@ describe("FilterBar", () => {
       "lg:hidden"
     );
   });
+
+  it("keeps inline filters visible when auto-collapse is disabled", () => {
+    const { wrapper } = mountBar({}, { collapsible: false });
+
+    expect(wrapper.get("[data-filter-bar-inline]").classes()).not.toContain(
+      "hidden"
+    );
+    expect(wrapper.get("[data-filter-bar-inline]").classes()).toContain("flex");
+    expect(wrapper.find("[data-filter-bar-trigger]").exists()).toBe(false);
+  });
+
+  it.each(["toolbar", "inline"] as const)(
+    "uses the compact filter trigger in %s mode",
+    (mode) => {
+      const { wrapper } = mountBar({}, { mode });
+      const trigger = wrapper.get("[data-filter-bar-inline] button");
+
+      expect(trigger.classes()).toContain("text-xs");
+      expect(trigger.classes()).toContain("px-1.5");
+      expect(trigger.classes()).not.toContain(
+        "text-[length:var(--ui-control-font-size-md)]"
+      );
+    }
+  );
 
   it("does not announce default values for inactive filters", () => {
     const { wrapper } = mountBar();
@@ -200,6 +223,95 @@ describe("FilterBar", () => {
     expect(wrapper.get('[role="dialog"]').text()).toContain("Visibility");
   });
 
+  it("uses the panel width of the active filter", async () => {
+    const status = ref<string>();
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(VFilterBar, null, {
+            default: () => [
+              h(VFilterDropdown, {
+                modelValue: status.value,
+                "onUpdate:modelValue": (value?: string) => {
+                  status.value = value;
+                },
+                label: "Status",
+                panelWidth: "30rem",
+                options: [{ label: "Published", value: "published" }],
+              }),
+            ],
+          });
+      },
+    });
+    const wrapper = mount(Host, {
+      attachTo: document.body,
+      global: {
+        stubs: {
+          Popover: VPopoverStub,
+        },
+      },
+    });
+
+    await wrapper.get("[data-filter-bar-trigger]").trigger("click");
+    await nextTick();
+
+    const statusRow = wrapper
+      .findAll("button")
+      .find((button) => button.text().includes("Status"));
+    await statusRow!.trigger("click");
+    await nextTick();
+
+    expect(wrapper.get('[role="dialog"] > div').attributes("style")).toContain(
+      "width: 30rem"
+    );
+  });
+
+  it("keeps the selected option when deselectable is disabled", async () => {
+    const status = ref<string>("published");
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(VFilterBar, null, {
+            default: () => [
+              h(VFilterDropdown, {
+                modelValue: status.value,
+                "onUpdate:modelValue": (value?: string) => {
+                  status.value = value;
+                },
+                label: "Status",
+                deselectable: false,
+                options: [{ label: "Published", value: "published" }],
+              }),
+            ],
+          });
+      },
+    });
+    const wrapper = mount(Host, {
+      attachTo: document.body,
+      global: {
+        stubs: {
+          Popover: VPopoverStub,
+        },
+      },
+    });
+
+    await wrapper.get("[data-filter-bar-trigger]").trigger("click");
+    await nextTick();
+
+    const statusRow = wrapper
+      .findAll("button")
+      .find((button) => button.text().includes("Status"));
+    await statusRow!.trigger("click");
+    await nextTick();
+
+    const published = wrapper
+      .findAll('[role="option"]')
+      .find((option) => option.text().includes("Published"));
+    await published!.trigger("click");
+
+    expect(status.value).toBe("published");
+  });
+
   it("clears all registered filters from the leading button", async () => {
     const { wrapper, status, visible } = mountBar({
       status: "published",
@@ -212,12 +324,117 @@ describe("FilterBar", () => {
 
     expect(status.value).toBeUndefined();
     expect(visible.value).toBeUndefined();
-    expect(filterBar.emitted("clear-all")).toHaveLength(1);
+    expect(filterBar.emitted("clear")).toHaveLength(1);
   });
 
   it("hides the clear button when no filter is active", () => {
     const { wrapper } = mountBar();
 
     expect(wrapper.find("[data-filter-bar-clear]").exists()).toBe(false);
+  });
+
+  it("keeps filters visible and wraps them in inline mode", () => {
+    const { wrapper } = mountBar({}, { mode: "inline" });
+    const inline = wrapper.get("[data-filter-bar-inline]");
+
+    expect(inline.classes()).toContain("flex");
+    expect(inline.classes()).not.toContain("hidden");
+    expect(inline.classes()).toContain("flex-wrap");
+    expect(wrapper.find("[data-filter-bar-trigger]").exists()).toBe(false);
+  });
+
+  it("applies custom spacing to the inline row", () => {
+    const { wrapper } = mountBar({}, { spacing: "lg" });
+
+    expect(
+      wrapper.get("[data-filter-bar-inline]").attributes("style")
+    ).toContain("gap: 12px");
+  });
+
+  it("supports external filters and a custom clear slot", async () => {
+    const wrapper = mount(VFilterBar, {
+      props: {
+        mode: "inline",
+        hasExternalFilters: true,
+      },
+      slots: {
+        clear: ({ clear }: { clear: () => void }) =>
+          h(
+            "button",
+            {
+              "data-testid": "custom-clear",
+              onClick: clear,
+            },
+            "Clear"
+          ),
+      },
+      global: {
+        stubs: {
+          Popover: VPopoverStub,
+        },
+      },
+    });
+
+    expect(wrapper.find('[data-testid="custom-clear"]').exists()).toBe(true);
+    expect(wrapper.find("[data-filter-bar-clear]").exists()).toBe(true);
+
+    await wrapper.get('[data-testid="custom-clear"]').trigger("click");
+
+    expect(wrapper.emitted("clear")).toHaveLength(1);
+  });
+
+  it("emits clear when clearAll is called programmatically", () => {
+    const wrapper = mount(VFilterBar);
+
+    (wrapper.vm as unknown as { clearAll: () => void }).clearAll();
+
+    expect(wrapper.emitted("clear")).toHaveLength(1);
+  });
+
+  it("opens a date range filter from the unified panel", async () => {
+    const value = ref<{ start?: string; end?: string }>();
+
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(VFilterBar, null, {
+            default: () => [
+              h(VFilterDateRangeDropdown, {
+                label: "Created at",
+                modelValue: value.value,
+                "onUpdate:modelValue": (next?: {
+                  start?: string;
+                  end?: string;
+                }) => {
+                  value.value = next;
+                },
+              }),
+            ],
+          });
+      },
+    });
+
+    const wrapper = mount(Host, {
+      attachTo: document.body,
+      global: {
+        stubs: {
+          Popover: VPopoverStub,
+          DateRangePickerPanel: {
+            template: "<div data-date-range-panel>Calendar</div>",
+          },
+        },
+      },
+    });
+
+    await wrapper.get("[data-filter-bar-trigger]").trigger("click");
+    await nextTick();
+
+    const dateRangeRow = wrapper
+      .findAll("button")
+      .find((button) => button.text().includes("Created at"));
+    await dateRangeRow!.trigger("click");
+    await nextTick();
+
+    expect(wrapper.find("[data-date-range-panel]").exists()).toBe(true);
   });
 });

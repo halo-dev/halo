@@ -12,8 +12,7 @@ import { useComponentsI18n } from "../../locales";
 import { VPopover, type VPopoverPlacement } from "../popover";
 import { filterBarKey } from "./bar";
 import FilterOptions from "./FilterOptions.vue";
-import { filterDropdownGroupKey } from "./group";
-import { getFilterTriggerClasses } from "./trigger";
+import { filterTriggerValueClasses, getFilterTriggerClasses } from "./trigger";
 import type {
   FilterDropdownGroup,
   FilterDropdownItem,
@@ -103,7 +102,8 @@ const props = withDefaults(
      */
     panelWidth?: string;
     /**
-     * Style of the trigger button.
+     * Style of the trigger button. Ignored when the dropdown is rendered
+     * inside a `VFilterBar`, which always uses the compact filter style.
      */
     variant?: FilterDropdownVariant;
     /**
@@ -156,9 +156,7 @@ const { t } = useComponentsI18n();
 
 const clearLabelText = computed(() => props.clearLabel ?? t("filter.all"));
 
-const group = inject(filterDropdownGroupKey, null);
 const bar = inject(filterBarKey, null);
-const groupEntryId = Symbol("filter-dropdown");
 const barEntryId = Symbol("filter-dropdown-bar");
 
 const popover = ref<InstanceType<typeof VPopover>>();
@@ -233,7 +231,7 @@ const triggerAriaLabel = computed(() => {
   const value = selectedValueLabel.value;
 
   return value
-    ? `${props.label}：${value}。${t("filter.open")}`
+    ? `${props.label} ${value}。${t("filter.open")}`
     : `${props.label}。${t("filter.open")}`;
 });
 
@@ -302,11 +300,6 @@ function onTriggerKeyup(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-  group?.register(groupEntryId, {
-    isActive: () => props.modelValue !== undefined,
-    clear: clearSelection,
-  });
-
   bar?.register(barEntryId, {
     getLabel: () => props.label,
     isActive: () => props.modelValue !== undefined,
@@ -323,6 +316,8 @@ onMounted(() => {
     getLoading: () => props.loading,
     getHasMore: () => props.hasMore,
     getSearchDelay: () => props.searchDelay,
+    getDeselectable: () => props.deselectable,
+    getPanelWidth: () => props.panelWidth,
     getOptionSlot: () =>
       slots.option as
         | ((props: FilterDropdownOptionSlotProps) => unknown)
@@ -334,7 +329,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  group?.unregister(groupEntryId);
   bar?.unregister(barEntryId);
 });
 
@@ -381,11 +375,13 @@ defineExpose({
           </span>
         </template>
         <template v-else>
-          <span class="flex min-w-0 items-center">
-            <span class="text-foreground-muted shrink-0">{{ label }}：</span>
-            <span class="text-foreground max-w-40 truncate font-medium">{{
-              selectedOption.label
+          <span class="flex min-w-0 items-center gap-1.5">
+            <span class="text-foreground-muted shrink-0 font-normal">{{
+              label
             }}</span>
+            <span data-filter-trigger-value :class="filterTriggerValueClasses">
+              {{ selectedOption.label }}
+            </span>
           </span>
           <span class="shrink-0">
             <IconArrowDown />

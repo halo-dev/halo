@@ -7,22 +7,23 @@ import {
   IconArrowLeft,
   IconArrowRight,
   IconBookRead,
-  IconRefreshLine,
   Toast,
   VButton,
   VCard,
   VEmpty,
   VEntityContainer,
-  VFilterBar,
   VFilterDropdown,
+  VListToolbar,
   VLoading,
   VPageShell,
   VPageHeader,
   VPagination,
   VSegmentedControl,
   VSpace,
+  type ListToolbarAction,
   type SegmentedControlOption,
 } from "@halo-dev/components";
+import { utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
 import { useDebounce } from "@vueuse/core";
 import { useRouteQuery } from "@vueuse/router";
@@ -42,8 +43,10 @@ const { t } = useI18n();
 
 const settingModal = ref(false);
 const selectedPost = ref<Post>();
-const checkedAll = ref(false);
 const selectedPostNames = ref<string[]>([]);
+const canManagePosts = computed(() =>
+  utils.permission.has(["system:posts:manage"])
+);
 
 provide<Ref<string[]>>("selectedPostNames", selectedPostNames);
 
@@ -430,9 +433,7 @@ const checkSelection = (post: Post) => {
   );
 };
 
-const handleCheckAllChange = (e: Event) => {
-  const { checked } = e.target as HTMLInputElement;
-
+const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedPostNames.value =
       posts.value?.map((post) => {
@@ -532,12 +533,25 @@ function onBatchSettingModalClose() {
   batchSettingPosts.value = [];
 }
 
-watch(
-  () => selectedPostNames.value,
-  (newValue) => {
-    checkedAll.value = newValue.length === posts.value?.length;
-  }
-);
+const batchActions = computed<ListToolbarAction[]>(() => [
+  {
+    label: t("core.common.buttons.publish"),
+    onClick: handlePublishInBatch,
+  },
+  {
+    label: t("core.common.buttons.cancel_publish"),
+    onClick: handleCancelPublishInBatch,
+  },
+  {
+    label: t("core.post.operations.batch_setting.button"),
+    onClick: handleOpenBatchSettingModal,
+  },
+  {
+    label: t("core.common.buttons.delete"),
+    color: "danger",
+    onClick: handleDeleteInBatch,
+  },
+]);
 </script>
 <template>
   <PostSettingModal
@@ -606,88 +620,59 @@ watch(
       </div>
       <VCard flush>
         <template #toolbar>
-          <div
-            class="relative flex min-w-0 flex-nowrap items-center gap-2 lg:gap-3"
+          <VListToolbar
+            :selectable="canManagePosts"
+            :selected-count="selectedPostNames.length"
+            :item-count="posts?.length || 0"
+            :refreshing="isFetching"
+            :batch-actions="batchActions"
+            @select-all-change="handleSelectAllChange"
+            @clear-filters="resetAllFilters"
+            @refresh="refreshList"
           >
-            <div
-              v-permission="['system:posts:manage']"
-              class="flex shrink-0 items-center"
-            >
-              <input
-                v-model="checkedAll"
-                type="checkbox"
-                @change="handleCheckAllChange"
+            <template #search>
+              <SearchInput v-model="keyword" />
+            </template>
+            <template #filters>
+              <VFilterDropdown
+                v-model="selectedVisible"
+                :label="$t('core.post.filters.visible.label')"
+                show-clear-option
+                :clear-label="t('core.common.filters.item_labels.all')"
+                :options="[
+                  {
+                    label: t('core.post.filters.visible.items.public'),
+                    value: 'PUBLIC',
+                  },
+                  {
+                    label: t('core.post.filters.visible.items.private'),
+                    value: 'PRIVATE',
+                  },
+                ]"
               />
-            </div>
-            <div class="flex min-w-0 flex-1 items-center">
-              <SearchInput v-if="!selectedPostNames.length" v-model="keyword" />
-              <VSpace v-else>
-                <VButton @click="handlePublishInBatch">
-                  {{ $t("core.common.buttons.publish") }}
-                </VButton>
-                <VButton @click="handleCancelPublishInBatch">
-                  {{ $t("core.common.buttons.cancel_publish") }}
-                </VButton>
-                <VButton @click="handleOpenBatchSettingModal">
-                  {{ $t("core.post.operations.batch_setting.button") }}
-                </VButton>
-                <VButton color="danger" @click="handleDeleteInBatch">
-                  {{ $t("core.common.buttons.delete") }}
-                </VButton>
-              </VSpace>
-            </div>
-            <div class="flex shrink-0 items-center gap-1 sm:gap-2">
-              <VFilterBar class="min-w-0" @clear-all="resetAllFilters">
-                <VFilterDropdown
-                  v-model="selectedVisible"
-                  :label="$t('core.post.filters.visible.label')"
-                  show-clear-option
-                  :clear-label="t('core.common.filters.item_labels.all')"
-                  :options="[
-                    {
-                      label: t('core.post.filters.visible.items.public'),
-                      value: 'PUBLIC',
-                    },
-                    {
-                      label: t('core.post.filters.visible.items.private'),
-                      value: 'PRIVATE',
-                    },
-                  ]"
+              <CategoryFilterDropdown
+                v-model="selectedCategory"
+                :label="$t('core.post.filters.category.label')"
+              />
+              <TagFilterDropdown
+                v-model="selectedTag"
+                :label="$t('core.post.filters.tag.label')"
+              />
+              <HasPermission :permissions="['system:users:view']">
+                <UserFilterDropdown
+                  v-model="selectedContributor"
+                  :label="$t('core.post.filters.author.label')"
                 />
-                <CategoryFilterDropdown
-                  v-model="selectedCategory"
-                  :label="$t('core.post.filters.category.label')"
-                />
-                <TagFilterDropdown
-                  v-model="selectedTag"
-                  :label="$t('core.post.filters.tag.label')"
-                />
-                <HasPermission :permissions="['system:users:view']">
-                  <UserFilterDropdown
-                    v-model="selectedContributor"
-                    :label="$t('core.post.filters.author.label')"
-                  />
-                </HasPermission>
-                <VFilterDropdown
-                  v-model="selectedSort"
-                  :label="$t('core.common.filters.labels.sort')"
-                  show-clear-option
-                  :clear-label="t('core.common.filters.item_labels.default')"
-                  :options="sortOptions"
-                />
-              </VFilterBar>
-              <VButton
-                :label="$t('core.common.buttons.refresh')"
-                variant="ghost"
-                size="sm"
-                @click="refreshList()"
-              >
-                <template #icon>
-                  <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
-                </template>
-              </VButton>
-            </div>
-          </div>
+              </HasPermission>
+              <VFilterDropdown
+                v-model="selectedSort"
+                :label="$t('core.common.filters.labels.sort')"
+                show-clear-option
+                :clear-label="t('core.common.filters.item_labels.default')"
+                :options="sortOptions"
+              />
+            </template>
+          </VListToolbar>
         </template>
         <VLoading v-if="isLoading" />
         <Transition v-else-if="!posts?.length" appear name="fade">

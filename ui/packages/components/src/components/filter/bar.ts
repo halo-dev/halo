@@ -8,27 +8,38 @@ import type {
 export interface FilterBarEntry {
   getLabel: () => string;
   isActive: () => boolean;
-  getSummary: () => string | undefined;
+  getSummary?: () => string | undefined;
   clear: () => void;
-  getOptions: () => FilterDropdownItem[];
-  getValue: () => FilterDropdownValue | undefined;
-  getShowClearOption: () => boolean;
-  getClearLabel: () => string | undefined;
-  isSearchable: () => boolean;
-  isRemoteSearch: () => boolean;
-  getSearchPlaceholder: () => string | undefined;
-  getEmptyText: () => string | undefined;
-  getLoading: () => boolean;
-  getHasMore: () => boolean;
-  getSearchDelay: () => number;
-  getOptionSlot: () => FilterBarOptionSlot | undefined;
-  select: (value: FilterDropdownValue | undefined) => void;
-  search: (keyword: string) => void;
-  loadMore: () => void;
+  getOptions?: () => FilterDropdownItem[];
+  getValue?: () => FilterDropdownValue | undefined;
+  getShowClearOption?: () => boolean;
+  getClearLabel?: () => string | undefined;
+  isSearchable?: () => boolean;
+  isRemoteSearch?: () => boolean;
+  getSearchPlaceholder?: () => string | undefined;
+  getEmptyText?: () => string | undefined;
+  getLoading?: () => boolean;
+  getHasMore?: () => boolean;
+  getSearchDelay?: () => number;
+  getDeselectable?: () => boolean;
+  getOptionSlot?: () => FilterBarOptionSlot | undefined;
+  getPanelWidth?: () => string | undefined;
+  select?: (value: FilterDropdownValue | undefined) => void;
+  search?: (keyword: string) => void;
+  loadMore?: () => void;
+  renderPanel?: FilterBarPanelRenderer;
 }
 
 export type FilterBarOptionSlot = (
   props: FilterDropdownOptionSlotProps
+) => unknown;
+
+export interface FilterBarPanelContext {
+  close: () => void;
+}
+
+export type FilterBarPanelRenderer = (
+  context: FilterBarPanelContext
 ) => unknown;
 
 export interface FilterBarContext {

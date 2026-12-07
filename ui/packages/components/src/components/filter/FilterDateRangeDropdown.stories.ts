@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import { ref } from "vue";
-import { VFilterDateRangeDropdown, VFilterDropdownGroup } from ".";
+import { VFilterBar, VFilterDateRangeDropdown } from ".";
 import type { DateRangeValue } from "../date-picker/types";
 
 const meta = {
@@ -12,16 +12,16 @@ const meta = {
     defaultPickerValue: "2026-11-01",
   },
   render: (args) => ({
-    components: { VFilterDateRangeDropdown, VFilterDropdownGroup },
+    components: { VFilterBar, VFilterDateRangeDropdown },
     setup() {
       const value = ref<DateRangeValue | undefined>(args.modelValue);
       return { args, value };
     },
     template: `
       <div class="h-96 p-4">
-        <VFilterDropdownGroup>
+        <VFilterBar mode="inline">
           <VFilterDateRangeDropdown v-bind="args" v-model="value" />
-        </VFilterDropdownGroup>
+        </VFilterBar>
       </div>
     `,
   }),

@@ -14,8 +14,8 @@ import {
   VButton,
   VEmpty,
   VEntityContainer,
+  VFilterBar,
   VFilterDropdown,
-  VFilterDropdownGroup,
   VLoading,
   VPagination,
   VSegmentedControl,
@@ -248,7 +248,10 @@ function onUploaded(response: UppyUploadSuccessResponse) {
       </div>
       <div class="mt-4 flex sm:mt-0">
         <VSpace spacing="sm">
-          <VFilterDropdownGroup :clear-label="$t('core.common.buttons.reset')">
+          <VFilterBar
+            mode="inline"
+            :clear-label="$t('core.common.buttons.reset')"
+          >
             <VFilterDropdown
               v-model="selectedSort"
               :label="$t('core.common.filters.labels.sort')"
@@ -289,7 +292,7 @@ function onUploaded(response: UppyUploadSuccessResponse) {
                 },
               ]"
             />
-          </VFilterDropdownGroup>
+          </VFilterBar>
 
           <VSegmentedControl
             v-model="viewType"

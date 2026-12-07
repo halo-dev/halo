@@ -1,5 +1,13 @@
 <script lang="ts" setup>
-import { computed, nextTick, provide, ref, shallowReactive } from "vue";
+import {
+  computed,
+  defineComponent,
+  markRaw,
+  nextTick,
+  provide,
+  ref,
+  shallowReactive,
+} from "vue";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -13,9 +21,18 @@ import { filterBarKey, type FilterBarEntry } from "./bar";
 import FilterOptions from "./FilterOptions.vue";
 import { getFilterTriggerClasses } from "./trigger";
 import type {
+  FilterBarMode,
+  FilterBarSpacing,
   FilterDropdownOption,
   FilterDropdownOptionSlotProps,
 } from "./types";
+
+const spacingSize: Record<FilterBarSpacing, number> = {
+  xs: 2,
+  sm: 4,
+  md: 8,
+  lg: 12,
+};
 
 const props = withDefaults(
   defineProps<{
@@ -27,35 +44,75 @@ const props = withDefaults(
      * Width of the filter panel.
      */
     panelWidth?: string;
+    /**
+     * Layout mode of the filter bar.
+     */
+    mode?: FilterBarMode;
+    /**
+     * Whether inline filters collapse into a unified panel on narrow screens.
+     * Only applies to the `toolbar` mode.
+     */
+    collapsible?: boolean;
+    /**
+     * Spacing between the filters. The scale is smaller than `VSpace` because
+     * filter triggers already have horizontal padding.
+     */
+    spacing?: FilterBarSpacing;
+    /**
+     * Accessible label of the clear button.
+     */
+    clearLabel?: string;
+    /**
+     * Whether filters outside the bar are active. Useful when a page has
+     * filters that are not `VFilterDropdown` instances but should share the
+     * same clear button.
+     */
+    hasExternalFilters?: boolean;
   }>(),
   {
     label: undefined,
     panelWidth: "22rem",
+    mode: "toolbar",
+    collapsible: true,
+    spacing: "sm",
+    clearLabel: undefined,
+    hasExternalFilters: false,
   }
 );
 
 defineSlots<{
   default?: () => unknown;
+  clear?: (props: { clear: () => void; hasFilters: boolean }) => unknown;
 }>();
 
 const emit = defineEmits<{
-  (event: "clear-all"): void;
+  (event: "clear"): void;
 }>();
 
 const { t } = useComponentsI18n();
 
 const filtersLabel = computed(() => props.label ?? t("filter.filters"));
+const clearLabelText = computed(() => props.clearLabel ?? t("filter.reset"));
+const gap = computed(() => spacingSize[props.spacing]);
+const isToolbar = computed(() => props.mode === "toolbar");
 
 const entries = shallowReactive(new Map<symbol, FilterBarEntry>());
 const entryList = computed(() =>
   Array.from(entries.entries()).map(([id, entry]) => ({ id, entry }))
 );
 
-const hasFilters = computed(() =>
-  entryList.value.some(({ entry }) => entry.isActive())
+const hasFilters = computed(
+  () =>
+    props.hasExternalFilters ||
+    entryList.value.some(({ entry }) => entry.isActive())
+);
+const panelEntryList = computed(() =>
+  entryList.value.filter(({ entry }) =>
+    Boolean(entry.getOptions || entry.renderPanel)
+  )
 );
 const activeCount = computed(
-  () => entryList.value.filter(({ entry }) => entry.isActive()).length
+  () => panelEntryList.value.filter(({ entry }) => entry.isActive()).length
 );
 
 const isOpen = ref(false);
@@ -79,6 +136,12 @@ const panelTriggerAriaLabel = computed(() =>
         count: activeCount.value,
       })
     : filtersLabel.value
+);
+
+const inlineClasses = computed(() =>
+  props.collapsible
+    ? "hidden min-w-0 flex-nowrap items-center lg:flex"
+    : "flex min-w-0 flex-nowrap items-center"
 );
 
 provide(filterBarKey, {
@@ -130,13 +193,13 @@ function clearEntries() {
 
 function clearAll() {
   clearEntries();
-  emit("clear-all");
+  emit("clear");
 }
 
 function onPanelSelect(option: FilterDropdownOption | undefined) {
   const entry = activeEntry.value;
 
-  if (!entry) {
+  if (!entry?.select) {
     return;
   }
 
@@ -149,6 +212,14 @@ function onPanelSelect(option: FilterDropdownOption | undefined) {
   returnToEntryList();
 }
 
+function onPanelSearch(keyword: string) {
+  activeEntry.value?.search?.(keyword);
+}
+
+function onPanelLoadMore() {
+  activeEntry.value?.loadMore?.();
+}
+
 function onOptionsClose(reason: "select" | "escape" | "tab") {
   if (reason === "escape") {
     returnToEntryList();
@@ -156,7 +227,7 @@ function onOptionsClose(reason: "select" | "escape" | "tab") {
 }
 
 function createOptionRenderer(entry: FilterBarEntry) {
-  const slot = entry.getOptionSlot();
+  const slot = entry.getOptionSlot?.();
 
   if (!slot) {
     return undefined;
@@ -173,6 +244,29 @@ const activeOptionRenderer = computed(() => {
   return createOptionRenderer(activeEntry.value);
 });
 
+const activeOptions = computed(() => activeEntry.value?.getOptions?.() ?? []);
+
+const activePanelWidth = computed(
+  () => activeEntry.value?.getPanelWidth?.() ?? props.panelWidth
+);
+
+const activePanelComponent = computed(() => {
+  const renderPanel = activeEntry.value?.renderPanel;
+
+  if (!renderPanel) {
+    return undefined;
+  }
+
+  return markRaw(
+    defineComponent({
+      name: "FilterBarActivePanel",
+      setup() {
+        return () => renderPanel({ close: () => returnToEntryList() });
+      },
+    })
+  );
+});
+
 defineExpose({
   hasFilters,
   activeCount,
@@ -181,29 +275,37 @@ defineExpose({
 </script>
 
 <template>
-  <div class="flex min-w-0 items-center gap-1">
+  <div
+    v-if="isToolbar"
+    class="flex min-w-0 items-center"
+    :style="{ gap: `${gap}px` }"
+  >
     <div v-if="hasFilters" data-filter-bar-clear class="flex shrink-0">
-      <VButton
-        :label="t('filter.reset')"
-        variant="ghost"
-        shape="circle"
-        size="sm"
-        @click="clearAll"
-      >
-        <template #icon>
-          <IconClose />
-        </template>
-      </VButton>
+      <slot name="clear" :clear="clearAll" :has-filters="hasFilters">
+        <VButton
+          :label="clearLabelText"
+          variant="ghost"
+          shape="circle"
+          size="sm"
+          @click="clearAll"
+        >
+          <template #icon>
+            <IconClose aria-hidden="true" />
+          </template>
+        </VButton>
+      </slot>
     </div>
 
     <div
       data-filter-bar-inline
-      class="hidden min-w-0 flex-nowrap items-center gap-1 lg:flex"
+      :class="inlineClasses"
+      :style="{ gap: `${gap}px` }"
     >
       <slot />
     </div>
 
     <VPopover
+      v-if="collapsible"
       :open="isOpen"
       placement="bottom-end"
       :offset="4"
@@ -231,7 +333,7 @@ defineExpose({
       <template #content>
         <div
           class="flex max-h-[min(32rem,calc(100vh-4rem))] max-w-[calc(100vw-2rem)] flex-col"
-          :style="{ width: panelWidth }"
+          :style="{ width: activePanelWidth }"
         >
           <template v-if="!activeEntry">
             <div
@@ -243,7 +345,7 @@ defineExpose({
             </div>
             <div class="min-h-0 flex-1 overflow-y-auto p-1.5">
               <button
-                v-for="{ id, entry } in entryList"
+                v-for="{ id, entry } in panelEntryList"
                 :key="id"
                 :ref="(element) => setEntryRowRef(id, element)"
                 type="button"
@@ -274,13 +376,13 @@ defineExpose({
                   "
                 >
                   <span v-if="entry.isActive()" class="max-w-40 truncate">
-                    {{ entry.getSummary() }}
+                    {{ entry.getSummary?.() }}
                   </span>
                   <IconArrowRight class="h-4 w-4 shrink-0" />
                 </span>
               </button>
               <div
-                v-if="!entryList.length"
+                v-if="!panelEntryList.length"
                 class="text-foreground-muted px-3 py-8 text-center text-sm"
               >
                 {{ t("filter.empty") }}
@@ -323,35 +425,65 @@ defineExpose({
               </button>
             </div>
             <FilterOptions
+              v-if="activeEntry.getOptions"
               :key="activeEntryId"
               :active="isOpen"
               :label="activeEntry.getLabel()"
-              :options="activeEntry.getOptions()"
-              :model-value="activeEntry.getValue()"
+              :options="activeOptions"
+              :model-value="activeEntry.getValue?.()"
               :show-clear-option="
-                activeEntry.getShowClearOption() || activeEntry.isActive()
+                (activeEntry.getShowClearOption?.() ?? false) ||
+                activeEntry.isActive()
               "
-              :clear-label="activeEntry.getClearLabel()"
-              :searchable="activeEntry.isSearchable()"
-              :remote-search="activeEntry.isRemoteSearch()"
-              :search-placeholder="activeEntry.getSearchPlaceholder()"
-              :empty-text="activeEntry.getEmptyText()"
-              :search-delay="activeEntry.getSearchDelay()"
-              :loading="activeEntry.getLoading()"
-              :has-more="activeEntry.getHasMore()"
+              :clear-label="activeEntry.getClearLabel?.()"
+              :searchable="activeEntry.isSearchable?.() ?? false"
+              :remote-search="activeEntry.isRemoteSearch?.() ?? false"
+              :search-placeholder="activeEntry.getSearchPlaceholder?.()"
+              :empty-text="activeEntry.getEmptyText?.()"
+              :search-delay="activeEntry.getSearchDelay?.()"
+              :loading="activeEntry.getLoading?.() ?? false"
+              :has-more="activeEntry.getHasMore?.() ?? false"
+              :deselectable="activeEntry.getDeselectable?.() ?? true"
               :close-on-tab="false"
               @select="onPanelSelect"
-              @search="activeEntry.search($event)"
-              @load-more="activeEntry.loadMore()"
+              @search="onPanelSearch"
+              @load-more="onPanelLoadMore"
               @close="onOptionsClose"
             >
               <template v-if="activeOptionRenderer" #option="optionProps">
                 <component :is="activeOptionRenderer" v-bind="optionProps" />
               </template>
             </FilterOptions>
+            <component
+              :is="activePanelComponent"
+              v-else-if="activePanelComponent"
+            />
           </template>
         </div>
       </template>
     </VPopover>
+  </div>
+  <div
+    v-else
+    data-filter-bar-inline
+    class="flex min-w-0 flex-wrap items-center"
+    :style="{ gap: `${gap}px` }"
+  >
+    <div v-if="hasFilters" data-filter-bar-clear class="flex shrink-0">
+      <slot name="clear" :clear="clearAll" :has-filters="hasFilters">
+        <VButton
+          :label="clearLabelText"
+          variant="ghost"
+          shape="circle"
+          size="sm"
+          @click="clearAll"
+        >
+          <template #icon>
+            <IconClose aria-hidden="true" />
+          </template>
+        </VButton>
+      </slot>
+    </div>
+    <slot />
   </div>
 </template>

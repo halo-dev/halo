@@ -5,11 +5,19 @@ export type FilterDropdownValue = string | number | boolean;
 export type FilterDropdownVariant = "default" | "outline" | "plain" | "inline";
 
 /**
- * Spacing between the filters in a `VFilterDropdownGroup`. The values are
- * smaller than `VSpace` because filter triggers already have horizontal
- * padding.
+ * Layout mode of `VFilterBar`.
+ *
+ * - `toolbar` keeps filters inline on wide screens and collapses them into a
+ *   unified panel on narrow screens.
+ * - `inline` always keeps filters visible and wraps them when needed.
  */
-export type FilterDropdownGroupSpacing = "xs" | "sm" | "md" | "lg";
+export type FilterBarMode = "toolbar" | "inline";
+
+/**
+ * Spacing between the filters in a `VFilterBar`. The values are smaller than
+ * `VSpace` because filter triggers already have horizontal padding.
+ */
+export type FilterBarSpacing = "xs" | "sm" | "md" | "lg";
 
 export interface FilterDropdownOption {
   /**
@@ -54,25 +62,6 @@ export interface FilterDropdownOptionSlotProps {
   depth: number;
   expanded: boolean;
   hasChildren: boolean;
-}
-
-export interface FilterTabItem {
-  /**
-   * The text displayed in the tab.
-   */
-  label: string;
-  /**
-   * The value emitted when the tab is selected.
-   */
-  value: string | number;
-  /**
-   * Optional count displayed next to the label.
-   */
-  count?: number;
-  /**
-   * Whether the tab can be selected.
-   */
-  disabled?: boolean;
 }
 
 export interface FilterDropdownGroup {

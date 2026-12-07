@@ -15,8 +15,8 @@ import {
   VDropdownItem,
   VEmpty,
   VEntityContainer,
+  VFilterBar,
   VFilterDropdown,
-  VFilterDropdownGroup,
   VLoading,
   VPageShell,
   VPageHeader,
@@ -252,7 +252,8 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
             </VSpace>
           </div>
           <VSpace spacing="sm" wrap>
-            <VFilterDropdownGroup
+            <VFilterBar
+              mode="inline"
               :clear-label="$t('core.common.buttons.reset')"
             >
               <VFilterDropdown
@@ -327,7 +328,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                   },
                 ]"
               />
-            </VFilterDropdownGroup>
+            </VFilterBar>
             <div class="flex flex-row gap-2">
               <VButton
                 :label="$t('core.common.buttons.refresh')"

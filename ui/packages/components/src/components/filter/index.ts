@@ -1,16 +1,20 @@
 export { default as VFilterBar } from "./FilterBar.vue";
+export { default as VFilterBarItem } from "./FilterBarItem.vue";
 export { default as VFilterDropdown } from "./FilterDropdown.vue";
-export { default as VFilterDropdownGroup } from "./FilterDropdownGroup.vue";
 export { default as VFilterDateRangeDropdown } from "./FilterDateRangeDropdown.vue";
-export type { FilterBarEntry } from "./bar";
-export { default as VFilterTabs } from "./FilterTabs.vue";
+export { useFilterBarEntry } from "./useFilterBarEntry";
 export type {
+  FilterBarEntry,
+  FilterBarPanelContext,
+  FilterBarPanelRenderer,
+} from "./bar";
+export type {
+  FilterBarMode,
+  FilterBarSpacing,
   FilterDropdownGroup,
-  FilterDropdownGroupSpacing,
   FilterDropdownItem,
   FilterDropdownOption,
   FilterDropdownOptionSlotProps,
   FilterDropdownValue,
   FilterDropdownVariant,
-  FilterTabItem,
 } from "./types";

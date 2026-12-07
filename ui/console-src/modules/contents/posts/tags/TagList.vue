@@ -9,8 +9,8 @@ import {
   VCard,
   VEmpty,
   VEntityContainer,
+  VFilterBar,
   VFilterDropdown,
-  VFilterDropdownGroup,
   VLoading,
   VPageShell,
   VPageHeader,
@@ -198,7 +198,8 @@ watch(selectedTagNames, (newVal) => {
             <SearchInput v-else v-model="keyword" />
           </div>
           <VSpace spacing="sm" wrap>
-            <VFilterDropdownGroup
+            <VFilterBar
+              mode="inline"
               :clear-label="$t('core.common.buttons.reset')"
             >
               <VFilterDropdown
@@ -237,7 +238,7 @@ watch(selectedTagNames, (newVal) => {
                   },
                 ]"
               />
-            </VFilterDropdownGroup>
+            </VFilterBar>
             <div class="flex flex-row gap-2">
               <VButton
                 :label="$t('core.common.buttons.refresh')"

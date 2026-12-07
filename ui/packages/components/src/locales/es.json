@@ -44,6 +44,8 @@
   "filter.clear": "Borrar",
   "filter.open": "Abrir filtro",
   "filter.active_count": "Filtros, {count} activos",
+  "list_toolbar.select_all": "Seleccionar todo",
+  "list_toolbar.refresh": "Actualizar",
   "drawer.label": "Cajón",
   "modal.label": "Diálogo",
   "page_header.actions": "Acciones de la página",

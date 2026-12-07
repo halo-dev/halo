@@ -44,6 +44,8 @@
   "filter.clear": "Clear",
   "filter.open": "Open filter",
   "filter.active_count": "Filters, {count} active",
+  "list_toolbar.select_all": "Select all",
+  "list_toolbar.refresh": "Refresh",
   "drawer.label": "Drawer",
   "modal.label": "Dialog",
   "page_header.actions": "Page actions",
