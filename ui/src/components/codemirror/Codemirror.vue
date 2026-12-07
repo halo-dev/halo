@@ -93,6 +93,7 @@ const createCustomTheme = (height: string) => {
     },
     ".cm-scroller": {
       fontFamily: "var(--ui-font-mono)",
+      fontSize: "var(--ui-control-font-size-md)",
     },
     ".cm-content": {
       caretColor: "var(--ui-color-foreground)",
