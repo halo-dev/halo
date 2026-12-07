@@ -482,7 +482,7 @@ watch(
                   v-model="viewType"
                   :aria-label="$t('core.attachment.filters.view_type.label')"
                   :options="viewTypes"
-                  size="sm"
+                  size="xs"
                 />
                 <VButton
                   :label="$t('core.common.buttons.refresh')"

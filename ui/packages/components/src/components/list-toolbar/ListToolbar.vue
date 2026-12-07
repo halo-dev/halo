@@ -210,10 +210,14 @@ function onSelectAllChange(event: Event) {
           :label="refreshLabelText"
           variant="ghost"
           size="sm"
+          class="group"
           @click="emit('refresh')"
         >
           <template #icon>
-            <IconRefreshLine :class="{ 'animate-spin': refreshing }" />
+            <IconRefreshLine
+              class="text-foreground-secondary group-hover:text-foreground transition-colors"
+              :class="{ 'animate-spin': refreshing }"
+            />
           </template>
         </VButton>
       </slot>
