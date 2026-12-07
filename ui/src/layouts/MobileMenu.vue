@@ -105,7 +105,6 @@ function handleAfterClose() {
       <VMenu
         v-if="searchable"
         :aria-label="$t('core.sidebar.search.placeholder')"
-        class="!pb-1"
       >
         <VMenuItem
           id="global-search"
@@ -117,7 +116,7 @@ function handleAfterClose() {
           </template>
         </VMenuItem>
       </VMenu>
-      <VMenu aria-label="Home" class="!pb-1">
+      <VMenu aria-label="Home">
         <VMenuItem
           id="home"
           :title="$t('core.sidebar.menu.items.home')"
@@ -128,6 +127,7 @@ function handleAfterClose() {
           </template>
         </VMenuItem>
       </VMenu>
+      <hr class="mobile-menu-divider" />
       <RoutesMenu
         aria-label="Main menu"
         :menus="menus"
@@ -199,6 +199,16 @@ function handleAfterClose() {
 
   .drawer-body-content {
     padding: 0;
+
+    > [role="navigation"] {
+      padding-block: 0;
+    }
+  }
+
+  .mobile-menu-divider {
+    margin: 0.5rem 0.75rem;
+    border: 0;
+    border-top: 1px solid var(--ui-color-border);
   }
 
   .drawer-footer {
