@@ -9,7 +9,7 @@ defineProps<ToolboxItemComponentProps>();
     type="button"
     role="menuitem"
     tabindex="-1"
-    class="group hover:bg-surface-muted focus-visible:bg-surface-muted my-1.5 flex w-full cursor-pointer flex-row items-center gap-3 rounded-sm px-1.5 py-1 text-left transition-colors first:mt-0 last:mb-0 focus-visible:outline-hidden"
+    class="group hover:bg-surface-hover focus-visible:bg-surface-hover my-1.5 flex w-full cursor-pointer flex-row items-center gap-3 rounded-sm px-1.5 py-1 text-left transition-colors first:mt-0 last:mb-0 focus-visible:outline-hidden"
     :aria-label="title"
     @click="action?.()"
   >

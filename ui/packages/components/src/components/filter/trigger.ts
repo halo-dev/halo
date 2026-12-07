@@ -25,10 +25,10 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
             : "hover:border-foreground-muted hover:text-foreground",
         ]
       : [
-          "px-[var(--ui-control-padding-x-xs)] active:bg-surface-muted",
+          "px-[var(--ui-control-padding-x-xs)] active:bg-surface-pressed",
           state.open
-            ? "bg-surface-muted"
-            : "hover:bg-surface-muted hover:text-foreground",
+            ? "bg-surface-selected"
+            : "hover:bg-surface-hover hover:text-foreground",
         ],
   ];
 }

@@ -34,12 +34,13 @@ const onlyIcon = computed(() => {
     }"
     type="button"
     :class="[
-      { 'bg-surface-muted !text-foreground': isActive },
+      { 'bg-surface-selected !text-foreground': isActive },
+      { 'hover:bg-surface-hover': !isActive },
       { 'size-control-md': onlyIcon },
       { 'h-control-md gap-1 px-1': !onlyIcon },
     ]"
     :aria-label="title"
-    class="text text-foreground-secondary hover:bg-surface-muted active:!bg-surface-muted inline-flex items-center justify-center rounded-md [&>svg]:size-5"
+    class="text text-foreground-secondary active:!bg-surface-pressed inline-flex items-center justify-center rounded-md [&>svg]:size-5"
   >
     <slot name="icon" />
     <span v-if="text">{{ text }}</span>

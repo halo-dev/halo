@@ -161,7 +161,7 @@ const handleKeydown = (event: KeyboardEvent) => {
     @apply relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out;
 
     &[data-state="unchecked"] {
-      @apply bg-input;
+      @apply bg-surface-fill;
     }
 
     &[data-state="checked"] {

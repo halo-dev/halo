@@ -189,11 +189,11 @@ const icon = computed<{ icon: Raw<Component>; color: string; spin: boolean }>(
 }
 
 .toast-action {
-  @apply text-primary-strong focus-visible:ring-ring rounded-base hover:bg-surface-muted cursor-pointer px-2 py-1 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-hidden;
+  @apply text-primary-strong focus-visible:ring-ring rounded-base hover:bg-surface-hover cursor-pointer px-2 py-1 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-hidden;
 }
 
 .toast-control {
-  @apply focus-visible:ring-ring rounded-base text-foreground-muted hover:bg-surface-muted hover:text-foreground -my-0.5 -mr-1 flex shrink-0 cursor-pointer items-center justify-center p-1 transition-colors focus-visible:ring-2 focus-visible:outline-hidden;
+  @apply focus-visible:ring-ring rounded-base text-foreground-muted hover:bg-surface-hover hover:text-foreground -my-0.5 -mr-1 flex shrink-0 cursor-pointer items-center justify-center p-1 transition-colors focus-visible:ring-2 focus-visible:outline-hidden;
 
   svg {
     @apply h-4 w-4;

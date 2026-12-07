@@ -98,8 +98,11 @@ const handleLinkBubbleButton = () => {
           : i18n.global.t('editor.extensions.link.add_link')
       "
       type="button"
-      class="text-foreground-secondary hover:bg-surface-muted active:!bg-surface-muted focus-visible:ring-ring inline-flex size-8 items-center justify-center rounded-md text-lg focus-visible:ring-2 focus-visible:outline-hidden"
-      :class="{ 'bg-surface-muted !text-foreground': isActive?.({ editor }) }"
+      class="text-foreground-secondary active:!bg-surface-pressed focus-visible:ring-ring inline-flex size-8 items-center justify-center rounded-md text-lg focus-visible:ring-2 focus-visible:outline-hidden"
+      :class="{
+        'bg-surface-selected !text-foreground': isActive?.({ editor }),
+        'hover:bg-surface-hover': !isActive?.({ editor }),
+      }"
       @click="handleLinkBubbleButton"
     >
       <MingcuteLinkLine aria-hidden="true" />

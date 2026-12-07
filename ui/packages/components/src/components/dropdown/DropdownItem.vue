@@ -152,14 +152,14 @@ function onClick(event: MouseEvent) {
   }
 
   &.dropdown-item-wrapper--default {
-    @apply text-foreground-secondary hover:bg-surface-muted hover:text-foreground;
+    @apply text-foreground-secondary hover:bg-surface-hover hover:text-foreground;
 
     &[data-highlighted] {
-      @apply bg-surface-muted text-foreground;
+      @apply bg-surface-hover text-foreground;
     }
 
     &.dropdown-item-wrapper--default--selected {
-      @apply bg-surface-muted text-foreground;
+      @apply bg-surface-selected text-foreground;
     }
   }
 

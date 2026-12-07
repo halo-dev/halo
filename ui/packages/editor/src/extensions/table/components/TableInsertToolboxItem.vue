@@ -67,7 +67,12 @@ onBeforeUnmount(() => {
       ref="trigger"
       type="button"
       role="menuitem"
-      class="group hover:bg-surface-muted focus-visible:bg-surface-muted flex w-full cursor-pointer items-center gap-3 rounded-sm p-1.5 text-left focus-visible:outline-hidden"
+      class="group flex w-full cursor-pointer items-center gap-3 rounded-sm p-1.5 text-left focus-visible:outline-hidden"
+      :class="
+        dropdownShown
+          ? 'bg-surface-selected'
+          : 'hover:bg-surface-hover focus-visible:bg-surface-hover'
+      "
       :aria-label="title"
       :title="title"
       @click.stop
@@ -80,6 +85,7 @@ onBeforeUnmount(() => {
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
         <span
           class="text-foreground-secondary group-hover:text-foreground truncate text-sm group-hover:font-medium"
+          :class="{ 'text-foreground font-medium': dropdownShown }"
           >{{ title }}</span
         >
         <span v-if="description" class="text-foreground-muted text-xs">

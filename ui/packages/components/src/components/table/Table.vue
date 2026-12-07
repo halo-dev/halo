@@ -977,8 +977,8 @@ defineExpose({
               class="group"
               :class="[
                 row.getIsSelected()
-                  ? 'bg-surface-muted'
-                  : 'hover:bg-surface-subtle',
+                  ? 'bg-surface-selected'
+                  : 'hover:bg-surface-hover-subtle',
                 ui.tr,
               ]"
               @click="onRowClick($event, row.original)"
@@ -995,8 +995,8 @@ defineExpose({
                     ? [
                         'sticky z-[1]',
                         row.getIsSelected()
-                          ? 'bg-surface-muted'
-                          : 'bg-surface group-hover:bg-surface-subtle',
+                          ? 'bg-surface-selected'
+                          : 'bg-surface group-hover:bg-surface-hover-subtle',
                       ]
                     : undefined,
                   getPinBorderClass(cell.column),

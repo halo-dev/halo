@@ -21,7 +21,7 @@ const emit = defineEmits<{
       v-if="total > 1"
       type="button"
       :aria-label="$t('core.common.buttons.previous')"
-      class="group focus-visible:ring-ring hover:bg-surface-muted flex h-7 w-7 items-center justify-center rounded-full bg-transparent transition-all duration-200 focus-visible:ring-2 focus-visible:outline-hidden"
+      class="group focus-visible:ring-ring hover:bg-surface-hover flex h-7 w-7 items-center justify-center rounded-full bg-transparent transition-all duration-200 focus-visible:ring-2 focus-visible:outline-hidden"
       @click="emit('prev')"
     >
       <IconArrowLeft
@@ -44,8 +44,7 @@ const emit = defineEmits<{
           class="h-2 w-2 transform rounded-full transition-all duration-200 ease-in-out"
           :class="{
             'bg-primary scale-150': index === i - 1,
-            'bg-border-strong group-hover:bg-foreground-subtle':
-              index !== i - 1,
+            'bg-surface-fill group-hover:bg-primary/30': index !== i - 1,
           }"
         />
       </button>
@@ -55,7 +54,7 @@ const emit = defineEmits<{
       v-if="total > 1"
       type="button"
       :aria-label="$t('core.common.buttons.next')"
-      class="group focus-visible:ring-ring hover:bg-surface-muted flex h-7 w-7 items-center justify-center rounded-full bg-transparent transition-all duration-200 focus-visible:ring-2 focus-visible:outline-hidden"
+      class="group focus-visible:ring-ring hover:bg-surface-hover flex h-7 w-7 items-center justify-center rounded-full bg-transparent transition-all duration-200 focus-visible:ring-2 focus-visible:outline-hidden"
       @click="emit('next')"
     >
       <IconArrowRight

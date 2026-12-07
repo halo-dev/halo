@@ -27,9 +27,10 @@ function getMenuItemLabel(menuItem: MenuItem) {
   <li :id="`menu-item-parent-${menuItem.metadata.name}`">
     <button
       type="button"
-      class="rounded-base hover:bg-surface-muted flex w-full cursor-pointer items-center justify-between p-2 text-left"
+      class="rounded-base flex w-full cursor-pointer items-center justify-between p-2 text-left"
       :class="{
-        'bg-surface-muted': selectedName === menuItem.metadata.name,
+        'bg-surface-selected': selectedName === menuItem.metadata.name,
+        'hover:bg-surface-hover': selectedName !== menuItem.metadata.name,
       }"
       :aria-current="
         selectedName === menuItem.metadata.name ? 'true' : undefined

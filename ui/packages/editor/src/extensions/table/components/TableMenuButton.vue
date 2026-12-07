@@ -87,9 +87,13 @@ const emit = defineEmits<{
   color: var(--ui-color-foreground-muted);
 }
 
-.table-menu-button:hover:not(:disabled),
+.table-menu-button:hover:not(:disabled) {
+  background: var(--ui-color-surface-hover);
+  color: var(--ui-color-foreground);
+}
+
 .table-menu-button-active {
-  background: var(--ui-color-surface-muted);
+  background: var(--ui-color-surface-selected);
   color: var(--ui-color-foreground);
 }
 

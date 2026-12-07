@@ -39,10 +39,12 @@ const onSelect = (childCategory: CategoryTreeNode) => {
   <li role="none">
     <div
       :id="`category-${category.category.metadata.name}`"
-      class="rounded-base hover:bg-surface-muted flex cursor-pointer items-center justify-between p-2"
+      class="rounded-base flex cursor-pointer items-center justify-between p-2"
       :class="{
-        'bg-surface-muted':
+        'bg-surface-selected':
           selectedCategoryName === category.category.metadata.name,
+        'hover:bg-surface-hover':
+          selectedCategoryName !== category.category.metadata.name,
       }"
       :aria-selected="isSelected?.(category) ?? false"
       role="option"

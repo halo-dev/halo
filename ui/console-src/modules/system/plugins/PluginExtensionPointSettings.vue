@@ -104,7 +104,13 @@ watch(
                       ? 'true'
                       : undefined
                   "
-                  class="hover:bg-surface-subtle focus-visible:ring-ring relative flex w-full cursor-pointer flex-col space-y-1.5 px-4 py-2.5 text-left focus-visible:ring-2 focus-visible:outline-hidden"
+                  class="focus-visible:ring-ring relative flex w-full cursor-pointer flex-col space-y-1.5 px-4 py-2.5 text-left focus-visible:ring-2 focus-visible:outline-hidden"
+                  :class="
+                    selectedExtensionPointDefinitionName ===
+                    extensionPointDefinition.metadata.name
+                      ? 'bg-surface-selected'
+                      : 'hover:bg-surface-hover-subtle'
+                  "
                   @click="
                     selectedExtensionPointDefinitionName =
                       extensionPointDefinition.metadata.name

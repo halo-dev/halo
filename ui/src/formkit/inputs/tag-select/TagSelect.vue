@@ -436,10 +436,12 @@ const handleDelete = () => {
             v-for="tag in searchResults"
             :id="tag.metadata.name"
             :key="tag.metadata.name"
-            class="group rounded-base hover:bg-surface-muted flex cursor-pointer items-center justify-between p-2"
+            class="group rounded-base flex cursor-pointer items-center justify-between p-2"
             :class="{
-              'bg-surface-muted':
+              'bg-surface-selected':
                 selectedTag?.metadata.name === tag.metadata.name,
+              'hover:bg-surface-hover':
+                selectedTag?.metadata.name !== tag.metadata.name,
             }"
             :aria-selected="isSelected(tag)"
             role="option"
