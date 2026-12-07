@@ -4,26 +4,28 @@ import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
   IconAddCircle,
-  IconRefreshLine,
   IconUserSettings,
   Toast,
   VButton,
   VCard,
   VEmpty,
   VEntityContainer,
-  VFilterBar,
   VFilterDropdown,
+  VListToolbar,
   VLoading,
   VPageShell,
   VPageHeader,
   VPagination,
+  VSegmentedControl,
   VSpace,
+  type ListToolbarAction,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import { stores, utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
 import { useRouteQuery } from "@vueuse/router";
 import { chunk } from "es-toolkit";
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { rbacAnnotations } from "@/constants/annotations";
 import UserCreationModal from "./components/UserCreationModal.vue";
@@ -32,13 +34,13 @@ import { useFetchRoles } from "./composables/use-role";
 
 const { t } = useI18n();
 
-const checkedAll = ref(false);
 const creationModal = ref<boolean>(false);
 
 const selectedUserNames = ref<string[]>([]);
 const keyword = useRouteQuery<string>("keyword", "");
 
 const { currentUser } = stores.currentUser();
+const canManageUsers = computed(() => utils.permission.has(["*"]));
 
 const ANONYMOUSUSER_NAME = "anonymousUser";
 const DELETEDUSER_NAME = "ghost";
@@ -55,6 +57,29 @@ const selectedRoleValue = useRouteQuery<string | undefined>("role");
 const selectedDisabledValue = useRouteQuery<string | undefined>("disabled");
 const selectedSortValue = useRouteQuery<string | undefined>("sort");
 
+const selectedStatusTab = computed({
+  get: () => {
+    if (selectedDisabledValue.value === "false") {
+      return "active";
+    }
+
+    if (selectedDisabledValue.value === "true") {
+      return "disabled";
+    }
+
+    return "all";
+  },
+  set: (value: string | number) => {
+    if (value === "active") {
+      selectedDisabledValue.value = "false";
+    } else if (value === "disabled") {
+      selectedDisabledValue.value = "true";
+    } else {
+      selectedDisabledValue.value = undefined;
+    }
+  },
+});
+
 watch(
   () => [
     selectedRoleValue.value,
@@ -68,6 +93,19 @@ watch(
 );
 
 const total = ref(0);
+
+function buildUserFieldSelector(disabled?: string) {
+  const fieldSelector = [
+    `name!=${ANONYMOUSUSER_NAME}`,
+    `name!=${DELETEDUSER_NAME}`,
+  ];
+
+  if (disabled === "true" || disabled === "false") {
+    fieldSelector.push(`spec.disabled=${disabled}`);
+  }
+
+  return fieldSelector;
+}
 
 const {
   data: users,
@@ -85,22 +123,11 @@ const {
     selectedDisabledValue,
   ],
   queryFn: async () => {
-    const fieldSelector = [
-      `name!=${ANONYMOUSUSER_NAME}`,
-      `name!=${DELETEDUSER_NAME}`,
-    ];
-    if (
-      selectedDisabledValue.value === "true" ||
-      selectedDisabledValue.value === "false"
-    ) {
-      fieldSelector.push(`spec.disabled=${selectedDisabledValue.value}`);
-    }
-
     const { data } = await consoleApiClient.user.listUsers({
       page: page.value,
       size: size.value,
       keyword: keyword.value,
-      fieldSelector,
+      fieldSelector: buildUserFieldSelector(selectedDisabledValue.value),
       sort: [selectedSortValue.value].filter(Boolean) as string[],
       role: selectedRoleValue.value,
     });
@@ -118,6 +145,91 @@ const {
   },
 });
 
+interface UserStatusCounts {
+  all: number;
+  active: number;
+  disabled: number;
+}
+
+const {
+  data: statusCounts,
+  isFetching: isFetchingStatusCounts,
+  refetch: refetchStatusCounts,
+} = useQuery<UserStatusCounts>({
+  queryKey: ["users", "status-counts", selectedRoleValue, keyword],
+  queryFn: async () => {
+    const countByStatus = async (disabled?: string) => {
+      const { data } = await consoleApiClient.user.listUsers({
+        page: 1,
+        size: 1,
+        keyword: keyword.value,
+        fieldSelector: buildUserFieldSelector(disabled),
+        role: selectedRoleValue.value,
+      });
+
+      return data.total;
+    };
+
+    const [all, active, disabled] = await Promise.all([
+      countByStatus(),
+      countByStatus("false"),
+      countByStatus("true"),
+    ]);
+
+    return {
+      all,
+      active,
+      disabled,
+    };
+  },
+  staleTime: 30_000,
+});
+
+const statusTabItems = computed<SegmentedControlOption<string>[]>(() => [
+  {
+    label: t("core.common.filters.item_labels.all"),
+    value: "all",
+    badge: statusCounts.value?.all,
+  },
+  {
+    label: t("core.user.filters.status.items.normal"),
+    value: "active",
+    badge: statusCounts.value?.active,
+  },
+  {
+    label: t("core.user.fields.disabled"),
+    value: "disabled",
+    badge: statusCounts.value?.disabled,
+  },
+]);
+
+const selectableUserCount = computed(
+  () =>
+    users.value?.filter(
+      (user) => user.user.metadata.name !== currentUser?.user.metadata.name
+    ).length || 0
+);
+
+function refreshList() {
+  return Promise.all([refetch(), refetchStatusCounts()]);
+}
+
+const hasActiveFilters = computed(
+  () =>
+    !!selectedRoleValue.value ||
+    selectedDisabledValue.value === "true" ||
+    selectedDisabledValue.value === "false" ||
+    !!selectedSortValue.value ||
+    !!keyword.value.trim()
+);
+
+function resetAllFilters() {
+  selectedRoleValue.value = undefined;
+  selectedDisabledValue.value = undefined;
+  selectedSortValue.value = undefined;
+  keyword.value = "";
+}
+
 const handleDeleteInBatch = async () => {
   Dialog.warning({
     title: t("core.user.operations.delete_in_batch.title"),
@@ -134,8 +246,8 @@ const handleDeleteInBatch = async () => {
           });
         })
       );
-      await refetch();
-      selectedUserNames.value.length = 0;
+      await refreshList();
+      selectedUserNames.value = [];
       Toast.success(t("core.common.toast.delete_success"));
     },
   });
@@ -180,31 +292,20 @@ function handleEnableOrDisableInBatch(operation: "enable" | "disable") {
         await Promise.all(chunk.map((name) => operationConfig.request(name)));
       }
 
-      await refetch();
+      await refreshList();
 
-      selectedUserNames.value.length = 0;
-      checkedAll.value = false;
+      selectedUserNames.value = [];
 
       Toast.success(operationConfig.message);
     },
   });
 }
 
-watch(selectedUserNames, (newValue) => {
-  checkedAll.value =
-    newValue.length ===
-    users.value?.filter(
-      (user) => user.user.metadata.name !== currentUser?.user.metadata.name
-    ).length;
-});
-
 const checkSelection = (user: User) => {
   return selectedUserNames.value.includes(user.metadata.name);
 };
 
-const handleCheckAllChange = (e: Event) => {
-  const { checked } = e.target as HTMLInputElement;
-
+const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedUserNames.value =
       users.value
@@ -215,9 +316,29 @@ const handleCheckAllChange = (e: Event) => {
           return user.user.metadata.name;
         }) || [];
   } else {
-    selectedUserNames.value.length = 0;
+    selectedUserNames.value = [];
   }
 };
+
+const batchActions = computed<ListToolbarAction[]>(() =>
+  canManageUsers.value
+    ? [
+        {
+          label: t("core.common.buttons.disable"),
+          onClick: () => handleEnableOrDisableInBatch("disable"),
+        },
+        {
+          label: t("core.common.buttons.enable"),
+          onClick: () => handleEnableOrDisableInBatch("enable"),
+        },
+        {
+          label: t("core.common.buttons.delete"),
+          color: "danger",
+          onClick: handleDeleteInBatch,
+        },
+      ]
+    : []
+);
 
 // Route query action
 const routeQueryAction = useRouteQuery<string | undefined>("action");
@@ -257,47 +378,30 @@ function onCreationModalClose() {
       </VPageHeader>
     </template>
 
-    <VCard flush>
-      <template #toolbar>
-        <div
-          class="relative flex flex-col flex-wrap items-start gap-4 sm:flex-row sm:items-center"
-        >
-          <div v-permission="['*']" class="hidden items-center sm:flex">
-            <input
-              v-model="checkedAll"
-              type="checkbox"
-              @change="handleCheckAllChange"
-            />
-          </div>
-          <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput v-if="!selectedUserNames.length" v-model="keyword" />
-            <VSpace v-else>
-              <VButton
-                v-permission="['*']"
-                @click="handleEnableOrDisableInBatch('disable')"
-              >
-                {{ $t("core.common.buttons.disable") }}
-              </VButton>
-              <VButton
-                v-permission="['*']"
-                @click="handleEnableOrDisableInBatch('enable')"
-              >
-                {{ $t("core.common.buttons.enable") }}
-              </VButton>
-              <VButton
-                v-permission="['*']"
-                color="danger"
-                @click="handleDeleteInBatch"
-              >
-                {{ $t("core.common.buttons.delete") }}
-              </VButton>
-            </VSpace>
-          </div>
-          <VSpace spacing="sm" wrap>
-            <VFilterBar
-              mode="inline"
-              :clear-label="$t('core.common.buttons.reset')"
-            >
+    <div class="flex flex-col gap-4">
+      <div class="overflow-x-auto">
+        <VSegmentedControl
+          v-model="selectedStatusTab"
+          :aria-label="$t('core.common.filters.labels.status')"
+          :options="statusTabItems"
+        />
+      </div>
+      <VCard flush>
+        <template #toolbar>
+          <VListToolbar
+            :selectable="canManageUsers"
+            :selected-count="selectedUserNames.length"
+            :item-count="selectableUserCount"
+            :refreshing="isFetching || isFetchingStatusCounts"
+            :batch-actions="batchActions"
+            @select-all-change="handleSelectAllChange"
+            @clear-filters="resetAllFilters"
+            @refresh="refreshList"
+          >
+            <template #search>
+              <SearchInput v-model="keyword" />
+            </template>
+            <template #filters>
               <VFilterDropdown
                 v-if="utils.permission.has(['system:roles:view'])"
                 v-model="selectedRoleValue"
@@ -321,22 +425,6 @@ function onCreationModalClose() {
                 "
               />
               <VFilterDropdown
-                v-model="selectedDisabledValue"
-                :label="$t('core.common.filters.labels.status')"
-                show-clear-option
-                :clear-label="t('core.common.filters.item_labels.all')"
-                :options="[
-                  {
-                    label: t('core.user.filters.status.items.normal'),
-                    value: 'false',
-                  },
-                  {
-                    label: t('core.user.fields.disabled'),
-                    value: 'true',
-                  },
-                ]"
-              />
-              <VFilterDropdown
                 v-model="selectedSortValue"
                 :label="$t('core.common.filters.labels.sort')"
                 show-clear-option
@@ -352,81 +440,86 @@ function onCreationModalClose() {
                   },
                 ]"
               />
-            </VFilterBar>
-            <div class="flex flex-row gap-2">
-              <VButton
-                :label="$t('core.common.buttons.refresh')"
-                variant="ghost"
-                size="sm"
-                @click="refetch()"
-              >
-                <template #icon>
-                  <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
-                </template>
-              </VButton>
-            </div>
-          </VSpace>
-        </div>
-      </template>
-
-      <VLoading v-if="isLoading" />
-
-      <Transition v-else-if="!users?.length" appear name="fade">
-        <VEmpty
-          :message="$t('core.user.empty.message')"
-          :title="$t('core.user.empty.title')"
-        >
-          <template #actions>
-            <VSpace>
-              <VButton
-                v-permission="['system:users:manage']"
-                color="primary"
-                @click="creationModal = true"
-              >
-                <template #icon>
-                  <IconAddCircle />
-                </template>
-                {{ $t("core.common.buttons.new") }}
-              </VButton>
-              <VButton @click="refetch()">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
-            </VSpace>
-          </template>
-        </VEmpty>
-      </Transition>
-
-      <Transition v-else appear name="fade">
-        <VEntityContainer>
-          <UserListItem
-            v-for="user in users"
-            :key="user.user.metadata.name"
-            :user="user"
-            :is-selected="checkSelection(user.user)"
-          >
-            <template v-if="utils.permission.has(['*'])" #checkbox>
-              <input
-                v-model="selectedUserNames"
-                :value="user.user.metadata.name"
-                name="user-checkbox"
-                type="checkbox"
-                :disabled="
-                  user.user.metadata.name === currentUser?.user.metadata.name
-                "
-              />
             </template>
-          </UserListItem>
-        </VEntityContainer>
-      </Transition>
+          </VListToolbar>
+        </template>
 
-      <template #footer>
-        <VPagination
-          v-model:page="page"
-          v-model:size="size"
-          :total="total"
-          :size-options="[20, 30, 50, 100]"
-        />
-      </template>
-    </VCard>
+        <VLoading v-if="isLoading" />
+
+        <Transition v-else-if="!users?.length" appear name="fade">
+          <VEmpty
+            :message="
+              hasActiveFilters
+                ? $t('core.user.empty.filtered.message')
+                : $t('core.user.empty.message')
+            "
+            :title="
+              hasActiveFilters
+                ? $t('core.user.empty.filtered.title')
+                : $t('core.user.empty.title')
+            "
+          >
+            <template #actions>
+              <VSpace>
+                <VButton
+                  v-if="hasActiveFilters"
+                  color="primary"
+                  @click="resetAllFilters"
+                >
+                  {{ $t("core.user.empty.clear_filters") }}
+                </VButton>
+                <template v-else>
+                  <VButton
+                    v-permission="['system:users:manage']"
+                    color="primary"
+                    @click="creationModal = true"
+                  >
+                    <template #icon>
+                      <IconAddCircle />
+                    </template>
+                    {{ $t("core.common.buttons.new") }}
+                  </VButton>
+                  <VButton @click="refreshList">
+                    {{ $t("core.common.buttons.refresh") }}
+                  </VButton>
+                </template>
+              </VSpace>
+            </template>
+          </VEmpty>
+        </Transition>
+
+        <Transition v-else appear name="fade">
+          <VEntityContainer>
+            <UserListItem
+              v-for="user in users"
+              :key="user.user.metadata.name"
+              :user="user"
+              :is-selected="checkSelection(user.user)"
+            >
+              <template v-if="canManageUsers" #checkbox>
+                <input
+                  v-model="selectedUserNames"
+                  :value="user.user.metadata.name"
+                  name="user-checkbox"
+                  type="checkbox"
+                  :disabled="
+                    user.user.metadata.name === currentUser?.user.metadata.name
+                  "
+                />
+              </template>
+            </UserListItem>
+          </VEntityContainer>
+        </Transition>
+
+        <template #footer>
+          <VPagination
+            v-model:page="page"
+            v-model:size="size"
+            :total="total"
+            :size-options="[20, 30, 50, 100]"
+          />
+        </template>
+      </VCard>
+    </div>
   </VPageShell>
 </template>
