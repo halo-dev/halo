@@ -8,6 +8,7 @@ import {
   IconFolder,
   IconGrid,
   IconList,
+  IconMore,
   IconRefreshLine,
   IconUpload,
   Toast,
@@ -18,7 +19,7 @@ import {
   VEmpty,
   VEntityContainer,
   VFilterDropdown,
-  VFilterDropdownGroup,
+  VListToolbar,
   VLoading,
   VPageShell,
   VPageHeader,
@@ -27,6 +28,7 @@ import {
   VSpace,
   type SegmentedControlOption,
 } from "@halo-dev/components";
+import { utils } from "@halo-dev/ui-shared";
 import { useLocalStorage } from "@vueuse/core";
 import { useRouteQuery } from "@vueuse/router";
 import type { Ref } from "vue";
@@ -84,7 +86,6 @@ const {
   attachments,
   selectedAttachment,
   selectedAttachmentNames,
-  checkedAll,
   isLoading,
   isFetching,
   total,
@@ -113,6 +114,27 @@ const {
 });
 
 provide<Ref<Set<string>>>("selectedAttachmentNames", selectedAttachmentNames);
+
+const canManageAttachments = computed(() =>
+  utils.permission.has(["system:attachments:manage"])
+);
+
+const hasActiveFilters = computed(
+  () =>
+    !!selectedPolicy.value ||
+    !!selectedAccepts.value ||
+    !!selectedUser.value ||
+    !!selectedSort.value ||
+    !!keyword.value.trim()
+);
+
+function resetAllFilters() {
+  selectedPolicy.value = undefined;
+  selectedAccepts.value = undefined;
+  selectedUser.value = undefined;
+  selectedSort.value = undefined;
+  keyword.value = "";
+}
 
 const handleMove = async (group: Group) => {
   try {
@@ -153,11 +175,6 @@ const handleClickItem = (attachment: Attachment) => {
   selectedAttachment.value = attachment;
   selectedAttachmentNames.value.clear();
   detailVisible.value = true;
-};
-
-const handleCheckAllChange = (e: Event) => {
-  const { checked } = e.target as HTMLInputElement;
-  handleCheckAll(checked);
 };
 
 const onDetailModalClose = () => {
@@ -286,162 +303,199 @@ watch(
       <div class="w-full">
         <VCard :flush="viewType === 'list'">
           <template #toolbar>
-            <div
-              class="relative flex flex-col flex-wrap items-start gap-4 sm:flex-row sm:items-center"
+            <VListToolbar
+              :selectable="canManageAttachments"
+              :selected-count="selectedAttachmentNames.size"
+              :item-count="attachments?.length || 0"
+              :refreshing="isFetching"
+              :select-all-label="
+                $t('core.attachment.select_modal.operations.select_page.button')
+              "
+              @select-all-change="handleCheckAll"
+              @clear-filters="resetAllFilters"
             >
-              <div
-                v-permission="['system:attachments:manage']"
-                class="hidden items-center sm:flex"
-              >
-                <input
-                  v-model="checkedAll"
-                  type="checkbox"
-                  @change="handleCheckAllChange"
-                />
-              </div>
-              <div class="flex w-full flex-1 items-center sm:w-auto">
-                <SearchInput
-                  v-if="!selectedAttachmentNames.size"
-                  v-model="keyword"
-                />
-                <VSpace v-else>
-                  <VButton color="danger" @click="handleDeleteInBatch">
-                    {{ $t("core.common.buttons.delete") }}
-                  </VButton>
-                  <VButton @click="selectedAttachmentNames.clear()">
-                    {{ $t("core.attachment.operations.deselect_items.button") }}
-                  </VButton>
-                  <VDropdown v-if="groups?.length">
-                    <VButton>
-                      {{ $t("core.attachment.operations.move.button") }}
+              <template #search>
+                <SearchInput v-model="keyword" />
+              </template>
+              <template #batchActions>
+                <div class="flex min-w-0 items-center">
+                  <div class="hidden items-center gap-2 xl:flex">
+                    <VButton color="danger" @click="handleDeleteInBatch">
+                      {{ $t("core.common.buttons.delete") }}
                     </VButton>
-                    <template #popper>
-                      <VDropdownItem
-                        v-for="group in groups"
-                        :key="group.metadata.name"
-                        @click="handleMove(group)"
+                    <VButton @click="selectedAttachmentNames.clear()">
+                      {{
+                        $t("core.attachment.operations.deselect_items.button")
+                      }}
+                    </VButton>
+                    <VDropdown v-if="groups?.length">
+                      <VButton>
+                        {{ $t("core.attachment.operations.move.button") }}
+                      </VButton>
+                      <template #popper>
+                        <VDropdownItem
+                          v-for="group in groups"
+                          :key="group.metadata.name"
+                          @click="handleMove(group)"
+                        >
+                          {{ group.spec.displayName }}
+                        </VDropdownItem>
+                      </template>
+                    </VDropdown>
+                  </div>
+                  <div class="xl:hidden">
+                    <VDropdown placement="bottom-start" :distance="4">
+                      <VButton
+                        :label="$t('core.common.buttons.more')"
+                        variant="ghost"
+                        size="sm"
+                        shape="circle"
                       >
-                        {{ group.spec.displayName }}
-                      </VDropdownItem>
-                    </template>
-                  </VDropdown>
-                </VSpace>
-              </div>
-              <VSpace spacing="sm" wrap>
-                <VFilterDropdownGroup
-                  :clear-label="$t('core.common.buttons.reset')"
-                  :has-external-filters="!!selectedUser"
-                  @clear="selectedUser = undefined"
-                >
-                  <VFilterDropdown
-                    v-model="selectedPolicy"
-                    :label="$t('core.attachment.filters.storage_policy.label')"
-                    show-clear-option
-                    :clear-label="t('core.common.filters.item_labels.all')"
-                    :options="
-                      policies?.map((policy) => {
-                        return {
-                          label: policy.spec.displayName,
-                          value: policy.metadata.name,
-                        };
-                      }) || []
-                    "
+                        <template #icon>
+                          <IconMore />
+                        </template>
+                      </VButton>
+                      <template #popper>
+                        <VDropdownItem
+                          type="danger"
+                          @click="handleDeleteInBatch"
+                        >
+                          {{ $t("core.common.buttons.delete") }}
+                        </VDropdownItem>
+                        <VDropdownItem @click="selectedAttachmentNames.clear()">
+                          {{
+                            $t(
+                              "core.attachment.operations.deselect_items.button"
+                            )
+                          }}
+                        </VDropdownItem>
+                        <VDropdown v-if="groups?.length">
+                          <VDropdownItem>
+                            {{ $t("core.attachment.operations.move.button") }}
+                            <template #suffix-icon>
+                              <IconArrowRight />
+                            </template>
+                          </VDropdownItem>
+                          <template #popper>
+                            <VDropdownItem
+                              v-for="group in groups"
+                              :key="group.metadata.name"
+                              @click="handleMove(group)"
+                            >
+                              {{ group.spec.displayName }}
+                            </VDropdownItem>
+                          </template>
+                        </VDropdown>
+                      </template>
+                    </VDropdown>
+                  </div>
+                </div>
+              </template>
+              <template #filters>
+                <VFilterDropdown
+                  v-model="selectedPolicy"
+                  :label="$t('core.attachment.filters.storage_policy.label')"
+                  show-clear-option
+                  :clear-label="t('core.common.filters.item_labels.all')"
+                  :options="
+                    policies?.map((policy) => {
+                      return {
+                        label: policy.spec.displayName,
+                        value: policy.metadata.name,
+                      };
+                    }) || []
+                  "
+                />
+                <VFilterDropdown
+                  v-model="selectedAccepts"
+                  :label="$t('core.attachment.filters.accept.label')"
+                  show-clear-option
+                  :clear-label="t('core.common.filters.item_labels.all')"
+                  :options="[
+                    {
+                      label: t('core.attachment.filters.accept.items.image'),
+                      value: 'image/*',
+                    },
+                    {
+                      label: t('core.attachment.filters.accept.items.audio'),
+                      value: 'audio/*',
+                    },
+                    {
+                      label: t('core.attachment.filters.accept.items.video'),
+                      value: 'video/*',
+                    },
+                    {
+                      label: t('core.attachment.filters.accept.items.file'),
+                      value: 'text/*,application/*',
+                    },
+                  ]"
+                />
+                <HasPermission :permissions="['system:users:view']">
+                  <UserFilterDropdown
+                    v-model="selectedUser"
+                    :label="$t('core.attachment.filters.owner.label')"
                   />
-                  <VFilterDropdown
-                    v-model="selectedAccepts"
-                    :label="$t('core.attachment.filters.accept.label')"
-                    show-clear-option
-                    :clear-label="t('core.common.filters.item_labels.all')"
-                    :options="[
-                      {
-                        label: t('core.attachment.filters.accept.items.image'),
-                        value: 'image/*',
-                      },
-                      {
-                        label: t('core.attachment.filters.accept.items.audio'),
-                        value: 'audio/*',
-                      },
-                      {
-                        label: t('core.attachment.filters.accept.items.video'),
-                        value: 'video/*',
-                      },
-                      {
-                        label: t('core.attachment.filters.accept.items.file'),
-                        value: 'text/*,application/*',
-                      },
-                    ]"
-                  />
-                  <HasPermission :permissions="['system:users:view']">
-                    <UserFilterDropdown
-                      v-model="selectedUser"
-                      :label="$t('core.attachment.filters.owner.label')"
-                    />
-                  </HasPermission>
-                  <VFilterDropdown
-                    v-model="selectedSort"
-                    :label="$t('core.common.filters.labels.sort')"
-                    show-clear-option
-                    :clear-label="t('core.common.filters.item_labels.default')"
-                    :options="[
-                      {
-                        label: t(
-                          'core.attachment.filters.sort.items.create_time_desc'
-                        ),
-                        value: 'metadata.creationTimestamp,desc',
-                      },
-                      {
-                        label: t(
-                          'core.attachment.filters.sort.items.create_time_asc'
-                        ),
-                        value: 'metadata.creationTimestamp,asc',
-                      },
-                      {
-                        label: t(
-                          'core.attachment.filters.sort.items.display_name_desc'
-                        ),
-                        value: 'spec.displayName,desc',
-                      },
-                      {
-                        label: t(
-                          'core.attachment.filters.sort.items.display_name_asc'
-                        ),
-                        value: 'spec.displayName,asc',
-                      },
-                      {
-                        label: t(
-                          'core.attachment.filters.sort.items.size_desc'
-                        ),
-                        value: 'spec.size,desc',
-                      },
-                      {
-                        label: t('core.attachment.filters.sort.items.size_asc'),
-                        value: 'spec.size,asc',
-                      },
-                    ]"
-                  />
-                </VFilterDropdownGroup>
+                </HasPermission>
+                <VFilterDropdown
+                  v-model="selectedSort"
+                  :label="$t('core.common.filters.labels.sort')"
+                  show-clear-option
+                  :clear-label="t('core.common.filters.item_labels.default')"
+                  :options="[
+                    {
+                      label: t(
+                        'core.attachment.filters.sort.items.create_time_desc'
+                      ),
+                      value: 'metadata.creationTimestamp,desc',
+                    },
+                    {
+                      label: t(
+                        'core.attachment.filters.sort.items.create_time_asc'
+                      ),
+                      value: 'metadata.creationTimestamp,asc',
+                    },
+                    {
+                      label: t(
+                        'core.attachment.filters.sort.items.display_name_desc'
+                      ),
+                      value: 'spec.displayName,desc',
+                    },
+                    {
+                      label: t(
+                        'core.attachment.filters.sort.items.display_name_asc'
+                      ),
+                      value: 'spec.displayName,asc',
+                    },
+                    {
+                      label: t('core.attachment.filters.sort.items.size_desc'),
+                      value: 'spec.size,desc',
+                    },
+                    {
+                      label: t('core.attachment.filters.sort.items.size_asc'),
+                      value: 'spec.size,asc',
+                    },
+                  ]"
+                />
+              </template>
+              <template #actions>
                 <VSegmentedControl
                   v-model="viewType"
                   :aria-label="$t('core.attachment.filters.view_type.label')"
                   :options="viewTypes"
-                  size="sm"
+                  size="xs"
                 />
-                <div class="flex flex-row gap-2">
-                  <VButton
-                    :label="$t('core.common.buttons.refresh')"
-                    variant="ghost"
-                    size="sm"
-                    @click="handleFetchAttachments()"
-                  >
-                    <template #icon>
-                      <IconRefreshLine
-                        :class="{ 'animate-spin': isFetching }"
-                      />
-                    </template>
-                  </VButton>
-                </div>
-              </VSpace>
-            </div>
+                <VButton
+                  :label="$t('core.common.buttons.refresh')"
+                  variant="ghost"
+                  size="sm"
+                  @click="handleFetchAttachments()"
+                >
+                  <template #icon>
+                    <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
+                  </template>
+                </VButton>
+              </template>
+            </VListToolbar>
           </template>
 
           <div :style="`${viewType === 'list' ? 'padding:12px 16px 0' : ''}`">
@@ -452,24 +506,41 @@ watch(
 
           <Transition v-else-if="!attachments?.length" appear name="fade">
             <VEmpty
-              :message="$t('core.attachment.empty.message')"
-              :title="$t('core.attachment.empty.title')"
+              :message="
+                hasActiveFilters
+                  ? $t('core.attachment.empty.filtered.message')
+                  : $t('core.attachment.empty.message')
+              "
+              :title="
+                hasActiveFilters
+                  ? $t('core.attachment.empty.filtered.title')
+                  : $t('core.attachment.empty.title')
+              "
             >
               <template #actions>
                 <VSpace>
                   <VButton
-                    v-permission="['system:attachments:manage']"
+                    v-if="hasActiveFilters"
                     color="primary"
-                    @click="uploadVisible = true"
+                    @click="resetAllFilters"
                   >
-                    <template #icon>
-                      <IconUpload />
-                    </template>
-                    {{ $t("core.attachment.empty.actions.upload") }}
+                    {{ $t("core.attachment.empty.clear_filters") }}
                   </VButton>
-                  <VButton @click="handleFetchAttachments">
-                    {{ $t("core.common.buttons.refresh") }}
-                  </VButton>
+                  <template v-else>
+                    <VButton
+                      v-permission="['system:attachments:manage']"
+                      color="primary"
+                      @click="uploadVisible = true"
+                    >
+                      <template #icon>
+                        <IconUpload />
+                      </template>
+                      {{ $t("core.attachment.empty.actions.upload") }}
+                    </VButton>
+                    <VButton @click="handleFetchAttachments">
+                      {{ $t("core.common.buttons.refresh") }}
+                    </VButton>
+                  </template>
                 </VSpace>
               </template>
             </VEmpty>

@@ -162,12 +162,13 @@ const onEditingModalClose = () => {
 
 <template>
   <div
-    class="border-border bg-surface inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-gray-50 hover:shadow-xs"
-    :class="{ '!bg-gray-100 shadow-xs': isSelected }"
+    class="border-border bg-surface text-foreground hover:bg-surface-hover-subtle inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium hover:shadow-xs"
+    :class="{ '!bg-surface-selected shadow-xs': isSelected }"
   >
     <button
       type="button"
-      class="inline-flex min-w-0 flex-1 items-center gap-2 text-left"
+      :aria-pressed="group ? isSelected : undefined"
+      class="focus-visible:ring-ring inline-flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left focus-visible:ring-2 focus-visible:outline-hidden"
     >
       <span class="inline-flex w-full flex-1 gap-x-2 text-left break-all">
         <slot name="text">
@@ -190,7 +191,7 @@ const onEditingModalClose = () => {
           <button
             type="button"
             :aria-label="$t('core.common.buttons.more')"
-            class="inline-flex items-center justify-center rounded-md p-1 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+            class="text-foreground-muted hover:bg-surface-hover hover:text-foreground inline-flex items-center justify-center rounded-md p-1 transition-colors"
             @click.stop
           >
             <IconMore />

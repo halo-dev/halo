@@ -121,16 +121,16 @@ const handleUpdateRole = async () => {
       </template>
       <div v-if="tabActiveId === 'detail'">
         <div class="px-4 py-4 sm:px-6">
-          <h3 class="text-lg leading-6 font-medium text-gray-900">
+          <h3 class="text-foreground text-lg leading-6 font-medium">
             {{ $t("core.role.detail.header.title") }}
           </h3>
           <p
-            class="mt-1 flex max-w-2xl items-center gap-2 text-sm text-gray-500"
+            class="text-foreground-muted mt-1 flex max-w-2xl items-center gap-2 text-sm"
           >
             <span>{{ getRoleCountText }}</span>
           </p>
         </div>
-        <div class="border-t border-gray-200">
+        <div class="border-border border-t">
           <VDescription>
             <VDescriptionItem
               :label="$t('core.role.detail.fields.display_name')"
@@ -177,13 +177,13 @@ const handleUpdateRole = async () => {
         </div>
 
         <div>
-          <dl class="divide-y divide-gray-100">
+          <dl class="divide-border divide-y">
             <div
               v-for="(group, index) in roleTemplateGroups"
               :key="index"
-              class="bg-surface px-4 py-5 hover:bg-gray-50 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
+              class="bg-surface hover:bg-surface-hover-subtle px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
             >
-              <dt class="text-sm font-medium text-gray-900">
+              <dt class="text-foreground text-sm font-medium">
                 <div>
                   {{ $t(`core.rbac.${group.module}`, group.module as string) }}
                 </div>
@@ -192,7 +192,7 @@ const handleUpdateRole = async () => {
                     group.roles.length &&
                     group.roles[0].metadata.labels?.[pluginLabels.NAME]
                   "
-                  class="mt-3 text-xs text-gray-500"
+                  class="text-foreground-muted mt-3 text-xs"
                 >
                   <i18n-t
                     keypath="core.role.common.text.provided_by_plugin"
@@ -208,7 +208,7 @@ const handleUpdateRole = async () => {
                             ],
                           },
                         }"
-                        class="hover:text-blue-600"
+                        class="hover:text-primary-strong"
                       >
                         {{
                           group.roles[0].metadata.labels?.[pluginLabels.NAME]
@@ -218,7 +218,7 @@ const handleUpdateRole = async () => {
                   </i18n-t>
                 </div>
               </dt>
-              <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+              <dd class="text-foreground mt-1 text-sm sm:col-span-2 sm:mt-0">
                 <ul class="space-y-2">
                   <li v-for="role in group.roles" :key="role.metadata.name">
                     <label
@@ -234,7 +234,7 @@ const handleUpdateRole = async () => {
                       />
                       <input v-else type="checkbox" checked disabled />
                       <div class="flex flex-1 flex-col gap-y-3">
-                        <span class="font-medium text-gray-900">
+                        <span class="text-foreground font-medium">
                           {{
                             $t(
                               `core.rbac.${
@@ -254,7 +254,7 @@ const handleUpdateRole = async () => {
                               rbacAnnotations.DEPENDENCIES
                             ]
                           "
-                          class="text-xs text-gray-400"
+                          class="text-foreground-subtle text-xs"
                         >
                           {{
                             $t("core.role.common.text.dependent_on", {

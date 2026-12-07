@@ -38,6 +38,27 @@
   --ui-color-surface-muted: oklch(
     0.967 calc(0.0029 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
   );
+  --ui-color-surface-hover-subtle: oklch(
+    0.9846 calc(0.0017 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
+  --ui-color-surface-hover: oklch(
+    0.967 calc(0.0029 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
+  --ui-color-surface-hover-strong: oklch(
+    0.9276 calc(0.0058 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
+  --ui-color-surface-fill: oklch(
+    0.8717 calc(0.0093 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
+  --ui-color-surface-selected: oklch(
+    0.9473 calc(0.0044 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
+  --ui-color-surface-pressed: oklch(
+    0.9276 calc(0.0058 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
+  --ui-color-surface-pressed-strong: oklch(
+    0.8717 calc(0.0093 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
   --ui-color-surface-elevated: oklch(1 0 0);
   --ui-color-overlay: oklch(
     0.2077 calc(0.0398 * var(--ui-neutral-chroma)) var(--ui-neutral-hue) / 0.55
@@ -101,14 +122,18 @@
 
   --ui-color-mix: oklch(0 0 0);
 
-  --ui-radius: 4px;
-  --ui-radius-xs: calc(var(--ui-radius) * 0.5);
-  --ui-radius-sm: var(--ui-radius);
-  --ui-radius-md: calc(var(--ui-radius) * 1.5);
-  --ui-radius-lg: calc(var(--ui-radius) * 2);
-  --ui-radius-xl: calc(var(--ui-radius) * 3);
-  --ui-radius-2xl: calc(var(--ui-radius) * 4);
-  --ui-radius-3xl: calc(var(--ui-radius) * 6);
+  /*
+   * `--ui-radius` is the default corner radius. The scale is derived from
+   * it with fixed ratios; at the 6px default this yields 2/4/6/8/12/16/24.
+   */
+  --ui-radius: 6px;
+  --ui-radius-xs: calc(var(--ui-radius) / 3);
+  --ui-radius-sm: calc(var(--ui-radius) / 3 * 2);
+  --ui-radius-md: var(--ui-radius);
+  --ui-radius-lg: calc(var(--ui-radius) / 3 * 4);
+  --ui-radius-xl: calc(var(--ui-radius) * 2);
+  --ui-radius-2xl: calc(var(--ui-radius) / 3 * 8);
+  --ui-radius-3xl: calc(var(--ui-radius) * 4);
 
   /*
    * Control sizing follows Nuxt UI's five-step scale. Controls share the
@@ -226,6 +251,27 @@
   --ui-color-surface-muted: oklch(
     0.2781 calc(0.0296 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
   );
+  --ui-color-surface-hover-subtle: oklch(
+    0.2449 calc(0.0388 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
+  --ui-color-surface-hover: oklch(
+    0.2781 calc(0.0296 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
+  --ui-color-surface-hover-strong: oklch(
+    0.3309 calc(0.0354 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
+  --ui-color-surface-fill: oklch(
+    0.411 calc(0.0386 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
+  --ui-color-surface-selected: oklch(
+    0.3045 calc(0.0325 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
+  --ui-color-surface-pressed: oklch(
+    0.3309 calc(0.0354 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
+  --ui-color-surface-pressed-strong: oklch(
+    0.411 calc(0.0386 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
+  );
   --ui-color-surface-elevated: oklch(
     0.2449 calc(0.0388 * var(--ui-neutral-chroma)) var(--ui-neutral-hue)
   );
@@ -315,6 +361,11 @@
   --ui-color-primary-soft: color-mix(
     in oklab,
     var(--ui-color-primary) 12%,
+    transparent
+  );
+  --ui-color-selection-background: color-mix(
+    in oklab,
+    var(--ui-color-primary) 30%,
     transparent
   );
   --ui-color-primary-strong: color-mix(
@@ -457,7 +508,7 @@
 
 ::selection {
   color: var(--ui-color-foreground);
-  background-color: var(--ui-color-primary-soft);
+  background-color: var(--ui-color-selection-background);
 }
 
 :root {

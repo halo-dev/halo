@@ -9,7 +9,6 @@ import {
   Dialog,
   IconAddCircle,
   IconDeleteBin,
-  IconRefreshLine,
   Toast,
   VButton,
   VCard,
@@ -18,24 +17,28 @@ import {
   VEntity,
   VEntityContainer,
   VEntityField,
+  VListToolbar,
   VLoading,
   VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
   VStatusDot,
+  type ListToolbarAction,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import PostContributorList from "@/components/user/PostContributorList.vue";
 
 const { t } = useI18n();
 
 const selectedPageNames = ref<string[]>([]);
-const checkedAll = ref(false);
 const keyword = ref("");
+const canManageSinglePages = computed(() =>
+  utils.permission.has(["system:singlepages:manage"])
+);
 
 const page = ref(1);
 const size = ref(20);
@@ -74,9 +77,7 @@ const checkSelection = (singlePage: SinglePage) => {
   return selectedPageNames.value.includes(singlePage.metadata.name);
 };
 
-const handleCheckAllChange = (e: Event) => {
-  const { checked } = e.target as HTMLInputElement;
-
+const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedPageNames.value =
       singlePages.value?.map((singlePage) => {
@@ -184,9 +185,17 @@ const handleRecoveryInBatch = async () => {
   });
 };
 
-watch(selectedPageNames, (newValue) => {
-  checkedAll.value = newValue.length === singlePages.value?.length;
-});
+const batchActions = computed<ListToolbarAction[]>(() => [
+  {
+    label: t("core.common.buttons.delete_permanently"),
+    color: "danger",
+    onClick: handleDeletePermanentlyInBatch,
+  },
+  {
+    label: t("core.common.buttons.restore"),
+    onClick: handleRecoveryInBatch,
+  },
+]);
 
 watch(
   () => keyword.value,
@@ -201,7 +210,7 @@ watch(
     <template #header>
       <VPageHeader :title="$t('core.deleted_page.title')">
         <template #icon>
-          <IconDeleteBin class="text-green-600" />
+          <IconDeleteBin class="text-success-strong" />
         </template>
         <template #actions>
           <VButton :route="{ name: 'SinglePages' }" size="sm">
@@ -223,41 +232,19 @@ watch(
 
     <VCard flush>
       <template #toolbar>
-        <div
-          class="relative flex flex-col flex-wrap items-start gap-4 sm:flex-row sm:items-center"
+        <VListToolbar
+          :selectable="canManageSinglePages"
+          :selected-count="selectedPageNames.length"
+          :item-count="singlePages?.length || 0"
+          :refreshing="isFetching"
+          :batch-actions="batchActions"
+          @select-all-change="handleSelectAllChange"
+          @refresh="refetch"
         >
-          <div
-            v-permission="['system:singlepages:manage']"
-            class="hidden items-center sm:flex"
-          >
-            <input
-              v-model="checkedAll"
-              type="checkbox"
-              @change="handleCheckAllChange"
-            />
-          </div>
-          <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput v-if="!selectedPageNames.length" v-model="keyword" />
-            <VSpace v-else>
-              <VButton color="danger" @click="handleDeletePermanentlyInBatch">
-                {{ $t("core.common.buttons.delete_permanently") }}
-              </VButton>
-              <VButton color="neutral" @click="handleRecoveryInBatch">
-                {{ $t("core.common.buttons.restore") }}
-              </VButton>
-            </VSpace>
-          </div>
-          <VButton
-            :label="$t('core.common.buttons.refresh')"
-            variant="ghost"
-            size="sm"
-            @click="refetch()"
-          >
-            <template #icon>
-              <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
-            </template>
-          </VButton>
-        </div>
+          <template #search>
+            <SearchInput v-model="keyword" />
+          </template>
+        </VListToolbar>
       </template>
       <VLoading v-if="isLoading" />
       <Transition v-else-if="!singlePages?.length" appear name="fade">
@@ -328,14 +315,14 @@ watch(
               >
                 <template #description>
                   <VSpace>
-                    <span class="text-xs text-gray-500">
+                    <span class="text-foreground-muted text-xs">
                       {{
                         $t("core.page.list.fields.visits", {
                           visits: singlePage.stats.visit || 0,
                         })
                       }}
                     </span>
-                    <span class="text-xs text-gray-500">
+                    <span class="text-foreground-muted text-xs">
                       {{
                         $t("core.page.list.fields.comments", {
                           comments: singlePage.stats.totalComment || 0,

@@ -4,6 +4,8 @@ import { computed, inject } from "vue";
 import type { DescriptionAlign } from "./types";
 import { defaultDescriptionContext, descriptionContextKey } from "./types";
 
+const DEFAULT_LABEL_WIDTH_PERCENT = 40;
+
 const props = withDefaults(
   defineProps<{
     label?: string;
@@ -88,6 +90,22 @@ const itemStyles = computed<CSSProperties>(() => {
     styles.gridTemplateColumns = `${
       typeof width === "number" ? `${width}px` : width
     } minmax(0, 1fr)`;
+  } else if (
+    ctx.layout === "horizontal" &&
+    ctx.columns > 1 &&
+    clampedSpan.value > 1
+  ) {
+    const span = clampedSpan.value;
+    const labelWidth =
+      Math.round((DEFAULT_LABEL_WIDTH_PERCENT / span) * 10000) / 10000;
+    const paddingFactor =
+      Math.round(
+        ((2 * (DEFAULT_LABEL_WIDTH_PERCENT / 100) * (span - 1)) / span) * 10000
+      ) / 10000;
+
+    styles.gridTemplateColumns = ctx.bordered
+      ? `${labelWidth}% minmax(0, 1fr)`
+      : `calc(${labelWidth}% - ${paddingFactor} * var(--description-item-inline-padding)) minmax(0, 1fr)`;
   }
 
   return styles;
@@ -192,7 +210,7 @@ const contentStyles = computed<CSSProperties>(() => {
   }
 
   &.description-item--hoverable {
-    @apply hover:bg-surface-subtle;
+    @apply hover:bg-surface-hover-subtle;
   }
 
   &.description-item--divided {
@@ -252,6 +270,8 @@ const contentStyles = computed<CSSProperties>(() => {
   }
 
   &.description-item--xs {
+    --description-item-inline-padding: 16px;
+
     @apply px-3 py-2 sm:px-4;
 
     .description-item__label,
@@ -261,14 +281,20 @@ const contentStyles = computed<CSSProperties>(() => {
   }
 
   &.description-item--sm {
+    --description-item-inline-padding: 20px;
+
     @apply px-4 py-3 sm:px-5;
   }
 
   &.description-item--md {
+    --description-item-inline-padding: 24px;
+
     @apply px-4 py-5 sm:px-6;
   }
 
   &.description-item--lg {
+    --description-item-inline-padding: 32px;
+
     @apply px-4 py-6 sm:px-8;
 
     .description-item__label,

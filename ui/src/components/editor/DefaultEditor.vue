@@ -482,7 +482,7 @@ defineExpose({
             </div>
 
             <div
-              class="absolute inset-x-0 top-0 flex h-12 items-center justify-end gap-2 bg-gradient-to-b from-gray-300 to-transparent px-2 opacity-0 transition-all group-hover/cover:opacity-100"
+              class="from-scrim absolute inset-x-0 top-0 flex h-12 items-center justify-end gap-2 bg-gradient-to-b to-transparent px-2 opacity-0 transition-all group-hover/cover:opacity-100"
             >
               <VButton
                 size="sm"
@@ -587,7 +587,7 @@ defineExpose({
             :placeholder="
               $t('core.components.default_editor.title_placeholder')
             "
-            class="w-full border-x-0 border-t-0 !border-b !border-solid !border-gray-100 p-0 !py-2 text-4xl leading-none font-semibold placeholder:text-gray-300"
+            class="!border-border placeholder:text-foreground-muted w-full border-x-0 border-t-0 !border-b !border-solid p-0 !py-2 text-4xl leading-none font-semibold"
             @input="onTitleInput"
             @keydown.enter="handleFocusEditor"
           />
@@ -605,9 +605,14 @@ defineExpose({
                 <li v-for="(node, index) in headingNodes" :key="index">
                   <button
                     :class="[
-                      { 'bg-gray-100': node.id === selectedHeadingNode?.id },
+                      {
+                        'bg-surface-selected':
+                          node.id === selectedHeadingNode?.id,
+                        'hover:bg-surface-hover':
+                          node.id !== selectedHeadingNode?.id,
+                      },
                     ]"
-                    class="group rounded-base focus-visible:ring-ring block w-full cursor-pointer truncate px-1.5 py-1 text-left text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-hidden"
+                    class="group rounded-base text-foreground-secondary hover:text-foreground focus-visible:ring-ring block w-full cursor-pointer truncate px-1.5 py-1 text-left text-sm focus-visible:ring-2 focus-visible:outline-hidden"
                     type="button"
                     @click="handleSelectHeadingNode(node)"
                   >
@@ -619,7 +624,7 @@ defineExpose({
                     >
                       <component
                         :is="headingIcons[node.level]"
-                        class="group-hover:bg-surface h-4 w-4 rounded-xs bg-gray-100 p-0.5"
+                        class="group-hover:bg-surface bg-surface-muted h-4 w-4 rounded-xs p-0.5"
                         :class="[
                           {
                             '!bg-surface': node.id === selectedHeadingNode?.id,
@@ -632,7 +637,7 @@ defineExpose({
                 </li>
               </ul>
               <div v-else class="flex flex-col items-center py-10">
-                <span class="text-sm text-gray-600">
+                <span class="text-foreground-secondary text-sm">
                   {{ $t("core.components.default_editor.tabs.toc.empty") }}
                 </span>
               </div>
@@ -644,11 +649,11 @@ defineExpose({
               <div class="flex flex-col gap-2">
                 <div class="grid grid-cols-2 gap-2">
                   <div
-                    class="group flex cursor-pointer flex-col gap-y-5 rounded-md bg-gray-100 px-1.5 py-1 transition-all"
+                    class="group bg-surface-muted flex cursor-pointer flex-col gap-y-5 rounded-md px-1.5 py-1 transition-all"
                   >
                     <div class="flex items-center justify-between">
                       <div
-                        class="text-sm text-gray-500 group-hover:text-gray-900"
+                        class="text-foreground-muted group-hover:text-foreground text-sm"
                       >
                         {{
                           $t(
@@ -656,22 +661,22 @@ defineExpose({
                           )
                         }}
                       </div>
-                      <div class="rounded bg-gray-200 p-0.5">
+                      <div class="bg-surface rounded-sm p-0.5">
                         <IconCharacterRecognition
-                          class="h-4 w-4 text-gray-600 group-hover:text-gray-900"
+                          class="text-foreground-secondary group-hover:text-foreground h-4 w-4"
                         />
                       </div>
                     </div>
-                    <div class="text-base font-medium text-gray-900">
+                    <div class="text-foreground text-base font-medium">
                       {{ editor.storage.characterCount.characters() }}
                     </div>
                   </div>
                   <div
-                    class="group flex cursor-pointer flex-col gap-y-5 rounded-md bg-gray-100 px-1.5 py-1 transition-all"
+                    class="group bg-surface-muted flex cursor-pointer flex-col gap-y-5 rounded-md px-1.5 py-1 transition-all"
                   >
                     <div class="flex items-center justify-between">
                       <div
-                        class="text-sm text-gray-500 group-hover:text-gray-900"
+                        class="text-foreground-muted group-hover:text-foreground text-sm"
                       >
                         {{
                           $t(
@@ -679,13 +684,13 @@ defineExpose({
                           )
                         }}
                       </div>
-                      <div class="rounded bg-gray-200 p-0.5">
+                      <div class="bg-surface rounded-sm p-0.5">
                         <IconCharacterRecognition
-                          class="h-4 w-4 text-gray-600 group-hover:text-gray-900"
+                          class="text-foreground-secondary group-hover:text-foreground h-4 w-4"
                         />
                       </div>
                     </div>
-                    <div class="text-base font-medium text-gray-900">
+                    <div class="text-foreground text-base font-medium">
                       {{ editor.storage.characterCount.words() }}
                     </div>
                   </div>
@@ -693,11 +698,11 @@ defineExpose({
 
                 <div v-if="publishTime" class="grid grid-cols-1 gap-2">
                   <div
-                    class="group flex cursor-pointer flex-col gap-y-5 rounded-md bg-gray-100 px-1.5 py-1 transition-all"
+                    class="group bg-surface-muted flex cursor-pointer flex-col gap-y-5 rounded-md px-1.5 py-1 transition-all"
                   >
                     <div class="flex items-center justify-between">
                       <div
-                        class="text-sm text-gray-500 group-hover:text-gray-900"
+                        class="text-foreground-muted group-hover:text-foreground text-sm"
                       >
                         {{
                           $t(
@@ -705,13 +710,13 @@ defineExpose({
                           )
                         }}
                       </div>
-                      <div class="rounded bg-gray-200 p-0.5">
+                      <div class="bg-surface rounded-sm p-0.5">
                         <IconCalendar
-                          class="h-4 w-4 text-gray-600 group-hover:text-gray-900"
+                          class="text-foreground-secondary group-hover:text-foreground h-4 w-4"
                         />
                       </div>
                     </div>
-                    <div class="text-base font-medium text-gray-900">
+                    <div class="text-foreground text-base font-medium">
                       {{
                         utils.date.format(publishTime) ||
                         $t(
@@ -723,11 +728,11 @@ defineExpose({
                 </div>
                 <div v-if="owner" class="grid grid-cols-1 gap-2">
                   <div
-                    class="group flex cursor-pointer flex-col gap-y-5 rounded-md bg-gray-100 px-1.5 py-1 transition-all"
+                    class="group bg-surface-muted flex cursor-pointer flex-col gap-y-5 rounded-md px-1.5 py-1 transition-all"
                   >
                     <div class="flex items-center justify-between">
                       <div
-                        class="text-sm text-gray-500 group-hover:text-gray-900"
+                        class="text-foreground-muted group-hover:text-foreground text-sm"
                       >
                         {{
                           $t(
@@ -735,24 +740,24 @@ defineExpose({
                           )
                         }}
                       </div>
-                      <div class="rounded bg-gray-200 p-0.5">
+                      <div class="bg-surface rounded-sm p-0.5">
                         <IconUserFollow
-                          class="h-4 w-4 text-gray-600 group-hover:text-gray-900"
+                          class="text-foreground-secondary group-hover:text-foreground h-4 w-4"
                         />
                       </div>
                     </div>
-                    <div class="text-base font-medium text-gray-900">
+                    <div class="text-foreground text-base font-medium">
                       {{ owner }}
                     </div>
                   </div>
                 </div>
                 <div v-if="permalink" class="grid grid-cols-1 gap-2">
                   <div
-                    class="group flex cursor-pointer flex-col gap-y-5 rounded-md bg-gray-100 px-1.5 py-1 transition-all"
+                    class="group bg-surface-muted flex cursor-pointer flex-col gap-y-5 rounded-md px-1.5 py-1 transition-all"
                   >
                     <div class="flex items-center justify-between">
                       <div
-                        class="text-sm text-gray-500 group-hover:text-gray-900"
+                        class="text-foreground-muted group-hover:text-foreground text-sm"
                       >
                         {{
                           $t(
@@ -760,9 +765,9 @@ defineExpose({
                           )
                         }}
                       </div>
-                      <div class="rounded bg-gray-200 p-0.5">
+                      <div class="bg-surface rounded-sm p-0.5">
                         <IconLink
-                          class="h-4 w-4 text-gray-600 group-hover:text-gray-900"
+                          class="text-foreground-secondary group-hover:text-foreground h-4 w-4"
                         />
                       </div>
                     </div>
@@ -771,7 +776,7 @@ defineExpose({
                         :href="permalink"
                         :title="permalink"
                         target="_blank"
-                        class="text-sm text-gray-900 hover:text-blue-600"
+                        class="text-foreground hover:text-primary-strong text-sm"
                       >
                         {{ permalink }}
                       </a>

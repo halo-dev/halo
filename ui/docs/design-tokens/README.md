@@ -24,8 +24,15 @@ The shared prefix is fixed to `--ui-*`; colors all use `--ui-color-*`.
 | --- | --- | --- |
 | `bg-background` | `--ui-color-background` | Page background |
 | `bg-surface` | `--ui-color-surface` | Card, popover, and input surfaces |
-| `bg-surface-subtle` | `--ui-color-surface-subtle` | Secondary surfaces, table headers, hover |
-| `bg-surface-muted` | `--ui-color-surface-muted` | Selected states, segmented control tracks |
+| `bg-surface-subtle` | `--ui-color-surface-subtle` | Static secondary surfaces and raised surface backgrounds |
+| `bg-surface-muted` | `--ui-color-surface-muted` | Static muted layers: icon tiles, code block headers, segmented tracks |
+| `bg-surface-selected` | `--ui-color-surface-selected` | Persistent selected/current states: tabs, list rows, toggles |
+| `bg-surface-hover-subtle` | `--ui-color-surface-hover-subtle` | Hover on raised or bordered surfaces |
+| `bg-surface-hover` | `--ui-color-surface-hover` | Standard hover |
+| `bg-surface-hover-strong` | `--ui-color-surface-hover-strong` | Hover on controls whose resting fill is already `surface-muted` |
+| `bg-surface-fill` | `--ui-color-surface-fill` | Non-interactive neutral fills: count badges, switch tracks, indicator dots |
+| `bg-surface-pressed` | `--ui-color-surface-pressed` | Pressed states for neutral interactive surfaces |
+| `bg-surface-pressed-strong` | `--ui-color-surface-pressed-strong` | Pressed state for neutral surfaces whose hover fill is already `surface-hover-strong` or `surface-pressed` |
 | `bg-surface-elevated` | `--ui-color-surface-elevated` | Modal, Dialog, Drawer, Popover and other floating surfaces |
 | `bg-overlay` | `--ui-color-overlay` | Modal backdrop |
 | `bg-scrim` / `bg-scrim-strong` | `--ui-color-scrim` / `--ui-color-scrim-strong` | Dark overlay on images and videos |
@@ -99,11 +106,13 @@ The compatibility layer preserves differences between adjacent steps (e.g. `gray
 | Tailwind | CSS variable | Description |
 | --- | --- | --- |
 | `rounded-base` | `--ui-radius` | Base radius that controls the overall interface density |
-| `rounded-xs` to `rounded-3xl` | `--ui-radius-*` | Derived proportionally from the base radius |
+| `rounded-xs` to `rounded-3xl` | `--ui-radius-*` | Derived from the base radius with fixed ratios |
 | `font-sans` | `--ui-font-sans` | Sans-serif font |
 | `font-mono` | `--ui-font-mono` | Monospace font |
 | `shadow-xs` to `shadow-2xl` | `--ui-shadow-*` | Shadow levels |
 | `shadow-up` | `--ui-shadow-up` | Upward shadow for bottom bars and similar elements |
+
+`rounded-base` is the default 6px corner. At that base the scale is `xs 2px`, `sm 4px`, `md 6px`, `lg 8px`, `xl 12px`, `2xl 16px`, `3xl 24px`. The steps are ratios of the base, so a base that is not divisible by 3 produces fractional values: an 8px base yields `sm 5.33px` and `lg 10.67px`. Use a base divisible by 3 when integer steps are required.
 
 ## Sizes and spacing
 
@@ -221,6 +230,9 @@ Themes only override semantic variables. Utilities recompute derived colors at t
 ```css
 .theme-violet {
   --ui-color-primary: #7c5cff;
+}
+
+:root {
   --ui-radius: 8px;
 }
 ```
@@ -231,6 +243,8 @@ document.documentElement.dataset.theme = "dark";
 
 Hand-written CSS that directly reads derived variables such as `--ui-color-primary-soft` is still limited by the precomputed value at the root scope; components prefer Tailwind utilities, and when hand-writing CSS, use `color-mix(...)` directly.
 
+Radius steps are computed where `--ui-radius` is declared. Override `--ui-radius` on `:root` to rescale the whole set. A nested scope that only sets `--ui-radius` changes `rounded-base` but keeps the inherited `rounded-sm`/`md`/`lg` values; to rescale inside a nested scope, redeclare the derived radius variables there as well.
+
 Halo 2.28 enables light mode only by default. `data-theme="dark"` already has a complete palette, used for development and future adoption; the switcher is not part of this version's acceptance criteria.
 
 Nested theme scopes also work; for example, the Storybook playground only sets `data-theme` on the preview container and does not affect the host page.
@@ -240,6 +254,15 @@ Nested theme scopes also work; for example, the Storybook playground only sets `
 - Component styles only use semantic tokens or component state variables; do not add new color literals.
 - Filled components such as solid buttons and tags must explicitly pair with `*-foreground`.
 - Colored text on light backgrounds uses `*-strong`; do not use low-contrast `*-500` colors.
+- Structural tokens such as `border-*` and `foreground-*` describe dividers and text; never use them as interaction-state fills.
+- Transient highlights use the `surface-hover*` scale, persistent selection uses `surface-selected`, and pointer presses use `surface-pressed`. Keep these families separate: never express hover with `surface-muted` or a structural token.
+- `surface-muted` and `surface-subtle` describe static layers; use `surface-fill` for neutral fills such as badges, switch tracks, and indicator dots.
+- Open or expanded trigger buttons are persistent states and use `surface-selected`; disclosure containers such as accordion items may keep `surface-subtle` so the expanded panel stays visually stable.
+- `surface-pressed` always means pressed, never selected or current; persistent selection uses `surface-selected`.
+- Colored selection uses one alpha scale instead of ad-hoc tints: `bg-primary/10` for keyboard highlight, `bg-primary/20` for selected, and `bg-primary/30` only as a hover boost on an already selected control.
+- A selected control keeps its selected fill on hover.
+- Neutral pressed surfaces use `surface-pressed`; use `surface-pressed-strong` when the hover fill is already `surface-hover-strong` or `surface-pressed`.
+- The interaction scale shares values with the static ramp by default to keep existing visuals stable; themes can tune `surface-hover*`, `surface-selected`, and `surface-pressed*` independently when adopting a custom surface palette.
 - Interactive borders use `border-input`; keyboard focus uses `ring-ring` and `ring-offset-surface`; `ring-ring` defaults to `primary`, and themes can override `--ui-color-ring` for higher-contrast adaptation.
 - Radius consistently uses `rounded-base` / `rounded-*`; do not hard-code pixel values.
 - Control sizes consistently use the five steps `xs` / `sm` / `md` / `lg` / `xl` and reference `--ui-control-*` variables; tags reference `--ui-tag-*` variables.

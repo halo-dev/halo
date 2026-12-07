@@ -9,6 +9,6 @@
 }
 
 .vue-grid-item.vue-grid-placeholder {
-  @apply !bg-gray-200;
+  @apply !bg-surface-muted;
   @apply opacity-100!;
 }

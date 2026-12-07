@@ -26,6 +26,10 @@ const flatten = (value, prefix = "", result = new Map()) => {
 };
 
 const css = readFileSync(new URL("./tailwind.css", import.meta.url), "utf8");
+const tokensCss = readFileSync(
+  new URL("./tokens.css", import.meta.url),
+  "utf8"
+);
 const tailwind = new Map();
 const declaration = /--color-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
 let match;
@@ -59,6 +63,139 @@ const compare = (label, expected, actual) => {
 
 compare("color", tailwind, unocss);
 compare("Wind4 color", tailwind, flatten(wind4.theme.colors));
+
+const themeBlock = (name) => {
+  const start = tokensCss.indexOf(`[data-theme="${name}"]`);
+
+  if (start === -1) {
+    return "";
+  }
+
+  const open = tokensCss.indexOf("{", start);
+  let depth = 0;
+
+  for (let index = open; index < tokensCss.length; index += 1) {
+    if (tokensCss[index] === "{") {
+      depth += 1;
+    }
+
+    if (tokensCss[index] === "}") {
+      depth -= 1;
+
+      if (depth === 0) {
+        return tokensCss.slice(open, index + 1);
+      }
+    }
+  }
+
+  return "";
+};
+
+const declaredColors = (theme) =>
+  new Set(
+    [...themeBlock(theme).matchAll(/(--ui-color-[a-z0-9-]+)\s*:/g)].map(
+      ([, name]) => name
+    )
+  );
+
+const lightColors = declaredColors("light");
+const darkColors = declaredColors("dark");
+
+if (!lightColors.size || !darkColors.size) {
+  problems.push("missing light or dark theme color declarations");
+}
+
+for (const name of new Set([...lightColors, ...darkColors])) {
+  if (!lightColors.has(name)) {
+    problems.push(`missing in light theme: ${name}`);
+  }
+
+  if (!darkColors.has(name)) {
+    problems.push(`missing in dark theme: ${name}`);
+  }
+}
+
+for (const [name, value] of tailwind) {
+  const reference = /^var\((--ui-color-[a-z0-9-]+)\)$/.exec(value);
+
+  if (reference && !lightColors.has(reference[1])) {
+    problems.push(
+      `color ${name} references an undefined token: ${reference[1]}`
+    );
+  }
+}
+
+const neutralStateRamp = [
+  "surface-subtle",
+  "surface-muted",
+  "surface-selected",
+  "surface-pressed",
+  "surface-pressed-strong",
+];
+
+const lightnessOf = (theme, token) => {
+  const declaration = new RegExp(
+    `--ui-color-${token}\\s*:\\s*oklch\\(\\s*([\\d.]+)`
+  ).exec(themeBlock(theme));
+
+  return declaration ? Number(declaration[1]) : undefined;
+};
+
+for (const theme of ["light", "dark"]) {
+  const steps = neutralStateRamp.map((token) => lightnessOf(theme, token));
+
+  if (steps.some((step) => step === undefined)) {
+    problems.push(`missing neutral state ramp in ${theme} theme`);
+    continue;
+  }
+
+  const ascending = theme === "dark";
+
+  for (let index = 1; index < steps.length; index += 1) {
+    const ordered = ascending
+      ? steps[index] > steps[index - 1]
+      : steps[index] < steps[index - 1];
+
+    if (!ordered) {
+      problems.push(
+        `neutral state ramp is out of order in ${theme} theme: ` +
+          `${neutralStateRamp[index - 1]} (${steps[index - 1]}) -> ` +
+          `${neutralStateRamp[index]} (${steps[index]})`
+      );
+    }
+  }
+}
+
+const hoverRamp = [
+  "surface-hover-subtle",
+  "surface-hover",
+  "surface-hover-strong",
+];
+
+for (const theme of ["light", "dark"]) {
+  const steps = hoverRamp.map((token) => lightnessOf(theme, token));
+
+  if (steps.some((step) => step === undefined)) {
+    problems.push(`missing hover ramp in ${theme} theme`);
+    continue;
+  }
+
+  const ascending = theme === "dark";
+
+  for (let index = 1; index < steps.length; index += 1) {
+    const ordered = ascending
+      ? steps[index] > steps[index - 1]
+      : steps[index] < steps[index - 1];
+
+    if (!ordered) {
+      problems.push(
+        `hover ramp is out of order in ${theme} theme: ` +
+          `${hoverRamp[index - 1]} (${steps[index - 1]}) -> ` +
+          `${hoverRamp[index]} (${steps[index]})`
+      );
+    }
+  }
+}
 
 const spacing = new Map();
 const spacingDeclaration = /--spacing-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
@@ -247,6 +384,21 @@ const banned = [
     pattern: /\boklch\(\s*[\d.]/i,
     message:
       "use a design token instead of a raw oklch color, or mark user content with design-token-allow",
+  },
+  {
+    pattern:
+      /\b(?:hover|group-hover|active):bg-surface-(?:muted|subtle|fill)\b/,
+    message:
+      "use surface-hover/selected/pressed for interaction states instead of a static surface token",
+  },
+  {
+    pattern: /\bactive:bg-surface-(?:hover|hover-subtle|hover-strong)\b/,
+    message: "use surface-pressed for pressed states instead of a hover token",
+  },
+  {
+    pattern: /\b(?:hover|group-hover|active):bg-border\b/,
+    message:
+      "use a surface state token instead of border as an interaction fill",
   },
 ];
 const violations = [];

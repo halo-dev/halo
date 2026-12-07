@@ -14,8 +14,9 @@ import {
   VButton,
   VEmpty,
   VEntityContainer,
+  VFilterBar,
   VFilterDropdown,
-  VFilterDropdownGroup,
+  VListToolbar,
   VLoading,
   VPagination,
   VSegmentedControl,
@@ -121,6 +122,48 @@ function handleClearExternalFilters() {
   selectedGroup.value = undefined;
 }
 
+const sortOptions = computed(() => [
+  {
+    label: t("core.attachment.filters.sort.items.create_time_desc"),
+    value: "metadata.creationTimestamp,desc",
+  },
+  {
+    label: t("core.attachment.filters.sort.items.create_time_asc"),
+    value: "metadata.creationTimestamp,asc",
+  },
+  {
+    label: t("core.attachment.filters.sort.items.display_name_desc"),
+    value: "spec.displayName,desc",
+  },
+  {
+    label: t("core.attachment.filters.sort.items.display_name_asc"),
+    value: "spec.displayName,asc",
+  },
+  {
+    label: t("core.attachment.filters.sort.items.size_desc"),
+    value: "spec.size,desc",
+  },
+  {
+    label: t("core.attachment.filters.sort.items.size_asc"),
+    value: "spec.size,asc",
+  },
+]);
+
+const hasActiveFilters = computed(
+  () =>
+    !!selectedPolicy.value ||
+    !!selectedGroup.value ||
+    !!selectedSort.value ||
+    !!keyword.value.trim()
+);
+
+function resetAllFilters() {
+  selectedPolicy.value = undefined;
+  selectedGroup.value = undefined;
+  selectedSort.value = undefined;
+  keyword.value = "";
+}
+
 const uploadVisible = ref(false);
 
 watchEffect(() => {
@@ -207,14 +250,14 @@ function handleToggleUploadView() {
 }
 </script>
 <template>
-  <div class="mb-3 block w-full rounded bg-gray-50 px-3 py-2">
-    <div class="relative flex flex-col items-start sm:flex-row sm:items-center">
-      <div class="flex w-full flex-1 items-center sm:w-auto">
+  <div class="rounded-base bg-surface-subtle mb-3 block w-full px-3 py-2">
+    <VListToolbar :selectable="false">
+      <template #search>
         <SearchInput v-model="keyword" />
-      </div>
-      <div class="mt-4 flex sm:mt-0">
+      </template>
+      <template #actions>
         <VSpace spacing="sm">
-          <VFilterDropdownGroup
+          <VFilterBar
             :clear-label="$t('core.common.buttons.reset')"
             :has-external-filters="!!selectedPolicy || !!selectedGroup"
             @clear="handleClearExternalFilters"
@@ -224,65 +267,30 @@ function handleToggleUploadView() {
               :label="$t('core.common.filters.labels.sort')"
               show-clear-option
               :clear-label="t('core.common.filters.item_labels.default')"
-              :options="[
-                {
-                  label: t(
-                    'core.attachment.filters.sort.items.create_time_desc'
-                  ),
-                  value: 'metadata.creationTimestamp,desc',
-                },
-                {
-                  label: t(
-                    'core.attachment.filters.sort.items.create_time_asc'
-                  ),
-                  value: 'metadata.creationTimestamp,asc',
-                },
-                {
-                  label: t(
-                    'core.attachment.filters.sort.items.display_name_desc'
-                  ),
-                  value: 'spec.displayName,desc',
-                },
-                {
-                  label: t(
-                    'core.attachment.filters.sort.items.display_name_asc'
-                  ),
-                  value: 'spec.displayName,asc',
-                },
-                {
-                  label: t('core.attachment.filters.sort.items.size_desc'),
-                  value: 'spec.size,desc',
-                },
-                {
-                  label: t('core.attachment.filters.sort.items.size_asc'),
-                  value: 'spec.size,asc',
-                },
-              ]"
+              :options="sortOptions"
             />
-          </VFilterDropdownGroup>
+          </VFilterBar>
 
           <VSegmentedControl
             v-model="viewType"
             :aria-label="$t('core.attachment.filters.view_type.label')"
             :options="viewTypes"
-            size="sm"
+            size="xs"
           />
 
-          <div class="flex flex-row gap-2">
-            <VButton
-              :label="$t('core.common.buttons.refresh')"
-              variant="ghost"
-              size="sm"
-              @click="handleFetchAttachments()"
-            >
-              <template #icon>
-                <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
-              </template>
-            </VButton>
-          </div>
+          <VButton
+            :label="$t('core.common.buttons.refresh')"
+            variant="ghost"
+            size="sm"
+            @click="handleFetchAttachments()"
+          >
+            <template #icon>
+              <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
+            </template>
+          </VButton>
         </VSpace>
-      </div>
-    </div>
+      </template>
+    </VListToolbar>
   </div>
 
   <div class="space-y-4">
@@ -342,11 +350,24 @@ function handleToggleUploadView() {
 
   <VEmpty
     v-else-if="!attachments?.length"
-    :message="$t('core.attachment.empty.message')"
-    :title="$t('core.attachment.empty.title')"
+    :message="
+      hasActiveFilters
+        ? $t('core.attachment.empty.filtered.message')
+        : $t('core.attachment.empty.message')
+    "
+    :title="
+      hasActiveFilters
+        ? $t('core.attachment.empty.filtered.title')
+        : $t('core.attachment.empty.title')
+    "
   >
     <template #actions>
-      <VSpace>
+      <VSpace v-if="hasActiveFilters">
+        <VButton color="primary" @click="resetAllFilters">
+          {{ $t("core.attachment.empty.clear_filters") }}
+        </VButton>
+      </VSpace>
+      <VSpace v-else>
         <VButton color="primary" @click="handleToggleUploadView">
           <template #icon>
             <IconUpload />
@@ -379,10 +400,10 @@ function handleToggleUploadView() {
             <button
               type="button"
               :aria-label="$t('core.common.buttons.preview')"
-              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 cursor-pointer p-0 text-white transition-all group-hover:block"
+              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 cursor-pointer items-center justify-center p-0 text-white transition-all group-focus-within:flex group-hover:flex"
               @click.stop="handleOpenDetail(attachment)"
             >
-              <IconEye class="h-6 w-6" />
+              <IconEye aria-hidden="true" class="h-6 w-6" />
             </button>
           </template>
         </AttachmentGridListItem>
@@ -403,6 +424,7 @@ function handleToggleUploadView() {
               <input
                 :checked="isChecked(attachment)"
                 :disabled="isDisabled(attachment)"
+                :aria-label="attachment.spec.displayName"
                 type="checkbox"
                 @click="handleSelect(attachment)"
               />

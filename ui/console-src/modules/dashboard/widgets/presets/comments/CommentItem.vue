@@ -82,13 +82,13 @@ const { data: contentProvider } = useContentProviderExtensionPoint();
                 :owner="comment?.owner"
                 @click="detailModalVisible = true"
               />
-              <span class="text-sm whitespace-nowrap text-gray-900">
+              <span class="text-foreground text-sm whitespace-nowrap">
                 {{ $t("core.comment.text.commented_on") }}
               </span>
               <RouterLink
                 v-tooltip="`${subjectRefResult.label}`"
                 :to="subjectRefResult.route || $route"
-                class="inline-block max-w-md truncate text-sm font-medium text-gray-900 hover:text-gray-600"
+                class="text-foreground hover:text-foreground-muted inline-block max-w-md truncate text-sm font-medium"
               >
                 {{ subjectRefResult.title }}
               </RouterLink>
@@ -96,9 +96,10 @@ const { data: contentProvider } = useContentProviderExtensionPoint();
                 v-if="comment.permalink || subjectRefResult.externalUrl"
                 :href="comment.permalink || subjectRefResult.externalUrl"
                 target="_blank"
-                class="invisible text-gray-600 group-hover:visible hover:text-gray-900"
+                :aria-label="$t('core.common.buttons.open_in_new_window')"
+                class="focus-visible:ring-ring text-foreground-muted hover:text-foreground rounded-sm opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
               >
-                <IconExternalLinkLine class="h-3.5 w-3.5" />
+                <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
               </a>
             </div>
             <component

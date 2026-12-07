@@ -150,7 +150,7 @@ const bodyClasses = computed(() => [
       box-shadow 0.15s ease;
 
     &:hover {
-      @apply bg-surface-muted;
+      @apply bg-surface-hover;
     }
   }
 

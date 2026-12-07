@@ -177,7 +177,7 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
               </div>
               <div class="min-w-0">
                 <div class="flex min-w-0 items-center gap-2">
-                  <h1 class="truncate text-lg font-bold text-gray-900">
+                  <h1 class="text-foreground truncate text-lg font-bold">
                     {{ user?.user.spec.displayName }}
                   </h1>
                   <VTag v-if="user?.user.spec.disabled" class="shrink-0">
@@ -186,7 +186,7 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
                 </div>
                 <span
                   v-if="!isLoading"
-                  class="block truncate text-sm text-gray-600"
+                  class="text-foreground-secondary block truncate text-sm"
                 >
                   @{{ user?.user.metadata.name }}
                 </span>

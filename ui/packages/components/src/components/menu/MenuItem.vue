@@ -162,9 +162,12 @@ function handleDoubleClick() {
   font-size: var(--ui-control-font-size-md);
   line-height: var(--ui-control-line-height-md);
 
-  &:hover,
+  &:hover {
+    @apply bg-surface-hover;
+  }
+
   &.active {
-    @apply bg-surface-muted font-medium;
+    @apply bg-surface-selected font-medium;
   }
 
   &.active::after {
@@ -187,7 +190,7 @@ function handleDoubleClick() {
 }
 
 .menu-icon-collapse {
-  @apply group-hover:bg-border cursor-pointer rounded-full p-0.5;
+  @apply group-hover:bg-surface-hover-strong cursor-pointer rounded-full p-0.5;
 
   &:focus-visible {
     outline: 2px solid var(--ui-color-primary);
@@ -195,12 +198,12 @@ function handleDoubleClick() {
   }
 
   &:active {
-    @apply bg-border-strong;
+    @apply bg-surface-pressed-strong;
     scale: 0.85;
   }
 
   &.open {
-    @apply bg-border;
+    @apply bg-surface-selected;
     rotate: 90deg;
   }
 }

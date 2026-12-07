@@ -2,6 +2,7 @@
 import { getNode, reset } from "@formkit/core";
 import { IconCloseCircle } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
+import { nextTick, watch } from "vue";
 
 const props = withDefaults(
   defineProps<{
@@ -38,6 +39,19 @@ function onInput(value?: unknown) {
     emit("update:modelValue", (value || "") as string);
   }
 }
+
+watch(
+  () => props.modelValue,
+  async (value) => {
+    await nextTick();
+    const node = getNode(id);
+
+    if (node && node._value !== value) {
+      await node.input(value);
+    }
+  },
+  { flush: "post" }
+);
 </script>
 
 <template>
@@ -55,13 +69,13 @@ function onInput(value?: unknown) {
     <template v-if="modelValue" #suffix>
       <button
         :aria-label="$t('core.common.buttons.clear')"
-        class="group bg-surface flex h-full cursor-pointer items-center px-2 transition-all hover:bg-gray-50"
+        class="group bg-surface hover:bg-surface-hover-subtle flex h-full cursor-pointer items-center px-2 transition-all"
         type="button"
         @click="handleReset"
       >
         <IconCloseCircle
           aria-hidden="true"
-          class="h-4 w-4 text-gray-500 group-hover:text-gray-700"
+          class="text-foreground-muted group-hover:text-foreground-secondary h-4 w-4"
         />
       </button>
     </template>

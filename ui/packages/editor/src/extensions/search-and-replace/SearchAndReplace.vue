@@ -116,7 +116,7 @@ watch(
 <template>
   <Transition v-show="panel.visible" appear name="slide">
     <div
-      class="bg-surface absolute top-0 right-5 z-50 float-right flex min-w-[500px] justify-end rounded-sm p-1 !pt-2 shadow"
+      class="bg-surface rounded-base absolute top-0 right-5 z-50 float-right flex min-w-[500px] justify-end p-1 !pt-2 shadow"
       @keydown.escape.prevent="handleCloseSearch"
     >
       <section class="flex w-full flex-col gap-2">
@@ -174,7 +174,7 @@ watch(
           <div class="mx-2 min-w-[130px] text-sm">
             <span
               v-if="findState.findCount === 0"
-              :class="{ 'text-red-600': searchTerm.length > 0 }"
+              :class="{ 'text-danger-strong': searchTerm.length > 0 }"
             >
               {{
                 i18n.global.t("editor.extensions.search_and_replace.not_found")

@@ -316,7 +316,7 @@ function emptyPalette(): ThemePalette {
     foreground: "#000000",
     border: "#000000",
     input: "#000000",
-    radius: "4px",
+    radius: "6px",
   };
 }
 
@@ -376,6 +376,13 @@ const themeStyle = computed<ThemeStyle>(() => {
   const current = palette.value;
   const style: ThemeStyle = {
     "--ui-radius": current.radius,
+    "--ui-radius-xs": "calc(var(--ui-radius) / 3)",
+    "--ui-radius-sm": "calc(var(--ui-radius) / 3 * 2)",
+    "--ui-radius-md": "var(--ui-radius)",
+    "--ui-radius-lg": "calc(var(--ui-radius) / 3 * 4)",
+    "--ui-radius-xl": "calc(var(--ui-radius) * 2)",
+    "--ui-radius-2xl": "calc(var(--ui-radius) / 3 * 8)",
+    "--ui-radius-3xl": "calc(var(--ui-radius) * 4)",
   };
 
   for (const field of colorFields) {
@@ -406,6 +413,13 @@ const exportedCss = computed(() => {
         (field) => `  ${field.variable}: ${current[field.key]};`
       ),
       `  --ui-radius: ${current.radius};`,
+      `  --ui-radius-xs: calc(var(--ui-radius) / 3);`,
+      `  --ui-radius-sm: calc(var(--ui-radius) / 3 * 2);`,
+      `  --ui-radius-md: var(--ui-radius);`,
+      `  --ui-radius-lg: calc(var(--ui-radius) / 3 * 4);`,
+      `  --ui-radius-xl: calc(var(--ui-radius) * 2);`,
+      `  --ui-radius-2xl: calc(var(--ui-radius) / 3 * 8);`,
+      `  --ui-radius-3xl: calc(var(--ui-radius) * 4);`,
     ].join("\n");
 
   return `/* Halo UI theme */
@@ -461,7 +475,7 @@ function readPalette(theme: ThemeMode): ThemePalette {
     foreground: read("--ui-color-foreground"),
     border: read("--ui-color-border"),
     input: read("--ui-color-input"),
-    radius: read("--ui-radius") || "4px",
+    radius: read("--ui-radius") || "6px",
   };
 
   probe.remove();
@@ -615,7 +629,7 @@ watch([mode, themeStyle], applyRootTheme);
               class="rounded-sm px-3 py-1 text-sm transition-colors"
               :class="
                 mode === item.value
-                  ? 'bg-surface-muted text-foreground font-medium'
+                  ? 'bg-surface-selected text-foreground font-medium'
                   : 'text-foreground-muted hover:text-foreground'
               "
               type="button"
@@ -640,7 +654,7 @@ watch([mode, themeStyle], applyRootTheme);
                 :class="
                   isPresetActive(preset)
                     ? 'border-ring bg-surface-muted'
-                    : 'border-border hover:bg-surface-subtle'
+                    : 'border-border hover:bg-surface-hover-subtle'
                 "
                 type="button"
                 @click="applyPreset(preset)"
@@ -660,7 +674,7 @@ watch([mode, themeStyle], applyRootTheme);
               <label
                 v-for="field in colorFields"
                 :key="field.key"
-                class="hover:bg-surface-subtle flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
+                class="hover:bg-surface-hover-subtle flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
               >
                 <span class="text-foreground-secondary flex-1">
                   {{ field.label }}
@@ -692,7 +706,7 @@ watch([mode, themeStyle], applyRootTheme);
               <label
                 v-for="field in foregroundFields"
                 :key="field.key"
-                class="hover:bg-surface-subtle flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
+                class="hover:bg-surface-hover-subtle flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
               >
                 <span class="text-foreground-secondary flex-1">
                   {{ field.label }}上的文字
@@ -1487,9 +1501,29 @@ watch([mode, themeStyle], applyRootTheme);
                 次级表面
               </div>
               <div
-                class="rounded-base border-border bg-surface-muted text-foreground-secondary border p-3 text-sm"
+                class="rounded-base border-border bg-surface-hover text-foreground-secondary border p-3 text-sm"
+              >
+                悬停表面
+              </div>
+              <div
+                class="rounded-base border-border bg-surface-hover-strong text-foreground-secondary border p-3 text-sm"
+              >
+                悬停强化
+              </div>
+              <div
+                class="rounded-base border-border bg-surface-fill text-foreground-secondary border p-3 text-sm"
+              >
+                中性填充
+              </div>
+              <div
+                class="rounded-base border-border bg-surface-selected text-foreground-secondary border p-3 text-sm"
               >
                 选中表面
+              </div>
+              <div
+                class="rounded-base border-border bg-surface-pressed text-foreground-secondary border p-3 text-sm"
+              >
+                按压表面
               </div>
               <div
                 class="rounded-base border-border bg-inverse text-foreground-inverse border p-3 text-sm"

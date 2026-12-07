@@ -82,7 +82,7 @@ function onUpdate(value: { content: string; characterCount: number }) {
       initialContent !== undefined &&
       editorProvider?.component === defaultProvider.component
     "
-    class="mt-2 text-sm text-gray-500"
+    class="text-foreground-muted mt-2 text-sm"
   >
     {{ $t("core.comment.edit_modal.source_help") }}
   </p>

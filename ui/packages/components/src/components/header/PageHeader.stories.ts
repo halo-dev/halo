@@ -20,7 +20,7 @@ const meta: Meta<typeof VPageHeader> = {
       return { args };
     },
     template: `
-      <div class="max-w-4xl overflow-hidden rounded border border-border bg-surface">
+      <div class="max-w-4xl overflow-hidden rounded-base border border-border bg-surface">
         <VPageHeader
           :bordered="args.bordered"
           :loading="args.loading"
@@ -75,7 +75,7 @@ export const WithoutIcon: Story = {
       return { args };
     },
     template: `
-      <div class="max-w-4xl overflow-hidden rounded border border-border bg-surface">
+      <div class="max-w-4xl overflow-hidden rounded-base border border-border bg-surface">
         <VPageHeader :bordered="args.bordered" :title="args.title">
           <template #actions>
             <VButton size="sm" color="primary">新建文章</VButton>
@@ -98,7 +98,7 @@ export const Detail: Story = {
       return { args };
     },
     template: `
-      <div class="max-w-4xl overflow-hidden rounded border border-border bg-surface">
+      <div class="max-w-4xl overflow-hidden rounded-base border border-border bg-surface">
         <VPageHeader
           :bordered="args.bordered"
           :subtitle="args.subtitle"
@@ -163,7 +163,7 @@ export const Sticky: Story = {
       return { args };
     },
     template: `
-      <div class="max-w-4xl rounded border border-border bg-surface">
+      <div class="max-w-4xl rounded-base border border-border bg-surface">
         <VPageHeader
           :bordered="args.bordered"
           :sticky="args.sticky"

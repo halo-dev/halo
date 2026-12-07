@@ -29,10 +29,10 @@ const meta: Meta<typeof VModal> = {
         :show-close="args.showClose"
       >
         <template #actions>
-          <button class="inline-flex h-7 w-7 items-center justify-center rounded-full text-foreground-secondary hover:bg-surface-muted">
+          <button class="inline-flex h-7 w-7 items-center justify-center rounded-full text-foreground-secondary hover:bg-surface-hover">
             <IconArrowLeft />
           </button>
-          <button class="inline-flex h-7 w-7 items-center justify-center rounded-full text-foreground-secondary hover:bg-surface-muted">
+          <button class="inline-flex h-7 w-7 items-center justify-center rounded-full text-foreground-secondary hover:bg-surface-hover">
             <IconArrowRight />
           </button>
         </template>
@@ -45,7 +45,7 @@ const meta: Meta<typeof VModal> = {
               这是一段用于预览弹窗排版的正文内容，展示标题、正文和操作区在中等宽度下的布局。
             </p>
           </div>
-          <div class="rounded bg-surface-subtle p-4 text-sm text-foreground-secondary">
+          <div class="rounded-sm bg-surface-subtle p-4 text-sm text-foreground-secondary">
             当前预览不会改变文章状态，关闭弹窗后可以继续编辑草稿。
           </div>
         </article>

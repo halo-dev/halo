@@ -7,8 +7,8 @@ import {
 } from "@halo-dev/api-client";
 import {
   IconAddCircle,
+  IconMore,
   IconPlug,
-  IconRefreshLine,
   VButton,
   VCard,
   VDropdown,
@@ -16,11 +16,13 @@ import {
   VEmpty,
   VEntityContainer,
   VFilterDropdown,
-  VFilterDropdownGroup,
   VLoading,
+  VListToolbar,
   VPageShell,
   VPageHeader,
+  VSegmentedControl,
   VSpace,
+  type SegmentedControlOption,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
@@ -49,6 +51,17 @@ const selectedAuthorWebsite = useRouteQuery<string | undefined>(
 );
 const selectedSortValue = useRouteQuery<string | undefined>("sort");
 
+const selectedStatusTab = computed({
+  get: () =>
+    selectedEnabledValue.value === "true" ||
+    selectedEnabledValue.value === "false"
+      ? selectedEnabledValue.value
+      : "all",
+  set: (value: string | number) => {
+    selectedEnabledValue.value = value === "all" ? undefined : String(value);
+  },
+});
+
 function getAuthorKey(author: Plugin["spec"]["author"]) {
   return JSON.stringify([author?.name, author?.website?.trim() || ""]);
 }
@@ -71,15 +84,12 @@ const selectedAuthor = computed({
 });
 
 const { data, isLoading, isFetching, refetch } = useQuery({
-  queryKey: ["plugins", selectedEnabledValue, selectedSortValue],
+  queryKey: ["plugins", selectedSortValue],
   queryFn: async () => {
     return await paginate<PluginV1alpha1ConsoleApiListPluginsRequest, Plugin>(
       (params) => consoleApiClient.plugin.plugin.listPlugins(params),
       {
         size: 1000,
-        enabled: selectedEnabledValue.value
-          ? JSON.parse(selectedEnabledValue.value)
-          : undefined,
         sort: [selectedSortValue.value].filter(Boolean) as string[],
       }
     );
@@ -88,13 +98,60 @@ const { data, isLoading, isFetching, refetch } = useQuery({
   refetchInterval: (data) => getPluginListRefetchInterval(data),
 });
 
+const statusCounts = computed(() => {
+  if (!data.value) {
+    return undefined;
+  }
+
+  const plugins = data.value;
+  const active = plugins.filter((plugin) => plugin.spec.enabled).length;
+
+  return {
+    all: plugins.length,
+    active,
+    inactive: plugins.length - active,
+  };
+});
+
+const statusTabItems = computed<SegmentedControlOption<string>[]>(() => [
+  {
+    label: t("core.common.filters.item_labels.all"),
+    value: "all",
+    badge: statusCounts.value?.all,
+  },
+  {
+    label: t("core.plugin.filters.status.items.active"),
+    value: "true",
+    badge: statusCounts.value?.active,
+  },
+  {
+    label: t("core.plugin.filters.status.items.inactive"),
+    value: "false",
+    badge: statusCounts.value?.inactive,
+  },
+]);
+
+const statusFilteredPlugins = computed(() => {
+  const plugins = data.value || [];
+
+  if (selectedStatusTab.value === "true") {
+    return plugins.filter((plugin) => plugin.spec.enabled);
+  }
+
+  if (selectedStatusTab.value === "false") {
+    return plugins.filter((plugin) => !plugin.spec.enabled);
+  }
+
+  return plugins;
+});
+
 const authorOptions = computed(() => {
   const authors = new Map<
     string,
     { name: string; count: number; website?: string; homepage?: string }
   >();
 
-  for (const plugin of data.value || []) {
+  for (const plugin of statusFilteredPlugins.value) {
     const name = plugin.spec.author?.name;
     if (!name?.trim()) continue;
 
@@ -125,12 +182,11 @@ const authorOptions = computed(() => {
 });
 
 const filteredPlugins = computed(() => {
-  const plugins = data.value || [];
   return selectedAuthor.value
-    ? plugins.filter(
+    ? statusFilteredPlugins.value.filter(
         (plugin) => getAuthorKey(plugin.spec.author) === selectedAuthor.value
       )
-    : plugins;
+    : statusFilteredPlugins.value;
 });
 
 const { results } = useFuse(keyword, filteredPlugins, {
@@ -143,34 +199,43 @@ const { results } = useFuse(keyword, filteredPlugins, {
 // selection
 const selectedNames = ref<string[]>([]);
 provide<Ref<string[]>>("selectedNames", selectedNames);
-const checkedAll = ref(false);
+const canManagePlugins = computed(() =>
+  utils.permission.has(["system:plugins:manage"])
+);
 
 watch(selectedAuthor, () => {
   selectedNames.value = [];
 });
 
-watch(
-  () => selectedNames.value,
-  (value) => {
-    checkedAll.value =
-      value.length > 0 && value.length === results.value?.length;
-  }
-);
-
-const handleCheckAllChange = (e: Event) => {
-  const { checked } = e.target as HTMLInputElement;
+const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedNames.value =
       results.value?.map((plugin) => {
         return plugin.item.metadata.name;
       }) || [];
   } else {
-    selectedNames.value.length = 0;
+    selectedNames.value = [];
   }
 };
 
 const { handleChangeStatusInBatch, handleUninstallInBatch } =
   usePluginBatchOperations(selectedNames);
+
+const hasActiveFilters = computed(
+  () =>
+    selectedStatusTab.value !== "all" ||
+    !!selectedAuthorName.value ||
+    !!selectedSortValue.value ||
+    !!keyword.value.trim()
+);
+
+function resetAllFilters() {
+  selectedStatusTab.value = "all";
+  selectedAuthorName.value = undefined;
+  selectedAuthorWebsite.value = undefined;
+  selectedSortValue.value = undefined;
+  keyword.value = "";
+}
 </script>
 <template>
   <PluginInstallationModal
@@ -202,75 +267,29 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
       </VPageHeader>
     </template>
 
-    <VCard flush>
-      <template #toolbar>
-        <div
-          class="relative flex flex-col flex-wrap items-start gap-4 sm:flex-row sm:items-center"
-        >
-          <div
-            v-permission="['system:plugins:manage']"
-            class="hidden items-center sm:flex"
+    <div class="flex flex-col gap-4">
+      <div class="overflow-x-auto">
+        <VSegmentedControl
+          v-model="selectedStatusTab"
+          :aria-label="$t('core.common.filters.labels.status')"
+          :options="statusTabItems"
+        />
+      </div>
+      <VCard flush>
+        <template #toolbar>
+          <VListToolbar
+            :selectable="canManagePlugins"
+            :selected-count="selectedNames.length"
+            :item-count="results?.length || 0"
+            :refreshing="isFetching"
+            @select-all-change="handleSelectAllChange"
+            @clear-filters="resetAllFilters"
+            @refresh="refetch"
           >
-            <input
-              v-model="checkedAll"
-              type="checkbox"
-              @change="handleCheckAllChange"
-            />
-          </div>
-          <div class="flex w-full flex-1 items-center gap-2 sm:w-auto">
-            <SearchInput v-if="!selectedNames.length" v-model="keyword" sync />
-            <VSpace v-else>
-              <VButton @click="handleChangeStatusInBatch(true)">
-                {{ $t("core.common.buttons.activate") }}
-              </VButton>
-              <VButton @click="handleChangeStatusInBatch(false)">
-                {{ $t("core.common.buttons.inactivate") }}
-              </VButton>
-              <VDropdown>
-                <VButton color="danger">
-                  {{ $t("core.common.buttons.uninstall") }}
-                </VButton>
-                <template #popper>
-                  <VDropdownItem
-                    type="danger"
-                    @click="handleUninstallInBatch(false)"
-                  >
-                    {{ $t("core.common.buttons.uninstall") }}
-                  </VDropdownItem>
-                  <VDropdownItem
-                    type="danger"
-                    @click="handleUninstallInBatch(true)"
-                  >
-                    {{
-                      $t(
-                        "core.plugin.operations.uninstall_and_delete_config.button"
-                      )
-                    }}
-                  </VDropdownItem>
-                </template>
-              </VDropdown>
-            </VSpace>
-          </div>
-          <VSpace spacing="sm" wrap>
-            <VFilterDropdownGroup
-              :clear-label="$t('core.common.buttons.reset')"
-            >
-              <VFilterDropdown
-                v-model="selectedEnabledValue"
-                :label="$t('core.common.filters.labels.status')"
-                show-clear-option
-                :clear-label="t('core.common.filters.item_labels.all')"
-                :options="[
-                  {
-                    label: t('core.plugin.filters.status.items.active'),
-                    value: 'true',
-                  },
-                  {
-                    label: t('core.plugin.filters.status.items.inactive'),
-                    value: 'false',
-                  },
-                ]"
-              />
+            <template #search>
+              <SearchInput v-model="keyword" sync />
+            </template>
+            <template #filters>
               <VFilterDropdown
                 v-model="selectedAuthor"
                 :label="$t('core.plugin.filters.author.label')"
@@ -288,14 +307,16 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                     <span
                       class="truncate text-sm"
                       :class="
-                        selected ? 'font-medium text-gray-900' : 'text-gray-700'
+                        selected
+                          ? 'text-foreground font-medium'
+                          : 'text-foreground-secondary'
                       "
                     >
                       {{ option.label }}
                     </span>
                     <span
                       v-if="option.description"
-                      class="truncate text-xs text-gray-500"
+                      class="text-foreground-muted truncate text-xs"
                       :title="option.description"
                     >
                       {{ option.description }}
@@ -303,7 +324,7 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                   </div>
                   <span
                     v-if="option.count"
-                    class="shrink-0 text-xs text-gray-500"
+                    class="text-foreground-muted shrink-0 text-xs"
                   >
                     {{ option.count }}
                   </span>
@@ -325,72 +346,152 @@ const { handleChangeStatusInBatch, handleUninstallInBatch } =
                   },
                 ]"
               />
-            </VFilterDropdownGroup>
-            <div class="flex flex-row gap-2">
-              <VButton
-                :label="$t('core.common.buttons.refresh')"
-                variant="ghost"
-                size="sm"
-                @click="refetch()"
-              >
-                <template #icon>
-                  <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
-                </template>
-              </VButton>
-            </div>
-          </VSpace>
-        </div>
-      </template>
-
-      <VLoading v-if="isLoading" />
-
-      <Transition v-else-if="!results?.length" appear name="fade">
-        <VEmpty
-          :message="$t('core.plugin.empty.message')"
-          :title="$t('core.plugin.empty.title')"
-        >
-          <template #actions>
-            <VSpace>
-              <VButton
+            </template>
+            <template #batchActions>
+              <div
                 v-permission="['system:plugins:manage']"
-                color="primary"
-                @click="pluginInstallationModalVisible = true"
+                class="flex min-w-0 items-center"
               >
-                <template #icon>
-                  <IconAddCircle />
-                </template>
-                {{ $t("core.plugin.empty.actions.install") }}
-              </VButton>
-              <VButton :loading="isFetching" @click="refetch()">
-                {{ $t("core.common.buttons.refresh") }}
-              </VButton>
-            </VSpace>
-          </template>
-        </VEmpty>
-      </Transition>
+                <div class="hidden items-center gap-2 xl:flex">
+                  <VButton @click="handleChangeStatusInBatch(true)">
+                    {{ $t("core.common.buttons.activate") }}
+                  </VButton>
+                  <VButton @click="handleChangeStatusInBatch(false)">
+                    {{ $t("core.common.buttons.inactivate") }}
+                  </VButton>
+                  <VDropdown>
+                    <VButton color="danger">
+                      {{ $t("core.common.buttons.uninstall") }}
+                    </VButton>
+                    <template #popper>
+                      <VDropdownItem
+                        type="danger"
+                        @click="handleUninstallInBatch(false)"
+                      >
+                        {{ $t("core.common.buttons.uninstall") }}
+                      </VDropdownItem>
+                      <VDropdownItem
+                        type="danger"
+                        @click="handleUninstallInBatch(true)"
+                      >
+                        {{
+                          $t(
+                            "core.plugin.operations.uninstall_and_delete_config.button"
+                          )
+                        }}
+                      </VDropdownItem>
+                    </template>
+                  </VDropdown>
+                </div>
+                <div class="xl:hidden">
+                  <VDropdown placement="bottom-end" :distance="4">
+                    <VButton
+                      :label="$t('core.common.buttons.more')"
+                      variant="ghost"
+                      size="sm"
+                      shape="circle"
+                    >
+                      <template #icon>
+                        <IconMore />
+                      </template>
+                    </VButton>
+                    <template #popper>
+                      <VDropdownItem @click="handleChangeStatusInBatch(true)">
+                        {{ $t("core.common.buttons.activate") }}
+                      </VDropdownItem>
+                      <VDropdownItem @click="handleChangeStatusInBatch(false)">
+                        {{ $t("core.common.buttons.inactivate") }}
+                      </VDropdownItem>
+                      <VDropdownItem
+                        type="danger"
+                        @click="handleUninstallInBatch(false)"
+                      >
+                        {{ $t("core.common.buttons.uninstall") }}
+                      </VDropdownItem>
+                      <VDropdownItem
+                        type="danger"
+                        @click="handleUninstallInBatch(true)"
+                      >
+                        {{
+                          $t(
+                            "core.plugin.operations.uninstall_and_delete_config.button"
+                          )
+                        }}
+                      </VDropdownItem>
+                    </template>
+                  </VDropdown>
+                </div>
+              </div>
+            </template>
+          </VListToolbar>
+        </template>
 
-      <Transition v-else appear name="fade">
-        <VEntityContainer>
-          <PluginListItem
-            v-for="result in results"
-            :key="result.item.metadata.name"
-            :plugin="result.item"
-            :is-selected="selectedNames.includes(result.item.metadata.name)"
-          />
-        </VEntityContainer>
-      </Transition>
+        <VLoading v-if="isLoading" />
 
-      <template #footer>
-        <div class="flex h-8 items-center">
-          <span class="text-sm text-gray-500">
-            {{
-              $t("core.components.pagination.total_label", {
-                total: results?.length,
-              })
-            }}
-          </span>
-        </div>
-      </template>
-    </VCard>
+        <Transition v-else-if="!results?.length" appear name="fade">
+          <VEmpty
+            :message="
+              hasActiveFilters
+                ? $t('core.plugin.empty.filtered.message')
+                : $t('core.plugin.empty.message')
+            "
+            :title="
+              hasActiveFilters
+                ? $t('core.plugin.empty.filtered.title')
+                : $t('core.plugin.empty.title')
+            "
+          >
+            <template #actions>
+              <VSpace>
+                <VButton
+                  v-if="hasActiveFilters"
+                  color="primary"
+                  @click="resetAllFilters"
+                >
+                  {{ $t("core.plugin.empty.clear_filters") }}
+                </VButton>
+                <VButton
+                  v-else
+                  v-permission="['system:plugins:manage']"
+                  color="primary"
+                  @click="pluginInstallationModalVisible = true"
+                >
+                  <template #icon>
+                    <IconAddCircle />
+                  </template>
+                  {{ $t("core.plugin.empty.actions.install") }}
+                </VButton>
+                <VButton :loading="isFetching" @click="refetch()">
+                  {{ $t("core.common.buttons.refresh") }}
+                </VButton>
+              </VSpace>
+            </template>
+          </VEmpty>
+        </Transition>
+
+        <Transition v-else appear name="fade">
+          <VEntityContainer>
+            <PluginListItem
+              v-for="result in results"
+              :key="result.item.metadata.name"
+              :plugin="result.item"
+              :is-selected="selectedNames.includes(result.item.metadata.name)"
+            />
+          </VEntityContainer>
+        </Transition>
+
+        <template #footer>
+          <div class="flex h-8 items-center">
+            <span class="text-foreground-muted text-sm">
+              {{
+                $t("core.components.pagination.total_label", {
+                  total: results?.length,
+                })
+              }}
+            </span>
+          </div>
+        </template>
+      </VCard>
+    </div>
   </VPageShell>
 </template>

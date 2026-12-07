@@ -42,7 +42,7 @@ async function handleCreate() {
     :title="$t('core.backup.operations.create.title')"
     @close="emit('close')"
   >
-    <p class="mb-4 text-sm text-gray-600">
+    <p class="text-foreground-secondary mb-4 text-sm">
       {{ $t("core.backup.operations.create.description") }}
     </p>
     <FormKit

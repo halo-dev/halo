@@ -138,7 +138,7 @@ function handleMoveWidget(widget: SimpleWidget, direction: -1 | 1) {
         />
         <div class="flex flex-col gap-4 py-4">
           <label
-            class="formkit-label formkit-invalid:text-red-500 block text-sm font-medium text-gray-700"
+            class="formkit-label formkit-invalid:text-danger-strong text-foreground-secondary block text-sm font-medium"
           >
             {{
               $t(
@@ -157,7 +157,7 @@ function handleMoveWidget(widget: SimpleWidget, direction: -1 | 1) {
               <template #actions>
                 <ActionButton
                   v-if="index > 0"
-                  class="bg-gray-200"
+                  class="bg-surface-muted"
                   :aria-label="
                     $t(
                       'core.dashboard.widgets.presets.stack.config_modal.operations.move_up.label'
@@ -165,11 +165,11 @@ function handleMoveWidget(widget: SimpleWidget, direction: -1 | 1) {
                   "
                   @click="handleMoveWidget(widget, -1)"
                 >
-                  <IconArrowUpLine class="text-gray-600" />
+                  <IconArrowUpLine class="text-foreground-muted" />
                 </ActionButton>
                 <ActionButton
                   v-if="index < (widgets?.length || 0) - 1"
-                  class="bg-gray-200"
+                  class="bg-surface-muted"
                   :aria-label="
                     $t(
                       'core.dashboard.widgets.presets.stack.config_modal.operations.move_down.label'
@@ -177,7 +177,7 @@ function handleMoveWidget(widget: SimpleWidget, direction: -1 | 1) {
                   "
                   @click="handleMoveWidget(widget, 1)"
                 >
-                  <IconArrowDownLine class="text-gray-600" />
+                  <IconArrowDownLine class="text-foreground-muted" />
                 </ActionButton>
               </template>
             </WidgetEditableItem>

@@ -71,6 +71,8 @@ async function mountTabbar(
     flush?: boolean;
     items?: TabbarItem[];
     size?: TabsSize;
+    centered?: boolean;
+    stretch?: boolean;
     type?: TabsType;
     variant?: TabsVariant;
   } = {}
@@ -557,6 +559,17 @@ describe("Tabbar", () => {
     });
 
     expect(wrapper.emitted("update:activeId")?.at(-1)).toEqual(["tab-2"]);
+  });
+
+  it("applies the centered and stretch layout", async () => {
+    const { wrapper } = await mountTabbar({
+      centered: true,
+      stretch: true,
+    });
+    await flushPromises();
+
+    expect(wrapper.classes()).toContain("is-centered");
+    expect(wrapper.classes()).toContain("is-stretch");
   });
 
   it("labels the tab list and scroller with the built-in text", async () => {

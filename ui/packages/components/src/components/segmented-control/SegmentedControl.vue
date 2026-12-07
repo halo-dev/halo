@@ -135,6 +135,12 @@ function hasVisibleLabel(option: SegmentedControlOption<T>) {
   return Boolean(option.label);
 }
 
+function hasBadge(option: SegmentedControlOption<T>) {
+  return (
+    option.badge !== undefined && option.badge !== null && option.badge !== ""
+  );
+}
+
 watch(
   () => [
     props.modelValue,
@@ -238,6 +244,13 @@ if (import.meta.env.DEV) {
         <span v-if="option.label" class="segmented-control-item-label">
           {{ option.label }}
         </span>
+        <span
+          v-if="hasBadge(option)"
+          class="segmented-control-item-badge"
+          aria-hidden="true"
+        >
+          {{ option.badge }}
+        </span>
       </button>
     </RadioGroupItem>
   </RadioGroupRoot>
@@ -249,7 +262,7 @@ if (import.meta.env.DEV) {
   @apply rounded-base bg-surface-muted relative isolate inline-flex w-max items-center gap-0.5 p-0.5;
 
   .segmented-control-indicator {
-    @apply bg-surface pointer-events-none absolute top-0 left-0 z-0 rounded-xs shadow-xs;
+    @apply bg-surface pointer-events-none absolute top-0 left-0 z-0 rounded-sm shadow-xs;
   }
 
   &.is-indicator-ready .segmented-control-indicator {
@@ -275,7 +288,7 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item {
-    @apply focus-visible:ring-ring text-foreground-secondary relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xs font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+    @apply focus-visible:ring-ring text-foreground-secondary relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-sm font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
 
     &:not([data-disabled]):hover {
       @apply text-foreground;
@@ -292,6 +305,14 @@ if (import.meta.env.DEV) {
 
   .segmented-control-item-icon {
     @apply flex shrink-0 items-center justify-center;
+  }
+
+  .segmented-control-item-badge {
+    @apply bg-surface-fill text-foreground-secondary flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[11px] leading-none font-medium tabular-nums;
+  }
+
+  .segmented-control-item[data-state="checked"] .segmented-control-item-badge {
+    @apply bg-primary/10 text-primary;
   }
 }
 

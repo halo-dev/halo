@@ -151,8 +151,6 @@ onMounted(updateStuck);
     var(--ui-color-border) 50%,
     var(--ui-color-surface)
   );
-  --page-header-hover: var(--ui-color-surface-muted);
-
   box-sizing: border-box;
   display: flex;
   flex: 0 0 auto;

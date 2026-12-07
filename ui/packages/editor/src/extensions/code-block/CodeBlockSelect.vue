@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import { VPopover } from "@halo-dev/components";
-import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
 import MingcuteDownLine from "~icons/mingcute/down-line";
+import { i18n } from "@/locales";
 
 export interface Option {
   label: string;
@@ -11,6 +12,7 @@ const props = defineProps<{
   containerClass?: string;
   options: Option[];
   filterSort?: (options: Option[], query: string) => number;
+  ariaLabel?: string;
 }>();
 
 const value = defineModel<string>({
@@ -25,6 +27,8 @@ const isFocus = ref(false);
 const inputValue = ref<string>("");
 const selectedOption = ref<Option | null>(null);
 const inputRef = ref<HTMLInputElement | null>(null);
+const listboxId = `${useId()}-listbox`;
+const optionId = (index: number) => `${listboxId}-option-${index}`;
 
 const displayLabel = computed(() => {
   if (selectedOption.value) {
@@ -79,6 +83,13 @@ watch(isFocus, async (focused) => {
 });
 
 const selectedIndex = ref(-1);
+
+const activeOptionId = computed(() => {
+  if (!isFocus.value || selectedIndex.value < 0) {
+    return undefined;
+  }
+  return optionId(selectedIndex.value);
+});
 
 const handleOptionKeydown = (event: KeyboardEvent) => {
   const key = event.key;
@@ -167,14 +178,25 @@ const handleScrollIntoView = () => {
 </script>
 <template>
   <VPopover v-model:open="isFocus" :offset="0" match-trigger-width>
-    <div class="relative inline-block w-full" @keydown="handleOptionKeydown">
-      <div class="h-8">
+    <div
+      class="relative inline-block w-full"
+      role="group"
+      @keydown="handleOptionKeydown"
+    >
+      <div class="h-control-md">
         <span class="absolute top-0 bottom-0 left-3">
           <input
             ref="inputRef"
             v-model="inputValue"
             class="m-0 h-full cursor-auto appearance-none border-none bg-transparent p-0 ps-0 pe-0 outline-hidden"
             :placeholder="isFocus ? displayLabel : ''"
+            :aria-label="ariaLabel"
+            :aria-controls="listboxId"
+            :aria-expanded="isFocus"
+            :aria-activedescendant="activeOptionId"
+            aria-autocomplete="list"
+            autocomplete="off"
+            role="combobox"
             @blur="handleInputBlur"
             @click.stop
             @focus="handleInputFocus"
@@ -186,8 +208,7 @@ const handleScrollIntoView = () => {
             'bg-surface': isFocus,
             'border-[1px]': isFocus,
           }"
-          :aria-expanded="isFocus"
-          aria-haspopup="listbox"
+          aria-hidden="true"
           tabindex="-1"
           type="button"
           @click.stop="inputRef?.focus()"
@@ -205,6 +226,7 @@ const handleScrollIntoView = () => {
     <template #content>
       <div class="bg-surface">
         <div
+          :id="listboxId"
           ref="select"
           class="select max-h-64 cursor-pointer overflow-hidden overflow-y-auto p-1"
           role="listbox"
@@ -212,13 +234,17 @@ const handleScrollIntoView = () => {
           <template v-if="filterOptions && filterOptions.length > 0">
             <div
               v-for="(option, index) in filterOptions"
+              :id="optionId(index)"
               :key="option.value"
               :index="index"
               :aria-selected="option.value === value"
-              class="hover:bg-surface-subtle flex h-8 w-full items-center rounded-md px-3 py-1 text-base"
+              class="h-control-md flex w-full items-center rounded-md px-3 py-1 text-base"
               :class="{
-                'bg-surface-muted': option.value === value,
-                'bg-surface-subtle': selectedIndex === index,
+                'bg-surface-selected': option.value === value,
+                'bg-surface-hover':
+                  option.value !== value && selectedIndex === index,
+                'hover:bg-surface-hover':
+                  option.value !== value && selectedIndex !== index,
               }"
               role="option"
               @mousedown="handleSelectOption(option)"
@@ -230,9 +256,11 @@ const handleScrollIntoView = () => {
           </template>
           <template v-else>
             <div
-              class="flex h-8 w-full items-center rounded-md px-3 py-1 text-base"
+              class="h-control-md flex w-full items-center rounded-md px-3 py-1 text-base"
             >
-              <span class="flex-1 text-sm text-ellipsis">No options</span>
+              <span class="flex-1 text-sm text-ellipsis">
+                {{ i18n.global.t("editor.common.codeblock.no_options") }}
+              </span>
             </div>
           </template>
         </div>

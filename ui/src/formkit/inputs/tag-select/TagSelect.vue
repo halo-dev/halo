@@ -60,6 +60,13 @@ const inputRef = useTemplateRef<HTMLInputElement>("inputRef");
 
 const listboxId = computed(() => `${props.context.id}-listbox`);
 
+const activeOptionId = computed(() => {
+  if (!dropdownVisible.value || !selectedTag.value) {
+    return undefined;
+  }
+  return selectedTag.value.metadata.name;
+});
+
 let blockEscapeKeyup = false;
 
 // Escape closes the panel through the popover itself. The surrounding modal
@@ -349,7 +356,11 @@ const handleDelete = () => {
     :offset="10"
     content-class="!p-0 overflow-hidden"
   >
-    <div :class="context.classes['post-tags-wrapper']" @keydown="handleKeydown">
+    <div
+      :class="context.classes['post-tags-wrapper']"
+      role="group"
+      @keydown="handleKeydown"
+    >
       <!-- Keep chip interactions from toggling the popover through the trigger. -->
       <div :class="context.classes['post-tags']" @click.stop>
         <div
@@ -366,6 +377,7 @@ const handleDelete = () => {
           :aria-label="context.label"
           :aria-controls="listboxId"
           :aria-expanded="dropdownVisible"
+          :aria-activedescendant="activeOptionId"
           aria-autocomplete="list"
           role="combobox"
           type="text"
@@ -424,10 +436,12 @@ const handleDelete = () => {
             v-for="tag in searchResults"
             :id="tag.metadata.name"
             :key="tag.metadata.name"
-            class="group rounded-base hover:bg-surface-muted flex cursor-pointer items-center justify-between p-2"
+            class="group rounded-base flex cursor-pointer items-center justify-between p-2"
             :class="{
-              'bg-surface-muted':
+              'bg-surface-selected':
                 selectedTag?.metadata.name === tag.metadata.name,
+              'hover:bg-surface-hover':
+                selectedTag?.metadata.name !== tag.metadata.name,
             }"
             :aria-selected="isSelected(tag)"
             role="option"

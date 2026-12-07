@@ -390,18 +390,18 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
         >
           <template #default="{ node }">
             <div
-              class="group relative flex w-full items-center justify-between px-4 py-3 hover:bg-gray-50"
+              class="group hover:bg-surface-hover-subtle relative flex w-full items-center justify-between px-4 py-3"
             >
               <div class="min-w-0 flex-1 shrink">
                 <div
                   v-permission="['system:menus:manage']"
-                  class="drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all group-hover:flex! hover:bg-gray-200 [@media(hover:none)]:flex!"
+                  class="drag-element bg-surface-muted hover:bg-surface-hover-strong absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center transition-all group-hover:flex! [@media(hover:none)]:flex!"
                 >
                   <IconList class="h-3.5 w-3.5" />
                 </div>
                 <div class="flex flex-col gap-1">
                   <div class="inline-flex items-center gap-2">
-                    <span class="truncate text-sm font-medium text-gray-900">
+                    <span class="text-foreground truncate text-sm font-medium">
                       {{
                         node.menuItem.status?.displayName ||
                         node.menuItem.spec.displayName
@@ -416,7 +416,7 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
                     :href="node.menuItem.status?.href"
                     :title="node.menuItem.status?.href"
                     target="_blank"
-                    class="truncate text-xs text-gray-500 group-hover:text-gray-900"
+                    class="text-foreground-muted group-hover:text-foreground truncate text-xs"
                   >
                     {{ node.menuItem.status?.href }}
                   </a>
@@ -465,7 +465,7 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
 @reference "../../../../src/styles/tailwind.css";
 
 :deep(.vtlist-inner) {
-  @apply divide-y divide-gray-100;
+  @apply divide-border divide-y;
 }
 :deep(.he-tree-drag-placeholder) {
   height: 60px;

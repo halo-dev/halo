@@ -175,7 +175,9 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
 
 <template>
   <div id="installed-themes-wrapper">
-    <div class=":uno: mb-3 block w-full rounded-sm bg-gray-50 px-3 py-2">
+    <div
+      class=":uno: bg-surface-subtle rounded-base mb-3 block w-full px-3 py-2"
+    >
       <div
         class=":uno: relative flex flex-col items-start sm:flex-row sm:items-center"
       >

@@ -118,13 +118,13 @@ const publishTimeHelp = computed(() => {
       <div class="md:grid md:grid-cols-4 md:gap-6">
         <div class="md:col-span-1">
           <div class="sticky top-0">
-            <span class="text-base font-medium text-gray-900">
+            <span class="text-foreground text-base font-medium">
               {{ $t("core.post.settings.groups.general") }}
             </span>
           </div>
         </div>
         <div
-          class="formkit-stack mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0"
+          class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0"
         >
           <FormKit
             :label="$t('core.post.settings.fields.title.label')"
@@ -151,13 +151,13 @@ const publishTimeHelp = computed(() => {
                 :aria-label="
                   $t('core.post.settings.fields.slug.refresh_message')
                 "
-                class="group flex h-full cursor-pointer items-center border-l px-3 transition-all hover:bg-gray-100"
+                class="group hover:bg-surface-hover flex h-full cursor-pointer items-center border-l px-3 transition-all"
                 type="button"
                 @click="handleGenerateSlug(true)"
               >
                 <IconRefreshLine
                   aria-hidden="true"
-                  class="h-4 w-4 text-gray-500 group-hover:text-gray-700"
+                  class="text-foreground-muted group-hover:text-foreground-secondary h-4 w-4"
                 />
               </button>
             </template>
@@ -207,19 +207,19 @@ const publishTimeHelp = computed(() => {
       </div>
 
       <div class="py-5">
-        <div class="border-t border-gray-200"></div>
+        <div class="border-border border-t"></div>
       </div>
 
       <div class="md:grid md:grid-cols-4 md:gap-6">
         <div class="md:col-span-1">
           <div class="sticky top-0">
-            <span class="text-base font-medium text-gray-900">
+            <span class="text-foreground text-base font-medium">
               {{ $t("core.post.settings.groups.advanced") }}
             </span>
           </div>
         </div>
         <div
-          class="formkit-stack mt-5 divide-y divide-gray-100 md:col-span-3 md:mt-0"
+          class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0"
         >
           <FormKit
             name="allowComment"

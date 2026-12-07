@@ -37,11 +37,11 @@ function handleClick(e: MouseEvent) {
     :data-selection-indicator="selectionIndicator"
     :class="[
       { 'cursor-not-allowed opacity-70': disabled },
-      { 'hover:bg-surface-muted': !disabled },
+      { 'hover:bg-surface-hover': !disabled },
       { 'px-3': !$slots.icon },
       { 'px-1.5': !!$slots.icon },
     ]"
-    class="dropdown-item group focus-visible:bg-surface-muted my-1.5 flex min-h-[var(--ui-control-height-md)] w-full cursor-pointer flex-row items-center gap-3 rounded-sm py-1 text-left transition-colors first:mt-0 last:mb-0 focus-visible:outline-hidden"
+    class="dropdown-item group focus-visible:bg-surface-hover my-1.5 flex min-h-[var(--ui-control-height-md)] w-full cursor-pointer flex-row items-center gap-3 rounded-sm py-1 text-left transition-colors first:mt-0 last:mb-0 focus-visible:outline-hidden"
     @click="handleClick"
   >
     <MingcuteCheckLine

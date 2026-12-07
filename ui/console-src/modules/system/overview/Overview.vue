@@ -228,12 +228,12 @@ const handleDownloadLogfile = () => {
             class="bg-surface flex items-center justify-between px-4 py-4 sm:px-6"
           >
             <div>
-              <h3 class="text-lg leading-6 font-medium text-gray-900">
+              <h3 class="text-foreground text-lg leading-6 font-medium">
                 {{ $t("core.overview.header.titles.general") }}
               </h3>
             </div>
           </div>
-          <div class="border-t border-gray-200">
+          <div class="border-border border-t">
             <VDescription>
               <ExternalUrlItem />
               <VDescriptionItem
@@ -305,12 +305,12 @@ const handleDownloadLogfile = () => {
             class="bg-surface flex items-center justify-between px-4 py-4 sm:px-6"
           >
             <div>
-              <h3 class="text-lg leading-6 font-medium text-gray-900">
+              <h3 class="text-foreground text-lg leading-6 font-medium">
                 {{ $t("core.overview.header.titles.environment") }}
               </h3>
             </div>
           </div>
-          <div class="border-t border-gray-200">
+          <div class="border-border border-t">
             <VDescription>
               <VDescriptionItem
                 v-if="info.build"
@@ -318,7 +318,7 @@ const handleDownloadLogfile = () => {
               >
                 <a
                   :href="`https://github.com/halo-dev/halo/releases/tag/v${info.build.version}`"
-                  class="hover:text-gray-600"
+                  class="hover:text-foreground-secondary"
                   target="_blank"
                 >
                   {{ info.build.version }}
@@ -332,7 +332,7 @@ const handleDownloadLogfile = () => {
               <VDescriptionItem v-if="info.git" label="Git Commit">
                 <a
                   :href="`https://github.com/halo-dev/halo/commit/${info.git.commit.id}`"
-                  class="hover:text-gray-600"
+                  class="hover:text-foreground-secondary"
                   target="_blank"
                 >
                   {{ info.git.commit.id }}

@@ -153,7 +153,7 @@ async function handleUpdatePosition() {
 @reference "../../../../../src/styles/tailwind.css";
 
 :deep(.vtlist-inner) {
-  @apply divide-y divide-gray-100;
+  @apply divide-border divide-y;
 }
 :deep(.he-tree-drag-placeholder) {
   box-sizing: border-box;

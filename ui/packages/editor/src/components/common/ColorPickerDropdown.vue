@@ -93,19 +93,20 @@ function onColorChange(color: Payload) {
         :close-on-focus-outside="false"
       >
         <div class="p-1">
-          <div
-            class="text-foreground-secondary hover:bg-surface-muted hover:text-foreground flex cursor-pointer items-center justify-between rounded-sm p-1 text-xs"
+          <button
+            type="button"
+            class="text-foreground-secondary hover:bg-surface-hover hover:text-foreground focus-visible:ring-ring flex w-full cursor-pointer items-center justify-between rounded-sm p-1 text-left text-xs focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
           >
-            <div class="inline-flex items-center gap-2">
-              <MingcutePaletteLine />
+            <span class="inline-flex items-center gap-2">
+              <MingcutePaletteLine aria-hidden="true" />
               <span>
                 {{ i18n.global.t("editor.components.color_picker.more_color") }}
               </span>
-            </div>
-            <div>
-              <MingcuteRightLine />
-            </div>
-          </div>
+            </span>
+            <span>
+              <MingcuteRightLine aria-hidden="true" />
+            </span>
+          </button>
         </div>
         <template #content>
           <Sketch model-value="#000" @update:model-value="onColorChange" />

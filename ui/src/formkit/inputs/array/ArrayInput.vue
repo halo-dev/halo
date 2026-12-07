@@ -397,7 +397,7 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
         <div
           v-for="(item, index) in arrayValue"
           :key="getItemKey(item)"
-          class="group/item focus-within:ring-ring bg-surface-subtle hover:bg-surface-muted active:bg-surface-muted flex h-12 items-center gap-2.5 rounded-md border px-2 transition-colors focus-within:ring-2 focus-within:outline-hidden"
+          class="group/item focus-within:ring-ring bg-surface-subtle hover:bg-surface-hover active:bg-surface-pressed flex h-12 items-center gap-2.5 rounded-md border px-2 transition-colors focus-within:ring-2 focus-within:outline-hidden"
         >
           <MingcuteDotsLine
             class="drag-handle text-foreground-muted size-4 flex-none cursor-move"
@@ -416,9 +416,9 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
             v-if="nodeProps.removeControl"
             :aria-label="$t('core.common.buttons.delete')"
             :disabled="arrayValue.length <= (nodeProps.min ?? 0)"
-            class="text-foreground-muted hover:text-foreground flex size-4 flex-none items-center justify-center opacity-0 transition-opacity group-hover/item:opacity-100"
+            class="focus-visible:ring-ring text-foreground-muted hover:text-foreground flex size-4 flex-none items-center justify-center rounded-sm opacity-0 transition-opacity group-focus-within/item:opacity-100 group-hover/item:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
             :class="{
-              'hover:text-foreground-muted pointer-events-none cursor-not-allowed opacity-50 group-hover/item:opacity-50':
+              'hover:text-foreground-muted pointer-events-none cursor-not-allowed opacity-50 group-focus-within/item:opacity-50 group-hover/item:opacity-50':
                 arrayValue.length <= (nodeProps.min ?? 0),
             }"
             type="button"
@@ -534,7 +534,7 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
     @apply h-12 gap-2.5 px-2 py-0;
 
     &:hover {
-      @apply bg-surface-muted;
+      @apply bg-surface-hover;
     }
   }
 
@@ -543,7 +543,7 @@ const handleAccordionToggle = async (value: string | string[] | undefined) => {
   }
 
   .v-accordion-item[data-state="open"] .v-accordion-trigger:hover {
-    @apply bg-surface-muted;
+    @apply bg-surface-hover;
   }
 
   .v-accordion-content-inner {

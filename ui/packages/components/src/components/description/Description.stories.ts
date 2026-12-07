@@ -11,7 +11,7 @@ const meta: Meta<typeof VDescription> = {
   render: () => ({
     components: { VButton, VDescription, VDescriptionItem, VSpace, VTag },
     template: `
-      <div class="max-w-3xl overflow-hidden rounded border border-border bg-surface">
+      <div class="max-w-3xl overflow-hidden rounded-base border border-border bg-surface">
         <VDescription>
           <VDescriptionItem label="站点名称" content="Halo 官方博客" />
           <VDescriptionItem label="访问地址">
@@ -44,7 +44,7 @@ export const PluginRelease: Story = {
   render: () => ({
     components: { VDescription, VDescriptionItem, VTag },
     template: `
-      <div class="max-w-3xl overflow-hidden rounded border border-border bg-surface">
+      <div class="max-w-3xl overflow-hidden rounded-base border border-border bg-surface">
         <VDescription>
           <VDescriptionItem label="插件" content="Sitemap 生成器" />
           <VDescriptionItem label="版本" content="1.4.2" />
@@ -65,7 +65,7 @@ export const Columns: Story = {
   render: () => ({
     components: { VDescription, VDescriptionItem },
     template: `
-      <div class="max-w-3xl overflow-hidden rounded border border-border bg-surface">
+      <div class="max-w-3xl overflow-hidden rounded-base border border-border bg-surface">
         <VDescription :columns="2" empty-text="—">
           <VDescriptionItem label="站点名称" content="Halo 官方博客" />
           <VDescriptionItem label="版本" content="2.28.0" />
@@ -84,7 +84,7 @@ export const Bordered: Story = {
   render: () => ({
     components: { VDescription, VDescriptionItem },
     template: `
-      <div class="max-w-3xl overflow-hidden rounded border border-border bg-surface">
+      <div class="max-w-3xl overflow-hidden rounded-base border border-border bg-surface">
         <VDescription bordered title="站点信息">
           <VDescriptionItem label="站点名称" content="Halo 官方博客" />
           <VDescriptionItem label="访问地址" content="https://www.halo.run" />
@@ -99,7 +99,7 @@ export const Vertical: Story = {
   render: () => ({
     components: { VDescription, VDescriptionItem },
     template: `
-      <div class="max-w-3xl overflow-hidden rounded border border-border bg-surface">
+      <div class="max-w-3xl overflow-hidden rounded-base border border-border bg-surface">
         <VDescription layout="vertical" :columns="3" bordered>
           <VDescriptionItem label="站点名称" content="Halo 官方博客" />
           <VDescriptionItem label="版本" content="2.28.0" />
@@ -114,7 +114,7 @@ export const Inline: Story = {
   render: () => ({
     components: { VDescription, VDescriptionItem },
     template: `
-      <div class="max-w-3xl overflow-hidden rounded border border-border bg-surface">
+      <div class="max-w-3xl overflow-hidden rounded-base border border-border bg-surface">
         <VDescription layout="inline" :columns="3" separator="：">
           <VDescriptionItem label="站点名称" content="Halo 官方博客" />
           <VDescriptionItem label="版本" content="2.28.0" />
@@ -133,7 +133,7 @@ export const Sizes: Story = {
         <div
           v-for="size in ['xs', 'sm', 'md', 'lg']"
           :key="size"
-          class="overflow-hidden rounded border border-border bg-surface"
+          class="overflow-hidden rounded-base border border-border bg-surface"
         >
           <VDescription :size="size">
             <VDescriptionItem label="尺寸" :content="size" />
@@ -149,7 +149,7 @@ export const LabelSlot: Story = {
   render: () => ({
     components: { VDescription, VDescriptionItem },
     template: `
-      <div class="max-w-3xl overflow-hidden rounded border border-border bg-surface">
+      <div class="max-w-3xl overflow-hidden rounded-base border border-border bg-surface">
         <VDescription label-width="120">
           <VDescriptionItem>
             <template #label>
