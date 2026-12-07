@@ -320,7 +320,11 @@ describe("FilterBar", () => {
     const filterBar = wrapper.findComponent(VFilterBar);
 
     await nextTick();
-    await wrapper.get("[data-filter-bar-clear] button").trigger("click");
+    const clearButton = wrapper.get("[data-filter-bar-clear] button");
+
+    expect(clearButton.classes()).toContain("btn-sm");
+
+    await clearButton.trigger("click");
 
     expect(status.value).toBeUndefined();
     expect(visible.value).toBeUndefined();

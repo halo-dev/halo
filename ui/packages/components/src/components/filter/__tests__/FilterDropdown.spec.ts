@@ -116,7 +116,7 @@ describe("FilterDropdown", () => {
     const wrapper = mountDropdown({ variant: "inline" });
     const button = wrapper.get("button");
 
-    expect(button.classes()).toContain("h-[var(--ui-control-height-md)]");
+    expect(button.classes()).toContain("h-[var(--ui-control-height-sm)]");
     expect(button.classes()).toContain("rounded-base");
     expect(button.classes()).not.toContain("h-7");
   });

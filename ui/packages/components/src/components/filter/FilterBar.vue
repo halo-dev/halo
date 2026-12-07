@@ -287,10 +287,14 @@ defineExpose({
           variant="ghost"
           shape="circle"
           size="sm"
+          class="group"
           @click="clearAll"
         >
           <template #icon>
-            <IconClose aria-hidden="true" />
+            <IconClose
+              aria-hidden="true"
+              class="text-foreground-secondary group-hover:text-foreground transition-colors"
+            />
           </template>
         </VButton>
       </slot>
@@ -316,7 +320,11 @@ defineExpose({
         type="button"
         data-filter-bar-trigger
         :class="[panelTriggerClasses, 'relative shrink-0 lg:hidden']"
-        style="width: 2rem; justify-content: center; padding-inline: 0"
+        style="
+          width: var(--ui-control-height-sm);
+          justify-content: center;
+          padding-inline: 0;
+        "
         aria-haspopup="dialog"
         :aria-expanded="isOpen"
         :aria-label="panelTriggerAriaLabel"
@@ -476,10 +484,14 @@ defineExpose({
           variant="ghost"
           shape="circle"
           size="sm"
+          class="group"
           @click="clearAll"
         >
           <template #icon>
-            <IconClose aria-hidden="true" />
+            <IconClose
+              aria-hidden="true"
+              class="text-foreground-secondary group-hover:text-foreground transition-colors"
+            />
           </template>
         </VButton>
       </slot>
