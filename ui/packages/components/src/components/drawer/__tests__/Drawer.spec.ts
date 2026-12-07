@@ -195,6 +195,28 @@ describe("Drawer", () => {
     });
   });
 
+  it("emits after-close once the drawer has closed", async () => {
+    const wrapper = mount(VDrawer, {
+      attachTo: document.body,
+      props: { defaultVisible: true },
+    });
+    await nextTick();
+
+    expect(wrapper.emitted("after-close")).toBeUndefined();
+
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+
+    await vi.waitFor(() => {
+      expect(wrapper.emitted("after-close")).toHaveLength(1);
+    });
+  });
+
   it("closes on Escape", async () => {
     const wrapper = mount(VDrawer, {
       attachTo: document.body,

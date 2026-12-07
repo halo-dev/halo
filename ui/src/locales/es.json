@@ -1,5 +1,6 @@
 {
   "core.sidebar.search.placeholder": "Buscar",
+  "core.sidebar.mobile_menu.title": "Menú principal",
   "core.sidebar.menu.groups.content": "Contenido",
   "core.sidebar.menu.groups.interface": "Interfaz",
   "core.sidebar.menu.groups.system": "Sistema",

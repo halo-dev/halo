@@ -2,13 +2,12 @@
 import {
   IconMore,
   IconSearch,
+  VDrawer,
   VMenu,
   VMenuItem,
-  VScrollArea,
 } from "@halo-dev/components";
 import type { MenuGroupType, MenuItemType } from "@halo-dev/ui-shared";
-import { useScrollLock } from "@vueuse/core";
-import { nextTick, ref, watch } from "vue";
+import { ref } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import RiArrowLeftLine from "~icons/ri/arrow-left-line";
 import { RoutesMenu } from "@/components/menu/RoutesMenu";
@@ -29,24 +28,28 @@ const route = useRoute();
 
 const moreMenuVisible = ref(false);
 const moreMenuTrigger = ref<HTMLElement | null>(null);
-
-const bodyScrollLocked = useScrollLock(document.body);
-
-watch(moreMenuVisible, (value) => {
-  bodyScrollLocked.value = value;
-});
+const searchAfterClose = ref(false);
 
 function handleSelectHome() {
   window.open("/", "_blank");
 }
 
 function openMoreMenu() {
+  searchAfterClose.value = false;
   moreMenuVisible.value = true;
 }
 
-async function handleSelectSearch() {
+function handleSelectSearch() {
+  searchAfterClose.value = true;
   moreMenuVisible.value = false;
-  await nextTick();
+}
+
+function handleAfterClose() {
+  if (!searchAfterClose.value) {
+    return;
+  }
+
+  searchAfterClose.value = false;
   moreMenuTrigger.value?.focus();
   emit("search");
 }
@@ -89,69 +92,51 @@ async function handleSelectSearch() {
       </div>
     </div>
 
-    <Teleport to="body">
-      <div v-if="moreMenuVisible" class="drawer drawer--visible">
-        <transition
-          enter-active-class="ease-out duration-400"
-          enter-from-class="opacity-0"
-          enter-to-class="opacity-100"
-          leave-active-class="ease-in duration-200"
-          leave-from-class="opacity-100"
-          leave-to-class="opacity-0"
-          appear
+    <VDrawer
+      v-model:visible="moreMenuVisible"
+      class="mobile-menu-drawer"
+      :aria-label="$t('core.sidebar.mobile_menu.title')"
+      placement="bottom"
+      size="75dvh"
+      show-handle
+      :show-close="false"
+      @after-close="handleAfterClose"
+    >
+      <VMenu
+        v-if="searchable"
+        :aria-label="$t('core.sidebar.search.placeholder')"
+      >
+        <VMenuItem
+          id="global-search"
+          :title="$t('core.sidebar.search.placeholder')"
+          @select="handleSelectSearch"
         >
-          <div class="drawer__overlay" @click="moreMenuVisible = false"></div>
-        </transition>
-        <transition
-          enter-active-class="transform transition ease-out duration-500"
-          enter-from-class="translate-y-full scale-95"
-          enter-to-class="translate-y-0 scale-100"
-          leave-active-class="transform transition ease-in duration-300"
-          leave-from-class="translate-y-0 scale-100"
-          leave-to-class="translate-y-full scale-95"
-          appear
+          <template #icon>
+            <IconSearch />
+          </template>
+        </VMenuItem>
+      </VMenu>
+      <VMenu aria-label="Home">
+        <VMenuItem
+          id="home"
+          :title="$t('core.sidebar.menu.items.home')"
+          @select="handleSelectHome"
         >
-          <div class="drawer__content">
-            <VScrollArea class="drawer__body">
-              <VMenu
-                v-if="searchable"
-                :aria-label="$t('core.sidebar.search.placeholder')"
-                class="!pb-1"
-              >
-                <VMenuItem
-                  id="global-search"
-                  :title="$t('core.sidebar.search.placeholder')"
-                  @select="handleSelectSearch"
-                >
-                  <template #icon>
-                    <IconSearch />
-                  </template>
-                </VMenuItem>
-              </VMenu>
-              <VMenu aria-label="Home" class="!pb-1">
-                <VMenuItem
-                  id="home"
-                  :title="$t('core.sidebar.menu.items.home')"
-                  @select="handleSelectHome"
-                >
-                  <template #icon>
-                    <RiArrowLeftLine />
-                  </template>
-                </VMenuItem>
-              </VMenu>
-              <RoutesMenu
-                aria-label="Main menu"
-                :menus="menus"
-                @select="moreMenuVisible = false"
-              />
-            </VScrollArea>
-            <div class="drawer__footer">
-              <UserProfileBanner :platform="platform" />
-            </div>
-          </div>
-        </transition>
-      </div>
-    </Teleport>
+          <template #icon>
+            <RiArrowLeftLine />
+          </template>
+        </VMenuItem>
+      </VMenu>
+      <hr class="mobile-menu-divider" />
+      <RoutesMenu
+        aria-label="Main menu"
+        :menus="menus"
+        @select="moreMenuVisible = false"
+      />
+      <template #footer>
+        <UserProfileBanner :platform="platform" />
+      </template>
+    </VDrawer>
   </div>
 </template>
 
@@ -208,55 +193,27 @@ async function handleSelectSearch() {
   }
 }
 
-.drawer {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 999;
-  display: flex;
-  height: 100%;
-  width: 100%;
-  flex-direction: row;
-  align-items: flex-end;
-  justify-content: center;
+.mobile-menu-drawer {
+  border-top-left-radius: var(--ui-radius-xl);
+  border-top-right-radius: var(--ui-radius-xl);
 
-  .drawer__overlay {
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 100%;
-    width: 100%;
-    flex: none;
-    background-color: var(--ui-color-overlay);
-    transition: opacity;
-  }
+  .drawer-body-content {
+    padding: 0;
 
-  .drawer__content {
-    position: relative;
-    display: flex;
-    height: 75%;
-    width: 100vw;
-    flex-direction: column;
-    align-items: stretch;
-    border-top-left-radius: var(--ui-radius-xl);
-    border-top-right-radius: var(--ui-radius-xl);
-    background-color: var(--ui-color-surface);
-    box-shadow: var(--ui-shadow-sm);
-  }
-
-  .drawer__body {
-    @apply flex min-h-0 flex-col overflow-hidden;
-    flex: 1 1 auto;
-
-    > .v-scroll-area__viewport {
-      flex: 1 1 auto;
-      min-height: 0;
+    > [role="navigation"] {
+      padding-block: 0;
     }
   }
 
-  .drawer__footer {
-    width: 100%;
-    flex: none;
+  .mobile-menu-divider {
+    margin: 0.5rem 0.75rem;
+    border: 0;
+    border-top: 1px solid var(--ui-color-border);
+  }
+
+  .drawer-footer {
+    border-top-width: 0;
+    padding: 0;
   }
 }
 </style>
