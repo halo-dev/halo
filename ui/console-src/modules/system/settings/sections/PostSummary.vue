@@ -57,7 +57,7 @@ const slugStrategy = computed(() => {
           :key="item.name"
           class="flex items-baseline gap-1.5"
         >
-          <span class="text-foreground-muted text-xs">
+          <span class="text-foreground-muted text-xs font-medium">
             {{ $t(item.label) }}
           </span>
           <span class="text-foreground font-medium tabular-nums">

@@ -43,7 +43,7 @@ withDefaults(
         <span
           v-for="hit in searchHits"
           :key="hit"
-          class="bg-surface text-foreground-secondary ring-border rounded-base px-2 py-0.5 text-xs ring-1"
+          class="bg-surface text-foreground-secondary ring-border rounded-base px-2 py-0.5 text-xs font-medium ring-1"
         >
           {{ hit }}
         </span>
