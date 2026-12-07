@@ -22,6 +22,7 @@ Run from the repo root:
 - `pnpm -C ui lint` — ESLint (fails on any warning).
 - `pnpm -C ui format` / `pnpm -C ui format:check` — Prettier formatting.
 - `pnpm -C ui test:unit` — Vitest unit tests.
+- `pnpm -C ui i18n:check` — x18n validation for locale keys and usages.
 - `./gradlew generateOpenApiDocs && pnpm -C ui api-client:gen` — regenerate `ui/packages/api-client` after backend contract changes.
 
 ## Conventions
