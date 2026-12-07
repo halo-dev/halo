@@ -113,6 +113,21 @@ describe("default editor lifecycle", () => {
     wrapper.unmount();
   });
 
+  it("does not emit the same update again after an explicit flush", async () => {
+    const wrapper = mountEditor();
+    await flushPromises();
+    editorState.instances[0].options.onUpdate();
+    wrapper.vm.flush();
+    expect(wrapper.emitted("update:raw")).toEqual([["<p>Latest edit</p>"]]);
+    expect(wrapper.emitted("update:content")).toEqual([["<p>Latest edit</p>"]]);
+    expect(wrapper.emitted("update")).toEqual([["<p>Latest edit</p>"]]);
+    await vi.advanceTimersByTimeAsync(250);
+    expect(wrapper.emitted("update:raw")).toEqual([["<p>Latest edit</p>"]]);
+    expect(wrapper.emitted("update:content")).toEqual([["<p>Latest edit</p>"]]);
+    expect(wrapper.emitted("update")).toEqual([["<p>Latest edit</p>"]]);
+    wrapper.unmount();
+  });
+
   it("flushes the last edit before unmount without reading the destroyed editor later", async () => {
     const wrapper = mountEditor();
     await flushPromises();

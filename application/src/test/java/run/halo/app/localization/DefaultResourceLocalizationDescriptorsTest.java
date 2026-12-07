@@ -125,6 +125,50 @@ class DefaultResourceLocalizationDescriptorsTest {
     }
 
     @Test
+    void explicitDocumentBindingsMustReferenceDeclaredHtmlAndRawFields() {
+        var missingRaw = explicitDescriptor(
+                Unrelated.GVK,
+                List.of(LocalizableField.html("body.html", null).build()),
+                List.of(new LocalizableDocument("body.html", "body.raw", "markdown", null)));
+        var wrongHtml = explicitDescriptor(
+                Unrelated.GVK,
+                List.of(
+                        LocalizableField.text("body.html", null).build(),
+                        LocalizableField.raw("body.raw", null).build()),
+                List.of(new LocalizableDocument("body.html", "body.raw", "markdown", null)));
+        var wrongRaw = explicitDescriptor(
+                Unrelated.GVK,
+                List.of(
+                        LocalizableField.html("body.html", null).build(),
+                        LocalizableField.text("body.raw", null).build()),
+                List.of(new LocalizableDocument("body.html", "body.raw", "markdown", null)));
+
+        for (var descriptor : List.of(missingRaw, wrongHtml, wrongRaw)) {
+            when(getter.getEnabledExtensions(ResourceLocalizationDescriptor.class))
+                    .thenReturn(Flux.just(descriptor));
+            when(schemes.schemes()).thenReturn(List.of(Scheme.buildFromType(Unrelated.class)));
+
+            assertThatThrownBy(() -> registry.getDescriptors().collectList().block())
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("document");
+        }
+    }
+
+    @Test
+    void combinedDocumentBindingsMustReferenceDeclaredHtmlAndRawFields() {
+        var supplemental = explicitDescriptor(
+                Article.GVK,
+                List.of(LocalizableField.html("body.html", null).build()),
+                List.of(new LocalizableDocument("body.html", "body.raw", "markdown", null)));
+        when(getter.getEnabledExtensions(ResourceLocalizationDescriptor.class)).thenReturn(Flux.just(supplemental));
+        when(schemes.schemes()).thenReturn(List.of(Scheme.buildFromType(Article.class)));
+
+        assertThatThrownBy(() -> registry.getDescriptors().collectList().block())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("conflicts with its annotation declaration");
+    }
+
+    @Test
     void combinedLabelsResolveThroughTheOwningMessageSource() {
         var messages = new StaticMessageSource();
         messages.addMessage("example.article.title", Locale.ENGLISH, "Articles");
@@ -266,9 +310,31 @@ class DefaultResourceLocalizationDescriptorsTest {
         }
     }
 
+    private static ResourceLocalizationDescriptor explicitDescriptor(
+            GroupVersionKind kind, List<LocalizableField> fields, List<LocalizableDocument> documents) {
+        return new ResourceLocalizationDescriptor() {
+            @Override
+            public GroupVersionKind supports() {
+                return kind;
+            }
+
+            @Override
+            public List<LocalizableField> fields() {
+                return fields;
+            }
+
+            @Override
+            public List<LocalizableDocument> documents() {
+                return documents;
+            }
+        };
+    }
+
     @JsonSerialize(using = ToStringSerializer.class)
     @GVK(group = "example.com", version = "v1", kind = "Unrelated", plural = "unrelateds", singular = "unrelated")
-    static class Unrelated extends AbstractExtension {}
+    static class Unrelated extends AbstractExtension {
+        static final GroupVersionKind GVK = new GroupVersionKind("example.com", "v1", "Unrelated");
+    }
 
     @Data
     @GVK(group = "example.com", version = "v1", kind = "Invalid", plural = "invalids", singular = "invalid")

@@ -143,6 +143,17 @@ function syncHeadingNodes(doc: Editor["state"]["doc"]) {
 const editor = shallowRef<VueEditor>();
 const editorTitleRef = ref();
 
+// debounce OnUpdate
+const debounceOnUpdate = useDebounceFn(() => {
+  if (!editor.value || editor.value.isDestroyed) {
+    return;
+  }
+  const html = editor.value.getHTML();
+  emit("update:raw", html);
+  emit("update:content", html);
+  emit("update", html);
+}, 250);
+
 const { pluginModules } = usePluginModuleStore();
 
 const showSidebar = useLocalStorage("halo:editor:show-sidebar", true);
@@ -262,17 +273,6 @@ onMounted(async () => {
     extensionsFromPlugins.push(...extensions);
   }
 
-  // debounce OnUpdate
-  const debounceOnUpdate = useDebounceFn(() => {
-    if (!editor.value || editor.value.isDestroyed) {
-      return;
-    }
-    const html = editor.value.getHTML();
-    emit("update:raw", html);
-    emit("update:content", html);
-    emit("update", html);
-  }, 250);
-
   editor.value = new VueEditor({
     content: props.raw,
     extensions: [
@@ -324,6 +324,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  debounceOnUpdate.cancel();
   editor.value?.destroy();
 });
 
@@ -427,6 +428,7 @@ defineExpose({
     if (!editor.value || editor.value.isDestroyed) {
       return;
     }
+    debounceOnUpdate.cancel();
     const html = editor.value.getHTML();
     emit("update:raw", html);
     emit("update:content", html);

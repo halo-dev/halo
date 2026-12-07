@@ -3,6 +3,7 @@ package run.halo.app.localization;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -48,17 +49,22 @@ final class CombinedResourceLocalizationDescriptor implements ResourceLocalizati
 
     static boolean compatible(
             ResourceLocalizationDescriptor declarations, ResourceLocalizationDescriptor supplemental) {
-        if (!uniqueFields(combine(declarations.fields(), supplemental.fields()))) {
+        var fields = combine(declarations.fields(), supplemental.fields());
+        if (!uniqueFields(fields)) {
             return false;
         }
         if (!uniqueNamespaces(combine(declarations.fieldCollections(), supplemental.fieldCollections()))) {
             return false;
         }
-        if (!uniqueDocuments(combine(declarations.documents(), supplemental.documents()))) {
+        var documents = combine(declarations.documents(), supplemental.documents());
+        if (!uniqueDocuments(documents)) {
+            return false;
+        }
+        if (!validDocuments(documents, fields)) {
             return false;
         }
         var links = combine(declarations.linkPointers(), supplemental.linkPointers());
-        return uniqueLinks(links, combine(declarations.fields(), supplemental.fields()));
+        return uniqueLinks(links, fields);
     }
 
     static void validate(ResourceLocalizationDescriptor descriptor, GroupVersionKind kind) {
@@ -73,6 +79,10 @@ final class CombinedResourceLocalizationDescriptor implements ResourceLocalizati
         if (!uniqueDocuments(descriptor.documents())) {
             throw new ResourceLocalizationDescriptorException(
                     "Localization descriptor for " + kind + " declares duplicate document fields");
+        }
+        if (!validDocuments(descriptor.documents(), descriptor.fields())) {
+            throw new ResourceLocalizationDescriptorException("Localization descriptor for " + kind
+                    + " declares document fields that are not declared as HTML or RAW_CONTENT");
         }
         if (!uniqueLinks(descriptor.linkPointers(), descriptor.fields())) {
             throw new ResourceLocalizationDescriptorException(
@@ -115,6 +125,23 @@ final class CombinedResourceLocalizationDescriptor implements ResourceLocalizati
                 return false;
             }
             if (document.rawField() != null && !keys.add(document.rawField())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean validDocuments(List<LocalizableDocument> documents, List<LocalizableField> fields) {
+        var formats = new HashMap<String, LocalizableField.Format>();
+        for (var field : fields) {
+            formats.put(field.key(), field.format());
+        }
+        for (var document : documents) {
+            if (formats.get(document.htmlField()) != LocalizableField.Format.HTML) {
+                return false;
+            }
+            if (document.rawField() != null
+                    && formats.get(document.rawField()) != LocalizableField.Format.RAW_CONTENT) {
                 return false;
             }
         }
