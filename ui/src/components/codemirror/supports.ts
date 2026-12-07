@@ -37,6 +37,7 @@ export const presetLanguages = {
 export interface CodemirrorProps {
   modelValue?: string;
   height?: string;
+  focusRing?: boolean;
   language: keyof typeof presetLanguages;
   extensions?: EditorStateConfig["extensions"];
 }
