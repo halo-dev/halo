@@ -15,10 +15,15 @@ import { useRoute, useRouter } from "vue-router";
 import SchemaSection from "./components/SchemaSection.vue";
 import SettingsNav from "./components/SettingsNav.vue";
 import SettingsSearch from "./components/SettingsSearch.vue";
+import { NOTIFIER_CONFIG_QUERY_KEY } from "./composables/use-notifier";
 import { useSectionScrollSpy } from "./composables/use-section-scroll-spy";
 import { useSettingSections } from "./composables/use-setting-sections";
 import { provideSettingsDirtyState } from "./composables/use-settings-dirty-state";
 import { useSettingsSearch } from "./composables/use-settings-search";
+import {
+  SYSTEM_CONFIG_GROUP_QUERY_KEY,
+  SYSTEM_SETTING_QUERY_KEY,
+} from "./composables/use-system-config";
 
 const route = useRoute();
 const router = useRouter();
@@ -71,7 +76,23 @@ const { activeId, scrollTo } = useSectionScrollSpy(
 
 // `?tab=<group>` links (the command palette, older bookmarks) scroll to the
 // section once the summaries have loaded and the layout has settled.
-const fetchingCount = useIsFetching();
+// Only the queries this page renders should hold back the deep-link scroll.
+// The global count also includes unrelated console queries (for example a
+// list polling while something is being deleted), which would stall it.
+const SETTINGS_QUERY_ROOTS = new Set<string>([
+  SYSTEM_SETTING_QUERY_KEY[0],
+  SYSTEM_CONFIG_GROUP_QUERY_KEY,
+  NOTIFIER_CONFIG_QUERY_KEY,
+  "notifier-descriptors", // use-notifier.ts
+  "notifier-setting", // SystemSettingNotifier.vue, NotificationSection.vue
+  "attachment-policies", // use-attachment-policy.ts
+  "attachment-groups", // use-attachment-group.ts
+  "core:system:setting:role", // sections/UserSummary.vue
+]);
+
+const fetchingCount = useIsFetching({
+  predicate: (query) => SETTINGS_QUERY_ROOTS.has(String(query.queryKey[0])),
+});
 
 watch(
   [() => route.query.tab, () => sections.value.length, fetchingCount],
@@ -135,7 +156,7 @@ watch(
         <VLoading v-if="isLoading" />
 
         <VEmpty
-          v-else-if="!visibleResults.length"
+          v-if="!isLoading && !visibleResults.length"
           :title="$t('core.setting.search_empty')"
         >
           <template #actions>
@@ -145,21 +166,24 @@ watch(
           </template>
         </VEmpty>
 
+        <!-- Every section stays mounted while searching, so an in-progress
+             edit survives a query that filters its section out. -->
         <div
-          v-else
+          v-show="!isLoading && visibleResults.length"
           class="space-y-4 pt-1"
           :style="{ '--settings-sticky-offset': `${bandHeight}px` }"
         >
           <section
-            v-for="{ section, hits } in visibleResults"
-            :key="section.id"
-            :ref="(element) => setSectionElement(section.id, element)"
+            v-for="result in results"
+            v-show="result.matched"
+            :key="result.section.id"
+            :ref="(element) => setSectionElement(result.section.id, element)"
             :style="{ scrollMarginTop: `${scrollMargin}px` }"
           >
             <component
-              :is="section.definition?.component ?? SchemaSection"
-              :section="section"
-              :search-hits="hits"
+              :is="result.section.definition?.component ?? SchemaSection"
+              :section="result.section"
+              :search-hits="result.hits"
             />
           </section>
         </div>
