@@ -9,6 +9,9 @@ build-packages: install ## Build packages of console
 build: install ## Build console
 	pnpm build
 
+build-dev: install ## Build console with development diagnostics
+	pnpm build:dev
+
 lint: install ## Lint console
 	pnpm lint
 	pnpm typecheck
@@ -17,9 +20,6 @@ test: install ## Test console
 	pnpm test:unit
 
 check: lint test ## Check console
-
-dev: install ## Run console with development environment
-	pnpm dev
 
 api-client-gen: install ## Generate API client
 	pnpm api-client:gen

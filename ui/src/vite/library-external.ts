@@ -30,40 +30,37 @@ const ESM_RUNTIME_PUBLIC_PATH = "/ui-assets/esm-runtime";
 /**
  * It copies the external libraries to the `assets` folder, and injects the script tags into the HTML
  *
- * @param {string} command
+ * @param {string} mode Vite mode. `development` selects the diagnostic runtime builds.
  * @returns An array of plugins
  */
-export const setupLibraryExternal = (
-  command?: string,
-  devServerPort = 3000
-) => {
-  // test command doesn't need to setup library external.
-  if (command === "test") {
+export const setupLibraryExternal = (mode = "production") => {
+  // test mode doesn't need to setup library external.
+  if (mode === "test") {
     return [];
   }
 
-  const isProduction = command === "build";
+  const isDevBuild = mode === "development";
   const hostRuntimeSnapshot = readHostRuntimeSnapshot();
   const runtimeBridges = createRuntimeBridges(hostRuntimeSnapshot);
 
   // TODO(Halo 3): Remove after legacy IIFE UI provider support ends.
   const libraryTargets: LibraryTarget[] = [
     {
-      src: `./node_modules/vue/dist/vue.global${
-        isProduction ? ".prod" : ""
-      }.js`,
+      src: `./node_modules/vue/dist/vue.global${isDevBuild ? "" : ".prod"}.js`,
       dest: "vue",
       rename: `vue.[hash].js`,
     },
     {
       src: `./node_modules/vue-router/dist/vue-router.global${
-        isProduction ? ".prod" : ""
+        isDevBuild ? "" : ".prod"
       }.js`,
       dest: "vue-router",
       rename: `vue-router.[hash].js`,
     },
     {
-      src: `./node_modules/pinia/dist/pinia.iife.prod.js`,
+      src: `./node_modules/pinia/dist/pinia.iife${
+        isDevBuild ? "" : ".prod"
+      }.js`,
       dest: "pinia",
       rename: `pinia.[hash].js`,
     },
@@ -142,7 +139,6 @@ export const setupLibraryExternal = (
           src: `/${target.dest}/${target.rename}`,
           type: "text/javascript",
           "vite-ignore": true,
-          ...(!isProduction ? { crossorigin: "" } : {}),
         },
       };
     })
@@ -172,7 +168,7 @@ export const setupLibraryExternal = (
         },
       })),
     }),
-    createEsmRuntimePlugin(runtimeBridges, isProduction, devServerPort),
+    createEsmRuntimePlugin(runtimeBridges),
     createInjectExternalTagsPlugin(injectTags),
   ];
 };
@@ -299,15 +295,13 @@ function createRuntimeBridges(snapshot: HostRuntimeSnapshot) {
 }
 
 function createEsmRuntimePlugin(
-  bridges: Record<string, { fileName: string; source: string }>,
-  isProduction: boolean,
-  devServerPort: number
+  bridges: Record<string, { fileName: string; source: string }>
 ): Plugin {
   const importMap = {
     imports: Object.fromEntries(
       Object.entries(bridges).map(([specifier, bridge]) => [
         specifier,
-        `${isProduction ? "" : `http://localhost:${devServerPort}`}${ESM_RUNTIME_PUBLIC_PATH}/${bridge.fileName}`,
+        `${ESM_RUNTIME_PUBLIC_PATH}/${bridge.fileName}`,
       ])
     ),
   };
@@ -315,32 +309,13 @@ function createEsmRuntimePlugin(
     name: "halo:esm-shared-runtime",
     enforce: "pre",
     buildStart() {
-      if (isProduction) {
-        for (const bridge of Object.values(bridges)) {
-          this.emitFile({
-            type: "asset",
-            fileName: `ui-assets/esm-runtime/${bridge.fileName}`,
-            source: bridge.source,
-          });
-        }
+      for (const bridge of Object.values(bridges)) {
+        this.emitFile({
+          type: "asset",
+          fileName: `ui-assets/esm-runtime/${bridge.fileName}`,
+          source: bridge.source,
+        });
       }
-    },
-    configureServer(server) {
-      server.middlewares.use((request, response, next) => {
-        const requestPath = request.url?.split("?", 1)[0];
-        const bridge = Object.values(bridges).find(
-          (candidate) =>
-            `${ESM_RUNTIME_PUBLIC_PATH}/${candidate.fileName}` === requestPath
-        );
-        if (!bridge) {
-          next();
-          return;
-        }
-        response.statusCode = 200;
-        response.setHeader("Content-Type", "text/javascript; charset=utf-8");
-        response.setHeader("Access-Control-Allow-Origin", "*");
-        response.end(bridge.source);
-      });
     },
     transformIndexHtml: {
       order: "pre",

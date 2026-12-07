@@ -10,23 +10,22 @@ import Icons from "unplugin-icons/vite";
 import { defineConfig } from "vite-plus";
 import { configDefaults } from "vite-plus";
 import { setupLibraryExternal } from "./src/vite/library-external.ts";
-import { devPlugin } from "./src/vite/plugin-dev.ts";
-
-const DEV_SERVER_PORT = 3000;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const isDevBuild = (command: string, mode: string) =>
+  command === "build" && mode === "development";
 
 export default defineConfig(({ command, mode }) => ({
   run: {
     tasks: {
-      "app:dev": {
-        command: "vp dev . --host",
-        dependsOn: ["build:packages"],
-        cache: false,
-      },
       "app:build": {
         command: "vp build",
         dependsOn: ["build:packages"],
+      },
+      "app:build:dev": {
+        command: "vp build --mode development",
+        dependsOn: ["build:packages"],
+        cache: false,
       },
       "app:test:unit": {
         command:
@@ -74,8 +73,7 @@ export default defineConfig(({ command, mode }) => ({
     VueI18n({
       include: [path.resolve(__dirname, "./src/locales/*.json")],
     }),
-    setupLibraryExternal(mode === "test" ? "test" : command, DEV_SERVER_PORT),
-    devPlugin({ port: DEV_SERVER_PORT }),
+    setupLibraryExternal(mode),
   ],
   resolve: {
     alias: {
@@ -84,16 +82,15 @@ export default defineConfig(({ command, mode }) => ({
       "@uc": path.resolve(__dirname, "uc-src"),
     },
   },
-  server: {
-    port: DEV_SERVER_PORT,
-    fs: {
-      strict: command === "build",
-    },
-  },
   build: {
-    outDir: path.resolve(__dirname, "build/dist/ui"),
+    outDir: path.resolve(
+      __dirname,
+      isDevBuild(command, mode) ? "build/dist-dev/ui" : "build/dist/ui"
+    ),
     emptyOutDir: true,
     assetsDir: "ui-assets",
+    sourcemap: isDevBuild(command, mode),
+    minify: isDevBuild(command, mode) ? false : true,
     rolldownOptions: {
       input: {
         console: resolve(import.meta.dirname, "console.html"),
