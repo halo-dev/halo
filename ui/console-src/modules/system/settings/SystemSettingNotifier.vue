@@ -65,11 +65,23 @@ const { data: config, isLoading: isConfigLoading } = useNotifierConfig(
 const formValue = ref<Record<string, unknown>>();
 const schemaData = useSchemaData(formValue);
 
+const { markSaved } = useUnsavedChangesGuard(formId);
+
+// The route reuses this component when only `:name` changes, so start the new
+// notifier from its own config instead of keeping the previous one's values.
+watch(name, () => {
+  formValue.value = undefined;
+  for (const key of Object.keys(schemaData)) {
+    delete schemaData[key];
+  }
+});
+
 watch(
   config,
   (value) => {
     if (value && !formValue.value) {
       formValue.value = cloneDeep(value);
+      markSaved(formValue.value);
     }
   },
   { immediate: true }
@@ -80,8 +92,6 @@ const isLoading = computed(
     isDescriptorsLoading.value ||
     (!!descriptor.value && (isSettingLoading.value || isConfigLoading.value))
 );
-
-const { markSaved } = useUnsavedChangesGuard(formId);
 
 const isSubmitting = ref(false);
 
@@ -153,6 +163,7 @@ async function handleSubmit(value: Record<string, unknown>) {
     <VCard v-else class="max-w-5xl">
       <FormKit
         :id="formId"
+        :key="formId"
         v-model="formValue"
         :name="formId"
         :preserve="true"
