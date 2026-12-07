@@ -250,7 +250,7 @@ function onUploaded(response: UppyUploadSuccessResponse) {
 }
 </script>
 <template>
-  <div class="bg-surface-subtle mb-3 block w-full rounded-sm px-3 py-2">
+  <div class="rounded-base bg-surface-subtle mb-3 block w-full px-3 py-2">
     <VListToolbar
       :selectable="false"
       :refreshing="isFetching"

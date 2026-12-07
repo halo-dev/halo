@@ -31,7 +31,7 @@
 
 @layer base {
   input[type="checkbox"] {
-    @apply border-border-strong bg-surface text-primary disabled:border-border rounded-xs checked:border-transparent disabled:cursor-not-allowed disabled:opacity-50 disabled:checked:border-none;
+    @apply border-border-strong bg-surface text-primary disabled:border-border rounded-sm checked:border-transparent disabled:cursor-not-allowed disabled:opacity-50 disabled:checked:border-none;
 
     &:checked,
     &:indeterminate {

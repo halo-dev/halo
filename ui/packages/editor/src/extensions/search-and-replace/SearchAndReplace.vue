@@ -116,7 +116,7 @@ watch(
 <template>
   <Transition v-show="panel.visible" appear name="slide">
     <div
-      class="bg-surface absolute top-0 right-5 z-50 float-right flex min-w-[500px] justify-end rounded-sm p-1 !pt-2 shadow"
+      class="bg-surface rounded-base absolute top-0 right-5 z-50 float-right flex min-w-[500px] justify-end p-1 !pt-2 shadow"
       @keydown.escape.prevent="handleCloseSearch"
     >
       <section class="flex w-full flex-col gap-2">

@@ -106,11 +106,13 @@ The compatibility layer preserves differences between adjacent steps (e.g. `gray
 | Tailwind | CSS variable | Description |
 | --- | --- | --- |
 | `rounded-base` | `--ui-radius` | Base radius that controls the overall interface density |
-| `rounded-xs` to `rounded-3xl` | `--ui-radius-*` | Derived proportionally from the base radius |
+| `rounded-xs` to `rounded-3xl` | `--ui-radius-*` | Derived from the base radius with fixed ratios |
 | `font-sans` | `--ui-font-sans` | Sans-serif font |
 | `font-mono` | `--ui-font-mono` | Monospace font |
 | `shadow-xs` to `shadow-2xl` | `--ui-shadow-*` | Shadow levels |
 | `shadow-up` | `--ui-shadow-up` | Upward shadow for bottom bars and similar elements |
+
+`rounded-base` is the default 6px corner. At that base the scale is `xs 2px`, `sm 4px`, `md 6px`, `lg 8px`, `xl 12px`, `2xl 16px`, `3xl 24px`. The steps are ratios of the base, so a base that is not divisible by 3 produces fractional values: an 8px base yields `sm 5.33px` and `lg 10.67px`. Use a base divisible by 3 when integer steps are required.
 
 ## Sizes and spacing
 
@@ -228,6 +230,9 @@ Themes only override semantic variables. Utilities recompute derived colors at t
 ```css
 .theme-violet {
   --ui-color-primary: #7c5cff;
+}
+
+:root {
   --ui-radius: 8px;
 }
 ```
@@ -237,6 +242,8 @@ document.documentElement.dataset.theme = "dark";
 ```
 
 Hand-written CSS that directly reads derived variables such as `--ui-color-primary-soft` is still limited by the precomputed value at the root scope; components prefer Tailwind utilities, and when hand-writing CSS, use `color-mix(...)` directly.
+
+Radius steps are computed where `--ui-radius` is declared. Override `--ui-radius` on `:root` to rescale the whole set. A nested scope that only sets `--ui-radius` changes `rounded-base` but keeps the inherited `rounded-sm`/`md`/`lg` values; to rescale inside a nested scope, redeclare the derived radius variables there as well.
 
 Halo 2.28 enables light mode only by default. `data-theme="dark"` already has a complete palette, used for development and future adoption; the switcher is not part of this version's acceptance criteria.
 

@@ -94,7 +94,7 @@ const handleCopyCode = () => {
 <template>
   <node-view-wrapper
     as="div"
-    class="code-node my-4 overflow-hidden rounded-sm border-[1px]"
+    class="code-node rounded-base my-4 overflow-hidden border-[1px]"
   >
     <div
       contenteditable="false"

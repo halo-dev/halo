@@ -149,7 +149,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
 
 <template>
   <div
-    class="group bg-surface ring-border relative flex grid-cols-1 flex-col overflow-hidden rounded-sm p-0 ring-1 transition-all duration-500 hover:shadow-md sm:grid sm:grid-cols-7 sm:p-2"
+    class="group bg-surface ring-border rounded-base relative flex grid-cols-1 flex-col overflow-hidden p-0 ring-1 transition-all duration-500 hover:shadow-md sm:grid sm:grid-cols-7 sm:p-2"
     :class="{ '!ring-primary': isSelected }"
   >
     <div class="col-span-2">
