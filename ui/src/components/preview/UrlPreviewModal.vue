@@ -50,7 +50,7 @@ const iframeClasses = computed(() => {
   if (deviceActiveId.value === "tablet") {
     return "w-2/3 h-2/3 ring-2 rounded ring-gray-300";
   }
-  return "w-96 h-[50rem] ring-2 rounded ring-gray-300";
+  return "aspect-[384/800] h-[min(50rem,100%)] ring-2 rounded ring-gray-300";
 });
 </script>
 <template>
@@ -77,7 +77,10 @@ const iframeClasses = computed(() => {
         </a>
       </span>
     </template>
-    <div class="flex h-full items-center justify-center">
+    <div
+      class="flex h-full items-center justify-center"
+      :class="{ 'p-4': deviceActiveId === 'phone' }"
+    >
       <VLoading v-if="!url" />
       <iframe
         v-else
