@@ -114,6 +114,20 @@ The compatibility layer preserves differences between adjacent steps (e.g. `gray
 
 `rounded-base` is the default 6px corner. At that base the scale is `xs 2px`, `sm 4px`, `md 6px`, `lg 8px`, `xl 12px`, `2xl 16px`, `3xl 24px`. The steps are ratios of the base, so a base that is not divisible by 3 produces fractional values: an 8px base yields `sm 5.33px` and `lg 10.67px`. Use a base divisible by 3 when integer steps are required.
 
+## Scrollbars
+
+Native scrollbars are only styled on platforms that reserve a classic scrollbar gutter. Platforms using overlay scrollbars, such as macOS with the default automatic setting, keep the system auto-hide behavior; applying a custom scrollbar color or WebKit scrollbar style would force the scrollbar to stay visible.
+
+`VScrollArea` and custom native scrollbars share the same tokens:
+
+| Variable | Purpose |
+| --- | --- |
+| `--ui-scrollbar-size` | Scrollbar width and height; defaults to `10px` |
+| `--ui-scrollbar-thumb` | Default thumb color, mixed at 60% opacity |
+| `--ui-scrollbar-thumb-hover` | Hover thumb color, mixed at 70% opacity |
+
+The page scrollbar uses the native implementation; Halo does not initialize OverlayScrollbars on the body.
+
 ## Sizes and spacing
 
 Control sizes use the same five-step scale as Nuxt UI, with `md` as the default. Buttons, inputs, and selects keep the same height at the same step, avoiding 2-4px misalignment when placed side by side.
