@@ -59,20 +59,27 @@ TailwindCSS 4 的设计变量位于 `packages/design-tokens/src/tokens.css`，Ta
 
 可以注意到 Console 和 User Center 仅仅只是使用源码目录和多页面入口进行区分，本质上还是同一个项目。
 
-## 开发环境访问方式
+## 开发与诊断构建
 
-开发环境下只启动一个 Vite Dev Server，默认端口为 `3000`。
+UI 不再启动独立的 Vite Dev Server，Console 和 User Center 统一由后端单端口提供。日常开发直接重新构建 UI：
 
-开发时应通过后端访问：
+```bash
+./gradlew :application:bootRun -PuiDev --args="--spring.profiles.active=dev"
+```
 
-- `http://localhost:8090/console`
-- `http://localhost:8090/uc`
+`-PuiDev` 会执行 `vp build --mode development`，将产物输出到 `ui/build/dist-dev/ui` 并复制到后端资源目录。该构建：
 
-这是因为后端在开发环境中会根据 `application/src/main/resources/application-dev.yaml` 中的 `halo.ui.proxy.*` 配置，将 `/console/**` 和 `/uc/**` 的 HTML 页面请求代理到 `http://localhost:3000/`。
+- 使用 Vue、Vue Router 和 Pinia 的 development runtime；
+- 生成 source map 且不压缩，便于排查运行时警告；
+- 不提供 HMR，修改源码后需要重新构建或重启。
 
-不能直接使用 `http://localhost:3000/console` 或 `http://localhost:3000/uc` 访问页面，因为前端运行后发起的后端 API 请求会产生跨域问题。
+需要单独构建诊断产物时：
 
-需要注意的是，开发环境下后端只代理页面入口，不代理静态资源路径。页面中的脚本和样式资源仍然由 Vite Dev Server 直接提供，但页面入口本身应始终从 Halo 后端地址进入。
+```bash
+pnpm -C ui build:dev
+```
+
+生产构建仍使用 `pnpm -C ui build`，产物为 `build/dist/ui`。开发 profile 不再配置 UI 代理。
 
 ## 构建产物
 

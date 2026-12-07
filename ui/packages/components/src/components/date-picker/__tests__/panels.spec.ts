@@ -144,13 +144,22 @@ describe("DateRangePickerPanel", () => {
     });
 
     expect(wrapper.get(cellSelector("2026-11-10")).classes()).toContain(
-      "data-[selection-start]:hover:bg-primary"
+      "data-[selection-start]:hover:!bg-primary"
+    );
+    expect(wrapper.get(cellSelector("2026-11-10")).classes()).toContain(
+      "data-[selection-start]:!bg-primary"
     );
     expect(wrapper.get(cellSelector("2026-11-12")).classes()).toContain(
-      "data-[selected]:hover:bg-primary/10"
+      "data-[selected]:hover:bg-primary/30"
+    );
+    expect(wrapper.get(cellSelector("2026-11-12")).classes()).toContain(
+      "[&[data-highlighted]:not([data-selected])]:bg-primary/10"
     );
     expect(wrapper.get(cellSelector("2026-11-15")).classes()).toContain(
-      "data-[selection-end]:hover:bg-primary"
+      "data-[selection-end]:hover:!bg-primary"
+    );
+    expect(wrapper.get(cellSelector("2026-11-15")).classes()).toContain(
+      "data-[selection-end]:!bg-primary"
     );
   });
 });

@@ -29,6 +29,7 @@ import IconExchange from "~icons/ri/exchange-line";
 import IconExternalLinkLine from "~icons/ri/external-link-line";
 import IconEye from "~icons/ri/eye-line";
 import IconEyeOff from "~icons/ri/eye-off-line";
+import IconFilter3Line from "~icons/ri/filter-3-line";
 import IconFolder from "~icons/ri/folder-2-line";
 import IconForbidLine from "~icons/ri/forbid-line";
 import IconGitBranch from "~icons/ri/git-branch-line";
@@ -108,6 +109,7 @@ export {
   IconExternalLinkLine,
   IconEye,
   IconEyeOff,
+  IconFilter3Line,
   IconFolder,
   IconForbidLine,
   IconGitBranch,

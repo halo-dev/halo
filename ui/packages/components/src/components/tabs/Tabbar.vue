@@ -556,7 +556,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-arrow {
-      @apply focus-visible:ring-ring border-border bg-surface focus-visible:ring-offset-surface text-foreground-muted hover:bg-surface-subtle hover:text-foreground active:bg-surface-muted pointer-events-auto mx-1 flex shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden;
+      @apply focus-visible:ring-ring border-border bg-surface focus-visible:ring-offset-surface text-foreground-muted hover:bg-surface-hover-subtle hover:text-foreground active:bg-surface-pressed pointer-events-auto mx-1 flex shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 select-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden;
 
       width: var(--tabbar-item-height);
       height: var(--tabbar-item-height);
@@ -645,7 +645,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item-badge {
-      @apply bg-border text-foreground-secondary inline-flex h-4 min-w-4 items-center justify-center self-center rounded-full px-1 text-[11px] leading-none font-medium;
+      @apply bg-surface-fill text-foreground-secondary inline-flex h-4 min-w-4 items-center justify-center self-center rounded-full px-1 text-[11px] leading-none font-medium;
     }
 
     &.is-disabled {
@@ -699,11 +699,11 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
       padding-inline: var(--tabbar-item-padding-x);
 
       &.tabbar-item-active {
-        @apply bg-surface-muted text-foreground;
+        @apply bg-surface-selected text-foreground font-medium;
       }
 
-      &:not(.is-disabled):hover {
-        @apply bg-surface-muted;
+      &:not(.tabbar-item-active):not(.is-disabled):hover {
+        @apply bg-surface-hover;
       }
 
       &.is-disabled {

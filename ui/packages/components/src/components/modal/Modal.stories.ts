@@ -29,10 +29,10 @@ const meta: Meta<typeof VModal> = {
         :show-close="args.showClose"
       >
         <template #actions>
-          <button class="inline-flex h-7 w-7 items-center justify-center rounded-full text-foreground-secondary hover:bg-surface-muted">
+          <button class="inline-flex h-7 w-7 items-center justify-center rounded-full text-foreground-secondary hover:bg-surface-hover">
             <IconArrowLeft />
           </button>
-          <button class="inline-flex h-7 w-7 items-center justify-center rounded-full text-foreground-secondary hover:bg-surface-muted">
+          <button class="inline-flex h-7 w-7 items-center justify-center rounded-full text-foreground-secondary hover:bg-surface-hover">
             <IconArrowRight />
           </button>
         </template>

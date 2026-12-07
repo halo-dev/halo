@@ -56,7 +56,7 @@ function shouldShowPrimaryTag(menu?: Menu) {
   <VDropdown popper-class="w-72">
     <button
       type="button"
-      class="group rounded-base focus-visible:ring-ring -ml-control-x-md h-control-md px-control-x-md hover:bg-surface-muted flex max-w-full min-w-0 cursor-pointer items-center gap-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
+      class="group rounded-base focus-visible:ring-ring -ml-control-x-md h-control-md px-control-x-md hover:bg-surface-hover flex max-w-full min-w-0 cursor-pointer items-center gap-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
       :aria-label="
         $t('core.menu.switcher.label', {
           name:

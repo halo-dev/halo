@@ -18,10 +18,6 @@ halo:
   security:
     basic-auth:
       disabled: false
-  ui:
-    proxy:
-      endpoint: http://localhost:3000/
-      enabled: true
   plugin:
     runtime-mode: development # development, deployment
   work-dir: ${user.home}/halo2-dev

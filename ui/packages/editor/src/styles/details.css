@@ -28,11 +28,11 @@
       width: 1.25rem;
 
       &:hover {
-        background-color: var(--ui-color-surface-muted);
+        background-color: var(--ui-color-surface-hover);
       }
 
       &:active {
-        background-color: var(--ui-color-border);
+        background-color: var(--ui-color-surface-pressed);
       }
 
       &::before {

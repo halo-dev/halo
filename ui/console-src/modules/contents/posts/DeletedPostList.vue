@@ -9,7 +9,6 @@ import {
   Dialog,
   IconAddCircle,
   IconDeleteBin,
-  IconRefreshLine,
   Toast,
   VButton,
   VCard,
@@ -18,29 +17,38 @@ import {
   VEntity,
   VEntityContainer,
   VEntityField,
+  VListToolbar,
   VLoading,
   VPageShell,
   VPageHeader,
   VPagination,
   VSpace,
   VStatusDot,
+  type ListToolbarAction,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
+import { useRouteQuery } from "@vueuse/router";
 import { chunk } from "es-toolkit";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import PostContributorList from "@/components/user/PostContributorList.vue";
 import PostTag from "./tags/components/PostTag.vue";
 
 const { t } = useI18n();
 
-const checkedAll = ref(false);
 const selectedPostNames = ref<string[]>([]);
-const keyword = ref("");
+const canManagePosts = computed(() =>
+  utils.permission.has(["system:posts:manage"])
+);
 
-const page = ref(1);
-const size = ref(20);
+const page = useRouteQuery<number>("page", 1, {
+  transform: Number,
+});
+const size = useRouteQuery<number>("size", 20, {
+  transform: Number,
+});
+const keyword = useRouteQuery<string>("keyword", "");
 const total = ref(0);
 
 const {
@@ -75,9 +83,7 @@ const checkSelection = (post: Post) => {
   return selectedPostNames.value.includes(post.metadata.name);
 };
 
-const handleCheckAllChange = (e: Event) => {
-  const { checked } = e.target as HTMLInputElement;
-
+const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedPostNames.value =
       posts.value?.map((post) => {
@@ -195,9 +201,17 @@ const handleRecoveryInBatch = async () => {
   });
 };
 
-watch(selectedPostNames, (newValue) => {
-  checkedAll.value = newValue.length === posts.value?.length;
-});
+const batchActions = computed<ListToolbarAction[]>(() => [
+  {
+    label: t("core.common.buttons.restore"),
+    onClick: handleRecoveryInBatch,
+  },
+  {
+    label: t("core.common.buttons.delete_permanently"),
+    color: "danger",
+    onClick: handleDeletePermanentlyInBatch,
+  },
+]);
 
 watch(
   () => keyword.value,
@@ -233,41 +247,19 @@ watch(
 
     <VCard flush>
       <template #toolbar>
-        <div
-          class="relative flex flex-col flex-wrap items-start gap-4 sm:flex-row sm:items-center"
+        <VListToolbar
+          :selectable="canManagePosts"
+          :selected-count="selectedPostNames.length"
+          :item-count="posts?.length || 0"
+          :refreshing="isFetching"
+          :batch-actions="batchActions"
+          @select-all-change="handleSelectAllChange"
+          @refresh="refetch"
         >
-          <div
-            v-permission="['system:posts:manage']"
-            class="hidden items-center sm:flex"
-          >
-            <input
-              v-model="checkedAll"
-              type="checkbox"
-              @change="handleCheckAllChange"
-            />
-          </div>
-          <div class="flex w-full flex-1 items-center sm:w-auto">
-            <SearchInput v-if="!selectedPostNames.length" v-model="keyword" />
-            <VSpace v-else>
-              <VButton color="danger" @click="handleDeletePermanentlyInBatch">
-                {{ $t("core.common.buttons.delete_permanently") }}
-              </VButton>
-              <VButton color="neutral" @click="handleRecoveryInBatch">
-                {{ $t("core.common.buttons.restore") }}
-              </VButton>
-            </VSpace>
-          </div>
-          <VButton
-            :label="$t('core.common.buttons.refresh')"
-            variant="ghost"
-            size="sm"
-            @click="refetch()"
-          >
-            <template #icon>
-              <IconRefreshLine :class="{ 'animate-spin': isFetching }" />
-            </template>
-          </VButton>
-        </div>
+          <template #search>
+            <SearchInput v-model="keyword" />
+          </template>
+        </VListToolbar>
       </template>
 
       <VLoading v-if="isLoading" />

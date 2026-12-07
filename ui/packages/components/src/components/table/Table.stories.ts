@@ -391,7 +391,7 @@ export const CustomCells: Story = {
             <VDropdown :unmount-on-hide="false">
               <button
                 aria-label="更多操作"
-                class="inline-flex cursor-pointer rounded-sm p-1 text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+                class="inline-flex cursor-pointer rounded-sm p-1 text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground"
                 type="button"
               >
                 <IconMore />

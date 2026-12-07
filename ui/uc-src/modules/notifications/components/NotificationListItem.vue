@@ -35,7 +35,7 @@ const content = computed(() => {
 <template>
   <div
     class="group relative flex cursor-pointer flex-col gap-2 p-4"
-    :class="{ 'bg-surface-muted': isSelected || isChecked }"
+    :class="{ 'bg-surface-selected': isSelected || isChecked }"
   >
     <div
       v-if="isSelected || isChecked"

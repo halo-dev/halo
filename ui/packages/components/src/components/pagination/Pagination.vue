@@ -266,7 +266,7 @@ watch([() => props.page, totalPages], clampPage);
   }
 
   .pagination__btn {
-    @apply rounded-base focus-visible:ring-ring border-input bg-surface text-foreground-muted hover:enabled:bg-surface-subtle disabled:bg-surface-subtle disabled:text-foreground-subtle relative inline-flex cursor-pointer items-center border py-0 font-medium outline-hidden focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50;
+    @apply rounded-base focus-visible:ring-ring border-input bg-surface text-foreground-muted hover:enabled:bg-surface-hover-subtle disabled:bg-surface-subtle disabled:text-foreground-subtle relative inline-flex cursor-pointer items-center border py-0 font-medium outline-hidden focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50;
 
     height: var(--ui-control-height-md);
     padding-inline: var(--ui-control-padding-x-md);

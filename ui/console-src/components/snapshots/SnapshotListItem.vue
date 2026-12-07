@@ -99,7 +99,7 @@ const snapshotLabel = computed(() => {
 <template>
   <div
     class="group relative flex flex-col gap-5 p-4"
-    :class="{ 'bg-surface-subtle': isSelected }"
+    :class="{ 'bg-surface-selected': isSelected }"
   >
     <button
       type="button"

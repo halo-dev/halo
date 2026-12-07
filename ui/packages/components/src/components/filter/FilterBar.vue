@@ -1,0 +1,501 @@
+<script lang="ts" setup>
+import {
+  computed,
+  defineComponent,
+  markRaw,
+  nextTick,
+  provide,
+  ref,
+  shallowReactive,
+} from "vue";
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconClose,
+  IconFilter3Line,
+} from "../../icons/icons";
+import { useComponentsI18n } from "../../locales";
+import { VButton } from "../button";
+import { VPopover } from "../popover";
+import { filterBarKey, type FilterBarEntry } from "./bar";
+import FilterOptions from "./FilterOptions.vue";
+import { getFilterTriggerClasses } from "./trigger";
+import type {
+  FilterBarMode,
+  FilterBarSpacing,
+  FilterDropdownOption,
+  FilterDropdownOptionSlotProps,
+} from "./types";
+
+const spacingSize: Record<FilterBarSpacing, number> = {
+  xs: 2,
+  sm: 4,
+  md: 8,
+  lg: 12,
+};
+
+const props = withDefaults(
+  defineProps<{
+    /**
+     * Label of the unified filter panel trigger.
+     */
+    label?: string;
+    /**
+     * Width of the filter panel.
+     */
+    panelWidth?: string;
+    /**
+     * Layout mode of the filter bar.
+     */
+    mode?: FilterBarMode;
+    /**
+     * Whether inline filters collapse into a unified panel on narrow screens.
+     * Only applies to the `toolbar` mode.
+     */
+    collapsible?: boolean;
+    /**
+     * Spacing between the filters. The scale is smaller than `VSpace` because
+     * filter triggers already have horizontal padding.
+     */
+    spacing?: FilterBarSpacing;
+    /**
+     * Accessible label of the clear button.
+     */
+    clearLabel?: string;
+    /**
+     * Whether filters outside the bar are active. Useful when a page has
+     * filters that are not `VFilterDropdown` instances but should share the
+     * same clear button.
+     */
+    hasExternalFilters?: boolean;
+  }>(),
+  {
+    label: undefined,
+    panelWidth: "22rem",
+    mode: "toolbar",
+    collapsible: true,
+    spacing: "sm",
+    clearLabel: undefined,
+    hasExternalFilters: false,
+  }
+);
+
+defineSlots<{
+  default?: () => unknown;
+  clear?: (props: { clear: () => void; hasFilters: boolean }) => unknown;
+}>();
+
+const emit = defineEmits<{
+  (event: "clear"): void;
+}>();
+
+const { t } = useComponentsI18n();
+
+const filtersLabel = computed(() => props.label ?? t("filter.filters"));
+const clearLabelText = computed(() => props.clearLabel ?? t("filter.reset"));
+const gap = computed(() => spacingSize[props.spacing]);
+const isToolbar = computed(() => props.mode === "toolbar");
+
+const entries = shallowReactive(new Map<symbol, FilterBarEntry>());
+const entryList = computed(() =>
+  Array.from(entries.entries()).map(([id, entry]) => ({ id, entry }))
+);
+
+const hasFilters = computed(
+  () =>
+    props.hasExternalFilters ||
+    entryList.value.some(({ entry }) => entry.isActive())
+);
+const panelEntryList = computed(() =>
+  entryList.value.filter(({ entry }) =>
+    Boolean(entry.getOptions || entry.renderPanel)
+  )
+);
+const activeCount = computed(
+  () => panelEntryList.value.filter(({ entry }) => entry.isActive()).length
+);
+
+const isOpen = ref(false);
+const activeEntryId = ref<symbol>();
+const activeEntry = computed(() =>
+  activeEntryId.value ? entries.get(activeEntryId.value) : undefined
+);
+const entryRowRefs = new Map<symbol, HTMLElement>();
+
+const panelTriggerClasses = computed(() =>
+  getFilterTriggerClasses({
+    selected: hasFilters.value,
+    open: isOpen.value,
+    variant: "outline",
+  })
+);
+
+const panelTriggerAriaLabel = computed(() =>
+  activeCount.value
+    ? t("filter.active_count", {
+        count: activeCount.value,
+      })
+    : filtersLabel.value
+);
+
+const inlineClasses = computed(() =>
+  props.collapsible
+    ? "hidden min-w-0 flex-nowrap items-center lg:flex"
+    : "flex min-w-0 flex-nowrap items-center"
+);
+
+provide(filterBarKey, {
+  register(id, entry) {
+    entries.set(id, entry);
+  },
+  unregister(id) {
+    entries.delete(id);
+
+    if (activeEntryId.value === id) {
+      activeEntryId.value = undefined;
+    }
+
+    entryRowRefs.delete(id);
+  },
+});
+
+function setEntryRowRef(id: symbol, element: unknown) {
+  if (element instanceof HTMLElement) {
+    entryRowRefs.set(id, element);
+  } else {
+    entryRowRefs.delete(id);
+  }
+}
+
+function returnToEntryList(id = activeEntryId.value) {
+  activeEntryId.value = undefined;
+
+  if (!id) {
+    return;
+  }
+
+  nextTick(() => {
+    entryRowRefs.get(id)?.focus();
+  });
+}
+
+function onOpenChange(value: boolean) {
+  isOpen.value = value;
+
+  if (!value) {
+    activeEntryId.value = undefined;
+  }
+}
+
+function clearEntries() {
+  entries.forEach((entry) => entry.clear());
+}
+
+function clearAll() {
+  clearEntries();
+  emit("clear");
+}
+
+function onPanelSelect(option: FilterDropdownOption | undefined) {
+  const entry = activeEntry.value;
+
+  if (!entry?.select) {
+    return;
+  }
+
+  if (option === undefined) {
+    entry.clear();
+  } else {
+    entry.select(option.value);
+  }
+
+  returnToEntryList();
+}
+
+function onPanelSearch(keyword: string) {
+  activeEntry.value?.search?.(keyword);
+}
+
+function onPanelLoadMore() {
+  activeEntry.value?.loadMore?.();
+}
+
+function onOptionsClose(reason: "select" | "escape" | "tab") {
+  if (reason === "escape") {
+    returnToEntryList();
+  }
+}
+
+function createOptionRenderer(entry: FilterBarEntry) {
+  const slot = entry.getOptionSlot?.();
+
+  if (!slot) {
+    return undefined;
+  }
+
+  return (slotProps: FilterDropdownOptionSlotProps) => slot(slotProps);
+}
+
+const activeOptionRenderer = computed(() => {
+  if (!activeEntry.value) {
+    return undefined;
+  }
+
+  return createOptionRenderer(activeEntry.value);
+});
+
+const activeOptions = computed(() => activeEntry.value?.getOptions?.() ?? []);
+
+const activePanelWidth = computed(
+  () => activeEntry.value?.getPanelWidth?.() ?? props.panelWidth
+);
+
+const activePanelComponent = computed(() => {
+  const renderPanel = activeEntry.value?.renderPanel;
+
+  if (!renderPanel) {
+    return undefined;
+  }
+
+  return markRaw(
+    defineComponent({
+      name: "FilterBarActivePanel",
+      setup() {
+        return () => renderPanel({ close: () => returnToEntryList() });
+      },
+    })
+  );
+});
+
+defineExpose({
+  hasFilters,
+  activeCount,
+  clearAll,
+});
+</script>
+
+<template>
+  <div
+    v-if="isToolbar"
+    class="flex min-w-0 items-center"
+    :style="{ gap: `${gap}px` }"
+  >
+    <div v-if="hasFilters" data-filter-bar-clear class="flex shrink-0">
+      <slot name="clear" :clear="clearAll" :has-filters="hasFilters">
+        <VButton
+          :label="clearLabelText"
+          variant="ghost"
+          shape="circle"
+          size="sm"
+          class="group"
+          @click="clearAll"
+        >
+          <template #icon>
+            <IconClose
+              aria-hidden="true"
+              class="text-foreground-secondary group-hover:text-foreground transition-colors"
+            />
+          </template>
+        </VButton>
+      </slot>
+    </div>
+
+    <div
+      data-filter-bar-inline
+      :class="inlineClasses"
+      :style="{ gap: `${gap}px` }"
+    >
+      <slot />
+    </div>
+
+    <VPopover
+      v-if="collapsible"
+      :open="isOpen"
+      placement="bottom-end"
+      :offset="4"
+      content-class="!p-0"
+      @update:open="onOpenChange"
+    >
+      <button
+        type="button"
+        data-filter-bar-trigger
+        :class="[panelTriggerClasses, 'relative shrink-0 lg:hidden']"
+        style="
+          width: var(--ui-control-height-sm);
+          justify-content: center;
+          padding-inline: 0;
+        "
+        aria-haspopup="dialog"
+        :aria-expanded="isOpen"
+        :aria-label="panelTriggerAriaLabel"
+      >
+        <IconFilter3Line class="h-4 w-4" />
+        <span
+          v-if="activeCount"
+          class="bg-primary text-primary-foreground ring-surface absolute -top-1 right-0 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold tabular-nums ring-2"
+          aria-hidden="true"
+        >
+          {{ activeCount }}
+        </span>
+      </button>
+      <template #content>
+        <div
+          class="flex max-h-[min(32rem,calc(100vh-4rem))] max-w-[calc(100vw-2rem)] flex-col"
+          :style="{ width: activePanelWidth }"
+        >
+          <template v-if="!activeEntry">
+            <div
+              class="border-border flex items-center gap-3 border-b px-4 py-3"
+            >
+              <span class="text-foreground text-sm font-semibold">
+                {{ filtersLabel }}
+              </span>
+            </div>
+            <div class="min-h-0 flex-1 overflow-y-auto p-1.5">
+              <button
+                v-for="{ id, entry } in panelEntryList"
+                :key="id"
+                :ref="(element) => setEntryRowRef(id, element)"
+                type="button"
+                class="hover:bg-surface-hover flex w-full items-center justify-between gap-3 rounded-sm px-2.5 py-2.5 text-left transition-colors"
+                @click="activeEntryId = id"
+              >
+                <span
+                  class="flex min-w-0 items-center gap-1.5 text-sm"
+                  :class="
+                    entry.isActive()
+                      ? 'text-foreground font-medium'
+                      : 'text-foreground-secondary'
+                  "
+                >
+                  <span
+                    v-if="entry.isActive()"
+                    class="bg-primary h-1.5 w-1.5 shrink-0 rounded-full"
+                    aria-hidden="true"
+                  />
+                  <span class="truncate">{{ entry.getLabel() }}</span>
+                </span>
+                <span
+                  class="flex min-w-0 items-center gap-1.5 text-xs"
+                  :class="
+                    entry.isActive()
+                      ? 'text-foreground'
+                      : 'text-foreground-muted'
+                  "
+                >
+                  <span v-if="entry.isActive()" class="max-w-40 truncate">
+                    {{ entry.getSummary?.() }}
+                  </span>
+                  <IconArrowRight class="h-4 w-4 shrink-0" />
+                </span>
+              </button>
+              <div
+                v-if="!panelEntryList.length"
+                class="text-foreground-muted px-3 py-8 text-center text-sm"
+              >
+                {{ t("filter.empty") }}
+              </div>
+            </div>
+            <div class="border-border border-t p-2">
+              <button
+                type="button"
+                class="bg-surface-muted text-foreground hover:bg-surface-hover-subtle flex h-8 w-full items-center justify-center rounded-md border border-transparent text-sm transition-colors"
+                @click="isOpen = false"
+              >
+                {{ t("filter.done") }}
+              </button>
+            </div>
+          </template>
+          <template v-else>
+            <div
+              class="border-border flex items-center gap-2 border-b py-2 pr-3 pl-2"
+            >
+              <button
+                type="button"
+                class="text-foreground-muted hover:bg-surface-hover hover:text-foreground flex h-7 w-7 items-center justify-center rounded-sm transition-colors"
+                :aria-label="t('filter.back')"
+                @click="returnToEntryList()"
+              >
+                <IconArrowLeft class="h-4 w-4" />
+              </button>
+              <span
+                class="text-foreground min-w-0 flex-1 truncate text-sm font-semibold"
+              >
+                {{ activeEntry.getLabel() }}
+              </span>
+              <button
+                v-if="activeEntry.isActive()"
+                type="button"
+                class="text-foreground-muted hover:text-foreground text-xs transition-colors"
+                @click="activeEntry.clear()"
+              >
+                {{ t("filter.clear") }}
+              </button>
+            </div>
+            <FilterOptions
+              v-if="activeEntry.getOptions"
+              :key="activeEntryId"
+              :active="isOpen"
+              :label="activeEntry.getLabel()"
+              :options="activeOptions"
+              :model-value="activeEntry.getValue?.()"
+              :show-clear-option="
+                (activeEntry.getShowClearOption?.() ?? false) ||
+                activeEntry.isActive()
+              "
+              :clear-label="activeEntry.getClearLabel?.()"
+              :searchable="activeEntry.isSearchable?.() ?? false"
+              :remote-search="activeEntry.isRemoteSearch?.() ?? false"
+              :search-placeholder="activeEntry.getSearchPlaceholder?.()"
+              :empty-text="activeEntry.getEmptyText?.()"
+              :search-delay="activeEntry.getSearchDelay?.()"
+              :loading="activeEntry.getLoading?.() ?? false"
+              :has-more="activeEntry.getHasMore?.() ?? false"
+              :deselectable="activeEntry.getDeselectable?.() ?? true"
+              :close-on-tab="false"
+              @select="onPanelSelect"
+              @search="onPanelSearch"
+              @load-more="onPanelLoadMore"
+              @close="onOptionsClose"
+            >
+              <template v-if="activeOptionRenderer" #option="optionProps">
+                <component :is="activeOptionRenderer" v-bind="optionProps" />
+              </template>
+            </FilterOptions>
+            <component
+              :is="activePanelComponent"
+              v-else-if="activePanelComponent"
+            />
+          </template>
+        </div>
+      </template>
+    </VPopover>
+  </div>
+  <div
+    v-else
+    data-filter-bar-inline
+    class="flex min-w-0 flex-wrap items-center"
+    :style="{ gap: `${gap}px` }"
+  >
+    <div v-if="hasFilters" data-filter-bar-clear class="flex shrink-0">
+      <slot name="clear" :clear="clearAll" :has-filters="hasFilters">
+        <VButton
+          :label="clearLabelText"
+          variant="ghost"
+          shape="circle"
+          size="sm"
+          class="group"
+          @click="clearAll"
+        >
+          <template #icon>
+            <IconClose
+              aria-hidden="true"
+              class="text-foreground-secondary group-hover:text-foreground transition-colors"
+            />
+          </template>
+        </VButton>
+      </slot>
+    </div>
+    <slot />
+  </div>
+</template>

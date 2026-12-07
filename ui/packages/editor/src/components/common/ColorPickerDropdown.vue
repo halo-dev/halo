@@ -95,7 +95,7 @@ function onColorChange(color: Payload) {
         <div class="p-1">
           <button
             type="button"
-            class="text-foreground-secondary hover:bg-surface-muted hover:text-foreground focus-visible:ring-ring flex w-full cursor-pointer items-center justify-between rounded-sm p-1 text-left text-xs focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
+            class="text-foreground-secondary hover:bg-surface-hover hover:text-foreground focus-visible:ring-ring flex w-full cursor-pointer items-center justify-between rounded-sm p-1 text-left text-xs focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
           >
             <span class="inline-flex items-center gap-2">
               <MingcutePaletteLine aria-hidden="true" />

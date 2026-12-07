@@ -57,7 +57,7 @@ const onModalClose = async () => {
     :aria-label="$t('core.attachment.policies_modal.title')"
     :disabled="isDisabled"
     data-select-suffix
-    class="group focus-visible:ring-ring hover:bg-surface-muted focus-visible:bg-surface-muted flex w-10 shrink-0 cursor-pointer items-center justify-center self-stretch border-l transition-all select-none focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
+    class="group focus-visible:ring-ring hover:bg-surface-hover focus-visible:bg-surface-hover flex w-10 shrink-0 cursor-pointer items-center justify-center self-stretch border-l transition-all select-none focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
     @click="modalVisible = true"
   >
     <IconSettings

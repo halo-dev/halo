@@ -1,0 +1,138 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guides/List toolbar and filters" />
+
+# List toolbar and filters
+
+`VListToolbar`, `VFilterBar`, `VFilterBarItem`, and `useFilterBarEntry` are exported from `@halo-dev/components`. They are not Console-specific and can be used by Console pages, plugins, and other Halo frontends.
+
+## VListToolbar
+
+`VListToolbar` provides a one-line toolbar layout for list pages: select-all and search on the left, filters and refresh on the right. Batch actions are shown as buttons on wide screens and collapse into a "More actions" menu on narrow screens.
+
+```vue
+<script setup lang="ts">
+import { VListToolbar, type ListToolbarAction } from "@halo-dev/components";
+
+const batchActions: ListToolbarAction[] = [
+  {
+    label: "Publish",
+    onClick: handlePublishInBatch,
+  },
+  {
+    label: "Delete",
+    color: "danger",
+    onClick: handleDeleteInBatch,
+  },
+];
+</script>
+
+<template>
+  <VListToolbar
+    selectable
+    :selected-count="selectedNames.length"
+    :item-count="items.length"
+    :batch-actions="batchActions"
+    :refreshing="isFetching"
+    @select-all-change="handleSelectAllChange"
+    @refresh="refreshList"
+    @clear-filters="resetAllFilters"
+  >
+    <template #search>
+      <!-- Replace with the search input of the current project. -->
+      <input v-model="keyword" type="search" />
+    </template>
+    <template #filters>
+      <VFilterDropdown
+        v-model="selectedStatus"
+        label="Status"
+        show-clear-option
+        clear-label="All"
+        :options="statusOptions"
+      />
+    </template>
+  </VListToolbar>
+</template>
+```
+
+Components in the `filters` slot are automatically wrapped in `VFilterBar`. The filter area collapses into a unified filter panel on narrow screens by default. Use `:filter-collapsible="false"` to disable that behavior, or adjust the panel with `filter-label` and `filter-panel-width`. For fully custom toolbars, compose the `search`, `batch-actions`, `filters`, `actions`, and `selection` slots directly.
+
+## VFilterBar
+
+`VFilterBar` can be used without `VListToolbar`, for example in a custom toolbar or a layout that is not based on `VCard`:
+
+```vue
+<VFilterBar collapsible @clear="resetAllFilters">
+  <VFilterDropdown v-model="selectedStatus" label="Status" />
+  <VFilterDropdown v-model="selectedSort" label="Sort" />
+</VFilterBar>
+```
+
+In the default `toolbar` mode, the individual filter dropdowns are hidden on narrow screens and replaced by a unified filter panel. Use `mode="inline"` when the filters should always stay visible and wrap onto multiple lines:
+
+```vue
+<VFilterBar mode="inline" @clear="resetAllFilters">
+  <VFilterDropdown v-model="selectedStatus" label="Status" />
+  <VFilterDateRangeDropdown v-model="createdAt" label="Created at" />
+</VFilterBar>
+```
+
+The clear button, external filter state, spacing, and clear slot behave the same in both modes. `VFilterDropdown` and `VFilterDateRangeDropdown` automatically register themselves with the unified panel and use the compact trigger style inside it, so their `variant` only applies when used on their own.
+
+## Custom filters
+
+Custom filter controls can use `VFilterBarItem` to participate in the layout, clear behavior, and narrow-screen panel. The default slot is the trigger shown on wide screens, and the `panel` slot is the content opened from the unified panel:
+
+```vue
+<VFilterBar>
+  <VFilterBarItem
+    label="Category"
+    :active="!!category"
+    :summary="categoryLabel"
+    @clear="category = undefined"
+  >
+    <CategoryFilter v-model="category" />
+    <template #panel="{ close }">
+      <CategoryFilterPanel v-model="category" @select="close" />
+    </template>
+  </VFilterBarItem>
+</VFilterBar>
+```
+
+The `panel` slot is optional. A custom filter without it still participates in `hasFilters` and the clear behavior, but it is not shown in the unified panel on narrow screens; in `toolbar` mode its trigger is also hidden together with the inline filter area. Therefore `toolbar` mode should always provide a `panel` slot, while `mode="inline"` or layouts that are always visible can omit it. The `close` function provided by `panel` returns from the filter content to the filter list.
+
+When a custom filter's trigger and panel do not share the same template level, or when the registration logic should be encapsulated inside the component, use `useFilterBarEntry` directly:
+
+```vue
+<script setup lang="ts">
+import { h } from "vue";
+import {
+  useFilterBarEntry,
+  type FilterBarPanelContext,
+} from "@halo-dev/components";
+
+const props = defineProps<{
+  modelValue?: string;
+}>();
+
+const emit = defineEmits<{
+  (event: "update:modelValue", value?: string): void;
+}>();
+
+useFilterBarEntry({
+  getLabel: () => "Category",
+  isActive: () => !!props.modelValue,
+  getSummary: () => props.modelValue,
+  clear: () => emit("update:modelValue", undefined),
+  renderPanel: ({ close }: FilterBarPanelContext) =>
+    h(CategoryFilterPanel, {
+      modelValue: props.modelValue,
+      onSelect: close,
+      "onUpdate:modelValue": (value?: string) =>
+        emit("update:modelValue", value),
+    }),
+});
+</script>
+```
+
+`getSummary` is optional and is useful for showing the current value in the unified panel row. Omit it when no summary is needed.
