@@ -1255,6 +1255,8 @@
   "core.uc_post.operations.cancel_publish.title": "Cancelar publicación",
   "core.uc_post.operations.delete.title": "Eliminar publicación",
   "core.uc_post.operations.delete.description": "Esta acción moverá la publicación a la papelera de reciclaje, donde será gestionada por el administrador del sitio.",
+  "core.uc_post.filters.status.items.pending_approval": "Pendiente de aprobación",
+  "core.uc_post.filters.status.items.failed": "Fallido",
   "core.uc_post.publish_modal.title": "Publicar publicación",
   "core.uc_post.setting_modal.title": "Ajustes de publicación",
   "core.uc_post.title": "Mis publicaciones",
