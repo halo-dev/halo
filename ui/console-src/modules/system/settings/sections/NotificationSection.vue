@@ -88,7 +88,7 @@ const notifiers = computed(() =>
             name: 'SystemSettingNotifier',
             params: { name: notifier.name },
           }"
-          class="group hover:bg-surface-subtle flex items-center gap-4 px-4 py-3 transition-colors"
+          class="group hover:bg-surface-hover-subtle flex items-center gap-4 px-4 py-3 transition-colors"
         >
           <div class="min-w-0 flex-1">
             <div class="text-foreground truncate text-sm font-medium">

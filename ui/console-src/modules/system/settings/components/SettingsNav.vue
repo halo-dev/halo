@@ -94,7 +94,7 @@ watch(
                 ? 'text-foreground-subtle cursor-not-allowed opacity-50'
                 : section.id === activeId
                   ? 'bg-primary-soft text-primary-strong font-medium'
-                  : 'text-foreground-secondary hover:bg-surface-muted hover:text-foreground'
+                  : 'text-foreground-secondary hover:bg-surface-hover hover:text-foreground'
             "
             class="rounded-base flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-sm transition-colors"
             @click="emit('select', section.id)"

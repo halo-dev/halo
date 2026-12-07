@@ -142,7 +142,7 @@ async function handleSubmit(value: Record<string, unknown>) {
             <button
               type="button"
               :aria-current="selectedField?.name === field.name"
-              class="hover:bg-surface-subtle flex w-full items-center gap-3 px-4 py-3 text-left transition-colors"
+              class="hover:bg-surface-hover-subtle flex w-full items-center gap-3 px-4 py-3 text-left transition-colors"
               @click="selectedName = field.name"
             >
               <span
