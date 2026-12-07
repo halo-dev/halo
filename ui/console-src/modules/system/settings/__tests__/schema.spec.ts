@@ -2,7 +2,6 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   countLines,
   getSchemaFields,
-  getSchemaSearchTexts,
   getSummaryItems,
   mergeConfig,
 } from "../utils/schema";
@@ -81,16 +80,6 @@ describe("getSchemaFields", () => {
       "policyName",
     ]);
     expect(fields[3].conditional).toBe(true);
-  });
-
-  it("collects labels and help texts for search", () => {
-    expect(getSchemaSearchTexts(getSchemaFields(schema))).toEqual([
-      "Title",
-      "Site title",
-      "Enable",
-      "Console",
-      "P",
-    ]);
   });
 
   it("returns nothing for a missing schema", () => {

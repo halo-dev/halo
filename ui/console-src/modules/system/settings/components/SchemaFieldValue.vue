@@ -111,6 +111,7 @@ const display = computed(() => {
     v-else-if="display.kind === 'image'"
     :href="display.text"
     target="_blank"
+    rel="noopener noreferrer"
     class="ring-border bg-surface-subtle rounded-base inline-flex size-10 items-center justify-center overflow-hidden ring-1"
   >
     <img :src="display.text" alt="" class="size-full object-contain" />

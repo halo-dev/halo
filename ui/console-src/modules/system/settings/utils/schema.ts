@@ -53,14 +53,6 @@ export function getSchemaFields(schema: unknown): SettingSchemaField[] {
   });
 }
 
-/** Every text of the schema a user may search for: labels and help texts. */
-export function getSchemaSearchTexts(fields: SettingSchemaField[]): string[] {
-  return fields.flatMap((field) => [
-    ...[field.label, field.help].filter((text): text is string => !!text),
-    ...getSchemaSearchTexts(field.children),
-  ]);
-}
-
 export function isEmptyValue(value: unknown) {
   return (
     value === undefined ||
