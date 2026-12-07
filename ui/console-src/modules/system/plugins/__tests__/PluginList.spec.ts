@@ -1,5 +1,5 @@
 import { consoleApiClient, type Plugin } from "@halo-dev/api-client";
-import { VFilterDropdown } from "@halo-dev/components";
+import { VFilterDropdown, VSegmentedControl } from "@halo-dev/components";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
 import {
@@ -302,9 +302,7 @@ describe("PluginList author filter", () => {
       authorFilter.get("button").get("[data-filter-trigger-value]").text()
     ).toBe("Shared");
     expect(router.currentRoute.value.query.authorWebsite).toBe(secondWebsite);
-    await wrapper
-      .get('[aria-label="core.common.buttons.reset"]')
-      .trigger("click");
+    await wrapper.get("[data-filter-bar-clear] button").trigger("click");
     await flushPromises();
     expect(router.currentRoute.value.query).toEqual({});
     expect(names()).toEqual(items.map((item) => item.metadata.name));
@@ -329,7 +327,6 @@ describe("PluginList author filter", () => {
     expect(authorFilter.text()).toContain("Bravo");
     expect(consoleApiClient.plugin.plugin.listPlugins).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        enabled: true,
         sort: ["creationTimestamp,desc"],
       })
     );
@@ -340,13 +337,11 @@ describe("PluginList author filter", () => {
     expect(names()).toEqual([]);
     expect(authorFilter.get("button").text()).toContain("Alpha");
     expect(router.currentRoute.value.query.author).toBe("Alpha");
-    expect(wrapper.text()).toContain("core.plugin.empty.title");
-    await wrapper
-      .get('[aria-label="core.common.buttons.reset"]')
-      .trigger("click");
+    expect(wrapper.text()).toContain("core.plugin.empty.filtered.title");
+    await wrapper.get("[data-filter-bar-clear] button").trigger("click");
     await flushPromises();
-    expect(router.currentRoute.value.query).toEqual({ keyword: "gallery" });
-    expect(names()).toEqual(["alpha-gallery", "alphabet-gallery"]);
+    expect(router.currentRoute.value.query).toEqual({});
+    expect(names()).toEqual(plugins.map((item) => item.metadata.name));
   });
 
   it("clears batch selection when the author changes, including empty results, and can clear the author alone", async () => {
@@ -375,5 +370,57 @@ describe("PluginList author filter", () => {
     expect(router.currentRoute.value.query.author).toBeUndefined();
     expect(names()).toEqual(plugins.map((item) => item.metadata.name));
     expect(wrapper.findAll('[data-selected="true"]')).toHaveLength(0);
+  });
+
+  it("shows real status counts and filters by enabled state locally", async () => {
+    const { wrapper, router, names } = await mountList();
+    const statusControl = wrapper.findComponent(VSegmentedControl);
+    expect(statusControl.props("options")).toEqual([
+      {
+        label: "core.common.filters.item_labels.all",
+        value: "all",
+        badge: 6,
+      },
+      {
+        label: "core.plugin.filters.status.items.active",
+        value: "true",
+        badge: 5,
+      },
+      {
+        label: "core.plugin.filters.status.items.inactive",
+        value: "false",
+        badge: 1,
+      },
+    ]);
+
+    const callCount = vi.mocked(consoleApiClient.plugin.plugin.listPlugins).mock
+      .calls.length;
+    await statusControl.findAll('[role="radio"]')[2].trigger("click");
+    await flushPromises();
+
+    expect(router.currentRoute.value.query.enabled).toBe("false");
+    expect(names()).toEqual(["alphabet-gallery"]);
+    expect(consoleApiClient.plugin.plugin.listPlugins).toHaveBeenCalledTimes(
+      callCount
+    );
+  });
+
+  it("shows clear filters as the primary action in an empty filtered state", async () => {
+    const { wrapper, router, names } = await mountList({
+      keyword: "missing",
+    });
+    expect(names()).toEqual([]);
+    expect(wrapper.text()).toContain("core.plugin.empty.filtered.title");
+    expect(wrapper.text()).not.toContain("core.plugin.empty.actions.install");
+
+    const clearButton = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "core.plugin.empty.clear_filters");
+    expect(clearButton).toBeTruthy();
+    await clearButton!.trigger("click");
+    await flushPromises();
+
+    expect(router.currentRoute.value.query).toEqual({});
+    expect(names()).toEqual(plugins.map((item) => item.metadata.name));
   });
 });
