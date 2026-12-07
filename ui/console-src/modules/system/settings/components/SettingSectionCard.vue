@@ -61,4 +61,12 @@ withDefaults(
 .setting-section-card--editing {
   --v-card-border-color: var(--ui-color-primary);
 }
+
+/* Keep the title and the Cancel/Save actions reachable while the form scrolls. */
+.setting-section-card--editing :deep(.card-header) {
+  position: sticky;
+  top: var(--settings-sticky-offset, 0px);
+  z-index: 4;
+  background-color: var(--ui-color-surface);
+}
 </style>

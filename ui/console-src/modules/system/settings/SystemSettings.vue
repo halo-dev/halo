@@ -145,7 +145,11 @@ watch(
           </template>
         </VEmpty>
 
-        <div v-else class="space-y-4 pt-1">
+        <div
+          v-else
+          class="space-y-4 pt-1"
+          :style="{ '--settings-sticky-offset': `${bandHeight}px` }"
+        >
           <section
             v-for="{ section, hits } in visibleResults"
             :key="section.id"
