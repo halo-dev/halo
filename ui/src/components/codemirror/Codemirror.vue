@@ -14,6 +14,7 @@ import { presetLanguages, type CodemirrorProps } from "./supports";
 const props = withDefaults(defineProps<CodemirrorProps>(), {
   modelValue: "",
   height: "auto",
+  focusRing: true,
   language: "yaml",
   extensions: () => [],
 });
@@ -88,10 +89,11 @@ const createCustomTheme = (height: string) => {
       colorScheme: "inherit",
     },
     "&.cm-focused": {
-      outline: "1px solid var(--ui-color-ring)",
+      outline: props.focusRing ? "1px solid var(--ui-color-ring)" : "none",
     },
     ".cm-scroller": {
       fontFamily: "var(--ui-font-mono)",
+      fontSize: "var(--ui-control-font-size-md)",
     },
     ".cm-content": {
       caretColor: "var(--ui-color-foreground)",

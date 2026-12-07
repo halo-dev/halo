@@ -134,7 +134,7 @@ defineExpose({
 @reference "../../styles/tailwind.css";
 
 .v-scroll-area {
-  --v-scroll-area-size: 10px;
+  --v-scroll-area-size: var(--ui-scrollbar-size, 10px);
 
   @apply relative overflow-hidden;
 
@@ -176,10 +176,17 @@ defineExpose({
   }
 
   .v-scroll-area__thumb {
-    @apply bg-foreground-subtle/60 relative flex-1 rounded-full transition-colors;
+    @apply relative flex-1 rounded-full transition-colors;
+    background-color: var(
+      --ui-scrollbar-thumb,
+      color-mix(in oklab, var(--ui-color-foreground-subtle) 60%, transparent)
+    );
 
     &:hover {
-      @apply bg-foreground-muted/70;
+      background-color: var(
+        --ui-scrollbar-thumb-hover,
+        color-mix(in oklab, var(--ui-color-foreground-muted) 70%, transparent)
+      );
     }
   }
 

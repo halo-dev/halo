@@ -2,17 +2,13 @@
 import type { FormKitConfig } from "@formkit/core";
 import { stores } from "@halo-dev/ui-shared";
 import { useFavicon } from "@vueuse/core";
-import type { OverlayScrollbars } from "overlayscrollbars";
-import {
-  useOverlayScrollbars,
-  type UseOverlayScrollbarsParams,
-} from "overlayscrollbars-vue";
 import { storeToRefs } from "pinia";
-import { computed, inject, onMounted, provide, reactive } from "vue";
+import { computed, inject } from "vue";
 import { RouterView } from "vue-router";
 import SudoConfirmModal from "@/components/sudo/SudoConfirmModal.vue";
 import { useAppTitle } from "@/composables/use-title";
 import { i18n } from "@/locales";
+import { setupScrollbarStyles } from "@/utils/scrollbar";
 
 useAppTitle();
 
@@ -26,23 +22,7 @@ const favicon = computed(() => {
 
 useFavicon(favicon);
 
-// body scroll
-const body = document.querySelector("body");
-const reactiveParams = reactive<UseOverlayScrollbarsParams>({
-  options: {
-    scrollbars: {
-      autoHide: "scroll",
-      autoHideDelay: 600,
-    },
-  },
-  defer: true,
-});
-const [initialize, instance] = useOverlayScrollbars(reactiveParams);
-onMounted(() => {
-  if (body) initialize({ target: body });
-});
-
-provide<() => OverlayScrollbars | null>("bodyScrollInstance", instance);
+setupScrollbarStyles();
 
 // setup formkit locale
 // see https://formkit.com/essentials/internationalization
@@ -113,5 +93,50 @@ body,
 
 .v-popper--theme-tooltip {
   pointer-events: none;
+}
+
+/*
+ * Styling a native scrollbar disables overlay scrollbars in Chromium. Only
+ * apply the Halo scrollbar look when the platform already reserves a classic
+ * gutter, so macOS and other overlay implementations keep their auto-hide
+ * behavior.
+ */
+:where(
+  html.has-classic-scrollbars,
+  html.has-classic-scrollbars *
+)::-webkit-scrollbar {
+  width: var(--ui-scrollbar-size, 10px);
+  height: var(--ui-scrollbar-size, 10px);
+}
+
+:where(
+  html.has-classic-scrollbars,
+  html.has-classic-scrollbars *
+)::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+:where(
+  html.has-classic-scrollbars,
+  html.has-classic-scrollbars *
+)::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-color: var(--ui-scrollbar-thumb);
+  background-clip: content-box;
+}
+
+:where(
+    html.has-classic-scrollbars,
+    html.has-classic-scrollbars *
+  )::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ui-scrollbar-thumb-hover);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html.has-classic-scrollbars {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-scrollbar-thumb) transparent;
+  }
 }
 </style>

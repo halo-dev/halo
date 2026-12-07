@@ -484,12 +484,6 @@ importers:
       object-hash:
         specifier: ^3.0.0
         version: 3.0.0
-      overlayscrollbars:
-        specifier: ^2.16.0
-        version: 2.16.0
-      overlayscrollbars-vue:
-        specifier: ^0.5.10
-        version: 0.5.10(overlayscrollbars@2.16.0)(vue@3.5.41)
       path-browserify:
         specifier: ^1.0.1
         version: 1.0.1
@@ -6655,15 +6649,6 @@ packages:
 
   orderedmap@2.1.0:
     resolution: {integrity: sha512-/pIFexOm6S70EPdznemIz3BQZoJ4VTFrhqzu0ACBqBgeLsLxq8e6Jim63ImIfwW/zAD1AlXpRMlOv3aghmo4dA==}
-
-  overlayscrollbars-vue@0.5.10:
-    resolution: {integrity: sha512-vu35CJj/kzGBgkxsQyXCCCRRBz/3AvXhkDckuiRHphRE6CwXjbWATY0PVbn2KRy30NbaZhHqueH5yqPo8ItqTA==}
-    peerDependencies:
-      overlayscrollbars: ^2.0.0
-      vue: ^3.2.25
-
-  overlayscrollbars@2.16.0:
-    resolution: {integrity: sha512-N03oje/q7j93D0aLZtoCdsDSYLmhheSsv8H7oSLE7HhdV9P/bmCURtLV/KbPye7P/bpfyt/obSfDpGUYoJ0OWg==}
 
   oxc-parser@0.127.0:
     resolution: {integrity: sha512-bkgD4qHlN7WxLdX8bLXdaU54TtQtAIg/ZBAfm0aje/mo3MRDo3P0hZSgr4U7O3xfX+fQmR5AP04JS/TGcZLcFA==}
@@ -13893,13 +13878,6 @@ snapshots:
       word-wrap: 1.2.5
 
   orderedmap@2.1.0: {}
-
-  overlayscrollbars-vue@0.5.10(overlayscrollbars@2.16.0)(vue@3.5.41):
-    dependencies:
-      overlayscrollbars: 2.16.0
-      vue: 3.5.41(typescript@6.0.3)
-
-  overlayscrollbars@2.16.0: {}
 
   oxc-parser@0.127.0:
     dependencies:
