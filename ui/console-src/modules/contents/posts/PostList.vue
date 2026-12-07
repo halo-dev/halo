@@ -690,10 +690,15 @@ const batchActions = computed<ListToolbarAction[]>(() => [
           >
             <template #actions>
               <VSpace>
-                <VButton v-if="hasActiveFilters" @click="resetAllFilters">
+                <VButton
+                  v-if="hasActiveFilters"
+                  color="primary"
+                  @click="resetAllFilters"
+                >
                   {{ $t("core.post.empty.clear_filters") }}
                 </VButton>
                 <VButton
+                  v-else
                   v-permission="['system:posts:manage']"
                   :route="{ name: 'PostEditor' }"
                   color="primary"
