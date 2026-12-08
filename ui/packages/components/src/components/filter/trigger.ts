@@ -20,10 +20,10 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
     return [
       "inline-flex h-[var(--ui-control-height-sm)] cursor-pointer select-none items-center gap-1 whitespace-nowrap rounded-base px-1.5 text-xs leading-none transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
       state.selected
-        ? "bg-primary/8 text-foreground font-medium"
+        ? "bg-primary/8 text-foreground font-medium active:bg-primary/16"
         : state.open
-          ? "bg-surface-selected text-foreground"
-          : "text-foreground-secondary hover:bg-surface-hover hover:text-foreground",
+          ? "bg-surface-selected text-foreground active:bg-surface-pressed"
+          : "text-foreground-secondary hover:bg-surface-hover hover:text-foreground active:bg-surface-pressed",
     ];
   }
 
@@ -31,6 +31,7 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
     return [
       "inline-flex h-[var(--ui-control-height-sm)] cursor-pointer select-none items-center whitespace-nowrap rounded-base px-[var(--ui-control-padding-x-xs)] leading-[var(--ui-control-line-height-md)] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
       highlighted ? "text-foreground" : "text-foreground-secondary",
+      "active:bg-surface-pressed",
       state.open
         ? "bg-surface-selected"
         : "hover:bg-surface-hover hover:text-foreground",
@@ -44,6 +45,7 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
     state.variant === "outline"
       ? [
           "border border-input bg-surface px-[var(--ui-control-padding-x-md)]",
+          "active:bg-surface-pressed",
           state.open
             ? "border-ring"
             : "hover:bg-surface-hover hover:text-foreground",
