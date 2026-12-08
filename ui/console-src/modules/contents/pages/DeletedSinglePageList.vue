@@ -213,9 +213,6 @@ watch(
           <IconDeleteBin class="text-success-strong" />
         </template>
         <template #actions>
-          <VButton :route="{ name: 'SinglePages' }" size="sm">
-            {{ $t("core.common.buttons.back") }}
-          </VButton>
           <VButton
             v-permission="['system:singlepages:manage']"
             :route="{ name: 'SinglePageEditor' }"
