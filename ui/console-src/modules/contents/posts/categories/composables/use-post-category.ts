@@ -16,7 +16,7 @@ export function usePostCategory(options?: {
   const categories = ref<Category[]>([]);
 
   function setCategoriesTree(tree: CategoryTreeNode[]) {
-    categoriesTree.value = tree;
+    categoriesTree.value = cloneDeep(tree);
     previousCategoriesTree.value = cloneDeep(tree);
     categories.value = flattenCategoryTreeNodes(tree);
   }
