@@ -61,6 +61,7 @@ import MingcuteLayoutRightLine from "~icons/mingcute/layout-right-line";
 import MingcuteUnfoldVerticalLine from "~icons/mingcute/unfold-vertical-line";
 import { i18n } from "@/locales";
 import { usePluginModuleStore } from "@/stores/plugin";
+import { assignHeadingDepths } from "./utils/heading-outline";
 
 const { t } = useI18n();
 
@@ -104,6 +105,7 @@ interface HeadingNode {
   id: string;
   level: number;
   text: string;
+  depth: number;
 }
 
 const headingIcons = {
@@ -120,7 +122,7 @@ const selectedHeadingNode = ref<HeadingNode>();
 const extraActiveId = ref("toc");
 
 function syncHeadingNodes(doc: Editor["state"]["doc"]) {
-  const headings: HeadingNode[] = [];
+  const headings: Omit<HeadingNode, "depth">[] = [];
   doc.descendants((node) => {
     if (node.type.name === ExtensionHeading.name) {
       headings.push({
@@ -130,9 +132,11 @@ function syncHeadingNodes(doc: Editor["state"]["doc"]) {
       });
     }
   });
-  headingNodes.value = headings;
+
+  headingNodes.value = assignHeadingDepths(headings);
+
   if (!selectedHeadingNode.value) {
-    selectedHeadingNode.value = headings[0];
+    selectedHeadingNode.value = headingNodes.value[0];
   }
 }
 
@@ -585,7 +589,7 @@ const expandedCover = ref(false);
                   >
                     <div
                       :style="{
-                        paddingLeft: `${(node.level - 1) * 0.8}rem`,
+                        paddingLeft: `${node.depth * 0.8}rem`,
                       }"
                       class="flex items-center gap-2"
                     >
