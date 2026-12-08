@@ -254,7 +254,7 @@ watch([() => props.page, totalPages], clampPage);
   @apply flex flex-1 items-center gap-2;
 
   .pagination__total {
-    @apply text-foreground-muted hidden text-sm sm:block;
+    @apply text-foreground-muted hidden text-sm sm:block!;
   }
 
   .pagination__controller {

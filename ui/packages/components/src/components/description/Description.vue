@@ -108,7 +108,7 @@ const wrapperClasses = computed(() => ({
     }
 
     &.description-wrapper--grid {
-      @apply sm:grid;
+      @apply sm:grid!;
     }
 
     &.description-wrapper--columns-1 {

@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
               role="status"
             />
             <kbd
-              class="border-border bg-surface text-foreground-subtle hidden flex-none rounded-sm border px-1.5 py-0.5 text-[10px] shadow-xs sm:inline-flex"
+              class="border-border bg-surface text-foreground-subtle hidden flex-none rounded-sm border px-1.5 py-0.5 text-[10px] shadow-xs sm:inline-flex!"
             >
               esc
             </kbd>
@@ -377,7 +377,7 @@ onBeforeUnmount(() => {
                 </kbd>
               </span>
             </div>
-            <span class="text-foreground-subtle hidden text-xs sm:inline">
+            <span class="text-foreground-subtle hidden text-xs sm:inline!">
               {{ t("core.components.command_palette.title") }}
             </span>
           </div>

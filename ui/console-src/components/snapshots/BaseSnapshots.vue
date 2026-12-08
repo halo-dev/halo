@@ -201,8 +201,8 @@ function handleCleanup() {
     </template>
 
     <VCard full-height flush :body-class="['h-full']">
-      <div class="grid h-full grid-cols-12 divide-y sm:divide-x sm:divide-y-0">
-        <div class="relative col-span-12 h-full sm:col-span-3 xl:col-span-2">
+      <div class="grid h-full grid-cols-12 divide-y sm:divide-x sm:divide-y-0!">
+        <div class="relative col-span-12 h-full sm:col-span-3! xl:col-span-2!">
           <VScrollArea class="h-full w-full">
             <VLoading v-if="isLoading" />
             <Transition v-else appear name="fade">
@@ -228,7 +228,7 @@ function handleCleanup() {
             </Transition>
           </VScrollArea>
         </div>
-        <div class="col-span-12 h-full min-h-0 sm:col-span-9 xl:col-span-10">
+        <div class="col-span-12 h-full min-h-0 sm:col-span-9! xl:col-span-10!">
           <SnapshotContent
             v-if="!diffMode"
             :cache-key="cacheKey"

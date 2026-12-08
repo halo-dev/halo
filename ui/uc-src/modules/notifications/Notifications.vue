@@ -865,10 +865,10 @@ function handleMarkAllAsRead() {
       </div>
       <VCard class="min-h-0 flex-1" flush :body-class="['h-full']">
         <div
-          class="flex h-full min-h-0 flex-col sm:grid sm:grid-cols-12 sm:divide-x"
+          class="flex h-full min-h-0 flex-col sm:grid! sm:grid-cols-12 sm:divide-x"
         >
           <div
-            class="relative col-span-12 flex h-full min-h-0 flex-1 flex-col overflow-hidden sm:col-span-6 lg:col-span-5 xl:col-span-3"
+            class="relative col-span-12 flex h-full min-h-0 flex-1 flex-col overflow-hidden sm:col-span-6! lg:col-span-5! xl:col-span-3!"
           >
             <div class="sticky top-0 z-10 flex-none">
               <div
@@ -1049,7 +1049,7 @@ function handleMarkAllAsRead() {
             </VScrollArea>
           </div>
           <div
-            class="col-span-12 hidden min-h-0 sm:col-span-6 sm:block lg:col-span-7 xl:col-span-9"
+            class="col-span-12 hidden min-h-0 sm:col-span-6! sm:block! lg:col-span-7! xl:col-span-9!"
           >
             <NotificationContent :notification="selectedNotification" />
           </div>

@@ -340,7 +340,7 @@ function handleCopyFromLayout(breakpoint: string) {
         </template>
         <template #center>
           <div
-            class="hidden sm:block"
+            class="hidden sm:block!"
             :class="{ '!cursor-progress opacity-50': isLoading }"
           >
             <VSegmentedControl

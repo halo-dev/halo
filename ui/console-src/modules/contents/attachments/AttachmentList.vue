@@ -299,7 +299,7 @@ watch(
       </VPageHeader>
     </template>
 
-    <div class="flex flex-col gap-2 sm:flex-row">
+    <div class="flex flex-col gap-2 sm:flex-row!">
       <div class="w-full">
         <VCard :flush="viewType === 'list'">
           <template #toolbar>
@@ -319,7 +319,7 @@ watch(
               </template>
               <template #batchActions>
                 <div class="flex min-w-0 items-center">
-                  <div class="hidden items-center gap-2 xl:flex">
+                  <div class="hidden items-center gap-2 xl:flex!">
                     <VButton color="danger" @click="handleDeleteInBatch">
                       {{ $t("core.common.buttons.delete") }}
                     </VButton>
@@ -343,7 +343,7 @@ watch(
                       </template>
                     </VDropdown>
                   </div>
-                  <div class="xl:hidden">
+                  <div class="xl:hidden!">
                     <VDropdown placement="bottom-start" :distance="4">
                       <VButton
                         :label="$t('core.common.buttons.more')"
@@ -549,7 +549,7 @@ watch(
           <div v-else>
             <Transition v-if="viewType === 'grid'" appear name="fade">
               <div
-                class="mt-2 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-3 md:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-12"
+                class="mt-2 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-3 md:grid-cols-6! xl:grid-cols-8! 2xl:grid-cols-12!"
                 role="list"
               >
                 <AttachmentGridListItem
