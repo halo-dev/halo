@@ -1,7 +1,14 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { Fragment, defineComponent, h, markRaw } from "vue";
-import { VTabItem, VTabs, type TabsType, type TabsVariant } from "../index";
+import {
+  VTabItem,
+  VTabs,
+  type TabsDirection,
+  type TabsItemAlign,
+  type TabsType,
+  type TabsVariant,
+} from "../index";
 
 describe("Tabs", () => {
   it("should render", () => {
@@ -203,6 +210,39 @@ describe("Tabs", () => {
     const tabbar = wrapper.get(".tabbar-wrapper");
     expect(tabbar.classes()).toContain("is-centered");
     expect(tabbar.classes()).toContain("is-stretch");
+  });
+
+  it("passes the item alignment through to the tab bar", () => {
+    const mountTabs = (props: {
+      direction?: TabsDirection;
+      itemAlign?: TabsItemAlign;
+    }) =>
+      mount(VTabs, {
+        props: { activeId: "basic", ...props },
+        slots: {
+          default: () => [
+            h(VTabItem, { id: "basic", label: "Basic" }, () => "Basic panel"),
+          ],
+        },
+      });
+
+    const vertical = mountTabs({ direction: "column" });
+    expect(vertical.get(".tabbar-wrapper").classes()).toContain(
+      "tabbar-item-align-start"
+    );
+    vertical.unmount();
+
+    const centered = mountTabs({ direction: "column", itemAlign: "center" });
+    expect(centered.get(".tabbar-wrapper").classes()).toContain(
+      "tabbar-item-align-center"
+    );
+    centered.unmount();
+
+    const end = mountTabs({ direction: "row", itemAlign: "end" });
+    expect(end.get(".tabbar-wrapper").classes()).toContain(
+      "tabbar-item-align-end"
+    );
+    end.unmount();
   });
 
   it("resolves the tab bar variant from variant or the deprecated type prop", () => {

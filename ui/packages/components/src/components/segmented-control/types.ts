@@ -6,6 +6,8 @@ export type SegmentedControlOrientation = "horizontal" | "vertical";
 
 export type SegmentedControlSize = "xs" | "sm" | "md" | "lg" | "xl";
 
+export type SegmentedControlItemAlign = "start" | "center" | "end";
+
 export interface SegmentedControlOption<
   T extends SegmentedControlValue = SegmentedControlValue,
 > {
