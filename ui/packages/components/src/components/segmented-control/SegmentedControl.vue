@@ -13,6 +13,7 @@ import {
 import { VBadge } from "../badge";
 import { vTooltip } from "../tooltip";
 import type {
+  SegmentedControlItemAlign,
   SegmentedControlOption,
   SegmentedControlOrientation,
   SegmentedControlSize,
@@ -25,6 +26,11 @@ const props = withDefaults(
     options: readonly SegmentedControlOption<T>[];
     orientation?: SegmentedControlOrientation;
     size?: SegmentedControlSize;
+    /**
+     * Align the content inside each item. Defaults to `center` for horizontal
+     * controls and `start` for vertical controls.
+     */
+    itemAlign?: SegmentedControlItemAlign;
     block?: boolean;
     disabled?: boolean;
     ariaLabel?: string;
@@ -32,6 +38,7 @@ const props = withDefaults(
   {
     orientation: "horizontal",
     size: "md",
+    itemAlign: undefined,
     block: false,
     disabled: false,
     ariaLabel: undefined,
@@ -51,9 +58,16 @@ let resizeObserver: ResizeObserver | undefined;
 let readyFrame: number | undefined;
 let isUnmounted = false;
 
+const resolvedItemAlign = computed<SegmentedControlItemAlign>(() => {
+  return (
+    props.itemAlign ?? (props.orientation === "vertical" ? "start" : "center")
+  );
+});
+
 const classes = computed(() => {
   return [
     `segmented-control-${props.size}`,
+    `segmented-control-item-align-${resolvedItemAlign.value}`,
     {
       "is-block": props.block,
       "is-disabled": props.disabled,
@@ -293,7 +307,7 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item {
-    @apply focus-visible:ring-ring text-foreground-secondary relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-sm font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+    @apply focus-visible:ring-ring text-foreground-secondary relative z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-sm font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
 
     &:not([data-disabled]):hover {
       @apply text-foreground;
@@ -306,6 +320,18 @@ if (import.meta.env.DEV) {
     &[data-disabled] {
       @apply text-foreground-subtle cursor-not-allowed;
     }
+  }
+
+  &.segmented-control-item-align-start .segmented-control-item {
+    @apply justify-start;
+  }
+
+  &.segmented-control-item-align-center .segmented-control-item {
+    @apply justify-center;
+  }
+
+  &.segmented-control-item-align-end .segmented-control-item {
+    @apply justify-end;
   }
 
   .segmented-control-item-icon {

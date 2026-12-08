@@ -12,6 +12,7 @@ import {
   VTabbar,
   type TabbarItem,
   type TabsDirection,
+  type TabsItemAlign,
   type TabsSize,
   type TabsType,
   type TabsVariant,
@@ -68,6 +69,7 @@ async function mountTabbar(
   props: {
     activeId?: string;
     direction?: TabsDirection;
+    itemAlign?: TabsItemAlign;
     flush?: boolean;
     items?: TabbarItem[];
     size?: TabsSize;
@@ -412,6 +414,38 @@ describe("Tabbar", () => {
     expect(dispatchWheel(scroller, 100).defaultPrevented).toBe(false);
     expect(scrollBy).not.toHaveBeenCalled();
   });
+
+  it.each<{
+    direction: TabsDirection;
+    itemAlign?: TabsItemAlign;
+    expected: string;
+  }>([
+    {
+      direction: "row",
+      expected: "tabbar-item-align-center",
+    },
+    {
+      direction: "column",
+      expected: "tabbar-item-align-start",
+    },
+    {
+      direction: "column",
+      itemAlign: "center",
+      expected: "tabbar-item-align-center",
+    },
+    {
+      direction: "row",
+      itemAlign: "end",
+      expected: "tabbar-item-align-end",
+    },
+  ])(
+    "resolves $direction item alignment as $expected",
+    async ({ direction, itemAlign, expected }) => {
+      const { wrapper } = await mountTabbar({ direction, itemAlign });
+
+      expect(wrapper.classes()).toContain(expected);
+    }
+  );
 
   it("handles shift + wheel scrolling only away from the boundaries", async () => {
     const { scroller, scrollBy } = await mountTabbar();
