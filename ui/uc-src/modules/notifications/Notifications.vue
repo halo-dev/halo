@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import { ucApiClient, type Notification } from "@halo-dev/api-client";
+import {
+  ucApiClient,
+  type Notification,
+  type UserNotificationStats,
+} from "@halo-dev/api-client";
 import {
   Dialog,
   IconClose,
@@ -58,16 +62,44 @@ const { currentUser } = stores.currentUser();
 
 const activeTab = useRouteQuery("tab", "unread");
 
+const notificationStatsQueryKey = [
+  "user-notification-stats",
+  currentUser?.user.metadata.name,
+];
+
+const { data: notificationStats } = useQuery({
+  queryKey: notificationStatsQueryKey,
+  queryFn: async () => {
+    const { data } =
+      await ucApiClient.notification.notification.getUserNotificationStats({
+        username: currentUser?.user.metadata.name as string,
+      });
+    return data;
+  },
+  staleTime: 30_000,
+});
+
 const notificationTabs = computed<SegmentedControlOption<string>[]>(() => [
   {
     value: "unread",
     label: t("core.uc_notification.tabs.unread"),
+    badge: notificationStats.value?.unread,
   },
   {
     value: "read",
     label: t("core.uc_notification.tabs.read"),
+    badge: notificationStats.value?.read,
   },
 ]);
+
+function updateNotificationStats(
+  updater: (stats: UserNotificationStats) => UserNotificationStats
+) {
+  queryClient.setQueryData<UserNotificationStats>(
+    notificationStatsQueryKey,
+    (stats) => (stats ? updater(stats) : stats)
+  );
+}
 
 type NotificationPage = {
   items: Notification[];
@@ -358,6 +390,10 @@ const markAsReadMutation = useMutation({
       ["user-notification", notification.metadata.name],
       notification
     );
+    updateNotificationStats((stats) => ({
+      unread: Math.max(0, stats.unread - 1),
+      read: stats.read + 1,
+    }));
   },
   onError(_, { notification }) {
     markingReadNames.delete(notification.metadata.name);
@@ -411,11 +447,16 @@ const deleteNotificationMutation = useMutation({
     });
     return notification.metadata.name;
   },
-  onSuccess(name, { tab }) {
+  onSuccess(name, { notification, tab }) {
     locallyDeletedNames.add(name);
     registerRemoval(tab, name);
     removeCachedNotifications(new Set([name]));
     queryClient.removeQueries({ queryKey: ["user-notification", name] });
+    updateNotificationStats((stats) =>
+      notification.spec?.unread
+        ? { ...stats, unread: Math.max(0, stats.unread - 1) }
+        : { ...stats, read: Math.max(0, stats.read - 1) }
+    );
 
     if (selectedNotificationName.value === name) {
       selectedNotificationName.value = undefined;
@@ -441,9 +482,16 @@ function handleDeleteNotification(notification: Notification) {
   });
 }
 
+type DeleteSelectedVariables = {
+  names: string[];
+  tab: string;
+  unreadCount: number;
+  readCount: number;
+};
+
 const deleteSelectedMutation = useMutation({
   mutationKey: ["notification-delete"],
-  mutationFn: async ({ names }: { names: string[]; tab: string }) => {
+  mutationFn: async ({ names }: DeleteSelectedVariables) => {
     await whenFetchIdle();
 
     for (const nameChunk of chunk(names, 5)) {
@@ -459,7 +507,7 @@ const deleteSelectedMutation = useMutation({
 
     return names;
   },
-  onSuccess(names, { tab }) {
+  onSuccess(names, { tab, unreadCount, readCount }) {
     const deletedNames = new Set(names);
 
     for (const name of names) {
@@ -472,6 +520,10 @@ const deleteSelectedMutation = useMutation({
     for (const name of names) {
       queryClient.removeQueries({ queryKey: ["user-notification", name] });
     }
+    updateNotificationStats((stats) => ({
+      unread: Math.max(0, stats.unread - unreadCount),
+      read: Math.max(0, stats.read - readCount),
+    }));
 
     if (names.includes(selectedNotificationName.value ?? "")) {
       selectedNotificationName.value = undefined;
@@ -488,6 +540,10 @@ const markAllAsReadMutation = useMutation({
   },
   async onSuccess() {
     resetRemovalState("unread");
+    updateNotificationStats((stats) => ({
+      unread: 0,
+      read: stats.read + stats.unread,
+    }));
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["user-notifications"] }),
       queryClient.invalidateQueries({ queryKey: ["user-notification"] }),
@@ -507,6 +563,10 @@ const deleteAllMutation = useMutation({
   async onSuccess(tab) {
     resetRemovalState(tab);
     selectedNotificationName.value = undefined;
+    updateNotificationStats((stats) => ({
+      unread: tab === "unread" ? 0 : stats.unread,
+      read: tab === "read" ? 0 : stats.read,
+    }));
     await queryClient.invalidateQueries({ queryKey: ["user-notifications"] });
   },
 });
@@ -742,9 +802,14 @@ function handleDeleteSelected() {
     ),
     confirmType: "danger",
     onConfirm: async () => {
+      const selectedNotifications = notifications.value.filter((n) =>
+        selectedNames.value.has(n.metadata.name)
+      );
       await deleteSelectedMutation.mutateAsync({
         names: Array.from(selectedNames.value),
         tab,
+        unreadCount: selectedNotifications.filter((n) => n.spec?.unread).length,
+        readCount: selectedNotifications.filter((n) => !n.spec?.unread).length,
       });
 
       selectedNames.value.clear();

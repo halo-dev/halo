@@ -179,6 +179,9 @@ rules:
     resources: ["notifications"]
     verbs: ["get", "list", "delete"]
   - apiGroups: ["api.notification.halo.run"]
+    resources: ["notifications/stats"]
+    verbs: ["get"]
+  - apiGroups: ["api.notification.halo.run"]
     resources:
       [
         "notifications/mark-as-read",

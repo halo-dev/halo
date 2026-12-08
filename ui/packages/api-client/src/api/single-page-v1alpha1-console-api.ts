@@ -35,6 +35,8 @@ import type { RevertSnapshotForSingleParam } from '../models';
 import type { SinglePage } from '../models';
 // @ts-ignore
 import type { SinglePageRequest } from '../models';
+// @ts-ignore
+import type { SinglePageStatusCounts } from '../models';
 /**
  * SinglePageV1alpha1ConsoleApi - axios parameter creator
  */
@@ -248,6 +250,68 @@ export const SinglePageV1alpha1ConsoleApiAxiosParamCreator = function (configura
             // authentication bearerAuth required
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Count single pages by publish status with the same filters as the single page list.
+         * @param {Array<string>} [labelSelector] Label selector. e.g.: hidden!&#x3D;true
+         * @param {Array<string>} [fieldSelector] Field selector. e.g.: metadata.name&#x3D;&#x3D;halo
+         * @param {Array<string>} [contributor] Contributor user names used to filter single pages. A page matches when any listed contributor appears in status.contributors.
+         * @param {GetSinglePageStatusCountsVisibleEnum} [visible] Filter single pages by visibility, such as PUBLIC, INTERNAL, or PRIVATE.
+         * @param {string} [keyword] Keyword used to match single page title, slug, or excerpt.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSinglePageStatusCounts: async (labelSelector?: Array<string>, fieldSelector?: Array<string>, contributor?: Array<string>, visible?: GetSinglePageStatusCountsVisibleEnum, keyword?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/apis/api.console.halo.run/v1alpha1/singlepages/stats`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication basicAuth required
+            // http basic authentication required
+            setBasicAuthToObject(localVarRequestOptions, configuration)
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (labelSelector) {
+                localVarQueryParameter['labelSelector'] = labelSelector;
+            }
+
+            if (fieldSelector) {
+                localVarQueryParameter['fieldSelector'] = fieldSelector;
+            }
+
+            if (contributor) {
+                localVarQueryParameter['contributor'] = contributor;
+            }
+
+            if (visible !== undefined) {
+                localVarQueryParameter['visible'] = visible;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
+            }
 
             localVarHeaderParameter['Accept'] = '*/*';
 
@@ -639,6 +703,22 @@ export const SinglePageV1alpha1ConsoleApiFp = function(configuration?: Configura
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Count single pages by publish status with the same filters as the single page list.
+         * @param {Array<string>} [labelSelector] Label selector. e.g.: hidden!&#x3D;true
+         * @param {Array<string>} [fieldSelector] Field selector. e.g.: metadata.name&#x3D;&#x3D;halo
+         * @param {Array<string>} [contributor] Contributor user names used to filter single pages. A page matches when any listed contributor appears in status.contributors.
+         * @param {GetSinglePageStatusCountsVisibleEnum} [visible] Filter single pages by visibility, such as PUBLIC, INTERNAL, or PRIVATE.
+         * @param {string} [keyword] Keyword used to match single page title, slug, or excerpt.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getSinglePageStatusCounts(labelSelector?: Array<string>, fieldSelector?: Array<string>, contributor?: Array<string>, visible?: GetSinglePageStatusCountsVisibleEnum, keyword?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SinglePageStatusCounts>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getSinglePageStatusCounts(labelSelector, fieldSelector, contributor, visible, keyword, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SinglePageV1alpha1ConsoleApi.getSinglePageStatusCounts']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * List content snapshots for a single page.
          * @param {string} name metadata.name of the single page.
          * @param {*} [options] Override http request option.
@@ -777,6 +857,15 @@ export const SinglePageV1alpha1ConsoleApiFactory = function (configuration?: Con
             return localVarFp.fetchSinglePageReleaseContent(requestParameters.name, options).then((request) => request(axios, basePath));
         },
         /**
+         * Count single pages by publish status with the same filters as the single page list.
+         * @param {SinglePageV1alpha1ConsoleApiGetSinglePageStatusCountsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSinglePageStatusCounts(requestParameters: SinglePageV1alpha1ConsoleApiGetSinglePageStatusCountsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<SinglePageStatusCounts> {
+            return localVarFp.getSinglePageStatusCounts(requestParameters.labelSelector, requestParameters.fieldSelector, requestParameters.contributor, requestParameters.visible, requestParameters.keyword, options).then((request) => request(axios, basePath));
+        },
+        /**
          * List content snapshots for a single page.
          * @param {SinglePageV1alpha1ConsoleApiListSinglePageSnapshotsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
@@ -888,6 +977,36 @@ export interface SinglePageV1alpha1ConsoleApiFetchSinglePageReleaseContentReques
      * metadata.name of the single page.
      */
     readonly name: string
+}
+
+/**
+ * Request parameters for getSinglePageStatusCounts operation in SinglePageV1alpha1ConsoleApi.
+ */
+export interface SinglePageV1alpha1ConsoleApiGetSinglePageStatusCountsRequest {
+    /**
+     * Label selector. e.g.: hidden!&#x3D;true
+     */
+    readonly labelSelector?: Array<string>
+
+    /**
+     * Field selector. e.g.: metadata.name&#x3D;&#x3D;halo
+     */
+    readonly fieldSelector?: Array<string>
+
+    /**
+     * Contributor user names used to filter single pages. A page matches when any listed contributor appears in status.contributors.
+     */
+    readonly contributor?: Array<string>
+
+    /**
+     * Filter single pages by visibility, such as PUBLIC, INTERNAL, or PRIVATE.
+     */
+    readonly visible?: GetSinglePageStatusCountsVisibleEnum
+
+    /**
+     * Keyword used to match single page title, slug, or excerpt.
+     */
+    readonly keyword?: string
 }
 
 /**
@@ -1056,6 +1175,16 @@ export class SinglePageV1alpha1ConsoleApi extends BaseAPI {
     }
 
     /**
+     * Count single pages by publish status with the same filters as the single page list.
+     * @param {SinglePageV1alpha1ConsoleApiGetSinglePageStatusCountsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getSinglePageStatusCounts(requestParameters: SinglePageV1alpha1ConsoleApiGetSinglePageStatusCountsRequest = {}, options?: RawAxiosRequestConfig) {
+        return SinglePageV1alpha1ConsoleApiFp(this.configuration).getSinglePageStatusCounts(requestParameters.labelSelector, requestParameters.fieldSelector, requestParameters.contributor, requestParameters.visible, requestParameters.keyword, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * List content snapshots for a single page.
      * @param {SinglePageV1alpha1ConsoleApiListSinglePageSnapshotsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -1116,6 +1245,12 @@ export class SinglePageV1alpha1ConsoleApi extends BaseAPI {
     }
 }
 
+export const GetSinglePageStatusCountsVisibleEnum = {
+    Public: 'PUBLIC',
+    Internal: 'INTERNAL',
+    Private: 'PRIVATE',
+} as const;
+export type GetSinglePageStatusCountsVisibleEnum = typeof GetSinglePageStatusCountsVisibleEnum[keyof typeof GetSinglePageStatusCountsVisibleEnum];
 export const ListSinglePagesPublishPhaseEnum = {
     Draft: 'DRAFT',
     PendingApproval: 'PENDING_APPROVAL',

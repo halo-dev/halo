@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ListedPost, Post } from "@halo-dev/api-client";
+import type { ListedPost, Post, PostStatusCounts } from "@halo-dev/api-client";
 import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
@@ -265,13 +265,6 @@ const {
   },
 });
 
-interface PostStatusCounts {
-  all: number;
-  published: number;
-  draft: number;
-  scheduled: number;
-}
-
 const { data: statusCounts, refetch: refetchStatusCounts } =
   useQuery<PostStatusCounts>({
     queryKey: [
@@ -283,42 +276,15 @@ const { data: statusCounts, refetch: refetchStatusCounts } =
       debouncedKeyword,
     ],
     queryFn: async () => {
-      const countByStatus = async (status: PostPublishStatus | "all") => {
-        const { labelSelector, fieldSelector } = buildListSelectors();
+      const { labelSelector, fieldSelector } = buildListSelectors();
 
-        if (status === "published") {
-          labelSelector.push(`${postLabels.PUBLISHED}=true`);
-        } else if (status === "draft") {
-          labelSelector.push(`${postLabels.PUBLISHED}=false`);
-          labelSelector.push(`${postLabels.SCHEDULING_PUBLISH}!=true`);
-        } else if (status === "scheduled") {
-          labelSelector.push(`${postLabels.SCHEDULING_PUBLISH}=true`);
-        }
+      const { data } = await consoleApiClient.content.post.getPostStatusCounts({
+        labelSelector,
+        fieldSelector,
+        keyword: debouncedKeyword.value,
+      });
 
-        const { data } = await consoleApiClient.content.post.listPosts({
-          labelSelector,
-          fieldSelector,
-          page: 1,
-          size: 1,
-          keyword: debouncedKeyword.value,
-        });
-
-        return data.total;
-      };
-
-      const [all, published, draft, scheduled] = await Promise.all([
-        countByStatus("all"),
-        countByStatus("published"),
-        countByStatus("draft"),
-        countByStatus("scheduled"),
-      ]);
-
-      return {
-        all,
-        published,
-        draft,
-        scheduled,
-      };
+      return data;
     },
     staleTime: 30_000,
   });

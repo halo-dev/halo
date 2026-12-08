@@ -16,19 +16,21 @@ import { createI18n } from "vue-i18n";
 import { createMemoryHistory, createRouter } from "vue-router";
 import CommentList from "../CommentList.vue";
 
-const { commentsState, hasPermission, listComments } = vi.hoisted(() => ({
-  commentsState: {
-    items: [] as ListedComment[],
-  },
-  hasPermission: vi.fn(() => true),
-  listComments: vi.fn(),
-}));
+const { commentsState, hasPermission, getCommentStatusCounts } = vi.hoisted(
+  () => ({
+    commentsState: {
+      items: [] as ListedComment[],
+    },
+    hasPermission: vi.fn(() => true),
+    getCommentStatusCounts: vi.fn(),
+  })
+);
 
 vi.mock("@halo-dev/api-client", () => ({
   consoleApiClient: {
     content: {
       comment: {
-        listComments,
+        getCommentStatusCounts,
       },
     },
   },
@@ -116,15 +118,12 @@ const cleanups: (() => void)[] = [];
 beforeEach(() => {
   commentsState.items = [];
   hasPermission.mockReturnValue(true);
-  listComments.mockReset();
-  listComments.mockImplementation(async (params?: { approved?: string }) => ({
+  getCommentStatusCounts.mockReset();
+  getCommentStatusCounts.mockImplementation(async () => ({
     data: {
-      total:
-        params?.approved === undefined
-          ? 10
-          : params.approved === "true"
-            ? 6
-            : 4,
+      all: 10,
+      approved: 6,
+      pending: 4,
     },
   }));
 });

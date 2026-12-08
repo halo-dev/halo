@@ -46,4 +46,30 @@ class CommentQueryTest {
         var fieldQuery = listOptions.getFieldSelector().query().toString();
         assertThat(fieldQuery).doesNotContain("spec.approved");
     }
+
+    @Test
+    void shouldIgnoreRequestedApprovedWhenBuildingStatusCountOptions() {
+        var listOptions = createQuery("?approved=false").toListOptionsWithoutApproved();
+        var fieldQuery = listOptions.getFieldSelector().query().toString();
+        assertThat(fieldQuery).doesNotContain("spec.approved");
+        assertThat(fieldQuery).doesNotContain("pendingReplyCount");
+    }
+
+    @Test
+    void shouldBuildIndependentApprovalFiltersForStatusCounts() {
+        var query = createQuery("?approved=true");
+
+        var approvedQuery = query.toListOptionsWithApproved("true")
+                .getFieldSelector()
+                .query()
+                .toString();
+        assertThat(approvedQuery).contains("spec.approved = true");
+
+        var pendingQuery = query.toListOptionsWithApproved("false")
+                .getFieldSelector()
+                .query()
+                .toString();
+        assertThat(pendingQuery).contains("spec.approved = false");
+        assertThat(pendingQuery).contains("status.pendingReplyCount > 0");
+    }
 }

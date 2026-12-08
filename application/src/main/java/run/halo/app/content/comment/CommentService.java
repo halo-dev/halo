@@ -15,6 +15,8 @@ public interface CommentService {
 
     Mono<ListResult<ListedComment>> listComment(CommentQuery query);
 
+    Mono<CommentStatusCounts> getStatusCounts(CommentQuery query);
+
     Mono<Comment> create(Comment comment);
 
     Mono<Comment> updateContent(String name, CommentContentRequest request);

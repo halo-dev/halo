@@ -26,6 +26,7 @@ import run.halo.app.core.extension.content.Post;
 import run.halo.app.core.extension.content.SinglePage;
 import run.halo.app.core.extension.content.Snapshot;
 import run.halo.app.core.user.service.UserService;
+import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.extension.Ref;
@@ -85,6 +86,29 @@ public class SinglePageServiceImpl extends AbstractContentService implements Sin
                                 listResult.get().toList())
                         .map(listedSinglePages -> new ListResult<>(
                                 listResult.getPage(), listResult.getSize(), listResult.getTotal(), listedSinglePages)));
+    }
+
+    @Override
+    public Mono<SinglePageStatusCounts> getStatusCounts(SinglePageQuery query) {
+        var listOptions = query.toListOptionsWithoutPublishPhase();
+        var all = client.countBy(SinglePage.class, listOptions);
+        var published = client.countBy(
+                SinglePage.class,
+                ListOptions.builder(listOptions)
+                        .labelSelector()
+                        .eq(SinglePage.PUBLISHED_LABEL, Boolean.TRUE.toString())
+                        .end()
+                        .build());
+        var draft = client.countBy(
+                SinglePage.class,
+                ListOptions.builder(listOptions)
+                        .labelSelector()
+                        .eq(SinglePage.PUBLISHED_LABEL, Boolean.FALSE.toString())
+                        .end()
+                        .build());
+
+        return Mono.zip(all, published, draft)
+                .map(counts -> new SinglePageStatusCounts(counts.getT1(), counts.getT2(), counts.getT3()));
     }
 
     @Override

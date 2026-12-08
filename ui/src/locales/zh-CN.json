@@ -1,5 +1,6 @@
 {
   "core.sidebar.search.placeholder": "搜索",
+  "core.sidebar.mobile_menu.title": "主导航",
   "core.sidebar.menu.groups.content": "内容",
   "core.sidebar.menu.groups.interface": "外观",
   "core.sidebar.menu.groups.system": "系统",

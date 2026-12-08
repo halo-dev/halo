@@ -21,6 +21,7 @@ const meta: Meta<typeof VTag> = {
         :custom-color="args.customColor"
         :size="args.size"
         :variant="args.variant"
+        :dot="args.dot"
         :rounded="args.rounded"
         :closable="args.closable"
         :disabled="args.disabled"
@@ -50,6 +51,9 @@ const meta: Meta<typeof VTag> = {
       options: ["solid", "outline", "soft"],
     },
     rounded: {
+      control: { type: "boolean" },
+    },
+    dot: {
       control: { type: "boolean" },
     },
     closable: {
@@ -82,6 +86,7 @@ const meta: Meta<typeof VTag> = {
     color: "neutral",
     size: "md",
     variant: "outline",
+    dot: false,
     rounded: false,
     closable: false,
     disabled: false,
@@ -145,6 +150,33 @@ export const Themes: Story = {
           <VTag color="success" variant="outline">运行中</VTag>
           <VTag color="warning" variant="outline">待审核</VTag>
           <VTag color="info" variant="outline">计划发布</VTag>
+        </VSpace>
+      </VSpace>
+    `,
+  }),
+};
+
+export const WithDot: Story = {
+  render: () => ({
+    components: { VSpace, VTag },
+    template: `
+      <VSpace direction="column" align="start" spacing="sm">
+        <VSpace align="center" spacing="sm">
+          <VTag dot color="success" variant="soft">已发布</VTag>
+          <VTag dot color="neutral" variant="soft">草稿</VTag>
+          <VTag dot color="warning" variant="soft">待审核</VTag>
+        </VSpace>
+        <VSpace align="center" spacing="sm">
+          <VTag dot color="success" variant="outline">已发布</VTag>
+          <VTag dot color="danger" variant="outline">审核失败</VTag>
+          <VTag dot color="info" variant="outline">计划发布</VTag>
+        </VSpace>
+        <VSpace align="center" spacing="sm">
+          <VTag dot size="xs" color="success" variant="soft">xs</VTag>
+          <VTag dot size="sm" color="success" variant="soft">sm</VTag>
+          <VTag dot size="md" color="success" variant="soft">md</VTag>
+          <VTag dot size="lg" color="success" variant="soft">lg</VTag>
+          <VTag dot size="xl" color="success" variant="soft">xl</VTag>
         </VSpace>
       </VSpace>
     `,

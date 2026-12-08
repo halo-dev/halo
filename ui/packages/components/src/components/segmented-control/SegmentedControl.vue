@@ -10,6 +10,7 @@ import {
   type CSSProperties,
   type ComponentPublicInstance,
 } from "vue";
+import { VBadge } from "../badge";
 import { vTooltip } from "../tooltip";
 import type {
   SegmentedControlOption,
@@ -244,13 +245,17 @@ if (import.meta.env.DEV) {
         <span v-if="option.label" class="segmented-control-item-label">
           {{ option.label }}
         </span>
-        <span
+        <VBadge
           v-if="hasBadge(option)"
-          class="segmented-control-item-badge"
+          :count="option.badge"
           aria-hidden="true"
-        >
-          {{ option.badge }}
-        </span>
+          class="segmented-control-item-badge"
+          color="neutral"
+          rounded
+          show-zero
+          size="xs"
+          variant="soft"
+        />
       </button>
     </RadioGroupItem>
   </RadioGroupRoot>
@@ -308,11 +313,17 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item-badge {
-    @apply bg-surface-fill text-foreground-secondary flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[11px] leading-none font-medium tabular-nums;
+    @apply flex shrink-0 items-center;
+
+    .badge-indicator {
+      @apply bg-surface-fill text-foreground-secondary text-[11px] font-medium;
+    }
   }
 
-  .segmented-control-item[data-state="checked"] .segmented-control-item-badge {
-    @apply bg-primary/10 text-primary;
+  .segmented-control-item[data-state="checked"]
+    .segmented-control-item-badge
+    .badge-indicator {
+    @apply bg-primary/10 text-primary-strong;
   }
 }
 

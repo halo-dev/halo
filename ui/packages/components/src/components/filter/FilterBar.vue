@@ -15,6 +15,7 @@ import {
   IconFilter3Line,
 } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
+import { VBadge } from "../badge";
 import { VButton } from "../button";
 import { VPopover } from "../popover";
 import { filterBarKey, type FilterBarEntry } from "./bar";
@@ -329,14 +330,18 @@ defineExpose({
         :aria-expanded="isOpen"
         :aria-label="panelTriggerAriaLabel"
       >
-        <IconFilter3Line class="h-4 w-4" />
-        <span
-          v-if="activeCount"
-          class="bg-primary text-primary-foreground ring-surface absolute -top-1 right-0 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold tabular-nums ring-2"
+        <VBadge
+          :count="activeCount"
           aria-hidden="true"
+          class="filter-bar-trigger-badge"
+          color="primary"
+          ring
+          rounded
+          size="xs"
+          variant="solid"
         >
-          {{ activeCount }}
-        </span>
+          <IconFilter3Line class="h-4 w-4" />
+        </VBadge>
       </button>
       <template #content>
         <div
@@ -499,3 +504,9 @@ defineExpose({
     <slot />
   </div>
 </template>
+
+<style>
+[data-filter-bar-trigger] .filter-bar-trigger-badge {
+  position: static;
+}
+</style>
