@@ -36,6 +36,23 @@ public class DefaultNotificationService implements UserNotificationService {
     }
 
     @Override
+    public Mono<UserNotificationStats> getStatsByUser(String username) {
+        var recipientQuery = equal("spec.recipient", username);
+        var unreadOptions = ListOptions.builder()
+                .andQuery(recipientQuery)
+                .andQuery(equal("spec.unread", true))
+                .build();
+        var readOptions = ListOptions.builder()
+                .andQuery(recipientQuery)
+                .andQuery(equal("spec.unread", false))
+                .build();
+        return Mono.zip(
+                        client.countBy(Notification.class, unreadOptions),
+                        client.countBy(Notification.class, readOptions))
+                .map(tuple -> new UserNotificationStats(tuple.getT1(), tuple.getT2()));
+    }
+
+    @Override
     public Mono<Notification> getByName(String username, String name) {
         return client.get(Notification.class, name).doOnNext(notification -> {
             if (!isRecipient(notification, username)) {

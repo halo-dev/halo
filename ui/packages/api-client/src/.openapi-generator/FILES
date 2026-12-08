@@ -341,6 +341,7 @@ models/user-connection.ts
 models/user-device.ts
 models/user-endpoint-listed-user-list.ts
 models/user-list.ts
+models/user-notification-stats.ts
 models/user-permission.ts
 models/user-spec.ts
 models/user-status.ts
