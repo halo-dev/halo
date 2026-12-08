@@ -199,10 +199,12 @@ describe("TagList filters", () => {
     await flushPromises();
 
     expect(
-      wrapper.findAll("button").some((button) => button.text() === "Delete")
-    ).toBe(true);
+      document.querySelector(
+        '.action-bar [role="toolbar"] button[aria-label="Delete"]'
+      )
+    ).not.toBeNull();
     expect(
       wrapper.find("[data-list-toolbar] [data-search-input]").exists()
-    ).toBe(false);
+    ).toBe(true);
   });
 });
