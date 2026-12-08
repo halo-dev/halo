@@ -39,6 +39,7 @@ export * from './comment-spec';
 export * from './comment-stats';
 export * from './comment-stats-vo';
 export * from './comment-status';
+export * from './comment-status-counts';
 export * from './comment-vo';
 export * from './comment-with-reply-vo';
 export * from './comment-with-reply-vo-list';

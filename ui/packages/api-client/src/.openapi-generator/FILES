@@ -128,6 +128,7 @@ models/comment-request.ts
 models/comment-spec.ts
 models/comment-stats-vo.ts
 models/comment-stats.ts
+models/comment-status-counts.ts
 models/comment-status.ts
 models/comment-vo.ts
 models/comment-with-reply-vo-list.ts

@@ -1,5 +1,6 @@
 package run.halo.app.content.comment;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -17,11 +18,15 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.reactive.function.server.MockServerRequest;
+import org.springframework.mock.web.server.MockServerWebExchange;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.reactive.function.server.HandlerStrategies;
+import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -141,6 +146,26 @@ class CommentServiceImplTest {
     }
 
     @Test
+    void shouldCountCommentsByStatusWithIndependentApprovalFilters() {
+        when(client.countBy(eq(Comment.class), any(ListOptions.class)))
+                .thenReturn(Mono.just(10L), Mono.just(6L), Mono.just(4L));
+
+        var result = commentService
+                .getStatusCounts(createQuery("?approved=true&keyword=halo"))
+                .block();
+
+        assertThat(result).isEqualTo(new CommentStatusCounts(10, 6, 4));
+
+        var listOptionsCaptor = ArgumentCaptor.forClass(ListOptions.class);
+        verify(client, times(3)).countBy(eq(Comment.class), listOptionsCaptor.capture());
+        var captured = listOptionsCaptor.getAllValues();
+        assertThat(captured.get(0).getFieldSelector().query().toString()).doesNotContain("spec.approved");
+        assertThat(captured.get(1).getFieldSelector().query().toString()).contains("spec.approved = true");
+        assertThat(captured.get(2).getFieldSelector().query().toString())
+                .contains("spec.approved = false", "status.pendingReplyCount > 0");
+    }
+
+    @Test
     @WithMockUser(username = "B-owner")
     void create() throws JSONException {
         var commentSetting = getCommentSetting();
@@ -237,6 +262,14 @@ class CommentServiceImplTest {
         commentSetting.setSystemUserOnly(true);
         commentSetting.setRequireReviewForNew(true);
         return commentSetting;
+    }
+
+    private CommentQuery createQuery(String rawQuery) {
+        var request = MockServerHttpRequest.get("/apis/api.console.halo.run/v1alpha1/comments" + rawQuery)
+                .build();
+        var exchange = MockServerWebExchange.from(request);
+        return new CommentQuery(
+                ServerRequest.create(exchange, HandlerStrategies.withDefaults().messageReaders()));
     }
 
     User ghostUser() {
