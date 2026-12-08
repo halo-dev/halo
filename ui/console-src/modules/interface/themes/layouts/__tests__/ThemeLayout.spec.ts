@@ -510,6 +510,36 @@ it("preserves the real settings form when selected theme metadata changes", asyn
   ).toHaveBeenCalledOnce();
 });
 
+it("renders theme settings when the config map has no saved group data", async () => {
+  vi.mocked(consoleApiClient.theme.theme.fetchThemeSetting).mockResolvedValue({
+    data: {
+      spec: {
+        forms: [
+          {
+            group: "style",
+            label: "Style",
+            formSchema: [
+              {
+                $formkit: "text",
+                name: "title",
+                label: "Theme config title",
+              },
+            ],
+          },
+        ],
+      },
+    },
+  } as never);
+  vi.mocked(
+    consoleApiClient.theme.theme.fetchThemeJsonConfig
+  ).mockResolvedValue({ data: {} } as never);
+  const { wrapper } = await setup(
+    "/theme/settings/style?theme=other",
+    ThemeSetting
+  );
+  expect(wrapper.text()).toContain("Theme config title");
+});
+
 it.each(["/theme?theme=other", "/theme/settings/style?theme=other"])(
   "allows settings retry without blocking details at %s",
   async (url) => {

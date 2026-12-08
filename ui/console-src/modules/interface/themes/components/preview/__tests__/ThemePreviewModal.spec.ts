@@ -1,5 +1,5 @@
 import { consoleApiClient, type Theme } from "@halo-dev/api-client";
-import { IconPalette } from "@halo-dev/components";
+import { IconPalette, IconSettings } from "@halo-dev/components";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
@@ -23,7 +23,11 @@ vi.mock("@halo-dev/api-client", async (original) => ({
 }));
 const earth = {
   metadata: { name: "earth" },
-  spec: { displayName: "Earth", settingName: "earth-setting" },
+  spec: {
+    displayName: "Earth",
+    settingName: "earth-setting",
+    configMapName: "earth-config",
+  },
 } as Theme;
 const other = { ...earth, metadata: { name: "other" } };
 const cleanups: (() => void)[] = [];
@@ -34,7 +38,16 @@ beforeEach(() => {
     data: { items: [other], hasNext: false },
   } as never);
   vi.mocked(consoleApiClient.theme.theme.fetchThemeSetting).mockResolvedValue({
-    data: { spec: { forms: [{ group: "style" }] } },
+    data: {
+      spec: {
+        forms: [
+          {
+            group: "style",
+            formSchema: [{ $formkit: "text", name: "title" }],
+          },
+        ],
+      },
+    },
   } as never);
   vi.mocked(
     consoleApiClient.theme.theme.fetchThemeJsonConfig
@@ -68,8 +81,8 @@ async function setup(theme?: Theme) {
             "<button data-select @click='$emit(\"click\")'>Select</button>",
         },
         StickyBlock: true,
-        FormKit: true,
-        FormKitSchema: true,
+        FormKit: { template: "<form><slot /></form>" },
+        FormKitSchema: { template: "<div data-form-schema />" },
       },
     },
   });
@@ -110,4 +123,11 @@ it("does not overwrite manual selection when the active theme response arrives",
   pending.resolve({ data: earth });
   await flushPromises();
   expect(wrapper.get("iframe").attributes("src")).toBe("/?preview-theme=other");
+});
+
+it("renders the settings form when the theme has no saved config for the group", async () => {
+  const wrapper = await setup(other);
+  await wrapper.findComponent(IconSettings).trigger("click");
+  await flushPromises();
+  expect(wrapper.find("[data-form-schema]").exists()).toBe(true);
 });

@@ -159,7 +159,7 @@ const { data: configMapData } = useQuery({
     const { data } = await consoleApiClient.theme.theme.fetchThemeJsonConfig({
       name: selectedTheme?.value?.metadata.name as string,
     });
-    return data;
+    return data || {};
   },
   enabled: computed(
     () => !!setting.value && !!selectedTheme.value?.spec.configMapName
@@ -344,9 +344,7 @@ const iframeClasses = computed(() => {
               ></VTabbar>
               <div class="bg-white p-3">
                 <FormKit
-                  v-if="
-                    activeSettingTab && formSchema && currentConfigMapGroupData
-                  "
+                  v-if="activeSettingTab && formSchema && configMapData"
                   :id="activeSettingTab"
                   :key="activeSettingTab"
                   :value="currentConfigMapGroupData || {}"
@@ -357,7 +355,7 @@ const iframeClasses = computed(() => {
                 >
                   <FormKitSchema
                     :schema="toRaw(formSchema)"
-                    :data="toRaw(currentConfigMapGroupData)"
+                    :data="toRaw(currentConfigMapGroupData || {})"
                   />
                 </FormKit>
                 <StickyBlock
