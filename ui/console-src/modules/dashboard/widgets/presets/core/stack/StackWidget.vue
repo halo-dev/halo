@@ -93,7 +93,7 @@ async function handleSave(config: StackWidgetConfig) {
   </WidgetCard>
   <div
     v-else
-    class="group/stack-item relative h-full w-full overflow-hidden rounded-lg bg-white"
+    class="group/stack-item relative h-full w-full overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-[#eaecf0]"
     @mouseenter="stopAutoPlay"
     @mouseleave="startAutoPlay"
   >
