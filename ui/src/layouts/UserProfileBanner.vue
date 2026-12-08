@@ -114,7 +114,7 @@ const actions = computed(() => {
         {{ currentUser?.user.spec.displayName }}
       </div>
       <div v-if="currentUser?.roles.length" class="user-profile__roles">
-        <VTag v-if="currentUser.roles.length === 1">
+        <VTag v-if="currentUser.roles.length === 1" size="sm">
           <template #leftIcon>
             <IconShieldUser />
           </template>
@@ -126,7 +126,7 @@ const actions = computed(() => {
         </VTag>
         <VPopover v-else>
           <div class="user-profile__roles-dropdown">
-            <VTag>
+            <VTag size="sm">
               <template #leftIcon>
                 <IconShieldUser />
               </template>
@@ -144,6 +144,7 @@ const actions = computed(() => {
                   v-for="role in currentUser.roles"
                   :key="role.metadata.name"
                   class="user-profile__role-tag"
+                  size="sm"
                 >
                   <template #leftIcon>
                     <IconShieldUser />
