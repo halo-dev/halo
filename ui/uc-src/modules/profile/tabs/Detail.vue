@@ -21,22 +21,17 @@ const { currentUser } = storeToRefs(stores.currentUser());
 const emailVerifyModal = ref(false);
 </script>
 <template>
-  <div class="border-border border-t">
+  <div class="rounded-base overflow-hidden border">
     <VDescription>
       <VDescriptionItem
         :label="$t('core.uc_profile.detail.fields.display_name')"
         :content="currentUser?.user.spec.displayName"
-        class="!px-2"
       />
       <VDescriptionItem
         :label="$t('core.uc_profile.detail.fields.username')"
         :content="currentUser?.user.metadata.name"
-        class="!px-2"
       />
-      <VDescriptionItem
-        :label="$t('core.uc_profile.detail.fields.email')"
-        class="!px-2"
-      >
+      <VDescriptionItem :label="$t('core.uc_profile.detail.fields.email')">
         <div v-if="currentUser" class="w-full xl:w-1/2">
           <VAlert
             v-if="!currentUser.user.spec.email"
@@ -82,10 +77,7 @@ const emailVerifyModal = ref(false);
           </div>
         </div>
       </VDescriptionItem>
-      <VDescriptionItem
-        :label="$t('core.uc_profile.detail.fields.roles')"
-        class="!px-2"
-      >
+      <VDescriptionItem :label="$t('core.uc_profile.detail.fields.roles')">
         <VSpace>
           <VTag v-for="role in currentUser?.roles" :key="role.metadata.name">
             <template #leftIcon>
@@ -101,14 +93,12 @@ const emailVerifyModal = ref(false);
       <VDescriptionItem
         :label="$t('core.uc_profile.detail.fields.bio')"
         :content="currentUser?.user.spec?.bio || $t('core.common.text.none')"
-        class="!px-2"
       />
       <VDescriptionItem
         :label="$t('core.uc_profile.detail.fields.creation_time')"
         :content="
           utils.date.format(currentUser?.user.metadata?.creationTimestamp)
         "
-        class="!px-2"
       />
     </VDescription>
 
