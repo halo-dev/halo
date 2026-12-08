@@ -131,7 +131,7 @@ async function handleSubmit(value: Record<string, unknown>) {
     <VCard v-else flush class="max-w-5xl">
       <div class="grid md:grid-cols-[16rem_minmax(0,1fr)]">
         <ul
-          class="divide-border border-border divide-y border-b md:border-r md:border-b-0"
+          class="divide-border border-border divide-y border-b md:border-r md:border-b-0!"
           role="list"
         >
           <li v-for="field in fields" :key="field.name" class="relative">

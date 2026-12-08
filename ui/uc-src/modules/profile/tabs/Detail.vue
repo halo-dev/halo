@@ -32,7 +32,7 @@ const emailVerifyModal = ref(false);
         :content="currentUser?.user.metadata.name"
       />
       <VDescriptionItem :label="$t('core.uc_profile.detail.fields.email')">
-        <div v-if="currentUser" class="w-full xl:w-1/2">
+        <div v-if="currentUser" class="w-full xl:w-1/2!">
           <VAlert
             v-if="!currentUser.user.spec.email"
             :title="$t('core.uc_profile.detail.email_not_set.title')"

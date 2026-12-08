@@ -340,10 +340,10 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
             <template #icon>
               <IconAddCircle />
             </template>
-            <span class="hidden sm:inline">
+            <span class="hidden sm:inline!">
               {{ $t("core.menu.operations.create_menu_item.button") }}
             </span>
-            <span class="sm:hidden">{{ $t("core.common.buttons.new") }}</span>
+            <span class="sm:hidden!">{{ $t("core.common.buttons.new") }}</span>
           </VButton>
         </div>
       </template>

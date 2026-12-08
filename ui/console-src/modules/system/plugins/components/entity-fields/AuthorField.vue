@@ -14,7 +14,7 @@ withDefaults(
     <template #description>
       <a
         :href="plugin.spec.author.website"
-        class="text-foreground-muted hover:text-foreground hidden text-sm sm:block"
+        class="text-foreground-muted hover:text-foreground hidden text-sm sm:block!"
         target="_blank"
       >
         @{{ plugin.spec.author.name }}

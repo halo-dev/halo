@@ -71,7 +71,7 @@ function handleEscape() {
     </button>
     <kbd
       v-else
-      class="border-border text-foreground-muted mr-2 hidden rounded border px-1.5 font-sans text-xs leading-5 sm:block"
+      class="border-border text-foreground-muted mr-2 hidden rounded border px-1.5 font-sans text-xs leading-5 sm:block!"
       aria-hidden="true"
     >
       /

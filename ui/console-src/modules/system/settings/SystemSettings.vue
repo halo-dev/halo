@@ -124,7 +124,7 @@ watch(
     </template>
 
     <div class="flex max-w-5xl gap-8">
-      <aside class="hidden w-52 flex-none lg:block">
+      <aside class="hidden w-52 flex-none lg:block!">
         <SettingsNav
           class="sticky top-[var(--ui-page-padding-block)]"
           :sections="sections"
@@ -143,7 +143,7 @@ watch(
           <SettingsSearch v-model="keyword" />
           <SettingsNav
             v-if="sections.length"
-            class="mt-2 lg:hidden"
+            class="mt-2 lg:hidden!"
             orientation="horizontal"
             :sections="sections"
             :active-id="activeId"

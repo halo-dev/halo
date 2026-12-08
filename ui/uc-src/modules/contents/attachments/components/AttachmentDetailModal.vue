@@ -61,7 +61,7 @@ const modal = useTemplateRef<InstanceType<typeof VModal> | null>("modal");
               <video
                 :src="attachment.status?.permalink"
                 controls
-                class="rounded-base max-w-full sm:max-w-[50%]"
+                class="rounded-base max-w-full sm:max-w-[50%]!"
               >
                 {{
                   $t(
