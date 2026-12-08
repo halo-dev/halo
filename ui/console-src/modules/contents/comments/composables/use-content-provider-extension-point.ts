@@ -1,10 +1,19 @@
 import type { CommentContentProvider } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
-import { markRaw } from "vue";
+import { inject, markRaw, type InjectionKey, type Ref } from "vue";
 import { usePluginModuleStore } from "@/stores/plugin";
 import DefaultCommentContent from "../components/DefaultCommentContent.vue";
 
+export const commentContentProviderKey: InjectionKey<
+  Ref<CommentContentProvider | undefined>
+> = Symbol("commentContentProvider");
+
 export function useContentProviderExtensionPoint() {
+  const injectedProvider = inject(commentContentProviderKey, undefined);
+  if (injectedProvider) {
+    return { data: injectedProvider };
+  }
+
   const defaultProvider: CommentContentProvider = {
     component: markRaw(DefaultCommentContent),
   };
