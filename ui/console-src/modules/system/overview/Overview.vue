@@ -224,9 +224,7 @@ const handleDownloadLogfile = () => {
     <div class="flex flex-col gap-4">
       <VCard flush>
         <div class="bg-surface">
-          <div
-            class="bg-surface flex items-center justify-between px-4 py-4 sm:px-6"
-          >
+          <div class="bg-surface flex items-center justify-between px-4 py-4">
             <div>
               <h3 class="text-foreground text-lg leading-6 font-medium">
                 {{ $t("core.overview.header.titles.general") }}
@@ -301,9 +299,7 @@ const handleDownloadLogfile = () => {
       </VCard>
       <VCard v-if="info" flush>
         <div class="bg-surface">
-          <div
-            class="bg-surface flex items-center justify-between px-4 py-4 sm:px-6"
-          >
+          <div class="bg-surface flex items-center justify-between px-4 py-4">
             <div>
               <h3 class="text-foreground text-lg leading-6 font-medium">
                 {{ $t("core.overview.header.titles.environment") }}

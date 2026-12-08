@@ -120,7 +120,7 @@ const handleUpdateRole = async () => {
         ></VTabbar>
       </template>
       <div v-if="tabActiveId === 'detail'">
-        <div class="px-4 py-4 sm:px-6">
+        <div class="px-4 py-4">
           <h3 class="text-foreground text-lg leading-6 font-medium">
             {{ $t("core.role.detail.header.title") }}
           </h3>
