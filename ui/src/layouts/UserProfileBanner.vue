@@ -3,12 +3,16 @@ import {
   Dialog,
   IconAccountCircleLine,
   IconArrowDownLine,
+  IconCheck,
   IconExchange,
   IconLogoutCircleRLine,
   IconSettings3Line,
   IconShieldUser,
   VAvatar,
   VButton,
+  VDropdown,
+  VDropdownDivider,
+  VDropdownItem,
   VPopover,
   VTag,
 } from "@halo-dev/components";
@@ -19,7 +23,7 @@ import { useI18n } from "vue-i18n";
 import RiMoonLine from "~icons/ri/moon-line";
 import RiSunLine from "~icons/ri/sun-line";
 import { rbacAnnotations } from "@/constants/annotations";
-import { useThemeStore } from "@/stores/theme";
+import { themePresets, useThemeStore, type ThemePreset } from "@/stores/theme";
 import { isConsoleAccessDisallowed } from "@/utils/role";
 
 const props = defineProps<{
@@ -30,6 +34,18 @@ const { t } = useI18n();
 
 const { currentUser } = storeToRefs(stores.currentUser());
 const themeStore = useThemeStore();
+
+const presetLabelKeys: Record<ThemePreset, string> = {
+  default: /* @x18n-key */ "core.sidebar.operations.theme.default",
+  catppuccin: /* @x18n-key */ "core.sidebar.operations.theme.catppuccin",
+};
+
+const presetItems = computed(() =>
+  themePresets.map((preset) => ({
+    value: preset,
+    label: t(presetLabelKeys[preset]),
+  }))
+);
 
 const handleLogout = () => {
   Dialog.warning({
@@ -83,14 +99,6 @@ const actions = computed(() => {
       },
     });
   }
-
-  items.unshift({
-    label: themeStore.isDark
-      ? t("core.sidebar.operations.theme.tooltip.light")
-      : t("core.sidebar.operations.theme.tooltip.dark"),
-    icon: themeStore.isDark ? RiSunLine : RiMoonLine,
-    onClick: themeStore.toggleTheme,
-  });
 
   return items;
 });
@@ -162,6 +170,60 @@ const actions = computed(() => {
     </div>
 
     <div class="user-profile__actions">
+      <VDropdown placement="top-end">
+        <VButton
+          :label="t('core.sidebar.operations.appearance.tooltip')"
+          variant="ghost"
+          shape="circle"
+          size="sm"
+        >
+          <template #icon>
+            <RiSunLine v-if="themeStore.isDark" />
+            <RiMoonLine v-else />
+          </template>
+        </VButton>
+        <template #popper>
+          <VDropdownItem
+            :selected="themeStore.appearance === 'light'"
+            checkable
+            @click="themeStore.setAppearance('light')"
+          >
+            <template #prefix-icon>
+              <RiSunLine />
+            </template>
+            <template #suffix-icon>
+              <IconCheck v-if="themeStore.appearance === 'light'" />
+            </template>
+            {{ t("core.sidebar.operations.appearance.light") }}
+          </VDropdownItem>
+          <VDropdownItem
+            :selected="themeStore.appearance === 'dark'"
+            checkable
+            @click="themeStore.setAppearance('dark')"
+          >
+            <template #prefix-icon>
+              <RiMoonLine />
+            </template>
+            <template #suffix-icon>
+              <IconCheck v-if="themeStore.appearance === 'dark'" />
+            </template>
+            {{ t("core.sidebar.operations.appearance.dark") }}
+          </VDropdownItem>
+          <VDropdownDivider />
+          <VDropdownItem
+            v-for="item in presetItems"
+            :key="item.value"
+            :selected="themeStore.themePreset === item.value"
+            checkable
+            @click="themeStore.setThemePreset(item.value)"
+          >
+            <template #suffix-icon>
+              <IconCheck v-if="themeStore.themePreset === item.value" />
+            </template>
+            {{ item.label }}
+          </VDropdownItem>
+        </template>
+      </VDropdown>
       <VButton
         v-for="action in actions"
         :key="action.label"
