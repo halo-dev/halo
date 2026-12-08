@@ -31,6 +31,11 @@ const props = withDefaults(
      * controls and `start` for vertical controls.
      */
     itemAlign?: SegmentedControlItemAlign;
+    /**
+     * Track inset in pixels. Defaults to a size-specific value (2/3/4/4/4
+     * for xs/sm/md/lg/xl) while keeping the control's outer height unchanged.
+     */
+    trackPadding?: number;
     block?: boolean;
     disabled?: boolean;
     ariaLabel?: string;
@@ -39,6 +44,7 @@ const props = withDefaults(
     orientation: "horizontal",
     size: "md",
     itemAlign: undefined,
+    trackPadding: undefined,
     block: false,
     disabled: false,
     ariaLabel: undefined,
@@ -75,6 +81,18 @@ const classes = computed(() => {
       "is-vertical": props.orientation === "vertical",
     },
   ];
+});
+
+const rootStyle = computed<CSSProperties | undefined>(() => {
+  const padding = props.trackPadding;
+
+  if (padding === undefined || !Number.isFinite(padding)) {
+    return undefined;
+  }
+
+  return {
+    "--v-segmented-control-track-padding": `${Math.max(0, padding)}px`,
+  } as CSSProperties;
 });
 
 function updateIndicator() {
@@ -162,6 +180,7 @@ watch(
     props.options,
     props.orientation,
     props.size,
+    props.trackPadding,
     props.block,
   ],
   scheduleIndicatorUpdate,
@@ -227,6 +246,7 @@ if (import.meta.env.DEV) {
     :model-value="modelValue ?? null"
     class="segmented-control"
     :orientation="orientation"
+    :style="rootStyle"
     @update:model-value="handleUpdate"
   >
     <span
@@ -278,7 +298,21 @@ if (import.meta.env.DEV) {
 @reference "../../styles/tailwind.css";
 
 .segmented-control {
-  @apply rounded-base bg-surface-muted relative isolate inline-flex w-max items-center gap-0.5 p-0.5;
+  --v-segmented-control-surface-height: calc(
+    var(--ui-control-height-md) + 0.25rem
+  );
+  --v-segmented-control-track-padding: 0.25rem;
+  --v-segmented-control-item-height: max(
+    1.5rem,
+    calc(
+      var(--v-segmented-control-surface-height) - 2 *
+        var(--v-segmented-control-track-padding)
+    )
+  );
+
+  @apply rounded-base bg-surface-muted relative isolate inline-flex w-max items-center gap-0.5;
+
+  padding: var(--v-segmented-control-track-padding);
 
   .segmented-control-indicator {
     @apply bg-surface pointer-events-none absolute top-0 left-0 z-0 rounded-sm shadow-xs;
@@ -308,6 +342,8 @@ if (import.meta.env.DEV) {
 
   .segmented-control-item {
     @apply focus-visible:ring-ring text-foreground-secondary relative z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-sm font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+
+    height: var(--v-segmented-control-item-height);
 
     &:not([data-disabled]):hover {
       @apply text-foreground;
@@ -354,8 +390,12 @@ if (import.meta.env.DEV) {
 }
 
 .segmented-control-xs {
+  --v-segmented-control-surface-height: calc(
+    var(--ui-control-height-xs) + 0.25rem
+  );
+  --v-segmented-control-track-padding: 0.125rem;
+
   .segmented-control-item {
-    height: var(--ui-control-height-xs);
     padding-inline: var(--ui-control-padding-x-xs);
     font-size: var(--ui-control-font-size-xs);
     line-height: var(--ui-control-line-height-xs);
@@ -363,7 +403,7 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item.is-icon-only {
-    min-inline-size: var(--ui-control-height-xs);
+    min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
   }
 
@@ -374,8 +414,12 @@ if (import.meta.env.DEV) {
 }
 
 .segmented-control-md {
+  --v-segmented-control-surface-height: calc(
+    var(--ui-control-height-md) + 0.25rem
+  );
+  --v-segmented-control-track-padding: 0.25rem;
+
   .segmented-control-item {
-    height: var(--ui-control-height-md);
     padding-inline: var(--ui-control-padding-x-md);
     font-size: var(--ui-control-font-size-md);
     line-height: var(--ui-control-line-height-md);
@@ -383,7 +427,7 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item.is-icon-only {
-    min-inline-size: var(--ui-control-height-md);
+    min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
   }
 
@@ -394,8 +438,12 @@ if (import.meta.env.DEV) {
 }
 
 .segmented-control-sm {
+  --v-segmented-control-surface-height: calc(
+    var(--ui-control-height-sm) + 0.25rem
+  );
+  --v-segmented-control-track-padding: 0.1875rem;
+
   .segmented-control-item {
-    height: var(--ui-control-height-sm);
     padding-inline: var(--ui-control-padding-x-sm);
     font-size: var(--ui-control-font-size-sm);
     line-height: var(--ui-control-line-height-sm);
@@ -403,7 +451,7 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item.is-icon-only {
-    min-inline-size: var(--ui-control-height-sm);
+    min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
   }
 
@@ -414,8 +462,12 @@ if (import.meta.env.DEV) {
 }
 
 .segmented-control-lg {
+  --v-segmented-control-surface-height: calc(
+    var(--ui-control-height-lg) + 0.25rem
+  );
+  --v-segmented-control-track-padding: 0.25rem;
+
   .segmented-control-item {
-    height: var(--ui-control-height-lg);
     padding-inline: var(--ui-control-padding-x-lg);
     font-size: var(--ui-control-font-size-lg);
     line-height: var(--ui-control-line-height-lg);
@@ -423,7 +475,7 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item.is-icon-only {
-    min-inline-size: var(--ui-control-height-lg);
+    min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
   }
 
@@ -434,8 +486,12 @@ if (import.meta.env.DEV) {
 }
 
 .segmented-control-xl {
+  --v-segmented-control-surface-height: calc(
+    var(--ui-control-height-xl) + 0.25rem
+  );
+  --v-segmented-control-track-padding: 0.25rem;
+
   .segmented-control-item {
-    height: var(--ui-control-height-xl);
     padding-inline: var(--ui-control-padding-x-xl);
     font-size: var(--ui-control-font-size-xl);
     line-height: var(--ui-control-line-height-xl);
@@ -443,7 +499,7 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item.is-icon-only {
-    min-inline-size: var(--ui-control-height-xl);
+    min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
   }
 
