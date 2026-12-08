@@ -245,6 +245,7 @@ models/policy.ts
 models/post-list.ts
 models/post-request.ts
 models/post-spec.ts
+models/post-status-counts.ts
 models/post-status.ts
 models/post-vo.ts
 models/post.ts
@@ -298,6 +299,7 @@ models/setup-request.ts
 models/single-page-list.ts
 models/single-page-request.ts
 models/single-page-spec.ts
+models/single-page-status-counts.ts
 models/single-page-status.ts
 models/single-page-vo.ts
 models/single-page.ts

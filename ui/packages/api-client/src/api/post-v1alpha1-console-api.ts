@@ -34,6 +34,8 @@ import type { Post } from '../models';
 // @ts-ignore
 import type { PostRequest } from '../models';
 // @ts-ignore
+import type { PostStatusCounts } from '../models';
+// @ts-ignore
 import type { RevertSnapshotForPostParam } from '../models';
 /**
  * PostV1alpha1ConsoleApi - axios parameter creator
@@ -248,6 +250,63 @@ export const PostV1alpha1ConsoleApiAxiosParamCreator = function (configuration?:
             // authentication bearerAuth required
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Count posts by publish status with the same filters as the post list.
+         * @param {Array<string>} [labelSelector] Label selector. e.g.: hidden!&#x3D;true
+         * @param {Array<string>} [fieldSelector] Field selector. e.g.: metadata.name&#x3D;&#x3D;halo
+         * @param {string} [keyword] Keyword used to match post title, slug, or excerpt.
+         * @param {string} [categoryWithChildren] Category metadata name used to include posts in that category and its child categories.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPostStatusCounts: async (labelSelector?: Array<string>, fieldSelector?: Array<string>, keyword?: string, categoryWithChildren?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/apis/api.console.halo.run/v1alpha1/posts/stats`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication basicAuth required
+            // http basic authentication required
+            setBasicAuthToObject(localVarRequestOptions, configuration)
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (labelSelector) {
+                localVarQueryParameter['labelSelector'] = labelSelector;
+            }
+
+            if (fieldSelector) {
+                localVarQueryParameter['fieldSelector'] = fieldSelector;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
+            }
+
+            if (categoryWithChildren !== undefined) {
+                localVarQueryParameter['categoryWithChildren'] = categoryWithChildren;
+            }
 
             localVarHeaderParameter['Accept'] = '*/*';
 
@@ -721,6 +780,21 @@ export const PostV1alpha1ConsoleApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Count posts by publish status with the same filters as the post list.
+         * @param {Array<string>} [labelSelector] Label selector. e.g.: hidden!&#x3D;true
+         * @param {Array<string>} [fieldSelector] Field selector. e.g.: metadata.name&#x3D;&#x3D;halo
+         * @param {string} [keyword] Keyword used to match post title, slug, or excerpt.
+         * @param {string} [categoryWithChildren] Category metadata name used to include posts in that category and its child categories.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getPostStatusCounts(labelSelector?: Array<string>, fieldSelector?: Array<string>, keyword?: string, categoryWithChildren?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostStatusCounts>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getPostStatusCounts(labelSelector, fieldSelector, keyword, categoryWithChildren, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PostV1alpha1ConsoleApi.getPostStatusCounts']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * List content snapshots for a post.
          * @param {string} name metadata.name of the post.
          * @param {*} [options] Override http request option.
@@ -883,6 +957,15 @@ export const PostV1alpha1ConsoleApiFactory = function (configuration?: Configura
             return localVarFp.fetchPostReleaseContent(requestParameters.name, options).then((request) => request(axios, basePath));
         },
         /**
+         * Count posts by publish status with the same filters as the post list.
+         * @param {PostV1alpha1ConsoleApiGetPostStatusCountsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPostStatusCounts(requestParameters: PostV1alpha1ConsoleApiGetPostStatusCountsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<PostStatusCounts> {
+            return localVarFp.getPostStatusCounts(requestParameters.labelSelector, requestParameters.fieldSelector, requestParameters.keyword, requestParameters.categoryWithChildren, options).then((request) => request(axios, basePath));
+        },
+        /**
          * List content snapshots for a post.
          * @param {PostV1alpha1ConsoleApiListPostSnapshotsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
@@ -1012,6 +1095,31 @@ export interface PostV1alpha1ConsoleApiFetchPostReleaseContentRequest {
      * metadata.name of the post.
      */
     readonly name: string
+}
+
+/**
+ * Request parameters for getPostStatusCounts operation in PostV1alpha1ConsoleApi.
+ */
+export interface PostV1alpha1ConsoleApiGetPostStatusCountsRequest {
+    /**
+     * Label selector. e.g.: hidden!&#x3D;true
+     */
+    readonly labelSelector?: Array<string>
+
+    /**
+     * Field selector. e.g.: metadata.name&#x3D;&#x3D;halo
+     */
+    readonly fieldSelector?: Array<string>
+
+    /**
+     * Keyword used to match post title, slug, or excerpt.
+     */
+    readonly keyword?: string
+
+    /**
+     * Category metadata name used to include posts in that category and its child categories.
+     */
+    readonly categoryWithChildren?: string
 }
 
 /**
@@ -1197,6 +1305,16 @@ export class PostV1alpha1ConsoleApi extends BaseAPI {
      */
     public fetchPostReleaseContent(requestParameters: PostV1alpha1ConsoleApiFetchPostReleaseContentRequest, options?: RawAxiosRequestConfig) {
         return PostV1alpha1ConsoleApiFp(this.configuration).fetchPostReleaseContent(requestParameters.name, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Count posts by publish status with the same filters as the post list.
+     * @param {PostV1alpha1ConsoleApiGetPostStatusCountsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getPostStatusCounts(requestParameters: PostV1alpha1ConsoleApiGetPostStatusCountsRequest = {}, options?: RawAxiosRequestConfig) {
+        return PostV1alpha1ConsoleApiFp(this.configuration).getPostStatusCounts(requestParameters.labelSelector, requestParameters.fieldSelector, requestParameters.keyword, requestParameters.categoryWithChildren, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

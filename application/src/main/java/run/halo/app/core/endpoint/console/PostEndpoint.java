@@ -62,6 +62,13 @@ public class PostEndpoint implements CustomEndpoint {
                                     .implementation(ListResult.generateGenericClass(ListedPost.class)));
                     PostQuery.buildParameters(builder);
                 })
+                .GET("posts/stats", this::getPostStatusCounts, builder -> {
+                    builder.operationId("GetPostStatusCounts")
+                            .description("Count posts by publish status with the same filters as the post list.")
+                            .tag(tag)
+                            .response(responseBuilder().implementation(PostStatusCounts.class));
+                    PostQuery.buildStatusCountsParameters(builder);
+                })
                 .GET(
                         "posts/{name}/head-content",
                         this::fetchHeadContent,
@@ -419,6 +426,12 @@ public class PostEndpoint implements CustomEndpoint {
         return postService
                 .listPost(postQuery)
                 .flatMap(listedPosts -> ServerResponse.ok().bodyValue(listedPosts));
+    }
+
+    Mono<ServerResponse> getPostStatusCounts(ServerRequest request) {
+        return postService
+                .getStatusCounts(new PostQuery(request))
+                .flatMap(counts -> ServerResponse.ok().bodyValue(counts));
     }
 
     /** Convenient for testing, to avoid waiting too long for post published when testing. */

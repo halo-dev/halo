@@ -16,12 +16,14 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import run.halo.app.content.Contributor;
 import run.halo.app.content.SinglePageQuery;
+import run.halo.app.content.SinglePageStatusCounts;
 import run.halo.app.content.Stats;
 import run.halo.app.core.counter.CounterService;
 import run.halo.app.core.extension.Counter;
@@ -112,6 +114,31 @@ class SinglePageServiceImplTest {
         assertThat(result.getItems()).isEmpty();
         verify(counterService, never()).getByNames(anyCollection());
         verify(userService, never()).getUsersOrGhosts(anyList());
+    }
+
+    @Test
+    void shouldCountSinglePagesByStatusWithIndependentStatusFilters() {
+        var query = mock(SinglePageQuery.class);
+        when(query.toListOptionsWithoutPublishPhase()).thenReturn(new ListOptions());
+        when(client.countBy(eq(SinglePage.class), any(ListOptions.class)))
+                .thenReturn(Mono.just(8L), Mono.just(5L), Mono.just(3L));
+
+        var result = singlePageService.getStatusCounts(query).block();
+
+        assertThat(result).isEqualTo(new SinglePageStatusCounts(8, 5, 3));
+
+        var listOptionsCaptor = ArgumentCaptor.forClass(ListOptions.class);
+        verify(client, times(3)).countBy(eq(SinglePage.class), listOptionsCaptor.capture());
+        var captured = listOptionsCaptor.getAllValues();
+        assertThat(captured.get(0).getLabelSelector()).isNull();
+        assertThat(captured.get(1).getLabelSelector().getConditions())
+                .singleElement()
+                .satisfies(condition -> assertThat(condition.toString())
+                        .isEqualTo("metadata.labels['content.halo.run/published'] = 'true'"));
+        assertThat(captured.get(2).getLabelSelector().getConditions())
+                .singleElement()
+                .satisfies(condition -> assertThat(condition.toString())
+                        .isEqualTo("metadata.labels['content.halo.run/published'] = 'false'"));
     }
 
     static SinglePage singlePage(String name, String owner) {

@@ -75,17 +75,54 @@ public class PostServiceImpl extends AbstractContentService implements PostServi
                 .defaultIfEmpty(ListResult.emptyResult());
     }
 
+    @Override
+    public Mono<PostStatusCounts> getStatusCounts(PostQuery query) {
+        return buildListOptions(query, false).flatMap(listOptions -> {
+            var all = client.countBy(Post.class, listOptions);
+            var published = client.countBy(
+                    Post.class,
+                    ListOptions.builder(listOptions)
+                            .labelSelector()
+                            .eq(Post.PUBLISHED_LABEL, Boolean.TRUE.toString())
+                            .end()
+                            .build());
+            var draft = client.countBy(
+                    Post.class,
+                    ListOptions.builder(listOptions)
+                            .labelSelector()
+                            .eq(Post.PUBLISHED_LABEL, Boolean.FALSE.toString())
+                            .notEq(Post.SCHEDULING_PUBLISH_LABEL, Boolean.TRUE.toString())
+                            .end()
+                            .build());
+            var scheduled = client.countBy(
+                    Post.class,
+                    ListOptions.builder(listOptions)
+                            .labelSelector()
+                            .eq(Post.SCHEDULING_PUBLISH_LABEL, Boolean.TRUE.toString())
+                            .end()
+                            .build());
+
+            return Mono.zip(all, published, draft, scheduled)
+                    .map(counts ->
+                            new PostStatusCounts(counts.getT1(), counts.getT2(), counts.getT3(), counts.getT4()));
+        });
+    }
+
     Mono<ListOptions> buildListOptions(PostQuery query) {
+        return buildListOptions(query, true);
+    }
+
+    Mono<ListOptions> buildListOptions(PostQuery query, boolean applyPublishPhase) {
         var categoryName = query.getCategoryWithChildren();
+        var listOptions = applyPublishPhase ? query.toListOptions() : query.toListOptionsWithoutPublishPhase();
         if (categoryName == null) {
-            return Mono.just(query.toListOptions());
+            return Mono.just(listOptions);
         }
         return categoryService.listChildren(categoryName).collectList().map(categories -> {
             var categoryNames = categories.stream()
                     .map(Category::getMetadata)
                     .map(MetadataOperator::getName)
                     .toList();
-            var listOptions = query.toListOptions();
             var newFiledSelector = listOptions.getFieldSelector().andQuery(in("spec.categories", categoryNames));
             listOptions.setFieldSelector(newFiledSelector);
             return listOptions;
