@@ -18,7 +18,9 @@ function findFieldHits(
     if (childHits.length) {
       return childHits;
     }
-    return includes(field.label, keyword) || includes(field.help, keyword)
+    return includes(field.label, keyword) ||
+      includes(field.help, keyword) ||
+      includes(field.name, keyword)
       ? [path]
       : [];
   });

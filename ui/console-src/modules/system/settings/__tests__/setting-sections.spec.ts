@@ -175,6 +175,12 @@ describe("searchSettingSection", () => {
     expect(searchSettingSection(section, "console")).toEqual(["Console"]);
   });
 
+  it("matches field names as well as labels", () => {
+    expect(searchSettingSection(section, "policyname")).toEqual([
+      "Console / Storage policy",
+    ]);
+  });
+
   it("matches the title and keywords without field hits", () => {
     expect(searchSettingSection(section, "t(attachments)")).toEqual([]);
     expect(searchSettingSection(section, "upload")).toEqual([]);
