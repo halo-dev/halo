@@ -241,6 +241,7 @@ export const WithBadge: Story = {
         { id: "published", label: "已发布", badge: 12 },
         { id: "draft", label: "草稿", badge: 3 },
         { id: "archived", label: "已归档", badge: 0 },
+        { id: "disabled", label: "已禁用", badge: 6, disabled: true },
       ];
 
       return { activeId, items };

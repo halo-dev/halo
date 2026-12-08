@@ -1,6 +1,7 @@
 export * from "./components/accordion";
 export * from "./components/alert";
 export * from "./components/avatar";
+export * from "./components/badge";
 export * from "./components/button";
 export * from "./components/card";
 export * from "./components/color";

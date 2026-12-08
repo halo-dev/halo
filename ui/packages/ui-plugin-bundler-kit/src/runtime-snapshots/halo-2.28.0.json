@@ -481,6 +481,7 @@
         "VAlert",
         "VAvatar",
         "VAvatarGroup",
+        "VBadge",
         "VButton",
         "VCard",
         "VDatePickerDropdown",

@@ -95,6 +95,18 @@ describe("Tag", () => {
     expect(outline.classes()).toContain("tag-outline");
   });
 
+  it("should render a decorative status dot", () => {
+    const tag = mount(VTag, {
+      props: { dot: true, color: "success", variant: "soft" },
+      slots: { default: "已发布" },
+    });
+
+    const dot = tag.find(".tag-dot-indicator");
+    expect(dot.exists()).toBe(true);
+    expect(dot.attributes("aria-hidden")).toBe("true");
+    expect(tag.text()).toBe("已发布");
+  });
+
   it("should ignore the soft variant for custom colors", () => {
     const tag = mount(VTag, {
       props: { variant: "soft", color: "#4CCBA0" },

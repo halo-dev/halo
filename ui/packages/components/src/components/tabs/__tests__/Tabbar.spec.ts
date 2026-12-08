@@ -534,6 +534,7 @@ describe("Tabbar", () => {
         { id: "tab-1", icon, ariaLabel: "Icon tab" },
         { id: "tab-2", label: "Tab 2", badge: 3 },
         { id: "tab-3", label: "Tab 3", badge: 0 },
+        { id: "tab-4", label: "Tab 4", badge: "New" },
       ],
     });
     await flushPromises();
@@ -543,6 +544,7 @@ describe("Tabbar", () => {
     expect(items[0].attributes("aria-label")).toBe("Icon tab");
     expect(items[1].find(".tabbar-item-badge").text()).toBe("3");
     expect(items[2].find(".tabbar-item-badge").text()).toBe("0");
+    expect(items[3].find(".tabbar-item-badge").text()).toBe("New");
   });
 
   it("applies the flush form without changing keyboard behavior", async () => {
