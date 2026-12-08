@@ -537,7 +537,12 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
 .tabbar-wrapper {
   @apply relative;
 
-  --tabbar-item-height: var(--ui-control-height-md);
+  /* The default and pills items fill the control height; the outline variant
+     derives a smaller pill from the track inset below, so every bar keeps the
+     control height plus 4px at each size. */
+  --tabbar-control-height: var(--ui-control-height-md);
+  --tabbar-track-inset: 0.25rem;
+  --tabbar-item-height: var(--tabbar-control-height);
   --tabbar-item-padding-x: var(--ui-control-padding-x-md);
   --tabbar-item-gap: var(--ui-control-gap-md);
   --tabbar-item-font-size: var(--ui-control-font-size-md);
@@ -675,6 +680,13 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     border-bottom-width: var(--tabbar-line-width);
     @apply border-b-border;
 
+    /* Match the pills and outline bars, whose box is the item height plus the
+       4px the scroller adds vertically, so tabs and segmented controls keep
+       the same height at every size. */
+    &.tabbar-direction-row {
+      padding-block-start: 0.125rem;
+    }
+
     .tabbar-items {
       /* Align the active underline with the bar's bottom line. */
       margin-bottom: calc(-1 * (var(--tabbar-line-width) + 0.125rem));
@@ -725,7 +737,20 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   &.tabbar-outline {
-    @apply rounded-base bg-surface-muted px-1 py-0.5;
+    /* Same geometry as SegmentedControl: one inset on all four sides, with the
+       pill shrinking instead of the bar, so the track stays symmetric. */
+    --tabbar-item-height: calc(
+      var(--tabbar-control-height) + 0.25rem - 2 * var(--tabbar-track-inset)
+    );
+
+    padding: var(--tabbar-track-inset);
+
+    @apply rounded-base bg-surface-muted;
+
+    /* The track provides the vertical inset, so drop the scroller's own. */
+    .tabbar-items {
+      padding-block: 0;
+    }
 
     .tabbar-items-track {
       @apply justify-start gap-1;
@@ -826,7 +851,8 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   &.tabbar-size-xs {
-    --tabbar-item-height: var(--ui-control-height-xs);
+    --tabbar-control-height: var(--ui-control-height-xs);
+    --tabbar-track-inset: 0.125rem;
     --tabbar-item-padding-x: var(--ui-control-padding-x-xs);
     --tabbar-item-gap: var(--ui-control-gap-xs);
     --tabbar-item-font-size: var(--ui-control-font-size-xs);
@@ -834,7 +860,8 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   &.tabbar-size-sm {
-    --tabbar-item-height: var(--ui-control-height-sm);
+    --tabbar-control-height: var(--ui-control-height-sm);
+    --tabbar-track-inset: 0.1875rem;
     --tabbar-item-padding-x: var(--ui-control-padding-x-sm);
     --tabbar-item-gap: var(--ui-control-gap-sm);
     --tabbar-item-font-size: var(--ui-control-font-size-sm);
@@ -842,7 +869,8 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   &.tabbar-size-md {
-    --tabbar-item-height: var(--ui-control-height-md);
+    --tabbar-control-height: var(--ui-control-height-md);
+    --tabbar-track-inset: 0.25rem;
     --tabbar-item-padding-x: var(--ui-control-padding-x-md);
     --tabbar-item-gap: var(--ui-control-gap-md);
     --tabbar-item-font-size: var(--ui-control-font-size-md);
@@ -850,7 +878,8 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   &.tabbar-size-lg {
-    --tabbar-item-height: var(--ui-control-height-lg);
+    --tabbar-control-height: var(--ui-control-height-lg);
+    --tabbar-track-inset: 0.25rem;
     --tabbar-item-padding-x: var(--ui-control-padding-x-lg);
     --tabbar-item-gap: var(--ui-control-gap-lg);
     --tabbar-item-font-size: var(--ui-control-font-size-lg);
@@ -858,7 +887,8 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   &.tabbar-size-xl {
-    --tabbar-item-height: var(--ui-control-height-xl);
+    --tabbar-control-height: var(--ui-control-height-xl);
+    --tabbar-track-inset: 0.25rem;
     --tabbar-item-padding-x: var(--ui-control-padding-x-xl);
     --tabbar-item-gap: var(--ui-control-gap-xl);
     --tabbar-item-font-size: var(--ui-control-font-size-xl);

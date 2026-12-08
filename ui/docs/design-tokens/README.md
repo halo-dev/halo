@@ -140,6 +140,8 @@ Control sizes use the same five-step scale as Nuxt UI, with `md` as the default.
 | `lg` | `36px` | `12px` | `8px` | `14px / 20px` | `20px` |
 | `xl` | `40px` | `12px` | `8px` | `16px / 24px` | `24px` |
 
+Tab bars and segmented controls both occupy the control height plus `4px` at every step, whatever the variant. The `default` and `pills` tab items fill that height; the `outline` variant and the segmented control inset a smaller pill inside their track on all four sides. Keep the box rule when adding a variant or a new size, otherwise the bar stops lining up with buttons and with each other.
+
 Corresponding variables:
 
 | Variable group | Example |

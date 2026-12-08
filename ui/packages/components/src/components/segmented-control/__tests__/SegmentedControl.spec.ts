@@ -17,6 +17,7 @@ function mountControl(
     options: readonly SegmentedControlOption<never>[];
     orientation: "horizontal" | "vertical";
     size: "xs" | "sm" | "md";
+    trackPadding: number;
     block: boolean;
     disabled: boolean;
     ariaLabel: string;
@@ -403,5 +404,34 @@ describe("SegmentedControl", () => {
     const extraSmall = mountControl({ size: "xs" });
     expect(extraSmall.classes()).toContain("segmented-control-xs");
     extraSmall.unmount();
+  });
+
+  it("applies a custom track padding through a CSS variable", () => {
+    const wrapper = mountControl({ trackPadding: 6 });
+
+    expect(wrapper.get('[role="radiogroup"]').attributes("style")).toContain(
+      "--v-segmented-control-track-padding: 6px"
+    );
+
+    wrapper.unmount();
+  });
+
+  it("falls back to the size-specific track padding by default", () => {
+    const wrapper = mountControl();
+    const style = wrapper.get('[role="radiogroup"]').attributes("style") ?? "";
+
+    expect(style).not.toContain("--v-segmented-control-track-padding");
+
+    wrapper.unmount();
+  });
+
+  it("clamps a negative track padding to zero", () => {
+    const wrapper = mountControl({ trackPadding: -4 });
+
+    expect(wrapper.get('[role="radiogroup"]').attributes("style")).toContain(
+      "--v-segmented-control-track-padding: 0px"
+    );
+
+    wrapper.unmount();
   });
 });
