@@ -159,7 +159,13 @@ const contentStyles = computed<CSSProperties>(() => {
 @reference "../../styles/tailwind.css";
 
 .description-item-wrapper {
+  --description-item-inline-padding: 16px;
+
+  /* A fixed inline inset mirrors the VCard gutter (--v-card-padding-x) so
+     description items line up with card headers and bodies; size only
+     changes vertical density and typography. */
   @apply bg-surface;
+  padding-inline: var(--description-item-inline-padding);
 
   .description-item__label {
     @apply text-foreground text-sm font-medium;
@@ -270,9 +276,7 @@ const contentStyles = computed<CSSProperties>(() => {
   }
 
   &.description-item--xs {
-    --description-item-inline-padding: 16px;
-
-    @apply px-3 py-2 sm:px-4;
+    @apply py-2;
 
     .description-item__label,
     .description-item__content {
@@ -281,21 +285,15 @@ const contentStyles = computed<CSSProperties>(() => {
   }
 
   &.description-item--sm {
-    --description-item-inline-padding: 20px;
-
-    @apply px-4 py-3 sm:px-5;
+    @apply py-3;
   }
 
   &.description-item--md {
-    --description-item-inline-padding: 24px;
-
-    @apply px-4 py-5 sm:px-6;
+    @apply py-5;
   }
 
   &.description-item--lg {
-    --description-item-inline-padding: 32px;
-
-    @apply px-4 py-6 sm:px-8;
+    @apply py-6;
 
     .description-item__label,
     .description-item__content {
@@ -326,14 +324,14 @@ const contentStyles = computed<CSSProperties>(() => {
     &.description-item--xs {
       .description-item__label,
       .description-item__content {
-        @apply px-3 py-2;
+        @apply py-2;
       }
     }
 
     &.description-item--lg {
       .description-item__label,
       .description-item__content {
-        @apply px-6 py-4;
+        @apply py-4;
       }
     }
   }
