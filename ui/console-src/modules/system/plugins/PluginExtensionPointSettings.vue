@@ -7,7 +7,6 @@ import {
 } from "@halo-dev/api-client";
 import {
   IconSettings,
-  VButton,
   VCard,
   VScrollArea,
   VPageShell,
@@ -66,11 +65,6 @@ watch(
       <VPageHeader :title="$t('core.plugin.extension-settings.title')">
         <template #icon>
           <IconSettings />
-        </template>
-        <template #actions>
-          <VButton size="sm" @click="$router.back()">
-            {{ $t("core.common.buttons.back") }}
-          </VButton>
         </template>
       </VPageHeader>
     </template>
