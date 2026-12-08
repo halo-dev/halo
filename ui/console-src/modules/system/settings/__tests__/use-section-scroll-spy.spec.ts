@@ -1,9 +1,13 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { defineComponent, h, nextTick, ref } from "vue";
+import { defineComponent, h, nextTick, ref, type Ref } from "vue";
 import { useSectionScrollSpy } from "../composables/use-section-scroll-spy";
 
 enableAutoUnmount(afterEach);
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 function rect(top: number) {
   return {
@@ -19,39 +23,48 @@ function rect(top: number) {
   } as DOMRect;
 }
 
+function createElements(entries: [string, number][]) {
+  const elements: Record<string, HTMLElement> = {};
+  for (const [id, top] of entries) {
+    const element = document.createElement("div");
+    element.getBoundingClientRect = () => rect(top);
+    element.scrollIntoView = vi.fn();
+    elements[id] = element;
+  }
+  return elements;
+}
+
+function mountSpy(ids: Ref<string[]>, elements: Record<string, HTMLElement>) {
+  let spy: ReturnType<typeof useSectionScrollSpy>;
+  const TestComponent = defineComponent({
+    setup() {
+      spy = useSectionScrollSpy(() => ids.value, {
+        getElement: (id) => elements[id],
+        offset: 0,
+      });
+      return {};
+    },
+    render: () => h("div"),
+  });
+
+  mount(TestComponent);
+  return () => spy!;
+}
+
 describe("useSectionScrollSpy", () => {
   it("re-syncs the active section when the ids change while locked", async () => {
-    const elements: Record<string, HTMLElement> = {};
-    for (const [id, top] of [
+    const elements = createElements([
       ["a", -10],
       ["b", 100],
-    ] as const) {
-      const element = document.createElement("div");
-      element.getBoundingClientRect = () => rect(top);
-      element.scrollIntoView = vi.fn();
-      elements[id] = element;
-    }
-
+    ]);
     const ids = ref(["a", "b"]);
-    let spy: ReturnType<typeof useSectionScrollSpy>;
+    const spy = mountSpy(ids, elements);
 
-    const TestComponent = defineComponent({
-      setup() {
-        spy = useSectionScrollSpy(() => ids.value, {
-          getElement: (id) => elements[id],
-          offset: 0,
-        });
-        return {};
-      },
-      render: () => h("div"),
-    });
-
-    mount(TestComponent);
     await nextTick();
-    expect(spy!.activeId.value).toBe("a");
+    expect(spy().activeId.value).toBe("a");
 
-    spy!.scrollTo("b");
-    expect(spy!.activeId.value).toBe("b");
+    spy().scrollTo("b");
+    expect(spy().activeId.value).toBe("b");
 
     // A search filters the clicked section out while the scroll is locked.
     ids.value = ["a"];
@@ -60,6 +73,36 @@ describe("useSectionScrollSpy", () => {
     window.dispatchEvent(new Event("scrollend"));
     await nextTick();
 
-    expect(spy!.activeId.value).toBe("a");
+    expect(spy().activeId.value).toBe("a");
+  });
+
+  it("keeps the clicked section active when the page cannot scroll further", async () => {
+    const elements = createElements([
+      ["a", 0],
+      ["b", 100],
+      ["c", 200],
+    ]);
+
+    // A tall viewport already at the bottom of the document: scrolling to a
+    // section near the end cannot bring its top to the viewport top.
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(500);
+    vi.spyOn(window, "innerHeight", "get").mockReturnValue(800);
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(
+      1000
+    );
+
+    const ids = ref(["a", "b", "c"]);
+    const spy = mountSpy(ids, elements);
+
+    await nextTick();
+    expect(spy().activeId.value).toBe("c");
+
+    spy().scrollTo("b");
+    expect(spy().activeId.value).toBe("b");
+
+    window.dispatchEvent(new Event("scrollend"));
+    await nextTick();
+
+    expect(spy().activeId.value).toBe("b");
   });
 });
