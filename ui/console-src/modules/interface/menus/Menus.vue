@@ -347,12 +347,12 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
           </VButton>
         </div>
       </template>
+      <VLoading v-if="isMenuTreeLoading" />
       <VEmpty
-        v-if="!selectedMenu"
+        v-else-if="!selectedMenu"
         :message="$t('core.menu.select_menu_empty.message')"
         :title="$t('core.menu.select_menu_empty.title')"
       />
-      <VLoading v-else-if="isMenuTreeLoading" />
       <Transition v-else-if="!menuItemTree?.length" appear name="fade">
         <VEmpty
           :message="$t('core.menu.menu_item_empty.message')"
