@@ -17,6 +17,7 @@ function mountControl(
     options: readonly SegmentedControlOption<never>[];
     orientation: "horizontal" | "vertical";
     size: "xs" | "sm" | "md";
+    itemAlign: "start" | "center" | "end";
     block: boolean;
     disabled: boolean;
     ariaLabel: string;
@@ -403,5 +404,28 @@ describe("SegmentedControl", () => {
     const extraSmall = mountControl({ size: "xs" });
     expect(extraSmall.classes()).toContain("segmented-control-xs");
     extraSmall.unmount();
+  });
+
+  it("aligns item content based on orientation and itemAlign", () => {
+    const horizontal = mountControl();
+    expect(horizontal.classes()).toContain(
+      "segmented-control-item-align-center"
+    );
+    horizontal.unmount();
+
+    const vertical = mountControl({ orientation: "vertical" });
+    expect(vertical.classes()).toContain("segmented-control-item-align-start");
+    vertical.unmount();
+
+    const centered = mountControl({
+      orientation: "vertical",
+      itemAlign: "center",
+    });
+    expect(centered.classes()).toContain("segmented-control-item-align-center");
+    centered.unmount();
+
+    const end = mountControl({ itemAlign: "end" });
+    expect(end.classes()).toContain("segmented-control-item-align-end");
+    end.unmount();
   });
 });

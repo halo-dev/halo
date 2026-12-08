@@ -29,6 +29,7 @@ const meta: Meta<typeof VTabbar> = {
           :centered="args.centered"
           :direction="args.direction"
           :flush="args.flush"
+          :item-align="args.itemAlign"
           :items="items"
           :stretch="args.stretch"
           :variant="args.variant"
@@ -56,6 +57,10 @@ const meta: Meta<typeof VTabbar> = {
       control: { type: "select" },
       options: ["xs", "sm", "md", "lg", "xl"],
     },
+    itemAlign: {
+      control: { type: "select" },
+      options: ["start", "center", "end"],
+    },
     centered: {
       control: "boolean",
     },
@@ -67,6 +72,7 @@ const meta: Meta<typeof VTabbar> = {
     centered: false,
     direction: "row",
     flush: false,
+    itemAlign: undefined,
     stretch: false,
     variant: "default",
     size: "md",
@@ -181,6 +187,24 @@ export const Column: Story = {
     direction: "column",
     variant: "outline",
   },
+  decorators: [
+    () => ({
+      template: '<div class="w-64"><story /></div>',
+    }),
+  ],
+};
+
+export const ColumnCentered: Story = {
+  args: {
+    direction: "column",
+    variant: "outline",
+    itemAlign: "center",
+  },
+  decorators: [
+    () => ({
+      template: '<div class="w-64"><story /></div>',
+    }),
+  ],
 };
 
 export const WithIcons: Story = {
