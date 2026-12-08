@@ -24,8 +24,7 @@ const defaultRoleName = computed(() =>
   typeof props.data.defaultRole === "string" ? props.data.defaultRole : ""
 );
 
-// The settings page only requires `system:settings:view`; skip the role query
-// when the user cannot read roles.
+// Skip the role query when the current user cannot read roles.
 const canViewRoles = hasDataPermission([
   "system:roles:view",
   "system:roles:manage",

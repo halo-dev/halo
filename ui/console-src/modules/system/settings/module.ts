@@ -12,7 +12,9 @@ export default definePlugin({
       component: BasicLayout,
       meta: {
         title: "core.setting.title",
-        permissions: ["system:settings:view"],
+        // The page edits system config maps, which only super admins may read
+        // or write.
+        permissions: ["*"],
         menu: {
           name: /* @x18n-key */ "core.sidebar.menu.items.settings",
           group: "system",

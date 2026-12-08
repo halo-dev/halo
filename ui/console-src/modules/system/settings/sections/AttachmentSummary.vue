@@ -12,8 +12,7 @@ const props = defineProps<SettingSummaryProps>();
 
 const { t } = useI18n();
 
-// The settings page only requires `system:settings:view`; do not query
-// attachment data the user cannot read.
+// Do not query attachment data the current user cannot read.
 const canViewAttachments = hasDataPermission([
   "system:attachments:view",
   "system:attachments:manage",
