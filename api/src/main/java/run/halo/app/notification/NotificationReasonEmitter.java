@@ -9,7 +9,9 @@ import run.halo.app.core.extension.notification.Reason;
  *
  * @author guqing
  * @since 2.10.0
+ * @deprecated since 2.28.0, use {@link NotificationCenter#send(NotificationRequest)} instead.
  */
+@Deprecated(since = "2.28.0", forRemoval = true)
 public interface NotificationReasonEmitter {
 
     /**

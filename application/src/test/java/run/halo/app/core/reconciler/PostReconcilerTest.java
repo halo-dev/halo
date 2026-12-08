@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,11 +25,9 @@ import run.halo.app.content.permalinks.PostPermalinkPolicy;
 import run.halo.app.core.extension.content.Constant;
 import run.halo.app.core.extension.content.Post;
 import run.halo.app.core.extension.content.Snapshot;
-import run.halo.app.core.extension.notification.Subscription;
 import run.halo.app.event.post.PostPublishedEvent;
 import run.halo.app.extension.ExtensionClient;
 import run.halo.app.extension.controller.Reconciler;
-import run.halo.app.notification.NotificationCenter;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 
 /**
@@ -55,18 +52,10 @@ class PostReconcilerTest {
     private ApplicationEventPublisher eventPublisher;
 
     @Mock
-    private NotificationCenter notificationCenter;
-
-    @Mock
     private ExtensionGetter extensionGetter;
 
     @InjectMocks
     private PostReconciler postReconciler;
-
-    @BeforeEach
-    void setUp() {
-        lenient().when(notificationCenter.subscribe(any(), any())).thenReturn(Mono.empty());
-    }
 
     @Test
     void reconcile() {
@@ -398,34 +387,5 @@ class PostReconcilerTest {
             Post value = captor.getValue();
             assertThat(value.getStatus().getLastModifyTime()).isNull();
         }
-    }
-
-    @Test
-    void subscribeNewCommentNotificationTest() {
-        Post post = TestPost.postV1();
-        post.getSpec().setOwner("fake-user");
-
-        postReconciler.subscribeNewCommentNotification(post);
-
-        verify(notificationCenter)
-                .subscribe(
-                        assertArg(subscriber -> assertThat(subscriber.getName())
-                                .isEqualTo(post.getSpec().getOwner())),
-                        assertArg(argReason -> {
-                            var interestReason = new Subscription.InterestReason();
-                            interestReason.setReasonType(NotificationReasonConst.NEW_COMMENT_ON_POST);
-                            interestReason.setExpression("props.postOwner == 'fake-user'");
-                            assertThat(argReason).isEqualTo(interestReason);
-                        }));
-    }
-
-    @Test
-    void shouldNotSubscribeNewCommentNotificationWhenOwnerIsBlank() {
-        Post post = TestPost.postV1();
-        post.getSpec().setOwner("");
-
-        postReconciler.subscribeNewCommentNotification(post);
-
-        verifyNoInteractions(notificationCenter);
     }
 }

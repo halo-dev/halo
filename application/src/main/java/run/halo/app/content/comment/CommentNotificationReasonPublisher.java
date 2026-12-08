@@ -1,7 +1,6 @@
 package run.halo.app.content.comment;
 
 import static org.apache.commons.lang3.StringUtils.defaultIfBlank;
-import static run.halo.app.content.comment.ReplyNotificationSubscriptionHelper.identityFrom;
 
 import java.time.Duration;
 import java.util.Map;
@@ -22,8 +21,6 @@ import run.halo.app.core.extension.content.Comment;
 import run.halo.app.core.extension.content.Post;
 import run.halo.app.core.extension.content.Reply;
 import run.halo.app.core.extension.content.SinglePage;
-import run.halo.app.core.extension.notification.Reason;
-import run.halo.app.core.extension.notification.Subscription;
 import run.halo.app.event.post.CommentCreatedEvent;
 import run.halo.app.event.post.ReplyApprovedEvent;
 import run.halo.app.event.post.ReplyCreatedEvent;
@@ -34,7 +31,9 @@ import run.halo.app.extension.Ref;
 import run.halo.app.infra.ExternalLinkProcessor;
 import run.halo.app.infra.utils.JacksonUtils;
 import run.halo.app.infra.utils.ReactiveUtils;
-import run.halo.app.notification.NotificationReasonEmitter;
+import run.halo.app.notification.NotificationCenter;
+import run.halo.app.notification.NotificationContext;
+import run.halo.app.notification.UserIdentity;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
@@ -109,6 +108,13 @@ public class CommentNotificationReasonPublisher {
         return Ref.groupKindEquals(comment.getSpec().getSubjectRef(), PAGE_GVK);
     }
 
+    static UserIdentity identityFrom(Comment.CommentOwner owner) {
+        if (Comment.CommentOwner.KIND_EMAIL.equals(owner.getKind())) {
+            return UserIdentity.anonymousWithEmail(owner.getName());
+        }
+        return UserIdentity.of(owner.getName());
+    }
+
     /** Comment content converter, convert relative links to absolute links. */
     @Component
     @RequiredArgsConstructor
@@ -136,7 +142,7 @@ public class CommentNotificationReasonPublisher {
     static class NewCommentOnPostReasonPublisher {
 
         private final ExtensionClient client;
-        private final NotificationReasonEmitter notificationReasonEmitter;
+        private final NotificationCenter notificationCenter;
         private final ExternalLinkProcessor externalLinkProcessor;
         private final CommentContentConverter commentContentConverter;
 
@@ -146,10 +152,14 @@ public class CommentNotificationReasonPublisher {
             if (doNotEmitReason(comment, post)) {
                 return;
             }
+            var postOwner = post.getSpec().getOwner();
+            if (StringUtils.isBlank(postOwner)) {
+                return;
+            }
 
             String postUrl =
                     externalLinkProcessor.processLink(post.getStatusOrDefault().getPermalink());
-            var reasonSubject = Reason.Subject.builder()
+            var subject = NotificationContext.Subject.builder()
                     .apiVersion(post.getApiVersion())
                     .kind(post.getKind())
                     .name(subjectRef.getName())
@@ -157,11 +167,11 @@ public class CommentNotificationReasonPublisher {
                     .url(postUrl)
                     .build();
             Comment.CommentOwner owner = comment.getSpec().getOwner();
-            notificationReasonEmitter
-                    .emit(NotificationReasonConst.NEW_COMMENT_ON_POST, builder -> {
+            notificationCenter
+                    .send(builder -> {
                         var attributes = CommentOnPostReasonData.builder()
                                 .postName(subjectRef.getName())
-                                .postOwner(post.getSpec().getOwner())
+                                .postOwner(postOwner)
                                 .postTitle(post.getSpec().getTitle())
                                 .postUrl(postUrl)
                                 .commentUrl(CommentPermalinkService.getPermalink(
@@ -171,9 +181,10 @@ public class CommentNotificationReasonPublisher {
                                         comment.getSpec().getContent()))
                                 .commentName(comment.getMetadata().getName())
                                 .build();
-                        builder.attributes(ReasonDataConverter.toAttributeMap(attributes))
-                                .author(identityFrom(owner))
-                                .subject(reasonSubject);
+                        builder.reasonType(NotificationReasonConst.NEW_COMMENT_ON_POST)
+                                .recipient(UserIdentity.of(postOwner))
+                                .attributes(ReasonDataConverter.toAttributeMap(attributes))
+                                .subject(subject);
                     })
                     .block(BLOCKING_TIMEOUT);
         }
@@ -211,7 +222,7 @@ public class CommentNotificationReasonPublisher {
     @RequiredArgsConstructor
     static class NewCommentOnPageReasonPublisher {
         private final ExtensionClient client;
-        private final NotificationReasonEmitter notificationReasonEmitter;
+        private final NotificationCenter notificationCenter;
         private final ExternalLinkProcessor externalLinkProcessor;
         private final CommentContentConverter commentContentConverter;
 
@@ -223,11 +234,15 @@ public class CommentNotificationReasonPublisher {
             if (doNotEmitReason(comment, singlePage)) {
                 return;
             }
+            var pageOwner = singlePage.getSpec().getOwner();
+            if (StringUtils.isBlank(pageOwner)) {
+                return;
+            }
 
             var pageUrl = externalLinkProcessor.processLink(
                     singlePage.getStatusOrDefault().getPermalink());
 
-            var reasonSubject = Reason.Subject.builder()
+            var subject = NotificationContext.Subject.builder()
                     .apiVersion(singlePage.getApiVersion())
                     .kind(singlePage.getKind())
                     .name(subjectRef.getName())
@@ -236,11 +251,11 @@ public class CommentNotificationReasonPublisher {
                     .build();
 
             Comment.CommentOwner owner = comment.getSpec().getOwner();
-            notificationReasonEmitter
-                    .emit(NotificationReasonConst.NEW_COMMENT_ON_PAGE, builder -> {
+            notificationCenter
+                    .send(builder -> {
                         var attributes = CommentOnPageReasonData.builder()
                                 .pageName(subjectRef.getName())
-                                .pageOwner(singlePage.getSpec().getOwner())
+                                .pageOwner(pageOwner)
                                 .pageTitle(singlePage.getSpec().getTitle())
                                 .pageUrl(pageUrl)
                                 .commentUrl(CommentPermalinkService.getPermalink(
@@ -250,9 +265,10 @@ public class CommentNotificationReasonPublisher {
                                         comment.getSpec().getContent()))
                                 .commentName(comment.getMetadata().getName())
                                 .build();
-                        builder.attributes(ReasonDataConverter.toAttributeMap(attributes))
-                                .author(identityFrom(owner))
-                                .subject(reasonSubject);
+                        builder.reasonType(NotificationReasonConst.NEW_COMMENT_ON_PAGE)
+                                .recipient(UserIdentity.of(pageOwner))
+                                .attributes(ReasonDataConverter.toAttributeMap(attributes))
+                                .subject(subject);
                     })
                     .block(BLOCKING_TIMEOUT);
         }
@@ -298,7 +314,7 @@ public class CommentNotificationReasonPublisher {
     @RequiredArgsConstructor
     static class NewReplyReasonPublisher {
         private final ExtensionClient client;
-        private final NotificationReasonEmitter notificationReasonEmitter;
+        private final NotificationCenter notificationCenter;
         private final ExtensionGetter extensionGetter;
         private final CommentContentConverter commentContentConverter;
         private final ExternalLinkProcessor externalLinkProcessor;
@@ -315,17 +331,11 @@ public class CommentNotificationReasonPublisher {
                 return;
             }
 
-            var reasonSubject = quoteReplyOptional
-                    .map(quoteReply -> Subscription.ReasonSubject.builder()
-                            .apiVersion(quoteReply.getApiVersion())
-                            .kind(quoteReply.getKind())
-                            .name(quoteReply.getMetadata().getName())
-                            .build())
-                    .orElseGet(() -> Subscription.ReasonSubject.builder()
-                            .apiVersion(comment.getApiVersion())
-                            .kind(comment.getKind())
-                            .name(comment.getMetadata().getName())
-                            .build());
+            var subjectApiVersion = quoteReplyOptional.map(Reply::getApiVersion).orElseGet(comment::getApiVersion);
+            var subjectKind = quoteReplyOptional.map(Reply::getKind).orElseGet(comment::getKind);
+            var subjectName = quoteReplyOptional
+                    .map(quoteReply -> quoteReply.getMetadata().getName())
+                    .orElseGet(() -> comment.getMetadata().getName());
 
             var reasonSubjectTitle = quoteReplyOptional
                     .map(quoteReply -> quoteReply.getSpec().getContent())
@@ -340,6 +350,10 @@ public class CommentNotificationReasonPublisher {
             var repliedOwner = quoteReplyOptional
                     .map(quoteReply -> quoteReply.getSpec().getOwner())
                     .orElseGet(() -> comment.getSpec().getOwner());
+            var repliedIdentity = identityFrom(repliedOwner);
+            if (StringUtils.isBlank(repliedIdentity.name())) {
+                return;
+            }
             var parentPublic = Boolean.TRUE.equals(comment.getSpec().getApproved())
                     && !Boolean.TRUE.equals(comment.getSpec().getHidden());
             var isOriginalCommentOwner =
@@ -362,7 +376,7 @@ public class CommentNotificationReasonPublisher {
                             reply.getSpec().getContent()))
                     .replyName(reply.getMetadata().getName())
                     .replyOwner(identityFrom(replyOwner).name())
-                    .repliedOwner(identityFrom(repliedOwner).name());
+                    .repliedOwner(repliedIdentity.name());
 
             getCommentSubjectDisplay(comment.getSpec().getSubjectRef()).ifPresent(subject -> {
                 var subjectUrl = externalLinkProcessor.processLink(subject.url());
@@ -380,15 +394,16 @@ public class CommentNotificationReasonPublisher {
                 }
             });
 
-            notificationReasonEmitter
-                    .emit(NotificationReasonConst.SOMEONE_REPLIED_TO_YOU, builder -> {
+            notificationCenter
+                    .send(builder -> {
                         var data = ReasonDataConverter.toAttributeMap(reasonAttributesBuilder.build());
-                        builder.attributes(data)
-                                .author(identityFrom(replyOwner))
-                                .subject(Reason.Subject.builder()
-                                        .apiVersion(reasonSubject.getApiVersion())
-                                        .kind(reasonSubject.getKind())
-                                        .name(reasonSubject.getName())
+                        builder.reasonType(NotificationReasonConst.SOMEONE_REPLIED_TO_YOU)
+                                .recipient(repliedIdentity)
+                                .attributes(data)
+                                .subject(NotificationContext.Subject.builder()
+                                        .apiVersion(subjectApiVersion)
+                                        .kind(subjectKind)
+                                        .name(subjectName)
                                         .title(reasonSubjectTitle)
                                         .build());
                     })

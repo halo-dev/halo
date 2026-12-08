@@ -12,19 +12,13 @@ import run.halo.app.extension.GVK;
 /**
  * Notification extension that stores an on-site notification delivered to a Halo user.
  *
- * <p>Supports the following operations:
- *
- * <ul>
- *   <li>Marked as read: {@link NotificationSpec#setUnread(boolean)}
- *   <li>Get the last read time: {@link NotificationSpec#getLastReadAt()}
- *   <li>Filter by recipient: {@link NotificationSpec#getRecipient()}
- * </ul>
- *
  * @author guqing
  * @see Reason
  * @see ReasonType
  * @since 2.10.0
+ * @deprecated since 2.28.0, notifications are stored in a dedicated table and exposed via the v1beta1 UC API.
  */
+@Deprecated(since = "2.28.0", forRemoval = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @GVK(

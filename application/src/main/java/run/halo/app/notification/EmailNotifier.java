@@ -12,7 +12,6 @@ import org.springframework.mail.javamail.MimeMessagePreparator;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
-import run.halo.app.core.extension.notification.Subscription;
 import run.halo.app.infra.utils.JsonUtils;
 import run.halo.app.notification.EmailSenderHelper.EmailSenderConfig;
 
@@ -48,14 +47,13 @@ public class EmailNotifier implements ReactiveNotifier {
         JavaMailSender javaMailSender = getJavaMailSender(emailSenderConfig);
 
         String recipient = context.getMessage().getRecipient();
-        var subscriber = new Subscription.Subscriber();
-        subscriber.setName(recipient);
+        var identity = UserIdentity.of(recipient);
         var payload = context.getMessage().getPayload();
         return subscriberEmailResolver
-                .resolve(subscriber)
+                .resolve(identity)
                 .flatMap(toEmail -> {
                     if (StringUtils.isBlank(toEmail)) {
-                        log.debug("Cannot resolve email for subscriber: [{}], skip sending email.", subscriber);
+                        log.debug("Cannot resolve email for recipient: [{}], skip sending email.", recipient);
                         return Mono.empty();
                     }
                     var htmlMono = appendHtmlBodyFooter(payload.getAttributes()).doOnNext(footer -> {
@@ -94,24 +92,48 @@ public class EmailNotifier implements ReactiveNotifier {
     }
 
     Mono<String> appendRawBodyFooter(ReasonAttributes attributes) {
+        if (hasUnsubscribeUrl(attributes)) {
+            return notificationTemplateRender.render("""
+                ---
+                如果您不想再收到此类通知，点击链接退订: [(${unsubscribeUrl})]
+                [(${site.title})]
+                """, attributes);
+        }
         return notificationTemplateRender.render("""
             ---
-            如果您不想再收到此类通知，点击链接退订: [(${unsubscribeUrl})]
             [(${site.title})]
             """, attributes);
     }
 
     Mono<String> appendHtmlBodyFooter(ReasonAttributes attributes) {
+        if (hasUnsubscribeUrl(attributes)) {
+            return notificationTemplateRender.render("""
+                <div class="footer" style="font-size: 12px; color: #666;">
+                <a th:href="${site.url}" th:text="${site.title}"></a>
+                <p class="unsubscribe">
+                &mdash;<br />请勿直接回复此邮件，
+                <a th:href="|${site.url}/uc/notifications|">查看通知</a>
+                或
+                <a th:href="${unsubscribeUrl}">取消订阅</a>。
+                </p>
+                </div>
+                """, attributes);
+        }
         return notificationTemplateRender.render("""
             <div class="footer" style="font-size: 12px; color: #666;">
             <a th:href="${site.url}" th:text="${site.title}"></a>
             <p class="unsubscribe">
-            &mdash;<br />请勿直接回复此邮件，
-            <a th:href="|${site.url}/uc/notifications|">查看通知</a>
-            或
-            <a th:href="${unsubscribeUrl}">取消订阅</a>。
+            &mdash;<br />请勿直接回复此邮件。
             </p>
             </div>
             """, attributes);
+    }
+
+    private static boolean hasUnsubscribeUrl(ReasonAttributes attributes) {
+        if (attributes == null) {
+            return false;
+        }
+        var url = attributes.get("unsubscribeUrl");
+        return url instanceof String s && StringUtils.isNotBlank(s);
     }
 }

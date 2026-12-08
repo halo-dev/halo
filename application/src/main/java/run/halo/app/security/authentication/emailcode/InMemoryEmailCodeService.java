@@ -13,13 +13,10 @@ import org.springframework.util.Assert;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import run.halo.app.core.extension.User;
-import run.halo.app.core.extension.notification.Reason;
-import run.halo.app.core.extension.notification.Subscription;
 import run.halo.app.core.user.service.UserService;
 import run.halo.app.extension.GroupVersion;
 import run.halo.app.notification.NotificationCenter;
-import run.halo.app.notification.NotificationReasonEmitter;
-import run.halo.app.notification.TransientEmailNotificationCoordinator;
+import run.halo.app.notification.NotificationContext;
 import run.halo.app.notification.UserIdentity;
 
 /**
@@ -52,19 +49,11 @@ public class InMemoryEmailCodeService implements EmailCodeService {
     private Clock clock = Clock.systemUTC();
 
     private final UserService userService;
-    private final NotificationReasonEmitter reasonEmitter;
     private final NotificationCenter notificationCenter;
-    private final TransientEmailNotificationCoordinator notificationCoordinator;
 
-    public InMemoryEmailCodeService(
-            UserService userService,
-            NotificationReasonEmitter reasonEmitter,
-            NotificationCenter notificationCenter,
-            TransientEmailNotificationCoordinator notificationCoordinator) {
+    public InMemoryEmailCodeService(UserService userService, NotificationCenter notificationCenter) {
         this.userService = userService;
-        this.reasonEmitter = reasonEmitter;
         this.notificationCenter = notificationCenter;
-        this.notificationCoordinator = notificationCoordinator;
     }
 
     void setClock(Clock clock) {
@@ -104,14 +93,8 @@ public class InMemoryEmailCodeService implements EmailCodeService {
     }
 
     Mono<Void> sendLoginCodeNotification(String username, String email) {
-        return notificationCoordinator.publish(
-                LOGIN_EMAIL_CODE_REASON_TYPE,
-                UserIdentity.anonymousWithEmail(email).name(),
-                () -> publishLoginCodeNotification(username, email));
-    }
-
-    private Mono<Void> publishLoginCodeNotification(String username, String email) {
         var key = email.toLowerCase();
+        var recipient = UserIdentity.anonymousWithEmail(email);
         return Mono.fromCallable(() -> {
                     var code = RandomStringUtils.secure().nextNumeric(CODE_LENGTH);
                     log.debug("Generated login code for email '{}'", email);
@@ -120,41 +103,18 @@ public class InMemoryEmailCodeService implements EmailCodeService {
                     return code;
                 })
                 .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(code -> {
-                    var subscribeNotification = autoSubscribeLoginCodeNotification(email);
-                    var interestReasonSubject = createInterestReason(email).getSubject();
-                    var emitReasonMono = reasonEmitter.emit(
-                            LOGIN_EMAIL_CODE_REASON_TYPE,
-                            builder -> builder.attribute("code", code)
-                                    .attribute("expirationAtMinutes", CODE_TTL.toMinutes())
-                                    .attribute("username", username)
-                                    .author(UserIdentity.of(username))
-                                    .subject(Reason.Subject.builder()
-                                            .apiVersion(interestReasonSubject.getApiVersion())
-                                            .kind(interestReasonSubject.getKind())
-                                            .name(interestReasonSubject.getName())
-                                            .title("登录验证码：" + email)
-                                            .build()));
-                    return Mono.when(subscribeNotification).then(emitReasonMono);
-                });
-    }
-
-    Mono<Void> autoSubscribeLoginCodeNotification(String email) {
-        var subscriber = new Subscription.Subscriber();
-        subscriber.setName(UserIdentity.anonymousWithEmail(email).name());
-        var interestReason = createInterestReason(email);
-        return notificationCenter.subscribe(subscriber, interestReason).then();
-    }
-
-    Subscription.InterestReason createInterestReason(String email) {
-        var interestReason = new Subscription.InterestReason();
-        interestReason.setReasonType(LOGIN_EMAIL_CODE_REASON_TYPE);
-        interestReason.setSubject(Subscription.ReasonSubject.builder()
-                .apiVersion(new GroupVersion(User.GROUP, User.KIND).toString())
-                .kind(User.KIND)
-                .name(UserIdentity.anonymousWithEmail(email).name())
-                .build());
-        return interestReason;
+                .flatMap(code -> notificationCenter.send(builder -> builder.reasonType(LOGIN_EMAIL_CODE_REASON_TYPE)
+                        .recipient(recipient)
+                        .transactional(true)
+                        .attribute("code", code)
+                        .attribute("expirationAtMinutes", CODE_TTL.toMinutes())
+                        .attribute("username", username)
+                        .subject(NotificationContext.Subject.builder()
+                                .apiVersion(new GroupVersion(User.GROUP, User.KIND).toString())
+                                .kind(User.KIND)
+                                .name(recipient.name())
+                                .title("登录验证码：" + email)
+                                .build())));
     }
 
     /**

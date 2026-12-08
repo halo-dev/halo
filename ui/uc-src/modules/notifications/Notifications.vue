@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {
   ucApiClient,
-  type Notification,
+  type UserNotification,
   type UserNotificationStats,
 } from "@halo-dev/api-client";
 import {
@@ -21,7 +21,7 @@ import {
   VSegmentedControl,
   type SegmentedControlOption,
 } from "@halo-dev/components";
-import { stores, utils } from "@halo-dev/ui-shared";
+import { utils } from "@halo-dev/ui-shared";
 import {
   useInfiniteQuery,
   useIsMutating,
@@ -58,22 +58,16 @@ import {
 
 const queryClient = useQueryClient();
 const { t } = useI18n();
-const { currentUser } = stores.currentUser();
 
 const activeTab = useRouteQuery("tab", "unread");
 
-const notificationStatsQueryKey = [
-  "user-notification-stats",
-  currentUser?.user.metadata.name,
-];
+const notificationStatsQueryKey = ["user-notification-stats"];
 
 const { data: notificationStats } = useQuery({
   queryKey: notificationStatsQueryKey,
   queryFn: async () => {
     const { data } =
-      await ucApiClient.notification.notification.getUserNotificationStats({
-        username: currentUser?.user.metadata.name as string,
-      });
+      await ucApiClient.notification.notificationV1beta1.getMyNotificationStats();
     return data;
   },
   staleTime: 30_000,
@@ -102,7 +96,7 @@ function updateNotificationStats(
 }
 
 type NotificationPage = {
-  items: Notification[];
+  items: UserNotification[];
   tab: string;
   total: number;
   nextOffset: number;
@@ -169,11 +163,10 @@ const {
     // overlaps pages, which are deduplicated.
     const removalsAtFetch = removalState(tab).count;
     const { data } =
-      await ucApiClient.notification.notification.listUserNotifications({
-        username: currentUser?.user.metadata.name as string,
+      await ucApiClient.notification.notificationV1beta1.listMyNotifications({
         page: start / NOTIFICATION_PAGE_SIZE + 1,
         size: NOTIFICATION_PAGE_SIZE,
-        fieldSelector: [`spec.unread=${tab === "unread"}`],
+        unread: tab === "unread",
       });
 
     const page: NotificationPage = {
@@ -206,18 +199,15 @@ const notifications = computed(() => {
   const seen = new Set<string>();
   return items
     .filter((item) => {
-      if (
-        seen.has(item.metadata.name) ||
-        locallyDeletedNames.has(item.metadata.name)
-      ) {
+      if (seen.has(item.name) || locallyDeletedNames.has(item.name)) {
         return false;
       }
-      seen.add(item.metadata.name);
+      seen.add(item.name);
       return true;
     })
     .map((item) =>
-      locallyReadNames.has(item.metadata.name) && item.spec?.unread
-        ? { ...item, spec: { ...item.spec, unread: false } }
+      locallyReadNames.has(item.name) && item.unread
+        ? { ...item, unread: false }
         : item
     );
 });
@@ -226,7 +216,7 @@ const selectedNotificationName = useRouteQuery<string | undefined>("name");
 
 const selectedNotificationFromList = computed(() =>
   notifications.value.find(
-    (item) => item.metadata.name === selectedNotificationName.value
+    (item) => item.name === selectedNotificationName.value
   )
 );
 
@@ -249,8 +239,7 @@ const {
     }
 
     const { data } =
-      await ucApiClient.notification.notification.getSpecifiedNotification({
-        username: currentUser?.user.metadata.name as string,
+      await ucApiClient.notification.notificationV1beta1.getMyNotification({
         name,
       });
     return data;
@@ -278,13 +267,12 @@ const selectedNotificationLoading = computed(
 );
 
 const selectedNotificationTitle = computed(
-  () =>
-    selectedNotification.value?.spec?.title || t("core.uc_notification.title")
+  () => selectedNotification.value?.title || t("core.uc_notification.title")
 );
 
 const selectedNotificationTime = computed(() =>
   selectedNotification.value
-    ? utils.date.timeAgo(selectedNotification.value.metadata.creationTimestamp)
+    ? utils.date.timeAgo(selectedNotification.value.createdAt)
     : undefined
 );
 
@@ -308,8 +296,8 @@ function updateCachedNotificationReadState(name: string) {
         pages: data.pages.map((page) => ({
           ...page,
           items: page.items.map((item) =>
-            item.metadata.name === name && item.spec?.unread
-              ? { ...item, spec: { ...item.spec, unread: false } }
+            item.name === name && item.unread
+              ? { ...item, unread: false }
               : item
           ),
         })),
@@ -330,7 +318,7 @@ function removeCachedNotifications(names: Set<string>) {
         ...data,
         pages: data.pages.map((page) => ({
           ...page,
-          items: page.items.filter((item) => !names.has(item.metadata.name)),
+          items: page.items.filter((item) => !names.has(item.name)),
         })),
       };
     }
@@ -362,7 +350,7 @@ function whenFetchIdle() {
 }
 
 type MarkAsReadVariables = {
-  notification: Notification;
+  notification: UserNotification;
   tab: string;
 };
 
@@ -371,23 +359,24 @@ const markAsReadMutation = useMutation({
   mutationFn: async ({ notification }: MarkAsReadVariables) => {
     await whenFetchIdle();
     const { data } =
-      await ucApiClient.notification.notification.markNotificationAsRead({
-        username: currentUser?.user.metadata.name as string,
-        name: notification.metadata.name,
-      });
+      await ucApiClient.notification.notificationV1beta1.markMyNotificationAsRead(
+        {
+          name: notification.name,
+        }
+      );
     return data;
   },
   onSuccess(notification, { tab }) {
-    markingReadNames.delete(notification.metadata.name);
-    locallyReadNames.add(notification.metadata.name);
+    markingReadNames.delete(notification.name);
+    locallyReadNames.add(notification.name);
 
     if (tab === "unread") {
-      registerRemoval("unread", notification.metadata.name);
+      registerRemoval("unread", notification.name);
     }
 
-    updateCachedNotificationReadState(notification.metadata.name);
+    updateCachedNotificationReadState(notification.name);
     queryClient.setQueryData(
-      ["user-notification", notification.metadata.name],
+      ["user-notification", notification.name],
       notification
     );
     updateNotificationStats((stats) => ({
@@ -396,12 +385,12 @@ const markAsReadMutation = useMutation({
     }));
   },
   onError(_, { notification }) {
-    markingReadNames.delete(notification.metadata.name);
+    markingReadNames.delete(notification.name);
   },
 });
 
-function handleMarkAsRead(notification: Notification) {
-  const name = notification.metadata.name;
+function handleMarkAsRead(notification: UserNotification) {
+  const name = notification.name;
 
   if (markingReadNames.has(name) || locallyReadNames.has(name)) {
     return;
@@ -418,11 +407,11 @@ watch(
   selectedNotification,
   (notification) => {
     if (
-      notification?.spec?.unread &&
-      !locallyReadNames.has(notification.metadata.name) &&
-      !markingReadNames.has(notification.metadata.name)
+      notification?.unread &&
+      !locallyReadNames.has(notification.name) &&
+      !markingReadNames.has(notification.name)
     ) {
-      markingReadNames.add(notification.metadata.name);
+      markingReadNames.add(notification.name);
       markAsReadMutation.mutate({
         notification,
         tab: activeTab.value,
@@ -433,7 +422,7 @@ watch(
 );
 
 type DeleteVariables = {
-  notification: Notification;
+  notification: UserNotification;
   tab: string;
 };
 
@@ -441,11 +430,10 @@ const deleteNotificationMutation = useMutation({
   mutationKey: ["notification-delete"],
   mutationFn: async ({ notification }: DeleteVariables) => {
     await whenFetchIdle();
-    await ucApiClient.notification.notification.deleteSpecifiedNotification({
-      username: currentUser?.user.metadata.name as string,
-      name: notification.metadata.name,
+    await ucApiClient.notification.notificationV1beta1.deleteMyNotification({
+      name: notification.name,
     });
-    return notification.metadata.name;
+    return notification.name;
   },
   onSuccess(name, { notification, tab }) {
     locallyDeletedNames.add(name);
@@ -453,7 +441,7 @@ const deleteNotificationMutation = useMutation({
     removeCachedNotifications(new Set([name]));
     queryClient.removeQueries({ queryKey: ["user-notification", name] });
     updateNotificationStats((stats) =>
-      notification.spec?.unread
+      notification.unread
         ? { ...stats, unread: Math.max(0, stats.unread - 1) }
         : { ...stats, read: Math.max(0, stats.read - 1) }
     );
@@ -464,7 +452,7 @@ const deleteNotificationMutation = useMutation({
   },
 });
 
-function handleDeleteNotification(notification: Notification) {
+function handleDeleteNotification(notification: UserNotification) {
   // Pin the tab so a tab switch while the dialog is open does not register
   // the removal against the wrong list.
   const tab = activeTab.value;
@@ -497,8 +485,7 @@ const deleteSelectedMutation = useMutation({
     for (const nameChunk of chunk(names, 5)) {
       await Promise.all(
         nameChunk.map((name) =>
-          ucApiClient.notification.notification.deleteSpecifiedNotification({
-            username: currentUser?.user.metadata.name as string,
+          ucApiClient.notification.notificationV1beta1.deleteMyNotification({
             name,
           })
         )
@@ -534,9 +521,7 @@ const deleteSelectedMutation = useMutation({
 const markAllAsReadMutation = useMutation({
   mutationKey: ["notification-bulk"],
   mutationFn: async () => {
-    await ucApiClient.notification.notification.markAllNotificationsAsRead({
-      username: currentUser?.user.metadata.name as string,
-    });
+    await ucApiClient.notification.notificationV1beta1.markAllMyNotificationsAsRead();
   },
   async onSuccess() {
     resetRemovalState("unread");
@@ -554,9 +539,8 @@ const markAllAsReadMutation = useMutation({
 const deleteAllMutation = useMutation({
   mutationKey: ["notification-bulk"],
   mutationFn: async (tab: string) => {
-    await ucApiClient.notification.notification.deleteAllNotifications({
-      username: currentUser?.user.metadata.name as string,
-      fieldSelector: [`spec.unread=${tab === "unread"}`],
+    await ucApiClient.notification.notificationV1beta1.deleteMyNotifications({
+      unread: tab === "unread",
     });
     return tab;
   },
@@ -598,8 +582,7 @@ watch(
 const virtualizerOptions = computed(() => ({
   count: notifications.value.length,
   getScrollElement: () => scrollElement.value,
-  getItemKey: (index: number) =>
-    notifications.value[index]?.metadata.name ?? index,
+  getItemKey: (index: number) => notifications.value[index]?.name ?? index,
   estimateSize: () => NOTIFICATION_ROW_HEIGHT_ESTIMATE,
   // A row can be measured before its child component has been mounted and
   // report a height of 0. Falling back to the estimate keeps that zero out of
@@ -742,23 +725,23 @@ function toggleSelectMode() {
  *   - plain click  -> toggle the current item and update the anchor
  */
 function handleItemClick(
-  notification: Notification,
+  notification: UserNotification,
   index: number,
   event: MouseEvent
 ) {
   if (!isSelectMode.value) {
-    selectedNotificationName.value = notification.metadata.name;
+    selectedNotificationName.value = notification.name;
     return;
   }
 
-  const name = notification.metadata.name;
+  const name = notification.name;
 
   if (event.shiftKey && lastSelectedIndex.value !== -1) {
     const start = Math.min(lastSelectedIndex.value, index);
     const end = Math.max(lastSelectedIndex.value, index);
     // Shift+click always selects the range (deselection uses Ctrl+click).
     notifications.value.slice(start, end + 1).forEach((n) => {
-      selectedNames.value.add(n.metadata.name);
+      selectedNames.value.add(n.name);
     });
     lastSelectedIndex.value = index;
   } else if (event.ctrlKey || event.metaKey) {
@@ -782,9 +765,7 @@ function handleSelectAll() {
   if (isAllSelected.value) {
     selectedNames.value.clear();
   } else {
-    notifications.value.forEach((n) =>
-      selectedNames.value.add(n.metadata.name)
-    );
+    notifications.value.forEach((n) => selectedNames.value.add(n.name));
   }
 }
 
@@ -803,13 +784,13 @@ function handleDeleteSelected() {
     confirmType: "danger",
     onConfirm: async () => {
       const selectedNotifications = notifications.value.filter((n) =>
-        selectedNames.value.has(n.metadata.name)
+        selectedNames.value.has(n.name)
       );
       await deleteSelectedMutation.mutateAsync({
         names: Array.from(selectedNames.value),
         tab,
-        unreadCount: selectedNotifications.filter((n) => n.spec?.unread).length,
-        readCount: selectedNotifications.filter((n) => !n.spec?.unread).length,
+        unreadCount: selectedNotifications.filter((n) => n.unread).length,
+        readCount: selectedNotifications.filter((n) => !n.unread).length,
       });
 
       selectedNames.value.clear();
@@ -923,7 +904,6 @@ function handleMarkAllAsRead() {
                     </template>
                   </VButton>
                 </template>
-
                 <!-- Select mode actions -->
                 <template v-else>
                   <VButton
@@ -1002,12 +982,11 @@ function handleMarkAllAsRead() {
                 >
                   <li
                     v-for="row in virtualRows"
-                    :key="row.notification.metadata.name"
+                    :key="row.notification.name"
                     :ref="measureElement"
                     :aria-current="
                       !isSelectMode &&
-                      selectedNotificationName ===
-                        row.notification.metadata.name
+                      selectedNotificationName === row.notification.name
                         ? 'true'
                         : undefined
                     "
@@ -1023,13 +1002,10 @@ function handleMarkAllAsRead() {
                       :notification="row.notification"
                       :is-selected="
                         !isSelectMode &&
-                        selectedNotificationName ===
-                          row.notification.metadata.name
+                        selectedNotificationName === row.notification.name
                       "
                       :is-select-mode="isSelectMode"
-                      :is-checked="
-                        selectedNames.has(row.notification.metadata.name)
-                      "
+                      :is-checked="selectedNames.has(row.notification.name)"
                       @select="
                         (notification, event) =>
                           handleItemClick(notification, row.index, event)

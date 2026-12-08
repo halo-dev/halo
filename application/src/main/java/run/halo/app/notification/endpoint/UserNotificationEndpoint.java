@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springdoc.core.fn.builders.schema.Builder;
 import org.springdoc.webflux.core.fn.SpringdocRouteBuilder;
 import org.springframework.http.MediaType;
@@ -24,18 +25,23 @@ import run.halo.app.core.extension.endpoint.CustomEndpoint;
 import run.halo.app.core.extension.notification.Notification;
 import run.halo.app.extension.GroupVersion;
 import run.halo.app.extension.ListResult;
+import run.halo.app.extension.Metadata;
 import run.halo.app.notification.UserNotificationQuery;
 import run.halo.app.notification.UserNotificationService;
 import run.halo.app.notification.UserNotificationStats;
+import run.halo.app.notification.store.NotificationRecord;
 
 /**
- * Custom notification endpoint to managing notification for authenticated user.
+ * Legacy notification endpoint for authenticated users, backed by the dedicated {@code notifications} table.
  *
  * @author guqing
  * @since 2.10.0
+ * @deprecated since 2.28.0, use {@link UcNotificationEndpoint} ({@code /apis/uc.api.notification.halo.run/v1beta1})
+ *     instead.
  */
 @Component
 @RequiredArgsConstructor
+@Deprecated(since = "2.28.0", forRemoval = true)
 public class UserNotificationEndpoint implements CustomEndpoint {
 
     private final UserNotificationService notificationService;
@@ -52,7 +58,10 @@ public class UserNotificationEndpoint implements CustomEndpoint {
         return () -> SpringdocRouteBuilder.route()
                 .GET("/notifications", this::listNotification, builder -> {
                     builder.operationId("ListUserNotifications")
-                            .description("List notifications for the authenticated user.")
+                            .deprecated(true)
+                            .description(
+                                    "List notifications for the authenticated user. "
+                                            + "Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications.")
                             .tag(tag)
                             .parameter(parameterBuilder()
                                     .in(ParameterIn.PATH)
@@ -67,7 +76,10 @@ public class UserNotificationEndpoint implements CustomEndpoint {
                         "/notifications/{name}",
                         this::getNotification,
                         builder -> builder.operationId("GetSpecifiedNotification")
-                                .description("Get the specified notification.")
+                                .deprecated(true)
+                                .description(
+                                        "Get the specified notification. "
+                                                + "Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.")
                                 .tag(tag)
                                 .parameter(parameterBuilder()
                                         .in(ParameterIn.PATH)
@@ -82,7 +94,10 @@ public class UserNotificationEndpoint implements CustomEndpoint {
                                 .response(responseBuilder().implementation(Notification.class)))
                 .GET("/notifications/-/stats", this::getNotificationStats, builder -> {
                     builder.operationId("GetUserNotificationStats")
-                            .description("Get unread and read notification counts for the authenticated user.")
+                            .deprecated(true)
+                            .description(
+                                    "Get unread and read notification counts for the authenticated user. "
+                                            + "Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/-/stats.")
                             .tag(tag)
                             .parameter(parameterBuilder()
                                     .in(ParameterIn.PATH)
@@ -95,7 +110,10 @@ public class UserNotificationEndpoint implements CustomEndpoint {
                         "/notifications/{name}/mark-as-read",
                         this::markNotificationAsRead,
                         builder -> builder.operationId("MarkNotificationAsRead")
-                                .description("Mark the specified notification as read.")
+                                .deprecated(true)
+                                .description(
+                                        "Mark the specified notification as read. "
+                                                + "Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}/read.")
                                 .tag(tag)
                                 .parameter(parameterBuilder()
                                         .in(ParameterIn.PATH)
@@ -112,7 +130,10 @@ public class UserNotificationEndpoint implements CustomEndpoint {
                         "/notifications/-/mark-specified-as-read",
                         this::markNotificationsAsRead,
                         builder -> builder.operationId("MarkNotificationsAsRead")
-                                .description("Mark the specified notifications as read.")
+                                .deprecated(true)
+                                .description(
+                                        "Mark the specified notifications as read. "
+                                                + "Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read.")
                                 .tag(tag)
                                 .parameter(parameterBuilder()
                                         .in(ParameterIn.PATH)
@@ -130,7 +151,10 @@ public class UserNotificationEndpoint implements CustomEndpoint {
                         "/notifications/-/mark-all-as-read",
                         this::markAllNotificationsAsRead,
                         builder -> builder.operationId("MarkAllNotificationsAsRead")
-                                .description("Mark all notifications as read.")
+                                .deprecated(true)
+                                .description(
+                                        "Mark all notifications as read. "
+                                                + "Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read-all.")
                                 .tag(tag)
                                 .parameter(parameterBuilder()
                                         .in(ParameterIn.PATH)
@@ -142,7 +166,10 @@ public class UserNotificationEndpoint implements CustomEndpoint {
                         "/notifications",
                         this::deleteAllNotifications,
                         builder -> builder.operationId("DeleteAllNotifications")
-                                .description("Delete all notifications matching the given field selector.")
+                                .deprecated(true)
+                                .description(
+                                        "Delete all notifications matching the given field selector. "
+                                                + "Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications.")
                                 .tag(tag)
                                 .parameter(parameterBuilder()
                                         .in(ParameterIn.PATH)
@@ -162,7 +189,10 @@ public class UserNotificationEndpoint implements CustomEndpoint {
                         "/notifications/{name}",
                         this::deleteNotification,
                         builder -> builder.operationId("DeleteSpecifiedNotification")
-                                .description("Delete the specified notification.")
+                                .deprecated(true)
+                                .description(
+                                        "Delete the specified notification. "
+                                                + "Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.")
                                 .tag(tag)
                                 .parameter(parameterBuilder()
                                         .in(ParameterIn.PATH)
@@ -183,6 +213,7 @@ public class UserNotificationEndpoint implements CustomEndpoint {
         var username = request.pathVariable("username");
         return notificationService
                 .deleteByName(username, name)
+                .map(UserNotificationEndpoint::toLegacyNotification)
                 .flatMap(notification -> ServerResponse.ok().bodyValue(notification));
     }
 
@@ -190,7 +221,7 @@ public class UserNotificationEndpoint implements CustomEndpoint {
         var username = request.pathVariable("username");
         var query = new UserNotificationQuery(request.exchange(), username);
         return notificationService
-                .deleteAllByUser(query)
+                .deleteAllByUser(username, query.getUnread())
                 .then(ServerResponse.ok().build());
     }
 
@@ -211,7 +242,14 @@ public class UserNotificationEndpoint implements CustomEndpoint {
         var username = request.pathVariable("username");
         var query = new UserNotificationQuery(request.exchange(), username);
         return notificationService
-                .listByUser(username, query)
+                .listByUser(username, query.getUnread(), null, query.toPageRequest())
+                .map(result -> new ListResult<>(
+                        result.getPage(),
+                        result.getSize(),
+                        result.getTotal(),
+                        result.getItems().stream()
+                                .map(UserNotificationEndpoint::toLegacyNotification)
+                                .toList()))
                 .flatMap(notifications -> ServerResponse.ok().bodyValue(notifications));
     }
 
@@ -220,6 +258,7 @@ public class UserNotificationEndpoint implements CustomEndpoint {
         var name = request.pathVariable("name");
         return notificationService
                 .getByName(username, name)
+                .map(UserNotificationEndpoint::toLegacyNotification)
                 .flatMap(notification -> ServerResponse.ok().bodyValue(notification));
     }
 
@@ -235,6 +274,7 @@ public class UserNotificationEndpoint implements CustomEndpoint {
         var name = request.pathVariable("name");
         return notificationService
                 .markAsRead(username, name)
+                .map(UserNotificationEndpoint::toLegacyNotification)
                 .flatMap(notification -> ServerResponse.ok().bodyValue(notification));
     }
 
@@ -242,15 +282,37 @@ public class UserNotificationEndpoint implements CustomEndpoint {
         var username = request.pathVariable("username");
         return notificationService
                 .markAllAsRead(username)
-                .collectList()
-                .flatMap(names -> ServerResponse.ok().bodyValue(names));
+                .then(Mono.defer(() -> ServerResponse.ok().bodyValue(List.of())));
     }
 
     Mono<ServerResponse> markNotificationsAsRead(ServerRequest request) {
         var username = request.pathVariable("username");
         return request.bodyToMono(MarkSpecifiedRequest.class)
-                .flatMapMany(requestBody -> notificationService.markSpecifiedAsRead(username, requestBody.names))
-                .collectList()
+                .flatMap(requestBody -> {
+                    var names = requestBody.names() == null ? List.<String>of() : requestBody.names();
+                    return notificationService
+                            .markSpecifiedAsRead(username, names)
+                            .thenReturn(names);
+                })
                 .flatMap(names -> ServerResponse.ok().bodyValue(names));
+    }
+
+    static Notification toLegacyNotification(NotificationRecord record) {
+        var notification = new Notification();
+        var metadata = new Metadata();
+        metadata.setName(record.getName());
+        metadata.setCreationTimestamp(record.getCreatedAt());
+        notification.setMetadata(metadata);
+
+        var spec = new Notification.NotificationSpec();
+        spec.setRecipient(record.getRecipient());
+        spec.setReason(StringUtils.defaultString(record.getReasonType()));
+        spec.setTitle(record.getTitle());
+        spec.setRawContent(StringUtils.defaultString(record.getRawContent()));
+        spec.setHtmlContent(StringUtils.defaultString(record.getHtmlContent()));
+        spec.setUnread(record.isUnread());
+        spec.setLastReadAt(record.getLastReadAt());
+        notification.setSpec(spec);
+        return notification;
     }
 }

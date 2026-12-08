@@ -1,29 +1,26 @@
 package run.halo.app.notification;
 
 import java.util.List;
-import reactor.core.publisher.Flux;
+import org.jspecify.annotations.Nullable;
 import reactor.core.publisher.Mono;
-import run.halo.app.core.extension.notification.Notification;
 import run.halo.app.extension.ListResult;
+import run.halo.app.extension.PageRequest;
+import run.halo.app.notification.store.NotificationRecord;
 
 /**
- * Notification service.
+ * Service for querying and managing a user's on-site notifications.
  *
  * @author guqing
  * @since 2.10.0
  */
 public interface UserNotificationService {
 
-    /**
-     * List notifications for the authenticated user.
-     *
-     * @param query query object
-     * @return a page result of notifications
-     */
-    Mono<ListResult<Notification>> listByUser(String username, UserNotificationQuery query);
+    /** Lists notifications for the given user. */
+    Mono<ListResult<NotificationRecord>> listByUser(
+            String username, @Nullable Boolean unread, @Nullable String reasonType, PageRequest pageRequest);
 
     /**
-     * Get notification counts for the user.
+     * Gets unread and read notification counts for the given user.
      *
      * @param username user metadata.name
      * @return unread and read notification counts
@@ -31,42 +28,39 @@ public interface UserNotificationService {
     Mono<UserNotificationStats> getStatsByUser(String username);
 
     /**
-     * Get the specified notification.
+     * Counts unread notifications for the given user.
      *
-     * @param name notification name
-     * @return the notification if it belongs to the user
+     * @since 2.28.0
      */
-    Mono<Notification> getByName(String username, String name);
+    Mono<Long> countUnreadByUser(String username);
+
+    /** Gets a single notification if it belongs to the given user. */
+    Mono<NotificationRecord> getByName(String username, String name);
+
+    /** Marks a single notification as read if it belongs to the given user. */
+    Mono<NotificationRecord> markAsRead(String username, String name);
 
     /**
-     * Mark the specified notification as read.
+     * Marks all unread notifications of the user as read in one bulk operation.
      *
-     * @param name notification name
-     * @return read notification
+     * @return number of notifications updated
      */
-    Mono<Notification> markAsRead(String username, String name);
+    Mono<Long> markAllAsRead(String username);
 
     /**
-     * Mark all notifications of the user as read.
+     * Marks the specified unread notifications of the user as read in one bulk operation.
      *
-     * @return the names of notifications that have been marked as read
+     * @return number of notifications updated
      */
-    Flux<String> markAllAsRead(String username);
+    Mono<Long> markSpecifiedAsRead(String username, List<String> names);
+
+    /** Deletes a single notification if it belongs to the given user. */
+    Mono<NotificationRecord> deleteByName(String username, String name);
 
     /**
-     * Mark the specified notifications as read.
+     * Deletes notifications of the user matching the optional unread filter.
      *
-     * @param names the names of notifications
-     * @return the names of read notification that has been marked as read
+     * @return number of notifications deleted
      */
-    Flux<String> markSpecifiedAsRead(String username, List<String> names);
-
-    Mono<Notification> deleteByName(String username, String name);
-
-    /**
-     * Delete all notifications matching the query.
-     *
-     * @param query query object containing the recipient and filters
-     */
-    Mono<Void> deleteAllByUser(UserNotificationQuery query);
+    Mono<Long> deleteAllByUser(String username, @Nullable Boolean unread);
 }

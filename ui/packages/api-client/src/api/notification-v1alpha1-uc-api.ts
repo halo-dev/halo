@@ -39,10 +39,11 @@ import type { UserNotificationStats } from '../models';
 export const NotificationV1alpha1UcApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * Delete all notifications matching the given field selector.
+         * Delete all notifications matching the given field selector. Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications.
          * @param {string} username User metadata.name
          * @param {Array<string>} [fieldSelector] Field selector for filtering. e.g.: spec.unread&#x3D;true
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         deleteAllNotifications: async (username: string, fieldSelector?: Array<string>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
@@ -84,10 +85,11 @@ export const NotificationV1alpha1UcApiAxiosParamCreator = function (configuratio
             };
         },
         /**
-         * Delete the specified notification.
+         * Delete the specified notification. Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.
          * @param {string} username User metadata.name
          * @param {string} name Notification metadata.name
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         deleteSpecifiedNotification: async (username: string, name: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
@@ -129,10 +131,11 @@ export const NotificationV1alpha1UcApiAxiosParamCreator = function (configuratio
             };
         },
         /**
-         * Get the specified notification.
+         * Get the specified notification. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.
          * @param {string} username User metadata.name
          * @param {string} name Notification metadata.name
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         getSpecifiedNotification: async (username: string, name: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
@@ -174,9 +177,10 @@ export const NotificationV1alpha1UcApiAxiosParamCreator = function (configuratio
             };
         },
         /**
-         * Get unread and read notification counts for the authenticated user.
+         * Get unread and read notification counts for the authenticated user. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/-/stats.
          * @param {string} username User metadata.name
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         getUserNotificationStats: async (username: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
@@ -256,7 +260,7 @@ export const NotificationV1alpha1UcApiAxiosParamCreator = function (configuratio
             };
         },
         /**
-         * List notifications for the authenticated user.
+         * List notifications for the authenticated user. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications.
          * @param {string} username User metadata.name
          * @param {number} [page] Page number. Default is 0.
          * @param {number} [size] Size number. Default is 0.
@@ -264,6 +268,7 @@ export const NotificationV1alpha1UcApiAxiosParamCreator = function (configuratio
          * @param {Array<string>} [fieldSelector] Field selector. e.g.: metadata.name&#x3D;&#x3D;halo
          * @param {Array<string>} [sort] Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         listUserNotifications: async (username: string, page?: number, size?: number, labelSelector?: Array<string>, fieldSelector?: Array<string>, sort?: Array<string>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
@@ -322,9 +327,10 @@ export const NotificationV1alpha1UcApiAxiosParamCreator = function (configuratio
             };
         },
         /**
-         * Mark all notifications as read.
+         * Mark all notifications as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read-all.
          * @param {string} username User metadata.name
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         markAllNotificationsAsRead: async (username: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
@@ -363,10 +369,11 @@ export const NotificationV1alpha1UcApiAxiosParamCreator = function (configuratio
             };
         },
         /**
-         * Mark the specified notification as read.
+         * Mark the specified notification as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}/read.
          * @param {string} username User metadata.name
          * @param {string} name Notification metadata.name
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         markNotificationAsRead: async (username: string, name: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
@@ -408,10 +415,11 @@ export const NotificationV1alpha1UcApiAxiosParamCreator = function (configuratio
             };
         },
         /**
-         * Mark the specified notifications as read.
+         * Mark the specified notifications as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read.
          * @param {string} username User metadata.name
          * @param {MarkSpecifiedRequest} markSpecifiedRequest 
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         markNotificationsAsRead: async (username: string, markSpecifiedRequest: MarkSpecifiedRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
@@ -507,10 +515,11 @@ export const NotificationV1alpha1UcApiFp = function(configuration?: Configuratio
     const localVarAxiosParamCreator = NotificationV1alpha1UcApiAxiosParamCreator(configuration)
     return {
         /**
-         * Delete all notifications matching the given field selector.
+         * Delete all notifications matching the given field selector. Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications.
          * @param {string} username User metadata.name
          * @param {Array<string>} [fieldSelector] Field selector for filtering. e.g.: spec.unread&#x3D;true
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         async deleteAllNotifications(username: string, fieldSelector?: Array<string>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
@@ -520,10 +529,11 @@ export const NotificationV1alpha1UcApiFp = function(configuration?: Configuratio
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Delete the specified notification.
+         * Delete the specified notification. Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.
          * @param {string} username User metadata.name
          * @param {string} name Notification metadata.name
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         async deleteSpecifiedNotification(username: string, name: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Notification>> {
@@ -533,10 +543,11 @@ export const NotificationV1alpha1UcApiFp = function(configuration?: Configuratio
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Get the specified notification.
+         * Get the specified notification. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.
          * @param {string} username User metadata.name
          * @param {string} name Notification metadata.name
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         async getSpecifiedNotification(username: string, name: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Notification>> {
@@ -546,9 +557,10 @@ export const NotificationV1alpha1UcApiFp = function(configuration?: Configuratio
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Get unread and read notification counts for the authenticated user.
+         * Get unread and read notification counts for the authenticated user. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/-/stats.
          * @param {string} username User metadata.name
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         async getUserNotificationStats(username: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserNotificationStats>> {
@@ -570,7 +582,7 @@ export const NotificationV1alpha1UcApiFp = function(configuration?: Configuratio
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * List notifications for the authenticated user.
+         * List notifications for the authenticated user. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications.
          * @param {string} username User metadata.name
          * @param {number} [page] Page number. Default is 0.
          * @param {number} [size] Size number. Default is 0.
@@ -578,6 +590,7 @@ export const NotificationV1alpha1UcApiFp = function(configuration?: Configuratio
          * @param {Array<string>} [fieldSelector] Field selector. e.g.: metadata.name&#x3D;&#x3D;halo
          * @param {Array<string>} [sort] Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         async listUserNotifications(username: string, page?: number, size?: number, labelSelector?: Array<string>, fieldSelector?: Array<string>, sort?: Array<string>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<NotificationList>> {
@@ -587,9 +600,10 @@ export const NotificationV1alpha1UcApiFp = function(configuration?: Configuratio
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Mark all notifications as read.
+         * Mark all notifications as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read-all.
          * @param {string} username User metadata.name
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         async markAllNotificationsAsRead(username: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<string>>> {
@@ -599,10 +613,11 @@ export const NotificationV1alpha1UcApiFp = function(configuration?: Configuratio
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Mark the specified notification as read.
+         * Mark the specified notification as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}/read.
          * @param {string} username User metadata.name
          * @param {string} name Notification metadata.name
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         async markNotificationAsRead(username: string, name: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Notification>> {
@@ -612,10 +627,11 @@ export const NotificationV1alpha1UcApiFp = function(configuration?: Configuratio
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Mark the specified notifications as read.
+         * Mark the specified notifications as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read.
          * @param {string} username User metadata.name
          * @param {MarkSpecifiedRequest} markSpecifiedRequest 
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         async markNotificationsAsRead(username: string, markSpecifiedRequest: MarkSpecifiedRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<string>>> {
@@ -647,36 +663,40 @@ export const NotificationV1alpha1UcApiFactory = function (configuration?: Config
     const localVarFp = NotificationV1alpha1UcApiFp(configuration)
     return {
         /**
-         * Delete all notifications matching the given field selector.
+         * Delete all notifications matching the given field selector. Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications.
          * @param {NotificationV1alpha1UcApiDeleteAllNotificationsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         deleteAllNotifications(requestParameters: NotificationV1alpha1UcApiDeleteAllNotificationsRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.deleteAllNotifications(requestParameters.username, requestParameters.fieldSelector, options).then((request) => request(axios, basePath));
         },
         /**
-         * Delete the specified notification.
+         * Delete the specified notification. Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.
          * @param {NotificationV1alpha1UcApiDeleteSpecifiedNotificationRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         deleteSpecifiedNotification(requestParameters: NotificationV1alpha1UcApiDeleteSpecifiedNotificationRequest, options?: RawAxiosRequestConfig): AxiosPromise<Notification> {
             return localVarFp.deleteSpecifiedNotification(requestParameters.username, requestParameters.name, options).then((request) => request(axios, basePath));
         },
         /**
-         * Get the specified notification.
+         * Get the specified notification. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.
          * @param {NotificationV1alpha1UcApiGetSpecifiedNotificationRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         getSpecifiedNotification(requestParameters: NotificationV1alpha1UcApiGetSpecifiedNotificationRequest, options?: RawAxiosRequestConfig): AxiosPromise<Notification> {
             return localVarFp.getSpecifiedNotification(requestParameters.username, requestParameters.name, options).then((request) => request(axios, basePath));
         },
         /**
-         * Get unread and read notification counts for the authenticated user.
+         * Get unread and read notification counts for the authenticated user. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/-/stats.
          * @param {NotificationV1alpha1UcApiGetUserNotificationStatsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         getUserNotificationStats(requestParameters: NotificationV1alpha1UcApiGetUserNotificationStatsRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserNotificationStats> {
@@ -692,36 +712,40 @@ export const NotificationV1alpha1UcApiFactory = function (configuration?: Config
             return localVarFp.listUserNotificationPreferences(requestParameters.username, options).then((request) => request(axios, basePath));
         },
         /**
-         * List notifications for the authenticated user.
+         * List notifications for the authenticated user. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications.
          * @param {NotificationV1alpha1UcApiListUserNotificationsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         listUserNotifications(requestParameters: NotificationV1alpha1UcApiListUserNotificationsRequest, options?: RawAxiosRequestConfig): AxiosPromise<NotificationList> {
             return localVarFp.listUserNotifications(requestParameters.username, requestParameters.page, requestParameters.size, requestParameters.labelSelector, requestParameters.fieldSelector, requestParameters.sort, options).then((request) => request(axios, basePath));
         },
         /**
-         * Mark all notifications as read.
+         * Mark all notifications as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read-all.
          * @param {NotificationV1alpha1UcApiMarkAllNotificationsAsReadRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         markAllNotificationsAsRead(requestParameters: NotificationV1alpha1UcApiMarkAllNotificationsAsReadRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<string>> {
             return localVarFp.markAllNotificationsAsRead(requestParameters.username, options).then((request) => request(axios, basePath));
         },
         /**
-         * Mark the specified notification as read.
+         * Mark the specified notification as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}/read.
          * @param {NotificationV1alpha1UcApiMarkNotificationAsReadRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         markNotificationAsRead(requestParameters: NotificationV1alpha1UcApiMarkNotificationAsReadRequest, options?: RawAxiosRequestConfig): AxiosPromise<Notification> {
             return localVarFp.markNotificationAsRead(requestParameters.username, requestParameters.name, options).then((request) => request(axios, basePath));
         },
         /**
-         * Mark the specified notifications as read.
+         * Mark the specified notifications as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read.
          * @param {NotificationV1alpha1UcApiMarkNotificationsAsReadRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         markNotificationsAsRead(requestParameters: NotificationV1alpha1UcApiMarkNotificationsAsReadRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<string>> {
@@ -893,9 +917,10 @@ export interface NotificationV1alpha1UcApiSaveUserNotificationPreferencesRequest
  */
 export class NotificationV1alpha1UcApi extends BaseAPI {
     /**
-     * Delete all notifications matching the given field selector.
+     * Delete all notifications matching the given field selector. Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications.
      * @param {NotificationV1alpha1UcApiDeleteAllNotificationsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      */
     public deleteAllNotifications(requestParameters: NotificationV1alpha1UcApiDeleteAllNotificationsRequest, options?: RawAxiosRequestConfig) {
@@ -903,9 +928,10 @@ export class NotificationV1alpha1UcApi extends BaseAPI {
     }
 
     /**
-     * Delete the specified notification.
+     * Delete the specified notification. Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.
      * @param {NotificationV1alpha1UcApiDeleteSpecifiedNotificationRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      */
     public deleteSpecifiedNotification(requestParameters: NotificationV1alpha1UcApiDeleteSpecifiedNotificationRequest, options?: RawAxiosRequestConfig) {
@@ -913,9 +939,10 @@ export class NotificationV1alpha1UcApi extends BaseAPI {
     }
 
     /**
-     * Get the specified notification.
+     * Get the specified notification. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.
      * @param {NotificationV1alpha1UcApiGetSpecifiedNotificationRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      */
     public getSpecifiedNotification(requestParameters: NotificationV1alpha1UcApiGetSpecifiedNotificationRequest, options?: RawAxiosRequestConfig) {
@@ -923,9 +950,10 @@ export class NotificationV1alpha1UcApi extends BaseAPI {
     }
 
     /**
-     * Get unread and read notification counts for the authenticated user.
+     * Get unread and read notification counts for the authenticated user. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/-/stats.
      * @param {NotificationV1alpha1UcApiGetUserNotificationStatsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      */
     public getUserNotificationStats(requestParameters: NotificationV1alpha1UcApiGetUserNotificationStatsRequest, options?: RawAxiosRequestConfig) {
@@ -943,9 +971,10 @@ export class NotificationV1alpha1UcApi extends BaseAPI {
     }
 
     /**
-     * List notifications for the authenticated user.
+     * List notifications for the authenticated user. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications.
      * @param {NotificationV1alpha1UcApiListUserNotificationsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      */
     public listUserNotifications(requestParameters: NotificationV1alpha1UcApiListUserNotificationsRequest, options?: RawAxiosRequestConfig) {
@@ -953,9 +982,10 @@ export class NotificationV1alpha1UcApi extends BaseAPI {
     }
 
     /**
-     * Mark all notifications as read.
+     * Mark all notifications as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read-all.
      * @param {NotificationV1alpha1UcApiMarkAllNotificationsAsReadRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      */
     public markAllNotificationsAsRead(requestParameters: NotificationV1alpha1UcApiMarkAllNotificationsAsReadRequest, options?: RawAxiosRequestConfig) {
@@ -963,9 +993,10 @@ export class NotificationV1alpha1UcApi extends BaseAPI {
     }
 
     /**
-     * Mark the specified notification as read.
+     * Mark the specified notification as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}/read.
      * @param {NotificationV1alpha1UcApiMarkNotificationAsReadRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      */
     public markNotificationAsRead(requestParameters: NotificationV1alpha1UcApiMarkNotificationAsReadRequest, options?: RawAxiosRequestConfig) {
@@ -973,9 +1004,10 @@ export class NotificationV1alpha1UcApi extends BaseAPI {
     }
 
     /**
-     * Mark the specified notifications as read.
+     * Mark the specified notifications as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read.
      * @param {NotificationV1alpha1UcApiMarkNotificationsAsReadRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      */
     public markNotificationsAsRead(requestParameters: NotificationV1alpha1UcApiMarkNotificationsAsReadRequest, options?: RawAxiosRequestConfig) {

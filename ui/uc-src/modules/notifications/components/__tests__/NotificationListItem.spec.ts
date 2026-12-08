@@ -1,22 +1,20 @@
 // @vitest-environment jsdom
 
-import type { Notification } from "@halo-dev/api-client";
+import type { UserNotification } from "@halo-dev/api-client";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { createI18n } from "vue-i18n";
 import NotificationListItem from "../NotificationListItem.vue";
 
-const notification = {
-  metadata: {
-    name: "notification-1",
-    creationTimestamp: new Date().toISOString(),
-  },
-  spec: {
-    title: "Hello",
-    unread: true,
-    htmlContent: "",
-  },
-} as unknown as Notification;
+const notification: UserNotification = {
+  name: "notification-1",
+  recipient: "admin",
+  title: "Hello",
+  unread: true,
+  rawContent: "",
+  htmlContent: "",
+  createdAt: new Date().toISOString(),
+};
 
 function mountItem(props: Record<string, unknown> = {}) {
   return mount(NotificationListItem, {

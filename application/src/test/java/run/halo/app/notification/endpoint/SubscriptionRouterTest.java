@@ -1,48 +1,91 @@
 package run.halo.app.notification.endpoint;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.net.MalformedURLException;
-import java.net.URI;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import run.halo.app.core.extension.notification.Subscription;
-import run.halo.app.extension.Metadata;
-import run.halo.app.infra.ExternalUrlSupplier;
+import org.springframework.test.web.reactive.server.WebTestClient;
+import reactor.core.publisher.Mono;
+import run.halo.app.notification.NotificationUnsubscribeService;
 
 /**
  * Tests for {@link SubscriptionRouter}.
  *
  * @author guqing
- * @since 2.9.0
+ * @since 2.10.0
  */
 @ExtendWith(MockitoExtension.class)
 class SubscriptionRouterTest {
 
     @Mock
-    private ExternalUrlSupplier externalUrlSupplier;
+    NotificationUnsubscribeService unsubscribeService;
 
-    @InjectMocks
-    SubscriptionRouter subscriptionRouter;
+    WebTestClient webTestClient;
+
+    @BeforeEach
+    void setUp() {
+        var router = new SubscriptionRouter(unsubscribeService);
+        webTestClient = WebTestClient.bindToRouterFunction(router.notificationSubscriptionRouter())
+                .build();
+    }
 
     @Test
-    void getUnsubscribeUrlTest() throws MalformedURLException {
-        when(externalUrlSupplier.getRaw())
-                .thenReturn(URI.create("https://halo.run").toURL());
-        var subscription = new Subscription();
-        subscription.setMetadata(new Metadata());
-        subscription.getMetadata().setName("fake-subscription");
-        subscription.setSpec(new Subscription.Spec());
-        subscription.getSpec().setUnsubscribeToken("fake-unsubscribe-token");
+    void v1beta1UnsubscribeWithValidTokenReturnsOk() {
+        when(unsubscribeService.unsubscribeByToken("valid-token")).thenReturn(Mono.just(true));
 
-        var url = subscriptionRouter.getUnsubscribeUrl(subscription);
-        assertThat(url)
-                .isEqualTo("https://halo.run/apis/api.notification.halo.run/v1alpha1"
-                        + "/subscriptions/fake-subscription/unsubscribe"
-                        + "?token=fake-unsubscribe-token");
+        webTestClient
+                .get()
+                .uri("/apis/api.notification.halo.run/v1beta1/unsubscribe?token=valid-token")
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody(String.class)
+                .isEqualTo("Unsubscribe successfully.");
+
+        verify(unsubscribeService).unsubscribeByToken("valid-token");
+    }
+
+    @Test
+    void v1beta1PostUnsubscribeWithValidTokenReturnsOk() {
+        when(unsubscribeService.unsubscribeByToken("valid-token")).thenReturn(Mono.just(true));
+
+        webTestClient
+                .post()
+                .uri("/apis/api.notification.halo.run/v1beta1/unsubscribe?token=valid-token")
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody(String.class)
+                .isEqualTo("Unsubscribe successfully.");
+    }
+
+    @Test
+    void v1beta1UnsubscribeWithInvalidTokenReturnsBadRequest() {
+        when(unsubscribeService.unsubscribeByToken("bad-token")).thenReturn(Mono.just(false));
+
+        webTestClient
+                .get()
+                .uri("/apis/api.notification.halo.run/v1beta1/unsubscribe?token=bad-token")
+                .exchange()
+                .expectStatus()
+                .isBadRequest()
+                .expectBody(String.class)
+                .isEqualTo("Invalid unsubscribe token.");
+    }
+
+    @Test
+    void legacyV1alpha1UnsubscribeReturnsOk() {
+        webTestClient
+                .get()
+                .uri("/apis/api.notification.halo.run/v1alpha1/subscriptions/sub-1/unsubscribe?token=legacy")
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody(String.class)
+                .isEqualTo("Unsubscribe successfully.");
     }
 }

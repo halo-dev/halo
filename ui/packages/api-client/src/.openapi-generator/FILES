@@ -33,9 +33,10 @@ api/menu-v1alpha1-public-api.ts
 api/metrics-v1alpha1-public-api.ts
 api/migration-v1alpha1-console-api.ts
 api/notification-template-v1alpha1-api.ts
-api/notification-v1alpha1-api.ts
 api/notification-v1alpha1-public-api.ts
 api/notification-v1alpha1-uc-api.ts
+api/notification-v1beta1-public-api.ts
+api/notification-v1beta1-uc-api.ts
 api/notifier-descriptor-v1alpha1-api.ts
 api/notifier-v1alpha1-console-api.ts
 api/notifier-v1alpha1-uc-api.ts
@@ -52,7 +53,6 @@ api/post-v1alpha1-console-api.ts
 api/post-v1alpha1-public-api.ts
 api/post-v1alpha1-uc-api.ts
 api/reason-type-v1alpha1-api.ts
-api/reason-v1alpha1-api.ts
 api/remember-me-token-v1alpha1-api.ts
 api/reply-v1alpha1-api.ts
 api/reply-v1alpha1-console-api.ts
@@ -66,7 +66,6 @@ api/single-page-v1alpha1-console-api.ts
 api/single-page-v1alpha1-public-api.ts
 api/snapshot-v1alpha1-api.ts
 api/snapshot-v1alpha1-uc-api.ts
-api/subscription-v1alpha1-api.ts
 api/system-config-v1alpha1-console-api.ts
 api/system-v1alpha1-console-api.ts
 api/system-v1alpha1-public-api.ts
@@ -151,6 +150,7 @@ models/counter.ts
 models/create-user-request.ts
 models/custom-templates.ts
 models/dashboard-stats.ts
+models/deleted-count-response.ts
 models/detailed-user.ts
 models/device-list.ts
 models/device-spec.ts
@@ -176,8 +176,6 @@ models/group.ts
 models/halo-document.ts
 models/index.ts
 models/install-from-uri-request.ts
-models/interest-reason-subject.ts
-models/interest-reason.ts
 models/json-patch-inner.ts
 models/license.ts
 models/list-result-reply-vo.ts
@@ -197,6 +195,7 @@ models/listed-single-page.ts
 models/listed-snapshot-dto.ts
 models/listed-snapshot-spec.ts
 models/listed-user.ts
+models/mark-read-request.ts
 models/mark-specified-request.ts
 models/menu-item-list.ts
 models/menu-item-position-request.ts
@@ -249,12 +248,8 @@ models/post-status-counts.ts
 models/post-status.ts
 models/post-vo.ts
 models/post.ts
-models/reason-attributes.ts
-models/reason-list.ts
 models/reason-property.ts
 models/reason-selector.ts
-models/reason-spec.ts
-models/reason-subject.ts
 models/reason-type-info.ts
 models/reason-type-list.ts
 models/reason-type-notifier-collection-request.ts
@@ -262,7 +257,6 @@ models/reason-type-notifier-matrix.ts
 models/reason-type-notifier-request.ts
 models/reason-type-spec.ts
 models/reason-type.ts
-models/reason.ts
 models/ref.ts
 models/remember-me-token-list.ts
 models/remember-me-token-spec.ts
@@ -310,10 +304,6 @@ models/snapshot.ts
 models/stats-vo.ts
 models/stats.ts
 models/subject.ts
-models/subscription-list.ts
-models/subscription-spec.ts
-models/subscription-subscriber.ts
-models/subscription.ts
 models/tag-list.ts
 models/tag-spec.ts
 models/tag-status.ts
@@ -330,12 +320,15 @@ models/theme.ts
 models/totp-auth-link-response.ts
 models/totp-request.ts
 models/two-factor-auth-settings.ts
+models/uc-notification-endpoint-user-notification-list.ts
 models/uc-upload-from-url-request.ts
 models/uc-user-vo.ts
 models/ui-plugin-provider-descriptor.ts
 models/ui-plugin-provider.ts
+models/unread-count-response.ts
 models/update-my-profile-request.ts
 models/update-user-profile-request.ts
+models/updated-count-response.ts
 models/upgrade-from-uri-request.ts
 models/upload-from-url-request.ts
 models/user-connection-list.ts
@@ -345,6 +338,7 @@ models/user-device.ts
 models/user-endpoint-listed-user-list.ts
 models/user-list.ts
 models/user-notification-stats.ts
+models/user-notification.ts
 models/user-permission.ts
 models/user-spec.ts
 models/user-status.ts

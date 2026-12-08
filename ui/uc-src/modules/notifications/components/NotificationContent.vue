@@ -1,19 +1,19 @@
 <script lang="ts" setup>
-import type { Notification } from "@halo-dev/api-client";
+import type { UserNotification } from "@halo-dev/api-client";
 import { VScrollArea } from "@halo-dev/components";
 import sanitize from "sanitize-html";
 import { computed } from "vue";
 
 const props = withDefaults(
   defineProps<{
-    notification?: Notification;
+    notification?: UserNotification;
     scrollable?: boolean;
   }>(),
   { notification: undefined, scrollable: true }
 );
 
 const content = computed(() => {
-  return sanitize(props.notification?.spec?.htmlContent || "");
+  return sanitize(props.notification?.htmlContent || "");
 });
 </script>
 

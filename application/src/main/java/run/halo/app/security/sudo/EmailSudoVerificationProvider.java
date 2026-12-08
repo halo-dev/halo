@@ -6,12 +6,9 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 import run.halo.app.core.extension.User;
-import run.halo.app.core.extension.notification.Reason;
-import run.halo.app.core.extension.notification.Subscription;
 import run.halo.app.extension.GroupVersion;
 import run.halo.app.notification.NotificationCenter;
-import run.halo.app.notification.NotificationReasonEmitter;
-import run.halo.app.notification.TransientEmailNotificationCoordinator;
+import run.halo.app.notification.NotificationContext;
 import run.halo.app.notification.UserIdentity;
 
 /**
@@ -29,19 +26,11 @@ class EmailSudoVerificationProvider implements SudoVerificationProvider {
     static final String SUDO_EMAIL_CODE_REASON_TYPE = "sudo-email-code";
 
     private final InMemorySudoCodeStore codeStore;
-    private final NotificationReasonEmitter reasonEmitter;
     private final NotificationCenter notificationCenter;
-    private final TransientEmailNotificationCoordinator notificationCoordinator;
 
-    EmailSudoVerificationProvider(
-            InMemorySudoCodeStore codeStore,
-            NotificationReasonEmitter reasonEmitter,
-            NotificationCenter notificationCenter,
-            TransientEmailNotificationCoordinator notificationCoordinator) {
+    EmailSudoVerificationProvider(InMemorySudoCodeStore codeStore, NotificationCenter notificationCenter) {
         this.codeStore = codeStore;
-        this.reasonEmitter = reasonEmitter;
         this.notificationCenter = notificationCenter;
-        this.notificationCoordinator = notificationCoordinator;
     }
 
     @Override
@@ -69,10 +58,7 @@ class EmailSudoVerificationProvider implements SudoVerificationProvider {
     public Mono<Void> sendCode(User user) {
         var username = user.getMetadata().getName();
         var email = user.getSpec().getEmail();
-        return notificationCoordinator.publish(
-                SUDO_EMAIL_CODE_REASON_TYPE,
-                UserIdentity.anonymousWithEmail(email).name(),
-                () -> codeStore.generate(storeKey(username)).flatMap(code -> sendNotification(username, email, code)));
+        return codeStore.generate(storeKey(username)).flatMap(code -> sendNotification(username, email, code));
     }
 
     @Override
@@ -81,42 +67,21 @@ class EmailSudoVerificationProvider implements SudoVerificationProvider {
     }
 
     Mono<Void> sendNotification(String username, String email, String code) {
-        var subscribeNotification = autoSubscribe(email);
-        var interestReasonSubject = createInterestReason(email).getSubject();
-        var emitReasonMono = reasonEmitter.emit(
-                SUDO_EMAIL_CODE_REASON_TYPE,
-                builder -> builder.attribute("code", code)
+        var recipient = UserIdentity.anonymousWithEmail(email);
+        return notificationCenter
+                .send(builder -> builder.reasonType(SUDO_EMAIL_CODE_REASON_TYPE)
+                        .recipient(recipient)
+                        .transactional(true)
+                        .attribute("code", code)
                         .attribute("expirationAtMinutes", InMemorySudoCodeStore.CODE_TTL.toMinutes())
                         .attribute("username", username)
-                        .author(UserIdentity.of(username))
-                        .subject(Reason.Subject.builder()
-                                .apiVersion(interestReasonSubject.getApiVersion())
-                                .kind(interestReasonSubject.getKind())
-                                .name(interestReasonSubject.getName())
+                        .subject(NotificationContext.Subject.builder()
+                                .apiVersion(new GroupVersion(User.GROUP, User.KIND).toString())
+                                .kind(User.KIND)
+                                .name(recipient.name())
                                 .title("安全确认验证码：" + email)
-                                .build()));
-        return Mono.when(subscribeNotification)
-                .then(emitReasonMono)
+                                .build()))
                 .doOnSuccess(unused -> log.info("Sent sudo email code for user '{}'", username));
-    }
-
-    Mono<Void> autoSubscribe(String email) {
-        var subscriber = new Subscription.Subscriber();
-        subscriber.setName(UserIdentity.anonymousWithEmail(email).name());
-        return notificationCenter
-                .subscribe(subscriber, createInterestReason(email))
-                .then();
-    }
-
-    Subscription.InterestReason createInterestReason(String email) {
-        var interestReason = new Subscription.InterestReason();
-        interestReason.setReasonType(SUDO_EMAIL_CODE_REASON_TYPE);
-        interestReason.setSubject(Subscription.ReasonSubject.builder()
-                .apiVersion(new GroupVersion(User.GROUP, User.KIND).toString())
-                .kind(User.KIND)
-                .name(UserIdentity.anonymousWithEmail(email).name())
-                .build());
-        return interestReason;
     }
 
     static String storeKey(String username) {

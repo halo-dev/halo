@@ -27,10 +27,11 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 export const NotificationV1alpha1PublicApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * Unsubscribe a subscription
+         * Deprecated legacy unsubscribe endpoint. Use GET /apis/api.notification.halo.run/v1beta1/unsubscribe instead.
          * @param {string} name Subscription name
          * @param {string} token Unsubscribe token
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         unsubscribe: async (name: string, token: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
@@ -84,10 +85,11 @@ export const NotificationV1alpha1PublicApiFp = function(configuration?: Configur
     const localVarAxiosParamCreator = NotificationV1alpha1PublicApiAxiosParamCreator(configuration)
     return {
         /**
-         * Unsubscribe a subscription
+         * Deprecated legacy unsubscribe endpoint. Use GET /apis/api.notification.halo.run/v1beta1/unsubscribe instead.
          * @param {string} name Subscription name
          * @param {string} token Unsubscribe token
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         async unsubscribe(name: string, token: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>> {
@@ -106,9 +108,10 @@ export const NotificationV1alpha1PublicApiFactory = function (configuration?: Co
     const localVarFp = NotificationV1alpha1PublicApiFp(configuration)
     return {
         /**
-         * Unsubscribe a subscription
+         * Deprecated legacy unsubscribe endpoint. Use GET /apis/api.notification.halo.run/v1beta1/unsubscribe instead.
          * @param {NotificationV1alpha1PublicApiUnsubscribeRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         unsubscribe(requestParameters: NotificationV1alpha1PublicApiUnsubscribeRequest, options?: RawAxiosRequestConfig): AxiosPromise<string> {
@@ -137,9 +140,10 @@ export interface NotificationV1alpha1PublicApiUnsubscribeRequest {
  */
 export class NotificationV1alpha1PublicApi extends BaseAPI {
     /**
-     * Unsubscribe a subscription
+     * Deprecated legacy unsubscribe endpoint. Use GET /apis/api.notification.halo.run/v1beta1/unsubscribe instead.
      * @param {NotificationV1alpha1PublicApiUnsubscribeRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      */
     public unsubscribe(requestParameters: NotificationV1alpha1PublicApiUnsubscribeRequest, options?: RawAxiosRequestConfig) {

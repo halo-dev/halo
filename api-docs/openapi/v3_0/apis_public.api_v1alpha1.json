@@ -1126,7 +1126,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/subscriptions/{name}/unsubscribe": {
       "get": {
-        "description": "Unsubscribe a subscription",
+        "deprecated": true,
+        "description": "Deprecated legacy unsubscribe endpoint. Use GET /apis/api.notification.halo.run/v1beta1/unsubscribe instead.",
         "operationId": "Unsubscribe",
         "parameters": [
           {
@@ -1162,6 +1163,68 @@
         },
         "tags": [
           "NotificationV1alpha1Public"
+        ]
+      }
+    },
+    "/apis/api.notification.halo.run/v1beta1/unsubscribe": {
+      "get": {
+        "description": "Unsubscribe from a notification reason type using a signed token.",
+        "operationId": "UnsubscribeNotification",
+        "parameters": [
+          {
+            "description": "Signed unsubscribe token",
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Public"
+        ]
+      },
+      "post": {
+        "description": "One-click unsubscribe from a notification reason type using a signed token.",
+        "operationId": "OneClickUnsubscribeNotification",
+        "parameters": [
+          {
+            "description": "Signed unsubscribe token",
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Public"
         ]
       }
     },

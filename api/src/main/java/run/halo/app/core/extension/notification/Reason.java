@@ -17,7 +17,10 @@ import run.halo.app.notification.ReasonAttributes;
  *
  * @author guqing
  * @since 2.10.0
+ * @deprecated since 2.28.0, reasons are no longer persisted as extensions. Use
+ *     {@link run.halo.app.notification.NotificationCenter#send(run.halo.app.notification.NotificationRequest)} instead.
  */
+@Deprecated(since = "2.28.0", forRemoval = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @GVK(group = "notification.halo.run", version = "v1alpha1", kind = "Reason", plural = "reasons", singular = "reason")

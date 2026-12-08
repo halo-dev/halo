@@ -18,16 +18,13 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import reactor.util.retry.Retry;
 import run.halo.app.core.extension.User;
-import run.halo.app.core.extension.notification.Reason;
-import run.halo.app.core.extension.notification.Subscription;
 import run.halo.app.core.user.service.EmailVerificationService;
 import run.halo.app.extension.*;
 import run.halo.app.extension.index.query.Queries;
 import run.halo.app.infra.exception.EmailVerificationFailed;
 import run.halo.app.infra.exception.UnsatisfiedAttributeValueException;
 import run.halo.app.notification.NotificationCenter;
-import run.halo.app.notification.NotificationReasonEmitter;
-import run.halo.app.notification.TransientEmailNotificationCoordinator;
+import run.halo.app.notification.NotificationContext;
 import run.halo.app.notification.UserIdentity;
 
 /**
@@ -46,9 +43,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
     private final EmailVerificationManager emailVerificationManager = new EmailVerificationManager();
     private final ReactiveExtensionClient client;
-    private final NotificationReasonEmitter reasonEmitter;
     private final NotificationCenter notificationCenter;
-    private final TransientEmailNotificationCoordinator notificationCoordinator;
 
     @Override
     public Mono<Void> sendVerificationCode(String username, String email) {
@@ -63,13 +58,9 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
                     }
                     var annotations = MetadataUtil.nullSafeAnnotations(user);
                     var oldEmailToVerify = annotations.get(User.EMAIL_TO_VERIFY);
-                    var unsubMono = unSubscribeVerificationEmailNotification(oldEmailToVerify);
-                    var updateUserAnnoMono = Mono.defer(() -> {
-                        annotations.put(User.EMAIL_TO_VERIFY, email);
-                        return client.update(user);
-                    });
                     emailVerificationManager.removeCode(username, oldEmailToVerify);
-                    return Mono.when(unsubMono, updateUserAnnoMono).thenReturn(user);
+                    annotations.put(User.EMAIL_TO_VERIFY, email);
+                    return client.update(user);
                 }))
                 .retryWhen(Retry.backoff(8, Duration.ofMillis(100))
                         .filter(OptimisticLockingFailureException.class::isInstance))
@@ -140,59 +131,23 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
     }
 
     Mono<Void> sendVerificationNotification(String username, String email) {
-        return notificationCoordinator.publish(
-                EMAIL_VERIFICATION_REASON_TYPE,
-                UserIdentity.anonymousWithEmail(email).name(),
-                () -> publishVerificationNotification(username, email));
-    }
-
-    private Mono<Void> publishVerificationNotification(String username, String email) {
         var code = emailVerificationManager.generateCode(username, email);
         if (log.isDebugEnabled()) {
             log.debug("Generated verification code for user '{}' and email '{}': {}", username, email, code);
         }
-        var subscribeNotification = autoSubscribeVerificationEmailNotification(email);
-        var interestReasonSubject = createInterestReason(email).getSubject();
-        var emitReasonMono = reasonEmitter.emit(
-                EMAIL_VERIFICATION_REASON_TYPE,
-                builder -> builder.attribute("code", code)
-                        .attribute("expirationAtMinutes", CODE_EXPIRATION_MINUTES)
-                        .attribute("username", username)
-                        .author(UserIdentity.of(username))
-                        .subject(Reason.Subject.builder()
-                                .apiVersion(interestReasonSubject.getApiVersion())
-                                .kind(interestReasonSubject.getKind())
-                                .name(interestReasonSubject.getName())
-                                .title("验证邮箱：" + email)
-                                .build()));
-        return Mono.when(subscribeNotification).then(emitReasonMono);
-    }
-
-    Mono<Void> autoSubscribeVerificationEmailNotification(String email) {
-        var subscriber = new Subscription.Subscriber();
-        subscriber.setName(UserIdentity.anonymousWithEmail(email).name());
-        var interestReason = createInterestReason(email);
-        return notificationCenter.subscribe(subscriber, interestReason).then();
-    }
-
-    Mono<Void> unSubscribeVerificationEmailNotification(String oldEmail) {
-        if (StringUtils.isBlank(oldEmail)) {
-            return Mono.empty();
-        }
-        var subscriber = new Subscription.Subscriber();
-        subscriber.setName(UserIdentity.anonymousWithEmail(oldEmail).name());
-        return notificationCenter.unsubscribe(subscriber, createInterestReason(oldEmail));
-    }
-
-    Subscription.InterestReason createInterestReason(String email) {
-        var interestReason = new Subscription.InterestReason();
-        interestReason.setReasonType(EMAIL_VERIFICATION_REASON_TYPE);
-        interestReason.setSubject(Subscription.ReasonSubject.builder()
-                .apiVersion(new GroupVersion(User.GROUP, User.KIND).toString())
-                .kind(User.KIND)
-                .name(UserIdentity.anonymousWithEmail(email).name())
-                .build());
-        return interestReason;
+        var recipient = UserIdentity.anonymousWithEmail(email);
+        return notificationCenter.send(builder -> builder.reasonType(EMAIL_VERIFICATION_REASON_TYPE)
+                .recipient(recipient)
+                .transactional(true)
+                .attribute("code", code)
+                .attribute("expirationAtMinutes", CODE_EXPIRATION_MINUTES)
+                .attribute("username", username)
+                .subject(NotificationContext.Subject.builder()
+                        .apiVersion(new GroupVersion(User.GROUP, User.KIND).toString())
+                        .kind(User.KIND)
+                        .name(recipient.name())
+                        .title("验证邮箱：" + email)
+                        .build()));
     }
 
     /**

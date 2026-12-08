@@ -67,7 +67,13 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
                 .group("apis_aggregated.api_v1alpha1")
                 .displayName("Aggregated API V1alpha1")
-                .pathsToMatch("/apis/*/v1alpha1/**", "/api/v1alpha1/**", "/login/**", "/system/setup")
+                .pathsToMatch(
+                        "/apis/*/v1alpha1/**",
+                        "/apis/uc.api.notification.halo.run/v1beta1/**",
+                        "/apis/api.notification.halo.run/v1beta1/**",
+                        "/api/v1alpha1/**",
+                        "/login/**",
+                        "/system/setup")
                 .build();
     }
 
@@ -101,6 +107,7 @@ public class SwaggerConfig {
                 .displayName("User-center API V1alpha1")
                 .pathsToMatch(
                         "/apis/uc.api.*/v1alpha1/**",
+                        "/apis/uc.api.notification.halo.run/v1beta1/**",
                         // compatible with legacy issues
                         "/apis/api.notification.halo.run/v1alpha1/userspaces/**",
                         "/apis/api.notification.halo.run/v1alpha1/notifiers/**")

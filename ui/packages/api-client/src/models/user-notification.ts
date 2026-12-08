@@ -15,12 +15,17 @@
 
 
 /**
- * Subscriber that receives notifications.
+ * Flat notification representation returned by the v1beta1 UC API.
  */
-export interface SubscriptionSubscriber {
-    /**
-     * User metadata.name of the subscriber.
-     */
+export interface UserNotification {
+    'createdAt': string;
+    'htmlContent': string;
+    'lastReadAt'?: string;
     'name': string;
+    'rawContent': string;
+    'reasonType'?: string;
+    'recipient': string;
+    'title': string;
+    'unread': boolean;
 }
 
