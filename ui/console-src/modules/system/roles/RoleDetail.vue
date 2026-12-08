@@ -171,7 +171,7 @@ const handleUpdateRole = async () => {
                 'core.role.permissions_detail.system_reserved_alert.description'
               )
             "
-            class="w-full sm:w-1/4"
+            class="w-full sm:w-1/4!"
             :closable="false"
           />
         </div>
@@ -181,7 +181,7 @@ const handleUpdateRole = async () => {
             <div
               v-for="(group, index) in roleTemplateGroups"
               :key="index"
-              class="bg-surface hover:bg-surface-hover-subtle px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
+              class="bg-surface hover:bg-surface-hover-subtle px-4 py-5 sm:grid! sm:grid-cols-3 sm:gap-4 sm:px-6!"
             >
               <dt class="text-foreground text-sm font-medium">
                 <div>
@@ -218,7 +218,7 @@ const handleUpdateRole = async () => {
                   </i18n-t>
                 </div>
               </dt>
-              <dd class="text-foreground mt-1 text-sm sm:col-span-2 sm:mt-0">
+              <dd class="text-foreground mt-1 text-sm sm:col-span-2 sm:mt-0!">
                 <ul class="space-y-2">
                   <li v-for="role in group.roles" :key="role.metadata.name">
                     <label

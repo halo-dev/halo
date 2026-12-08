@@ -149,7 +149,7 @@ const snapshotLabel = computed(() => {
       </div>
       <div
         v-if="!isReleased"
-        class="pointer-events-auto hidden flex-none space-x-2 group-focus-within:block group-hover:block"
+        class="pointer-events-auto hidden flex-none space-x-2 group-focus-within:block! group-hover:block!"
       >
         <VButton v-if="!isHead" size="xs" @click="handleRestore()">
           {{ $t("core.snapshots.operations.revert.button") }}

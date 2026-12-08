@@ -176,7 +176,7 @@ const contentStyles = computed<CSSProperties>(() => {
   }
 
   &.description-layout-horizontal {
-    @apply sm:grid sm:grid-cols-6 sm:gap-4;
+    @apply sm:grid! sm:grid-cols-6 sm:gap-4;
 
     .description-item__content {
       @apply sm:col-span-6 sm:mt-0 md:col-span-5 lg:col-span-5;

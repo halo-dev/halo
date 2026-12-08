@@ -296,7 +296,7 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
         <IconArrowDownLine
           class="pointer-events-none"
           :class="{
-            'group-focus-within/select:hidden group-hover/select:hidden':
+            'group-focus-within/select:hidden! group-hover/select:hidden!':
               hasClearable,
           }"
         />
@@ -304,7 +304,7 @@ const handleSortSelectedOptions = (options: SelectOption[]) => {
           v-if="hasClearable"
           type="button"
           :aria-label="$t('core.common.buttons.clear')"
-          class="focus-visible:ring-ring size-control-xs text-foreground-muted hover:text-foreground-secondary hidden cursor-pointer items-center justify-center rounded-sm transition-colors group-focus-within/select:inline-flex group-hover/select:inline-flex focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
+          class="focus-visible:ring-ring size-control-xs text-foreground-muted hover:text-foreground-secondary hidden cursor-pointer items-center justify-center rounded-sm transition-colors group-focus-within/select:inline-flex! group-hover/select:inline-flex! focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
           @click.stop="clearAllSelectedOptions"
         >
           <IconCloseCircle class="h-4 w-4" aria-hidden="true" />

@@ -79,7 +79,7 @@ const meta: Meta<typeof VEntity> = {
             </template>
             <template #end>
               <VStatusDot :state="post.status" :text="post.statusText" />
-              <span class="hidden text-xs text-foreground-subtle md:inline">刚刚更新</span>
+              <span class="hidden text-xs text-foreground-subtle md:inline!">刚刚更新</span>
             </template>
             <template #dropdownItems>
               <VDropdownItem>编辑</VDropdownItem>

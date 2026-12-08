@@ -42,7 +42,7 @@ function handleOpenCreationModal(policyTemplate: PolicyTemplate) {
     <div class="text-foreground text-sm">
       {{ $t("core.attachment.upload_modal.filters.policy.label") }}
     </div>
-    <div class="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-5">
+    <div class="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-5!">
       <AttachmentPolicyBadge
         :features="{ checkIcon: true }"
         :is-selected="!modelValue"

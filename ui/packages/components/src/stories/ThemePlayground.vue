@@ -642,7 +642,7 @@ watch([mode, themeStyle], applyRootTheme);
         </div>
       </header>
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]!">
         <aside class="flex flex-col gap-4">
           <section class="rounded-base border-border bg-surface border p-4">
             <h2 class="text-sm font-semibold">预设</h2>
@@ -781,7 +781,7 @@ watch([mode, themeStyle], applyRootTheme);
           </section>
         </aside>
 
-        <main class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <main class="grid grid-cols-1 gap-6 xl:grid-cols-2!">
           <VCard title="按钮">
             <div class="flex flex-wrap gap-2">
               <VButton color="primary">保存</VButton>
@@ -1314,7 +1314,7 @@ watch([mode, themeStyle], applyRootTheme);
                   <template #end>
                     <VStatusDot :state="item.state" :text="item.statusText" />
                     <span
-                      class="text-foreground-muted hidden text-xs md:inline"
+                      class="text-foreground-muted hidden text-xs md:inline!"
                     >
                       刚刚更新
                     </span>

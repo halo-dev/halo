@@ -150,7 +150,7 @@ watch(
           </div>
         </div>
 
-        <div class="hidden sm:grid sm:grid-cols-3 sm:gap-1">
+        <div class="hidden sm:grid! sm:grid-cols-3 sm:gap-1">
           <Icon
             v-for="sample in results[virtualRow.index].item.value.samples"
             :key="sample"

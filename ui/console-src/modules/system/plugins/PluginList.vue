@@ -352,7 +352,7 @@ function resetAllFilters() {
                 v-permission="['system:plugins:manage']"
                 class="flex min-w-0 items-center"
               >
-                <div class="hidden items-center gap-2 xl:flex">
+                <div class="hidden items-center gap-2 xl:flex!">
                   <VButton @click="handleChangeStatusInBatch(true)">
                     {{ $t("core.common.buttons.activate") }}
                   </VButton>
@@ -383,7 +383,7 @@ function resetAllFilters() {
                     </template>
                   </VDropdown>
                 </div>
-                <div class="xl:hidden">
+                <div class="xl:hidden!">
                   <VDropdown placement="bottom-end" :distance="4">
                     <VButton
                       :label="$t('core.common.buttons.more')"
