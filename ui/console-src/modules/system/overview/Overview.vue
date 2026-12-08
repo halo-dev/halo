@@ -350,7 +350,7 @@ const handleDownloadLogfile = () => {
                 <span>
                   {{ [info.database.name, info.database.version].join(" / ") }}
                 </span>
-                <H2WarningAlert class="mt-3" />
+                <H2WarningAlert class="mt-3 max-w-lg" />
               </VDescriptionItem>
               <VDescriptionItem :label="$t('core.overview.fields.os')">
                 {{ info.os.name }} {{ info.os.version }} / {{ info.os.arch }}
