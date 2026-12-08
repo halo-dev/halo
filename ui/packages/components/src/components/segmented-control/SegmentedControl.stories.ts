@@ -41,6 +41,7 @@ const meta: Meta<typeof VSegmentedControl> = {
         aria-label="内容状态"
         :block="args.block"
         :disabled="args.disabled"
+        :item-align="args.itemAlign"
         :options="statusOptions"
         :orientation="args.orientation"
         :size="args.size"
@@ -56,6 +57,10 @@ const meta: Meta<typeof VSegmentedControl> = {
     orientation: {
       control: { type: "select" },
       options: ["horizontal", "vertical"],
+    },
+    itemAlign: {
+      control: { type: "select" },
+      options: ["start", "center", "end"],
     },
     block: {
       control: { type: "boolean" },
@@ -73,6 +78,7 @@ const meta: Meta<typeof VSegmentedControl> = {
     modelValue: "",
     options: statusOptions,
     orientation: "horizontal",
+    itemAlign: undefined,
     size: "md",
     trackPadding: undefined,
     block: false,
@@ -243,6 +249,56 @@ export const Vertical: Story = {
       template: '<div class="w-48"><story /></div>',
     }),
   ],
+};
+
+export const VerticalCentered: Story = {
+  args: {
+    orientation: "vertical",
+    block: true,
+    itemAlign: "center",
+  },
+  decorators: [
+    () => ({
+      template: '<div class="w-48"><story /></div>',
+    }),
+  ],
+};
+
+export const ItemAlignment: Story = {
+  render: () => ({
+    components: { VSegmentedControl },
+    setup() {
+      const start = ref("");
+      const center = ref("");
+
+      return { center, start, statusOptions };
+    },
+    template: `
+      <div class="flex items-start gap-8">
+        <div class="w-48 space-y-2">
+          <div class="text-xs text-foreground-muted">默认（vertical → start）</div>
+          <VSegmentedControl
+            v-model="start"
+            aria-label="内容状态（默认对齐）"
+            :options="statusOptions"
+            block
+            orientation="vertical"
+          />
+        </div>
+        <div class="w-48 space-y-2">
+          <div class="text-xs text-foreground-muted">item-align="center"</div>
+          <VSegmentedControl
+            v-model="center"
+            aria-label="内容状态（居中对齐）"
+            :options="statusOptions"
+            block
+            item-align="center"
+            orientation="vertical"
+          />
+        </div>
+      </div>
+    `,
+  }),
 };
 
 export const WithIcons: Story = {

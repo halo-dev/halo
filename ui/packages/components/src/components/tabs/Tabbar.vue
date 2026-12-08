@@ -16,6 +16,7 @@ import { VBadge } from "../badge";
 import type {
   TabbarItem,
   TabsDirection,
+  TabsItemAlign,
   TabsSize,
   TabsType,
   TabsVariant,
@@ -33,6 +34,11 @@ const props = withDefaults(
     type?: TabsType;
     size?: TabsSize;
     direction?: TabsDirection;
+    /**
+     * Align the content inside each tab. Defaults to `center` for rows and
+     * `start` for columns.
+     */
+    itemAlign?: TabsItemAlign;
     idKey?: string;
     labelKey?: string;
     flush?: boolean;
@@ -48,6 +54,7 @@ const props = withDefaults(
     type: undefined,
     size: "md",
     direction: "row",
+    itemAlign: undefined,
     idKey: "id",
     labelKey: "label",
     flush: false,
@@ -71,11 +78,16 @@ const resolvedVariant = computed<TabsVariant>(() => {
   return props.variant ?? props.type ?? "default";
 });
 
+const resolvedItemAlign = computed<TabsItemAlign>(() => {
+  return props.itemAlign ?? (props.direction === "column" ? "start" : "center");
+});
+
 const classes = computed(() => {
   return [
     `tabbar-${resolvedVariant.value}`,
     `tabbar-direction-${props.direction}`,
     `tabbar-size-${props.size}`,
+    `tabbar-item-align-${resolvedItemAlign.value}`,
     {
       "is-flush": props.flush,
       "is-centered": props.centered,
@@ -645,7 +657,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   .tabbar-item {
-    @apply focus-visible:ring-ring inline-flex cursor-pointer justify-center self-center whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+    @apply focus-visible:ring-ring inline-flex cursor-pointer self-center whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
 
     height: var(--tabbar-item-height);
     gap: var(--tabbar-item-gap);
@@ -672,6 +684,18 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
         @apply bg-surface-muted text-foreground-subtle;
       }
     }
+  }
+
+  &.tabbar-item-align-start .tabbar-item {
+    @apply justify-start;
+  }
+
+  &.tabbar-item-align-center .tabbar-item {
+    @apply justify-center;
+  }
+
+  &.tabbar-item-align-end .tabbar-item {
+    @apply justify-end;
   }
 
   &.tabbar-default {
