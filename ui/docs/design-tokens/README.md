@@ -56,7 +56,7 @@ Neutral colors are derived from `--ui-neutral-hue` and `--ui-neutral-chroma`. Th
 }
 ```
 
-Pure white, pure black, the white surface of `surface` / `surface-elevated`, overlays, and code block colors do not participate in neutral derivation. Halo 2.28 only provides this default set; presets such as `slate`, `gray`, `zinc`, and `stone` are deferred to the theme-switching work.
+Pure white, pure black, the white surface of `surface` / `surface-elevated`, overlays, and code block colors do not participate in neutral derivation. The `default` theme uses this neutral set; theme presets such as `catppuccin` override the resulting semantic tokens directly instead of changing these two variables.
 
 ### Borders and focus
 
@@ -91,7 +91,7 @@ When a theme overrides a status color, it must provide the foreground as a pair.
 
 ### Color format
 
-The base palette is written in OKLCH in `tokens.css`, e.g. the light theme `primary` is `oklch(0.7603 0.1288 167.1)`. OKLCH's L/C/H is better for theme fine-tuning and keeps the same hue and chroma across light and dark modes.
+Base theme colors are written in OKLCH under `src/themes/`: `default.css` contains the default light/dark colors and shadows, and `catppuccin.css` contains Latte/Mocha. For example, the default light theme `primary` is `oklch(0.7603 0.1288 167.1)`. OKLCH's L/C/H is better for theme fine-tuning and keeps the same hue and chroma across light and dark modes.
 
 Theme overrides may still use hex, rgb, or other CSS colors; the variables themselves do not restrict the format. Derived colors consistently use `color-mix(in oklab, ...)`; do not change them to `oklch` mixing; OKLab's rectangular-coordinate interpolation is more stable. Overlay and scrim use OKLCH with transparency; shadows still use sRGB composite values because they are not part of the palette.
 
@@ -111,6 +111,8 @@ The compatibility layer preserves differences between adjacent steps (e.g. `gray
 | `font-mono` | `--ui-font-mono` | Monospace font |
 | `shadow-xs` to `shadow-2xl` | `--ui-shadow-*` | Shadow levels |
 | `shadow-up` | `--ui-shadow-up` | Upward shadow for bottom bars and similar elements |
+
+Default shadow values live in `themes/default.css` with the light/dark color values, so a preset can override elevation with the same selector rules. `tokens.css` keeps only theme-independent scales.
 
 `rounded-base` is the default 6px corner. At that base the scale is `xs 2px`, `sm 4px`, `md 6px`, `lg 8px`, `xl 12px`, `2xl 16px`, `3xl 24px`. The steps are ratios of the base, so a base that is not divisible by 3 produces fractional values: an 8px base yields `sm 5.33px` and `lg 10.67px`. Use a base divisible by 3 when integer steps are required.
 
@@ -188,7 +190,7 @@ Import Tailwind first in the style entry, then the tokens:
 @import "@halo-dev/design-tokens/base.css";
 ```
 
-`tokens.css` only declares variables and is imported by the host; `tailwind.css` provides Tailwind mappings and the `dark:` variant; `base.css` provides the shared base layer and base animations. Plugins only import `tailwind.css`; variables are injected by the host; standalone environments need to import `tokens.css` and `base.css` as well.
+`tokens.css` imports the theme preset files, declares shared variables, and is imported by the host; `tailwind.css` provides Tailwind mappings and the `dark:` variant; `base.css` provides the shared base layer and base animations. Plugins only import `tailwind.css`; variables are injected by the host; standalone environments need to import `tokens.css` and `base.css` as well.
 
 `@theme inline` expands status colors into `color-mix(...)` at the use site, so after overriding `--ui-color-primary` at runtime, `bg-primary-soft` and `text-primary-strong` also change without a rebuild.
 
@@ -212,7 +214,7 @@ export default defineConfig({
 });
 ```
 
-Halo marks themes with `data-theme`, not the `.dark` class. Pass the `dark` option to `presetWind3` or `presetWind4`; otherwise `dark:` utilities generate `.dark` selectors and do not work.
+Halo marks the appearance with `data-theme`, not the `.dark` class. Pass the `dark` option to `presetWind3` or `presetWind4`; otherwise `dark:` utilities generate `.dark` selectors and do not work.
 
 When using `presetWind4`, switch to the Wind4 theme key mapping with the `preset` option:
 
@@ -255,11 +257,23 @@ Themes only override semantic variables. Utilities recompute derived colors at t
 document.documentElement.dataset.theme = "dark";
 ```
 
+`data-theme` describes the appearance (`light` or `dark`) and keeps the `dark:` variant working. A theme preset is selected separately with `data-theme-preset`:
+
+```html
+<html data-theme="dark" data-theme-preset="catppuccin">
+  ...
+</html>
+```
+
+A preset may override any semantic token, not only colors: radius, typography, shadows, and density tokens are valid targets too. Halo ships the `default` and `catppuccin` presets; Catppuccin maps Latte to the light appearance and Mocha to the dark appearance. Plugins only need to target `data-theme`; the selected preset reaches them through the host variables without changing their `dark:` selectors.
+
+Appearance-specific overrides use `[data-theme-preset="catppuccin"][data-theme="light"]` or `[data-theme-preset="catppuccin"][data-theme="dark"]`; overrides shared by both appearances use `[data-theme-preset="catppuccin"]` alone.
+
 Hand-written CSS that directly reads derived variables such as `--ui-color-primary-soft` is still limited by the precomputed value at the root scope; components prefer Tailwind utilities, and when hand-writing CSS, use `color-mix(...)` directly.
 
 Radius steps are computed where `--ui-radius` is declared. Override `--ui-radius` on `:root` to rescale the whole set. A nested scope that only sets `--ui-radius` changes `rounded-base` but keeps the inherited `rounded-sm`/`md`/`lg` values; to rescale inside a nested scope, redeclare the derived radius variables there as well.
 
-Halo 2.28 enables light mode only by default. `data-theme="dark"` already has a complete palette, used for development and future adoption; the switcher is not part of this version's acceptance criteria.
+Halo ships both appearances and the `default` / `catppuccin` presets. Users can switch the appearance and theme preset from the appearance menu in Console and User Center. Plugins only need to target `data-theme`; the selected preset reaches them through the host variables.
 
 Nested theme scopes also work; for example, the Storybook playground only sets `data-theme` on the preview container and does not affect the host page.
 

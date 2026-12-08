@@ -26,10 +26,12 @@ const flatten = (value, prefix = "", result = new Map()) => {
 };
 
 const css = readFileSync(new URL("./tailwind.css", import.meta.url), "utf8");
-const tokensCss = readFileSync(
-  new URL("./tokens.css", import.meta.url),
+const defaultThemeCss = readFileSync(
+  new URL("./themes/default.css", import.meta.url),
   "utf8"
 );
+const readThemePresetCss = (name) =>
+  readFileSync(new URL(`./themes/${name}.css`, import.meta.url), "utf8");
 const tailwind = new Map();
 const declaration = /--color-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
 let match;
@@ -64,26 +66,26 @@ const compare = (label, expected, actual) => {
 compare("color", tailwind, unocss);
 compare("Wind4 color", tailwind, flatten(wind4.theme.colors));
 
-const themeBlock = (name) => {
-  const start = tokensCss.indexOf(`[data-theme="${name}"]`);
+const blockAt = (source, selector) => {
+  const start = source.indexOf(selector);
 
   if (start === -1) {
     return "";
   }
 
-  const open = tokensCss.indexOf("{", start);
+  const open = source.indexOf("{", start);
   let depth = 0;
 
-  for (let index = open; index < tokensCss.length; index += 1) {
-    if (tokensCss[index] === "{") {
+  for (let index = open; index < source.length; index += 1) {
+    if (source[index] === "{") {
       depth += 1;
     }
 
-    if (tokensCss[index] === "}") {
+    if (source[index] === "}") {
       depth -= 1;
 
       if (depth === 0) {
-        return tokensCss.slice(open, index + 1);
+        return source.slice(open, index + 1);
       }
     }
   }
@@ -91,15 +93,22 @@ const themeBlock = (name) => {
   return "";
 };
 
-const declaredColors = (theme) =>
-  new Set(
-    [...themeBlock(theme).matchAll(/(--ui-color-[a-z0-9-]+)\s*:/g)].map(
-      ([, name]) => name
-    )
+const themeBlock = (name) => blockAt(defaultThemeCss, `[data-theme="${name}"]`);
+const themePresetBlock = (preset, theme) =>
+  blockAt(
+    readThemePresetCss(preset),
+    `[data-theme-preset="${preset}"][data-theme="${theme}"]`
   );
 
-const lightColors = declaredColors("light");
-const darkColors = declaredColors("dark");
+const declaredColors = (block) =>
+  new Set(
+    [...block.matchAll(/(--ui-color-[a-z0-9-]+)\s*:/g)].map(([, name]) => name)
+  );
+
+const lightBlock = themeBlock("light");
+const darkBlock = themeBlock("dark");
+const lightColors = declaredColors(lightBlock);
+const darkColors = declaredColors(darkBlock);
 
 if (!lightColors.size || !darkColors.size) {
   problems.push("missing light or dark theme color declarations");
@@ -112,6 +121,45 @@ for (const name of new Set([...lightColors, ...darkColors])) {
 
   if (!darkColors.has(name)) {
     problems.push(`missing in dark theme: ${name}`);
+  }
+}
+
+const themePresetNames = readdirSync(new URL("./themes/", import.meta.url))
+  .filter((file) => file.endsWith(".css") && file !== "default.css")
+  .map((file) => file.slice(0, -".css".length))
+  .sort();
+const themePresetBlocks = [];
+
+for (const preset of themePresetNames) {
+  for (const theme of ["light", "dark"]) {
+    const label = `theme preset "${preset}" ${theme}`;
+    const block = themePresetBlock(preset, theme);
+
+    if (!block) {
+      problems.push(`missing ${label} theme block`);
+      continue;
+    }
+
+    const colors = declaredColors(block);
+
+    if (!colors.size) {
+      problems.push(`missing ${label} color declarations`);
+      continue;
+    }
+
+    for (const name of lightColors) {
+      if (!colors.has(name)) {
+        problems.push(`missing in ${label}: ${name}`);
+      }
+    }
+
+    for (const name of colors) {
+      if (!lightColors.has(name)) {
+        problems.push(`unknown token in ${label}: ${name}`);
+      }
+    }
+
+    themePresetBlocks.push({ label, block, ascending: theme === "dark" });
   }
 }
 
@@ -133,23 +181,27 @@ const neutralStateRamp = [
   "surface-pressed-strong",
 ];
 
-const lightnessOf = (theme, token) => {
+const lightnessOf = (block, token) => {
   const declaration = new RegExp(
     `--ui-color-${token}\\s*:\\s*oklch\\(\\s*([\\d.]+)`
-  ).exec(themeBlock(theme));
+  ).exec(block);
 
   return declaration ? Number(declaration[1]) : undefined;
 };
 
-for (const theme of ["light", "dark"]) {
-  const steps = neutralStateRamp.map((token) => lightnessOf(theme, token));
+const themeBlocks = [
+  { label: "light", block: lightBlock, ascending: false },
+  { label: "dark", block: darkBlock, ascending: true },
+  ...themePresetBlocks,
+];
+
+for (const { label, block, ascending } of themeBlocks) {
+  const steps = neutralStateRamp.map((token) => lightnessOf(block, token));
 
   if (steps.some((step) => step === undefined)) {
-    problems.push(`missing neutral state ramp in ${theme} theme`);
+    problems.push(`missing neutral state ramp in ${label}`);
     continue;
   }
-
-  const ascending = theme === "dark";
 
   for (let index = 1; index < steps.length; index += 1) {
     const ordered = ascending
@@ -158,7 +210,7 @@ for (const theme of ["light", "dark"]) {
 
     if (!ordered) {
       problems.push(
-        `neutral state ramp is out of order in ${theme} theme: ` +
+        `neutral state ramp is out of order in ${label}: ` +
           `${neutralStateRamp[index - 1]} (${steps[index - 1]}) -> ` +
           `${neutralStateRamp[index]} (${steps[index]})`
       );
@@ -172,15 +224,13 @@ const hoverRamp = [
   "surface-hover-strong",
 ];
 
-for (const theme of ["light", "dark"]) {
-  const steps = hoverRamp.map((token) => lightnessOf(theme, token));
+for (const { label, block, ascending } of themeBlocks) {
+  const steps = hoverRamp.map((token) => lightnessOf(block, token));
 
   if (steps.some((step) => step === undefined)) {
-    problems.push(`missing hover ramp in ${theme} theme`);
+    problems.push(`missing hover ramp in ${label}`);
     continue;
   }
-
-  const ascending = theme === "dark";
 
   for (let index = 1; index < steps.length; index += 1) {
     const ordered = ascending
@@ -189,7 +239,7 @@ for (const theme of ["light", "dark"]) {
 
     if (!ordered) {
       problems.push(
-        `hover ramp is out of order in ${theme} theme: ` +
+        `hover ramp is out of order in ${label}: ` +
           `${hoverRamp[index - 1]} (${steps[index - 1]}) -> ` +
           `${hoverRamp[index]} (${steps[index]})`
       );

@@ -1,47 +1,92 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 
-export type Theme = "light" | "dark";
+export type Appearance = "light" | "dark";
 
-const STORAGE_KEY = "halo:ui:theme";
-const DEFAULT_THEME: Theme = "light";
+export const themePresets = ["default", "catppuccin"] as const;
+export type ThemePreset = (typeof themePresets)[number];
 
-function isTheme(value: string | null): value is Theme {
+const APPEARANCE_STORAGE_KEY = "halo:ui:appearance";
+const THEME_PRESET_STORAGE_KEY = "halo:ui:theme-preset";
+const DEFAULT_APPEARANCE: Appearance = "light";
+const DEFAULT_THEME_PRESET: ThemePreset = "default";
+
+function isAppearance(value: string | null): value is Appearance {
   return value === "light" || value === "dark";
 }
 
-function readStoredTheme(): Theme {
+function isThemePreset(value: string | null): value is ThemePreset {
+  return value !== null && (themePresets as readonly string[]).includes(value);
+}
+
+function readStoredAppearance(): Appearance {
   try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return isTheme(value) ? value : DEFAULT_THEME;
+    const value = localStorage.getItem(APPEARANCE_STORAGE_KEY);
+    return isAppearance(value) ? value : DEFAULT_APPEARANCE;
   } catch {
-    return DEFAULT_THEME;
+    return DEFAULT_APPEARANCE;
   }
 }
 
-function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
+function readStoredThemePreset(): ThemePreset {
+  try {
+    const value = localStorage.getItem(THEME_PRESET_STORAGE_KEY);
+    return isThemePreset(value) ? value : DEFAULT_THEME_PRESET;
+  } catch {
+    return DEFAULT_THEME_PRESET;
+  }
 }
 
-function persistTheme(theme: Theme) {
+function applyTheme(appearance: Appearance, themePreset: ThemePreset) {
+  document.documentElement.dataset.theme = appearance;
+  document.documentElement.dataset.themePreset = themePreset;
+}
+
+function persistAppearance(appearance: Appearance) {
   try {
-    localStorage.setItem(STORAGE_KEY, theme);
+    localStorage.setItem(APPEARANCE_STORAGE_KEY, appearance);
+  } catch {
+    // Storage can be unavailable when access is blocked by the browser.
+  }
+}
+
+function persistThemePreset(themePreset: ThemePreset) {
+  try {
+    localStorage.setItem(THEME_PRESET_STORAGE_KEY, themePreset);
   } catch {
     // Storage can be unavailable when access is blocked by the browser.
   }
 }
 
 export const useThemeStore = defineStore("theme", () => {
-  const theme = ref<Theme>(readStoredTheme());
-  const isDark = computed(() => theme.value === "dark");
+  const appearance = ref<Appearance>(readStoredAppearance());
+  const themePreset = ref<ThemePreset>(readStoredThemePreset());
+  const isDark = computed(() => appearance.value === "dark");
 
-  applyTheme(theme.value);
+  applyTheme(appearance.value, themePreset.value);
 
-  function toggleTheme() {
-    theme.value = isDark.value ? "light" : "dark";
-    applyTheme(theme.value);
-    persistTheme(theme.value);
+  function setAppearance(value: Appearance) {
+    appearance.value = value;
+    applyTheme(appearance.value, themePreset.value);
+    persistAppearance(value);
   }
 
-  return { theme, isDark, toggleTheme };
+  function toggleAppearance() {
+    setAppearance(isDark.value ? "light" : "dark");
+  }
+
+  function setThemePreset(value: ThemePreset) {
+    themePreset.value = value;
+    applyTheme(appearance.value, themePreset.value);
+    persistThemePreset(value);
+  }
+
+  return {
+    appearance,
+    isDark,
+    themePreset,
+    setAppearance,
+    toggleAppearance,
+    setThemePreset,
+  };
 });

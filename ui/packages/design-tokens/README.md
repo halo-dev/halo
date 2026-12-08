@@ -48,7 +48,21 @@ export default defineConfig({
 });
 ```
 
-Halo marks themes with `data-theme` rather than the `.dark` class. Pass the `dark` option to `presetWind3` or `presetWind4`; otherwise `dark:` generates a `.dark` selector that never matches.
+Halo marks the appearance with `data-theme` rather than the `.dark` class. Pass the `dark` option to `presetWind3` or `presetWind4`; otherwise `dark:` generates a `.dark` selector that never matches.
+
+### Theme presets
+
+`data-theme` describes the appearance (`light` or `dark`) and keeps the `dark:` variant working. A theme preset is selected separately with `data-theme-preset`:
+
+```html
+<html data-theme="dark" data-theme-preset="catppuccin">
+  ...
+</html>
+```
+
+A preset may override any semantic token, not only colors: radius, typography, shadows, and density tokens are valid targets too. Halo ships the `default` and `catppuccin` presets; Catppuccin maps Latte to the light appearance and Mocha to the dark appearance. Plugins only need to target `data-theme`; the selected preset reaches them through the host variables without changing their `dark:` selectors.
+
+Appearance-specific overrides use `[data-theme-preset="catppuccin"][data-theme="light"]` or `[data-theme-preset="catppuccin"][data-theme="dark"]`; overrides shared by both appearances use `[data-theme-preset="catppuccin"]` alone.
 
 When using `presetWind4`, switch to the Wind4 theme key mapping with the `preset` option:
 
@@ -106,4 +120,4 @@ Utilities recompute derived colors at the use site with `color-mix(in oklab, ...
 }
 ```
 
-`src/tokens.css` is the single source of variables; `src/tailwind.css` and `src/unocss.mjs` are the two compiler mappings. Their color, spacing, font-size, radius, font, and shadow keys are validated at build time by `src/check-sync.mjs` to prevent drift.
+`src/tokens.css` is the entry point for shared variables and imports one file per theme preset from `src/themes/`. The default preset lives in `default.css` and owns the default neutral inputs, colors, and shadows; Catppuccin Latte/Mocha lives in `catppuccin.css`. Add a future preset as a sibling file, import it from `tokens.css`, and register its name in the UI theme store. `src/tailwind.css` and `src/unocss.mjs` are the two compiler mappings. Their color, spacing, font-size, radius, font, and shadow keys are validated at build time by `src/check-sync.mjs`, which reads every preset file directly, to prevent drift.
