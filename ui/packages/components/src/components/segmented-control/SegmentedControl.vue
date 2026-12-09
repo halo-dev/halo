@@ -374,6 +374,11 @@ if (import.meta.env.DEV) {
     @apply flex shrink-0 items-center justify-center;
   }
 
+  .segmented-control-item-icon svg {
+    inline-size: 1.15em;
+    block-size: 1.15em;
+  }
+
   .segmented-control-item-badge {
     @apply flex shrink-0 items-center;
 
@@ -406,11 +411,6 @@ if (import.meta.env.DEV) {
     min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
   }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-xs);
-    block-size: var(--ui-control-icon-size-xs);
-  }
 }
 
 .segmented-control-md {
@@ -429,11 +429,6 @@ if (import.meta.env.DEV) {
   .segmented-control-item.is-icon-only {
     min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
-  }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-md);
-    block-size: var(--ui-control-icon-size-md);
   }
 }
 
@@ -454,11 +449,6 @@ if (import.meta.env.DEV) {
     min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
   }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-sm);
-    block-size: var(--ui-control-icon-size-sm);
-  }
 }
 
 .segmented-control-lg {
@@ -478,11 +468,6 @@ if (import.meta.env.DEV) {
     min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
   }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-lg);
-    block-size: var(--ui-control-icon-size-lg);
-  }
 }
 
 .segmented-control-xl {
@@ -501,11 +486,6 @@ if (import.meta.env.DEV) {
   .segmented-control-item.is-icon-only {
     min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
-  }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-xl);
-    block-size: var(--ui-control-icon-size-xl);
   }
 }
 
