@@ -112,6 +112,47 @@ describe("getSummaryItems", () => {
   });
 });
 
+describe("getSummaryItems conditions", () => {
+  const fields = getSchemaFields([
+    { $formkit: "checkbox", name: "enabled", id: "enabled", value: false },
+    {
+      $formkit: "select",
+      name: "provider",
+      id: "provider",
+      if: "$get(enabled).value",
+      value: "ALTCHA",
+    },
+    {
+      $formkit: "group",
+      name: "altcha",
+      id: "altcha",
+      if: "$get(enabled).value && $get(provider).value === 'ALTCHA'",
+      children: [{ $formkit: "number", name: "maxCounter", value: 10000 }],
+    },
+  ]);
+
+  const names = (data: Record<string, unknown>) =>
+    getSummaryItems(fields, data).map(({ field }) => field.name);
+
+  it("hides conditional fields when their condition is false", () => {
+    expect(
+      names({
+        enabled: false,
+        provider: "ALTCHA",
+        altcha: { maxCounter: 5000 },
+      })
+    ).toEqual(["enabled"]);
+  });
+
+  it("uses schema defaults when evaluating conditions", () => {
+    expect(names({})).toEqual(["enabled"]);
+  });
+
+  it("shows conditional fields when their condition is true", () => {
+    expect(names({ enabled: true })).toEqual(["enabled", "provider", "altcha"]);
+  });
+});
+
 describe("countLines", () => {
   it("counts non-empty code lines", () => {
     expect(countLines("<script></script>\n<style></style>\n")).toBe(2);
