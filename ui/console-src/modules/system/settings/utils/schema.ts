@@ -1,3 +1,4 @@
+import { compile } from "@formkit/core";
 import { isPlainObject } from "es-toolkit";
 import type { SettingSchemaNode } from "../sections/types";
 
@@ -139,9 +140,62 @@ export function countLines(value: unknown) {
 }
 
 /**
+ * Evaluates a FormKit `if` expression against the values a summary displays.
+ * Returns `undefined` when the expression references fields outside the
+ * summary, in which case the saved value decides whether to list the field.
+ */
+function evaluateCondition(
+  field: SettingSchemaField,
+  fields: SettingSchemaField[],
+  data: Record<string, unknown> | undefined
+) {
+  const expression = field.node.if;
+
+  if (typeof expression !== "string") {
+    return undefined;
+  }
+
+  let evaluable = true;
+
+  const valueOf = (name: string) => {
+    const target = fields.find(
+      (item) => item.name === name || item.node.id === name
+    );
+
+    if (!target) {
+      if (!data || !(name in data)) {
+        evaluable = false;
+      }
+      return data?.[name];
+    }
+
+    return data?.[target.name] === undefined
+      ? target.node.value
+      : data[target.name];
+  };
+
+  try {
+    const result = compile(expression).provide((tokens) =>
+      Object.fromEntries(
+        tokens.map((token) => [
+          token,
+          token === "get"
+            ? () => (name: string) => ({ value: valueOf(name) })
+            : () => valueOf(token),
+        ])
+      )
+    )();
+
+    return evaluable ? Boolean(result) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Fields a summary lists, with the value to show. Conditional fields are only
- * listed when they hold a value, because the condition itself cannot be
- * evaluated outside of FormKit.
+ * listed when their `if` expression holds or, if it cannot be evaluated,
+ * when they hold a value.
  */
 export function getSummaryItems(
   fields: SettingSchemaField[],
@@ -151,8 +205,13 @@ export function getSummaryItems(
   return fields
     .filter((field) => !exclude.includes(field.name))
     .map((field) => ({ field, value: getFieldValue(field, data) }))
-    .filter(
-      ({ field, value }) =>
-        !field.conditional || (!isEmptyValue(value) && value !== false)
-    );
+    .filter(({ field, value }) => {
+      if (!field.conditional) {
+        return true;
+      }
+
+      const condition = evaluateCondition(field, fields, data);
+
+      return condition ?? (!isEmptyValue(value) && value !== false);
+    });
 }
