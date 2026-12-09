@@ -1,7 +1,6 @@
 package run.halo.app.core.reconciler;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.*;
@@ -19,7 +18,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
-import run.halo.app.content.comment.ReplyNotificationSubscriptionHelper;
 import run.halo.app.core.extension.content.Reply;
 import run.halo.app.event.post.ReplyApprovedEvent;
 import run.halo.app.event.post.ReplyCreatedEvent;
@@ -42,9 +40,6 @@ class ReplyReconcilerTest {
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
-    @Mock
-    private ReplyNotificationSubscriptionHelper replyNotificationSubscriptionHelper;
-
     @InjectMocks
     private ReplyReconciler replyReconciler;
 
@@ -58,7 +53,6 @@ class ReplyReconcilerTest {
         assertThat(reply.getMetadata().getFinalizers()).contains(ReplyReconciler.FINALIZER_NAME);
         assertThat(reply.getMetadata().getAnnotations())
                 .containsEntry(ReplyReconciler.NOTIFICATION_ANNO, ReplyReconciler.NOTIFICATION_SENT);
-        verify(replyNotificationSubscriptionHelper).subscribeNewReplyReasonForReply(reply);
         verify(eventPublisher).publishEvent(isA(ReplyCreatedEvent.class));
         verify(eventPublisher, never()).publishEvent(isA(ReplyApprovedEvent.class));
     }
@@ -97,7 +91,6 @@ class ReplyReconcilerTest {
         var inOrder = inOrder(client, eventPublisher);
         inOrder.verify(client).update(reply);
         inOrder.verify(eventPublisher).publishEvent(isA(ReplyApprovedEvent.class));
-        verify(replyNotificationSubscriptionHelper, never()).subscribeNewReplyReasonForReply(any());
     }
 
     @Test

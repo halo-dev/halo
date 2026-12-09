@@ -17,7 +17,10 @@ import run.halo.app.extension.GVK;
  *
  * @author guqing
  * @since 2.10.0
+ * @deprecated since 2.28.0, subscriptions have been removed in favor of direct notifications via
+ *     {@link run.halo.app.notification.NotificationCenter#send(run.halo.app.notification.NotificationRequest)}.
  */
+@Deprecated(since = "2.28.0", forRemoval = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @GVK(

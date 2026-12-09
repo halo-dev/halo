@@ -2,123 +2,157 @@ package run.halo.app.notification;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static run.halo.app.extension.index.query.Queries.equal;
 
+import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
-import run.halo.app.core.extension.notification.Notification;
-import run.halo.app.extension.ListOptions;
-import run.halo.app.extension.Metadata;
-import run.halo.app.extension.ReactiveExtensionClient;
-import run.halo.app.infra.ReactiveExtensionPaginatedOperator;
+import run.halo.app.extension.ListResult;
+import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.infra.exception.AccessDeniedException;
+import run.halo.app.infra.exception.NotFoundException;
+import run.halo.app.notification.store.NotificationRecord;
+import run.halo.app.notification.store.NotificationStore;
 
-/** Tests for {@link DefaultNotificationService}. */
+/**
+ * Tests for {@link DefaultNotificationService}.
+ *
+ * @author guqing
+ * @since 2.10.0
+ */
 @ExtendWith(MockitoExtension.class)
 class DefaultNotificationServiceTest {
 
     @Mock
-    private ReactiveExtensionClient client;
-
-    @Mock
-    private ReactiveExtensionPaginatedOperator paginatedOperator;
+    NotificationStore notificationStore;
 
     @InjectMocks
-    private DefaultNotificationService service;
+    DefaultNotificationService notificationService;
 
     @Test
-    void shouldGetNotificationByRecipient() {
-        var notification = notification("n1", "alice", true);
-        when(client.get(Notification.class, "n1")).thenReturn(Mono.just(notification));
+    void listByUserDelegatesToStore() {
+        var pageRequest = PageRequestImpl.of(1, 20);
+        var record = record("n1", "alice", true);
+        var expected = new ListResult<>(1, 20, 1L, List.of(record));
+        when(notificationStore.listByRecipient("alice", true, null, pageRequest))
+                .thenReturn(Mono.just(expected));
 
-        service.getByName("alice", "n1")
-                .as(StepVerifier::create)
-                .expectNext(notification)
+        StepVerifier.create(notificationService.listByUser("alice", true, null, pageRequest))
+                .expectNext(expected)
                 .verifyComplete();
     }
 
     @Test
-    void shouldRejectNotificationOfAnotherRecipient() {
-        var notification = notification("n1", "alice", true);
-        when(client.get(Notification.class, "n1")).thenReturn(Mono.just(notification));
+    void countUnreadByUserDelegatesToStore() {
+        when(notificationStore.countUnreadByRecipient("alice")).thenReturn(Mono.just(5L));
 
-        service.getByName("bob", "n1").as(StepVerifier::create).verifyError(AccessDeniedException.class);
+        StepVerifier.create(notificationService.countUnreadByUser("alice"))
+                .expectNext(5L)
+                .verifyComplete();
     }
 
     @Test
-    void shouldMarkOnlyUnreadNotificationsAsRead() {
-        var unread = notification("n1", "alice", true);
-        var read = notification("n2", "alice", false);
-        when(paginatedOperator.list(eq(Notification.class), any(ListOptions.class)))
-                .thenReturn(Flux.just(unread, read));
-        when(client.fetch(Notification.class, "n1")).thenReturn(Mono.just(unread));
-        when(client.update(unread)).thenReturn(Mono.just(unread));
+    void getByNameChecksOwnership() {
+        var record = record("n1", "alice", true);
+        when(notificationStore.findByName("n1")).thenReturn(Mono.just(record));
+        when(notificationStore.findByName("missing")).thenReturn(Mono.empty());
 
-        service.markAllAsRead("alice").as(StepVerifier::create).expectNext("n1").verifyComplete();
+        StepVerifier.create(notificationService.getByName("alice", "n1"))
+                .expectNext(record)
+                .verifyComplete();
 
-        assertThat(unread.getSpec().isUnread()).isFalse();
-        verify(client, never()).fetch(Notification.class, "n2");
+        StepVerifier.create(notificationService.getByName("bob", "n1"))
+                .expectError(AccessDeniedException.class)
+                .verify();
+
+        StepVerifier.create(notificationService.getByName("alice", "missing"))
+                .expectError(NotFoundException.class)
+                .verify();
     }
 
     @Test
-    void shouldDeleteAllNotificationsMatchingQuery() {
-        var listOptions =
-                ListOptions.builder().andQuery(equal("spec.recipient", "alice")).build();
-        var query = mock(UserNotificationQuery.class);
-        when(query.toListOptions()).thenReturn(listOptions);
-        when(paginatedOperator.deleteInitialBatch(eq(Notification.class), any(ListOptions.class)))
-                .thenReturn(Flux.<Notification>empty());
+    void markAsReadUpdatesSingleRecord() {
+        var record = record("n1", "alice", true);
+        when(notificationStore.findByNameAndRecipient("n1", "alice")).thenReturn(Mono.just(record));
+        when(notificationStore.markAsRead(eq("alice"), eq("n1"), any(Instant.class)))
+                .thenReturn(Mono.just(1L));
 
-        service.deleteAllByUser(query).as(StepVerifier::create).verifyComplete();
-
-        verify(paginatedOperator).deleteInitialBatch(Notification.class, listOptions);
+        StepVerifier.create(notificationService.markAsRead("alice", "n1"))
+                .assertNext(updated -> {
+                    assertThat(updated.isUnread()).isFalse();
+                    assertThat(updated.getLastReadAt()).isNotNull();
+                })
+                .verifyComplete();
     }
 
     @Test
     void shouldGetUnreadAndReadNotificationStats() {
-        when(client.countBy(eq(Notification.class), any(ListOptions.class))).thenReturn(Mono.just(3L), Mono.just(7L));
+        when(notificationStore.countByRecipient("alice", true)).thenReturn(Mono.just(3L));
+        when(notificationStore.countByRecipient("alice", false)).thenReturn(Mono.just(7L));
 
-        StepVerifier.create(service.getStatsByUser("alice"))
+        StepVerifier.create(notificationService.getStatsByUser("alice"))
                 .expectNext(new UserNotificationStats(3, 7))
                 .verifyComplete();
-
-        verify(client, times(2)).countBy(eq(Notification.class), any(ListOptions.class));
-        verify(client)
-                .countBy(
-                        eq(Notification.class),
-                        argThat(options ->
-                                "(spec.recipient = alice AND spec.unread = true)".equals(options.toString())));
-        verify(client)
-                .countBy(
-                        eq(Notification.class),
-                        argThat(options ->
-                                "(spec.recipient = alice AND spec.unread = false)".equals(options.toString())));
     }
 
-    private static Notification notification(String name, String recipient, boolean unread) {
-        var metadata = new Metadata();
-        metadata.setName(name);
+    @Test
+    void markAllAndSpecifiedAsReadUseBulkStoreOperations() {
+        when(notificationStore.markAllAsRead(eq("alice"), any(Instant.class))).thenReturn(Mono.just(10L));
+        when(notificationStore.markSpecifiedAsRead(eq("alice"), eq(List.of("n1", "n2")), any(Instant.class)))
+                .thenReturn(Mono.just(2L));
 
-        var spec = new Notification.NotificationSpec();
-        spec.setRecipient(recipient);
-        spec.setUnread(unread);
+        StepVerifier.create(notificationService.markAllAsRead("alice"))
+                .expectNext(10L)
+                .verifyComplete();
 
-        var notification = new Notification();
-        notification.setMetadata(metadata);
-        notification.setSpec(spec);
-        return notification;
+        StepVerifier.create(notificationService.markSpecifiedAsRead("alice", List.of("n1", "n2")))
+                .expectNext(2L)
+                .verifyComplete();
+    }
+
+    @Test
+    void deleteByNameChecksOwnershipAndDeletes() {
+        var record = record("n1", "alice", false);
+        when(notificationStore.findByName("n1")).thenReturn(Mono.just(record));
+        when(notificationStore.deleteByNameAndRecipient("alice", "n1")).thenReturn(Mono.just(1L));
+
+        StepVerifier.create(notificationService.deleteByName("bob", "n1"))
+                .expectError(AccessDeniedException.class)
+                .verify();
+
+        StepVerifier.create(notificationService.deleteByName("alice", "n1"))
+                .expectNext(record)
+                .verifyComplete();
+        verify(notificationStore).deleteByNameAndRecipient("alice", "n1");
+    }
+
+    @Test
+    void deleteAllByUserDelegatesToStore() {
+        when(notificationStore.deleteAllByRecipient("alice", false)).thenReturn(Mono.just(4L));
+
+        StepVerifier.create(notificationService.deleteAllByUser("alice", false))
+                .expectNext(4L)
+                .verifyComplete();
+    }
+
+    private static NotificationRecord record(String name, String recipient, boolean unread) {
+        return NotificationRecord.builder()
+                .name(name)
+                .recipient(recipient)
+                .reasonType("new-comment-on-post")
+                .title("Title")
+                .rawContent("Raw")
+                .htmlContent("<p>Html</p>")
+                .unread(unread)
+                .createdAt(Instant.now())
+                .build();
     }
 }

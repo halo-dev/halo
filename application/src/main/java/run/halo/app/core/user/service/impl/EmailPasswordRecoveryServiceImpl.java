@@ -11,15 +11,12 @@ import org.springframework.util.Assert;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 import run.halo.app.core.extension.User;
-import run.halo.app.core.extension.notification.Reason;
-import run.halo.app.core.extension.notification.Subscription;
 import run.halo.app.core.user.service.*;
 import run.halo.app.extension.GroupVersion;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.infra.ExternalLinkProcessor;
 import run.halo.app.notification.NotificationCenter;
-import run.halo.app.notification.NotificationReasonEmitter;
-import run.halo.app.notification.TransientEmailNotificationCoordinator;
+import run.halo.app.notification.NotificationContext;
 import run.halo.app.notification.UserIdentity;
 
 /**
@@ -39,11 +36,9 @@ public class EmailPasswordRecoveryServiceImpl implements EmailPasswordRecoverySe
 
     private final ExternalLinkProcessor externalLinkProcessor;
     private final ReactiveExtensionClient client;
-    private final NotificationReasonEmitter reasonEmitter;
     private final NotificationCenter notificationCenter;
     private final UserService userService;
     private final ResetTokenRepository resetTokenRepository;
-    private final TransientEmailNotificationCoordinator notificationCoordinator;
 
     private Clock clock = Clock.systemDefaultZone();
 
@@ -96,13 +91,6 @@ public class EmailPasswordRecoveryServiceImpl implements EmailPasswordRecoverySe
     }
 
     private Mono<Void> sendResetPasswordNotification(String username, String email) {
-        return notificationCoordinator.publish(
-                RESET_PASSWORD_BY_EMAIL_REASON_TYPE,
-                UserIdentity.anonymousWithEmail(email).name(),
-                () -> publishResetPasswordNotification(username, email));
-    }
-
-    private Mono<Void> publishResetPasswordNotification(String username, String email) {
         var token = generateToken();
         var tokenHash = hashToken(token);
         var expiresAt = clock.instant().plus(RESET_TOKEN_LIFE_TIME);
@@ -111,42 +99,24 @@ public class EmailPasswordRecoveryServiceImpl implements EmailPasswordRecoverySe
                 .build(true)
                 .toUri();
         var resetToken = new ResetToken(tokenHash, username, expiresAt);
+        var recipient = UserIdentity.anonymousWithEmail(email);
         return resetTokenRepository
                 .save(resetToken)
-                .then(externalLinkProcessor.processLink(uri).flatMap(link -> {
-                    var interestReasonSubject = createInterestReason(email).getSubject();
-                    var emitReasonMono = reasonEmitter.emit(
-                            RESET_PASSWORD_BY_EMAIL_REASON_TYPE,
-                            builder -> builder.attribute("expirationAtMinutes", LINK_EXPIRATION_MINUTES)
-                                    .attribute("username", username)
-                                    .attribute("link", link)
-                                    .author(UserIdentity.of(username))
-                                    .subject(Reason.Subject.builder()
-                                            .apiVersion(interestReasonSubject.getApiVersion())
-                                            .kind(interestReasonSubject.getKind())
-                                            .name(interestReasonSubject.getName())
-                                            .title("使用邮箱地址重置密码：" + email)
-                                            .build()));
-                    return autoSubscribeResetPasswordEmailNotification(email).then(emitReasonMono);
-                }));
-    }
-
-    Mono<Void> autoSubscribeResetPasswordEmailNotification(String email) {
-        var subscriber = new Subscription.Subscriber();
-        subscriber.setName(UserIdentity.anonymousWithEmail(email).name());
-        var interestReason = createInterestReason(email);
-        return notificationCenter.subscribe(subscriber, interestReason).then();
-    }
-
-    Subscription.InterestReason createInterestReason(String email) {
-        var interestReason = new Subscription.InterestReason();
-        interestReason.setReasonType(RESET_PASSWORD_BY_EMAIL_REASON_TYPE);
-        interestReason.setSubject(Subscription.ReasonSubject.builder()
-                .apiVersion(new GroupVersion(User.GROUP, User.KIND).toString())
-                .kind(User.KIND)
-                .name(UserIdentity.anonymousWithEmail(email).name())
-                .build());
-        return interestReason;
+                .then(externalLinkProcessor
+                        .processLink(uri)
+                        .flatMap(link -> notificationCenter.send(builder -> builder.reasonType(
+                                        RESET_PASSWORD_BY_EMAIL_REASON_TYPE)
+                                .recipient(recipient)
+                                .transactional(true)
+                                .attribute("expirationAtMinutes", LINK_EXPIRATION_MINUTES)
+                                .attribute("username", username)
+                                .attribute("link", link)
+                                .subject(NotificationContext.Subject.builder()
+                                        .apiVersion(new GroupVersion(User.GROUP, User.KIND).toString())
+                                        .kind(User.KIND)
+                                        .name(recipient.name())
+                                        .title("使用邮箱地址重置密码：" + email)
+                                        .build()))));
     }
 
     private static String hashToken(String token) {

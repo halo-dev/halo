@@ -14,10 +14,7 @@
 
 
 
-/**
- * {@link ReasonAttributes ReasonAttributes} is a map that stores the attributes of the reason.
- */
-export interface ReasonAttributes {
-    'empty'?: boolean;
+export interface UnreadCountResponse {
+    'unreadCount': number;
 }
 

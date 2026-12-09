@@ -1,13 +1,12 @@
 <script lang="ts" setup>
-import type { Notification } from "@halo-dev/api-client";
-import { VStatusDot } from "@halo-dev/components";
+import type { UserNotification } from "@halo-dev/api-client";
 import { utils } from "@halo-dev/ui-shared";
 import sanitize from "sanitize-html";
 import { computed } from "vue";
 
 const props = withDefaults(
   defineProps<{
-    notification: Notification;
+    notification: UserNotification;
     isSelected: boolean;
     isSelectMode?: boolean;
     isChecked?: boolean;
@@ -19,14 +18,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  read: [notification: Notification];
-  delete: [notification: Notification];
-  select: [notification: Notification, event: MouseEvent];
+  read: [notification: UserNotification];
+  delete: [notification: UserNotification];
+  select: [notification: UserNotification, event: MouseEvent];
 }>();
 
 const content = computed(() => {
   // Clean html tags
-  return sanitize(props.notification.spec?.htmlContent || "", {
+  return sanitize(props.notification.htmlContent || "", {
     allowedTags: [],
     allowedAttributes: {},
   });
@@ -77,27 +76,21 @@ const content = computed(() => {
       >
         <div
           class="truncate text-sm"
-          :class="{ 'font-semibold': notification.spec?.unread }"
+          :class="{ 'font-semibold': notification.unread }"
         >
-          {{ notification.spec?.title }}
+          {{ notification.title }}
         </div>
-        <VStatusDot
-          v-if="notification.metadata.deletionTimestamp"
-          :label="$t('core.common.status.deleting')"
-          state="warning"
-          animate
-        />
       </button>
     </div>
     <div
-      v-if="notification.spec?.htmlContent"
+      v-if="notification.htmlContent"
       class="text-foreground-secondary line-clamp-1 text-xs"
     >
       {{ content }}
     </div>
     <div class="flex h-6 items-end justify-between">
       <div class="text-foreground-muted text-xs">
-        {{ utils.date.timeAgo(notification.metadata.creationTimestamp) }}
+        {{ utils.date.timeAgo(notification.createdAt) }}
       </div>
       <!-- Action buttons: hidden in batch select mode -->
       <div
@@ -105,7 +98,7 @@ const content = computed(() => {
         class="pointer-events-none space-x-2 opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
       >
         <button
-          v-if="notification.spec?.unread"
+          v-if="notification.unread"
           class="text-foreground-secondary hover:text-foreground text-sm"
           type="button"
           @click.stop="emit('read', notification)"

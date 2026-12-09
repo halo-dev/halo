@@ -1,23 +1,21 @@
 package run.halo.app.notification;
 
-import static run.halo.app.extension.index.query.Queries.equal;
-
 import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import run.halo.app.core.extension.notification.Notification;
-import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ListResult;
-import run.halo.app.extension.ReactiveExtensionClient;
-import run.halo.app.infra.ReactiveExtensionPaginatedOperator;
+import run.halo.app.extension.PageRequest;
 import run.halo.app.infra.exception.AccessDeniedException;
+import run.halo.app.infra.exception.NotFoundException;
+import run.halo.app.notification.store.NotificationRecord;
+import run.halo.app.notification.store.NotificationStore;
 
 /**
- * A default implementation of {@link UserNotificationService}.
+ * Default implementation of {@link UserNotificationService} backed by {@link NotificationStore}.
  *
  * @author guqing
  * @since 2.10.0
@@ -26,97 +24,84 @@ import run.halo.app.infra.exception.AccessDeniedException;
 @RequiredArgsConstructor
 public class DefaultNotificationService implements UserNotificationService {
 
-    private final ReactiveExtensionClient client;
-
-    private final ReactiveExtensionPaginatedOperator paginatedOperator;
+    private final NotificationStore notificationStore;
 
     @Override
-    public Mono<ListResult<Notification>> listByUser(String username, UserNotificationQuery query) {
-        return client.listBy(Notification.class, query.toListOptions(), query.toPageRequest());
+    public Mono<ListResult<NotificationRecord>> listByUser(
+            String username, @Nullable Boolean unread, @Nullable String reasonType, PageRequest pageRequest) {
+        return notificationStore.listByRecipient(username, unread, reasonType, pageRequest);
     }
 
     @Override
     public Mono<UserNotificationStats> getStatsByUser(String username) {
-        var recipientQuery = equal("spec.recipient", username);
-        var unreadOptions = ListOptions.builder()
-                .andQuery(recipientQuery)
-                .andQuery(equal("spec.unread", true))
-                .build();
-        var readOptions = ListOptions.builder()
-                .andQuery(recipientQuery)
-                .andQuery(equal("spec.unread", false))
-                .build();
         return Mono.zip(
-                        client.countBy(Notification.class, unreadOptions),
-                        client.countBy(Notification.class, readOptions))
+                        notificationStore.countByRecipient(username, true),
+                        notificationStore.countByRecipient(username, false))
                 .map(tuple -> new UserNotificationStats(tuple.getT1(), tuple.getT2()));
     }
 
     @Override
-    public Mono<Notification> getByName(String username, String name) {
-        return client.get(Notification.class, name).doOnNext(notification -> {
-            if (!isRecipient(notification, username)) {
-                throw new AccessDeniedException("You have no permission to access this notification.");
-            }
-        });
+    public Mono<Long> countUnreadByUser(String username) {
+        return notificationStore.countUnreadByRecipient(username);
     }
 
     @Override
-    public Mono<Notification> markAsRead(String username, String name) {
-        return client.fetch(Notification.class, name)
-                .filter(notification -> isRecipient(notification, username))
-                .flatMap(notification -> {
-                    notification.getSpec().setUnread(false);
-                    notification.getSpec().setLastReadAt(Instant.now());
-                    return client.update(notification);
+    public Mono<NotificationRecord> getByName(String username, String name) {
+        return notificationStore
+                .findByName(name)
+                .switchIfEmpty(Mono.error(() -> new NotFoundException("Notification [" + name + "] was not found.")))
+                .doOnNext(record -> {
+                    if (!isRecipient(record, username)) {
+                        throw new AccessDeniedException("You have no permission to access this notification.");
+                    }
                 });
     }
 
     @Override
-    public Flux<String> markAllAsRead(String username) {
-        var listOptions = ListOptions.builder()
-                .andQuery(equal("spec.recipient", username))
-                .build();
-        return paginatedOperator
-                .list(Notification.class, listOptions)
-                .filter(notification -> notification.getSpec().isUnread())
-                // Collect first so that pagination is not affected by the updates.
-                .collectList()
-                .flatMapMany(Flux::fromIterable)
-                .flatMap(notification ->
-                        markAsRead(username, notification.getMetadata().getName()))
-                .map(notification -> notification.getMetadata().getName());
+    public Mono<NotificationRecord> markAsRead(String username, String name) {
+        return notificationStore.findByNameAndRecipient(name, username).flatMap(record -> {
+            var now = Instant.now();
+            return notificationStore.markAsRead(username, name, now).map(updated -> {
+                record.setUnread(false);
+                record.setLastReadAt(now);
+                return record;
+            });
+        });
     }
 
     @Override
-    public Flux<String> markSpecifiedAsRead(String username, List<String> names) {
-        return Flux.fromIterable(names)
-                .flatMap(name -> markAsRead(username, name))
-                .map(notification -> notification.getMetadata().getName());
+    public Mono<Long> markAllAsRead(String username) {
+        return notificationStore.markAllAsRead(username, Instant.now());
     }
 
     @Override
-    public Mono<Notification> deleteByName(String username, String name) {
-        return client.get(Notification.class, name)
-                .doOnNext(notification -> {
-                    var recipient = notification.getSpec().getRecipient();
-                    if (!username.equals(recipient)) {
+    public Mono<Long> markSpecifiedAsRead(String username, List<String> names) {
+        return notificationStore.markSpecifiedAsRead(username, names, Instant.now());
+    }
+
+    @Override
+    public Mono<NotificationRecord> deleteByName(String username, String name) {
+        return notificationStore
+                .findByName(name)
+                .switchIfEmpty(Mono.error(() -> new NotFoundException("Notification [" + name + "] was not found.")))
+                .doOnNext(record -> {
+                    if (!isRecipient(record, username)) {
                         throw new AccessDeniedException("You have no permission to delete this notification.");
                     }
                 })
-                .flatMap(client::delete);
+                .flatMap(record -> notificationStore
+                        .deleteByNameAndRecipient(username, name)
+                        .thenReturn(record));
     }
 
     @Override
-    public Mono<Void> deleteAllByUser(UserNotificationQuery query) {
-        return paginatedOperator
-                .deleteInitialBatch(Notification.class, query.toListOptions())
-                .then();
+    public Mono<Long> deleteAllByUser(String username, @Nullable Boolean unread) {
+        return notificationStore.deleteAllByRecipient(username, unread);
     }
 
-    static boolean isRecipient(Notification notification, String username) {
-        Assert.notNull(notification, "Notification must not be null");
+    static boolean isRecipient(NotificationRecord record, String username) {
+        Assert.notNull(record, "Notification record must not be null");
         Assert.notNull(username, "Username must not be null");
-        return username.equals(notification.getSpec().getRecipient());
+        return username.equals(record.getRecipient());
     }
 }

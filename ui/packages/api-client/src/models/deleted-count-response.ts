@@ -14,21 +14,7 @@
 
 
 
-/**
- * Subject selector used by a subscription interest reason.
- */
-export interface InterestReasonSubject {
-    /**
-     * Subject API version.
-     */
-    'apiVersion': string;
-    /**
-     * Subject kind.
-     */
-    'kind': string;
-    /**
-     * Subject metadata.name. If omitted, all subjects of the selected kind and API version are matched.
-     */
-    'name'?: string;
+export interface DeletedCountResponse {
+    'deletedCount': number;
 }
 

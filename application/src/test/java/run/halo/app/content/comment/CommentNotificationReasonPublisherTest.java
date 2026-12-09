@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,7 +24,6 @@ import run.halo.app.core.extension.content.Comment;
 import run.halo.app.core.extension.content.Post;
 import run.halo.app.core.extension.content.Reply;
 import run.halo.app.core.extension.content.SinglePage;
-import run.halo.app.core.extension.notification.Reason;
 import run.halo.app.event.post.CommentCreatedEvent;
 import run.halo.app.event.post.ReplyApprovedEvent;
 import run.halo.app.event.post.ReplyCreatedEvent;
@@ -33,8 +33,9 @@ import run.halo.app.extension.Metadata;
 import run.halo.app.extension.Ref;
 import run.halo.app.infra.ExternalLinkProcessor;
 import run.halo.app.infra.ExternalUrlSupplier;
-import run.halo.app.notification.NotificationReasonEmitter;
-import run.halo.app.notification.ReasonPayload;
+import run.halo.app.notification.NotificationCenter;
+import run.halo.app.notification.NotificationContext;
+import run.halo.app.notification.NotificationRequest;
 import run.halo.app.notification.UserIdentity;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 
@@ -329,7 +330,7 @@ class CommentNotificationReasonPublisherTest {
         ExtensionClient client;
 
         @Mock
-        NotificationReasonEmitter emitter;
+        NotificationCenter notificationCenter;
 
         @Mock
         ExtensionGetter extensionGetter;
@@ -360,35 +361,34 @@ class CommentNotificationReasonPublisherTest {
             when(externalLinkProcessor.processLink("/archives/post")).thenReturn("https://example.test/archives/post");
             when(post.getSpec()).thenReturn(spec);
             when(spec.getTitle()).thenReturn("fake-title");
+            when(spec.getOwner()).thenReturn("post-owner");
 
             when(client.fetch(eq(Post.class), eq(metadata.getName()))).thenReturn(Optional.of(post));
 
             when(commentContentConverter.convertRelativeLinks(eq("fake-comment-content")))
                     .thenReturn("fake-comment-content");
 
-            when(emitter.emit(eq("new-comment-on-post"), any())).thenReturn(Mono.empty());
+            when(notificationCenter.send(any(Consumer.class))).thenReturn(Mono.empty());
 
             newCommentOnPostReasonPublisher.publishReasonBy(comment);
 
             verify(client).fetch(eq(Post.class), eq(metadata.getName()));
-            verify(emitter).emit(eq("new-comment-on-post"), assertArg(consumer -> {
-                var builder = ReasonPayload.builder();
+            verify(notificationCenter).send(assertArg((Consumer<NotificationRequest.Builder> consumer) -> {
+                var builder = NotificationRequest.builder();
                 consumer.accept(builder);
-                var reasonPayload = builder.build();
-                var reasonSubject = Reason.Subject.builder()
+                var request = builder.build();
+                assertThat(request.reasonType()).isEqualTo("new-comment-on-post");
+                assertThat(request.recipients()).containsExactly(UserIdentity.of("post-owner"));
+                var subject = NotificationContext.Subject.builder()
                         .apiVersion(post.getApiVersion())
                         .kind(post.getKind())
                         .name(post.getMetadata().getName())
                         .title(post.getSpec().getTitle())
                         .url("https://example.test/archives/post")
                         .build();
-                assertThat(reasonPayload.getSubject()).isEqualTo(reasonSubject);
+                assertThat(request.subject()).isEqualTo(subject);
 
-                assertThat(reasonPayload.getAuthor())
-                        .isEqualTo(UserIdentity.anonymousWithEmail(
-                                comment.getSpec().getOwner().getName()));
-
-                assertThat(reasonPayload.getAttributes())
+                assertThat(request.attributes())
                         .containsEntry(
                                 "commentUrl",
                                 "https://example.test/archives/post#halo-comment="
@@ -396,6 +396,7 @@ class CommentNotificationReasonPublisherTest {
                         .containsEntry("postUrl", "https://example.test/archives/post")
                         .containsAllEntriesOf(Map.of(
                                 "postName", post.getMetadata().getName(),
+                                "postOwner", "post-owner",
                                 "postTitle", post.getSpec().getTitle(),
                                 "commenter", comment.getSpec().getOwner().getDisplayName(),
                                 "content", comment.getSpec().getContent(),
@@ -451,7 +452,7 @@ class CommentNotificationReasonPublisherTest {
         ExtensionClient client;
 
         @Mock
-        NotificationReasonEmitter emitter;
+        NotificationCenter notificationCenter;
 
         @Mock
         ExternalLinkProcessor externalLinkProcessor;
@@ -480,35 +481,34 @@ class CommentNotificationReasonPublisherTest {
             when(externalLinkProcessor.processLink("/page")).thenReturn("https://example.test/page");
             when(page.getSpec()).thenReturn(spec);
             when(spec.getTitle()).thenReturn("fake-title");
+            when(spec.getOwner()).thenReturn("page-owner");
 
             when(client.fetch(eq(SinglePage.class), eq(metadata.getName()))).thenReturn(Optional.of(page));
 
             when(commentContentConverter.convertRelativeLinks(eq("fake-comment-content")))
                     .thenReturn("fake-comment-content");
 
-            when(emitter.emit(eq("new-comment-on-single-page"), any())).thenReturn(Mono.empty());
+            when(notificationCenter.send(any(Consumer.class))).thenReturn(Mono.empty());
 
             newCommentOnPageReasonPublisher.publishReasonBy(comment);
 
             verify(client).fetch(eq(SinglePage.class), eq(metadata.getName()));
-            verify(emitter).emit(eq("new-comment-on-single-page"), assertArg(consumer -> {
-                var builder = ReasonPayload.builder();
+            verify(notificationCenter).send(assertArg((Consumer<NotificationRequest.Builder> consumer) -> {
+                var builder = NotificationRequest.builder();
                 consumer.accept(builder);
-                var reasonPayload = builder.build();
-                var reasonSubject = Reason.Subject.builder()
+                var request = builder.build();
+                assertThat(request.reasonType()).isEqualTo("new-comment-on-single-page");
+                assertThat(request.recipients()).containsExactly(UserIdentity.of("page-owner"));
+                var subject = NotificationContext.Subject.builder()
                         .apiVersion(page.getApiVersion())
                         .kind(page.getKind())
                         .name(page.getMetadata().getName())
                         .title(page.getSpec().getTitle())
                         .url("https://example.test/page")
                         .build();
-                assertThat(reasonPayload.getSubject()).isEqualTo(reasonSubject);
+                assertThat(request.subject()).isEqualTo(subject);
 
-                assertThat(reasonPayload.getAuthor())
-                        .isEqualTo(UserIdentity.anonymousWithEmail(
-                                comment.getSpec().getOwner().getName()));
-
-                assertThat(reasonPayload.getAttributes())
+                assertThat(request.attributes())
                         .containsEntry(
                                 "commentUrl",
                                 "https://example.test/page#halo-comment="
@@ -516,6 +516,7 @@ class CommentNotificationReasonPublisherTest {
                         .containsEntry("pageUrl", "https://example.test/page")
                         .containsAllEntriesOf(Map.of(
                                 "pageName", page.getMetadata().getName(),
+                                "pageOwner", "page-owner",
                                 "pageTitle", page.getSpec().getTitle(),
                                 "commenter", comment.getSpec().getOwner().getDisplayName(),
                                 "content", comment.getSpec().getContent(),
@@ -575,7 +576,7 @@ class CommentNotificationReasonPublisherTest {
         ExtensionClient client;
 
         @Mock
-        NotificationReasonEmitter notificationReasonEmitter;
+        NotificationCenter notificationCenter;
 
         @Mock
         ExtensionGetter extensionGetter;
@@ -616,43 +617,42 @@ class CommentNotificationReasonPublisherTest {
             when(commentContentConverter.convertRelativeLinks(eq("fake-reply-content")))
                     .thenReturn("fake-reply-content");
 
-            when(notificationReasonEmitter.emit(any(), any())).thenReturn(Mono.empty());
+            when(notificationCenter.send(any(Consumer.class))).thenReturn(Mono.empty());
 
             // execute target method
             spyNewReplyReasonPublisher.publishReasonBy(reply, comment);
 
-            verify(notificationReasonEmitter)
-                    .emit(eq(NotificationReasonConst.SOMEONE_REPLIED_TO_YOU), assertArg(consumer -> {
-                        var builder = ReasonPayload.builder();
-                        consumer.accept(builder);
-                        var reasonPayload = builder.build();
-                        var reasonSubject = Reason.Subject.builder()
-                                .apiVersion(quoteReply.getApiVersion())
-                                .kind(quoteReply.getKind())
-                                .name(quoteReply.getMetadata().getName())
-                                .title(quoteReply.getSpec().getContent())
-                                .build();
-                        assertThat(reasonPayload.getSubject()).isEqualTo(reasonSubject);
+            verify(notificationCenter).send(assertArg((Consumer<NotificationRequest.Builder> consumer) -> {
+                var builder = NotificationRequest.builder();
+                consumer.accept(builder);
+                var request = builder.build();
+                assertThat(request.reasonType()).isEqualTo(NotificationReasonConst.SOMEONE_REPLIED_TO_YOU);
+                assertThat(request.recipients())
+                        .containsExactly(
+                                UserIdentity.of(quoteReply.getSpec().getOwner().getName()));
+                var expectedSubject = NotificationContext.Subject.builder()
+                        .apiVersion(quoteReply.getApiVersion())
+                        .kind(quoteReply.getKind())
+                        .name(quoteReply.getMetadata().getName())
+                        .title(quoteReply.getSpec().getContent())
+                        .build();
+                assertThat(request.subject()).isEqualTo(expectedSubject);
 
-                        assertThat(reasonPayload.getAuthor())
-                                .isEqualTo(UserIdentity.of(
-                                        reply.getSpec().getOwner().getName()));
-
-                        assertThat(reasonPayload.getAttributes())
-                                .containsEntry(
-                                        "replyUrl",
-                                        "https://example.test/post#halo-comment="
-                                                + comment.getMetadata().getName() + "&reply=fake-reply")
-                                .containsEntry("commentSubjectUrl", "https://example.test/post")
-                                .containsAllEntriesOf(Map.of(
-                                        "commentContent", comment.getSpec().getContent(),
-                                        "isQuoteReply", true,
-                                        "quoteContent", quoteReply.getSpec().getContent(),
-                                        "commentName", comment.getMetadata().getName(),
-                                        "replier", reply.getSpec().getOwner().getDisplayName(),
-                                        "content", reply.getSpec().getContent(),
-                                        "replyName", reply.getMetadata().getName()));
-                    }));
+                assertThat(request.attributes())
+                        .containsEntry(
+                                "replyUrl",
+                                "https://example.test/post#halo-comment="
+                                        + comment.getMetadata().getName() + "&reply=fake-reply")
+                        .containsEntry("commentSubjectUrl", "https://example.test/post")
+                        .containsAllEntriesOf(Map.of(
+                                "commentContent", comment.getSpec().getContent(),
+                                "isQuoteReply", true,
+                                "quoteContent", quoteReply.getSpec().getContent(),
+                                "commentName", comment.getMetadata().getName(),
+                                "replier", reply.getSpec().getOwner().getDisplayName(),
+                                "content", reply.getSpec().getContent(),
+                                "replyName", reply.getMetadata().getName()));
+            }));
         }
 
         @ParameterizedTest
@@ -678,7 +678,7 @@ class CommentNotificationReasonPublisherTest {
             when(externalLinkProcessor.processLink("/post")).thenReturn("https://example.test/post");
             when(commentContentConverter.convertRelativeLinks(anyString()))
                     .thenAnswer(invocation -> invocation.getArgument(0));
-            when(notificationReasonEmitter.emit(any(), any())).thenReturn(Mono.empty());
+            when(notificationCenter.send(any(Consumer.class))).thenReturn(Mono.empty());
 
             var comment = createComment();
             comment.getSpec().setContent("comment-content");
@@ -703,18 +703,18 @@ class CommentNotificationReasonPublisherTest {
 
             newReplyReasonPublisher.publishReasonBy(reply, comment);
 
-            verify(notificationReasonEmitter)
-                    .emit(eq(NotificationReasonConst.SOMEONE_REPLIED_TO_YOU), assertArg(consumer -> {
-                        var builder = ReasonPayload.builder();
-                        consumer.accept(builder);
-                        var attributes = builder.build().getAttributes();
-                        assertThat(attributes).containsEntry("content", "fake-reply-content");
-                        assertThat(attributes)
-                                .containsEntry(
-                                        "commentContent",
-                                        quoted && (parentHidden || !parentApproved) ? "" : "comment-content");
-                        assertThat(attributes.containsKey("replyUrl")).isEqualTo(expectLink);
-                    }));
+            verify(notificationCenter).send(assertArg((Consumer<NotificationRequest.Builder> consumer) -> {
+                var builder = NotificationRequest.builder();
+                consumer.accept(builder);
+                var request = builder.build();
+                assertThat(request.reasonType()).isEqualTo(NotificationReasonConst.SOMEONE_REPLIED_TO_YOU);
+                var attributes = request.attributes();
+                assertThat(attributes).containsEntry("content", "fake-reply-content");
+                assertThat(attributes)
+                        .containsEntry(
+                                "commentContent", quoted && (parentHidden || !parentApproved) ? "" : "comment-content");
+                assertThat(attributes.containsKey("replyUrl")).isEqualTo(expectLink);
+            }));
         }
 
         @ParameterizedTest
@@ -757,12 +757,11 @@ class CommentNotificationReasonPublisherTest {
             lenient()
                     .when(commentContentConverter.convertRelativeLinks(anyString()))
                     .thenAnswer(invocation -> invocation.getArgument(0));
-            lenient().when(notificationReasonEmitter.emit(any(), any())).thenReturn(Mono.empty());
+            lenient().when(notificationCenter.send(any(Consumer.class))).thenReturn(Mono.empty());
 
             newReplyReasonPublisher.publishReasonBy(reply, comment);
 
-            verify(notificationReasonEmitter, times(notifications))
-                    .emit(eq(NotificationReasonConst.SOMEONE_REPLIED_TO_YOU), any());
+            verify(notificationCenter, times(notifications)).send(any(Consumer.class));
         }
 
         @Test

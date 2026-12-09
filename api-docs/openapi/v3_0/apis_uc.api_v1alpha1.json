@@ -156,7 +156,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications": {
       "delete": {
-        "description": "Delete all notifications matching the given field selector.",
+        "deprecated": true,
+        "description": "Delete all notifications matching the given field selector. Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications.",
         "operationId": "DeleteAllNotifications",
         "parameters": [
           {
@@ -190,7 +191,8 @@
         ]
       },
       "get": {
-        "description": "List notifications for the authenticated user.",
+        "deprecated": true,
+        "description": "List notifications for the authenticated user. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications.",
         "operationId": "ListUserNotifications",
         "parameters": [
           {
@@ -273,7 +275,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/-/mark-all-as-read": {
       "put": {
-        "description": "Mark all notifications as read.",
+        "deprecated": true,
+        "description": "Mark all notifications as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read-all.",
         "operationId": "MarkAllNotificationsAsRead",
         "parameters": [
           {
@@ -308,7 +311,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/-/mark-specified-as-read": {
       "put": {
-        "description": "Mark the specified notifications as read.",
+        "deprecated": true,
+        "description": "Mark the specified notifications as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read.",
         "operationId": "MarkNotificationsAsRead",
         "parameters": [
           {
@@ -353,7 +357,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/-/stats": {
       "get": {
-        "description": "Get unread and read notification counts for the authenticated user.",
+        "deprecated": true,
+        "description": "Get unread and read notification counts for the authenticated user. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/-/stats.",
         "operationId": "GetUserNotificationStats",
         "parameters": [
           {
@@ -385,7 +390,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/{name}": {
       "delete": {
-        "description": "Delete the specified notification.",
+        "deprecated": true,
+        "description": "Delete the specified notification. Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.",
         "operationId": "DeleteSpecifiedNotification",
         "parameters": [
           {
@@ -424,7 +430,8 @@
         ]
       },
       "get": {
-        "description": "Get the specified notification.",
+        "deprecated": true,
+        "description": "Get the specified notification. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.",
         "operationId": "GetSpecifiedNotification",
         "parameters": [
           {
@@ -465,7 +472,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/{name}/mark-as-read": {
       "put": {
-        "description": "Mark the specified notification as read.",
+        "deprecated": true,
+        "description": "Mark the specified notification as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}/read.",
         "operationId": "MarkNotificationAsRead",
         "parameters": [
           {
@@ -1271,6 +1279,291 @@
         },
         "tags": [
           "UserV1alpha1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications": {
+      "delete": {
+        "description": "Delete all notifications matching the optional unread filter.",
+        "operationId": "DeleteMyNotifications",
+        "parameters": [
+          {
+            "description": "Optional filter by unread state.",
+            "in": "query",
+            "name": "unread",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedCountResponse"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      },
+      "get": {
+        "description": "List notifications for the current authenticated user.",
+        "operationId": "ListMyNotifications",
+        "parameters": [
+          {
+            "description": "Filter by unread state.",
+            "in": "query",
+            "name": "unread",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Filter by reason type.",
+            "in": "query",
+            "name": "reasonType",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number, starts from 1.",
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Page size.",
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Sort criteria, e.g. createdAt,desc.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UcNotificationEndpoint.UserNotificationList"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications/-/read": {
+      "put": {
+        "description": "Mark specified notifications as read.",
+        "operationId": "MarkMyNotificationsAsRead",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdatedCountResponse"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications/-/read-all": {
+      "put": {
+        "description": "Mark all unread notifications as read.",
+        "operationId": "MarkAllMyNotificationsAsRead",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdatedCountResponse"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications/-/stats": {
+      "get": {
+        "description": "Get unread and read notification counts for the current authenticated user.",
+        "operationId": "GetMyNotificationStats",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserNotificationStats"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications/-/unread-count": {
+      "get": {
+        "description": "Count unread notifications for the current authenticated user.",
+        "operationId": "CountMyUnreadNotifications",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadCountResponse"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications/{name}": {
+      "delete": {
+        "description": "Delete a specific notification.",
+        "operationId": "DeleteMyNotification",
+        "parameters": [
+          {
+            "description": "Notification identifier",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserNotification"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      },
+      "get": {
+        "description": "Get a specific notification for the current authenticated user.",
+        "operationId": "GetMyNotification",
+        "parameters": [
+          {
+            "description": "Notification identifier",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserNotification"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications/{name}/read": {
+      "put": {
+        "description": "Mark a specific notification as read.",
+        "operationId": "MarkMyNotificationAsRead",
+        "parameters": [
+          {
+            "description": "Notification identifier",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserNotification"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
         ]
       }
     },
@@ -2384,6 +2677,18 @@
           "path"
         ]
       },
+      "DeletedCountResponse": {
+        "type": "object",
+        "properties": {
+          "deletedCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "deletedCount"
+        ]
+      },
       "DetailedUser": {
         "type": "object",
         "description": "User detail response with resolved roles.",
@@ -2691,6 +2996,20 @@
           "totalPages"
         ]
       },
+      "MarkReadRequest": {
+        "type": "object",
+        "properties": {
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "names"
+        ]
+      },
       "MarkSpecifiedRequest": {
         "type": "object",
         "description": "Payload for marking multiple notifications as read.",
@@ -2795,7 +3114,7 @@
       },
       "Notification": {
         "type": "object",
-        "description": "Notification extension that stores an on-site notification delivered to a Halo user.\n\n \u003cp\u003eSupports the following operations:\n\n \u003cul\u003e\n   \u003cli\u003eMarked as read: {@link NotificationSpec#setUnread(boolean) NotificationSpec#setUnread(boolean)}\n   \u003cli\u003eGet the last read time: {@link NotificationSpec#getLastReadAt NotificationSpec#getLastReadAt()}\n   \u003cli\u003eFilter by recipient: {@link NotificationSpec#getRecipient NotificationSpec#getRecipient()}\n \u003c/ul\u003e",
+        "description": "Notification extension that stores an on-site notification delivered to a Halo user.",
         "properties": {
           "apiVersion": {
             "type": "string"
@@ -3798,6 +4117,65 @@
           "totpConfigured"
         ]
       },
+      "UcNotificationEndpoint.UserNotificationList": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the first page."
+          },
+          "hasNext": {
+            "type": "boolean",
+            "description": "Indicates whether current page has next page."
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "description": "Indicates whether current page has previous page."
+          },
+          "items": {
+            "type": "array",
+            "description": "A chunk of items.",
+            "items": {
+              "$ref": "#/components/schemas/UserNotification"
+            }
+          },
+          "last": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the last page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page number, starts from 1. If not set or equal to 0, it means no pagination."
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Size of each page. If not set or equal to 0, it means no pagination."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total elements."
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Indicates total pages."
+          }
+        },
+        "required": [
+          "first",
+          "hasNext",
+          "hasPrevious",
+          "items",
+          "last",
+          "page",
+          "size",
+          "total",
+          "totalPages"
+        ]
+      },
       "UcUploadFromUrlRequest": {
         "type": "object",
         "description": "User-center request payload for uploading from a URL.",
@@ -3842,6 +4220,18 @@
           "passwordSet"
         ]
       },
+      "UnreadCountResponse": {
+        "type": "object",
+        "properties": {
+          "unreadCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "unreadCount"
+        ]
+      },
       "UpdateMyProfileRequest": {
         "type": "object",
         "description": "Payload for updating the current user\u0027s editable profile fields.",
@@ -3857,6 +4247,18 @@
         },
         "required": [
           "displayName"
+        ]
+      },
+      "UpdatedCountResponse": {
+        "type": "object",
+        "properties": {
+          "updatedCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "updatedCount"
         ]
       },
       "UploadForm": {
@@ -3977,6 +4379,50 @@
           "active",
           "currentDevice",
           "device"
+        ]
+      },
+      "UserNotification": {
+        "type": "object",
+        "description": "Flat notification representation returned by the v1beta1 UC API.",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "htmlContent": {
+            "type": "string"
+          },
+          "lastReadAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rawContent": {
+            "type": "string"
+          },
+          "reasonType": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unread": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "createdAt",
+          "htmlContent",
+          "name",
+          "rawContent",
+          "recipient",
+          "title",
+          "unread"
         ]
       },
       "UserNotificationStats": {

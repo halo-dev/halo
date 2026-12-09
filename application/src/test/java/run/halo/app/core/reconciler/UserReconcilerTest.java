@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.assertArg;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -19,7 +18,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -43,7 +41,6 @@ import run.halo.app.extension.controller.Reconciler;
 import run.halo.app.extension.controller.RequeueException;
 import run.halo.app.infra.AnonymousUserConst;
 import run.halo.app.infra.ExternalUrlSupplier;
-import run.halo.app.notification.NotificationCenter;
 import run.halo.app.security.PersonalAccessToken;
 import run.halo.app.security.device.DeviceService;
 
@@ -62,9 +59,6 @@ class UserReconcilerTest {
     private ExtensionClient client;
 
     @Mock
-    private NotificationCenter notificationCenter;
-
-    @Mock
     private RoleService roleService;
 
     @Mock
@@ -72,11 +66,6 @@ class UserReconcilerTest {
 
     @InjectMocks
     private UserReconciler userReconciler;
-
-    @BeforeEach
-    void setUp() {
-        lenient().when(notificationCenter.unsubscribe(any(), any())).thenReturn(Mono.empty());
-    }
 
     @Test
     void permalinkForFakeUser() throws URISyntaxException {

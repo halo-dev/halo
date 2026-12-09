@@ -7049,7 +7049,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/subscriptions/{name}/unsubscribe": {
       "get": {
-        "description": "Unsubscribe a subscription",
+        "deprecated": true,
+        "description": "Deprecated legacy unsubscribe endpoint. Use GET /apis/api.notification.halo.run/v1beta1/unsubscribe instead.",
         "operationId": "Unsubscribe",
         "parameters": [
           {
@@ -7161,7 +7162,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications": {
       "delete": {
-        "description": "Delete all notifications matching the given field selector.",
+        "deprecated": true,
+        "description": "Delete all notifications matching the given field selector. Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications.",
         "operationId": "DeleteAllNotifications",
         "parameters": [
           {
@@ -7195,7 +7197,8 @@
         ]
       },
       "get": {
-        "description": "List notifications for the authenticated user.",
+        "deprecated": true,
+        "description": "List notifications for the authenticated user. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications.",
         "operationId": "ListUserNotifications",
         "parameters": [
           {
@@ -7278,7 +7281,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/-/mark-all-as-read": {
       "put": {
-        "description": "Mark all notifications as read.",
+        "deprecated": true,
+        "description": "Mark all notifications as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read-all.",
         "operationId": "MarkAllNotificationsAsRead",
         "parameters": [
           {
@@ -7313,7 +7317,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/-/mark-specified-as-read": {
       "put": {
-        "description": "Mark the specified notifications as read.",
+        "deprecated": true,
+        "description": "Mark the specified notifications as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/-/read.",
         "operationId": "MarkNotificationsAsRead",
         "parameters": [
           {
@@ -7358,7 +7363,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/-/stats": {
       "get": {
-        "description": "Get unread and read notification counts for the authenticated user.",
+        "deprecated": true,
+        "description": "Get unread and read notification counts for the authenticated user. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/-/stats.",
         "operationId": "GetUserNotificationStats",
         "parameters": [
           {
@@ -7390,7 +7396,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/{name}": {
       "delete": {
-        "description": "Delete the specified notification.",
+        "deprecated": true,
+        "description": "Delete the specified notification. Deprecated in favor of DELETE /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.",
         "operationId": "DeleteSpecifiedNotification",
         "parameters": [
           {
@@ -7429,7 +7436,8 @@
         ]
       },
       "get": {
-        "description": "Get the specified notification.",
+        "deprecated": true,
+        "description": "Get the specified notification. Deprecated in favor of GET /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}.",
         "operationId": "GetSpecifiedNotification",
         "parameters": [
           {
@@ -7470,7 +7478,8 @@
     },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/{name}/mark-as-read": {
       "put": {
-        "description": "Mark the specified notification as read.",
+        "deprecated": true,
+        "description": "Mark the specified notification as read. Deprecated in favor of PUT /apis/uc.api.notification.halo.run/v1beta1/notifications/{name}/read.",
         "operationId": "MarkNotificationAsRead",
         "parameters": [
           {
@@ -7506,6 +7515,68 @@
         },
         "tags": [
           "NotificationV1alpha1Uc"
+        ]
+      }
+    },
+    "/apis/api.notification.halo.run/v1beta1/unsubscribe": {
+      "get": {
+        "description": "Unsubscribe from a notification reason type using a signed token.",
+        "operationId": "UnsubscribeNotification",
+        "parameters": [
+          {
+            "description": "Signed unsubscribe token",
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Public"
+        ]
+      },
+      "post": {
+        "description": "One-click unsubscribe from a notification reason type using a signed token.",
+        "operationId": "OneClickUnsubscribeNotification",
+        "parameters": [
+          {
+            "description": "Signed unsubscribe token",
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Public"
         ]
       }
     },
@@ -10601,243 +10672,6 @@
         ]
       }
     },
-    "/apis/notification.halo.run/v1alpha1/notifications": {
-      "get": {
-        "description": "List Notification",
-        "operationId": "listNotification",
-        "parameters": [
-          {
-            "description": "Page number. Default is 0.",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "description": "Size number. Default is 0.",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "description": "Label selector. e.g.: hidden!\u003dtrue",
-            "in": "query",
-            "name": "labelSelector",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
-            "in": "query",
-            "name": "fieldSelector",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
-            "in": "query",
-            "name": "sort",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationList"
-                }
-              }
-            },
-            "description": "Response notifications"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1"
-        ]
-      },
-      "post": {
-        "description": "Create Notification",
-        "operationId": "createNotification",
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/Notification"
-              }
-            }
-          },
-          "description": "Fresh notification"
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Notification"
-                }
-              }
-            },
-            "description": "Response notifications created just now"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1"
-        ]
-      }
-    },
-    "/apis/notification.halo.run/v1alpha1/notifications/{name}": {
-      "delete": {
-        "description": "Delete Notification",
-        "operationId": "deleteNotification",
-        "parameters": [
-          {
-            "description": "Name of notification",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Response notification deleted just now"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1"
-        ]
-      },
-      "get": {
-        "description": "Get Notification",
-        "operationId": "getNotification",
-        "parameters": [
-          {
-            "description": "Name of notification",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Notification"
-                }
-              }
-            },
-            "description": "Response single notification"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1"
-        ]
-      },
-      "patch": {
-        "description": "Patch Notification",
-        "operationId": "patchNotification",
-        "parameters": [
-          {
-            "description": "Name of notification",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json-patch+json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonPatch"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Notification"
-                }
-              }
-            },
-            "description": "Response notification patched just now"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1"
-        ]
-      },
-      "put": {
-        "description": "Update Notification",
-        "operationId": "updateNotification",
-        "parameters": [
-          {
-            "description": "Name of notification",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/Notification"
-              }
-            }
-          },
-          "description": "Updated notification"
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Notification"
-                }
-              }
-            },
-            "description": "Response notifications updated just now"
-          }
-        },
-        "tags": [
-          "NotificationV1alpha1"
-        ]
-      }
-    },
     "/apis/notification.halo.run/v1alpha1/notificationtemplates": {
       "get": {
         "description": "List NotificationTemplate",
@@ -11312,243 +11146,6 @@
         ]
       }
     },
-    "/apis/notification.halo.run/v1alpha1/reasons": {
-      "get": {
-        "description": "List Reason",
-        "operationId": "listReason",
-        "parameters": [
-          {
-            "description": "Page number. Default is 0.",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "description": "Size number. Default is 0.",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "description": "Label selector. e.g.: hidden!\u003dtrue",
-            "in": "query",
-            "name": "labelSelector",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
-            "in": "query",
-            "name": "fieldSelector",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
-            "in": "query",
-            "name": "sort",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReasonList"
-                }
-              }
-            },
-            "description": "Response reasons"
-          }
-        },
-        "tags": [
-          "ReasonV1alpha1"
-        ]
-      },
-      "post": {
-        "description": "Create Reason",
-        "operationId": "createReason",
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/Reason"
-              }
-            }
-          },
-          "description": "Fresh reason"
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Reason"
-                }
-              }
-            },
-            "description": "Response reasons created just now"
-          }
-        },
-        "tags": [
-          "ReasonV1alpha1"
-        ]
-      }
-    },
-    "/apis/notification.halo.run/v1alpha1/reasons/{name}": {
-      "delete": {
-        "description": "Delete Reason",
-        "operationId": "deleteReason",
-        "parameters": [
-          {
-            "description": "Name of reason",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Response reason deleted just now"
-          }
-        },
-        "tags": [
-          "ReasonV1alpha1"
-        ]
-      },
-      "get": {
-        "description": "Get Reason",
-        "operationId": "getReason",
-        "parameters": [
-          {
-            "description": "Name of reason",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Reason"
-                }
-              }
-            },
-            "description": "Response single reason"
-          }
-        },
-        "tags": [
-          "ReasonV1alpha1"
-        ]
-      },
-      "patch": {
-        "description": "Patch Reason",
-        "operationId": "patchReason",
-        "parameters": [
-          {
-            "description": "Name of reason",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json-patch+json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonPatch"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Reason"
-                }
-              }
-            },
-            "description": "Response reason patched just now"
-          }
-        },
-        "tags": [
-          "ReasonV1alpha1"
-        ]
-      },
-      "put": {
-        "description": "Update Reason",
-        "operationId": "updateReason",
-        "parameters": [
-          {
-            "description": "Name of reason",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/Reason"
-              }
-            }
-          },
-          "description": "Updated reason"
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Reason"
-                }
-              }
-            },
-            "description": "Response reasons updated just now"
-          }
-        },
-        "tags": [
-          "ReasonV1alpha1"
-        ]
-      }
-    },
     "/apis/notification.halo.run/v1alpha1/reasontypes": {
       "get": {
         "description": "List ReasonType",
@@ -11783,243 +11380,6 @@
         },
         "tags": [
           "ReasonTypeV1alpha1"
-        ]
-      }
-    },
-    "/apis/notification.halo.run/v1alpha1/subscriptions": {
-      "get": {
-        "description": "List Subscription",
-        "operationId": "listSubscription",
-        "parameters": [
-          {
-            "description": "Page number. Default is 0.",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "description": "Size number. Default is 0.",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "description": "Label selector. e.g.: hidden!\u003dtrue",
-            "in": "query",
-            "name": "labelSelector",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
-            "in": "query",
-            "name": "fieldSelector",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
-            "in": "query",
-            "name": "sort",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/SubscriptionList"
-                }
-              }
-            },
-            "description": "Response subscriptions"
-          }
-        },
-        "tags": [
-          "SubscriptionV1alpha1"
-        ]
-      },
-      "post": {
-        "description": "Create Subscription",
-        "operationId": "createSubscription",
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/Subscription"
-              }
-            }
-          },
-          "description": "Fresh subscription"
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Subscription"
-                }
-              }
-            },
-            "description": "Response subscriptions created just now"
-          }
-        },
-        "tags": [
-          "SubscriptionV1alpha1"
-        ]
-      }
-    },
-    "/apis/notification.halo.run/v1alpha1/subscriptions/{name}": {
-      "delete": {
-        "description": "Delete Subscription",
-        "operationId": "deleteSubscription",
-        "parameters": [
-          {
-            "description": "Name of subscription",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Response subscription deleted just now"
-          }
-        },
-        "tags": [
-          "SubscriptionV1alpha1"
-        ]
-      },
-      "get": {
-        "description": "Get Subscription",
-        "operationId": "getSubscription",
-        "parameters": [
-          {
-            "description": "Name of subscription",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Subscription"
-                }
-              }
-            },
-            "description": "Response single subscription"
-          }
-        },
-        "tags": [
-          "SubscriptionV1alpha1"
-        ]
-      },
-      "patch": {
-        "description": "Patch Subscription",
-        "operationId": "patchSubscription",
-        "parameters": [
-          {
-            "description": "Name of subscription",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json-patch+json": {
-              "schema": {
-                "$ref": "#/components/schemas/JsonPatch"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Subscription"
-                }
-              }
-            },
-            "description": "Response subscription patched just now"
-          }
-        },
-        "tags": [
-          "SubscriptionV1alpha1"
-        ]
-      },
-      "put": {
-        "description": "Update Subscription",
-        "operationId": "updateSubscription",
-        "parameters": [
-          {
-            "description": "Name of subscription",
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/Subscription"
-              }
-            }
-          },
-          "description": "Updated subscription"
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/Subscription"
-                }
-              }
-            },
-            "description": "Response subscriptions updated just now"
-          }
-        },
-        "tags": [
-          "SubscriptionV1alpha1"
         ]
       }
     },
@@ -15637,6 +14997,291 @@
         ]
       }
     },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications": {
+      "delete": {
+        "description": "Delete all notifications matching the optional unread filter.",
+        "operationId": "DeleteMyNotifications",
+        "parameters": [
+          {
+            "description": "Optional filter by unread state.",
+            "in": "query",
+            "name": "unread",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedCountResponse"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      },
+      "get": {
+        "description": "List notifications for the current authenticated user.",
+        "operationId": "ListMyNotifications",
+        "parameters": [
+          {
+            "description": "Filter by unread state.",
+            "in": "query",
+            "name": "unread",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Filter by reason type.",
+            "in": "query",
+            "name": "reasonType",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number, starts from 1.",
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Page size.",
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Sort criteria, e.g. createdAt,desc.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UcNotificationEndpoint.UserNotificationList"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications/-/read": {
+      "put": {
+        "description": "Mark specified notifications as read.",
+        "operationId": "MarkMyNotificationsAsRead",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdatedCountResponse"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications/-/read-all": {
+      "put": {
+        "description": "Mark all unread notifications as read.",
+        "operationId": "MarkAllMyNotificationsAsRead",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdatedCountResponse"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications/-/stats": {
+      "get": {
+        "description": "Get unread and read notification counts for the current authenticated user.",
+        "operationId": "GetMyNotificationStats",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserNotificationStats"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications/-/unread-count": {
+      "get": {
+        "description": "Count unread notifications for the current authenticated user.",
+        "operationId": "CountMyUnreadNotifications",
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadCountResponse"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications/{name}": {
+      "delete": {
+        "description": "Delete a specific notification.",
+        "operationId": "DeleteMyNotification",
+        "parameters": [
+          {
+            "description": "Notification identifier",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserNotification"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      },
+      "get": {
+        "description": "Get a specific notification for the current authenticated user.",
+        "operationId": "GetMyNotification",
+        "parameters": [
+          {
+            "description": "Notification identifier",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserNotification"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
+    "/apis/uc.api.notification.halo.run/v1beta1/notifications/{name}/read": {
+      "put": {
+        "description": "Mark a specific notification as read.",
+        "operationId": "MarkMyNotificationAsRead",
+        "parameters": [
+          {
+            "description": "Notification identifier",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserNotification"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1beta1Uc"
+        ]
+      }
+    },
     "/apis/uc.api.security.halo.run/v1alpha1/authentications/two-factor/settings": {
       "get": {
         "description": "Get Two-factor authentication settings.",
@@ -18351,6 +17996,18 @@
           "visits"
         ]
       },
+      "DeletedCountResponse": {
+        "type": "object",
+        "properties": {
+          "deletedCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "deletedCount"
+        ]
+      },
       "DetailedUser": {
         "type": "object",
         "description": "User detail response with resolved roles.",
@@ -19150,51 +18807,6 @@
           "uri"
         ]
       },
-      "InterestReason": {
-        "type": "object",
-        "description": "Reason selector that decides which notifications match this subscription.",
-        "properties": {
-          "expression": {
-            "type": "string",
-            "description": "Optional expression used to match reasons more flexibly than subject matching."
-          },
-          "reasonType": {
-            "type": "string",
-            "description": "ReasonType metadata.name this subscription is interested in."
-          },
-          "subject": {
-            "$ref": "#/components/schemas/InterestReasonSubject"
-          }
-        },
-        "required": [
-          "reasonType",
-          "subject"
-        ]
-      },
-      "InterestReasonSubject": {
-        "type": "object",
-        "description": "Subject selector used by a subscription interest reason.",
-        "properties": {
-          "apiVersion": {
-            "type": "string",
-            "description": "Subject API version.",
-            "minLength": 1
-          },
-          "kind": {
-            "type": "string",
-            "description": "Subject kind.",
-            "minLength": 1
-          },
-          "name": {
-            "type": "string",
-            "description": "Subject metadata.name. If omitted, all subjects of the selected kind and API version are matched."
-          }
-        },
-        "required": [
-          "apiVersion",
-          "kind"
-        ]
-      },
       "JsonPatch": {
         "type": "array",
         "description": "JSON schema for JSONPatch operations",
@@ -19956,6 +19568,20 @@
           "user"
         ]
       },
+      "MarkReadRequest": {
+        "type": "object",
+        "properties": {
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "names"
+        ]
+      },
       "MarkSpecifiedRequest": {
         "type": "object",
         "description": "Payload for marking multiple notifications as read.",
@@ -20431,7 +20057,7 @@
       },
       "Notification": {
         "type": "object",
-        "description": "Notification extension that stores an on-site notification delivered to a Halo user.\n\n \u003cp\u003eSupports the following operations:\n\n \u003cul\u003e\n   \u003cli\u003eMarked as read: {@link NotificationSpec#setUnread(boolean) NotificationSpec#setUnread(boolean)}\n   \u003cli\u003eGet the last read time: {@link NotificationSpec#getLastReadAt NotificationSpec#getLastReadAt()}\n   \u003cli\u003eFilter by recipient: {@link NotificationSpec#getRecipient NotificationSpec#getRecipient()}\n \u003c/ul\u003e",
+        "description": "Notification extension that stores an on-site notification delivered to a Halo user.",
         "properties": {
           "apiVersion": {
             "type": "string"
@@ -21924,97 +21550,6 @@
           "metadata"
         ]
       },
-      "Reason": {
-        "type": "object",
-        "description": "Reason extension that represents one notification event instance of a {@link ReasonType ReasonType}.\n\n \u003cp\u003eIt can be understood as an event that triggers a notification.",
-        "properties": {
-          "apiVersion": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "metadata": {
-            "$ref": "#/components/schemas/Metadata"
-          },
-          "spec": {
-            "$ref": "#/components/schemas/ReasonSpec"
-          }
-        },
-        "required": [
-          "apiVersion",
-          "kind",
-          "metadata"
-        ]
-      },
-      "ReasonAttributes": {
-        "type": "object",
-        "description": "{@link ReasonAttributes ReasonAttributes} is a map that stores the attributes of the reason.",
-        "properties": {
-          "empty": {
-            "type": "boolean"
-          }
-        }
-      },
-      "ReasonList": {
-        "type": "object",
-        "properties": {
-          "first": {
-            "type": "boolean",
-            "description": "Indicates whether current page is the first page."
-          },
-          "hasNext": {
-            "type": "boolean",
-            "description": "Indicates whether current page has next page."
-          },
-          "hasPrevious": {
-            "type": "boolean",
-            "description": "Indicates whether current page has previous page."
-          },
-          "items": {
-            "type": "array",
-            "description": "A chunk of items.",
-            "items": {
-              "$ref": "#/components/schemas/Reason"
-            }
-          },
-          "last": {
-            "type": "boolean",
-            "description": "Indicates whether current page is the last page."
-          },
-          "page": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Page number, starts from 1. If not set or equal to 0, it means no pagination."
-          },
-          "size": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Size of each page. If not set or equal to 0, it means no pagination."
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Total elements."
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Indicates total pages."
-          }
-        },
-        "required": [
-          "first",
-          "hasNext",
-          "hasPrevious",
-          "items",
-          "last",
-          "page",
-          "size",
-          "total",
-          "totalPages"
-        ]
-      },
       "ReasonProperty": {
         "type": "object",
         "description": "Attribute definition for reasons of a reason type.",
@@ -22063,63 +21598,6 @@
         "required": [
           "language",
           "reasonType"
-        ]
-      },
-      "ReasonSpec": {
-        "type": "object",
-        "description": "Notification reason data used to render and dispatch notifications.",
-        "properties": {
-          "attributes": {
-            "$ref": "#/components/schemas/ReasonAttributes"
-          },
-          "author": {
-            "type": "string",
-            "description": "User metadata.name or system actor that created the reason."
-          },
-          "reasonType": {
-            "type": "string",
-            "description": "ReasonType metadata.name that defines this reason."
-          },
-          "subject": {
-            "$ref": "#/components/schemas/ReasonSubject"
-          }
-        },
-        "required": [
-          "author",
-          "reasonType",
-          "subject"
-        ]
-      },
-      "ReasonSubject": {
-        "type": "object",
-        "description": "Resource subject associated with a notification reason.",
-        "properties": {
-          "apiVersion": {
-            "type": "string",
-            "description": "Subject API version."
-          },
-          "kind": {
-            "type": "string",
-            "description": "Subject kind."
-          },
-          "name": {
-            "type": "string",
-            "description": "Subject metadata.name."
-          },
-          "title": {
-            "type": "string",
-            "description": "Human-readable subject title shown in notifications."
-          },
-          "url": {
-            "type": "string",
-            "description": "URL that opens the subject."
-          }
-        },
-        "required": [
-          "apiVersion",
-          "kind",
-          "name",
-          "title"
         ]
       },
       "ReasonType": {
@@ -24106,127 +23584,6 @@
           }
         }
       },
-      "Subscription": {
-        "type": "object",
-        "description": "Subscription extension that records which subscriber should be notified when a matching reason is triggered.\n\n \u003cp\u003eIt holds a {@link Subscriber Subscriber} to the user to be notified, a {@link InterestReason InterestReason} to subscribe to.",
-        "properties": {
-          "apiVersion": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "metadata": {
-            "$ref": "#/components/schemas/Metadata"
-          },
-          "spec": {
-            "$ref": "#/components/schemas/SubscriptionSpec"
-          }
-        },
-        "required": [
-          "apiVersion",
-          "kind",
-          "metadata"
-        ]
-      },
-      "SubscriptionList": {
-        "type": "object",
-        "properties": {
-          "first": {
-            "type": "boolean",
-            "description": "Indicates whether current page is the first page."
-          },
-          "hasNext": {
-            "type": "boolean",
-            "description": "Indicates whether current page has next page."
-          },
-          "hasPrevious": {
-            "type": "boolean",
-            "description": "Indicates whether current page has previous page."
-          },
-          "items": {
-            "type": "array",
-            "description": "A chunk of items.",
-            "items": {
-              "$ref": "#/components/schemas/Subscription"
-            }
-          },
-          "last": {
-            "type": "boolean",
-            "description": "Indicates whether current page is the last page."
-          },
-          "page": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Page number, starts from 1. If not set or equal to 0, it means no pagination."
-          },
-          "size": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Size of each page. If not set or equal to 0, it means no pagination."
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Total elements."
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Indicates total pages."
-          }
-        },
-        "required": [
-          "first",
-          "hasNext",
-          "hasPrevious",
-          "items",
-          "last",
-          "page",
-          "size",
-          "total",
-          "totalPages"
-        ]
-      },
-      "SubscriptionSpec": {
-        "type": "object",
-        "description": "Desired notification subscription settings.",
-        "properties": {
-          "disabled": {
-            "type": "boolean",
-            "description": "Whether the subscription has been disabled, usually after the subscriber unsubscribes."
-          },
-          "reason": {
-            "$ref": "#/components/schemas/InterestReason"
-          },
-          "subscriber": {
-            "$ref": "#/components/schemas/SubscriptionSubscriber"
-          },
-          "unsubscribeToken": {
-            "type": "string",
-            "description": "Token used to unsubscribe without authenticating as the subscriber."
-          }
-        },
-        "required": [
-          "reason",
-          "subscriber",
-          "unsubscribeToken"
-        ]
-      },
-      "SubscriptionSubscriber": {
-        "type": "object",
-        "description": "Subscriber that receives notifications.",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "User metadata.name of the subscriber.",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
       "Tag": {
         "type": "object",
         "description": "Tag extension for grouping posts by free-form labels.",
@@ -24807,6 +24164,65 @@
           "totpConfigured"
         ]
       },
+      "UcNotificationEndpoint.UserNotificationList": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the first page."
+          },
+          "hasNext": {
+            "type": "boolean",
+            "description": "Indicates whether current page has next page."
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "description": "Indicates whether current page has previous page."
+          },
+          "items": {
+            "type": "array",
+            "description": "A chunk of items.",
+            "items": {
+              "$ref": "#/components/schemas/UserNotification"
+            }
+          },
+          "last": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the last page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page number, starts from 1. If not set or equal to 0, it means no pagination."
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Size of each page. If not set or equal to 0, it means no pagination."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total elements."
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Indicates total pages."
+          }
+        },
+        "required": [
+          "first",
+          "hasNext",
+          "hasPrevious",
+          "items",
+          "last",
+          "page",
+          "size",
+          "total",
+          "totalPages"
+        ]
+      },
       "UcUploadFromUrlRequest": {
         "type": "object",
         "description": "User-center request payload for uploading from a URL.",
@@ -24916,6 +24332,18 @@
           "providers"
         ]
       },
+      "UnreadCountResponse": {
+        "type": "object",
+        "properties": {
+          "unreadCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "unreadCount"
+        ]
+      },
       "UpdateMyProfileRequest": {
         "type": "object",
         "description": "Payload for updating the current user\u0027s editable profile fields.",
@@ -24961,6 +24389,18 @@
         "required": [
           "displayName",
           "email"
+        ]
+      },
+      "UpdatedCountResponse": {
+        "type": "object",
+        "properties": {
+          "updatedCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "updatedCount"
         ]
       },
       "UpgradeFromUriRequest": {
@@ -25312,6 +24752,50 @@
           "size",
           "total",
           "totalPages"
+        ]
+      },
+      "UserNotification": {
+        "type": "object",
+        "description": "Flat notification representation returned by the v1beta1 UC API.",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "htmlContent": {
+            "type": "string"
+          },
+          "lastReadAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rawContent": {
+            "type": "string"
+          },
+          "reasonType": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unread": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "createdAt",
+          "htmlContent",
+          "name",
+          "rawContent",
+          "recipient",
+          "title",
+          "unread"
         ]
       },
       "UserNotificationStats": {

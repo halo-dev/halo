@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import WidgetCard from "@console/modules/dashboard/components/WidgetCard.vue";
-import type { Notification } from "@halo-dev/api-client";
+import type { UserNotification } from "@halo-dev/api-client";
 import { ucApiClient } from "@halo-dev/api-client";
 import {
   VButton,
@@ -11,11 +11,9 @@ import {
   VLoading,
   VScrollArea,
 } from "@halo-dev/components";
-import { stores, utils } from "@halo-dev/ui-shared";
+import { utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
 import sanitize from "sanitize-html";
-
-const { currentUser } = stores.currentUser();
 
 const {
   data: notifications,
@@ -26,19 +24,18 @@ const {
   queryKey: ["user-notifications"],
   queryFn: async () => {
     const { data } =
-      await ucApiClient.notification.notification.listUserNotifications({
-        username: currentUser?.user.metadata.name as string,
+      await ucApiClient.notification.notificationV1beta1.listMyNotifications({
         page: 1,
         size: 20,
-        fieldSelector: ["spec.unread=true"],
+        unread: true,
       });
 
     return data.items;
   },
 });
 
-function handleRouteToNotification(notification: Notification) {
-  window.location.href = `/uc/notifications?name=${notification.metadata.name}`;
+function handleRouteToNotification(notification: UserNotification) {
+  window.location.href = `/uc/notifications?name=${notification.name}`;
 }
 </script>
 
@@ -68,15 +65,12 @@ function handleRouteToNotification(notification: Notification) {
     </VEmpty>
     <VScrollArea v-else class="h-full w-full">
       <VEntityContainer>
-        <VEntity
-          v-for="notification in notifications"
-          :key="notification.metadata.name"
-        >
+        <VEntity v-for="notification in notifications" :key="notification.name">
           <template #start>
             <VEntityField
-              :title="notification.spec?.title"
+              :title="notification.title"
               :description="
-                sanitize(notification.spec?.htmlContent || '', {
+                sanitize(notification.htmlContent || '', {
                   allowedTags: [],
                   allowedAttributes: {},
                 })
@@ -90,9 +84,7 @@ function handleRouteToNotification(notification: Notification) {
                 <span
                   class="text-foreground-muted truncate text-xs tabular-nums"
                 >
-                  {{
-                    utils.date.timeAgo(notification.metadata.creationTimestamp)
-                  }}
+                  {{ utils.date.timeAgo(notification.createdAt) }}
                 </span>
               </template>
             </VEntityField>

@@ -15,9 +15,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Reason } from './reason';
+import type { UserNotification } from './user-notification';
 
-export interface ReasonList {
+export interface UcNotificationEndpointUserNotificationList {
     /**
      * Indicates whether current page is the first page.
      */
@@ -33,7 +33,7 @@ export interface ReasonList {
     /**
      * A chunk of items.
      */
-    'items': Array<Reason>;
+    'items': Array<UserNotification>;
     /**
      * Indicates whether current page is the last page.
      */

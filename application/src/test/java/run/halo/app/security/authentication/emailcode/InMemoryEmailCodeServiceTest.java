@@ -2,8 +2,6 @@ package run.halo.app.security.authentication.emailcode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -18,7 +16,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.BadCredentialsException;
 import reactor.core.publisher.Flux;
@@ -29,9 +26,7 @@ import run.halo.app.core.extension.User.UserSpec;
 import run.halo.app.core.user.service.UserService;
 import run.halo.app.extension.Metadata;
 import run.halo.app.notification.NotificationCenter;
-import run.halo.app.notification.NotificationReasonEmitter;
-import run.halo.app.notification.ReasonPayload;
-import run.halo.app.notification.TransientEmailNotificationCoordinator;
+import run.halo.app.notification.NotificationRequest;
 import run.halo.app.notification.UserIdentity;
 
 /**
@@ -47,13 +42,7 @@ class InMemoryEmailCodeServiceTest {
     UserService userService;
 
     @Mock
-    NotificationReasonEmitter reasonEmitter;
-
-    @Mock
     NotificationCenter notificationCenter;
-
-    @Spy
-    TransientEmailNotificationCoordinator notificationCoordinator = new TransientEmailNotificationCoordinator();
 
     @InjectMocks
     InMemoryEmailCodeService emailCodeService;
@@ -66,67 +55,61 @@ class InMemoryEmailCodeServiceTest {
         emailCodeService.setClock(baseClock);
     }
 
-    // ── sendLoginCode ───────────────────────────────────────────────
-
     @Test
     @SuppressWarnings("unchecked")
     void shouldSendCodeForVerifiedEmail() {
         var user = createUser("johnniang", "test@example.com", true);
         when(userService.listByEmail("test@example.com")).thenReturn(Flux.just(user));
-        when(notificationCenter.subscribe(any(), any())).thenReturn(Mono.empty());
-        when(reasonEmitter.emit(eq(InMemoryEmailCodeService.LOGIN_EMAIL_CODE_REASON_TYPE), any(Consumer.class)))
-                .thenReturn(Mono.empty());
+        when(notificationCenter.send(any(Consumer.class))).thenReturn(Mono.empty());
 
         StepVerifier.create(emailCodeService.sendLoginCode("test@example.com")).verifyComplete();
 
-        verify(reasonEmitter).emit(eq(InMemoryEmailCodeService.LOGIN_EMAIL_CODE_REASON_TYPE), any(Consumer.class));
-        verify(notificationCoordinator)
-                .publish(
-                        eq(InMemoryEmailCodeService.LOGIN_EMAIL_CODE_REASON_TYPE),
-                        eq(UserIdentity.anonymousWithEmail("test@example.com").name()),
-                        any());
+        var captor = ArgumentCaptor.forClass(Consumer.class);
+        verify(notificationCenter).send(captor.capture());
+        var builder = NotificationRequest.builder();
+        captor.getValue().accept(builder);
+        var request = builder.build();
+        assertThat(request.reasonType()).isEqualTo(InMemoryEmailCodeService.LOGIN_EMAIL_CODE_REASON_TYPE);
+        assertThat(request.transactional()).isTrue();
+        assertThat(request.recipients()).containsExactly(UserIdentity.anonymousWithEmail("test@example.com"));
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void shouldSilentlySkipWhenEmailNotVerified() {
         var user = createUser("johnniang", "test@example.com", false);
         when(userService.listByEmail("test@example.com")).thenReturn(Flux.just(user));
 
         StepVerifier.create(emailCodeService.sendLoginCode("test@example.com")).verifyComplete();
 
-        verify(reasonEmitter, never()).emit(anyString(), any());
+        verify(notificationCenter, never()).send(any(Consumer.class));
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void shouldSilentlySkipWhenEmailNotFound() {
         when(userService.listByEmail("test@example.com")).thenReturn(Flux.empty());
 
         StepVerifier.create(emailCodeService.sendLoginCode("test@example.com")).verifyComplete();
 
-        verify(reasonEmitter, never()).emit(anyString(), any());
+        verify(notificationCenter, never()).send(any(Consumer.class));
     }
-
-    // ── verifyLoginCode ─────────────────────────────────────────────
 
     @Test
     @SuppressWarnings("unchecked")
     void shouldVerifyValidCodeAndReturnUser() {
         var user = createUser("johnniang", "test@example.com", true);
-        when(notificationCenter.subscribe(any(), any())).thenReturn(Mono.empty());
-        when(reasonEmitter.emit(anyString(), any(Consumer.class))).thenReturn(Mono.empty());
+        when(notificationCenter.send(any(Consumer.class))).thenReturn(Mono.empty());
         when(userService.listByEmail("test@example.com")).thenReturn(Flux.just(user));
 
-        // send code first
         emailCodeService.sendLoginCode("test@example.com").block();
 
-        // capture the code from the emitted reason
         var captor = ArgumentCaptor.forClass(Consumer.class);
-        verify(reasonEmitter).emit(eq(InMemoryEmailCodeService.LOGIN_EMAIL_CODE_REASON_TYPE), captor.capture());
-        var builder = ReasonPayload.builder();
+        verify(notificationCenter).send(captor.capture());
+        var builder = NotificationRequest.builder();
         captor.getValue().accept(builder);
-        var code = builder.build().getAttributes().get("code").toString();
+        var code = builder.build().attributes().get("code").toString();
 
-        // verify with the correct code
         StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", code))
                 .assertNext(result -> assertThat(result.getMetadata().getName()).isEqualTo("johnniang"))
                 .verifyComplete();
@@ -142,7 +125,6 @@ class InMemoryEmailCodeServiceTest {
     @Test
     void shouldFailWhenCodeIsWrong() {
         stubNotifications();
-        // generate a code
         emailCodeService
                 .sendLoginCodeNotification("johnniang", "test@example.com")
                 .block();
@@ -155,19 +137,16 @@ class InMemoryEmailCodeServiceTest {
     @Test
     void shouldFailAfterMaxAttempts() {
         stubNotifications();
-        // generate a code
         emailCodeService
                 .sendLoginCodeNotification("johnniang", "test@example.com")
                 .block();
 
-        // exhaust all attempts
         for (int i = 0; i < InMemoryEmailCodeService.MAX_ATTEMPTS; i++) {
             StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", "wrong-" + i))
                     .expectError(BadCredentialsException.class)
                     .verify();
         }
 
-        // now even the correct code should fail (blacklisted)
         StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", "any-code"))
                 .expectError(BadCredentialsException.class)
                 .verify();
@@ -176,12 +155,10 @@ class InMemoryEmailCodeServiceTest {
     @Test
     void shouldFailWhenCodeIsExpired() {
         stubNotifications();
-        // generate a code at the base clock time
         emailCodeService
                 .sendLoginCodeNotification("johnniang", "test@example.com")
                 .block();
 
-        // advance clock past CODE_TTL
         var expiredInstant =
                 baseClock.instant().plus(InMemoryEmailCodeService.CODE_TTL).plusSeconds(1);
         emailCodeService.setClock(Clock.fixed(expiredInstant, ZoneOffset.UTC));
@@ -191,12 +168,9 @@ class InMemoryEmailCodeServiceTest {
                 .verify();
     }
 
-    // ── Helpers ────────────────────────────────────────────────────
-
     @SuppressWarnings("unchecked")
     private void stubNotifications() {
-        when(notificationCenter.subscribe(any(), any())).thenReturn(Mono.empty());
-        when(reasonEmitter.emit(anyString(), any(Consumer.class))).thenReturn(Mono.empty());
+        when(notificationCenter.send(any(Consumer.class))).thenReturn(Mono.empty());
     }
 
     private User createUser(String name, String email, boolean emailVerified) {

@@ -2,7 +2,6 @@ package run.halo.app.security.sudo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -13,29 +12,20 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.core.extension.User;
 import run.halo.app.extension.Metadata;
 import run.halo.app.notification.NotificationCenter;
-import run.halo.app.notification.NotificationReasonEmitter;
-import run.halo.app.notification.ReasonPayload;
-import run.halo.app.notification.TransientEmailNotificationCoordinator;
+import run.halo.app.notification.NotificationRequest;
 import run.halo.app.notification.UserIdentity;
 
 @ExtendWith(MockitoExtension.class)
 class EmailSudoVerificationProviderTest {
 
     @Mock
-    NotificationReasonEmitter reasonEmitter;
-
-    @Mock
     NotificationCenter notificationCenter;
-
-    @Spy
-    TransientEmailNotificationCoordinator notificationCoordinator = new TransientEmailNotificationCoordinator();
 
     InMemorySudoCodeStore codeStore;
 
@@ -44,8 +34,7 @@ class EmailSudoVerificationProviderTest {
     @BeforeEach
     void setUp() {
         codeStore = new InMemorySudoCodeStore();
-        provider = new EmailSudoVerificationProvider(
-                codeStore, reasonEmitter, notificationCenter, notificationCoordinator);
+        provider = new EmailSudoVerificationProvider(codeStore, notificationCenter);
     }
 
     @Test
@@ -69,34 +58,31 @@ class EmailSudoVerificationProviderTest {
     @Test
     @SuppressWarnings("unchecked")
     void shouldSendAndVerifyCode() {
-        when(notificationCenter.subscribe(any(), any())).thenReturn(Mono.empty());
-        when(reasonEmitter.emit(eq(EmailSudoVerificationProvider.SUDO_EMAIL_CODE_REASON_TYPE), any(Consumer.class)))
-                .thenReturn(Mono.empty());
+        when(notificationCenter.send(any(Consumer.class))).thenReturn(Mono.empty());
 
         var user = user(true, "alice@example.com");
         StepVerifier.create(provider.sendCode(user)).verifyComplete();
 
-        verify(notificationCoordinator)
-                .publish(
-                        eq(EmailSudoVerificationProvider.SUDO_EMAIL_CODE_REASON_TYPE),
-                        eq(UserIdentity.anonymousWithEmail("alice@example.com").name()),
-                        any());
-
         var captor = ArgumentCaptor.forClass(Consumer.class);
-        verify(reasonEmitter).emit(eq(EmailSudoVerificationProvider.SUDO_EMAIL_CODE_REASON_TYPE), captor.capture());
-        var builder = ReasonPayload.builder();
+        verify(notificationCenter).send(captor.capture());
+        var builder = NotificationRequest.builder();
         captor.getValue().accept(builder);
-        var code = builder.build().getAttributes().get("code").toString();
+        var request = builder.build();
+        assertThat(request.reasonType()).isEqualTo(EmailSudoVerificationProvider.SUDO_EMAIL_CODE_REASON_TYPE);
+        assertThat(request.transactional()).isTrue();
+        assertThat(request.recipients()).containsExactly(UserIdentity.anonymousWithEmail("alice@example.com"));
 
+        var code = request.attributes().get("code").toString();
         StepVerifier.create(provider.verify(user, code)).verifyComplete();
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void shouldNotSendWhenStoreNotTouchedForUnsupportedUser() {
         StepVerifier.create(provider.supports(user(false, "alice@example.com")))
                 .expectNext(false)
                 .verifyComplete();
-        verify(reasonEmitter, never()).emit(any(), any());
+        verify(notificationCenter, never()).send(any(Consumer.class));
     }
 
     private static User user(boolean verified, String email) {

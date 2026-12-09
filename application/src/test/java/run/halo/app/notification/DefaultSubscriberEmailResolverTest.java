@@ -1,6 +1,5 @@
 package run.halo.app.notification;
 
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
@@ -11,61 +10,50 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.core.extension.User;
-import run.halo.app.core.extension.notification.Subscription;
-import run.halo.app.extension.Metadata;
 import run.halo.app.extension.ReactiveExtensionClient;
-import run.halo.app.infra.AnonymousUserConst;
 
 /**
  * Tests for {@link DefaultSubscriberEmailResolver}.
  *
  * @author guqing
- * @since 2.9.0
+ * @since 2.10.0
  */
 @ExtendWith(MockitoExtension.class)
 class DefaultSubscriberEmailResolverTest {
 
     @Mock
-    private ReactiveExtensionClient client;
+    ReactiveExtensionClient client;
 
     @InjectMocks
-    DefaultSubscriberEmailResolver subscriberEmailResolver;
+    DefaultSubscriberEmailResolver resolver;
 
     @Test
-    void testResolve() {
-        var subscriber = new Subscription.Subscriber();
-        subscriber.setName(AnonymousUserConst.PRINCIPAL + "#test@example.com");
-        subscriberEmailResolver
-                .resolve(subscriber)
-                .as(StepVerifier::create)
-                .expectNext("test@example.com")
+    void resolvesAnonymousEmailDirectly() {
+        var identity = UserIdentity.anonymousWithEmail("guest@example.com");
+        StepVerifier.create(resolver.resolve(identity))
+                .expectNext("guest@example.com")
+                .verifyComplete();
+    }
+
+    @Test
+    void resolvesVerifiedUserEmailOnly() {
+        var verifiedUser = new User();
+        verifiedUser.setSpec(new User.UserSpec());
+        verifiedUser.getSpec().setEmail("alice@example.com");
+        verifiedUser.getSpec().setEmailVerified(true);
+
+        var unverifiedUser = new User();
+        unverifiedUser.setSpec(new User.UserSpec());
+        unverifiedUser.getSpec().setEmail("bob@example.com");
+        unverifiedUser.getSpec().setEmailVerified(false);
+
+        when(client.fetch(User.class, "alice")).thenReturn(Mono.just(verifiedUser));
+        when(client.fetch(User.class, "bob")).thenReturn(Mono.just(unverifiedUser));
+
+        StepVerifier.create(resolver.resolve(UserIdentity.of("alice")))
+                .expectNext("alice@example.com")
                 .verifyComplete();
 
-        subscriber.setName(AnonymousUserConst.PRINCIPAL + "#");
-        subscriberEmailResolver
-                .resolve(subscriber)
-                .as(StepVerifier::create)
-                .verifyErrorMessage("The subscriber does not have an email");
-
-        var user = new User();
-        user.setMetadata(new Metadata());
-        user.getMetadata().setName("fake-user");
-        user.setSpec(new User.UserSpec());
-        user.getSpec().setEmail("test@halo.run");
-        user.getSpec().setEmailVerified(false);
-        when(client.fetch(eq(User.class), eq("fake-user"))).thenReturn(Mono.just(user));
-
-        subscriber.setName("fake-user");
-        subscriberEmailResolver.resolve(subscriber).as(StepVerifier::create).verifyComplete();
-
-        user.getSpec().setEmailVerified(true);
-        when(client.fetch(eq(User.class), eq("fake-user"))).thenReturn(Mono.just(user));
-
-        subscriber.setName("fake-user");
-        subscriberEmailResolver
-                .resolve(subscriber)
-                .as(StepVerifier::create)
-                .expectNext("test@halo.run")
-                .verifyComplete();
+        StepVerifier.create(resolver.resolve(UserIdentity.of("bob"))).verifyComplete();
     }
 }

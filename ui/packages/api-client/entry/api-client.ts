@@ -31,9 +31,10 @@ import {
   MetricsV1alpha1PublicApi,
   MigrationV1alpha1ConsoleApi,
   NotificationTemplateV1alpha1Api,
-  NotificationV1alpha1Api,
   NotificationV1alpha1PublicApi,
   NotificationV1alpha1UcApi,
+  NotificationV1beta1PublicApi,
+  NotificationV1beta1UcApi,
   NotifierDescriptorV1alpha1Api,
   NotifierV1alpha1ConsoleApi,
   PersonalAccessTokenV1alpha1Api,
@@ -48,7 +49,6 @@ import {
   PostV1alpha1PublicApi,
   PostV1alpha1UcApi,
   ReasonTypeV1alpha1Api,
-  ReasonV1alpha1Api,
   ReplyV1alpha1Api,
   ReplyV1alpha1ConsoleApi,
   ReverseProxyV1alpha1Api,
@@ -61,7 +61,6 @@ import {
   SinglePageV1alpha1PublicApi,
   SnapshotV1alpha1Api,
   SnapshotV1alpha1UcApi,
-  SubscriptionV1alpha1Api,
   SystemConfigV1alpha1ConsoleApi,
   SystemV1alpha1ConsoleApi,
   SystemV1alpha1PublicApi,
@@ -207,11 +206,6 @@ function createCoreApiClient(axiosInstance: AxiosInstance) {
 
     // notification.halo.run
     notification: {
-      notification: new NotificationV1alpha1Api(
-        undefined,
-        baseURL,
-        axiosInstance
-      ),
       notificationTemplate: new NotificationTemplateV1alpha1Api(
         undefined,
         baseURL,
@@ -222,13 +216,7 @@ function createCoreApiClient(axiosInstance: AxiosInstance) {
         baseURL,
         axiosInstance
       ),
-      reason: new ReasonV1alpha1Api(undefined, baseURL, axiosInstance),
       reasonType: new ReasonTypeV1alpha1Api(undefined, baseURL, axiosInstance),
-      subscription: new SubscriptionV1alpha1Api(
-        undefined,
-        baseURL,
-        axiosInstance
-      ),
     },
 
     // migration.halo.run
@@ -406,6 +394,11 @@ function createUcApiClient(axiosInstance: AxiosInstance) {
         baseURL,
         axiosInstance
       ),
+      notificationV1beta1: new NotificationV1beta1UcApi(
+        undefined,
+        baseURL,
+        axiosInstance
+      ),
     },
     user: {
       preference: new UserPreferenceV1alpha1UcApi(
@@ -482,6 +475,11 @@ function createPublicApiClient(axiosInstance: AxiosInstance) {
       metrics: new MetricsV1alpha1PublicApi(undefined, baseURL, axiosInstance),
     },
     notification: new NotificationV1alpha1PublicApi(
+      undefined,
+      baseURL,
+      axiosInstance
+    ),
+    notificationV1beta1: new NotificationV1beta1PublicApi(
       undefined,
       baseURL,
       axiosInstance

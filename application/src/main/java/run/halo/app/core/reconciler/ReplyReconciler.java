@@ -8,7 +8,6 @@ import java.util.Set;
 import lombok.AllArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
-import run.halo.app.content.comment.ReplyNotificationSubscriptionHelper;
 import run.halo.app.core.extension.content.Reply;
 import run.halo.app.event.post.ReplyApprovedEvent;
 import run.halo.app.event.post.ReplyChangedEvent;
@@ -45,8 +44,6 @@ public class ReplyReconciler implements Reconciler<Reconciler.Request> {
     private final ExtensionClient client;
     private final ApplicationEventPublisher eventPublisher;
 
-    private final ReplyNotificationSubscriptionHelper replyNotificationSubscriptionHelper;
-
     @Override
     public Result reconcile(Request request) {
         client.fetch(Reply.class, request.name()).ifPresent(reply -> {
@@ -55,9 +52,6 @@ public class ReplyReconciler implements Reconciler<Reconciler.Request> {
                 return;
             }
             var isNew = addFinalizers(reply.getMetadata(), Set.of(FINALIZER_NAME));
-            if (isNew) {
-                replyNotificationSubscriptionHelper.subscribeNewReplyReasonForReply(reply);
-            }
             var notifyApproved = updateNotificationState(reply, isNew);
             if (isNew) {
                 client.update(reply);

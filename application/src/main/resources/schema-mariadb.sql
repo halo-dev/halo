@@ -6,3 +6,43 @@ CREATE
             version BIGINT,
             PRIMARY KEY(name)
         );
+
+CREATE
+    TABLE
+        IF NOT EXISTS notifications(
+            name VARCHAR(64) NOT NULL,
+            recipient VARCHAR(255) NOT NULL,
+            reason_type VARCHAR(255),
+            title VARCHAR(512) NOT NULL,
+            raw_content LONGTEXT,
+            html_content LONGTEXT,
+            unread BOOLEAN NOT NULL DEFAULT TRUE,
+            last_read_at DATETIME(6),
+            created_at DATETIME(6) NOT NULL,
+            PRIMARY KEY(name),
+            INDEX idx_notifications_recipient_unread_created(
+                recipient,
+                unread,
+                created_at
+            ),
+            INDEX idx_notifications_recipient_created(
+                recipient,
+                created_at
+            ),
+            INDEX idx_notifications_unread_created(
+                unread,
+                created_at
+            )
+        );
+
+CREATE
+    TABLE
+        IF NOT EXISTS notification_unsubscriptions(
+            recipient VARCHAR(255) NOT NULL,
+            reason_type VARCHAR(255) NOT NULL,
+            created_at DATETIME(6) NOT NULL,
+            PRIMARY KEY(
+                recipient,
+                reason_type
+            )
+        );
