@@ -33,6 +33,8 @@
   "core.impersonation.operations.exit.title": "退出切換",
   "core.impersonation.operations.exit.tooltip": "退出切換身分",
   "core.sidebar.operations.profile.tooltip": "個人中心",
+  "core.sidebar.operations.collapse.tooltip": "收合側邊欄",
+  "core.sidebar.operations.expand.tooltip": "展開側邊欄",
   "core.sidebar.operations.appearance.tooltip": "外觀",
   "core.sidebar.operations.appearance.light": "淺色",
   "core.sidebar.operations.appearance.dark": "深色",

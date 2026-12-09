@@ -33,6 +33,8 @@
   "core.impersonation.operations.exit.title": "Exit",
   "core.impersonation.operations.exit.tooltip": "Exit switched user",
   "core.sidebar.operations.profile.tooltip": "Profile",
+  "core.sidebar.operations.collapse.tooltip": "Collapse sidebar",
+  "core.sidebar.operations.expand.tooltip": "Expand sidebar",
   "core.sidebar.operations.appearance.tooltip": "Appearance",
   "core.sidebar.operations.appearance.light": "Light",
   "core.sidebar.operations.appearance.dark": "Dark",
