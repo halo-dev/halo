@@ -378,7 +378,7 @@ if (import.meta.env.DEV) {
     @apply flex shrink-0 items-center;
 
     .badge-indicator {
-      @apply bg-surface-fill text-foreground-secondary text-[11px] font-medium;
+      @apply bg-surface-fill/40 text-foreground-secondary text-[11px] font-medium;
     }
   }
 
