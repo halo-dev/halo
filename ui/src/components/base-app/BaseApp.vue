@@ -109,6 +109,10 @@ body,
   height: var(--ui-scrollbar-size, 10px);
 }
 
+html.has-classic-scrollbars {
+  scrollbar-gutter: stable;
+}
+
 :where(
   html.has-classic-scrollbars,
   html.has-classic-scrollbars *
