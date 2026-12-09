@@ -9,12 +9,16 @@ import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import javax.crypto.Cipher;
-import javax.crypto.CipherInputStream;
 import javax.crypto.CipherOutputStream;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
+import org.bouncycastle.crypto.engines.AESEngine;
+import org.bouncycastle.crypto.io.CipherInputStream;
+import org.bouncycastle.crypto.modes.GCMBlockCipher;
+import org.bouncycastle.crypto.params.AEADParameters;
+import org.bouncycastle.crypto.params.KeyParameter;
 
 /**
  * AES-256-GCM encryption for backup packages.
@@ -88,7 +92,15 @@ final class BackupEncryption {
         buffer.get(salt);
         var iv = new byte[IV_LENGTH];
         buffer.get(iv);
-        var cipher = initCipher(Cipher.DECRYPT_MODE, password, header, salt, iv, iterations);
+        var keyBytes = deriveKey(password, salt, iterations);
+        // SunJCE's GCM implementation buffers the whole plaintext until the tag is verified, which can exhaust the heap
+        // when restoring large backups. BouncyCastle's lightweight API streams decrypted data instead.
+        var cipher = GCMBlockCipher.newInstance(AESEngine.newInstance());
+        try {
+            cipher.init(false, new AEADParameters(new KeyParameter(keyBytes), TAG_LENGTH_BITS, iv, header));
+        } finally {
+            Arrays.fill(keyBytes, (byte) 0);
+        }
         return new CipherInputStream(input, cipher);
     }
 
@@ -104,14 +116,7 @@ final class BackupEncryption {
     private static Cipher initCipher(int mode, String password, byte[] header, byte[] salt, byte[] iv, int iterations)
             throws IOException {
         try {
-            var factory = SecretKeyFactory.getInstance(KEY_DERIVATION_ALGORITHM);
-            var keySpec = new PBEKeySpec(password.toCharArray(), salt, iterations, KEY_LENGTH);
-            byte[] keyBytes;
-            try {
-                keyBytes = factory.generateSecret(keySpec).getEncoded();
-            } finally {
-                keySpec.clearPassword();
-            }
+            var keyBytes = deriveKey(password, salt, iterations);
             try {
                 var cipher = Cipher.getInstance("AES/GCM/NoPadding");
                 cipher.init(mode, new SecretKeySpec(keyBytes, "AES"), new GCMParameterSpec(TAG_LENGTH_BITS, iv));
@@ -122,6 +127,18 @@ final class BackupEncryption {
             }
         } catch (GeneralSecurityException e) {
             throw new IOException("Failed to initialize backup encryption.", e);
+        }
+    }
+
+    private static byte[] deriveKey(String password, byte[] salt, int iterations) throws IOException {
+        PBEKeySpec keySpec = new PBEKeySpec(password.toCharArray(), salt, iterations, KEY_LENGTH);
+        try {
+            var factory = SecretKeyFactory.getInstance(KEY_DERIVATION_ALGORITHM);
+            return factory.generateSecret(keySpec).getEncoded();
+        } catch (GeneralSecurityException e) {
+            throw new IOException("Failed to derive backup encryption key.", e);
+        } finally {
+            keySpec.clearPassword();
         }
     }
 
