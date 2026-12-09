@@ -1230,7 +1230,7 @@ function close() {
               :title="t('core.setting.ui_theme.editor.yaml.invalid')"
               :description="yamlError"
             />
-            <div class="border-border rounded-base overflow-hidden border">
+            <div class="ui-theme-yaml-editor">
               <FormKit
                 v-model="yamlText"
                 type="code"
@@ -1336,3 +1336,10 @@ function close() {
     </template>
   </VModal>
 </template>
+
+<style scoped>
+.ui-theme-yaml-editor :deep(.formkit-inner) {
+  width: 100%;
+  max-width: none;
+}
+</style>
