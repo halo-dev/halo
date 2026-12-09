@@ -1214,16 +1214,6 @@ function close() {
 
           <div v-else class="space-y-3">
             <VAlert
-              color="info"
-              :closable="false"
-              :title="t('core.setting.ui_theme.editor.yaml.title')"
-              :description="
-                isOverride
-                  ? t('core.setting.ui_theme.editor.yaml.override_help')
-                  : t('core.setting.ui_theme.editor.yaml.help')
-              "
-            />
-            <VAlert
               v-if="yamlError"
               color="danger"
               :closable="false"

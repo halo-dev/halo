@@ -97,6 +97,7 @@ function close() {
     :visible="visible"
     :title="t('core.theme_settings.title')"
     :width="720"
+    mount-to-body
     @update:visible="emit('update:visible', $event)"
   >
     <section v-if="themeStore.allowUserAppearance">
