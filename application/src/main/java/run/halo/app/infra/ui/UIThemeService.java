@@ -274,28 +274,38 @@ public class UIThemeService {
             var preferred = light ? preference.getLightTheme() : preference.getDarkTheme();
             if (StringUtils.isNotBlank(preferred)) {
                 var theme = themes.get(preferred);
-                if (theme != null && isUserSelectable(theme)) {
+                if (theme != null && isUserSelectable(theme) && supportsAppearance(theme, light)) {
                     return preferred;
                 }
             }
         }
         var configured = light ? config.getLightTheme() : config.getDarkTheme();
-        return resolveThemeName(configured, false, themes, DEFAULT_THEME);
+        return resolveThemeName(configured, false, themes, DEFAULT_THEME, light);
     }
 
     private static String resolveThemeName(
-            String candidate, boolean requireUserSelectable, Map<String, UITheme> themes, String fallback) {
+            String candidate,
+            boolean requireUserSelectable,
+            Map<String, UITheme> themes,
+            String fallback,
+            boolean light) {
         if (StringUtils.isNotBlank(candidate)) {
             var theme = themes.get(candidate);
-            if (theme != null && (!requireUserSelectable || isUserSelectable(theme))) {
+            if (theme != null
+                    && (!requireUserSelectable || isUserSelectable(theme))
+                    && supportsAppearance(theme, light)) {
                 return candidate;
             }
         }
         var fallbackTheme = themes.get(fallback);
-        if (fallbackTheme != null) {
+        if (fallbackTheme != null && supportsAppearance(fallbackTheme, light)) {
             return fallback;
         }
-        return themes.keySet().stream().findFirst().orElse(fallback);
+        return themes.values().stream()
+                .filter(theme -> supportsAppearance(theme, light))
+                .map(UIThemeService::themeName)
+                .findFirst()
+                .orElse(fallback);
     }
 
     private UIThemeBootstrap.UIThemeDescriptor toDescriptor(UITheme theme, boolean overridden, UITheme.Tokens tokens) {
@@ -310,9 +320,18 @@ public class UIThemeService {
                 spec == null ? themeName(theme) : spec.getDisplayName(),
                 Boolean.parseBoolean(labels.get(UITheme.BUILTIN_LABEL)),
                 spec == null || !Boolean.FALSE.equals(spec.getUserSelectable()),
+                spec == null || spec.getAppearance() == null ? UITheme.Appearance.BOTH : spec.getAppearance(),
                 labels.get(PLUGIN_NAME_LABEL_NAME),
                 overridden,
                 sanitizedTokens);
+    }
+
+    private static boolean supportsAppearance(UITheme theme, boolean light) {
+        var appearance = theme.getSpec() == null ? null : theme.getSpec().getAppearance();
+        if (appearance == null || appearance == UITheme.Appearance.BOTH) {
+            return true;
+        }
+        return light ? appearance == UITheme.Appearance.LIGHT : appearance == UITheme.Appearance.DARK;
     }
 
     private static boolean isUserSelectable(UITheme theme) {

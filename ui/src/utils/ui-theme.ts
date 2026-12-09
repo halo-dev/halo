@@ -8,6 +8,7 @@ import type {
 
 export type Appearance = "light" | "dark";
 export type AppearanceMode = "auto" | Appearance;
+export type UIThemeAppearance = Appearance | "both";
 export type UISurface = "console" | "uc";
 export type UIThemeTokenMode = "shared" | "light" | "dark";
 
@@ -23,6 +24,22 @@ export function getThemePluginName(theme: UITheme) {
 
 export function getThemeDisplayName(theme: UITheme) {
   return theme.spec?.displayName || theme.metadata.name || DEFAULT_UI_THEME;
+}
+
+export function getThemeAppearance(theme: {
+  appearance?: string;
+  spec?: { appearance?: string };
+}): UIThemeAppearance {
+  const appearance = theme.appearance ?? theme.spec?.appearance;
+  return appearance === "light" || appearance === "dark" ? appearance : "both";
+}
+
+export function supportsAppearance(
+  theme: { appearance?: string; spec?: { appearance?: string } },
+  appearance: Appearance
+) {
+  const themeAppearance = getThemeAppearance(theme);
+  return themeAppearance === "both" || themeAppearance === appearance;
 }
 
 export function getSurfaceSettings(
@@ -45,7 +62,8 @@ export function isAppearance(value: unknown): value is Appearance {
 export function findTheme(
   themes: UIThemeDescriptor[],
   name: string | undefined,
-  requireSelectable = false
+  requireSelectable = false,
+  appearance?: Appearance
 ) {
   if (!name) {
     return undefined;
@@ -53,23 +71,25 @@ export function findTheme(
   return themes.find(
     (theme) =>
       theme.name === name &&
-      (!requireSelectable || theme.userSelectable !== false)
+      (!requireSelectable || theme.userSelectable !== false) &&
+      (!appearance || supportsAppearance(theme, appearance))
   );
 }
 
 export function resolveThemeName(
   themes: UIThemeDescriptor[],
-  candidates: (string | undefined)[]
+  candidates: (string | undefined)[],
+  appearance?: Appearance
 ): string {
   for (const candidate of candidates) {
-    if (candidate && findTheme(themes, candidate)) {
+    if (candidate && findTheme(themes, candidate, false, appearance)) {
       return candidate;
     }
   }
   return (
-    findTheme(themes, DEFAULT_UI_THEME)?.name ??
-    themes[0]?.name ??
-    candidates.find((candidate) => !!candidate) ??
+    findTheme(themes, DEFAULT_UI_THEME, false, appearance)?.name ??
+    themes.find((theme) => !appearance || supportsAppearance(theme, appearance))
+      ?.name ??
     DEFAULT_UI_THEME
   );
 }

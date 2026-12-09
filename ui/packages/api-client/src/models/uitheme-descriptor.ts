@@ -18,6 +18,7 @@
  * A selectable theme entry exposed to the administration UI.
  */
 export interface UIThemeDescriptor {
+    'appearance'?: UIThemeDescriptorAppearanceEnum;
     'builtin'?: boolean;
     'displayName'?: string;
     'name'?: string;
@@ -26,4 +27,13 @@ export interface UIThemeDescriptor {
     'tokens'?: { [key: string]: { [key: string]: string; }; };
     'userSelectable'?: boolean;
 }
+
+export const UIThemeDescriptorAppearanceEnum = {
+    Light: 'light',
+    Dark: 'dark',
+    Both: 'both',
+} as const;
+
+export type UIThemeDescriptorAppearanceEnum = typeof UIThemeDescriptorAppearanceEnum[keyof typeof UIThemeDescriptorAppearanceEnum];
+
 

@@ -3899,6 +3899,14 @@
         "type": "object",
         "description": "A selectable theme entry exposed to the administration UI.",
         "properties": {
+          "appearance": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "both"
+            ]
+          },
           "builtin": {
             "type": "boolean"
           },

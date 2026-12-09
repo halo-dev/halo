@@ -1,6 +1,7 @@
 package run.halo.app.infra.ui;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -251,6 +252,56 @@ class UIThemeServiceTest {
     }
 
     @Test
+    void resolvesThemesThatMatchTheRequestedAppearance() {
+        var config = settings(
+                surface("auto", "light-only", "dark-only", true, true),
+                surface("auto", "default", "default", true, true));
+        var defaultTheme = theme("default", "Default", true, true);
+        var lightOnly = withAppearance(theme("light-only", "Light only", false, true), UITheme.Appearance.LIGHT);
+        var darkOnly = withAppearance(theme("dark-only", "Dark only", false, true), UITheme.Appearance.DARK);
+        when(systemConfigFetcher.fetch("uiTheme", SystemSetting.UIThemeSettings.class))
+                .thenReturn(Mono.just(config));
+        when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
+                .thenReturn(Flux.just(darkOnly, defaultTheme, lightOnly));
+
+        var bootstrap = service.getBootstrap("console", null).block();
+
+        assertThat(bootstrap).isNotNull();
+        assertThat(bootstrap.lightTheme()).isEqualTo("light-only");
+        assertThat(bootstrap.darkTheme()).isEqualTo("dark-only");
+        assertThat(bootstrap.themes())
+                .extracting(UIThemeBootstrap.UIThemeDescriptor::name, UIThemeBootstrap.UIThemeDescriptor::appearance)
+                .containsExactlyInAnyOrder(
+                        tuple("default", UITheme.Appearance.BOTH),
+                        tuple("dark-only", UITheme.Appearance.DARK),
+                        tuple("light-only", UITheme.Appearance.LIGHT));
+    }
+
+    @Test
+    void fallsBackWhenConfiguredOrPreferredThemesDoNotMatchTheAppearance() {
+        var config = settings(
+                surface("light", "dark-only", "light-only", true, true),
+                surface("auto", "default", "default", true, true));
+        var preference = settings(
+                surface("light", "dark-only", "light-only", true, true),
+                surface("auto", "default", "default", true, true));
+        var defaultTheme = theme("default", "Default", true, true);
+        var lightOnly = withAppearance(theme("light-only", "Light only", false, true), UITheme.Appearance.LIGHT);
+        var darkOnly = withAppearance(theme("dark-only", "Dark only", false, true), UITheme.Appearance.DARK);
+        when(systemConfigFetcher.fetch("uiTheme", SystemSetting.UIThemeSettings.class))
+                .thenReturn(Mono.just(config));
+        when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
+                .thenReturn(Flux.just(defaultTheme, lightOnly, darkOnly));
+        when(client.fetch(ConfigMap.class, "user-preferences-alice")).thenReturn(Mono.just(preference(preference)));
+
+        var bootstrap = service.getBootstrap("console", "alice").block();
+
+        assertThat(bootstrap).isNotNull();
+        assertThat(bootstrap.lightTheme()).isEqualTo("default");
+        assertThat(bootstrap.darkTheme()).isEqualTo("default");
+    }
+
+    @Test
     void filtersUnsafeTokens() {
         var tokens = new LinkedHashMap<String, String>();
         tokens.put("--ui-color-primary", " red ");
@@ -351,6 +402,11 @@ class UIThemeServiceTest {
 
     private static UITheme withDisplayName(UITheme theme, String displayName) {
         theme.getSpec().setDisplayName(displayName);
+        return theme;
+    }
+
+    private static UITheme withAppearance(UITheme theme, UITheme.Appearance appearance) {
+        theme.getSpec().setAppearance(appearance);
         return theme;
     }
 

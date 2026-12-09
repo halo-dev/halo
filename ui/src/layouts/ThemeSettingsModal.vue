@@ -83,6 +83,10 @@ function sourceLabel(theme: UIThemeDescriptor) {
   return t("core.setting.ui_theme.source.custom");
 }
 
+function themesFor(appearance: Appearance) {
+  return themeStore.selectableThemesFor(appearance);
+}
+
 function close() {
   emit("update:visible", false);
 }
@@ -222,7 +226,7 @@ function close() {
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <button
-              v-for="theme in themeStore.selectableThemes"
+              v-for="theme in themesFor(column.appearance)"
               :key="theme.name"
               type="button"
               class="rounded-base bg-surface border-border p-1 text-left transition-colors"
@@ -262,7 +266,7 @@ function close() {
             </button>
           </div>
           <p
-            v-if="!themeStore.selectableThemes.length"
+            v-if="!themesFor(column.appearance).length"
             class="text-foreground-muted py-8 text-center text-xs"
           >
             {{ t("core.theme_settings.theme.empty") }}

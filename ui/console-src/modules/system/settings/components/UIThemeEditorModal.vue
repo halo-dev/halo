@@ -24,10 +24,12 @@ import UIThemePreview from "@/components/UIThemePreview.vue";
 import {
   countTokens,
   diffThemeTokenGroups,
+  getThemeAppearance,
   getThemeDisplayName,
   isSafeToken,
   mergeThemeTokenGroups,
   mergeThemeTokens,
+  type UIThemeAppearance,
   type UIThemeTokenMode,
 } from "@/utils/ui-theme";
 import {
@@ -83,6 +85,7 @@ const draft = reactive({
   displayName: "",
   userSelectable: true,
   baseName: "",
+  appearance: "both" as UIThemeAppearance,
 });
 
 const values = reactive<Record<UIThemeTokenMode, Record<string, string>>>({
@@ -131,20 +134,49 @@ const baseOptions = computed(() => [
   })),
 ]);
 
-const tokenModeOptions = computed(() => [
+const activeModes = computed<UIThemeTokenMode[]>(() => {
+  if (draft.appearance === "light") {
+    return ["shared", "light"];
+  }
+  if (draft.appearance === "dark") {
+    return ["shared", "dark"];
+  }
+  return ["shared", "light", "dark"];
+});
+
+const appearanceOptions = computed(() => [
   {
-    id: "shared",
-    label: t("core.setting.ui_theme.editor.tokens.shared"),
+    label: t("core.setting.ui_theme.editor.fields.appearance.both"),
+    value: "both",
   },
   {
-    id: "light",
-    label: t("core.setting.ui_theme.editor.tokens.light"),
+    label: t("core.setting.ui_theme.editor.fields.appearance.light"),
+    value: "light",
   },
   {
-    id: "dark",
-    label: t("core.setting.ui_theme.editor.tokens.dark"),
+    label: t("core.setting.ui_theme.editor.fields.appearance.dark"),
+    value: "dark",
   },
 ]);
+
+const tokenModeOptions = computed(() =>
+  [
+    {
+      id: "shared",
+      label: t("core.setting.ui_theme.editor.tokens.shared"),
+    },
+    {
+      id: "light",
+      label: t("core.setting.ui_theme.editor.tokens.light"),
+    },
+    {
+      id: "dark",
+      label: t("core.setting.ui_theme.editor.tokens.dark"),
+    },
+  ].filter((option) =>
+    activeModes.value.includes(option.id as UIThemeTokenMode)
+  )
+);
 
 const fallbackEntry = computed(
   () =>
@@ -214,6 +246,14 @@ function resetDraft() {
     (isClone.value || isEdit.value
       ? entry?.theme.spec?.userSelectable
       : true) !== false;
+  draft.appearance =
+    isClone.value || isEdit.value || isOverride.value
+      ? getThemeAppearance(entry?.theme ?? {})
+      : getThemeAppearance(
+          props.entries.find(
+            (item) => item.theme.metadata.name === draft.baseName
+          )?.theme ?? {}
+        );
 
   if (isClone.value) {
     draft.name = `${entry?.theme.metadata.name}-copy`;
@@ -242,11 +282,21 @@ watch(
   { immediate: true }
 );
 
+watch(
+  () => draft.appearance,
+  () => {
+    if (!activeModes.value.includes(tokenMode.value)) {
+      tokenMode.value = "shared";
+    }
+  }
+);
+
 function handleBaseChange(value: string | undefined) {
   const themeName = value ?? "";
   const base = props.entries.find(
     (entry) => entry.theme.metadata.name === themeName
   );
+  draft.appearance = getThemeAppearance(base?.theme ?? {});
   initialTokens.value = base?.tokens;
   originalTokens.value = base?.tokens;
   resetValueState(base?.tokens);
@@ -343,7 +393,7 @@ function collectTokens() {
       .map((definition) => definition.token)
   );
 
-  for (const mode of MODES) {
+  for (const mode of activeModes.value) {
     for (const definition of catalogTokens(mode)) {
       const value = (values[mode][definition.token] ?? "").trim();
       if (!value) {
@@ -402,7 +452,7 @@ function collectTokens() {
 
 const changedCount = computed(() => {
   let count = 0;
-  for (const mode of MODES) {
+  for (const mode of activeModes.value) {
     for (const definition of catalogTokens(mode)) {
       if (isChanged(mode, definition.token)) {
         count += 1;
@@ -430,7 +480,7 @@ const draftTokenGroups = computed<Tokens>(() => {
       light: {},
       dark: {},
     };
-    for (const mode of MODES) {
+    for (const mode of activeModes.value) {
       for (const definition of catalogTokens(mode)) {
         const value = (values[mode][definition.token] ?? "").trim();
         if (value && isSafeToken(definition.token, value)) {
@@ -597,6 +647,7 @@ async function saveTheme(tokens: Tokens) {
   theme.spec = {
     ...theme.spec,
     displayName: draft.displayName.trim(),
+    appearance: draft.appearance,
     formatVersion: theme.spec?.formatVersion ?? 1,
     userSelectable: draft.userSelectable,
     tokens,
@@ -788,7 +839,15 @@ function close() {
               "
               validation="required|length:1,100"
             />
-            <div class="flex items-center">
+            <FormKit
+              v-model="draft.appearance"
+              type="select"
+              name="appearance"
+              :label="t('core.setting.ui_theme.editor.fields.appearance.label')"
+              :help="t('core.setting.ui_theme.editor.fields.appearance.help')"
+              :options="appearanceOptions"
+            />
+            <div class="flex items-center sm:col-span-2">
               <VSwitch
                 v-model="draft.userSelectable"
                 :label="
@@ -1001,15 +1060,23 @@ function close() {
               {{ t("core.setting.ui_theme.editor.preview.title") }}
             </h3>
             <p class="text-foreground-muted mt-1 text-xs">
-              {{ t("core.setting.ui_theme.editor.preview.help") }}
+              {{
+                draft.appearance === "light"
+                  ? t("core.setting.ui_theme.editor.preview.help_light_only")
+                  : draft.appearance === "dark"
+                    ? t("core.setting.ui_theme.editor.preview.help_dark_only")
+                    : t("core.setting.ui_theme.editor.preview.help")
+              }}
             </p>
           </div>
           <UIThemePreview
+            v-if="activeModes.includes('light')"
             :tokens="previewTokens('light')"
             appearance="light"
             :label="t('core.setting.ui_theme.light_preview')"
           />
           <UIThemePreview
+            v-if="activeModes.includes('dark')"
             :tokens="previewTokens('dark')"
             appearance="dark"
             :label="t('core.setting.ui_theme.dark_preview')"

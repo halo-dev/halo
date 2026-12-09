@@ -59,6 +59,7 @@ function descriptor(
     displayName: name,
     builtin: false,
     userSelectable: true,
+    appearance: "both",
     tokens: {
       shared: { "--ui-radius": "6px" },
       light: { "--ui-color-background": `${name}-light` },
@@ -269,6 +270,55 @@ describe("useThemeStore", () => {
 
     expect(store.lightTheme).toBe("default");
     expect(store.activeTheme).toBe("default");
+  });
+
+  it("only offers themes that support the requested appearance", async () => {
+    const store = await initialize(
+      bootstrap({
+        config: {
+          console: surface({ lightTheme: "default", darkTheme: "default" }),
+          uc: surface(),
+        },
+        themes: [
+          descriptor("default", { builtin: true }),
+          descriptor("light-only", { appearance: "light" }),
+          descriptor("dark-only", { appearance: "dark" }),
+        ],
+      })
+    );
+
+    expect(
+      store.selectableThemesFor("light").map((theme) => theme.name)
+    ).toEqual(["default", "light-only"]);
+    expect(
+      store.selectableThemesFor("dark").map((theme) => theme.name)
+    ).toEqual(["default", "dark-only"]);
+
+    store.setAppearanceTheme("lightTheme", "dark-only");
+    expect(store.lightTheme).toBe("default");
+
+    store.setAppearanceTheme("lightTheme", "light-only");
+    expect(store.lightTheme).toBe("light-only");
+  });
+
+  it("falls back when a preferred theme does not support the appearance", async () => {
+    const store = await initialize(
+      bootstrap({
+        config: {
+          console: surface({ lightTheme: "default", darkTheme: "default" }),
+          uc: surface(),
+        },
+        preference: {
+          console: surface({ lightTheme: "dark-only" }),
+        },
+        themes: [
+          descriptor("default", { builtin: true }),
+          descriptor("dark-only", { appearance: "dark" }),
+        ],
+      })
+    );
+
+    expect(store.lightTheme).toBe("default");
   });
 
   it("persists appearance changes in the user preference group", async () => {

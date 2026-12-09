@@ -2,6 +2,8 @@ package run.halo.app.core.extension;
 
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -41,6 +43,9 @@ public class UITheme extends AbstractExtension {
         /** Whether the theme can be selected by users when customization is enabled. Defaults to true when absent. */
         private Boolean userSelectable;
 
+        /** The appearance this theme supports. Defaults to both when absent. */
+        private Appearance appearance = Appearance.BOTH;
+
         private Integer formatVersion = 1;
 
         @Schema(requiredMode = REQUIRED)
@@ -55,6 +60,25 @@ public class UITheme extends AbstractExtension {
         private Map<String, String> light = new LinkedHashMap<>();
 
         private Map<String, String> dark = new LinkedHashMap<>();
+    }
+
+    /** The UI appearance a theme is designed for. */
+    public enum Appearance {
+        LIGHT("light"),
+        DARK("dark"),
+        BOTH("both");
+
+        private final String value;
+
+        @JsonCreator
+        Appearance(String value) {
+            this.value = value;
+        }
+
+        @JsonValue
+        public String getValue() {
+            return value;
+        }
     }
 
     @Data

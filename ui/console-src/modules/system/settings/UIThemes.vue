@@ -24,6 +24,7 @@ import UIThemePreview from "@/components/UIThemePreview.vue";
 import { useThemeStore } from "@/stores/theme";
 import {
   countTokens,
+  getThemeAppearance,
   getThemeDisplayName,
   getThemePluginName,
   isBuiltinTheme,
@@ -72,6 +73,25 @@ function lightTokens(entry: UIThemeEntry) {
 
 function darkTokens(entry: UIThemeEntry) {
   return mergeThemeTokens({ tokens: entry.tokens }, "dark");
+}
+
+function supportsLight(entry: UIThemeEntry) {
+  return getThemeAppearance(entry.theme) !== "dark";
+}
+
+function supportsDark(entry: UIThemeEntry) {
+  return getThemeAppearance(entry.theme) !== "light";
+}
+
+function appearanceLabel(entry: UIThemeEntry) {
+  const appearance = getThemeAppearance(entry.theme);
+  if (appearance === "light") {
+    return t("core.setting.ui_theme.appearance_light_only");
+  }
+  if (appearance === "dark") {
+    return t("core.setting.ui_theme.appearance_dark_only");
+  }
+  return "";
 }
 
 function overrideCount(entry: UIThemeEntry) {
@@ -244,15 +264,20 @@ function handleThemesSaved() {
           >
             {{ $t("core.setting.ui_theme.admin_only") }}
           </VTag>
+          <VTag v-if="appearanceLabel(entry)" variant="outline">
+            {{ appearanceLabel(entry) }}
+          </VTag>
         </template>
 
         <div class="grid gap-3 sm:grid-cols-2">
           <UIThemePreview
+            v-if="supportsLight(entry)"
             :tokens="lightTokens(entry)"
             appearance="light"
             :label="$t('core.setting.ui_theme.light_preview')"
           />
           <UIThemePreview
+            v-if="supportsDark(entry)"
             :tokens="darkTokens(entry)"
             appearance="dark"
             :label="$t('core.setting.ui_theme.dark_preview')"

@@ -25429,6 +25429,14 @@
         "type": "object",
         "description": "A selectable theme entry exposed to the administration UI.",
         "properties": {
+          "appearance": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "both"
+            ]
+          },
           "builtin": {
             "type": "boolean"
           },
@@ -25625,6 +25633,15 @@
       "UIThemeSpec": {
         "type": "object",
         "properties": {
+          "appearance": {
+            "type": "string",
+            "description": "The appearance this theme supports. Defaults to both when absent.",
+            "enum": [
+              "light",
+              "dark",
+              "both"
+            ]
+          },
           "author": {
             "$ref": "#/components/schemas/Author"
           },

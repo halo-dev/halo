@@ -15,6 +15,7 @@ import {
   mergeThemeTokens,
   normalizeAppearanceMode,
   resolveThemeName,
+  supportsAppearance,
   type Appearance,
   type AppearanceMode,
   type UISurface,
@@ -81,6 +82,11 @@ export const useThemeStore = defineStore("theme", () => {
   const selectableThemes = computed(() =>
     themes.value.filter((theme) => theme.userSelectable !== false)
   );
+  function selectableThemesFor(appearance: Appearance) {
+    return selectableThemes.value.filter((theme) =>
+      supportsAppearance(theme, appearance)
+    );
+  }
   const config = computed<UIThemeSettings>(() => bootstrap.value?.config ?? {});
   const configSurface = computed<Surface>(
     () => getSurfaceSettings(config.value, surface.value) ?? {}
@@ -110,17 +116,18 @@ export const useThemeStore = defineStore("theme", () => {
   );
 
   function resolveSurfaceTheme(kind: "lightTheme" | "darkTheme") {
+    const appearance = kind === "darkTheme" ? "dark" : "light";
     if (allowUserTheme.value) {
       const preferred = preferenceSurface.value?.[kind];
-      if (preferred && findTheme(themes.value, preferred, true)) {
+      if (preferred && findTheme(themes.value, preferred, true, appearance)) {
         return preferred;
       }
     }
     const configured = configSurface.value[kind];
-    if (configured && findTheme(themes.value, configured)) {
+    if (configured && findTheme(themes.value, configured, false, appearance)) {
       return configured;
     }
-    return resolveThemeName(themes.value, [configured]);
+    return resolveThemeName(themes.value, [configured], appearance);
   }
 
   function setupMediaListener() {
@@ -236,7 +243,11 @@ export const useThemeStore = defineStore("theme", () => {
   }
 
   function setAppearanceTheme(kind: "lightTheme" | "darkTheme", value: string) {
-    if (!allowUserTheme.value || !findTheme(themes.value, value, true)) {
+    const appearance = kind === "darkTheme" ? "dark" : "light";
+    if (
+      !allowUserTheme.value ||
+      !findTheme(themes.value, value, true, appearance)
+    ) {
       return;
     }
     updateSurfacePreference({ [kind]: value });
@@ -293,6 +304,7 @@ export const useThemeStore = defineStore("theme", () => {
     isDark,
     themes,
     selectableThemes,
+    selectableThemesFor,
     allowUserAppearance,
     allowUserTheme,
     config,

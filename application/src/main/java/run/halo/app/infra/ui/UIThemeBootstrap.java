@@ -2,6 +2,7 @@ package run.halo.app.infra.ui;
 
 import java.util.List;
 import java.util.Map;
+import run.halo.app.core.extension.UITheme;
 import run.halo.app.infra.SystemSetting;
 
 /**
@@ -29,6 +30,7 @@ public record UIThemeBootstrap(
             String displayName,
             boolean builtin,
             boolean userSelectable,
+            UITheme.Appearance appearance,
             String pluginName,
             boolean overridden,
             Map<String, Map<String, String>> tokens) {}

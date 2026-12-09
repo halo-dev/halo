@@ -21,6 +21,10 @@ import type { Author } from './author';
 import type { Tokens } from './tokens';
 
 export interface UIThemeSpec {
+    /**
+     * The appearance this theme supports. Defaults to both when absent.
+     */
+    'appearance'?: UIThemeSpecAppearanceEnum;
     'author'?: Author;
     'displayName': string;
     'formatVersion'?: number;
@@ -30,4 +34,13 @@ export interface UIThemeSpec {
      */
     'userSelectable'?: boolean;
 }
+
+export const UIThemeSpecAppearanceEnum = {
+    Light: 'light',
+    Dark: 'dark',
+    Both: 'both',
+} as const;
+
+export type UIThemeSpecAppearanceEnum = typeof UIThemeSpecAppearanceEnum[keyof typeof UIThemeSpecAppearanceEnum];
+
 

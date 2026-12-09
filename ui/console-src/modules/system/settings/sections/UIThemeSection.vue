@@ -22,6 +22,7 @@ import {
   getThemePluginName,
   isBuiltinTheme,
   mergeThemeTokens,
+  supportsAppearance,
   type Appearance,
   type AppearanceMode,
   type UISurface,
@@ -147,6 +148,12 @@ const pickerTitle = computed(() =>
   picker.kind === "darkTheme"
     ? t("core.setting.ui_theme.picker.dark_title")
     : t("core.setting.ui_theme.picker.light_title")
+);
+
+const pickerThemes = computed(() =>
+  themes.value.filter((entry) =>
+    supportsAppearance(entry.theme, pickerAppearance.value)
+  )
 );
 
 function openPicker(surface: UISurface, kind: "lightTheme" | "darkTheme") {
@@ -351,7 +358,7 @@ async function handleSave() {
 
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <button
-        v-for="entry in themes"
+        v-for="entry in pickerThemes"
         :key="entry.theme.metadata.name"
         type="button"
         class="rounded-base bg-surface border-border p-1 text-left transition-colors"
@@ -390,7 +397,7 @@ async function handleSave() {
     </div>
 
     <p
-      v-if="!themes.length"
+      v-if="!pickerThemes.length"
       class="text-foreground-muted py-10 text-center text-sm"
     >
       {{ t("core.setting.ui_theme.empty.title") }}
