@@ -8,6 +8,7 @@ import {
   IconPalette,
   IconRiPencilFill,
   Toast,
+  IconUpload,
   VButton,
   VCard,
   VEmpty,
@@ -19,6 +20,7 @@ import {
 import { useQueryClient } from "@tanstack/vue-query";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import RiDownload2Line from "~icons/ri/download-2-line";
 import RiFileCopyLine from "~icons/ri/file-copy-line";
 import UIThemePreview from "@/components/UIThemePreview.vue";
 import { useThemeStore } from "@/stores/theme";
@@ -38,6 +40,7 @@ import {
   useUIThemes,
   type UIThemeEntry,
 } from "./composables/use-ui-themes";
+import { parseUIThemeYaml, serializeUIThemeYaml } from "./ui-theme-yaml";
 
 type EditorMode = "create" | "clone" | "edit" | "override";
 
@@ -49,6 +52,8 @@ const { data, isLoading } = useUIThemes();
 const editorVisible = ref(false);
 const editorMode = ref<EditorMode>("create");
 const editingEntry = ref<UIThemeEntry>();
+const importInput = ref<HTMLInputElement>();
+const isImporting = ref(false);
 
 const entries = computed(() => data.value ?? []);
 
@@ -195,6 +200,115 @@ function handleThemesSaved() {
   markThemesStale();
   refreshActiveTheme();
 }
+
+function uniqueThemeName(name: string) {
+  const names = new Set(
+    entries.value.map((entry) => entry.theme.metadata.name)
+  );
+  if (!names.has(name)) {
+    return name;
+  }
+  let suffix = 1;
+  let candidate = `${name}-imported`;
+  while (names.has(candidate)) {
+    suffix += 1;
+    candidate = `${name}-imported-${suffix}`;
+  }
+  return candidate;
+}
+
+function triggerImport() {
+  importInput.value?.click();
+}
+
+async function handleImportFile(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) {
+    return;
+  }
+
+  isImporting.value = true;
+  try {
+    const result = parseUIThemeYaml(await file.text());
+    if (!result.ok) {
+      Dialog.warning({
+        title: t("core.setting.ui_theme.import_failed"),
+        description: t(result.messageKey, result.params ?? {}),
+      });
+      return;
+    }
+    if (!result.data.name) {
+      Dialog.warning({
+        title: t("core.setting.ui_theme.import_failed"),
+        description: t(
+          "core.setting.ui_theme.editor.yaml.errors.name_required"
+        ),
+      });
+      return;
+    }
+
+    const name = uniqueThemeName(result.data.name);
+    const { data: theme } = await coreApiClient.uiTheme.createUITheme({
+      uITheme: {
+        apiVersion: "ui.halo.run/v1alpha1",
+        kind: "UITheme",
+        metadata: {
+          name,
+        },
+        spec: {
+          displayName: result.data.displayName,
+          appearance: result.data.appearance,
+          formatVersion: 1,
+          userSelectable: result.data.userSelectable,
+          tokens: result.data.tokens,
+        },
+      },
+    });
+    updateThemeCache((items) => [
+      ...items,
+      {
+        theme,
+        tokens: mergeThemeTokenGroups(theme.spec?.tokens, undefined),
+      },
+    ]);
+    markThemesStale();
+    refreshActiveTheme();
+    Toast.success(t("core.setting.ui_theme.import_success", { name }));
+  } catch (error) {
+    console.error("Failed to import UI theme.", error);
+    Toast.error(t("core.common.toast.operation_failed"));
+  } finally {
+    isImporting.value = false;
+  }
+}
+
+function handleExport(entry: UIThemeEntry) {
+  try {
+    const content = serializeUIThemeYaml({
+      name: entry.theme.metadata.name,
+      displayName: getThemeDisplayName(entry.theme),
+      appearance: getThemeAppearance(entry.theme),
+      userSelectable: entry.theme.spec?.userSelectable !== false,
+      tokens: entry.tokens,
+    });
+    const url = URL.createObjectURL(
+      new Blob([content], { type: "application/yaml;charset=utf-8" })
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${entry.theme.metadata.name}.yaml`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    Toast.success(t("core.common.toast.download_success"));
+  } catch (error) {
+    console.error("Failed to export UI theme.", error);
+    Toast.error(t("core.common.toast.download_failed"));
+  }
+}
 </script>
 
 <template>
@@ -213,6 +327,24 @@ function handleThemesSaved() {
               <IconArrowLeft />
             </template>
             {{ $t("core.common.buttons.back") }}
+          </VButton>
+          <input
+            ref="importInput"
+            class="hidden"
+            type="file"
+            accept=".yaml,.yml,.json"
+            @change="handleImportFile"
+          />
+          <VButton
+            size="sm"
+            :loading="isImporting"
+            :disabled="isLoading"
+            @click="triggerImport"
+          >
+            <template #icon>
+              <IconUpload />
+            </template>
+            {{ $t("core.setting.ui_theme.import") }}
           </VButton>
           <VButton size="sm" color="primary" @click="openCreate">
             <template #icon>
@@ -322,18 +454,25 @@ function handleThemesSaved() {
                   </template>
                   {{ $t("core.common.buttons.edit") }}
                 </VButton>
-                <VButton
-                  size="sm"
-                  color="danger"
-                  variant="ghost"
-                  @click="handleDelete(entry)"
-                >
-                  <template #icon>
-                    <IconDeleteBin />
-                  </template>
-                  {{ $t("core.common.buttons.delete") }}
-                </VButton>
               </template>
+              <VButton size="sm" variant="ghost" @click="handleExport(entry)">
+                <template #icon>
+                  <RiDownload2Line />
+                </template>
+                {{ $t("core.setting.ui_theme.actions.export") }}
+              </VButton>
+              <VButton
+                v-if="isCustomTheme(entry)"
+                size="sm"
+                color="danger"
+                variant="ghost"
+                @click="handleDelete(entry)"
+              >
+                <template #icon>
+                  <IconDeleteBin />
+                </template>
+                {{ $t("core.common.buttons.delete") }}
+              </VButton>
             </div>
           </div>
         </template>
