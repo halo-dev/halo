@@ -18,7 +18,7 @@ import {
   VTabbar,
 } from "@halo-dev/components";
 import { useQueryClient } from "@tanstack/vue-query";
-import { computed, reactive, ref, toRaw, watch } from "vue";
+import { computed, nextTick, reactive, ref, toRaw, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import UIThemePreview from "@/components/UIThemePreview.vue";
 import {
@@ -38,8 +38,17 @@ import {
   type UIThemeEntry,
 } from "../composables/use-ui-themes";
 import { tokensForMode, UI_THEME_TOKEN_GROUPS } from "../ui-theme-tokens";
+import {
+  isValidThemeName,
+  parseUIThemeOverrideYaml,
+  parseUIThemeYaml,
+  serializeUIThemeOverrideYaml,
+  serializeUIThemeYaml,
+  type UIThemeYamlError,
+} from "../ui-theme-yaml";
 
 type EditorMode = "create" | "clone" | "edit" | "override";
+type EditorView = "form" | "yaml";
 
 interface CustomTokenRow {
   id: number;
@@ -78,6 +87,10 @@ const tokenMode = ref<UIThemeTokenMode>("shared");
 const search = ref("");
 const isSaving = ref(false);
 const closedGroups = ref<string[]>([]);
+const editorView = ref<EditorView>("form");
+const yamlText = ref("");
+const yamlError = ref("");
+let skipYamlApply = false;
 let nextCustomId = 1;
 
 const draft = reactive({
@@ -178,6 +191,17 @@ const tokenModeOptions = computed(() =>
   )
 );
 
+const editorViewOptions = computed(() => [
+  {
+    id: "form",
+    label: t("core.setting.ui_theme.editor.views.form"),
+  },
+  {
+    id: "yaml",
+    label: t("core.setting.ui_theme.editor.views.yaml"),
+  },
+]);
+
 const fallbackEntry = computed(
   () =>
     props.entries.find((entry) => entry.theme.metadata.name === "default") ??
@@ -270,6 +294,9 @@ function resetDraft() {
   tokenMode.value = "shared";
   search.value = "";
   closedGroups.value = [];
+  editorView.value = "form";
+  yamlText.value = "";
+  yamlError.value = "";
 }
 
 watch(
@@ -492,6 +519,97 @@ const draftTokenGroups = computed<Tokens>(() => {
   }
 });
 
+function serializeCurrentYaml() {
+  if (isOverride.value) {
+    return serializeUIThemeOverrideYaml(
+      diffThemeTokenGroups(originalTokens.value, draftTokenGroups.value)
+    );
+  }
+  return serializeUIThemeYaml({
+    name: draft.name,
+    displayName: draft.displayName,
+    appearance: draft.appearance,
+    userSelectable: draft.userSelectable,
+    tokens: draftTokenGroups.value,
+  });
+}
+
+function setYamlError(error: UIThemeYamlError) {
+  yamlError.value = t(error.messageKey, error.params ?? {});
+}
+
+function applyYaml(text = yamlText.value) {
+  if (isOverride.value) {
+    const result = parseUIThemeOverrideYaml(text);
+    if (!result.ok) {
+      setYamlError(result);
+      return false;
+    }
+    resetValueState(
+      mergeThemeTokenGroups(originalTokens.value, result.data.tokens)
+    );
+    yamlError.value = "";
+    return true;
+  }
+
+  const result = parseUIThemeYaml(text);
+  if (!result.ok) {
+    setYamlError(result);
+    return false;
+  }
+  if (isEdit.value && result.data.name && result.data.name !== draft.name) {
+    yamlError.value = t(
+      "core.setting.ui_theme.editor.yaml.errors.name_immutable"
+    );
+    return false;
+  }
+  if (!isEdit.value && result.data.name) {
+    draft.name = result.data.name;
+  }
+  draft.displayName = result.data.displayName;
+  draft.appearance = result.data.appearance;
+  draft.userSelectable = result.data.userSelectable;
+  resetValueState(result.data.tokens);
+  yamlError.value = "";
+  return true;
+}
+
+function switchEditorView(view: string | number) {
+  if (view !== "form" && view !== "yaml") {
+    return;
+  }
+  if (view === editorView.value) {
+    return;
+  }
+  if (view === "yaml") {
+    yamlText.value = serializeCurrentYaml();
+    skipYamlApply = true;
+    void nextTick(() => {
+      skipYamlApply = false;
+    });
+    yamlError.value = "";
+    editorView.value = "yaml";
+    return;
+  }
+  if (!applyYaml()) {
+    return;
+  }
+  editorView.value = "form";
+}
+
+function formatYaml() {
+  if (!applyYaml()) {
+    return;
+  }
+  yamlText.value = serializeCurrentYaml();
+}
+
+watch(yamlText, (value) => {
+  if (!skipYamlApply && editorView.value === "yaml") {
+    applyYaml(value);
+  }
+});
+
 function previewTokens(appearance: "light" | "dark") {
   const base = fallbackEntry.value?.tokens;
   const merged = mergeThemeTokenGroups(base, draftTokenGroups.value);
@@ -696,6 +814,24 @@ function updateThemeEntryCache(theme: UITheme, override?: UIThemeOverride) {
 async function handleSave() {
   isSaving.value = true;
   try {
+    if (editorView.value === "yaml" && !applyYaml()) {
+      throw new Error(
+        yamlError.value || t("core.setting.ui_theme.editor.yaml.invalid")
+      );
+    }
+    if (!isEdit.value && !isOverride.value) {
+      const name = draft.name.trim();
+      if (!name) {
+        throw new Error(
+          t("core.setting.ui_theme.editor.yaml.errors.name_required")
+        );
+      }
+      if (!isValidThemeName(name)) {
+        throw new Error(
+          t("core.setting.ui_theme.editor.yaml.errors.name_invalid")
+        );
+      }
+    }
     const tokens = collectTokens();
     let result: "saved" | "restored" | "unchanged" = "saved";
     if (isOverride.value) {
@@ -787,6 +923,15 @@ function close() {
     >
       <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div class="min-w-0">
+          <div class="mb-4">
+            <VTabbar
+              :active-id="editorView"
+              :items="editorViewOptions"
+              variant="outline"
+              @update:active-id="switchEditorView"
+            />
+          </div>
+
           <VAlert
             v-if="isOverride"
             class="mb-4"
@@ -801,255 +946,307 @@ function close() {
             "
           />
 
-          <div v-if="!isOverride" class="grid gap-4 sm:grid-cols-2">
-            <FormKit
-              v-model="draft.name"
-              type="text"
-              name="name"
-              :label="t('core.setting.ui_theme.editor.fields.name.label')"
-              :help="t('core.setting.ui_theme.editor.fields.name.help')"
-              :disabled="isEdit"
-              :validation="[
-                ['required'],
-                ['length', 1, 63],
-                ['matches', NAME_PATTERN],
-              ]"
-              :validation-messages="{
-                matches: t(
-                  'core.setting.ui_theme.editor.fields.name.validation'
-                ),
-              }"
-            />
-            <FormKit
-              v-if="isCreate || isClone"
-              v-model="draft.baseName"
-              type="select"
-              name="baseTheme"
-              :label="t('core.setting.ui_theme.editor.fields.base_theme.label')"
-              :help="t('core.setting.ui_theme.editor.fields.base_theme.help')"
-              :options="baseOptions"
-              @update:model-value="handleBaseChange"
-            />
-            <FormKit
-              v-model="draft.displayName"
-              type="text"
-              name="displayName"
-              :label="
-                t('core.setting.ui_theme.editor.fields.display_name.label')
-              "
-              validation="required|length:1,100"
-            />
-            <FormKit
-              v-model="draft.appearance"
-              type="select"
-              name="appearance"
-              :label="t('core.setting.ui_theme.editor.fields.appearance.label')"
-              :help="t('core.setting.ui_theme.editor.fields.appearance.help')"
-              :options="appearanceOptions"
-            />
-            <div class="flex items-center sm:col-span-2">
-              <VSwitch
-                v-model="draft.userSelectable"
+          <template v-if="editorView === 'form'">
+            <div v-if="!isOverride" class="grid gap-4 sm:grid-cols-2">
+              <FormKit
+                v-model="draft.name"
+                type="text"
+                name="name"
+                :label="t('core.setting.ui_theme.editor.fields.name.label')"
+                :help="t('core.setting.ui_theme.editor.fields.name.help')"
+                :disabled="isEdit"
+                :validation="[
+                  ['required'],
+                  ['length', 1, 63],
+                  ['matches', NAME_PATTERN],
+                ]"
+                :validation-messages="{
+                  matches: t(
+                    'core.setting.ui_theme.editor.fields.name.validation'
+                  ),
+                }"
+              />
+              <FormKit
+                v-if="isCreate || isClone"
+                v-model="draft.baseName"
+                type="select"
+                name="baseTheme"
                 :label="
-                  t('core.setting.ui_theme.editor.fields.user_selectable.label')
+                  t('core.setting.ui_theme.editor.fields.base_theme.label')
                 "
+                :help="t('core.setting.ui_theme.editor.fields.base_theme.help')"
+                :options="baseOptions"
+                @update:model-value="handleBaseChange"
               />
-            </div>
-          </div>
-
-          <div class="mt-5">
-            <div class="mb-2.5 flex items-center gap-2">
-              <h3 class="text-foreground text-sm font-medium">
-                {{ t("core.setting.ui_theme.editor.tokens.title") }}
-              </h3>
-              <span
-                class="bg-surface-muted text-foreground-muted rounded-full px-1.5 py-0.5 text-[10px]"
-              >
-                {{
-                  t("core.setting.ui_theme.editor.tokens.changed", {
-                    count: changedCount,
-                  })
-                }}
-              </span>
-              <span class="text-foreground-muted ml-auto text-xs">
-                {{ t("core.setting.ui_theme.editor.tokens.help") }}
-              </span>
-            </div>
-
-            <div class="mb-3 flex flex-wrap items-center gap-2">
-              <VTabbar
-                v-model:active-id="tokenMode"
-                :items="tokenModeOptions"
-                variant="outline"
+              <FormKit
+                v-model="draft.displayName"
+                type="text"
+                name="displayName"
+                :label="
+                  t('core.setting.ui_theme.editor.fields.display_name.label')
+                "
+                validation="required|length:1,100"
               />
-              <div class="ml-auto w-52">
-                <SearchInput
-                  v-model="search"
-                  sync
-                  :placeholder="t('core.setting.ui_theme.editor.tokens.search')"
+              <FormKit
+                v-model="draft.appearance"
+                type="select"
+                name="appearance"
+                :label="
+                  t('core.setting.ui_theme.editor.fields.appearance.label')
+                "
+                :help="t('core.setting.ui_theme.editor.fields.appearance.help')"
+                :options="appearanceOptions"
+              />
+              <div class="flex items-center sm:col-span-2">
+                <VSwitch
+                  v-model="draft.userSelectable"
+                  :label="
+                    t(
+                      'core.setting.ui_theme.editor.fields.user_selectable.label'
+                    )
+                  "
                 />
               </div>
             </div>
 
-            <div class="border-border rounded-base overflow-hidden border">
-              <div
-                v-for="group in groups"
-                :key="group.id"
-                class="border-border border-b last:border-b-0"
-              >
-                <button
-                  type="button"
-                  class="bg-surface-subtle/60 flex w-full items-center gap-2 px-3 py-2 text-left transition-colors"
-                  @click="toggleGroup(group.id)"
+            <div class="mt-5">
+              <div class="mb-2.5 flex items-center gap-2">
+                <h3 class="text-foreground text-sm font-medium">
+                  {{ t("core.setting.ui_theme.editor.tokens.title") }}
+                </h3>
+                <span
+                  class="bg-surface-muted text-foreground-muted rounded-full px-1.5 py-0.5 text-[10px]"
                 >
-                  <span class="text-foreground text-xs font-semibold">
-                    {{ t(group.labelKey) }}
-                  </span>
-                  <span class="text-foreground-subtle text-[10px]">
-                    {{ group.tokens.length }}
-                  </span>
-                  <span class="text-foreground-subtle ml-auto text-xs">
-                    {{ isGroupOpen(group.id) ? "−" : "+" }}
-                  </span>
-                </button>
-                <div v-if="isGroupOpen(group.id)" class="bg-surface">
-                  <div class="px-3 pb-2">
-                    <div
-                      v-for="definition in group.tokens"
-                      :key="definition.token"
-                      class="border-border/70 grid grid-cols-[minmax(0,1fr)_28px_minmax(0,1.15fr)_24px] items-center gap-2 border-b py-1.5 last:border-b-0"
-                    >
-                      <div class="min-w-0">
-                        <div class="text-foreground truncate text-xs">
-                          {{ t(definition.labelKey) }}
-                        </div>
-                        <code
-                          class="text-foreground-subtle block truncate text-[10px]"
-                        >
-                          {{ definition.token }}
-                        </code>
-                      </div>
-                      <VPopover
-                        v-if="definition.type === 'color'"
-                        :offset="4"
-                        content-class="!p-0"
-                      >
-                        <button
-                          type="button"
-                          class="border-border relative h-6 w-6 overflow-hidden rounded-sm border"
-                          :aria-label="t(definition.labelKey)"
-                          :title="
-                            t('core.setting.ui_theme.editor.tokens.pick_color')
-                          "
-                        >
-                          <span
-                            class="absolute inset-0"
-                            :style="[
-                              currentModeVariables,
-                              {
-                                backgroundColor: `var(${definition.token})`,
-                              },
-                            ]"
-                          />
-                        </button>
-                        <template #content>
-                          <Sketch
-                            :model-value="
-                              resolveColorToHex(
-                                currentModeVariables[definition.token] ?? '',
-                                currentModeVariables
-                              )
-                            "
-                            @update:model-value="
-                              handleColorChange(definition.token, $event)
-                            "
-                          />
-                        </template>
-                      </VPopover>
-                      <span v-else />
-                      <input
-                        v-model="values[tokenMode][definition.token]"
-                        type="text"
-                        class="bg-surface border-border text-foreground focus:border-primary h-7 rounded-sm border px-2 font-mono text-[11px] outline-none"
-                        :aria-label="t(definition.labelKey)"
-                      />
-                      <button
-                        v-if="isChanged(tokenMode, definition.token)"
-                        type="button"
-                        class="text-foreground-subtle hover:text-foreground grid h-6 w-6 place-items-center rounded-sm"
-                        :title="t('core.setting.ui_theme.editor.tokens.revert')"
-                        @click="revertToken(tokenMode, definition.token)"
-                      >
-                        <IconRefreshLine class="size-3.5" />
-                      </button>
-                      <span
-                        v-else
-                        class="m-auto h-1.5 w-1.5 rounded-full bg-transparent"
-                      />
-                    </div>
-                  </div>
+                  {{
+                    t("core.setting.ui_theme.editor.tokens.changed", {
+                      count: changedCount,
+                    })
+                  }}
+                </span>
+                <span class="text-foreground-muted ml-auto text-xs">
+                  {{ t("core.setting.ui_theme.editor.tokens.help") }}
+                </span>
+              </div>
+
+              <div class="mb-3 flex flex-wrap items-center gap-2">
+                <VTabbar
+                  v-model:active-id="tokenMode"
+                  :items="tokenModeOptions"
+                  variant="outline"
+                />
+                <div class="ml-auto w-52">
+                  <SearchInput
+                    v-model="search"
+                    sync
+                    :placeholder="
+                      t('core.setting.ui_theme.editor.tokens.search')
+                    "
+                  />
                 </div>
               </div>
 
-              <div class="border-border border-b last:border-b-0">
+              <div class="border-border rounded-base overflow-hidden border">
                 <div
-                  class="bg-surface-subtle/60 flex items-center gap-2 px-3 py-2"
+                  v-for="group in groups"
+                  :key="group.id"
+                  class="border-border border-b last:border-b-0"
                 >
-                  <span class="text-foreground text-xs font-semibold">
-                    {{ t("core.setting.ui_theme.token_groups.custom") }}
-                  </span>
-                  <VButton size="sm" variant="ghost" @click="addCustomRow">
-                    <template #icon>
-                      <IconAddCircle />
-                    </template>
-                    {{ t("core.setting.ui_theme.editor.tokens.add") }}
-                  </VButton>
-                </div>
-                <div
-                  v-if="visibleCustomRows.length"
-                  class="bg-surface px-3 pt-1 pb-2"
-                >
-                  <div
-                    v-for="row in visibleCustomRows"
-                    :key="row.id"
-                    class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_24px] items-center gap-2 py-1.5"
+                  <button
+                    type="button"
+                    class="bg-surface-subtle/60 flex w-full items-center gap-2 px-3 py-2 text-left transition-colors"
+                    @click="toggleGroup(group.id)"
                   >
-                    <input
-                      v-model="row.key"
-                      type="text"
-                      class="bg-surface border-border text-foreground focus:border-primary h-7 rounded-sm border px-2 font-mono text-[11px] outline-none"
-                      :aria-label="
-                        t('core.setting.ui_theme.editor.tokens.fields.key')
-                      "
-                      placeholder="--ui-*"
-                    />
-                    <input
-                      v-model="row.value"
-                      type="text"
-                      class="bg-surface border-border text-foreground focus:border-primary h-7 rounded-sm border px-2 font-mono text-[11px] outline-none"
-                      :aria-label="
-                        t('core.setting.ui_theme.editor.tokens.fields.value')
-                      "
-                      :placeholder="
-                        t('core.setting.ui_theme.editor.tokens.fields.value')
-                      "
-                    />
-                    <button
-                      type="button"
-                      class="text-foreground-subtle hover:text-danger grid h-6 w-6 place-items-center rounded-sm"
-                      @click="removeCustomRow(row.id)"
-                    >
-                      <IconDeleteBin class="size-3.5" />
-                    </button>
+                    <span class="text-foreground text-xs font-semibold">
+                      {{ t(group.labelKey) }}
+                    </span>
+                    <span class="text-foreground-subtle text-[10px]">
+                      {{ group.tokens.length }}
+                    </span>
+                    <span class="text-foreground-subtle ml-auto text-xs">
+                      {{ isGroupOpen(group.id) ? "−" : "+" }}
+                    </span>
+                  </button>
+                  <div v-if="isGroupOpen(group.id)" class="bg-surface">
+                    <div class="px-3 pb-2">
+                      <div
+                        v-for="definition in group.tokens"
+                        :key="definition.token"
+                        class="border-border/70 grid grid-cols-[minmax(0,1fr)_28px_minmax(0,1.15fr)_24px] items-center gap-2 border-b py-1.5 last:border-b-0"
+                      >
+                        <div class="min-w-0">
+                          <div class="text-foreground truncate text-xs">
+                            {{ t(definition.labelKey) }}
+                          </div>
+                          <code
+                            class="text-foreground-subtle block truncate text-[10px]"
+                          >
+                            {{ definition.token }}
+                          </code>
+                        </div>
+                        <VPopover
+                          v-if="definition.type === 'color'"
+                          :offset="4"
+                          content-class="!p-0"
+                        >
+                          <button
+                            type="button"
+                            class="border-border relative h-6 w-6 overflow-hidden rounded-sm border"
+                            :aria-label="t(definition.labelKey)"
+                            :title="
+                              t(
+                                'core.setting.ui_theme.editor.tokens.pick_color'
+                              )
+                            "
+                          >
+                            <span
+                              class="absolute inset-0"
+                              :style="[
+                                currentModeVariables,
+                                {
+                                  backgroundColor: `var(${definition.token})`,
+                                },
+                              ]"
+                            />
+                          </button>
+                          <template #content>
+                            <Sketch
+                              :model-value="
+                                resolveColorToHex(
+                                  currentModeVariables[definition.token] ?? '',
+                                  currentModeVariables
+                                )
+                              "
+                              @update:model-value="
+                                handleColorChange(definition.token, $event)
+                              "
+                            />
+                          </template>
+                        </VPopover>
+                        <span v-else />
+                        <input
+                          v-model="values[tokenMode][definition.token]"
+                          type="text"
+                          class="bg-surface border-border text-foreground focus:border-primary h-7 rounded-sm border px-2 font-mono text-[11px] outline-none"
+                          :aria-label="t(definition.labelKey)"
+                        />
+                        <button
+                          v-if="isChanged(tokenMode, definition.token)"
+                          type="button"
+                          class="text-foreground-subtle hover:text-foreground grid h-6 w-6 place-items-center rounded-sm"
+                          :title="
+                            t('core.setting.ui_theme.editor.tokens.revert')
+                          "
+                          @click="revertToken(tokenMode, definition.token)"
+                        >
+                          <IconRefreshLine class="size-3.5" />
+                        </button>
+                        <span
+                          v-else
+                          class="m-auto h-1.5 w-1.5 rounded-full bg-transparent"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <p
-                  v-else
-                  class="text-foreground-muted bg-surface px-3 py-4 text-center text-xs"
-                >
-                  {{ t("core.setting.ui_theme.editor.tokens.custom_empty") }}
-                </p>
+
+                <div class="border-border border-b last:border-b-0">
+                  <div
+                    class="bg-surface-subtle/60 flex items-center gap-2 px-3 py-2"
+                  >
+                    <span class="text-foreground text-xs font-semibold">
+                      {{ t("core.setting.ui_theme.token_groups.custom") }}
+                    </span>
+                    <VButton size="sm" variant="ghost" @click="addCustomRow">
+                      <template #icon>
+                        <IconAddCircle />
+                      </template>
+                      {{ t("core.setting.ui_theme.editor.tokens.add") }}
+                    </VButton>
+                  </div>
+                  <div
+                    v-if="visibleCustomRows.length"
+                    class="bg-surface px-3 pt-1 pb-2"
+                  >
+                    <div
+                      v-for="row in visibleCustomRows"
+                      :key="row.id"
+                      class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_24px] items-center gap-2 py-1.5"
+                    >
+                      <input
+                        v-model="row.key"
+                        type="text"
+                        class="bg-surface border-border text-foreground focus:border-primary h-7 rounded-sm border px-2 font-mono text-[11px] outline-none"
+                        :aria-label="
+                          t('core.setting.ui_theme.editor.tokens.fields.key')
+                        "
+                        placeholder="--ui-*"
+                      />
+                      <input
+                        v-model="row.value"
+                        type="text"
+                        class="bg-surface border-border text-foreground focus:border-primary h-7 rounded-sm border px-2 font-mono text-[11px] outline-none"
+                        :aria-label="
+                          t('core.setting.ui_theme.editor.tokens.fields.value')
+                        "
+                        :placeholder="
+                          t('core.setting.ui_theme.editor.tokens.fields.value')
+                        "
+                      />
+                      <button
+                        type="button"
+                        class="text-foreground-subtle hover:text-danger grid h-6 w-6 place-items-center rounded-sm"
+                        @click="removeCustomRow(row.id)"
+                      >
+                        <IconDeleteBin class="size-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <p
+                    v-else
+                    class="text-foreground-muted bg-surface px-3 py-4 text-center text-xs"
+                  >
+                    {{ t("core.setting.ui_theme.editor.tokens.custom_empty") }}
+                  </p>
+                </div>
               </div>
+            </div>
+          </template>
+
+          <div v-else class="space-y-3">
+            <VAlert
+              color="info"
+              :closable="false"
+              :title="t('core.setting.ui_theme.editor.yaml.title')"
+              :description="
+                isOverride
+                  ? t('core.setting.ui_theme.editor.yaml.override_help')
+                  : t('core.setting.ui_theme.editor.yaml.help')
+              "
+            />
+            <VAlert
+              v-if="yamlError"
+              color="danger"
+              :closable="false"
+              :title="t('core.setting.ui_theme.editor.yaml.invalid')"
+              :description="yamlError"
+            />
+            <div class="border-border rounded-base overflow-hidden border">
+              <FormKit
+                v-model="yamlText"
+                type="code"
+                name="yaml"
+                language="yaml"
+                :label="t('core.setting.ui_theme.editor.views.yaml')"
+                height="calc(100vh - 340px)"
+              />
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-foreground-muted text-xs">
+                {{ t("core.setting.ui_theme.editor.yaml.live_help") }}
+              </p>
+              <VButton size="sm" @click="formatYaml">
+                {{ t("core.setting.ui_theme.editor.yaml.format") }}
+              </VButton>
             </div>
           </div>
         </div>
