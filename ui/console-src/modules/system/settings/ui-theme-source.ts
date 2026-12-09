@@ -1,5 +1,4 @@
 import type { Tokens } from "@halo-dev/api-client";
-import { dump, load } from "js-yaml";
 import { isSafeToken, type UIThemeAppearance } from "@/utils/ui-theme";
 
 const TOKEN_MODES = ["shared", "light", "dark"] as const;
@@ -14,7 +13,7 @@ const OVERRIDE_FIELDS = new Set(["tokens"]);
 const THEME_NAME_PATTERN =
   /^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$/;
 
-export interface UIThemeYamlState {
+export interface UIThemeSourceState {
   name?: string;
   displayName: string;
   appearance: UIThemeAppearance;
@@ -22,23 +21,31 @@ export interface UIThemeYamlState {
   tokens: Tokens;
 }
 
-export interface UIThemeOverrideYamlState {
+export interface UIThemeOverrideSourceState {
   tokens: Required<Tokens>;
 }
 
-export interface UIThemeYamlError {
+export interface UIThemeSourceError {
   messageKey: string;
   params?: Record<string, string>;
 }
 
-export type UIThemeYamlParseResult<T> =
+export type UIThemeSourceParseResult<T> =
   | {
       ok: true;
       data: T;
     }
   | ({
       ok: false;
-    } & UIThemeYamlError);
+    } & UIThemeSourceError);
+
+export interface UIThemeSourceParseOptions {
+  /**
+   * Allow incomplete values while the theme is being drafted in the editor.
+   * Imported themes are always parsed strictly.
+   */
+  draft?: boolean;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -55,7 +62,7 @@ function emptyTokens(): Required<Tokens> {
 function fail(
   messageKey: string,
   params?: Record<string, string>
-): UIThemeYamlParseResult<never> {
+): UIThemeSourceParseResult<never> {
   return {
     ok: false,
     messageKey,
@@ -70,7 +77,7 @@ function isTokenName(value: string) {
 function parseTokens(
   value: unknown,
   appearance?: UIThemeAppearance
-): UIThemeYamlParseResult<Required<Tokens>> {
+): UIThemeSourceParseResult<Required<Tokens>> {
   const tokens = emptyTokens();
   if (value === undefined || value === null) {
     return { ok: true, data: tokens };
@@ -144,24 +151,13 @@ function compactTokens(tokens: Tokens | undefined) {
   return result;
 }
 
-function dumpYaml(value: Record<string, unknown>) {
-  return dump(value, {
-    lineWidth: -1,
-    noRefs: true,
-    sortKeys: false,
-  });
+function stringifySource(value: Record<string, unknown>) {
+  return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-export function isValidThemeName(name: string) {
-  return name.length > 0 && name.length <= 63 && THEME_NAME_PATTERN.test(name);
-}
-
-export function parseUIThemeYaml(
-  text: string
-): UIThemeYamlParseResult<UIThemeYamlState> {
-  let raw: unknown;
+function parseSource(text: string): UIThemeSourceParseResult<unknown> {
   try {
-    raw = load(text);
+    return { ok: true, data: JSON.parse(text) };
   } catch (error) {
     return fail(
       /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.syntax",
@@ -170,6 +166,21 @@ export function parseUIThemeYaml(
       }
     );
   }
+}
+
+export function isValidThemeName(name: string) {
+  return name.length > 0 && name.length <= 63 && THEME_NAME_PATTERN.test(name);
+}
+
+export function parseUIThemeSource(
+  text: string,
+  options: UIThemeSourceParseOptions = {}
+): UIThemeSourceParseResult<UIThemeSourceState> {
+  const parsed = parseSource(text);
+  if (!parsed.ok) {
+    return parsed;
+  }
+  const raw = parsed.data;
 
   if (!isRecord(raw)) {
     return fail(
@@ -199,11 +210,17 @@ export function parseUIThemeYaml(
     }
   }
 
-  const displayName = raw.displayName;
+  const rawDisplayName = raw.displayName;
+  if (rawDisplayName !== undefined && typeof rawDisplayName !== "string") {
+    return fail(
+      /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.display_name_invalid"
+    );
+  }
+  const displayName =
+    typeof rawDisplayName === "string" ? rawDisplayName.trim() : "";
   if (
-    typeof displayName !== "string" ||
-    displayName.trim().length === 0 ||
-    displayName.trim().length > 100
+    displayName.length > 100 ||
+    (!options.draft && displayName.length === 0)
   ) {
     return fail(
       /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.display_name_invalid"
@@ -233,7 +250,7 @@ export function parseUIThemeYaml(
     ok: true,
     data: {
       name: typeof name === "string" && name.length > 0 ? name : undefined,
-      displayName: displayName.trim(),
+      displayName,
       appearance: appearance as UIThemeAppearance,
       userSelectable,
       tokens: tokens.data,
@@ -241,20 +258,14 @@ export function parseUIThemeYaml(
   };
 }
 
-export function parseUIThemeOverrideYaml(
+export function parseUIThemeOverrideSource(
   text: string
-): UIThemeYamlParseResult<UIThemeOverrideYamlState> {
-  let raw: unknown;
-  try {
-    raw = load(text);
-  } catch (error) {
-    return fail(
-      /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.syntax",
-      {
-        detail: error instanceof Error ? error.message : String(error),
-      }
-    );
+): UIThemeSourceParseResult<UIThemeOverrideSourceState> {
+  const parsed = parseSource(text);
+  if (!parsed.ok) {
+    return parsed;
   }
+  const raw = parsed.data;
 
   if (!isRecord(raw)) {
     return fail(
@@ -285,8 +296,8 @@ export function parseUIThemeOverrideYaml(
   };
 }
 
-export function serializeUIThemeYaml(state: UIThemeYamlState) {
-  return dumpYaml({
+export function serializeUIThemeSource(state: UIThemeSourceState) {
+  return stringifySource({
     name: state.name ?? "",
     displayName: state.displayName,
     appearance: state.appearance,
@@ -295,8 +306,8 @@ export function serializeUIThemeYaml(state: UIThemeYamlState) {
   });
 }
 
-export function serializeUIThemeOverrideYaml(tokens: Tokens | undefined) {
-  return dumpYaml({
+export function serializeUIThemeOverrideSource(tokens: Tokens | undefined) {
+  return stringifySource({
     tokens: compactTokens(tokens),
   });
 }

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { UIThemeDescriptor } from "@halo-dev/api-client";
 import { IconCheck, VButton, VModal, VSpace } from "@halo-dev/components";
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import RiComputerLine from "~icons/ri/computer-line";
 import RiMoonLine from "~icons/ri/moon-line";
@@ -14,7 +14,7 @@ import {
   type AppearanceMode,
 } from "@/utils/ui-theme";
 
-defineProps<{
+const props = defineProps<{
   visible: boolean;
 }>();
 
@@ -90,6 +90,23 @@ function themesFor(appearance: Appearance) {
 function close() {
   emit("update:visible", false);
 }
+
+function previewTheme(theme: UIThemeDescriptor, appearance: Appearance) {
+  themeStore.previewTheme({
+    appearance,
+    themeName: theme.name,
+    tokens: mergeThemeTokens(theme, appearance),
+  });
+}
+
+watch(
+  () => props.visible,
+  (nextVisible) => {
+    if (!nextVisible) {
+      themeStore.clearPreview();
+    }
+  }
+);
 </script>
 
 <template>
@@ -98,6 +115,7 @@ function close() {
     :title="t('core.theme_settings.title')"
     :width="720"
     mount-to-body
+    layer-closable
     @update:visible="emit('update:visible', $event)"
   >
     <section v-if="themeStore.allowUserAppearance">
@@ -114,7 +132,7 @@ function close() {
           v-for="option in appearanceOptions"
           :key="option.value"
           type="button"
-          class="rounded-base bg-surface border-border p-1 text-left transition-colors"
+          class="rounded-base bg-surface border-border overflow-hidden border text-left transition-colors"
           :class="
             themeStore.appearanceMode === option.value
               ? 'border-primary ring-primary ring-1'
@@ -122,9 +140,7 @@ function close() {
           "
           @click="themeStore.setAppearance(option.value)"
         >
-          <div
-            class="border-border relative flex aspect-[3/2] overflow-hidden rounded-sm border"
-          >
+          <div class="relative flex aspect-[3/2] overflow-hidden">
             <template v-if="option.value === 'auto'">
               <div class="flex h-full w-1/2 overflow-hidden">
                 <UIThemePreviewCanvas
@@ -154,7 +170,7 @@ function close() {
             </span>
           </div>
           <div
-            class="flex h-8 items-center justify-center gap-1.5 text-xs"
+            class="flex h-8 items-center justify-center gap-1.5 px-2 text-xs"
             :class="
               themeStore.appearanceMode === option.value
                 ? 'text-foreground font-medium'
@@ -230,19 +246,21 @@ function close() {
               v-for="theme in themesFor(column.appearance)"
               :key="theme.name"
               type="button"
-              class="rounded-base bg-surface border-border p-1 text-left transition-colors"
+              class="rounded-base bg-surface border-border overflow-hidden border text-left transition-colors"
               :class="
                 column.current === theme.name
                   ? 'border-primary ring-primary ring-1'
                   : 'hover:border-border-strong'
               "
+              @mouseenter="previewTheme(theme, column.appearance)"
+              @mouseleave="themeStore.clearPreview()"
+              @focus="previewTheme(theme, column.appearance)"
+              @blur="themeStore.clearPreview()"
               @click="
                 themeStore.setAppearanceTheme(column.kind, theme.name ?? '')
               "
             >
-              <div
-                class="border-border relative aspect-[3/2] overflow-hidden rounded-sm border"
-              >
+              <div class="relative aspect-[3/2] overflow-hidden">
                 <UIThemePreviewCanvas
                   :tokens="themeTokens(theme, column.appearance)"
                   :appearance="column.appearance"
@@ -254,7 +272,7 @@ function close() {
                   <IconCheck class="size-2.5" />
                 </span>
               </div>
-              <div class="flex items-center gap-1.5 px-0.5 pt-1.5 pb-0.5">
+              <div class="flex items-center gap-1.5 px-2 pt-1.5 pb-1.5">
                 <span class="text-foreground truncate text-[11px] font-medium">
                   {{ theme.displayName || theme.name }}
                 </span>
@@ -274,28 +292,13 @@ function close() {
           </p>
         </div>
       </div>
-
-      <p
-        v-else
-        class="bg-surface-subtle text-foreground-muted rounded-base px-3 py-2 text-xs"
-      >
-        {{ t("core.theme_settings.theme.not_allowed") }}
-      </p>
     </section>
 
     <template #footer>
-      <div class="flex w-full items-center justify-between gap-2">
-        <VSpace>
-          <VButton color="primary" @click="close">
-            {{ t("core.theme_settings.actions.done") }}
-          </VButton>
-          <span
-            v-if="themeStore.isSaving"
-            class="text-foreground-muted text-xs"
-          >
-            {{ t("core.theme_settings.saving") }}
-          </span>
-        </VSpace>
+      <VSpace>
+        <VButton color="primary" @click="close">
+          {{ t("core.theme_settings.actions.done") }}
+        </VButton>
         <VButton
           variant="ghost"
           :disabled="!themeStore.hasPreference"
@@ -303,7 +306,10 @@ function close() {
         >
           {{ t("core.theme_settings.actions.reset") }}
         </VButton>
-      </div>
+        <span v-if="themeStore.isSaving" class="text-foreground-muted text-xs">
+          {{ t("core.theme_settings.saving") }}
+        </span>
+      </VSpace>
     </template>
   </VModal>
 </template>

@@ -39,9 +39,7 @@ const themeStore = useThemeStore();
 const themeSettingsVisible = ref(false);
 
 const showAppearanceSwitcher = computed(() => themeStore.allowUserAppearance);
-const showThemeSettings = computed(
-  () => themeStore.allowUserAppearance || themeStore.allowUserTheme
-);
+const showThemeSettings = computed(() => themeStore.allowUserTheme);
 
 const appearanceItems = computed(() => [
   {
@@ -191,7 +189,10 @@ const actions = computed(() => {
     </div>
 
     <div class="user-profile__actions">
-      <VDropdown v-if="showThemeSettings" placement="top-end">
+      <VDropdown
+        v-if="showAppearanceSwitcher || showThemeSettings"
+        placement="top-end"
+      >
         <VButton
           :label="t('core.sidebar.operations.appearance.tooltip')"
           variant="ghost"
@@ -219,9 +220,14 @@ const actions = computed(() => {
               </template>
               {{ item.label }}
             </VDropdownItem>
-            <VDropdownDivider />
+            <VDropdownDivider
+              v-if="showAppearanceSwitcher && showThemeSettings"
+            />
           </template>
-          <VDropdownItem @click="themeSettingsVisible = true">
+          <VDropdownItem
+            v-if="showThemeSettings"
+            @click="themeSettingsVisible = true"
+          >
             <template #prefix-icon>
               <IconSettings3Line />
             </template>

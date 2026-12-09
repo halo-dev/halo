@@ -5,12 +5,17 @@ import {
   IconAddCircle,
   IconArrowLeft,
   IconDeleteBin,
+  IconMore,
   IconPalette,
+  IconRefreshLine,
   IconRiPencilFill,
   Toast,
   IconUpload,
   VButton,
   VCard,
+  VDropdown,
+  VDropdownDivider,
+  VDropdownItem,
   VEmpty,
   VLoading,
   VPageHeader,
@@ -18,7 +23,7 @@ import {
   VTag,
 } from "@halo-dev/components";
 import { useQueryClient } from "@tanstack/vue-query";
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import RiDownload2Line from "~icons/ri/download-2-line";
 import RiFileCopyLine from "~icons/ri/file-copy-line";
@@ -40,7 +45,7 @@ import {
   useUIThemes,
   type UIThemeEntry,
 } from "./composables/use-ui-themes";
-import { parseUIThemeYaml, serializeUIThemeYaml } from "./ui-theme-yaml";
+import { parseUIThemeSource, serializeUIThemeSource } from "./ui-theme-source";
 
 type EditorMode = "create" | "clone" | "edit" | "override";
 
@@ -103,16 +108,41 @@ function overrideCount(entry: UIThemeEntry) {
   return countTokens(entry.override?.spec?.tokens);
 }
 
+function primaryActionLabel(entry: UIThemeEntry) {
+  return isCustomTheme(entry)
+    ? t("core.common.buttons.edit")
+    : t("core.setting.ui_theme.actions.customize");
+}
+
+function previewEntry(entry: UIThemeEntry) {
+  const themeAppearance = getThemeAppearance(entry.theme);
+  const appearance =
+    themeAppearance === "light" || themeAppearance === "dark"
+      ? themeAppearance
+      : themeStore.appearance;
+  themeStore.previewTheme({
+    appearance,
+    themeName: entry.theme.metadata.name,
+    tokens: appearance === "dark" ? darkTokens(entry) : lightTokens(entry),
+  });
+}
+
 function openCreate() {
+  themeStore.clearPreview();
   editorMode.value = "create";
   editingEntry.value = undefined;
   editorVisible.value = true;
 }
 
 function openWithEntry(mode: EditorMode, entry: UIThemeEntry) {
+  themeStore.clearPreview();
   editorMode.value = mode;
   editingEntry.value = entry;
   editorVisible.value = true;
+}
+
+function handlePrimaryAction(entry: UIThemeEntry) {
+  openWithEntry(isCustomTheme(entry) ? "edit" : "override", entry);
 }
 
 function markThemesStale() {
@@ -135,6 +165,7 @@ function updateThemeCache(updater: (items: UIThemeEntry[]) => UIThemeEntry[]) {
 }
 
 function handleDelete(entry: UIThemeEntry) {
+  themeStore.clearPreview();
   Dialog.warning({
     title: t("core.setting.ui_theme.delete.title"),
     description: t("core.setting.ui_theme.delete.description", {
@@ -162,6 +193,7 @@ function handleDelete(entry: UIThemeEntry) {
 }
 
 function handleRestore(entry: UIThemeEntry) {
+  themeStore.clearPreview();
   Dialog.warning({
     title: t("core.setting.ui_theme.restore.title"),
     description: t("core.setting.ui_theme.restore.description", {
@@ -231,7 +263,7 @@ async function handleImportFile(event: Event) {
 
   isImporting.value = true;
   try {
-    const result = parseUIThemeYaml(await file.text());
+    const result = parseUIThemeSource(await file.text());
     if (!result.ok) {
       Dialog.warning({
         title: t("core.setting.ui_theme.import_failed"),
@@ -286,7 +318,7 @@ async function handleImportFile(event: Event) {
 
 function handleExport(entry: UIThemeEntry) {
   try {
-    const content = serializeUIThemeYaml({
+    const content = serializeUIThemeSource({
       name: entry.theme.metadata.name,
       displayName: getThemeDisplayName(entry.theme),
       appearance: getThemeAppearance(entry.theme),
@@ -294,11 +326,11 @@ function handleExport(entry: UIThemeEntry) {
       tokens: entry.tokens,
     });
     const url = URL.createObjectURL(
-      new Blob([content], { type: "application/yaml;charset=utf-8" })
+      new Blob([content], { type: "application/json;charset=utf-8" })
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${entry.theme.metadata.name}.yaml`;
+    link.download = `${entry.theme.metadata.name}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -309,6 +341,10 @@ function handleExport(entry: UIThemeEntry) {
     Toast.error(t("core.common.toast.download_failed"));
   }
 }
+
+onBeforeUnmount(() => {
+  themeStore.clearPreview();
+});
 </script>
 
 <template>
@@ -332,7 +368,7 @@ function handleExport(entry: UIThemeEntry) {
             ref="importInput"
             class="hidden"
             type="file"
-            accept=".yaml,.yml,.json"
+            accept=".json,application/json"
             @change="handleImportFile"
           />
           <VButton
@@ -375,6 +411,8 @@ function handleExport(entry: UIThemeEntry) {
         v-for="entry in entries"
         :key="entry.theme.metadata.name"
         :title="getThemeDisplayName(entry.theme)"
+        @mouseenter="previewEntry(entry)"
+        @mouseleave="themeStore.clearPreview()"
       >
         <template #actions>
           <VTag
@@ -417,63 +455,55 @@ function handleExport(entry: UIThemeEntry) {
         </div>
 
         <template #footer>
-          <div class="flex flex-wrap items-center justify-end gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <VButton
-                v-if="entry.override"
-                size="sm"
-                variant="ghost"
-                @click="handleRestore(entry)"
-              >
-                {{ $t("core.setting.ui_theme.actions.restore") }}
-              </VButton>
-              <VButton size="sm" @click="openWithEntry('clone', entry)">
-                <template #icon>
-                  <RiFileCopyLine />
-                </template>
-                {{ $t("core.setting.ui_theme.actions.clone") }}
-              </VButton>
-              <VButton
-                v-if="!isCustomTheme(entry)"
-                size="sm"
-                @click="openWithEntry('override', entry)"
-              >
-                <template #icon>
-                  <IconRiPencilFill />
-                </template>
-                {{
-                  entry.override
-                    ? $t("core.setting.ui_theme.actions.edit_override")
-                    : $t("core.setting.ui_theme.actions.customize")
-                }}
-              </VButton>
-              <template v-if="isCustomTheme(entry)">
-                <VButton size="sm" @click="openWithEntry('edit', entry)">
-                  <template #icon>
-                    <IconRiPencilFill />
-                  </template>
-                  {{ $t("core.common.buttons.edit") }}
-                </VButton>
+          <div class="flex items-center justify-end gap-2">
+            <VButton size="sm" @click="handlePrimaryAction(entry)">
+              <template #icon>
+                <IconRiPencilFill />
               </template>
-              <VButton size="sm" variant="ghost" @click="handleExport(entry)">
-                <template #icon>
-                  <RiDownload2Line />
-                </template>
-                {{ $t("core.setting.ui_theme.actions.export") }}
-              </VButton>
+              {{ primaryActionLabel(entry) }}
+            </VButton>
+            <VDropdown placement="top-end">
               <VButton
-                v-if="isCustomTheme(entry)"
                 size="sm"
-                color="danger"
                 variant="ghost"
-                @click="handleDelete(entry)"
+                shape="circle"
+                :aria-label="$t('core.common.buttons.more')"
               >
-                <template #icon>
-                  <IconDeleteBin />
-                </template>
-                {{ $t("core.common.buttons.delete") }}
+                <IconMore />
               </VButton>
-            </div>
+              <template #popper>
+                <VDropdownItem @click="openWithEntry('clone', entry)">
+                  <template #prefix-icon>
+                    <RiFileCopyLine />
+                  </template>
+                  {{ $t("core.setting.ui_theme.actions.clone") }}
+                </VDropdownItem>
+                <VDropdownItem @click="handleExport(entry)">
+                  <template #prefix-icon>
+                    <RiDownload2Line />
+                  </template>
+                  {{ $t("core.setting.ui_theme.actions.export") }}
+                </VDropdownItem>
+                <VDropdownItem
+                  v-if="entry.override"
+                  @click="handleRestore(entry)"
+                >
+                  <template #prefix-icon>
+                    <IconRefreshLine />
+                  </template>
+                  {{ $t("core.setting.ui_theme.actions.restore") }}
+                </VDropdownItem>
+                <template v-if="isCustomTheme(entry)">
+                  <VDropdownDivider />
+                  <VDropdownItem type="danger" @click="handleDelete(entry)">
+                    <template #prefix-icon>
+                      <IconDeleteBin />
+                    </template>
+                    {{ $t("core.common.buttons.delete") }}
+                  </VDropdownItem>
+                </template>
+              </template>
+            </VDropdown>
           </div>
         </template>
       </VCard>

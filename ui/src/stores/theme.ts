@@ -71,6 +71,11 @@ export const useThemeStore = defineStore("theme", () => {
   const activeThemeName = ref(DEFAULT_UI_THEME);
   const initialized = ref(false);
   const isSaving = ref(false);
+  const preview = ref<{
+    tokens: Record<string, string>;
+    appearance: Appearance;
+    themeName?: string;
+  }>();
 
   let mediaQuery: MediaQueryList | undefined;
   let persistTimer: ReturnType<typeof setTimeout> | undefined;
@@ -144,24 +149,38 @@ export const useThemeStore = defineStore("theme", () => {
   }
 
   function resolveAndApply() {
+    const previewValue = preview.value;
     const appearance: Appearance =
-      appearanceMode.value === "auto"
+      previewValue?.appearance ??
+      (appearanceMode.value === "auto"
         ? systemDark.value
           ? "dark"
           : "light"
-        : appearanceMode.value;
-    const themeName =
-      appearance === "dark" ? darkTheme.value : lightTheme.value;
+        : appearanceMode.value);
+    const themeName = previewValue
+      ? (previewValue.themeName ?? "")
+      : appearance === "dark"
+        ? darkTheme.value
+        : lightTheme.value;
     const descriptor = findTheme(themes.value, themeName);
-    const tokens = descriptor
-      ? mergeThemeTokens(descriptor, appearance)
-      : (bootstrap.value?.tokens?.[appearance] ?? {});
+    const tokens =
+      previewValue?.tokens ??
+      (descriptor
+        ? mergeThemeTokens(descriptor, appearance)
+        : (bootstrap.value?.tokens?.[appearance] ?? {}));
     const root = document.documentElement;
 
     applyThemeTokens(root, tokens);
     root.dataset.theme = appearance;
-    root.dataset.themePreset = themeName;
-    root.dataset.uiTheme = themeName;
+    if (themeName) {
+      root.dataset.themePreset = themeName;
+    } else {
+      delete root.dataset.themePreset;
+    }
+    const activeName = previewValue
+      ? (previewValue.themeName ?? activeThemeName.value)
+      : themeName;
+    root.dataset.uiTheme = activeName;
     root.style.colorScheme = appearance;
 
     document
@@ -177,10 +196,11 @@ export const useThemeStore = defineStore("theme", () => {
     }
 
     resolvedAppearance.value = appearance;
-    activeThemeName.value = themeName;
+    activeThemeName.value = activeName;
   }
 
   function applyBootstrap(data: UIThemeBootstrap, requestedSurface: UISurface) {
+    preview.value = undefined;
     surface.value =
       requestedSurface ??
       (data.surface === "uc" || data.surface === "console"
@@ -239,6 +259,7 @@ export const useThemeStore = defineStore("theme", () => {
     if (!allowUserAppearance.value) {
       return;
     }
+    clearPreview();
     updateSurfacePreference({ appearance: value });
   }
 
@@ -250,6 +271,7 @@ export const useThemeStore = defineStore("theme", () => {
     ) {
       return;
     }
+    clearPreview();
     updateSurfacePreference({ [kind]: value });
   }
 
@@ -257,11 +279,32 @@ export const useThemeStore = defineStore("theme", () => {
     if (!hasPreference.value) {
       return;
     }
+    clearPreview();
     const next = cloneSettings(preference.value);
     delete next[surface.value];
     preference.value = next;
     resolveAndApply();
     schedulePersist();
+  }
+
+  function previewTheme(options: {
+    tokens: Record<string, string>;
+    appearance: Appearance;
+    themeName?: string;
+  }) {
+    preview.value = {
+      ...options,
+      tokens: { ...options.tokens },
+    };
+    resolveAndApply();
+  }
+
+  function clearPreview() {
+    if (!preview.value) {
+      return;
+    }
+    preview.value = undefined;
+    resolveAndApply();
   }
 
   function schedulePersist() {
@@ -320,5 +363,7 @@ export const useThemeStore = defineStore("theme", () => {
     setAppearance,
     setAppearanceTheme,
     resetPreference,
+    previewTheme,
+    clearPreview,
   };
 });

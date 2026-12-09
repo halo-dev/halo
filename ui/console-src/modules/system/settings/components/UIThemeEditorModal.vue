@@ -18,9 +18,18 @@ import {
   VTabbar,
 } from "@halo-dev/components";
 import { useQueryClient } from "@tanstack/vue-query";
-import { computed, nextTick, reactive, ref, toRaw, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  reactive,
+  ref,
+  toRaw,
+  watch,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import UIThemePreview from "@/components/UIThemePreview.vue";
+import { useThemeStore } from "@/stores/theme";
 import {
   countTokens,
   diffThemeTokenGroups,
@@ -37,18 +46,18 @@ import {
   sortUIThemeEntries,
   type UIThemeEntry,
 } from "../composables/use-ui-themes";
-import { tokensForMode, UI_THEME_TOKEN_GROUPS } from "../ui-theme-tokens";
 import {
   isValidThemeName,
-  parseUIThemeOverrideYaml,
-  parseUIThemeYaml,
-  serializeUIThemeOverrideYaml,
-  serializeUIThemeYaml,
-  type UIThemeYamlError,
-} from "../ui-theme-yaml";
+  parseUIThemeOverrideSource,
+  parseUIThemeSource,
+  serializeUIThemeOverrideSource,
+  serializeUIThemeSource,
+  type UIThemeSourceError,
+} from "../ui-theme-source";
+import { tokensForMode, UI_THEME_TOKEN_GROUPS } from "../ui-theme-tokens";
 
 type EditorMode = "create" | "clone" | "edit" | "override";
-type EditorView = "form" | "yaml";
+type EditorView = "form" | "source";
 
 interface CustomTokenRow {
   id: number;
@@ -82,15 +91,17 @@ const MODES: UIThemeTokenMode[] = ["shared", "light", "dark"];
 
 const { t } = useI18n();
 const queryClient = useQueryClient();
+const themeStore = useThemeStore();
 
 const tokenMode = ref<UIThemeTokenMode>("shared");
 const search = ref("");
 const isSaving = ref(false);
 const closedGroups = ref<string[]>([]);
 const editorView = ref<EditorView>("form");
-const yamlText = ref("");
-const yamlError = ref("");
-let skipYamlApply = false;
+const sourceText = ref("");
+const sourceError = ref("");
+const sourceDirty = ref(false);
+let skipSourceApply = false;
 let nextCustomId = 1;
 
 const draft = reactive({
@@ -197,8 +208,8 @@ const editorViewOptions = computed(() => [
     label: t("core.setting.ui_theme.editor.views.form"),
   },
   {
-    id: "yaml",
-    label: t("core.setting.ui_theme.editor.views.yaml"),
+    id: "source",
+    label: t("core.setting.ui_theme.editor.views.source"),
   },
 ]);
 
@@ -295,8 +306,9 @@ function resetDraft() {
   search.value = "";
   closedGroups.value = [];
   editorView.value = "form";
-  yamlText.value = "";
-  yamlError.value = "";
+  sourceText.value = "";
+  sourceError.value = "";
+  sourceDirty.value = false;
 }
 
 watch(
@@ -304,10 +316,16 @@ watch(
   (visible) => {
     if (visible) {
       resetDraft();
+    } else {
+      themeStore.clearPreview();
     }
   },
   { immediate: true }
 );
+
+onBeforeUnmount(() => {
+  themeStore.clearPreview();
+});
 
 watch(
   () => draft.appearance,
@@ -519,13 +537,13 @@ const draftTokenGroups = computed<Tokens>(() => {
   }
 });
 
-function serializeCurrentYaml() {
+function serializeCurrentSource() {
   if (isOverride.value) {
-    return serializeUIThemeOverrideYaml(
+    return serializeUIThemeOverrideSource(
       diffThemeTokenGroups(originalTokens.value, draftTokenGroups.value)
     );
   }
-  return serializeUIThemeYaml({
+  return serializeUIThemeSource({
     name: draft.name,
     displayName: draft.displayName,
     appearance: draft.appearance,
@@ -534,31 +552,31 @@ function serializeCurrentYaml() {
   });
 }
 
-function setYamlError(error: UIThemeYamlError) {
-  yamlError.value = t(error.messageKey, error.params ?? {});
+function setSourceError(error: UIThemeSourceError) {
+  sourceError.value = t(error.messageKey, error.params ?? {});
 }
 
-function applyYaml(text = yamlText.value) {
+function applySource(text = sourceText.value) {
   if (isOverride.value) {
-    const result = parseUIThemeOverrideYaml(text);
+    const result = parseUIThemeOverrideSource(text);
     if (!result.ok) {
-      setYamlError(result);
+      setSourceError(result);
       return false;
     }
     resetValueState(
       mergeThemeTokenGroups(originalTokens.value, result.data.tokens)
     );
-    yamlError.value = "";
+    sourceError.value = "";
     return true;
   }
 
-  const result = parseUIThemeYaml(text);
+  const result = parseUIThemeSource(text, { draft: true });
   if (!result.ok) {
-    setYamlError(result);
+    setSourceError(result);
     return false;
   }
   if (isEdit.value && result.data.name && result.data.name !== draft.name) {
-    yamlError.value = t(
+    sourceError.value = t(
       "core.setting.ui_theme.editor.yaml.errors.name_immutable"
     );
     return false;
@@ -570,43 +588,45 @@ function applyYaml(text = yamlText.value) {
   draft.appearance = result.data.appearance;
   draft.userSelectable = result.data.userSelectable;
   resetValueState(result.data.tokens);
-  yamlError.value = "";
+  sourceError.value = "";
   return true;
 }
 
 function switchEditorView(view: string | number) {
-  if (view !== "form" && view !== "yaml") {
+  if (view !== "form" && view !== "source") {
     return;
   }
   if (view === editorView.value) {
     return;
   }
-  if (view === "yaml") {
-    yamlText.value = serializeCurrentYaml();
-    skipYamlApply = true;
+  if (view === "source") {
+    sourceText.value = serializeCurrentSource();
+    skipSourceApply = true;
     void nextTick(() => {
-      skipYamlApply = false;
+      skipSourceApply = false;
     });
-    yamlError.value = "";
-    editorView.value = "yaml";
+    sourceError.value = "";
+    sourceDirty.value = false;
+    editorView.value = "source";
     return;
   }
-  if (!applyYaml()) {
-    return;
+  if (sourceDirty.value) {
+    applySource();
   }
   editorView.value = "form";
 }
 
-function formatYaml() {
-  if (!applyYaml()) {
+function formatSource() {
+  if (!applySource()) {
     return;
   }
-  yamlText.value = serializeCurrentYaml();
+  sourceText.value = serializeCurrentSource();
 }
 
-watch(yamlText, (value) => {
-  if (!skipYamlApply && editorView.value === "yaml") {
-    applyYaml(value);
+watch(sourceText, (value) => {
+  if (!skipSourceApply && editorView.value === "source") {
+    sourceDirty.value = true;
+    applySource(value);
   }
 });
 
@@ -614,6 +634,13 @@ function previewTokens(appearance: "light" | "dark") {
   const base = fallbackEntry.value?.tokens;
   const merged = mergeThemeTokenGroups(base, draftTokenGroups.value);
   return mergeThemeTokens({ tokens: merged }, appearance);
+}
+
+function previewDraft(appearance: "light" | "dark") {
+  themeStore.previewTheme({
+    appearance,
+    tokens: previewTokens(appearance),
+  });
 }
 
 function modeVariables(mode: UIThemeTokenMode) {
@@ -814,9 +841,9 @@ function updateThemeEntryCache(theme: UITheme, override?: UIThemeOverride) {
 async function handleSave() {
   isSaving.value = true;
   try {
-    if (editorView.value === "yaml" && !applyYaml()) {
+    if (editorView.value === "source" && !applySource()) {
       throw new Error(
-        yamlError.value || t("core.setting.ui_theme.editor.yaml.invalid")
+        sourceError.value || t("core.setting.ui_theme.editor.yaml.invalid")
       );
     }
     if (!isEdit.value && !isOverride.value) {
@@ -1010,7 +1037,7 @@ function close() {
             </div>
 
             <div class="mt-5">
-              <div class="mb-2.5 flex items-center gap-2">
+              <div class="mb-2.5 flex flex-wrap items-center gap-2">
                 <h3 class="text-foreground text-sm font-medium">
                   {{ t("core.setting.ui_theme.editor.tokens.title") }}
                 </h3>
@@ -1023,7 +1050,9 @@ function close() {
                     })
                   }}
                 </span>
-                <span class="text-foreground-muted ml-auto text-xs">
+                <span
+                  class="text-foreground-muted w-full text-xs sm:ml-auto sm:w-auto"
+                >
                   {{ t("core.setting.ui_theme.editor.tokens.help") }}
                 </span>
               </div>
@@ -1034,7 +1063,7 @@ function close() {
                   :items="tokenModeOptions"
                   variant="outline"
                 />
-                <div class="ml-auto w-52">
+                <div class="w-full sm:ml-auto sm:w-52">
                   <SearchInput
                     v-model="search"
                     sync
@@ -1214,19 +1243,19 @@ function close() {
 
           <div v-else class="space-y-3">
             <VAlert
-              v-if="yamlError"
+              v-if="sourceError"
               color="danger"
               :closable="false"
               :title="t('core.setting.ui_theme.editor.yaml.invalid')"
-              :description="yamlError"
+              :description="sourceError"
             />
-            <div class="ui-theme-yaml-editor">
+            <div class="ui-theme-source-editor">
               <FormKit
-                v-model="yamlText"
+                v-model="sourceText"
                 type="code"
-                name="yaml"
-                language="yaml"
-                :label="t('core.setting.ui_theme.editor.views.yaml')"
+                name="source"
+                language="json"
+                :label="t('core.setting.ui_theme.editor.views.source')"
                 height="calc(100vh - 340px)"
               />
             </div>
@@ -1234,7 +1263,7 @@ function close() {
               <p class="text-foreground-muted text-xs">
                 {{ t("core.setting.ui_theme.editor.yaml.live_help") }}
               </p>
-              <VButton size="sm" @click="formatYaml">
+              <VButton size="sm" @click="formatSource">
                 {{ t("core.setting.ui_theme.editor.yaml.format") }}
               </VButton>
             </div>
@@ -1256,18 +1285,28 @@ function close() {
               }}
             </p>
           </div>
-          <UIThemePreview
+          <div
             v-if="activeModes.includes('light')"
-            :tokens="previewTokens('light')"
-            appearance="light"
-            :label="t('core.setting.ui_theme.light_preview')"
-          />
-          <UIThemePreview
+            @mouseenter="previewDraft('light')"
+            @mouseleave="themeStore.clearPreview()"
+          >
+            <UIThemePreview
+              :tokens="previewTokens('light')"
+              appearance="light"
+              :label="t('core.setting.ui_theme.light_preview')"
+            />
+          </div>
+          <div
             v-if="activeModes.includes('dark')"
-            :tokens="previewTokens('dark')"
-            appearance="dark"
-            :label="t('core.setting.ui_theme.dark_preview')"
-          />
+            @mouseenter="previewDraft('dark')"
+            @mouseleave="themeStore.clearPreview()"
+          >
+            <UIThemePreview
+              :tokens="previewTokens('dark')"
+              appearance="dark"
+              :label="t('core.setting.ui_theme.dark_preview')"
+            />
+          </div>
 
           <div class="border-border border-t pt-3">
             <div class="flex items-center gap-2 text-xs">
@@ -1328,7 +1367,7 @@ function close() {
 </template>
 
 <style scoped>
-.ui-theme-yaml-editor :deep(.formkit-inner) {
+.ui-theme-source-editor :deep(.formkit-inner) {
   width: 100%;
   max-width: none;
 }

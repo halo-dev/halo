@@ -1,25 +1,30 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   isValidThemeName,
-  parseUIThemeOverrideYaml,
-  parseUIThemeYaml,
-  serializeUIThemeOverrideYaml,
-  serializeUIThemeYaml,
-} from "../ui-theme-yaml";
+  parseUIThemeOverrideSource,
+  parseUIThemeSource,
+  serializeUIThemeOverrideSource,
+  serializeUIThemeSource,
+} from "../ui-theme-source";
 
-describe("ui theme YAML", () => {
+describe("ui theme source", () => {
   it("parses a complete theme configuration", () => {
-    const result = parseUIThemeYaml(`
-name: ocean
-displayName: Ocean
-appearance: dark
-userSelectable: false
-tokens:
-  shared:
-    --ui-radius: 8px
-  dark:
-    --ui-color-background: "#001122"
-`);
+    const result = parseUIThemeSource(
+      JSON.stringify({
+        name: "ocean",
+        displayName: "Ocean",
+        appearance: "dark",
+        userSelectable: false,
+        tokens: {
+          shared: {
+            "--ui-radius": "8px",
+          },
+          dark: {
+            "--ui-color-background": "#001122",
+          },
+        },
+      })
+    );
 
     expect(result.ok).toBe(true);
     if (!result.ok) {
@@ -34,12 +39,16 @@ tokens:
   });
 
   it("defaults optional fields and round-trips serialized themes", () => {
-    const result = parseUIThemeYaml(`
-displayName: Minimal
-tokens:
-  shared:
-    --ui-radius: 6px
-`);
+    const result = parseUIThemeSource(
+      JSON.stringify({
+        displayName: "Minimal",
+        tokens: {
+          shared: {
+            "--ui-radius": "6px",
+          },
+        },
+      })
+    );
 
     expect(result.ok).toBe(true);
     if (!result.ok) {
@@ -48,11 +57,11 @@ tokens:
     expect(result.data.appearance).toBe("both");
     expect(result.data.userSelectable).toBe(true);
 
-    const serialized = serializeUIThemeYaml({
+    const serialized = serializeUIThemeSource({
       name: "minimal",
       ...result.data,
     });
-    const reparsed = parseUIThemeYaml(serialized);
+    const reparsed = parseUIThemeSource(serialized);
     expect(reparsed.ok).toBe(true);
     if (reparsed.ok) {
       expect(reparsed.data.tokens.shared).toEqual({ "--ui-radius": "6px" });
@@ -60,11 +69,13 @@ tokens:
   });
 
   it("accepts an empty name while the theme is being drafted", () => {
-    const result = parseUIThemeYaml(`
-name: ""
-displayName: Draft
-tokens: {}
-`);
+    const result = parseUIThemeSource(
+      JSON.stringify({
+        name: "",
+        displayName: "Draft",
+        tokens: {},
+      })
+    );
 
     expect(result.ok).toBe(true);
     if (result.ok) {
@@ -72,14 +83,32 @@ tokens: {}
     }
   });
 
+  it("allows an empty display name only in draft mode", () => {
+    const source = JSON.stringify({
+      displayName: "",
+      tokens: {},
+    });
+
+    expect(parseUIThemeSource(source, { draft: true }).ok).toBe(true);
+    expect(parseUIThemeSource(source)).toMatchObject({
+      ok: false,
+      messageKey:
+        "core.setting.ui_theme.editor.yaml.errors.display_name_invalid",
+    });
+  });
+
   it("rejects tokens for an unsupported appearance", () => {
-    const result = parseUIThemeYaml(`
-displayName: Light only
-appearance: light
-tokens:
-  dark:
-    --ui-color-background: "#000000"
-`);
+    const result = parseUIThemeSource(
+      JSON.stringify({
+        displayName: "Light only",
+        appearance: "light",
+        tokens: {
+          dark: {
+            "--ui-color-background": "#000000",
+          },
+        },
+      })
+    );
 
     expect(result).toMatchObject({
       ok: false,
@@ -90,22 +119,28 @@ tokens:
 
   it("rejects unknown fields and unsafe token values", () => {
     expect(
-      parseUIThemeYaml(`
-displayName: Theme
-foo: bar
-`)
+      parseUIThemeSource(
+        JSON.stringify({
+          displayName: "Theme",
+          foo: "bar",
+        })
+      )
     ).toMatchObject({
       ok: false,
       messageKey: "core.setting.ui_theme.editor.yaml.errors.unknown_field",
     });
 
     expect(
-      parseUIThemeYaml(`
-displayName: Theme
-tokens:
-  shared:
-    --ui-font-sans: "url(https://example.com/font.woff2)"
-`)
+      parseUIThemeSource(
+        JSON.stringify({
+          displayName: "Theme",
+          tokens: {
+            shared: {
+              "--ui-font-sans": "url(https://example.com/font.woff2)",
+            },
+          },
+        })
+      )
     ).toMatchObject({
       ok: false,
       messageKey:
@@ -114,31 +149,37 @@ tokens:
   });
 
   it("parses and serializes override diffs", () => {
-    const parsed = parseUIThemeOverrideYaml(`
-tokens:
-  light:
-    --ui-color-primary: "#0058fc"
-`);
+    const parsed = parseUIThemeOverrideSource(
+      JSON.stringify({
+        tokens: {
+          light: {
+            "--ui-color-primary": "#0058fc",
+          },
+        },
+      })
+    );
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) {
       return;
     }
     expect(parsed.data.tokens.light["--ui-color-primary"]).toBe("#0058fc");
 
-    const serialized = serializeUIThemeOverrideYaml(parsed.data.tokens);
-    const reparsed = parseUIThemeOverrideYaml(serialized);
+    const serialized = serializeUIThemeOverrideSource(parsed.data.tokens);
+    const reparsed = parseUIThemeOverrideSource(serialized);
     expect(reparsed.ok).toBe(true);
     if (reparsed.ok) {
       expect(reparsed.data.tokens).toEqual(parsed.data.tokens);
     }
   });
 
-  it("rejects theme-only fields in override YAML", () => {
+  it("rejects theme-only fields in override source", () => {
     expect(
-      parseUIThemeOverrideYaml(`
-displayName: Not allowed
-tokens: {}
-`)
+      parseUIThemeOverrideSource(
+        JSON.stringify({
+          displayName: "Not allowed",
+          tokens: {},
+        })
+      )
     ).toMatchObject({
       ok: false,
       messageKey: "core.setting.ui_theme.editor.yaml.errors.unknown_field",

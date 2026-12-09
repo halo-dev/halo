@@ -10,7 +10,7 @@ import {
   VSwitch,
 } from "@halo-dev/components";
 import { isEqual } from "es-toolkit";
-import { computed, reactive, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import RiComputerLine from "~icons/ri/computer-line";
@@ -157,6 +157,7 @@ const pickerThemes = computed(() =>
 );
 
 function openPicker(surface: UISurface, kind: "lightTheme" | "darkTheme") {
+  themeStore.clearPreview();
   picker.surface = surface;
   picker.kind = kind;
   picker.visible = true;
@@ -169,6 +170,7 @@ function selectedTheme(surface: UISurface, kind: "lightTheme" | "darkTheme") {
 }
 
 function selectTheme(entry: UIThemeEntry) {
+  themeStore.clearPreview();
   draft[picker.surface][picker.kind] = entry.theme.metadata.name;
   picker.visible = false;
 }
@@ -187,6 +189,27 @@ function sourceLabel(entry: UIThemeEntry) {
 function previewTokens(entry: UIThemeEntry, appearance: Appearance) {
   return mergeThemeTokens({ tokens: entry.tokens }, appearance);
 }
+
+function previewTheme(entry: UIThemeEntry) {
+  themeStore.previewTheme({
+    appearance: pickerAppearance.value,
+    themeName: entry.theme.metadata.name,
+    tokens: previewTokens(entry, pickerAppearance.value),
+  });
+}
+
+watch(
+  () => picker.visible,
+  (visible) => {
+    if (!visible) {
+      themeStore.clearPreview();
+    }
+  }
+);
+
+onBeforeUnmount(() => {
+  themeStore.clearPreview();
+});
 
 async function handleSave() {
   try {
@@ -251,6 +274,7 @@ async function handleSave() {
             <VSegmentedControl
               :model-value="draft[surface.id].appearance"
               :options="appearanceOptionsFor()"
+              size="sm"
               block
               :aria-label="t('core.setting.ui_theme.appearance')"
               @update:model-value="setAppearance(surface.id, $event)"
@@ -340,7 +364,12 @@ async function handleSave() {
     </div>
   </SettingSectionCard>
 
-  <VModal v-model:visible="picker.visible" :title="pickerTitle" :width="760">
+  <VModal
+    v-model:visible="picker.visible"
+    :title="pickerTitle"
+    :width="760"
+    layer-closable
+  >
     <div class="text-foreground-muted -mt-1 mb-4 text-xs">
       {{
         t("core.setting.ui_theme.picker.subtitle", {
@@ -361,17 +390,19 @@ async function handleSave() {
         v-for="entry in pickerThemes"
         :key="entry.theme.metadata.name"
         type="button"
-        class="rounded-base bg-surface border-border p-1 text-left transition-colors"
+        class="rounded-base bg-surface border-border overflow-hidden border text-left transition-colors"
         :class="
           draft[picker.surface][picker.kind] === entry.theme.metadata.name
             ? 'border-primary ring-primary ring-1'
             : 'hover:border-border-strong'
         "
+        @mouseenter="previewTheme(entry)"
+        @mouseleave="themeStore.clearPreview()"
+        @focus="previewTheme(entry)"
+        @blur="themeStore.clearPreview()"
         @click="selectTheme(entry)"
       >
-        <div
-          class="border-border relative aspect-[3/2] overflow-hidden rounded-sm border"
-        >
+        <div class="relative aspect-[3/2] overflow-hidden">
           <UIThemePreviewCanvas
             :tokens="previewTokens(entry, pickerAppearance)"
             :appearance="pickerAppearance"
@@ -385,7 +416,7 @@ async function handleSave() {
             <IconCheck class="size-2.5" />
           </span>
         </div>
-        <div class="flex items-center gap-1.5 px-0.5 pt-1.5 pb-0.5">
+        <div class="flex items-center gap-1.5 px-2 pt-1.5 pb-1.5">
           <span class="text-foreground truncate text-xs font-medium">
             {{ entry.theme.spec?.displayName || entry.theme.metadata.name }}
           </span>
