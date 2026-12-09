@@ -545,16 +545,23 @@ async function saveOverride(tokens: Tokens): Promise<{
     return { result: "unchanged" };
   }
 
-  const override: UIThemeOverride = {
-    apiVersion: "ui.halo.run/v1alpha1",
-    kind: "UIThemeOverride",
-    metadata: {
-      name: entry.theme.metadata.name,
-    },
-    spec: {
-      tokens: diff,
-    },
-  };
+  const override: UIThemeOverride = entry.override
+    ? {
+        ...structuredClone(toRaw(entry.override)),
+        spec: {
+          tokens: diff,
+        },
+      }
+    : {
+        apiVersion: "ui.halo.run/v1alpha1",
+        kind: "UIThemeOverride",
+        metadata: {
+          name: entry.theme.metadata.name,
+        },
+        spec: {
+          tokens: diff,
+        },
+      };
 
   if (entry.override) {
     const { data } = await coreApiClient.uiThemeOverride.updateUIThemeOverride({
