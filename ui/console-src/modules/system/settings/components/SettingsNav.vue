@@ -111,7 +111,9 @@ watch(
               class="size-4 flex-none"
               aria-hidden="true"
             />
-            <span class="min-w-0 flex-1 truncate">{{ section.title }}</span>
+            <span class="min-w-0 flex-1 truncate">
+              {{ section.navTitle ?? section.title }}
+            </span>
             <span
               v-if="dirtyIds.has(section.id)"
               class="bg-warning size-1.5 flex-none rounded-full"
@@ -161,7 +163,7 @@ watch(
         class="size-4 flex-none"
         aria-hidden="true"
       />
-      {{ section.title }}
+      {{ section.navTitle ?? section.title }}
       <span
         v-if="dirtyIds.has(section.id)"
         class="bg-warning size-1.5 flex-none rounded-full"

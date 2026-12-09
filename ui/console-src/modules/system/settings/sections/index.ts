@@ -111,6 +111,7 @@ export const settingSectionDefinitions: SettingSectionDefinition[] = [
   {
     id: "uiTheme",
     title: /* @x18n-key */ "core.setting.sections.ui_theme.title",
+    navTitle: /* @x18n-key */ "core.setting.sections.ui_theme.nav_title",
     icon: markRaw(RiPaletteLine),
     category: "console",
     priority: 10,

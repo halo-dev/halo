@@ -978,6 +978,7 @@
   "core.setting.sections.code_injection.title": "代码注入",
   "core.setting.sections.code_injection.keywords": "head 页脚 脚本 统计 script footer",
   "core.setting.sections.ui_theme.title": "控制台主题",
+  "core.setting.sections.ui_theme.nav_title": "主题",
   "core.setting.sections.ui_theme.keywords": "控制台 个人中心 外观 主题 颜色 深色 浅色",
   "core.setting.ui_theme.console": "控制台",
   "core.setting.ui_theme.uc": "个人中心",

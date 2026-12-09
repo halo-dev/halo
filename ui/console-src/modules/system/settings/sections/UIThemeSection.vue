@@ -274,7 +274,7 @@ async function handleSave() {
                 @click="openPicker(surface.id, kind.id)"
               >
                 <div
-                  class="border-border aspect-[4/3] w-16 flex-none overflow-hidden rounded-sm border"
+                  class="border-border aspect-[3/2] w-16 flex-none overflow-hidden rounded-sm border"
                 >
                   <UIThemePreviewCanvas
                     v-if="selectedTheme(surface.id, kind.id)"
@@ -363,7 +363,7 @@ async function handleSave() {
         @click="selectTheme(entry)"
       >
         <div
-          class="border-border relative aspect-[4/3] overflow-hidden rounded-sm border"
+          class="border-border relative aspect-[3/2] overflow-hidden rounded-sm border"
         >
           <UIThemePreviewCanvas
             :tokens="previewTokens(entry, pickerAppearance)"

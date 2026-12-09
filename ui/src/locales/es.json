@@ -778,6 +778,7 @@
   "core.setting.sections.code_injection.title": "Inyección de código",
   "core.setting.sections.code_injection.keywords": "head pie script html analítica",
   "core.setting.sections.ui_theme.title": "Tema de la consola",
+  "core.setting.sections.ui_theme.nav_title": "Temas",
   "core.setting.sections.ui_theme.keywords": "consola centro de usuario apariencia tema color oscuro claro",
   "core.setting.ui_theme.console": "Consola",
   "core.setting.ui_theme.uc": "Centro de usuario",

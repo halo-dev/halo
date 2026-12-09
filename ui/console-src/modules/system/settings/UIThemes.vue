@@ -251,21 +251,16 @@ function handleThemesSaved() {
             :tokens="lightTokens(entry)"
             appearance="light"
             :label="$t('core.setting.ui_theme.light_preview')"
-            height-class="aspect-[4/3]"
           />
           <UIThemePreview
             :tokens="darkTokens(entry)"
             appearance="dark"
             :label="$t('core.setting.ui_theme.dark_preview')"
-            height-class="aspect-[4/3]"
           />
         </div>
 
         <template #footer>
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <span class="text-foreground-muted min-w-0 text-xs">
-              {{ entry.theme.metadata.name }}
-            </span>
+          <div class="flex flex-wrap items-center justify-end gap-3">
             <div class="flex flex-wrap items-center gap-2">
               <VButton
                 v-if="entry.override"

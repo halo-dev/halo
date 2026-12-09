@@ -27,6 +27,7 @@ const { sections } = vi.hoisted(() => {
       {
         id: "basic",
         title: "Basic",
+        navTitle: "General",
         icon,
         category,
         fields: [],
@@ -152,6 +153,13 @@ describe("SystemSettings", () => {
           element.querySelector('[data-schema-section="seo"]') !== null
       )
     ).toBe(true);
+  });
+
+  it("prefers the nav title in the settings navigation", async () => {
+    const { wrapper } = await mountPage();
+
+    expect(wrapper.get('[data-section-id="basic"]').text()).toBe("General");
+    expect(wrapper.text()).not.toContain("Basic");
   });
 
   it("keeps filtered-out sections mounted so edits survive a search", async () => {

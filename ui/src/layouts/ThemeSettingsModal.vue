@@ -118,7 +118,7 @@ function close() {
           @click="themeStore.setAppearance(option.value)"
         >
           <div
-            class="border-border relative flex aspect-[4/3] overflow-hidden rounded-sm border"
+            class="border-border relative flex aspect-[3/2] overflow-hidden rounded-sm border"
           >
             <template v-if="option.value === 'auto'">
               <div class="flex h-full w-1/2 overflow-hidden">
@@ -236,7 +236,7 @@ function close() {
               "
             >
               <div
-                class="border-border relative aspect-[4/3] overflow-hidden rounded-sm border"
+                class="border-border relative aspect-[3/2] overflow-hidden rounded-sm border"
               >
                 <UIThemePreviewCanvas
                   :tokens="themeTokens(theme, column.appearance)"

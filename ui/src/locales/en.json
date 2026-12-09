@@ -969,6 +969,7 @@
   "core.setting.sections.code_injection.title": "Code injection",
   "core.setting.sections.code_injection.keywords": "head footer script html analytics",
   "core.setting.sections.ui_theme.title": "Console theme",
+  "core.setting.sections.ui_theme.nav_title": "Themes",
   "core.setting.sections.ui_theme.keywords": "console user center appearance theme color dark light",
   "core.setting.ui_theme.console": "Console",
   "core.setting.ui_theme.uc": "User Center",

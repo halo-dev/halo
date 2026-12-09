@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { Sketch, type Payload } from "@ckpack/vue-color";
 import type { Tokens, UITheme, UIThemeOverride } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
 import {
@@ -11,6 +12,7 @@ import {
   VAlert,
   VButton,
   VModal,
+  VPopover,
   VSpace,
   VSwitch,
   VTabbar,
@@ -74,8 +76,6 @@ const tokenMode = ref<UIThemeTokenMode>("shared");
 const search = ref("");
 const isSaving = ref(false);
 const closedGroups = ref<string[]>([]);
-const colorInputRef = ref<HTMLInputElement>();
-const colorPickerToken = ref("");
 let nextCustomId = 1;
 
 const draft = reactive({
@@ -471,6 +471,15 @@ function alphaFromValue(value: string) {
   return value.match(/\/\s*([0-9.]+%?)\s*\)/)?.[1];
 }
 
+function alphaToHex(alpha: string) {
+  const value = alpha.endsWith("%")
+    ? Number.parseFloat(alpha) / 100
+    : Number.parseFloat(alpha);
+  return Math.round(value * 255)
+    .toString(16)
+    .padStart(2, "0");
+}
+
 function hexToCssColor(hex: string, alpha?: string) {
   const normalized = hex.replace("#", "");
   const red = Number.parseInt(normalized.slice(0, 2), 16);
@@ -505,37 +514,16 @@ function resolveColorToHex(value: string, variables: Record<string, string>) {
   context.fillStyle = resolved;
   context.fillRect(0, 0, 1, 1);
   const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
-  return `#${[red, green, blue]
+  const hex = `#${[red, green, blue]
     .map((channel) => channel.toString(16).padStart(2, "0"))
     .join("")}`;
+  const alpha = alphaFromValue(value);
+  return alpha ? `${hex}${alphaToHex(alpha)}` : hex;
 }
 
-function openColorPicker(token: string) {
-  const input = colorInputRef.value;
-  if (!input) {
-    return;
-  }
-  colorPickerToken.value = token;
-  input.value = resolveColorToHex(
-    currentModeVariables.value[token] ?? "",
-    currentModeVariables.value
-  );
-  try {
-    input.showPicker();
-  } catch {
-    input.click();
-  }
-}
-
-function handleColorInput(event: Event) {
-  const token = colorPickerToken.value;
-  if (!token) {
-    return;
-  }
-  const input = event.target as HTMLInputElement;
-  const alpha = alphaFromValue(currentModeVariables.value[token] ?? "");
-  values[tokenMode.value][token] = hexToCssColor(input.value, alpha);
-  colorPickerToken.value = "";
+function handleColorChange(token: string, payload: Payload) {
+  const alpha = payload.a < 1 ? `${Math.round(payload.a * 100)}%` : undefined;
+  values[tokenMode.value][token] = hexToCssColor(payload.hex, alpha);
 }
 
 async function saveOverride(tokens: Tokens): Promise<{
@@ -775,15 +763,6 @@ function close() {
               }"
             />
             <FormKit
-              v-model="draft.displayName"
-              type="text"
-              name="displayName"
-              :label="
-                t('core.setting.ui_theme.editor.fields.display_name.label')
-              "
-              validation="required|length:1,100"
-            />
-            <FormKit
               v-if="isCreate || isClone"
               v-model="draft.baseName"
               type="select"
@@ -792,6 +771,15 @@ function close() {
               :help="t('core.setting.ui_theme.editor.fields.base_theme.help')"
               :options="baseOptions"
               @update:model-value="handleBaseChange"
+            />
+            <FormKit
+              v-model="draft.displayName"
+              type="text"
+              name="displayName"
+              :label="
+                t('core.setting.ui_theme.editor.fields.display_name.label')
+              "
+              validation="required|length:1,100"
             />
             <div class="flex items-center">
               <VSwitch
@@ -875,26 +863,43 @@ function close() {
                           {{ definition.token }}
                         </code>
                       </div>
-                      <button
+                      <VPopover
                         v-if="definition.type === 'color'"
-                        type="button"
-                        class="border-border relative h-6 w-6 overflow-hidden rounded-sm border"
-                        :aria-label="t(definition.labelKey)"
-                        :title="
-                          t('core.setting.ui_theme.editor.tokens.pick_color')
-                        "
-                        @click="openColorPicker(definition.token)"
+                        :offset="4"
+                        content-class="!p-0"
                       >
-                        <span
-                          class="absolute inset-0"
-                          :style="[
-                            currentModeVariables,
-                            {
-                              backgroundColor: `var(${definition.token})`,
-                            },
-                          ]"
-                        />
-                      </button>
+                        <button
+                          type="button"
+                          class="border-border relative h-6 w-6 overflow-hidden rounded-sm border"
+                          :aria-label="t(definition.labelKey)"
+                          :title="
+                            t('core.setting.ui_theme.editor.tokens.pick_color')
+                          "
+                        >
+                          <span
+                            class="absolute inset-0"
+                            :style="[
+                              currentModeVariables,
+                              {
+                                backgroundColor: `var(${definition.token})`,
+                              },
+                            ]"
+                          />
+                        </button>
+                        <template #content>
+                          <Sketch
+                            :model-value="
+                              resolveColorToHex(
+                                currentModeVariables[definition.token] ?? '',
+                                currentModeVariables
+                              )
+                            "
+                            @update:model-value="
+                              handleColorChange(definition.token, $event)
+                            "
+                          />
+                        </template>
+                      </VPopover>
                       <span v-else />
                       <input
                         v-model="values[tokenMode][definition.token]"
@@ -996,13 +1001,11 @@ function close() {
             :tokens="previewTokens('light')"
             appearance="light"
             :label="t('core.setting.ui_theme.light_preview')"
-            height-class="aspect-[4/3]"
           />
           <UIThemePreview
             :tokens="previewTokens('dark')"
             appearance="dark"
             :label="t('core.setting.ui_theme.dark_preview')"
-            height-class="aspect-[4/3]"
           />
 
           <div class="border-border border-t pt-3">
@@ -1042,14 +1045,6 @@ function close() {
         </aside>
       </div>
     </FormKit>
-
-    <input
-      ref="colorInputRef"
-      type="color"
-      class="pointer-events-none fixed bottom-0 left-0 h-px w-px opacity-0"
-      tabindex="-1"
-      @input="handleColorInput"
-    />
 
     <template #footer>
       <VSpace>

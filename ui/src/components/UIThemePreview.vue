@@ -13,7 +13,7 @@ withDefaults(
     tokens: () => ({}),
     appearance: "light",
     label: undefined,
-    heightClass: "aspect-[4/3]",
+    heightClass: "aspect-[3/2]",
   }
 );
 </script>
