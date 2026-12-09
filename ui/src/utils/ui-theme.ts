@@ -1,0 +1,177 @@
+import type {
+  Surface,
+  Tokens,
+  UITheme,
+  UIThemeDescriptor,
+  UIThemeSettings,
+} from "@halo-dev/api-client";
+
+export type Appearance = "light" | "dark";
+export type AppearanceMode = "auto" | Appearance;
+export type UISurface = "console" | "uc";
+export type UIThemeTokenMode = "shared" | "light" | "dark";
+
+export const DEFAULT_UI_THEME = "default";
+
+export function isBuiltinTheme(theme: UITheme) {
+  return theme.metadata.labels?.["ui.halo.run/builtin"] === "true";
+}
+
+export function getThemePluginName(theme: UITheme) {
+  return theme.metadata.labels?.["plugin.halo.run/plugin-name"];
+}
+
+export function getThemeDisplayName(theme: UITheme) {
+  return theme.spec?.displayName || theme.metadata.name || DEFAULT_UI_THEME;
+}
+
+export function getSurfaceSettings(
+  settings: UIThemeSettings | null | undefined,
+  surface: UISurface
+): Surface | undefined {
+  return surface === "uc" ? settings?.uc : settings?.console;
+}
+
+export function normalizeAppearanceMode(
+  value: string | null | undefined
+): AppearanceMode {
+  return value === "light" || value === "dark" ? value : "auto";
+}
+
+export function isAppearance(value: unknown): value is Appearance {
+  return value === "light" || value === "dark";
+}
+
+export function findTheme(
+  themes: UIThemeDescriptor[],
+  name: string | undefined,
+  requireSelectable = false
+) {
+  if (!name) {
+    return undefined;
+  }
+  return themes.find(
+    (theme) =>
+      theme.name === name &&
+      (!requireSelectable || theme.userSelectable !== false)
+  );
+}
+
+export function resolveThemeName(
+  themes: UIThemeDescriptor[],
+  candidates: (string | undefined)[]
+): string {
+  for (const candidate of candidates) {
+    if (candidate && findTheme(themes, candidate)) {
+      return candidate;
+    }
+  }
+  return (
+    findTheme(themes, DEFAULT_UI_THEME)?.name ??
+    themes[0]?.name ??
+    candidates.find((candidate) => !!candidate) ??
+    DEFAULT_UI_THEME
+  );
+}
+
+export function mergeThemeTokenGroups(
+  base: Tokens | null | undefined,
+  override: Tokens | null | undefined
+): Tokens {
+  const merge = (mode: UIThemeTokenMode) => ({
+    ...(base?.[mode] ?? {}),
+    ...(override?.[mode] ?? {}),
+  });
+  return {
+    shared: merge("shared"),
+    light: merge("light"),
+    dark: merge("dark"),
+  };
+}
+
+export function diffThemeTokenGroups(
+  base: Tokens | null | undefined,
+  current: Tokens | null | undefined
+): Tokens {
+  const diff = (mode: UIThemeTokenMode) => {
+    const values: Record<string, string> = {};
+    for (const [name, value] of Object.entries(current?.[mode] ?? {})) {
+      if (base?.[mode]?.[name] !== value) {
+        values[name] = value;
+      }
+    }
+    return values;
+  };
+  return {
+    shared: diff("shared"),
+    light: diff("light"),
+    dark: diff("dark"),
+  };
+}
+
+export function countTokens(tokens: Tokens | null | undefined) {
+  return (
+    Object.keys(tokens?.shared ?? {}).length +
+    Object.keys(tokens?.light ?? {}).length +
+    Object.keys(tokens?.dark ?? {}).length
+  );
+}
+
+export interface ThemeTokenSource {
+  tokens?: Tokens;
+}
+
+export function mergeThemeTokens(
+  theme: ThemeTokenSource | undefined,
+  appearance: Appearance
+): Record<string, string> {
+  const merged: Record<string, string> = {};
+  const apply = (tokens: Record<string, string> | undefined) => {
+    if (!tokens) {
+      return;
+    }
+    for (const [name, value] of Object.entries(tokens)) {
+      if (isSafeToken(name, value)) {
+        merged[name] = value.trim();
+      }
+    }
+  };
+
+  apply(theme?.tokens?.shared);
+  apply(theme?.tokens?.[appearance]);
+
+  return merged;
+}
+
+export function isSafeToken(name: string, value: string) {
+  return (
+    /^--ui-[a-zA-Z0-9-]+$/.test(name) &&
+    value.length > 0 &&
+    value.length <= 1024 &&
+    !/[<>{}\\]|;/.test(value) &&
+    !value.toLowerCase().includes("url(")
+  );
+}
+
+export function clearThemeInlineTokens(element: HTMLElement) {
+  const names: string[] = [];
+  for (let index = 0; index < element.style.length; index += 1) {
+    const name = element.style.item(index);
+    if (name.startsWith("--ui-")) {
+      names.push(name);
+    }
+  }
+  names.forEach((name) => element.style.removeProperty(name));
+}
+
+export function applyThemeTokens(
+  element: HTMLElement,
+  tokens: Record<string, string>
+) {
+  clearThemeInlineTokens(element);
+  for (const [name, value] of Object.entries(tokens)) {
+    if (isSafeToken(name, value)) {
+      element.style.setProperty(name, value);
+    }
+  }
+}

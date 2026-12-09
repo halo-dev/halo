@@ -1,92 +1,312 @@
+import {
+  ucApiClient,
+  type Surface,
+  type UIThemeBootstrap,
+  type UIThemeDescriptor,
+  type UIThemeSettings,
+} from "@halo-dev/api-client";
 import { defineStore } from "pinia";
-import { computed, ref } from "vue";
+import { computed, ref, shallowRef, toRaw } from "vue";
+import {
+  applyThemeTokens,
+  DEFAULT_UI_THEME,
+  findTheme,
+  getSurfaceSettings,
+  mergeThemeTokens,
+  normalizeAppearanceMode,
+  resolveThemeName,
+  type Appearance,
+  type AppearanceMode,
+  type UISurface,
+} from "@/utils/ui-theme";
 
-export type Appearance = "light" | "dark";
-
-export const themePresets = ["default", "catppuccin"] as const;
-export type ThemePreset = (typeof themePresets)[number];
-
-const APPEARANCE_STORAGE_KEY = "halo:ui:appearance";
-const THEME_PRESET_STORAGE_KEY = "halo:ui:theme-preset";
-const DEFAULT_APPEARANCE: Appearance = "light";
-const DEFAULT_THEME_PRESET: ThemePreset = "default";
-
-function isAppearance(value: string | null): value is Appearance {
-  return value === "light" || value === "dark";
-}
-
-function isThemePreset(value: string | null): value is ThemePreset {
-  return value !== null && (themePresets as readonly string[]).includes(value);
-}
-
-function readStoredAppearance(): Appearance {
-  try {
-    const value = localStorage.getItem(APPEARANCE_STORAGE_KEY);
-    return isAppearance(value) ? value : DEFAULT_APPEARANCE;
-  } catch {
-    return DEFAULT_APPEARANCE;
+declare global {
+  interface Window {
+    __HALO_UI_THEME__?: UIThemeBootstrap;
   }
 }
 
-function readStoredThemePreset(): ThemePreset {
-  try {
-    const value = localStorage.getItem(THEME_PRESET_STORAGE_KEY);
-    return isThemePreset(value) ? value : DEFAULT_THEME_PRESET;
-  } catch {
-    return DEFAULT_THEME_PRESET;
-  }
+function prefersDark() {
+  return (
+    typeof window !== "undefined" &&
+    !!window.matchMedia?.("(prefers-color-scheme: dark)").matches
+  );
 }
 
-function applyTheme(appearance: Appearance, themePreset: ThemePreset) {
-  document.documentElement.dataset.theme = appearance;
-  document.documentElement.dataset.themePreset = themePreset;
+function cloneSettings(settings: UIThemeSettings): UIThemeSettings {
+  return JSON.parse(JSON.stringify(toRaw(settings)));
 }
 
-function persistAppearance(appearance: Appearance) {
-  try {
-    localStorage.setItem(APPEARANCE_STORAGE_KEY, appearance);
-  } catch {
-    // Storage can be unavailable when access is blocked by the browser.
-  }
-}
-
-function persistThemePreset(themePreset: ThemePreset) {
-  try {
-    localStorage.setItem(THEME_PRESET_STORAGE_KEY, themePreset);
-  } catch {
-    // Storage can be unavailable when access is blocked by the browser.
-  }
+function fallbackBootstrap(surface: UISurface): UIThemeBootstrap {
+  const fallbackSurface: Surface = {
+    appearance: "auto",
+    lightTheme: DEFAULT_UI_THEME,
+    darkTheme: DEFAULT_UI_THEME,
+    allowUserAppearance: false,
+    allowUserTheme: false,
+  };
+  return {
+    surface,
+    allowUserAppearance: false,
+    allowUserTheme: false,
+    appearance: "auto",
+    lightTheme: DEFAULT_UI_THEME,
+    darkTheme: DEFAULT_UI_THEME,
+    config: {
+      console: { ...fallbackSurface },
+      uc: { ...fallbackSurface },
+    },
+    tokens: { light: {}, dark: {} },
+    themes: [],
+  };
 }
 
 export const useThemeStore = defineStore("theme", () => {
-  const appearance = ref<Appearance>(readStoredAppearance());
-  const themePreset = ref<ThemePreset>(readStoredThemePreset());
-  const isDark = computed(() => appearance.value === "dark");
+  const bootstrap = shallowRef<UIThemeBootstrap>();
+  const surface = ref<UISurface>("console");
+  const preference = ref<UIThemeSettings>({});
+  const systemDark = ref(prefersDark());
+  const resolvedAppearance = ref<Appearance>(prefersDark() ? "dark" : "light");
+  const activeThemeName = ref(DEFAULT_UI_THEME);
+  const initialized = ref(false);
+  const isSaving = ref(false);
 
-  applyTheme(appearance.value, themePreset.value);
+  let mediaQuery: MediaQueryList | undefined;
+  let persistTimer: ReturnType<typeof setTimeout> | undefined;
+  let saveQueue: Promise<unknown> = Promise.resolve();
 
-  function setAppearance(value: Appearance) {
-    appearance.value = value;
-    applyTheme(appearance.value, themePreset.value);
-    persistAppearance(value);
+  const themes = computed<UIThemeDescriptor[]>(
+    () => bootstrap.value?.themes ?? []
+  );
+  const selectableThemes = computed(() =>
+    themes.value.filter((theme) => theme.userSelectable !== false)
+  );
+  const config = computed<UIThemeSettings>(() => bootstrap.value?.config ?? {});
+  const configSurface = computed<Surface>(
+    () => getSurfaceSettings(config.value, surface.value) ?? {}
+  );
+  const preferenceSurface = computed<Surface | undefined>(() =>
+    getSurfaceSettings(preference.value, surface.value)
+  );
+  const allowUserAppearance = computed(
+    () => configSurface.value.allowUserAppearance !== false
+  );
+  const allowUserTheme = computed(
+    () => configSurface.value.allowUserTheme !== false
+  );
+  const appearanceIsForced = computed(() => !allowUserAppearance.value);
+  const appearanceMode = computed<AppearanceMode>(() => {
+    if (allowUserAppearance.value && preferenceSurface.value?.appearance) {
+      return normalizeAppearanceMode(preferenceSurface.value.appearance);
+    }
+    return normalizeAppearanceMode(configSurface.value.appearance);
+  });
+  const lightTheme = computed(() => resolveSurfaceTheme("lightTheme"));
+  const darkTheme = computed(() => resolveSurfaceTheme("darkTheme"));
+  const isDark = computed(() => resolvedAppearance.value === "dark");
+  const activeTheme = computed(() => activeThemeName.value);
+  const hasPreference = computed(
+    () => Object.keys(preferenceSurface.value ?? {}).length > 0
+  );
+
+  function resolveSurfaceTheme(kind: "lightTheme" | "darkTheme") {
+    if (allowUserTheme.value) {
+      const preferred = preferenceSurface.value?.[kind];
+      if (preferred && findTheme(themes.value, preferred, true)) {
+        return preferred;
+      }
+    }
+    const configured = configSurface.value[kind];
+    if (configured && findTheme(themes.value, configured)) {
+      return configured;
+    }
+    return resolveThemeName(themes.value, [configured]);
   }
 
-  function toggleAppearance() {
-    setAppearance(isDark.value ? "light" : "dark");
+  function setupMediaListener() {
+    if (mediaQuery || !window.matchMedia) {
+      return;
+    }
+    mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    mediaQuery.addEventListener("change", (event) => {
+      systemDark.value = event.matches;
+      if (appearanceMode.value === "auto") {
+        resolveAndApply();
+      }
+    });
   }
 
-  function setThemePreset(value: ThemePreset) {
-    themePreset.value = value;
-    applyTheme(appearance.value, themePreset.value);
-    persistThemePreset(value);
+  function resolveAndApply() {
+    const appearance: Appearance =
+      appearanceMode.value === "auto"
+        ? systemDark.value
+          ? "dark"
+          : "light"
+        : appearanceMode.value;
+    const themeName =
+      appearance === "dark" ? darkTheme.value : lightTheme.value;
+    const descriptor = findTheme(themes.value, themeName);
+    const tokens = descriptor
+      ? mergeThemeTokens(descriptor, appearance)
+      : (bootstrap.value?.tokens?.[appearance] ?? {});
+    const root = document.documentElement;
+
+    applyThemeTokens(root, tokens);
+    root.dataset.theme = appearance;
+    root.dataset.themePreset = themeName;
+    root.dataset.uiTheme = themeName;
+    root.style.colorScheme = appearance;
+
+    document
+      .querySelector('meta[name="color-scheme"]')
+      ?.setAttribute("content", appearance);
+    const themeColor =
+      tokens["--ui-color-background"] ||
+      getComputedStyle(root).getPropertyValue("--ui-color-background").trim();
+    if (themeColor) {
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", themeColor);
+    }
+
+    resolvedAppearance.value = appearance;
+    activeThemeName.value = themeName;
+  }
+
+  function applyBootstrap(data: UIThemeBootstrap, requestedSurface: UISurface) {
+    surface.value =
+      requestedSurface ??
+      (data.surface === "uc" || data.surface === "console"
+        ? data.surface
+        : "console");
+    bootstrap.value = data;
+    preference.value = cloneSettings(data.preference ?? {});
+    resolveAndApply();
+  }
+
+  async function initialize(platform: UISurface) {
+    if (initialized.value) {
+      return;
+    }
+    surface.value = platform;
+
+    const injected = window.__HALO_UI_THEME__;
+    if (injected) {
+      applyBootstrap(injected, platform);
+    } else {
+      try {
+        const { data } = await ucApiClient.uiTheme.getUIThemeBootstrap({
+          surface: platform,
+        });
+        applyBootstrap(data, platform);
+      } catch (error) {
+        console.warn("Failed to load UI theme bootstrap.", error);
+        applyBootstrap(fallbackBootstrap(platform), platform);
+      }
+    }
+
+    setupMediaListener();
+    initialized.value = true;
+  }
+
+  async function refresh() {
+    const { data } = await ucApiClient.uiTheme.getUIThemeBootstrap({
+      surface: surface.value,
+    });
+    applyBootstrap(data, surface.value);
+  }
+
+  function updateSurfacePreference(patch: Partial<Surface>) {
+    preference.value = {
+      ...preference.value,
+      [surface.value]: {
+        ...preferenceSurface.value,
+        ...patch,
+      },
+    };
+    resolveAndApply();
+    schedulePersist();
+  }
+
+  function setAppearance(value: AppearanceMode) {
+    if (!allowUserAppearance.value) {
+      return;
+    }
+    updateSurfacePreference({ appearance: value });
+  }
+
+  function setAppearanceTheme(kind: "lightTheme" | "darkTheme", value: string) {
+    if (!allowUserTheme.value || !findTheme(themes.value, value, true)) {
+      return;
+    }
+    updateSurfacePreference({ [kind]: value });
+  }
+
+  function resetPreference() {
+    if (!hasPreference.value) {
+      return;
+    }
+    const next = cloneSettings(preference.value);
+    delete next[surface.value];
+    preference.value = next;
+    resolveAndApply();
+    schedulePersist();
+  }
+
+  function schedulePersist() {
+    if (persistTimer) {
+      clearTimeout(persistTimer);
+    }
+    persistTimer = setTimeout(() => {
+      persistTimer = undefined;
+      void persist();
+    }, 250);
+  }
+
+  function persist() {
+    const body = cloneSettings(preference.value);
+    saveQueue = saveQueue
+      .catch(() => undefined)
+      .then(async () => {
+        isSaving.value = true;
+        try {
+          await ucApiClient.user.preference.updateMyPreference({
+            group: "ui",
+            body,
+          });
+        } catch (error) {
+          console.warn("Failed to save UI theme preference.", error);
+        } finally {
+          isSaving.value = false;
+        }
+      });
+    return saveQueue;
   }
 
   return {
-    appearance,
+    initialized,
+    isSaving,
+    surface,
+    appearance: resolvedAppearance,
+    appearanceMode,
+    appearanceIsForced,
     isDark,
-    themePreset,
+    themes,
+    selectableThemes,
+    allowUserAppearance,
+    allowUserTheme,
+    config,
+    configSurface,
+    preference,
+    preferenceSurface,
+    hasPreference,
+    lightTheme,
+    darkTheme,
+    activeTheme,
+    initialize,
+    refresh,
     setAppearance,
-    toggleAppearance,
-    setThemePreset,
+    setAppearanceTheme,
+    resetPreference,
   };
 });

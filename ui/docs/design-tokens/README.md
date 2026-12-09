@@ -243,6 +243,38 @@ The Halo host already provides a global reset; disable the UnoCSS reset so plugi
 
 ## Runtime themes
 
+Console and User Center themes are distributed as `UITheme` extension resources. The host resolves the active theme for the current user, injects its semantic variables into the HTML before the application bundle loads, and keeps the selection in the user preference group `ui`. This avoids a flash of the wrong appearance and replaces the old browser-only theme storage.
+
+The built-in themes live in `application/src/main/resources/extensions/uitheme-*.yaml`. They mirror the CSS preset files in this package: the CSS files remain the design-token fallback and are used by the Storybook playground, while the `UITheme` resources are the runtime source of truth.
+
+```yaml
+apiVersion: ui.halo.run/v1alpha1
+kind: UITheme
+metadata:
+  name: my-theme
+spec:
+  displayName: My theme
+  formatVersion: 1
+  userSelectable: true
+  tokens:
+    shared:
+      --ui-radius: 8px
+    light:
+      --ui-color-primary: oklch(0.55 0.15 285)
+      --ui-color-primary-foreground: oklch(1 0 0)
+    dark:
+      --ui-color-primary: oklch(0.78 0.12 290)
+      --ui-color-primary-foreground: oklch(0.2 0.03 285)
+```
+
+`tokens.shared` applies to both appearances; `tokens.light` and `tokens.dark` are merged on top. Only semantic `--ui-*` variables are accepted. Values are limited to 1024 characters and cannot contain `url(`, semicolons, braces, angle brackets, or backslashes. Themes that override a status color must also provide its matching `-foreground`.
+
+Administrators configure Console and User Center independently in **System settings → Interface themes**. Each surface has a default appearance (`auto`, `light`, or `dark`) and separate light and dark themes. Two switches control whether users may switch the appearance and whether they may switch themes. When theme switching is disabled, perhaps to enforce a brand theme, user theme preferences are ignored. A fixed appearance set by an administrator also overrides the user's appearance preference.
+
+Users can choose the appearance and theme from the profile menu. Their selection is saved to the `ui` user-preference group, so it follows the account across browsers and devices. A theme with `spec.userSelectable: false` is available to administrators but hidden from users; if such a theme is stored in an old preference, the server falls back to the configured default.
+
+Plugins provide themes by adding a `UITheme` YAML file under their `extensions/` resource directory. Halo's normal plugin extension loader stores it with the `plugin.halo.run/plugin-name` label, and the Console theme list shows the providing plugin. Built-in and plugin themes are read-only in the theme editor; cloning one creates an editable custom theme. Built-in themes carry `ui.halo.run/builtin: "true"`.
+
 Themes only override semantic variables. Utilities recompute derived colors at the use site, so overrides can be placed on any container:
 
 ```css
@@ -275,7 +307,7 @@ Hand-written CSS that directly reads derived variables such as `--ui-color-prima
 
 Radius steps are computed where `--ui-radius` is declared. Override `--ui-radius` on `:root` to rescale the whole set. A nested scope that only sets `--ui-radius` changes `rounded-base` but keeps the inherited `rounded-sm`/`md`/`lg` values; to rescale inside a nested scope, redeclare the derived radius variables there as well.
 
-Halo ships both appearances and the `default` / `catppuccin` presets. Users can switch the appearance and theme preset from the appearance menu in Console and User Center. Plugins only need to target `data-theme`; the selected preset reaches them through the host variables.
+Halo ships both appearances and the `default` / `catppuccin` themes. Users can switch the appearance and theme from the profile menu in Console and User Center when the administrator allows it. Plugins only need to target `data-theme`; the selected theme reaches them through the host variables.
 
 Nested theme scopes also work; for example, the Storybook playground only sets `data-theme` on the preview container and does not affect the host page.
 

@@ -37,6 +37,15 @@ export default definePlugin({
           },
         },
         {
+          path: "ui-themes",
+          name: "SystemSettingUIThemes",
+          component: () => import("./UIThemes.vue"),
+          meta: {
+            title: /* @x18n-key */ "core.setting.sections.ui_theme.title",
+            permissions: ["system:themes:manage"],
+          },
+        },
+        {
           path: "notifiers/:name",
           name: "SystemSettingNotifier",
           component: () => import("./SystemSettingNotifier.vue"),

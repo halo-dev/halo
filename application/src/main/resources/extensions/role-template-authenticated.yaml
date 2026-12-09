@@ -40,7 +40,7 @@ rules:
     resources: ["user-connections/disconnect"]
     verbs: ["update"]
   - apiGroups: ["uc.api.halo.run"]
-    resources: ["user-preferences", "annotationsettings"]
+    resources: ["user-preferences", "annotationsettings", "ui-themes/bootstrap"]
     verbs: ["get", "list", "update"]
 ---
 apiVersion: v1alpha1

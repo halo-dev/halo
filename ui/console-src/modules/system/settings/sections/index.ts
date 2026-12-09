@@ -8,6 +8,7 @@ import { markRaw } from "vue";
 import RiCodeSSlashLine from "~icons/ri/code-s-slash-line";
 import RiGlobalLine from "~icons/ri/global-line";
 import RiNotification3Line from "~icons/ri/notification-3-line";
+import RiPaletteLine from "~icons/ri/palette-line";
 import RiRouteLine from "~icons/ri/route-line";
 import RiSearchEyeLine from "~icons/ri/search-eye-line";
 import AttachmentSummary from "./AttachmentSummary.vue";
@@ -19,6 +20,7 @@ import PostSummary from "./PostSummary.vue";
 import RouteRulesSummary from "./RouteRulesSummary.vue";
 import SeoSummary from "./SeoSummary.vue";
 import type { SettingSectionCategory, SettingSectionDefinition } from "./types";
+import UIThemeSection from "./UIThemeSection.vue";
 import UserSummary from "./UserSummary.vue";
 
 /**
@@ -40,6 +42,11 @@ export const settingSectionCategories: SettingSectionCategory[] = [
     id: "user",
     label: /* @x18n-key */ "core.setting.categories.user",
     priority: 30,
+  },
+  {
+    id: "console",
+    label: /* @x18n-key */ "core.setting.categories.console",
+    priority: 40,
   },
   {
     id: "other",
@@ -100,6 +107,16 @@ export const settingSectionDefinitions: SettingSectionDefinition[] = [
     summary: markRaw(CodeInjectionSummary),
     summaryFields: ["globalHead", "contentHead", "footer"],
     editRoute: { name: "SystemSettingCodeInjection" },
+  },
+  {
+    id: "uiTheme",
+    title: /* @x18n-key */ "core.setting.sections.ui_theme.title",
+    icon: markRaw(RiPaletteLine),
+    category: "console",
+    priority: 10,
+    keywords: [/* @x18n-key */ "core.setting.sections.ui_theme.keywords"],
+    component: markRaw(UIThemeSection),
+    permissions: ["*"],
   },
   {
     id: "post",

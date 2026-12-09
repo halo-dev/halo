@@ -64,6 +64,10 @@ A preset may override any semantic token, not only colors: radius, typography, s
 
 Appearance-specific overrides use `[data-theme-preset="catppuccin"][data-theme="light"]` or `[data-theme-preset="catppuccin"][data-theme="dark"]`; overrides shared by both appearances use `[data-theme-preset="catppuccin"]` alone.
 
+Halo's runtime themes are `UITheme` extension resources, not only CSS files. A theme declares `spec.tokens.shared`, `spec.tokens.light`, and `spec.tokens.dark`; each key must be a semantic `--ui-*` variable. The host resolves Console and User Center defaults separately, injects the selected theme before the application loads, and stores each user's choice in the `ui` user-preference group. Built-in themes are labelled `ui.halo.run/builtin: "true"`; plugins can provide a theme by placing a `UITheme` YAML file under `extensions/`, and Halo adds the `plugin.halo.run/plugin-name` label automatically.
+
+The CSS files in `src/themes/` remain the fallback and the Storybook source for the built-in `default` and `catppuccin` themes. The corresponding `UITheme` resources in the application are what the running Console and User Center consume.
+
 When using `presetWind4`, switch to the Wind4 theme key mapping with the `preset` option:
 
 ```ts
@@ -120,4 +124,4 @@ Utilities recompute derived colors at the use site with `color-mix(in oklab, ...
 }
 ```
 
-`src/tokens.css` is the entry point for shared variables and imports one file per theme preset from `src/themes/`. The default preset lives in `default.css` and owns the default neutral inputs, colors, and shadows; Catppuccin Latte/Mocha lives in `catppuccin.css`. Add a future preset as a sibling file, import it from `tokens.css`, and register its name in the UI theme store. `src/tailwind.css` and `src/unocss.mjs` are the two compiler mappings. Their color, spacing, font-size, radius, font, and shadow keys are validated at build time by `src/check-sync.mjs`, which reads every preset file directly, to prevent drift.
+`src/tokens.css` is the entry point for shared variables and imports one file per built-in theme from `src/themes/`. The default theme lives in `default.css`; Catppuccin Latte/Mocha lives in `catppuccin.css`. To add a built-in runtime theme, add the matching `UITheme` resource under `application/src/main/resources/extensions/` and, for the design-token fallback and Storybook, add the CSS preset if needed. `src/tailwind.css` and `src/unocss.mjs` are the two compiler mappings. Their color, spacing, font-size, radius, font, and shadow keys are validated at build time by `src/check-sync.mjs`, which reads every preset file directly, to prevent drift.

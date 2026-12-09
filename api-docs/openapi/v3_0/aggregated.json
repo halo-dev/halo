@@ -15370,6 +15370,37 @@
         ]
       }
     },
+    "/apis/uc.api.halo.run/v1alpha1/ui-themes/bootstrap": {
+      "get": {
+        "description": "Get the UI theme configuration and resolved tokens for a surface.",
+        "operationId": "getUIThemeBootstrap",
+        "parameters": [
+          {
+            "description": "UI surface, `console` or `uc`.",
+            "in": "query",
+            "name": "surface",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UIThemeBootstrap"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "UIThemeV1alpha1Uc"
+        ]
+      }
+    },
     "/apis/uc.api.halo.run/v1alpha1/user-preferences/{group}": {
       "get": {
         "description": "Get my preference by group.",
@@ -16267,6 +16298,480 @@
         },
         "tags": [
           "AttachmentV1alpha1Uc"
+        ]
+      }
+    },
+    "/apis/ui.halo.run/v1alpha1/uithemeoverrides": {
+      "get": {
+        "description": "List UIThemeOverride",
+        "operationId": "listUIThemeOverride",
+        "parameters": [
+          {
+            "description": "Page number. Default is 0.",
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Size number. Default is 0.",
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Label selector. e.g.: hidden!\u003dtrue",
+            "in": "query",
+            "name": "labelSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
+            "in": "query",
+            "name": "fieldSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UIThemeOverrideList"
+                }
+              }
+            },
+            "description": "Response uithemeoverrides"
+          }
+        },
+        "tags": [
+          "UIThemeOverrideV1alpha1"
+        ]
+      },
+      "post": {
+        "description": "Create UIThemeOverride",
+        "operationId": "createUIThemeOverride",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/UIThemeOverride"
+              }
+            }
+          },
+          "description": "Fresh uithemeoverride"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UIThemeOverride"
+                }
+              }
+            },
+            "description": "Response uithemeoverrides created just now"
+          }
+        },
+        "tags": [
+          "UIThemeOverrideV1alpha1"
+        ]
+      }
+    },
+    "/apis/ui.halo.run/v1alpha1/uithemeoverrides/{name}": {
+      "delete": {
+        "description": "Delete UIThemeOverride",
+        "operationId": "deleteUIThemeOverride",
+        "parameters": [
+          {
+            "description": "Name of uithemeoverride",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response uithemeoverride deleted just now"
+          }
+        },
+        "tags": [
+          "UIThemeOverrideV1alpha1"
+        ]
+      },
+      "get": {
+        "description": "Get UIThemeOverride",
+        "operationId": "getUIThemeOverride",
+        "parameters": [
+          {
+            "description": "Name of uithemeoverride",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UIThemeOverride"
+                }
+              }
+            },
+            "description": "Response single uithemeoverride"
+          }
+        },
+        "tags": [
+          "UIThemeOverrideV1alpha1"
+        ]
+      },
+      "patch": {
+        "description": "Patch UIThemeOverride",
+        "operationId": "patchUIThemeOverride",
+        "parameters": [
+          {
+            "description": "Name of uithemeoverride",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UIThemeOverride"
+                }
+              }
+            },
+            "description": "Response uithemeoverride patched just now"
+          }
+        },
+        "tags": [
+          "UIThemeOverrideV1alpha1"
+        ]
+      },
+      "put": {
+        "description": "Update UIThemeOverride",
+        "operationId": "updateUIThemeOverride",
+        "parameters": [
+          {
+            "description": "Name of uithemeoverride",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/UIThemeOverride"
+              }
+            }
+          },
+          "description": "Updated uithemeoverride"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UIThemeOverride"
+                }
+              }
+            },
+            "description": "Response uithemeoverrides updated just now"
+          }
+        },
+        "tags": [
+          "UIThemeOverrideV1alpha1"
+        ]
+      }
+    },
+    "/apis/ui.halo.run/v1alpha1/uithemes": {
+      "get": {
+        "description": "List UITheme",
+        "operationId": "listUITheme",
+        "parameters": [
+          {
+            "description": "Page number. Default is 0.",
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Size number. Default is 0.",
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Label selector. e.g.: hidden!\u003dtrue",
+            "in": "query",
+            "name": "labelSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
+            "in": "query",
+            "name": "fieldSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UIThemeList"
+                }
+              }
+            },
+            "description": "Response uithemes"
+          }
+        },
+        "tags": [
+          "UIThemeV1alpha1"
+        ]
+      },
+      "post": {
+        "description": "Create UITheme",
+        "operationId": "createUITheme",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/UITheme"
+              }
+            }
+          },
+          "description": "Fresh uitheme"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UITheme"
+                }
+              }
+            },
+            "description": "Response uithemes created just now"
+          }
+        },
+        "tags": [
+          "UIThemeV1alpha1"
+        ]
+      }
+    },
+    "/apis/ui.halo.run/v1alpha1/uithemes/{name}": {
+      "delete": {
+        "description": "Delete UITheme",
+        "operationId": "deleteUITheme",
+        "parameters": [
+          {
+            "description": "Name of uitheme",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response uitheme deleted just now"
+          }
+        },
+        "tags": [
+          "UIThemeV1alpha1"
+        ]
+      },
+      "get": {
+        "description": "Get UITheme",
+        "operationId": "getUITheme",
+        "parameters": [
+          {
+            "description": "Name of uitheme",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UITheme"
+                }
+              }
+            },
+            "description": "Response single uitheme"
+          }
+        },
+        "tags": [
+          "UIThemeV1alpha1"
+        ]
+      },
+      "patch": {
+        "description": "Patch UITheme",
+        "operationId": "patchUITheme",
+        "parameters": [
+          {
+            "description": "Name of uitheme",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UITheme"
+                }
+              }
+            },
+            "description": "Response uitheme patched just now"
+          }
+        },
+        "tags": [
+          "UIThemeV1alpha1"
+        ]
+      },
+      "put": {
+        "description": "Update UITheme",
+        "operationId": "updateUITheme",
+        "parameters": [
+          {
+            "description": "Name of uitheme",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/UITheme"
+              }
+            }
+          },
+          "description": "Updated uitheme"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UITheme"
+                }
+              }
+            },
+            "description": "Response uithemes updated just now"
+          }
+        },
+        "tags": [
+          "UIThemeV1alpha1"
         ]
       }
     },
@@ -24227,6 +24732,27 @@
           "name"
         ]
       },
+      "Surface": {
+        "type": "object",
+        "properties": {
+          "allowUserAppearance": {
+            "type": "boolean"
+          },
+          "allowUserTheme": {
+            "type": "boolean"
+          },
+          "appearance": {
+            "type": "string",
+            "description": "auto, light or dark."
+          },
+          "darkTheme": {
+            "type": "string"
+          },
+          "lightTheme": {
+            "type": "string"
+          }
+        }
+      },
       "Tag": {
         "type": "object",
         "description": "Tag extension for grouping posts by free-form labels.",
@@ -24731,6 +25257,29 @@
           }
         }
       },
+      "Tokens": {
+        "type": "object",
+        "properties": {
+          "dark": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "light": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "shared": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "TotpAuthLinkResponse": {
         "type": "object",
         "description": "TOTP provisioning data for configuring an authenticator app.",
@@ -24805,6 +25354,298 @@
           "emailVerified",
           "enabled",
           "totpConfigured"
+        ]
+      },
+      "UITheme": {
+        "type": "object",
+        "description": "A theme for the Halo Console and User Center.\n\n \u003cp\u003eSite themes are represented by {@link Theme Theme}. This extension only describes semantic design tokens consumed by the\n administration UI.",
+        "properties": {
+          "apiVersion": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/UIThemeSpec"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata",
+          "spec"
+        ]
+      },
+      "UIThemeBootstrap": {
+        "type": "object",
+        "description": "The theme data needed to render and switch the Console or User Center UI.\n\n \u003cp\u003e\u003ccode\u003etokens\u003c/code\u003e is resolved for both appearances so the browser can pick the right one before the application\n bundle loads. The values in \u003ccode\u003econfig\u003c/code\u003e and \u003ccode\u003epreference\u003c/code\u003e are the raw persisted surfaces; the effective\n selection has already been merged into the top-level fields.",
+        "properties": {
+          "allowUserAppearance": {
+            "type": "boolean"
+          },
+          "allowUserTheme": {
+            "type": "boolean"
+          },
+          "appearance": {
+            "type": "string"
+          },
+          "config": {
+            "$ref": "#/components/schemas/UIThemeSettings"
+          },
+          "darkTheme": {
+            "type": "string"
+          },
+          "lightTheme": {
+            "type": "string"
+          },
+          "preference": {
+            "$ref": "#/components/schemas/UIThemeSettings"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "themes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UIThemeDescriptor"
+            }
+          },
+          "tokens": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "UIThemeDescriptor": {
+        "type": "object",
+        "description": "A selectable theme entry exposed to the administration UI.",
+        "properties": {
+          "builtin": {
+            "type": "boolean"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "overridden": {
+            "type": "boolean"
+          },
+          "pluginName": {
+            "type": "string"
+          },
+          "tokens": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "userSelectable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UIThemeList": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the first page."
+          },
+          "hasNext": {
+            "type": "boolean",
+            "description": "Indicates whether current page has next page."
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "description": "Indicates whether current page has previous page."
+          },
+          "items": {
+            "type": "array",
+            "description": "A chunk of items.",
+            "items": {
+              "$ref": "#/components/schemas/UITheme"
+            }
+          },
+          "last": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the last page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page number, starts from 1. If not set or equal to 0, it means no pagination."
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Size of each page. If not set or equal to 0, it means no pagination."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total elements."
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Indicates total pages."
+          }
+        },
+        "required": [
+          "first",
+          "hasNext",
+          "hasPrevious",
+          "items",
+          "last",
+          "page",
+          "size",
+          "total",
+          "totalPages"
+        ]
+      },
+      "UIThemeOverride": {
+        "type": "object",
+        "description": "Token overrides for an existing {@link UITheme UITheme}.\n\n \u003cp\u003eThe metadata name must be the same as the base theme name. Only token values that differ from the base theme are\n stored, so upgrading Halo or a plugin does not discard the user\u0027s customization.",
+        "properties": {
+          "apiVersion": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/UIThemeOverrideSpec"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata",
+          "spec"
+        ]
+      },
+      "UIThemeOverrideList": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the first page."
+          },
+          "hasNext": {
+            "type": "boolean",
+            "description": "Indicates whether current page has next page."
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "description": "Indicates whether current page has previous page."
+          },
+          "items": {
+            "type": "array",
+            "description": "A chunk of items.",
+            "items": {
+              "$ref": "#/components/schemas/UIThemeOverride"
+            }
+          },
+          "last": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the last page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page number, starts from 1. If not set or equal to 0, it means no pagination."
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Size of each page. If not set or equal to 0, it means no pagination."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total elements."
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Indicates total pages."
+          }
+        },
+        "required": [
+          "first",
+          "hasNext",
+          "hasPrevious",
+          "items",
+          "last",
+          "page",
+          "size",
+          "total",
+          "totalPages"
+        ]
+      },
+      "UIThemeOverrideSpec": {
+        "type": "object",
+        "properties": {
+          "tokens": {
+            "$ref": "#/components/schemas/Tokens"
+          }
+        },
+        "required": [
+          "tokens"
+        ]
+      },
+      "UIThemeSettings": {
+        "type": "object",
+        "properties": {
+          "console": {
+            "$ref": "#/components/schemas/Surface"
+          },
+          "uc": {
+            "$ref": "#/components/schemas/Surface"
+          }
+        }
+      },
+      "UIThemeSpec": {
+        "type": "object",
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/Author"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "formatVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tokens": {
+            "$ref": "#/components/schemas/Tokens"
+          },
+          "userSelectable": {
+            "type": "boolean",
+            "description": "Whether the theme can be selected by users when customization is enabled. Defaults to true when absent."
+          }
+        },
+        "required": [
+          "displayName",
+          "tokens"
         ]
       },
       "UcUploadFromUrlRequest": {

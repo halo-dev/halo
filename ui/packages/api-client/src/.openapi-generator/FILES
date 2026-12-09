@@ -78,6 +78,9 @@ api/theme-v1alpha1-console-api.ts
 api/thumbnail-v1alpha1-public-api.ts
 api/two-factor-auth-v1alpha1-uc-api.ts
 api/ui-plugin-v1alpha1-console-api.ts
+api/uitheme-override-v1alpha1-api.ts
+api/uitheme-v1alpha1-api.ts
+api/uitheme-v1alpha1-uc-api.ts
 api/user-connection-v1alpha1-api.ts
 api/user-connection-v1alpha1-uc-api.ts
 api/user-preference-v1alpha1-uc-api.ts
@@ -314,6 +317,7 @@ models/subscription-list.ts
 models/subscription-spec.ts
 models/subscription-subscriber.ts
 models/subscription.ts
+models/surface.ts
 models/tag-list.ts
 models/tag-spec.ts
 models/tag-status.ts
@@ -327,6 +331,7 @@ models/theme-list.ts
 models/theme-spec.ts
 models/theme-status.ts
 models/theme.ts
+models/tokens.ts
 models/totp-auth-link-response.ts
 models/totp-request.ts
 models/two-factor-auth-settings.ts
@@ -334,6 +339,15 @@ models/uc-upload-from-url-request.ts
 models/uc-user-vo.ts
 models/ui-plugin-provider-descriptor.ts
 models/ui-plugin-provider.ts
+models/uitheme-bootstrap.ts
+models/uitheme-descriptor.ts
+models/uitheme-list.ts
+models/uitheme-override-list.ts
+models/uitheme-override-spec.ts
+models/uitheme-override.ts
+models/uitheme-settings.ts
+models/uitheme-spec.ts
+models/uitheme.ts
 models/update-my-profile-request.ts
 models/update-user-profile-request.ts
 models/upgrade-from-uri-request.ts

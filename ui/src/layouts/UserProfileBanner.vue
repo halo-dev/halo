@@ -18,13 +18,15 @@ import {
 } from "@halo-dev/components";
 import { stores } from "@halo-dev/ui-shared";
 import { storeToRefs } from "pinia";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import RiComputerLine from "~icons/ri/computer-line";
 import RiMoonLine from "~icons/ri/moon-line";
 import RiSunLine from "~icons/ri/sun-line";
 import { rbacAnnotations } from "@/constants/annotations";
-import { themePresets, useThemeStore, type ThemePreset } from "@/stores/theme";
+import { useThemeStore } from "@/stores/theme";
 import { isConsoleAccessDisallowed } from "@/utils/role";
+import ThemeSettingsModal from "./ThemeSettingsModal.vue";
 
 const props = defineProps<{
   platform?: "console" | "uc";
@@ -34,18 +36,37 @@ const { t } = useI18n();
 
 const { currentUser } = storeToRefs(stores.currentUser());
 const themeStore = useThemeStore();
+const themeSettingsVisible = ref(false);
 
-const presetLabelKeys: Record<ThemePreset, string> = {
-  default: /* @x18n-key */ "core.sidebar.operations.theme.default",
-  catppuccin: /* @x18n-key */ "core.sidebar.operations.theme.catppuccin",
-};
-
-const presetItems = computed(() =>
-  themePresets.map((preset) => ({
-    value: preset,
-    label: t(presetLabelKeys[preset]),
-  }))
+const showAppearanceSwitcher = computed(() => themeStore.allowUserAppearance);
+const showThemeSettings = computed(
+  () => themeStore.allowUserAppearance || themeStore.allowUserTheme
 );
+
+const appearanceItems = computed(() => [
+  {
+    value: "auto" as const,
+    label: t("core.sidebar.operations.appearance.auto"),
+    icon: RiComputerLine,
+  },
+  {
+    value: "light" as const,
+    label: t("core.sidebar.operations.appearance.light"),
+    icon: RiSunLine,
+  },
+  {
+    value: "dark" as const,
+    label: t("core.sidebar.operations.appearance.dark"),
+    icon: RiMoonLine,
+  },
+]);
+
+const appearanceIcon = computed(() => {
+  if (themeStore.appearanceMode === "auto") {
+    return RiComputerLine;
+  }
+  return themeStore.appearance === "dark" ? RiMoonLine : RiSunLine;
+});
 
 const handleLogout = () => {
   Dialog.warning({
@@ -170,7 +191,7 @@ const actions = computed(() => {
     </div>
 
     <div class="user-profile__actions">
-      <VDropdown placement="top-end">
+      <VDropdown v-if="showThemeSettings" placement="top-end">
         <VButton
           :label="t('core.sidebar.operations.appearance.tooltip')"
           variant="ghost"
@@ -178,49 +199,33 @@ const actions = computed(() => {
           size="sm"
         >
           <template #icon>
-            <RiSunLine v-if="themeStore.isDark" />
-            <RiMoonLine v-else />
+            <component :is="appearanceIcon" />
           </template>
         </VButton>
         <template #popper>
-          <VDropdownItem
-            :selected="themeStore.appearance === 'light'"
-            checkable
-            @click="themeStore.setAppearance('light')"
-          >
+          <template v-if="showAppearanceSwitcher">
+            <VDropdownItem
+              v-for="item in appearanceItems"
+              :key="item.value"
+              :selected="themeStore.appearanceMode === item.value"
+              checkable
+              @click="themeStore.setAppearance(item.value)"
+            >
+              <template #prefix-icon>
+                <component :is="item.icon" />
+              </template>
+              <template #suffix-icon>
+                <IconCheck v-if="themeStore.appearanceMode === item.value" />
+              </template>
+              {{ item.label }}
+            </VDropdownItem>
+            <VDropdownDivider />
+          </template>
+          <VDropdownItem @click="themeSettingsVisible = true">
             <template #prefix-icon>
-              <RiSunLine />
+              <IconSettings3Line />
             </template>
-            <template #suffix-icon>
-              <IconCheck v-if="themeStore.appearance === 'light'" />
-            </template>
-            {{ t("core.sidebar.operations.appearance.light") }}
-          </VDropdownItem>
-          <VDropdownItem
-            :selected="themeStore.appearance === 'dark'"
-            checkable
-            @click="themeStore.setAppearance('dark')"
-          >
-            <template #prefix-icon>
-              <RiMoonLine />
-            </template>
-            <template #suffix-icon>
-              <IconCheck v-if="themeStore.appearance === 'dark'" />
-            </template>
-            {{ t("core.sidebar.operations.appearance.dark") }}
-          </VDropdownItem>
-          <VDropdownDivider />
-          <VDropdownItem
-            v-for="item in presetItems"
-            :key="item.value"
-            :selected="themeStore.themePreset === item.value"
-            checkable
-            @click="themeStore.setThemePreset(item.value)"
-          >
-            <template #suffix-icon>
-              <IconCheck v-if="themeStore.themePreset === item.value" />
-            </template>
-            {{ item.label }}
+            {{ t("core.sidebar.operations.theme.settings") }}
           </VDropdownItem>
         </template>
       </VDropdown>
@@ -238,6 +243,7 @@ const actions = computed(() => {
         </template>
       </VButton>
     </div>
+    <ThemeSettingsModal v-model:visible="themeSettingsVisible" />
   </div>
 </template>
 

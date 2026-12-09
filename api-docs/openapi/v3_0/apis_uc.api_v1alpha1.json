@@ -1007,6 +1007,37 @@
         ]
       }
     },
+    "/apis/uc.api.halo.run/v1alpha1/ui-themes/bootstrap": {
+      "get": {
+        "description": "Get the UI theme configuration and resolved tokens for a surface.",
+        "operationId": "getUIThemeBootstrap",
+        "parameters": [
+          {
+            "description": "UI surface, `console` or `uc`.",
+            "in": "query",
+            "name": "surface",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UIThemeBootstrap"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "UIThemeV1alpha1Uc"
+        ]
+      }
+    },
     "/apis/uc.api.halo.run/v1alpha1/user-preferences/{group}": {
       "get": {
         "description": "Get my preference by group.",
@@ -3612,6 +3643,27 @@
           }
         }
       },
+      "Surface": {
+        "type": "object",
+        "properties": {
+          "allowUserAppearance": {
+            "type": "boolean"
+          },
+          "allowUserTheme": {
+            "type": "boolean"
+          },
+          "appearance": {
+            "type": "string",
+            "description": "auto, light or dark."
+          },
+          "darkTheme": {
+            "type": "string"
+          },
+          "lightTheme": {
+            "type": "string"
+          }
+        }
+      },
       "Tag": {
         "type": "object",
         "description": "Tag extension for grouping posts by free-form labels.",
@@ -3797,6 +3849,95 @@
           "enabled",
           "totpConfigured"
         ]
+      },
+      "UIThemeBootstrap": {
+        "type": "object",
+        "description": "The theme data needed to render and switch the Console or User Center UI.\n\n \u003cp\u003e\u003ccode\u003etokens\u003c/code\u003e is resolved for both appearances so the browser can pick the right one before the application\n bundle loads. The values in \u003ccode\u003econfig\u003c/code\u003e and \u003ccode\u003epreference\u003c/code\u003e are the raw persisted surfaces; the effective\n selection has already been merged into the top-level fields.",
+        "properties": {
+          "allowUserAppearance": {
+            "type": "boolean"
+          },
+          "allowUserTheme": {
+            "type": "boolean"
+          },
+          "appearance": {
+            "type": "string"
+          },
+          "config": {
+            "$ref": "#/components/schemas/UIThemeSettings"
+          },
+          "darkTheme": {
+            "type": "string"
+          },
+          "lightTheme": {
+            "type": "string"
+          },
+          "preference": {
+            "$ref": "#/components/schemas/UIThemeSettings"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "themes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UIThemeDescriptor"
+            }
+          },
+          "tokens": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "UIThemeDescriptor": {
+        "type": "object",
+        "description": "A selectable theme entry exposed to the administration UI.",
+        "properties": {
+          "builtin": {
+            "type": "boolean"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "overridden": {
+            "type": "boolean"
+          },
+          "pluginName": {
+            "type": "string"
+          },
+          "tokens": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "userSelectable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UIThemeSettings": {
+        "type": "object",
+        "properties": {
+          "console": {
+            "$ref": "#/components/schemas/Surface"
+          },
+          "uc": {
+            "$ref": "#/components/schemas/Surface"
+          }
+        }
       },
       "UcUploadFromUrlRequest": {
         "type": "object",

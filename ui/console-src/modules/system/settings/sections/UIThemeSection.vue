@@ -1,0 +1,405 @@
+<script lang="ts" setup>
+import type { Surface } from "@halo-dev/api-client";
+import {
+  IconCheck,
+  Toast,
+  VButton,
+  VLoading,
+  VModal,
+  VSegmentedControl,
+  VSwitch,
+} from "@halo-dev/components";
+import { isEqual } from "es-toolkit";
+import { computed, reactive, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
+import RiComputerLine from "~icons/ri/computer-line";
+import RiMoonLine from "~icons/ri/moon-line";
+import RiSunLine from "~icons/ri/sun-line";
+import UIThemePreviewCanvas from "@/components/UIThemePreviewCanvas.vue";
+import { useThemeStore } from "@/stores/theme";
+import {
+  getThemePluginName,
+  isBuiltinTheme,
+  mergeThemeTokens,
+  type Appearance,
+  type AppearanceMode,
+  type UISurface,
+} from "@/utils/ui-theme";
+import SettingSectionCard from "../components/SettingSectionCard.vue";
+import { useSettingsDirtyState } from "../composables/use-settings-dirty-state";
+import { useSystemConfigGroup } from "../composables/use-system-config";
+import { useUIThemes, type UIThemeEntry } from "../composables/use-ui-themes";
+import type { SettingSection } from "./types";
+
+const props = defineProps<{
+  section: SettingSection;
+  searchHits?: string[];
+}>();
+
+type SurfaceDraft = Required<
+  Pick<
+    Surface,
+    | "appearance"
+    | "lightTheme"
+    | "darkTheme"
+    | "allowUserAppearance"
+    | "allowUserTheme"
+  >
+>;
+
+const { t } = useI18n();
+const router = useRouter();
+const themeStore = useThemeStore();
+const dirtyState = useSettingsDirtyState();
+const { data, isLoading, save, isSaving } = useSystemConfigGroup("uiTheme");
+const { data: entries, isLoading: themesLoading } = useUIThemes();
+
+const defaultSurface: SurfaceDraft = {
+  appearance: "auto",
+  lightTheme: "default",
+  darkTheme: "default",
+  allowUserAppearance: true,
+  allowUserTheme: true,
+};
+
+function normalizeSurface(value: unknown): SurfaceDraft {
+  const surface = value && typeof value === "object" ? value : {};
+  return {
+    ...defaultSurface,
+    ...surface,
+  } as SurfaceDraft;
+}
+
+const draft = reactive<Record<UISurface, SurfaceDraft>>({
+  console: { ...defaultSurface },
+  uc: { ...defaultSurface },
+});
+
+watch(
+  data,
+  (value) => {
+    const settings = (value ?? {}) as Record<string, unknown>;
+    draft.console = normalizeSurface(settings.console);
+    draft.uc = normalizeSurface(settings.uc);
+  },
+  { immediate: true, deep: true }
+);
+
+const themes = computed(() => entries.value ?? []);
+
+const appearanceOptions = computed(() => [
+  {
+    value: "auto" as AppearanceMode,
+    label: t("core.setting.ui_theme.appearance_auto"),
+    icon: RiComputerLine,
+  },
+  {
+    value: "light" as AppearanceMode,
+    label: t("core.setting.ui_theme.appearance_light"),
+    icon: RiSunLine,
+  },
+  {
+    value: "dark" as AppearanceMode,
+    label: t("core.setting.ui_theme.appearance_dark"),
+    icon: RiMoonLine,
+  },
+]);
+
+function appearanceOptionsFor() {
+  return appearanceOptions.value.map((option) => ({
+    ...option,
+    ariaLabel: option.label,
+  }));
+}
+
+function setAppearance(surface: UISurface, value: string | number) {
+  draft[surface].appearance = value as AppearanceMode;
+}
+
+const isDirty = computed(() => {
+  const settings = (data.value ?? {}) as Record<string, unknown>;
+  return (
+    !isEqual(normalizeSurface(settings.console), draft.console) ||
+    !isEqual(normalizeSurface(settings.uc), draft.uc)
+  );
+});
+
+watch(isDirty, (dirty) => dirtyState?.setDirty(props.section.id, dirty), {
+  immediate: true,
+});
+
+const picker = reactive<{
+  visible: boolean;
+  surface: UISurface;
+  kind: "lightTheme" | "darkTheme";
+}>({
+  visible: false,
+  surface: "console",
+  kind: "lightTheme",
+});
+
+const pickerAppearance = computed<Appearance>(() =>
+  picker.kind === "darkTheme" ? "dark" : "light"
+);
+
+const pickerTitle = computed(() =>
+  picker.kind === "darkTheme"
+    ? t("core.setting.ui_theme.picker.dark_title")
+    : t("core.setting.ui_theme.picker.light_title")
+);
+
+function openPicker(surface: UISurface, kind: "lightTheme" | "darkTheme") {
+  picker.surface = surface;
+  picker.kind = kind;
+  picker.visible = true;
+}
+
+function selectedTheme(surface: UISurface, kind: "lightTheme" | "darkTheme") {
+  return themes.value.find(
+    (entry) => entry.theme.metadata.name === draft[surface][kind]
+  );
+}
+
+function selectTheme(entry: UIThemeEntry) {
+  draft[picker.surface][picker.kind] = entry.theme.metadata.name;
+  picker.visible = false;
+}
+
+function sourceLabel(entry: UIThemeEntry) {
+  if (isBuiltinTheme(entry.theme)) {
+    return t("core.setting.ui_theme.source.builtin");
+  }
+  const pluginName = getThemePluginName(entry.theme);
+  if (pluginName) {
+    return t("core.setting.ui_theme.source.plugin", { name: pluginName });
+  }
+  return t("core.setting.ui_theme.source.custom");
+}
+
+function previewTokens(entry: UIThemeEntry, appearance: Appearance) {
+  return mergeThemeTokens({ tokens: entry.tokens }, appearance);
+}
+
+async function handleSave() {
+  try {
+    await save({
+      console: { ...draft.console },
+      uc: { ...draft.uc },
+    });
+    Toast.success(t("core.common.toast.save_success"));
+    themeStore.refresh().catch((error) => {
+      console.warn("Failed to refresh UI theme after saving settings.", error);
+    });
+  } catch (error) {
+    console.error(error);
+    Toast.error(t("core.common.toast.save_failed_and_retry"));
+  }
+}
+</script>
+
+<template>
+  <SettingSectionCard
+    :title="section.title"
+    :icon="section.icon"
+    :search-hits="searchHits"
+  >
+    <template #actions>
+      <VButton
+        size="sm"
+        @click="router.push({ name: 'SystemSettingUIThemes' })"
+      >
+        {{ t("core.setting.ui_theme.manage") }}
+      </VButton>
+      <VButton
+        v-if="isDirty"
+        size="sm"
+        color="primary"
+        :loading="isSaving"
+        @click="handleSave"
+      >
+        {{ t("core.common.buttons.save") }}
+      </VButton>
+    </template>
+
+    <VLoading v-if="isLoading || themesLoading" />
+
+    <div v-else class="grid gap-4 lg:grid-cols-2">
+      <div
+        v-for="surface in [
+          { id: 'console' as const, label: t('core.setting.ui_theme.console') },
+          { id: 'uc' as const, label: t('core.setting.ui_theme.uc') },
+        ]"
+        :key="surface.id"
+        class="border-border rounded-base border p-4"
+      >
+        <h3 class="text-foreground mb-4 text-sm font-medium">
+          {{ surface.label }}
+        </h3>
+        <div class="space-y-4">
+          <div>
+            <div class="text-foreground-muted mb-2 text-xs font-medium">
+              {{ t("core.setting.ui_theme.appearance") }}
+            </div>
+            <VSegmentedControl
+              :model-value="draft[surface.id].appearance"
+              :options="appearanceOptionsFor()"
+              block
+              :aria-label="t('core.setting.ui_theme.appearance')"
+              @update:model-value="setAppearance(surface.id, $event)"
+            />
+          </div>
+
+          <div>
+            <div class="text-foreground-muted mb-2 text-xs font-medium">
+              {{ t("core.setting.ui_theme.theme") }}
+            </div>
+            <div class="space-y-2">
+              <button
+                v-for="kind in [
+                  {
+                    id: 'lightTheme' as const,
+                    label: t('core.setting.ui_theme.light_theme'),
+                    icon: RiSunLine,
+                  },
+                  {
+                    id: 'darkTheme' as const,
+                    label: t('core.setting.ui_theme.dark_theme'),
+                    icon: RiMoonLine,
+                  },
+                ]"
+                :key="kind.id"
+                type="button"
+                class="border-border bg-surface hover:border-border-strong rounded-base flex w-full items-center gap-3 border p-2 text-left transition-colors"
+                @click="openPicker(surface.id, kind.id)"
+              >
+                <div
+                  class="border-border aspect-[4/3] w-16 flex-none overflow-hidden rounded-sm border"
+                >
+                  <UIThemePreviewCanvas
+                    v-if="selectedTheme(surface.id, kind.id)"
+                    :tokens="
+                      previewTokens(
+                        selectedTheme(surface.id, kind.id)!,
+                        kind.id === 'darkTheme' ? 'dark' : 'light'
+                      )
+                    "
+                    :appearance="kind.id === 'darkTheme' ? 'dark' : 'light'"
+                  />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div
+                    class="text-foreground-muted flex items-center gap-1 text-[11px]"
+                  >
+                    <component :is="kind.icon" class="size-3" />
+                    {{ kind.label }}
+                  </div>
+                  <div
+                    class="text-foreground mt-0.5 truncate text-xs font-medium"
+                  >
+                    {{
+                      selectedTheme(surface.id, kind.id)?.theme.spec
+                        ?.displayName || draft[surface.id][kind.id]
+                    }}
+                  </div>
+                </div>
+                <span class="text-foreground-subtle text-sm">›</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="border-border space-y-3 border-t pt-3">
+            <div>
+              <VSwitch
+                v-model="draft[surface.id].allowUserAppearance"
+                :label="t('core.setting.ui_theme.allow_user_appearance')"
+              />
+              <p class="text-foreground-muted mt-1 text-xs">
+                {{ t("core.setting.ui_theme.allow_user_appearance_help") }}
+              </p>
+            </div>
+            <div>
+              <VSwitch
+                v-model="draft[surface.id].allowUserTheme"
+                :label="t('core.setting.ui_theme.allow_user_theme')"
+              />
+              <p class="text-foreground-muted mt-1 text-xs">
+                {{ t("core.setting.ui_theme.allow_user_theme_help") }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </SettingSectionCard>
+
+  <VModal v-model:visible="picker.visible" :title="pickerTitle" :width="760">
+    <div class="text-foreground-muted -mt-1 mb-4 text-xs">
+      {{
+        t("core.setting.ui_theme.picker.subtitle", {
+          surface:
+            picker.surface === "console"
+              ? t("core.setting.ui_theme.console")
+              : t("core.setting.ui_theme.uc"),
+          appearance:
+            pickerAppearance === "dark"
+              ? t("core.setting.ui_theme.appearance_dark")
+              : t("core.setting.ui_theme.appearance_light"),
+        })
+      }}
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <button
+        v-for="entry in themes"
+        :key="entry.theme.metadata.name"
+        type="button"
+        class="rounded-base bg-surface border-border p-1 text-left transition-colors"
+        :class="
+          draft[picker.surface][picker.kind] === entry.theme.metadata.name
+            ? 'border-primary ring-primary ring-1'
+            : 'hover:border-border-strong'
+        "
+        @click="selectTheme(entry)"
+      >
+        <div
+          class="border-border relative aspect-[4/3] overflow-hidden rounded-sm border"
+        >
+          <UIThemePreviewCanvas
+            :tokens="previewTokens(entry, pickerAppearance)"
+            :appearance="pickerAppearance"
+          />
+          <span
+            v-if="
+              draft[picker.surface][picker.kind] === entry.theme.metadata.name
+            "
+            class="bg-primary text-primary-foreground absolute top-1.5 right-1.5 grid h-4 w-4 place-items-center rounded-full"
+          >
+            <IconCheck class="size-2.5" />
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5 px-0.5 pt-1.5 pb-0.5">
+          <span class="text-foreground truncate text-xs font-medium">
+            {{ entry.theme.spec?.displayName || entry.theme.metadata.name }}
+          </span>
+          <span class="text-foreground-subtle ml-auto shrink-0 text-[10px]">
+            {{ sourceLabel(entry) }}
+          </span>
+        </div>
+      </button>
+    </div>
+
+    <p
+      v-if="!themes.length"
+      class="text-foreground-muted py-10 text-center text-sm"
+    >
+      {{ t("core.setting.ui_theme.empty.title") }}
+    </p>
+
+    <template #footer>
+      <VButton @click="picker.visible = false">
+        {{ t("core.common.buttons.close") }}
+      </VButton>
+    </template>
+  </VModal>
+</template>

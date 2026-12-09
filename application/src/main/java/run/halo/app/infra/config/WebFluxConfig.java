@@ -5,9 +5,15 @@ import static org.springframework.web.reactive.function.server.RequestPredicates
 import static org.springframework.web.reactive.function.server.RequestPredicates.path;
 import static run.halo.app.infra.utils.FileUtils.checkDirectoryTraversal;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.web.WebProperties;
 import org.springframework.boot.webflux.autoconfigure.WebFluxRegistrations;
 import org.springframework.context.ApplicationContext;
@@ -15,6 +21,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.CodecConfigurer;
@@ -22,6 +29,7 @@ import org.springframework.http.codec.HttpMessageWriter;
 import org.springframework.http.codec.ServerCodecConfigurer;
 import org.springframework.http.codec.json.JacksonJsonDecoder;
 import org.springframework.http.codec.json.JacksonJsonEncoder;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.web.filter.reactive.ServerWebExchangeContextFilter;
 import org.springframework.web.filter.reactive.UrlHandlerFilter;
 import org.springframework.web.reactive.config.ResourceHandlerRegistration;
@@ -29,12 +37,14 @@ import org.springframework.web.reactive.config.ResourceHandlerRegistry;
 import org.springframework.web.reactive.config.WebFluxConfigurer;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
+import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import org.springframework.web.reactive.resource.EncodedResourceResolver;
 import org.springframework.web.reactive.resource.PathResourceResolver;
 import org.springframework.web.reactive.result.method.annotation.RequestMappingHandlerAdapter;
 import org.springframework.web.reactive.result.view.ViewResolutionResultHandler;
 import org.springframework.web.reactive.result.view.ViewResolver;
+import reactor.core.publisher.Mono;
 import run.halo.app.core.attachment.AttachmentRootGetter;
 import run.halo.app.core.attachment.thumbnail.LocalThumbnailService;
 import run.halo.app.core.attachment.thumbnail.ThumbnailResourceTransformer;
@@ -44,11 +54,13 @@ import run.halo.app.core.extension.endpoint.CustomEndpoint;
 import run.halo.app.infra.SecureRequestMappingHandlerAdapter;
 import run.halo.app.infra.properties.AttachmentProperties;
 import run.halo.app.infra.properties.HaloProperties;
+import run.halo.app.infra.ui.UIThemeService;
 import run.halo.app.infra.ui.WebSocketRequestPredicate;
 import run.halo.app.infra.webfilter.AdditionalWebFilterChainProxy;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 import tools.jackson.databind.json.JsonMapper;
 
+@Slf4j
 @Configuration
 @RequiredArgsConstructor
 public class WebFluxConfig implements WebFluxConfigurer {
@@ -64,6 +76,8 @@ public class WebFluxConfig implements WebFluxConfigurer {
     private final LocalThumbnailService localThumbnailService;
 
     private final AttachmentRootGetter attachmentRootGetter;
+
+    private final ObjectProvider<UIThemeService> uiThemeServiceProvider;
 
     @Bean
     WebFluxRegistrations webFluxRegistrations() {
@@ -124,22 +138,44 @@ public class WebFluxConfig implements WebFluxConfigurer {
         var ucPagePredicate =
                 path("/uc/**").and(accept(MediaType.TEXT_HTML)).and(new WebSocketRequestPredicate().negate());
 
-        var consolePageHtml = applicationContext.getResource("classpath:/ui/console.html");
+        var consolePageHtml = readHtml(applicationContext.getResource("classpath:/ui/console.html"));
 
-        var ucPageHtml = applicationContext.getResource("classpath:/ui/uc.html");
+        var ucPageHtml = readHtml(applicationContext.getResource("classpath:/ui/uc.html"));
 
         return RouterFunctions.route()
-                .GET(
-                        consolePagePredicate,
-                        request -> ServerResponse.ok()
-                                .cacheControl(CacheControl.noStore())
-                                .bodyValue(consolePageHtml))
-                .GET(
-                        ucPagePredicate,
-                        request -> ServerResponse.ok()
-                                .cacheControl(CacheControl.noStore())
-                                .bodyValue(ucPageHtml))
+                .GET(consolePagePredicate, request -> renderPage(request, consolePageHtml, "console"))
+                .GET(ucPagePredicate, request -> renderPage(request, ucPageHtml, "uc"))
                 .build();
+    }
+
+    private String readHtml(Resource resource) {
+        if (!resource.exists()) {
+            log.warn("UI page resource does not exist: {}", resource);
+            return "";
+        }
+        try {
+            return resource.getContentAsString(StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to read UI page: " + resource, e);
+        }
+    }
+
+    private Mono<ServerResponse> renderPage(ServerRequest request, String template, String surface) {
+        var uiThemeService = uiThemeServiceProvider.getObject();
+        var username = request.principal()
+                .filter(principal -> !(principal instanceof AnonymousAuthenticationToken))
+                .map(Principal::getName);
+        return username.flatMap(name -> uiThemeService.getBootstrap(surface, name))
+                .switchIfEmpty(Mono.defer(() -> uiThemeService.getBootstrap(surface, null)))
+                .onErrorResume(error -> {
+                    log.warn("Failed to resolve UI theme for {}, falling back to defaults.", surface, error);
+                    return Mono.just(uiThemeService.emptyBootstrap(surface));
+                })
+                .map(bootstrap -> uiThemeService.renderIndexHtml(template, bootstrap))
+                .flatMap(html -> ServerResponse.ok()
+                        .contentType(MediaType.TEXT_HTML)
+                        .cacheControl(CacheControl.noStore())
+                        .bodyValue(html));
     }
 
     @Override
