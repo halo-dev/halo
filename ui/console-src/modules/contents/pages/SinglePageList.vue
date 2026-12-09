@@ -205,8 +205,11 @@ const {
 
 const { data: statusCounts, refetch: refetchStatusCounts } =
   useQuery<SinglePageStatusCounts>({
+    // Nested under the list query key so that invalidating "singlePages"
+    // after publishing or deleting a page also refreshes the status counts.
     queryKey: [
-      "single-page-status-counts",
+      "singlePages",
+      "status-counts",
       selectedVisible,
       selectedContributor,
       debouncedKeyword,

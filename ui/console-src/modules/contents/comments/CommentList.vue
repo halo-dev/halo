@@ -105,7 +105,15 @@ const {
 
 const { data: statusCounts, refetch: refetchStatusCounts } =
   useQuery<CommentStatusCounts>({
-    queryKey: ["comment-status-counts", selectedUser, debouncedKeyword],
+    // Nested under the list query key so that invalidating "core:comments"
+    // after approving, replying to or deleting a comment also refreshes the
+    // status counts.
+    queryKey: [
+      "core:comments",
+      "status-counts",
+      selectedUser,
+      debouncedKeyword,
+    ],
     queryFn: async () => {
       const { data } =
         await consoleApiClient.content.comment.getCommentStatusCounts({
