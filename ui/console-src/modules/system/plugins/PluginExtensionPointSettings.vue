@@ -6,7 +6,9 @@ import {
   type ExtensionPointDefinitionV1alpha1ApiListExtensionPointDefinitionRequest,
 } from "@halo-dev/api-client";
 import {
+  IconArrowLeft,
   IconSettings,
+  VButton,
   VCard,
   VScrollArea,
   VPageShell,
@@ -14,7 +16,7 @@ import {
 } from "@halo-dev/components";
 import { useQuery } from "@tanstack/vue-query";
 import { useRouteQuery } from "@vueuse/router";
-import { computed, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import ExtensionDefinitionMultiInstanceView from "./components/extension-points/ExtensionDefinitionMultiInstanceView.vue";
 import ExtensionDefinitionSingletonView from "./components/extension-points/ExtensionDefinitionSingletonView.vue";
 
@@ -46,6 +48,15 @@ const selectedExtensionPointDefinition = computed(() => {
   );
 });
 
+const mobileDetailVisible = ref(
+  Boolean(selectedExtensionPointDefinitionName.value)
+);
+
+function selectExtensionPointDefinition(name: string) {
+  selectedExtensionPointDefinitionName.value = name;
+  mobileDetailVisible.value = true;
+}
+
 watch(
   () => extensionPointDefinitions.value,
   (value) => {
@@ -70,8 +81,11 @@ watch(
     </template>
 
     <VCard full-height flush :body-class="['h-full']">
-      <div class="flex h-full divide-x">
-        <div class="flex w-72 flex-none flex-col">
+      <div class="flex h-full flex-col lg:flex-row lg:divide-x">
+        <div
+          class="min-h-0 flex-1 flex-col lg:flex lg:w-72 lg:flex-none"
+          :class="mobileDetailVisible ? 'hidden' : 'flex'"
+        >
           <div
             class="bg-surface flex h-12 flex-none items-center border-b px-4"
           >
@@ -106,8 +120,9 @@ watch(
                       : 'hover:bg-surface-hover-subtle'
                   "
                   @click="
-                    selectedExtensionPointDefinitionName =
+                    selectExtensionPointDefinition(
                       extensionPointDefinition.metadata.name
+                    )
                   "
                 >
                   <span
@@ -131,14 +146,31 @@ watch(
             </ul>
           </VScrollArea>
         </div>
-        <div class="flex min-w-0 flex-1 shrink flex-col overflow-auto">
+        <div
+          class="min-h-0 min-w-0 flex-1 flex-col overflow-auto lg:flex"
+          :class="mobileDetailVisible ? 'flex' : 'hidden'"
+        >
           <div
-            class="bg-surface sticky top-0 z-10 flex h-12 items-center space-x-3 border-b px-4"
+            class="bg-surface sticky top-0 z-10 flex h-12 items-center gap-3 border-b px-4"
           >
-            <h2 class="text-foreground font-semibold">
+            <VButton
+              class="lg:hidden!"
+              :label="$t('core.common.buttons.back')"
+              shape="circle"
+              size="sm"
+              variant="ghost"
+              @click="mobileDetailVisible = false"
+            >
+              <template #icon>
+                <IconArrowLeft />
+              </template>
+            </VButton>
+            <h2 class="text-foreground min-w-0 truncate font-semibold">
               {{ selectedExtensionPointDefinition?.spec.displayName }}
             </h2>
-            <small class="text-foreground-secondary line-clamp-1">
+            <small
+              class="text-foreground-secondary line-clamp-1 min-w-0 flex-1"
+            >
               {{ selectedExtensionPointDefinition?.spec.description }}
             </small>
           </div>
