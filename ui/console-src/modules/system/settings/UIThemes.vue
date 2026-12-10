@@ -23,6 +23,7 @@ import {
   VTag,
 } from "@halo-dev/components";
 import { useQueryClient } from "@tanstack/vue-query";
+import { useMediaQuery } from "@vueuse/core";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import RiDownload2Line from "~icons/ri/download-2-line";
@@ -54,6 +55,7 @@ import {
 type EditorMode = "create" | "clone" | "edit" | "override";
 
 const { t } = useI18n();
+const isMobile = useMediaQuery("(max-width: 639px)");
 const themeStore = useThemeStore();
 const queryClient = useQueryClient();
 const { data, isLoading } = useUIThemes();
@@ -354,12 +356,15 @@ onBeforeUnmount(() => {
         <template #actions>
           <VButton
             size="sm"
+            :label="isMobile ? $t('core.common.buttons.back') : undefined"
             :route="{ name: 'SystemSetting', query: { tab: 'uiTheme' } }"
           >
             <template #icon>
               <IconArrowLeft />
             </template>
-            {{ $t("core.common.buttons.back") }}
+            <template v-if="!isMobile" #default>
+              {{ $t("core.common.buttons.back") }}
+            </template>
           </VButton>
           <input
             ref="importInput"
@@ -372,18 +377,28 @@ onBeforeUnmount(() => {
             size="sm"
             :loading="isImporting"
             :disabled="isLoading"
+            :label="isMobile ? $t('core.setting.ui_theme.import') : undefined"
             @click="triggerImport"
           >
             <template #icon>
               <IconUpload />
             </template>
-            {{ $t("core.setting.ui_theme.import") }}
+            <template v-if="!isMobile" #default>
+              {{ $t("core.setting.ui_theme.import") }}
+            </template>
           </VButton>
-          <VButton size="sm" color="primary" @click="openCreate">
+          <VButton
+            size="sm"
+            color="primary"
+            :label="isMobile ? $t('core.setting.ui_theme.create') : undefined"
+            @click="openCreate"
+          >
             <template #icon>
               <IconAddCircle />
             </template>
-            {{ $t("core.setting.ui_theme.create") }}
+            <template v-if="!isMobile" #default>
+              {{ $t("core.setting.ui_theme.create") }}
+            </template>
           </VButton>
         </template>
       </VPageHeader>
@@ -407,32 +422,44 @@ onBeforeUnmount(() => {
       <VCard
         v-for="entry in entries"
         :key="entry.theme.metadata.name"
-        class="group"
-        :title="getThemeDisplayName(entry.theme)"
+        class="group min-w-0"
       >
-        <template #actions>
-          <VTag
-            :color="isBuiltinTheme(entry.theme) ? 'primary' : undefined"
-            :variant="isBuiltinTheme(entry.theme) ? undefined : 'outline'"
+        <template #header>
+          <div
+            class="flex w-full min-w-0 flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
           >
-            {{ sourceLabel(entry) }}
-          </VTag>
-          <VTag v-if="entry.override" color="primary" variant="outline">
-            {{
-              $t("core.setting.ui_theme.overridden", {
-                count: overrideCount(entry),
-              })
-            }}
-          </VTag>
-          <VTag
-            v-if="entry.theme.spec?.userSelectable === false"
-            color="warning"
-          >
-            {{ $t("core.setting.ui_theme.admin_only") }}
-          </VTag>
-          <VTag v-if="appearanceLabel(entry)" variant="outline">
-            {{ appearanceLabel(entry) }}
-          </VTag>
+            <h3
+              class="text-foreground min-w-0 truncate text-base font-medium sm:flex-1"
+            >
+              {{ getThemeDisplayName(entry.theme) }}
+            </h3>
+            <div
+              class="flex flex-wrap items-center gap-2 sm:flex-none sm:justify-end"
+            >
+              <VTag
+                :color="isBuiltinTheme(entry.theme) ? 'primary' : undefined"
+                :variant="isBuiltinTheme(entry.theme) ? undefined : 'outline'"
+              >
+                {{ sourceLabel(entry) }}
+              </VTag>
+              <VTag v-if="entry.override" color="primary" variant="outline">
+                {{
+                  $t("core.setting.ui_theme.overridden", {
+                    count: overrideCount(entry),
+                  })
+                }}
+              </VTag>
+              <VTag
+                v-if="entry.theme.spec?.userSelectable === false"
+                color="warning"
+              >
+                {{ $t("core.setting.ui_theme.admin_only") }}
+              </VTag>
+              <VTag v-if="appearanceLabel(entry)" variant="outline">
+                {{ appearanceLabel(entry) }}
+              </VTag>
+            </div>
+          </div>
         </template>
 
         <div class="grid gap-3 sm:grid-cols-2">

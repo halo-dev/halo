@@ -1,3 +1,5 @@
+import Color from "colorjs.io";
+
 export function hexToCssColor(hex: string, alpha?: string) {
   const normalized = hex.replace("#", "");
   const red = Number.parseInt(normalized.slice(0, 2), 16);
@@ -7,8 +9,37 @@ export function hexToCssColor(hex: string, alpha?: string) {
 }
 
 let colorProbe: HTMLDivElement | undefined;
-let colorCanvas: HTMLCanvasElement | undefined;
 const colorHexCache = new Map<string, string>();
+
+type SrgbColor = {
+  coords: number[];
+  alpha: number;
+};
+
+const ColorConstructor = Color as unknown as new (value: string) => {
+  to(space: string): SrgbColor;
+};
+
+export function cssColorToHex(value: string) {
+  try {
+    const color = new ColorConstructor(value).to("srgb");
+    const [red, green, blue] = color.coords;
+    const alpha = Number(color.alpha);
+
+    return `#${[red, green, blue, alpha]
+      .map((channel) => {
+        if (!Number.isFinite(channel)) {
+          return "00";
+        }
+        return Math.round(Math.min(1, Math.max(0, channel)) * 255)
+          .toString(16)
+          .padStart(2, "0");
+      })
+      .join("")}`;
+  } catch {
+    return undefined;
+  }
+}
 
 export function resolveColorToHex(
   value: string,
@@ -43,21 +74,7 @@ export function resolveColorToHex(
   colorProbe.style.backgroundColor = value;
   const resolved = getComputedStyle(colorProbe).backgroundColor;
 
-  if (!colorCanvas) {
-    colorCanvas = document.createElement("canvas");
-    colorCanvas.width = 1;
-    colorCanvas.height = 1;
-  }
-  const context = colorCanvas.getContext("2d", { willReadFrequently: true });
-  if (!context) {
-    return "#000000"; // design-token-allow
-  }
-  context.fillStyle = resolved;
-  context.fillRect(0, 0, 1, 1);
-  const [red, green, blue, alpha] = context.getImageData(0, 0, 1, 1).data;
-  const hex = `#${[red, green, blue, alpha]
-    .map((channel) => channel.toString(16).padStart(2, "0"))
-    .join("")}`;
+  const hex = cssColorToHex(resolved) ?? "#000000"; // design-token-allow
   colorHexCache.set(cacheKey, hex);
   return hex;
 }

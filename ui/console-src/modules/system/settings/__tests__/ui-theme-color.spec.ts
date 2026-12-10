@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
-import { hexToCssColor, resolveColorToHex } from "../ui-theme-color";
+import {
+  cssColorToHex,
+  hexToCssColor,
+  resolveColorToHex,
+} from "../ui-theme-color";
 
 describe("ui-theme-color", () => {
   it("keeps the hex value when no alpha is provided", () => {
@@ -12,5 +16,13 @@ describe("ui-theme-color", () => {
 
   it("falls back to black for an empty color", () => {
     expect(resolveColorToHex("", {})).toBe("#000000");
+  });
+
+  it("converts oklch colors to an eight-digit hex value", () => {
+    expect(cssColorToHex("oklch(0.7 0.1 160)")).toBe("#62b289ff");
+  });
+
+  it("returns undefined for an invalid color", () => {
+    expect(cssColorToHex("not-a-color")).toBeUndefined();
   });
 });
