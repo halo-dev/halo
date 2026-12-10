@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   CLASSIC_SCROLLBAR_CLASS,
   hasOverlayScrollbars,
+  hasStableScrollbarGutter,
   setupScrollbarStyles,
 } from "../scrollbar";
 
@@ -54,5 +55,31 @@ describe("setupScrollbarStyles", () => {
     expect(
       document.documentElement.classList.contains(CLASSIC_SCROLLBAR_CLASS)
     ).toBe(false);
+  });
+});
+
+describe("hasStableScrollbarGutter", () => {
+  it("detects a stable scrollbar gutter", () => {
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      scrollbarGutter: "stable",
+    } as CSSStyleDeclaration);
+
+    expect(hasStableScrollbarGutter()).toBe(true);
+  });
+
+  it("detects a stable both-edges scrollbar gutter", () => {
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      scrollbarGutter: "stable both-edges",
+    } as CSSStyleDeclaration);
+
+    expect(hasStableScrollbarGutter()).toBe(true);
+  });
+
+  it("returns false when no gutter is reserved", () => {
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      scrollbarGutter: "auto",
+    } as CSSStyleDeclaration);
+
+    expect(hasStableScrollbarGutter()).toBe(false);
   });
 });
