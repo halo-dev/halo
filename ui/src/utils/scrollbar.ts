@@ -1,6 +1,23 @@
 export const CLASSIC_SCROLLBAR_CLASS = "has-classic-scrollbars";
 
 /**
+ * Whether the page always reserves layout space for its scrollbar. When it
+ * does, locking body scroll does not change the content width, so Reka UI
+ * must not compensate for the scrollbar with additional body padding.
+ */
+export function hasStableScrollbarGutter() {
+  if (typeof document === "undefined") {
+    return false;
+  }
+
+  const { scrollbarGutter } = getComputedStyle(document.documentElement);
+
+  return (
+    typeof scrollbarGutter === "string" && scrollbarGutter.includes("stable")
+  );
+}
+
+/**
  * Detects whether the platform reserves layout space for scrollbars.
  *
  * Styling a native scrollbar disables overlay scrollbars in Chromium, so Halo
