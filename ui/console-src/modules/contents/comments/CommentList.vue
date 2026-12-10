@@ -24,13 +24,20 @@ import { useQuery } from "@tanstack/vue-query";
 import { useDebounce } from "@vueuse/core";
 import { useRouteQuery } from "@vueuse/router";
 import { chunk } from "es-toolkit";
-import { computed, ref, watch } from "vue";
+import { computed, provide, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import UserFilterDropdown from "@/components/filter/UserFilterDropdown.vue";
 import CommentListItem from "./components/CommentListItem.vue";
 import useCommentsFetch from "./composables/use-comments-fetch";
+import {
+  commentContentProviderKey,
+  useContentProviderExtensionPoint,
+} from "./composables/use-content-provider-extension-point";
 
 const { t } = useI18n();
+
+const { data: commentContentProvider } = useContentProviderExtensionPoint();
+provide(commentContentProviderKey, commentContentProvider);
 
 const canManageComments = computed(() =>
   utils.permission.has(["system:comments:manage"])
@@ -105,7 +112,15 @@ const {
 
 const { data: statusCounts, refetch: refetchStatusCounts } =
   useQuery<CommentStatusCounts>({
-    queryKey: ["comment-status-counts", selectedUser, debouncedKeyword],
+    // Nested under the list query key so that invalidating "core:comments"
+    // after approving, replying to or deleting a comment also refreshes the
+    // status counts.
+    queryKey: [
+      "core:comments",
+      "status-counts",
+      selectedUser,
+      debouncedKeyword,
+    ],
     queryFn: async () => {
       const { data } =
         await consoleApiClient.content.comment.getCommentStatusCounts({

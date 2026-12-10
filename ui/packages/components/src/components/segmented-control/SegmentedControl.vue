@@ -10,8 +10,10 @@ import {
   type CSSProperties,
   type ComponentPublicInstance,
 } from "vue";
+import { useComponentsI18n } from "../../locales";
 import { VBadge } from "../badge";
 import { vTooltip } from "../tooltip";
+import { formatBadgeCount } from "./count";
 import type {
   SegmentedControlItemAlign,
   SegmentedControlOption,
@@ -50,6 +52,8 @@ const props = withDefaults(
     ariaLabel: undefined,
   }
 );
+
+const { locale: componentsLocale } = useComponentsI18n();
 
 const emit = defineEmits<{
   (event: "update:modelValue", value: T): void;
@@ -168,10 +172,33 @@ function hasVisibleLabel(option: SegmentedControlOption<T>) {
   return Boolean(option.label);
 }
 
-function hasBadge(option: SegmentedControlOption<T>) {
-  return (
-    option.badge !== undefined && option.badge !== null && option.badge !== ""
+const formattedBadges = computed(() => {
+  const locale = componentsLocale.value;
+
+  return new Map(
+    props.options.map((option) => [
+      option.value,
+      formatBadgeCount(option.badge, locale),
+    ])
   );
+});
+
+function getBadge(option: SegmentedControlOption<T>) {
+  return formattedBadges.value.get(option.value);
+}
+
+function hasBadge(option: SegmentedControlOption<T>) {
+  return Boolean(getBadge(option));
+}
+
+function getOptionTooltip(option: SegmentedControlOption<T>) {
+  const badge = getBadge(option);
+
+  if (badge?.label) {
+    return badge.label;
+  }
+
+  return hasVisibleLabel(option) ? undefined : option.ariaLabel;
 }
 
 watch(
@@ -264,7 +291,7 @@ if (import.meta.env.DEV) {
     >
       <button
         :ref="(element) => setItemRef(option.value, element)"
-        v-tooltip="hasVisibleLabel(option) ? undefined : option.ariaLabel"
+        v-tooltip="getOptionTooltip(option)"
         :class="{ 'is-icon-only': !hasVisibleLabel(option) }"
         class="segmented-control-item"
         type="button"
@@ -281,7 +308,7 @@ if (import.meta.env.DEV) {
         </span>
         <VBadge
           v-if="hasBadge(option)"
-          :count="option.badge"
+          :count="getBadge(option)?.display"
           aria-hidden="true"
           class="segmented-control-item-badge"
           color="neutral"
@@ -374,6 +401,11 @@ if (import.meta.env.DEV) {
     @apply flex shrink-0 items-center justify-center;
   }
 
+  .segmented-control-item-icon svg {
+    inline-size: 1.15em;
+    block-size: 1.15em;
+  }
+
   .segmented-control-item-badge {
     @apply flex shrink-0 items-center;
 
@@ -406,11 +438,6 @@ if (import.meta.env.DEV) {
     min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
   }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-xs);
-    block-size: var(--ui-control-icon-size-xs);
-  }
 }
 
 .segmented-control-md {
@@ -429,11 +456,6 @@ if (import.meta.env.DEV) {
   .segmented-control-item.is-icon-only {
     min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
-  }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-md);
-    block-size: var(--ui-control-icon-size-md);
   }
 }
 
@@ -454,11 +476,6 @@ if (import.meta.env.DEV) {
     min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
   }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-sm);
-    block-size: var(--ui-control-icon-size-sm);
-  }
 }
 
 .segmented-control-lg {
@@ -478,11 +495,6 @@ if (import.meta.env.DEV) {
     min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
   }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-lg);
-    block-size: var(--ui-control-icon-size-lg);
-  }
 }
 
 .segmented-control-xl {
@@ -501,11 +513,6 @@ if (import.meta.env.DEV) {
   .segmented-control-item.is-icon-only {
     min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
-  }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-xl);
-    block-size: var(--ui-control-icon-size-xl);
   }
 }
 

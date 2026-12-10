@@ -15,8 +15,8 @@ export interface SegmentedControlOption<
   label?: string;
   icon?: Component;
   /**
-   * Optional badge rendered next to the label. Supports short text such as
-   * "New" or a count.
+   * Optional badge rendered next to the label. Numeric counts are formatted
+   * with the active locale and use compact notation from 10,000.
    */
   badge?: string | number;
   disabled?: boolean;
