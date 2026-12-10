@@ -33,6 +33,8 @@ export interface SettingSectionDefinition {
   id: string;
   /** i18n key of the title. Defaults to the label of the backend form. */
   title?: string;
+  /** Optional i18n key for the shorter title shown in the settings navigation. */
+  navTitle?: string;
   icon: Component;
   /** Id of a {@link SettingSectionCategory}. */
   category: string;
@@ -82,6 +84,7 @@ export interface SettingSummaryProps {
 export interface SettingSection {
   id: string;
   title: string;
+  navTitle?: string;
   icon: Component;
   category: SettingSectionCategory;
   definition?: SettingSectionDefinition;

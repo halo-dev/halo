@@ -3,20 +3,20 @@
  *
  * Public API:
  * - Components consume semantic tokens (`--ui-color-*`, `--ui-radius-*`).
- * - Theme files own all themable values. This file owns theme-independent
- *   structure and derived formulas.
+ * - Built-in UITheme resources own all themable values and are generated into
+ *   `themes/generated.css`. This file owns theme-independent structure and
+ *   derived formulas.
  * - Only the host imports this file. Plugin bundles import `tailwind.css`
  *   and rely on the host-provided variables at runtime.
  * - Halo 2.28 ships light and dark appearances. `data-theme` selects the
  *   appearance; `data-theme-preset` selects a theme preset.
- * - Base theme colors are authored in OKLCH in `themes/` so lightness and
- *   chroma stay predictable across themes. Derived states are mixed in OKLab,
- *   and shadows stay in sRGB because they are compositing values rather than
- *   palette colors.
+ * - Base theme colors are authored in OKLCH in the UITheme resources so
+ *   lightness and chroma stay predictable across themes. Derived states are
+ *   mixed in OKLab, and shadows stay in sRGB because they are compositing
+ *   values rather than palette colors.
  */
 
-@import "./themes/default.css";
-@import "./themes/catppuccin.css";
+@import "./themes/generated.css";
 
 /*
  * Base structural tokens. They do not vary by appearance; theme presets may
@@ -27,7 +27,6 @@
    * `--ui-radius` is the default corner radius. The scale is derived from
    * it with fixed ratios; at the 6px default this yields 2/4/6/8/12/16/24.
    */
-  --ui-radius: 6px;
   --ui-radius-xs: calc(var(--ui-radius) / 3);
   --ui-radius-sm: calc(var(--ui-radius) / 3 * 2);
   --ui-radius-md: var(--ui-radius);
@@ -114,15 +113,6 @@
   --ui-tag-icon-size-md: 1rem;
   --ui-tag-icon-size-lg: 1.25rem;
   --ui-tag-icon-size-xl: 1.5rem;
-
-  --ui-font-sans:
-    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-    "Segoe UI Symbol", "Noto Color Emoji";
-  --ui-font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    "Courier New", monospace;
-
-  --ui-focus-ring-width: 3px;
 
   --ui-page-padding-block: 0.75rem;
   --ui-page-padding-inline: 0.75rem;

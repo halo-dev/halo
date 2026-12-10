@@ -62,6 +62,9 @@ export function resolveSettingSections({
         title: definition?.title
           ? translate(definition.title)
           : form.label || form.group,
+        navTitle: definition?.navTitle
+          ? translate(definition.navTitle)
+          : undefined,
         icon: definition?.icon ?? markRaw(IconSettings),
         category:
           (definition && categoryById.get(definition.category)) ??
@@ -91,6 +94,9 @@ export function resolveSettingSections({
         section: {
           id: definition.id,
           title: definition.title ? translate(definition.title) : definition.id,
+          navTitle: definition.navTitle
+            ? translate(definition.navTitle)
+            : undefined,
           icon: definition.icon,
           category: categoryById.get(definition.category) ?? fallbackCategory,
           definition,

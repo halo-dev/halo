@@ -22,6 +22,7 @@
   "type": "module",
   "exports": {
     "./tokens.css": "./src/tokens.css",
+    "./tokens.json": "./src/tokens.json",
     "./tailwind.css": "./src/tailwind.css",
     "./base.css": "./src/base.css",
     "./unocss": {
@@ -30,6 +31,10 @@
     }
   },
   "scripts": {
-    "build": "node --check src/unocss.mjs && node src/check-sync.mjs"
+    "generate": "node scripts/generate.mjs",
+    "build": "node scripts/generate.mjs --check && node --check src/unocss.mjs && node src/check-sync.mjs"
+  },
+  "devDependencies": {
+    "js-yaml": "catalog:"
   }
 }

@@ -10,11 +10,13 @@ import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.dialect.OpenApi30;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
@@ -48,9 +50,16 @@ class JSONExtensionConverter implements ExtensionConverter {
 
     private final ConcurrentMap<Scheme, Schema> validatorMap = new ConcurrentHashMap<>();
 
+    private List<ExtensionValidator> extensionValidators = List.of();
+
     public JSONExtensionConverter(SchemeManager schemeManager) {
         this.schemeManager = schemeManager;
         setObjectMapper(OBJECT_MAPPER);
+    }
+
+    @Autowired(required = false)
+    void setExtensionValidators(List<ExtensionValidator> extensionValidators) {
+        this.extensionValidators = extensionValidators == null ? List.of() : List.copyOf(extensionValidators);
     }
 
     /**
@@ -81,6 +90,11 @@ class JSONExtensionConverter implements ExtensionConverter {
             if (!errors.isEmpty()) {
                 log.debug("Failed to validate Extension: {}, and errors were: {}", extension.getClass(), errors);
                 throw new SchemaViolationException(extension.groupVersionKind(), errors);
+            }
+            for (var extensionValidator : extensionValidators) {
+                if (extensionValidator.supports(scheme.type())) {
+                    extensionValidator.validate(convertedExtension);
+                }
             }
 
             var version = extension.getMetadata().getVersion();

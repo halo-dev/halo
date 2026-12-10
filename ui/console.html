@@ -15,10 +15,11 @@
     <meta name="msapplication-TileColor" content="#da532c" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#eff4f9" />
+    <!-- halo-ui-theme -->
     <style>
       body {
         height: 100%;
-        background-color: #eff4f9;
+        background-color: var(--ui-color-background, #eff4f9);
       }
 
       #loader {
@@ -28,8 +29,8 @@
         bottom: 0;
         left: 0;
         margin: auto;
-        border: solid 3px #e5e7eb;
-        border-top-color: #111827;
+        border: solid 3px var(--ui-color-border, #e5e7eb);
+        border-top-color: var(--ui-color-foreground, #111827);
         border-radius: 50%;
         width: 30px;
         height: 30px;

@@ -24,6 +24,7 @@ import {
   SYSTEM_CONFIG_GROUP_QUERY_KEY,
   SYSTEM_SETTING_QUERY_KEY,
 } from "./composables/use-system-config";
+import { UI_THEME_QUERY_KEY } from "./composables/use-ui-themes";
 
 const route = useRoute();
 const router = useRouter();
@@ -88,6 +89,7 @@ const SETTINGS_QUERY_ROOTS = new Set<string>([
   "attachment-policies", // use-attachment-policy.ts
   "attachment-groups", // use-attachment-group.ts
   "core:system:setting:role", // sections/UserSummary.vue
+  UI_THEME_QUERY_KEY[0], // sections/UIThemeSection.vue
 ]);
 
 const fetchingCount = useIsFetching({

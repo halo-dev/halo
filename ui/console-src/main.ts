@@ -27,7 +27,7 @@ setupVueQuery(app);
 setupApiClient();
 
 app.use(createPinia());
-useThemeStore();
+const themeStore = useThemeStore();
 
 function setupAppComponents(options?: SetupComponentsOptions) {
   if (componentsReady) {
@@ -41,6 +41,7 @@ await initApp();
 
 async function initApp() {
   try {
+    await themeStore.initialize("console");
     setupCoreModules({ app, router, platform: "console", modules });
 
     const currentUserStore = await setupInitialData();
