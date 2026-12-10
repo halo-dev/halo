@@ -46,6 +46,7 @@ import {
   parseUIThemeSource,
   serializeUIThemeOverrideSource,
   serializeUIThemeSource,
+  uniqueThemeName,
   type UIThemeSourceError,
 } from "../ui-theme-source";
 import UIThemeEditorPreview from "./UIThemeEditorPreview.vue";
@@ -218,17 +219,14 @@ const {
 });
 
 function cloneThemeName(baseName: string) {
-  const existing = new Set(
-    props.entries.map((entry) => entry.theme.metadata.name)
+  return uniqueThemeName(
+    baseName,
+    props.entries.map((entry) => entry.theme.metadata.name),
+    {
+      suffix: "-copy",
+      force: true,
+    }
   );
-  let candidate = "";
-  let index = 1;
-  do {
-    const suffix = index === 1 ? "-copy" : `-copy-${index}`;
-    candidate = `${baseName.slice(0, 63 - suffix.length)}${suffix}`;
-    index += 1;
-  } while (existing.has(candidate));
-  return candidate;
 }
 
 function resetDraft() {

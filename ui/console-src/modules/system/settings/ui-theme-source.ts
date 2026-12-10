@@ -174,23 +174,28 @@ export function isValidThemeName(name: string) {
 
 export function uniqueThemeName(
   name: string,
-  existingNames: Iterable<string>
+  existingNames: Iterable<string>,
+  options: {
+    suffix?: string;
+    force?: boolean;
+  } = {}
 ): string {
   const names = new Set(existingNames);
-  if (!names.has(name)) {
+  if (!options.force && !names.has(name)) {
     return name;
   }
 
+  const baseSuffix = options.suffix ?? "-imported";
   const withSuffix = (suffix: string) => {
     const base = name.slice(0, 63 - suffix.length).replace(/[-.]+$/, "");
     return `${base}${suffix}`;
   };
 
-  let suffix = 1;
-  let candidate = withSuffix("-imported");
+  let index = 1;
+  let candidate = withSuffix(baseSuffix);
   while (names.has(candidate)) {
-    suffix += 1;
-    candidate = withSuffix(`-imported-${suffix}`);
+    index += 1;
+    candidate = withSuffix(`${baseSuffix}-${index}`);
   }
   return candidate;
 }

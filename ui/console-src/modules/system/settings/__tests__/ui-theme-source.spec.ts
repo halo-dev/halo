@@ -204,6 +204,23 @@ describe("ui theme source", () => {
       messageKey:
         "core.setting.ui_theme.editor.source.errors.appearance_light_mismatch",
     });
+
+    expect(
+      parseUIThemeOverrideSource(
+        JSON.stringify({
+          tokens: {
+            light: {
+              "--ui-color-background": "#ffffff",
+            },
+          },
+        }),
+        "dark"
+      )
+    ).toMatchObject({
+      ok: false,
+      messageKey:
+        "core.setting.ui_theme.editor.source.errors.appearance_dark_mismatch",
+    });
   });
 
   it("keeps generated theme names within the identifier limit", () => {
@@ -218,6 +235,23 @@ describe("ui theme source", () => {
     expect(numbered.length).toBeLessThanOrEqual(63);
     expect(numbered.endsWith("-imported-2")).toBe(true);
     expect(isValidThemeName(numbered)).toBe(true);
+  });
+
+  it("keeps copied theme names valid when truncating", () => {
+    const name = `${"a".repeat(57)}.${"b".repeat(5)}`;
+    const copied = uniqueThemeName(name, [name], {
+      suffix: "-copy",
+      force: true,
+    });
+
+    expect(copied.length).toBeLessThanOrEqual(63);
+    expect(copied.endsWith("-copy")).toBe(true);
+    expect(copied).not.toContain(".-copy");
+    expect(isValidThemeName(copied)).toBe(true);
+
+    expect(uniqueThemeName("ocean", [], { suffix: "-copy", force: true })).toBe(
+      "ocean-copy"
+    );
   });
 
   it("validates theme identifiers", () => {

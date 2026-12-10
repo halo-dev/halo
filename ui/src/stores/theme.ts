@@ -16,6 +16,7 @@ import {
   DEFAULT_UI_THEME,
   findTheme,
   getSurfaceSettings,
+  isSafeToken,
   mergeThemeTokens,
   normalizeAppearanceMode,
   resolveThemeName,
@@ -47,6 +48,35 @@ function normalizeSettings(value: unknown): UIThemePreference {
     return {};
   }
   return { ...(value as UIThemePreference) };
+}
+
+type SurfacePreferenceKey = keyof SurfacePreference;
+
+const SURFACE_PREFERENCE_KEYS: SurfacePreferenceKey[] = [
+  "appearance",
+  "lightTheme",
+  "darkTheme",
+];
+
+function surfacePreferenceDiff(
+  previous: SurfacePreference | undefined,
+  current: SurfacePreference | undefined
+) {
+  const set: Partial<SurfacePreference> = {};
+  const remove: SurfacePreferenceKey[] = [];
+  for (const key of SURFACE_PREFERENCE_KEYS) {
+    const before = previous?.[key];
+    const after = current?.[key];
+    if (before === after) {
+      continue;
+    }
+    if (after === undefined) {
+      remove.push(key);
+    } else {
+      set[key] = after;
+    }
+  }
+  return { set, remove };
 }
 
 function fallbackBootstrap(surface: UISurface): UIThemeBootstrap {
@@ -221,6 +251,10 @@ export const useThemeStore = defineStore("theme", () => {
       computedBackground && computedBackground !== "rgba(0, 0, 0, 0)" // design-token-allow
         ? computedBackground
         : tokens["--ui-color-background"] &&
+            isSafeToken(
+              "--ui-color-background",
+              tokens["--ui-color-background"]
+            ) &&
             !tokens["--ui-color-background"].includes("var(")
           ? tokens["--ui-color-background"]
           : "";
@@ -408,6 +442,10 @@ export const useThemeStore = defineStore("theme", () => {
     const currentSurfaceSettings = cloneSettings(preference.value)[
       currentSurface
     ];
+    const patch = surfacePreferenceDiff(
+      getSurfaceSettings(previous, currentSurface),
+      currentSurfaceSettings
+    );
     pendingSaves += 1;
     isSaving.value = true;
     const task = saveQueue
@@ -418,11 +456,15 @@ export const useThemeStore = defineStore("theme", () => {
             group: "ui",
           });
           const body = normalizeSettings(data);
-          if (
-            currentSurfaceSettings &&
-            Object.keys(currentSurfaceSettings).length > 0
-          ) {
-            body[currentSurface] = currentSurfaceSettings;
+          const nextSurface = {
+            ...(body[currentSurface] ?? {}),
+          };
+          for (const key of patch.remove) {
+            delete nextSurface[key];
+          }
+          Object.assign(nextSurface, patch.set);
+          if (Object.keys(nextSurface).length > 0) {
+            body[currentSurface] = nextSurface;
           } else {
             delete body[currentSurface];
           }

@@ -393,6 +393,40 @@ describe("useThemeStore", () => {
     expect(store.lightTheme).toBe("default");
   });
 
+  it("previews a theme and restores the applied tokens afterwards", async () => {
+    const store = await initialize();
+
+    store.previewTheme({
+      appearance: "light",
+      themeName: "catppuccin",
+      tokens: {
+        "--ui-color-background": "preview-light",
+        "--ui-custom-token": "preview-value",
+      },
+    });
+
+    expect(store.appearance).toBe("light");
+    expect(store.activeTheme).toBe("catppuccin");
+    expect(document.documentElement.dataset.themePreset).toBe("catppuccin");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("preview-light");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-custom-token")
+    ).toBe("preview-value");
+
+    store.clearPreview();
+
+    expect(store.activeTheme).toBe("default");
+    expect(document.documentElement.dataset.themePreset).toBe("default");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("default-light");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-custom-token")
+    ).toBe("");
+  });
+
   it("persists appearance changes in the user preference group", async () => {
     const store = await initialize();
     vi.useFakeTimers();
@@ -463,6 +497,30 @@ describe("useThemeStore", () => {
         console: {
           lightTheme: "catppuccin",
         },
+      },
+    });
+  });
+
+  it("preserves other fields of the same surface stored on the server", async () => {
+    apiMocks.getMyPreference.mockResolvedValue({
+      data: {
+        console: preferenceSurface({ darkTheme: "catppuccin" }),
+      },
+    });
+    const store = await initialize();
+    vi.useFakeTimers();
+
+    store.setAppearanceTheme("lightTheme", "catppuccin");
+    await vi.advanceTimersByTimeAsync(300);
+    await flushPromises();
+
+    expect(apiMocks.updateMyPreference).toHaveBeenCalledWith({
+      group: "ui",
+      body: {
+        console: preferenceSurface({
+          darkTheme: "catppuccin",
+          lightTheme: "catppuccin",
+        }),
       },
     });
   });

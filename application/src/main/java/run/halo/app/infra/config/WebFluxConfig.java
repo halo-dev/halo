@@ -29,7 +29,9 @@ import org.springframework.http.codec.HttpMessageWriter;
 import org.springframework.http.codec.ServerCodecConfigurer;
 import org.springframework.http.codec.json.JacksonJsonDecoder;
 import org.springframework.http.codec.json.JacksonJsonEncoder;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.AuthenticationTrustResolver;
+import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.filter.reactive.ServerWebExchangeContextFilter;
 import org.springframework.web.filter.reactive.UrlHandlerFilter;
 import org.springframework.web.reactive.config.ResourceHandlerRegistration;
@@ -78,6 +80,8 @@ public class WebFluxConfig implements WebFluxConfigurer {
     private final AttachmentRootGetter attachmentRootGetter;
 
     private final ObjectProvider<UIThemeService> uiThemeServiceProvider;
+
+    private final AuthenticationTrustResolver authenticationTrustResolver = new AuthenticationTrustResolverImpl();
 
     @Bean
     WebFluxRegistrations webFluxRegistrations() {
@@ -163,7 +167,9 @@ public class WebFluxConfig implements WebFluxConfigurer {
     private Mono<ServerResponse> renderPage(ServerRequest request, String template, String surface) {
         var uiThemeService = uiThemeServiceProvider.getObject();
         var username = request.principal()
-                .filter(principal -> !(principal instanceof AnonymousAuthenticationToken))
+                .filter(Authentication.class::isInstance)
+                .map(Authentication.class::cast)
+                .filter(authenticationTrustResolver::isAuthenticated)
                 .map(Principal::getName);
         return username.flatMap(name -> uiThemeService.getBootstrap(surface, name))
                 .switchIfEmpty(Mono.defer(() -> uiThemeService.getBootstrap(surface, null)))
