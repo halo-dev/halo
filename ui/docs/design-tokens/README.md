@@ -91,7 +91,7 @@ When a theme overrides a status color, it must provide the foreground as a pair.
 
 ### Color format
 
-Base theme colors are written in OKLCH under `src/themes/`: `default.css` contains the default light/dark colors and shadows, and `catppuccin.css` contains Latte/Mocha. For example, the default light theme `primary` is `oklch(0.7603 0.1288 167.1)`. OKLCH's L/C/H is better for theme fine-tuning and keeps the same hue and chroma across light and dark modes.
+Base theme colors are written in OKLCH in the built-in `UITheme` resources; `themes/generated.css` contains the generated fallback for the default light/dark colors, shadows, and Catppuccin Latte/Mocha. For example, the default light theme `primary` is `oklch(0.7603 0.1288 167.1)`. OKLCH's L/C/H is better for theme fine-tuning and keeps the same hue and chroma across light and dark modes.
 
 Theme overrides may still use hex, rgb, or other CSS colors; the variables themselves do not restrict the format. Derived colors consistently use `color-mix(in oklab, ...)`; do not change them to `oklch` mixing; OKLab's rectangular-coordinate interpolation is more stable. Overlay and scrim use OKLCH with transparency; shadows still use sRGB composite values because they are not part of the palette.
 
@@ -112,7 +112,7 @@ The compatibility layer preserves differences between adjacent steps (e.g. `gray
 | `shadow-xs` to `shadow-2xl` | `--ui-shadow-*` | Shadow levels |
 | `shadow-up` | `--ui-shadow-up` | Upward shadow for bottom bars and similar elements |
 
-Default shadow values live in `themes/default.css` with the light/dark color values, so a preset can override elevation with the same selector rules. `tokens.css` keeps only theme-independent scales.
+Default shadow values live alongside the light/dark color values in the built-in `UITheme`, so a preset can override elevation with the same selector rules. `tokens.css` keeps only theme-independent scales.
 
 `rounded-base` is the default 6px corner. At that base the scale is `xs 2px`, `sm 4px`, `md 6px`, `lg 8px`, `xl 12px`, `2xl 16px`, `3xl 24px`. The steps are ratios of the base, so a base that is not divisible by 3 produces fractional values: an 8px base yields `sm 5.33px` and `lg 10.67px`. Use a base divisible by 3 when integer steps are required.
 
@@ -192,7 +192,7 @@ Import Tailwind first in the style entry, then the tokens:
 @import "@halo-dev/design-tokens/base.css";
 ```
 
-`tokens.css` imports the theme preset files, declares shared variables, and is imported by the host; `tailwind.css` provides Tailwind mappings and the `dark:` variant; `base.css` provides the shared base layer and base animations. Plugins only import `tailwind.css`; variables are injected by the host; standalone environments need to import `tokens.css` and `base.css` as well.
+`tokens.css` imports `themes/generated.css` (generated from the built-in `UITheme` resources), declares structural variables, and is imported by the host; `tailwind.css` provides Tailwind mappings and the `dark:` variant; `base.css` provides the shared base layer and base animations. Plugins only import `tailwind.css`; variables are injected by the host; standalone environments need to import `tokens.css` and `base.css` as well.
 
 `@theme inline` expands status colors into `color-mix(...)` at the use site, so after overriding `--ui-color-primary` at runtime, `bg-primary-soft` and `text-primary-strong` also change without a rebuild.
 
@@ -243,6 +243,38 @@ The Halo host already provides a global reset; disable the UnoCSS reset so plugi
 
 ## Runtime themes
 
+Console and User Center themes are distributed as `UITheme` extension resources. The host resolves the active theme for the current user, injects its semantic variables into the HTML before the application bundle loads, and keeps the selection in the user preference group `ui`. This avoids a flash of the wrong appearance and replaces the old browser-only theme storage.
+
+The built-in themes live in `application/src/main/resources/extensions/uitheme-*.yaml` and are the runtime source of truth. `ui/packages/design-tokens/src/tokens.json` is the single catalog of supported variables, and `scripts/generate.mjs` generates the fallback CSS used by Storybook from the same YAML files. Run `pnpm -C ui/packages/design-tokens generate` after changing a built-in theme; the build fails if the generated CSS or catalog is out of sync.
+
+```yaml
+apiVersion: ui.halo.run/v1alpha1
+kind: UITheme
+metadata:
+  name: my-theme
+spec:
+  displayName: My theme
+  formatVersion: 1
+  userSelectable: true
+  tokens:
+    shared:
+      --ui-radius: 8px
+    light:
+      --ui-color-primary: oklch(0.55 0.15 285)
+      --ui-color-primary-foreground: oklch(1 0 0)
+    dark:
+      --ui-color-primary: oklch(0.78 0.12 290)
+      --ui-color-primary-foreground: oklch(0.2 0.03 285)
+```
+
+`tokens.shared` applies to both appearances; `tokens.light` and `tokens.dark` are merged on top. Only semantic `--ui-*` variables are accepted. Values are limited to 1024 characters and cannot contain `url(`, semicolons, braces, angle brackets, or backslashes. Themes that override a status color must also provide its matching `-foreground`.
+
+Administrators configure Console and User Center independently in **System settings → Console theme**. Each surface has a default appearance (`auto`, `light`, or `dark`) and separate light and dark themes. Two switches control whether users may switch the appearance and whether they may switch themes. When theme switching is disabled, perhaps to enforce a brand theme, user theme preferences are ignored. A fixed appearance set by an administrator also overrides the user's appearance preference.
+
+Users can choose the appearance and theme from the profile menu. Their selection is saved to the `ui` user-preference group, so it follows the account across browsers and devices. A theme with `spec.userSelectable: false` is available to administrators but hidden from users; if such a theme is stored in an old preference, the server falls back to the configured default.
+
+Plugins provide themes by adding a `UITheme` YAML file under their `extensions/` resource directory. Halo's normal plugin extension loader stores it with the `plugin.halo.run/plugin-name` label, and the Console theme list shows the providing plugin. The editor keeps built-in and plugin theme definitions unchanged and stores customizations as a separate override; copying one creates an editable custom theme. Built-in themes carry `ui.halo.run/builtin: "true"`.
+
 Themes only override semantic variables. Utilities recompute derived colors at the use site, so overrides can be placed on any container:
 
 ```css
@@ -275,7 +307,7 @@ Hand-written CSS that directly reads derived variables such as `--ui-color-prima
 
 Radius steps are computed where `--ui-radius` is declared. Override `--ui-radius` on `:root` to rescale the whole set. A nested scope that only sets `--ui-radius` changes `rounded-base` but keeps the inherited `rounded-sm`/`md`/`lg` values; to rescale inside a nested scope, redeclare the derived radius variables there as well.
 
-Halo ships both appearances and the `default` / `catppuccin` presets. Users can switch the appearance and theme preset from the appearance menu in Console and User Center. Plugins only need to target `data-theme`; the selected preset reaches them through the host variables.
+Halo ships both appearances and the `default` / `catppuccin` themes. Users can switch the appearance and theme from the profile menu in Console and User Center when the administrator allows it. Plugins only need to target `data-theme`; the selected theme reaches them through the host variables.
 
 Nested theme scopes also work; for example, the Storybook playground only sets `data-theme` on the preview container and does not affect the host page.
 
@@ -309,7 +341,7 @@ Starting with 2.28, `color` is the unified way to express semantic colors, while
 | --- | --- | --- | --- |
 | `VButton` | `color`, `variant` | `type`, `circle`, `ghost` | `color` accepts `primary`, `neutral`, `success`, `warning`, `info`, `danger`; `variant` accepts `solid`, `outline`, `soft`, `ghost` |
 | `VTag` | `color`, `customColor`, `variant` | `theme`, `color` receiving a CSS color | `color` accepts the same six semantic colors as Button; `variant` accepts `solid`, `outline`, `soft` |
-| `VAlert` | `color` | `type` | `color` accepts the same six semantic colors as Button; legacy `default` maps to `neutral`, legacy `error` maps to `danger` |
+| `VAlert` | `color`, `variant` | `type` | `color` accepts the same six semantic colors as Button; `variant` accepts `soft` (default) and `outline`; legacy `default` maps to `neutral`, legacy `error` maps to `danger` |
 
 New code should not use compatibility props. Existing code does not need to change immediately and remains functional until 2.31. In development mode, using legacy props or the old `default` / `secondary` / `error` color values logs one warning per component and usage in the console; production builds stay silent.
 

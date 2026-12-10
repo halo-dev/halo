@@ -7,6 +7,10 @@ import {
   IconArrowLeft,
   IconArrowRight,
   IconBookRead,
+  IconDeleteBin,
+  IconListSettings,
+  IconSendPlaneFill,
+  IconStopCircle,
   Toast,
   VButton,
   VCard,
@@ -20,7 +24,6 @@ import {
   VPagination,
   VSegmentedControl,
   VSpace,
-  type ListToolbarAction,
   type SegmentedControlOption,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
@@ -402,6 +405,24 @@ const checkSelection = (post: Post) => {
   );
 };
 
+watch(
+  () => posts.value,
+  (items) => {
+    if (!items || !selectedPostNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.post.metadata.name));
+    const next = selectedPostNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedPostNames.value.length) {
+      selectedPostNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedPostNames.value =
@@ -490,9 +511,15 @@ const batchSettingModalVisible = ref(false);
 const batchSettingPosts = ref<ListedPost[]>([]);
 
 function handleOpenBatchSettingModal() {
-  batchSettingPosts.value = selectedPostNames.value.map((name) => {
-    return posts.value?.find((post) => post.post.metadata.name === name);
-  }) as ListedPost[];
+  batchSettingPosts.value = selectedPostNames.value
+    .map((name) =>
+      posts.value?.find((post) => post.post.metadata.name === name)
+    )
+    .filter((post): post is ListedPost => Boolean(post));
+
+  if (!batchSettingPosts.value.length) {
+    return;
+  }
 
   batchSettingModalVisible.value = true;
 }
@@ -501,26 +528,6 @@ function onBatchSettingModalClose() {
   batchSettingModalVisible.value = false;
   batchSettingPosts.value = [];
 }
-
-const batchActions = computed<ListToolbarAction[]>(() => [
-  {
-    label: t("core.common.buttons.publish"),
-    onClick: handlePublishInBatch,
-  },
-  {
-    label: t("core.common.buttons.cancel_publish"),
-    onClick: handleCancelPublishInBatch,
-  },
-  {
-    label: t("core.post.operations.batch_setting.button"),
-    onClick: handleOpenBatchSettingModal,
-  },
-  {
-    label: t("core.common.buttons.delete"),
-    color: "danger",
-    onClick: handleDeleteInBatch,
-  },
-]);
 </script>
 <template>
   <PostSettingModal
@@ -594,9 +601,10 @@ const batchActions = computed<ListToolbarAction[]>(() => [
             :selected-count="selectedPostNames.length"
             :item-count="posts?.length || 0"
             :refreshing="isFetching"
-            :batch-actions="batchActions"
+            batch-actions-placement="action-bar"
             @select-all-change="handleSelectAllChange"
             @clear-filters="resetAllFilters"
+            @clear-selection="selectedPostNames = []"
             @refresh="refreshList"
           >
             <template #search>
@@ -640,6 +648,40 @@ const batchActions = computed<ListToolbarAction[]>(() => [
                 :clear-label="t('core.common.filters.item_labels.default')"
                 :options="sortOptions"
               />
+            </template>
+            <template #batchActions>
+              <VButton
+                color="primary"
+                variant="soft"
+                @click="handlePublishInBatch"
+              >
+                <template #icon>
+                  <IconSendPlaneFill />
+                </template>
+                {{ $t("core.common.buttons.publish") }}
+              </VButton>
+              <VButton variant="ghost" @click="handleCancelPublishInBatch">
+                <template #icon>
+                  <IconStopCircle />
+                </template>
+                {{ $t("core.common.buttons.cancel_publish") }}
+              </VButton>
+              <VButton variant="ghost" @click="handleOpenBatchSettingModal">
+                <template #icon>
+                  <IconListSettings />
+                </template>
+                {{ $t("core.post.operations.batch_setting.button") }}
+              </VButton>
+              <VButton
+                color="danger"
+                variant="ghost"
+                @click="handleDeleteInBatch"
+              >
+                <template #icon>
+                  <IconDeleteBin />
+                </template>
+                {{ $t("core.common.buttons.delete") }}
+              </VButton>
             </template>
           </VListToolbar>
         </template>

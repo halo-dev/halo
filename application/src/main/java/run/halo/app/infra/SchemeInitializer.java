@@ -139,6 +139,8 @@ class SchemeInitializer implements SmartLifecycle {
         schemeManager.register(ConfigMap.class);
         schemeManager.register(Secret.class);
         schemeManager.register(Theme.class);
+        schemeManager.register(UITheme.class);
+        schemeManager.register(UIThemeOverride.class);
         schemeManager.register(Menu.class);
         schemeManager.register(MenuItem.class, indexSpecs -> {
             indexSpecs.add(IndexSpecs.<MenuItem, String>single("spec.menuName", String.class)

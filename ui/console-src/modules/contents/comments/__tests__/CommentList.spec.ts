@@ -292,8 +292,13 @@ describe("CommentList", () => {
     await selectAll.setValue(true);
     await flushPromises();
 
-    expect(allowed.text()).toContain("Approve");
-    expect(allowed.text()).toContain("Delete");
+    const actionBar = document.querySelector(".action-bar");
+    expect(actionBar).not.toBeNull();
+    const toolbarButtons = Array.from(
+      actionBar?.querySelectorAll('[role="toolbar"] button') ?? []
+    ).map((button) => button.textContent?.trim());
+    expect(toolbarButtons).toContain("Approve");
+    expect(toolbarButtons).toContain("Delete");
 
     allowed.unmount();
     hasPermission.mockReturnValue(false);

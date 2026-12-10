@@ -57,6 +57,29 @@ const batchActions: ListToolbarAction[] = [
 
 Components in the `filters` slot are automatically wrapped in `VFilterBar`. The filter area collapses into a unified filter panel on narrow screens by default. Use `:filter-collapsible="false"` to disable that behavior, or adjust the panel with `filter-label` and `filter-panel-width`. For fully custom toolbars, compose the `search`, `batch-actions`, `filters`, `actions`, and `selection` slots directly.
 
+### Batch actions in an action bar
+
+Put batch actions in a floating `VActionBar` instead of replacing the search area. The toolbar keeps rendering the search input, and the action bar owns the selection summary and close control. Listen for `clear-selection` to clear the caller's selection state.
+
+```vue
+<VListToolbar
+  selectable
+  :selected-count="selectedNames.length"
+  :item-count="items.length"
+  :batch-actions="batchActions"
+  batch-actions-placement="action-bar"
+  @select-all-change="handleSelectAllChange"
+  @clear-selection="selectedNames = []"
+  @refresh="refreshList"
+>
+  <template #search>
+    <input v-model="keyword" type="search" />
+  </template>
+</VListToolbar>
+```
+
+`batch-actions-placement` defaults to `inline`, so existing callers keep the current behavior. When the list lives in a modal, set `action-bar-teleport-to` to the modal content so the action bar is positioned and focused within that modal. Callers that need more control can keep rendering `VActionBar` themselves.
+
 ## VFilterBar
 
 `VFilterBar` can be used without `VListToolbar`, for example in a custom toolbar or a layout that is not based on `VCard`:

@@ -2,6 +2,7 @@
 import { computed, ref, watchEffect } from "vue";
 import { IconMore, IconRefreshLine } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
+import { VActionBar } from "../action-bar";
 import { VButton } from "../button";
 import { VDropdown, VDropdownItem } from "../dropdown";
 import { VFilterBar } from "../filter";
@@ -38,6 +39,17 @@ const props = withDefaults(
      */
     batchActions?: ListToolbarAction[];
     /**
+     * Where batch actions are rendered after items are selected. `inline`
+     * replaces the search area with action buttons, while `action-bar` keeps
+     * the search area and renders the actions in a teleported VActionBar.
+     */
+    batchActionsPlacement?: "inline" | "action-bar";
+    /**
+     * Teleport target of the integrated action bar. Defaults to `body`. Point
+     * it at the modal content when the list lives in a modal.
+     */
+    actionBarTeleportTo?: string | HTMLElement;
+    /**
      * Whether inline filters collapse into the unified filter panel on narrow
      * screens. Only applies when the `filters` slot is provided.
      */
@@ -66,6 +78,8 @@ const props = withDefaults(
     refreshable: true,
     refreshing: false,
     batchActions: () => [],
+    batchActionsPlacement: "inline",
+    actionBarTeleportTo: "body",
     filterCollapsible: true,
     filterLabel: undefined,
     filterPanelWidth: undefined,
@@ -78,6 +92,7 @@ const emit = defineEmits<{
   (event: "select-all-change", checked: boolean): void;
   (event: "refresh"): void;
   (event: "clear-filters"): void;
+  (event: "clear-selection"): void;
 }>();
 
 const slots = defineSlots<{
@@ -106,6 +121,9 @@ const showBatchActions = computed(
   () =>
     props.selectedCount > 0 &&
     (Boolean(slots.batchActions) || props.batchActions.length > 0)
+);
+const showInlineBatchActions = computed(
+  () => showBatchActions.value && props.batchActionsPlacement === "inline"
 );
 
 const selectAllLabelText = computed(
@@ -154,15 +172,19 @@ function onSelectAllChange(event: Event) {
       </slot>
     </div>
     <div class="flex min-w-0 flex-1 items-center">
-      <slot v-if="showBatchActions" name="batchActions">
+      <slot v-if="showInlineBatchActions" name="batchActions">
         <div class="flex min-w-0 items-center">
           <div class="hidden items-center gap-2 xl:flex!">
             <VButton
               v-for="(action, index) in batchActions"
               :key="index"
               :color="action.color"
+              :variant="action.variant"
               @click="action.onClick"
             >
+              <template v-if="action.icon" #icon>
+                <component :is="action.icon" />
+              </template>
               {{ action.label }}
             </VButton>
           </div>
@@ -222,5 +244,30 @@ function onSelectAllChange(event: Event) {
         </VButton>
       </slot>
     </div>
+    <VActionBar
+      v-if="batchActionsPlacement === 'action-bar'"
+      :open="showBatchActions"
+      :count="selectedCount"
+      :all-selected="allSelected"
+      :teleport-to="actionBarTeleportTo"
+      @close="emit('clear-selection')"
+      @toggle-select-all="setSelectAll(!allSelected)"
+    >
+      <slot v-if="$slots.batchActions" name="batchActions" />
+      <template v-else>
+        <VButton
+          v-for="(action, index) in batchActions"
+          :key="index"
+          :color="action.color"
+          :variant="action.variant"
+          @click="action.onClick"
+        >
+          <template v-if="action.icon" #icon>
+            <component :is="action.icon" />
+          </template>
+          {{ action.label }}
+        </VButton>
+      </template>
+    </VActionBar>
   </div>
 </template>

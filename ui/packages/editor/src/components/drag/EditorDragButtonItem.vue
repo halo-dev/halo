@@ -143,7 +143,7 @@ defineExpose({
     </template>
 
     <template #popper>
-      <div class="relative overflow-hidden overflow-y-auto">
+      <div class="relative">
         <KeepAlive v-if="componentRef">
           <component
             :is="componentRef"

@@ -51,6 +51,29 @@ public class SystemSetting {
     }
 
     @Data
+    public static class UIThemeSettings {
+        public static final String GROUP = "uiTheme";
+
+        private Surface console;
+
+        private Surface uc;
+
+        @Data
+        public static class Surface {
+            /** auto, light or dark. */
+            private String appearance;
+
+            private String lightTheme;
+
+            private String darkTheme;
+
+            private boolean allowUserAppearance = true;
+
+            private boolean allowUserTheme = true;
+        }
+    }
+
+    @Data
     public static class ThemeRouteRules {
         public static final String GROUP = "routeRules";
 

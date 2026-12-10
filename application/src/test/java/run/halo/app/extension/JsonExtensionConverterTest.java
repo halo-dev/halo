@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -12,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,6 +55,18 @@ class JsonExtensionConverterTest {
         assertEquals("/registry/fake.halo.run/fakes/fake", extensionStore.getName());
         assertEquals(10L, extensionStore.getVersion());
         assertEquals(fake, objectMapper.readValue(extensionStore.getData(), FakeExtension.class));
+    }
+
+    @Test
+    void shouldInvokeExtensionValidator() {
+        var fake = createFakeExtension("fake", 10L);
+        var validator = mock(ExtensionValidator.class);
+        when(validator.supports(FakeExtension.class)).thenReturn(true);
+        converter.setExtensionValidators(List.of(validator));
+
+        converter.convertTo(fake);
+
+        verify(validator).validate(fake);
     }
 
     @Test

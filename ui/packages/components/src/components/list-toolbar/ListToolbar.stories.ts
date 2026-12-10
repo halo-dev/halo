@@ -19,6 +19,7 @@ const meta = {
     refreshable: true,
     refreshing: false,
     filterCollapsible: true,
+    batchActionsPlacement: "inline",
   },
   argTypes: {
     selectedCount: {
@@ -26,6 +27,10 @@ const meta = {
     },
     itemCount: {
       control: { type: "number", min: 0, max: 3 },
+    },
+    batchActionsPlacement: {
+      control: { type: "radio" },
+      options: ["inline", "action-bar"],
     },
   },
   render: (args) => ({
@@ -84,5 +89,12 @@ export const Default: Story = {};
 export const BatchActions: Story = {
   args: {
     selectedCount: 2,
+  },
+};
+
+export const WithActionBar: Story = {
+  args: {
+    selectedCount: 2,
+    batchActionsPlacement: "action-bar",
   },
 };

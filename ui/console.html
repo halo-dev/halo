@@ -1,14 +1,6 @@
 <!doctype html>
-<html data-theme="dark" data-theme-style="omarchy">
+<html>
   <head>
-    <script>
-      (() => {
-        const theme = new URLSearchParams(window.location.search).get("theme");
-        if (theme === "light" || theme === "dark") {
-          document.documentElement.dataset.theme = theme;
-        }
-      })();
-    </script>
     <meta charset="UTF-8" />
     <meta content="IE=edge" http-equiv="X-UA-Compatible" />
     <meta content="webkit" name="renderer" />
@@ -21,16 +13,13 @@
     <link href="/ui-assets/favicon.ico" rel="shortcut icon" type="image/x-icon" />
     <link href="/ui-assets/favicon.ico" rel="icon" type="image/x-icon" />
     <meta name="msapplication-TileColor" content="#da532c" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#1a1b26" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#eff4f9" />
+    <!-- halo-ui-theme -->
     <style>
       body {
         height: 100%;
-        background-color: #1a1b26;
-      }
-
-      html[data-theme="light"] body {
-        background-color: #fafafa;
+        background-color: var(--ui-color-background, #eff4f9);
       }
 
       #loader {
@@ -40,17 +29,12 @@
         bottom: 0;
         left: 0;
         margin: auto;
-        border: solid 3px #292e42;
-        border-top-color: #7aa2f7;
+        border: solid 3px var(--ui-color-border, #e5e7eb);
+        border-top-color: var(--ui-color-foreground, #111827);
         border-radius: 50%;
         width: 30px;
         height: 30px;
         animation: spin 0.6s linear infinite;
-      }
-
-      html[data-theme="light"] #loader {
-        border-color: #ececec;
-        border-top-color: #3264eb;
       }
 
       @keyframes spin {

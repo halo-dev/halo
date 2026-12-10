@@ -41,6 +41,7 @@ catalog:
   "@tiptap/vue-3": "3.35.0"
   "@tiptap/y-tiptap": "^3.0.10"
   "@vitest/ui": 5.1.2
+  js-yaml: "^4.3.2"
   reka-ui: "2.12.0"
   vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
   vite-plus: 1.10.0

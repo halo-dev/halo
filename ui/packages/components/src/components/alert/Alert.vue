@@ -11,7 +11,7 @@ import {
 import { useComponentsI18n } from "../../locales";
 import { warnDeprecatedProp } from "../../utils/deprecated";
 import type { SemanticColor } from "../color";
-import type { AlertColor, AlertType } from "./types";
+import type { AlertColor, AlertType, AlertVariant } from "./types";
 
 const TypeIcons: Record<
   SemanticColor,
@@ -35,6 +35,8 @@ const props = withDefaults(
     type?: AlertType;
     title?: string;
     description?: string;
+    /** Visual weight of the alert. */
+    variant?: AlertVariant;
     closable?: boolean;
   }>(),
   {
@@ -42,6 +44,7 @@ const props = withDefaults(
     type: undefined,
     title: "",
     description: "",
+    variant: "soft",
     closable: true,
   }
 );
@@ -81,7 +84,7 @@ const resolvedColor = computed<SemanticColor>(() => {
 });
 
 const classes = computed(() => {
-  return [`alert-${resolvedColor.value}`];
+  return [`alert-${resolvedColor.value}`, `alert-${props.variant}`];
 });
 
 const handleClose = () => {
@@ -91,30 +94,16 @@ const handleClose = () => {
 
 <template>
   <div :class="classes" class="alert-wrapper">
-    <div class="alert-icon">
+    <div aria-hidden="true" class="alert-icon">
       <slot name="icon">
-        <component :is="TypeIcons[resolvedColor]" aria-hidden="true" />
+        <component :is="TypeIcons[resolvedColor]" />
       </slot>
     </div>
     <div class="alert-content">
-      <div v-if="title || $slots.title || closable" class="alert-header">
-        <div v-if="title || $slots.title" class="alert-title">
-          <slot name="title">
-            {{ title }}
-          </slot>
-        </div>
-        <div
-          v-if="closable"
-          :aria-label="t('common.close')"
-          class="alert-close"
-          role="button"
-          tabindex="0"
-          @click="handleClose"
-          @keydown.enter.prevent="handleClose"
-          @keydown.space.prevent="handleClose"
-        >
-          <IconClose aria-hidden="true" />
-        </div>
+      <div v-if="title || $slots.title" class="alert-title">
+        <slot name="title">
+          {{ title }}
+        </slot>
       </div>
       <div v-if="description || $slots.description" class="alert-description">
         <slot name="description">
@@ -125,6 +114,15 @@ const handleClose = () => {
         <slot name="actions" />
       </div>
     </div>
+    <button
+      v-if="closable"
+      :aria-label="t('common.close')"
+      class="alert-close"
+      type="button"
+      @click="handleClose"
+    >
+      <IconClose aria-hidden="true" />
+    </button>
   </div>
 </template>
 
@@ -132,102 +130,109 @@ const handleClose = () => {
 @reference "../../styles/tailwind.css";
 
 .alert-wrapper {
-  @apply rounded-base box-border flex items-start border;
-  padding: 8px 12px;
-  border-color: var(--alert-border, var(--ui-color-border));
-  background: var(--alert-bg, var(--ui-color-surface-muted));
-  color: var(--alert-color, var(--ui-color-foreground-secondary));
+  --v-alert-accent: var(--ui-color-neutral);
+  --v-alert-accent-soft: var(--ui-color-surface-muted);
+  --v-alert-accent-strong: var(--ui-color-neutral-strong);
+  --v-alert-icon-color: var(--ui-color-foreground-muted);
+  --v-alert-border-color: var(--ui-color-border);
+  --v-alert-close-color: var(--ui-color-foreground-muted);
+  --v-alert-close-hover-bg: var(--ui-color-surface-hover-strong);
+  --v-alert-close-hover-color: var(--ui-color-foreground);
+
+  @apply rounded-base box-border flex items-start gap-2.5 px-4 py-3 text-sm;
+  background: var(--v-alert-accent-soft);
+  color: var(--ui-color-foreground);
 
   .alert-icon {
-    @apply mr-2 flex h-5 flex-shrink-0 items-center text-base;
+    @apply flex h-5 w-4 flex-none items-center justify-center;
+    color: var(--v-alert-icon-color);
+
+    svg {
+      @apply h-4 w-4;
+    }
   }
 
   .alert-content {
     @apply min-w-0 flex-1;
   }
 
-  .alert-header {
-    @apply flex items-start gap-2;
-
-    .alert-title {
-      @apply flex-1 text-sm leading-5 font-semibold;
-    }
-
-    .alert-close {
-      @apply text-foreground-subtle rounded-base ml-auto flex h-5 w-5 flex-shrink-0 cursor-pointer items-center justify-center text-sm;
-
-      &:hover {
-        @apply text-foreground-secondary transition-colors;
-      }
-    }
+  .alert-title {
+    @apply break-words;
+    font-weight: 550;
+    letter-spacing: -0.005em;
+    color: var(--ui-color-foreground);
   }
 
   .alert-description {
-    @apply text-sm leading-5;
-  }
-
-  .alert-header + .alert-description {
-    @apply mt-0.5;
+    @apply mt-0.5 leading-5 break-words;
+    color: var(--ui-color-foreground-secondary);
   }
 
   .alert-actions {
-    @apply mt-2 flex flex-wrap gap-2 border-t pt-2;
+    @apply mt-2.5 flex flex-wrap items-center gap-2;
   }
 
-  &.alert-neutral {
-    --alert-border: var(--ui-color-border);
-    --alert-bg: var(--ui-color-surface-muted);
-    --alert-color: var(--ui-color-foreground-secondary);
+  .alert-close {
+    @apply focus-visible:ring-ring rounded-base -mt-0.5 -mr-1.5 flex h-6 w-6 flex-none cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:outline-hidden;
+    color: var(--v-alert-close-color);
+
+    &:hover {
+      background: var(--v-alert-close-hover-bg);
+      color: var(--v-alert-close-hover-color);
+    }
+
+    svg {
+      @apply h-3.5 w-3.5;
+    }
   }
 
   &.alert-primary {
-    --alert-border: color-mix(
-      in oklab,
-      var(--ui-color-primary) 30%,
-      var(--ui-color-surface)
-    );
-    --alert-bg: var(--ui-color-primary-soft);
-    --alert-color: var(--ui-color-primary-strong);
+    --v-alert-accent: var(--ui-color-primary);
+    --v-alert-accent-soft: var(--ui-color-primary-soft);
+    --v-alert-accent-strong: var(--ui-color-primary-strong);
   }
 
   &.alert-success {
-    --alert-border: color-mix(
-      in oklab,
-      var(--ui-color-success) 30%,
-      var(--ui-color-surface)
-    );
-    --alert-bg: var(--ui-color-success-soft);
-    --alert-color: var(--ui-color-success-strong);
+    --v-alert-accent: var(--ui-color-success);
+    --v-alert-accent-soft: var(--ui-color-success-soft);
+    --v-alert-accent-strong: var(--ui-color-success-strong);
   }
 
   &.alert-info {
-    --alert-border: color-mix(
-      in oklab,
-      var(--ui-color-info) 30%,
-      var(--ui-color-surface)
-    );
-    --alert-bg: var(--ui-color-info-soft);
-    --alert-color: var(--ui-color-info-strong);
+    --v-alert-accent: var(--ui-color-info);
+    --v-alert-accent-soft: var(--ui-color-info-soft);
+    --v-alert-accent-strong: var(--ui-color-info-strong);
   }
 
   &.alert-warning {
-    --alert-border: color-mix(
-      in oklab,
-      var(--ui-color-warning) 30%,
-      var(--ui-color-surface)
-    );
-    --alert-bg: var(--ui-color-warning-soft);
-    --alert-color: var(--ui-color-warning-strong);
+    --v-alert-accent: var(--ui-color-warning);
+    --v-alert-accent-soft: var(--ui-color-warning-soft);
+    --v-alert-accent-strong: var(--ui-color-warning-strong);
   }
 
   &.alert-danger {
-    --alert-border: color-mix(
+    --v-alert-accent: var(--ui-color-danger);
+    --v-alert-accent-soft: var(--ui-color-danger-soft);
+    --v-alert-accent-strong: var(--ui-color-danger-strong);
+  }
+
+  &:not(.alert-neutral) {
+    --v-alert-border-color: color-mix(
       in oklab,
-      var(--ui-color-danger) 30%,
-      var(--ui-color-surface)
+      var(--v-alert-accent) 28%,
+      var(--ui-color-border)
     );
-    --alert-bg: var(--ui-color-danger-soft);
-    --alert-color: var(--ui-color-danger-strong);
+    --v-alert-icon-color: var(--v-alert-accent-strong);
+  }
+
+  &.alert-outline {
+    @apply px-3 py-2.5;
+    border: 1px solid var(--v-alert-border-color);
+    background: var(--ui-color-surface);
+  }
+
+  &.alert-neutral.alert-outline {
+    background: var(--ui-color-surface-subtle);
   }
 }
 </style>

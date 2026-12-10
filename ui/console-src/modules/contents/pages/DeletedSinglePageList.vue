@@ -9,6 +9,7 @@ import {
   Dialog,
   IconAddCircle,
   IconDeleteBin,
+  IconHistoryLine,
   Toast,
   VButton,
   VCard,
@@ -24,7 +25,6 @@ import {
   VPagination,
   VSpace,
   VStatusDot,
-  type ListToolbarAction,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
@@ -76,6 +76,24 @@ const {
 const checkSelection = (singlePage: SinglePage) => {
   return selectedPageNames.value.includes(singlePage.metadata.name);
 };
+
+watch(
+  () => singlePages.value,
+  (items) => {
+    if (!items || !selectedPageNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.page.metadata.name));
+    const next = selectedPageNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedPageNames.value.length) {
+      selectedPageNames.value = next;
+    }
+  }
+);
 
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
@@ -185,18 +203,6 @@ const handleRecoveryInBatch = async () => {
   });
 };
 
-const batchActions = computed<ListToolbarAction[]>(() => [
-  {
-    label: t("core.common.buttons.delete_permanently"),
-    color: "danger",
-    onClick: handleDeletePermanentlyInBatch,
-  },
-  {
-    label: t("core.common.buttons.restore"),
-    onClick: handleRecoveryInBatch,
-  },
-]);
-
 watch(
   () => keyword.value,
   () => {
@@ -234,12 +240,35 @@ watch(
           :selected-count="selectedPageNames.length"
           :item-count="singlePages?.length || 0"
           :refreshing="isFetching"
-          :batch-actions="batchActions"
+          batch-actions-placement="action-bar"
           @select-all-change="handleSelectAllChange"
+          @clear-selection="selectedPageNames = []"
           @refresh="refetch"
         >
           <template #search>
             <SearchInput v-model="keyword" />
+          </template>
+          <template #batchActions>
+            <VButton
+              color="primary"
+              variant="soft"
+              @click="handleRecoveryInBatch"
+            >
+              <template #icon>
+                <IconHistoryLine />
+              </template>
+              {{ $t("core.common.buttons.restore") }}
+            </VButton>
+            <VButton
+              color="danger"
+              variant="ghost"
+              @click="handleDeletePermanentlyInBatch"
+            >
+              <template #icon>
+                <IconDeleteBin />
+              </template>
+              {{ $t("core.common.buttons.delete_permanently") }}
+            </VButton>
           </template>
         </VListToolbar>
       </template>
