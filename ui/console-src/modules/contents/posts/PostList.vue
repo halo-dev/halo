@@ -12,7 +12,6 @@ import {
   IconSendPlaneFill,
   IconStopCircle,
   Toast,
-  VActionBar,
   VButton,
   VCard,
   VEmpty,
@@ -406,12 +405,6 @@ const checkSelection = (post: Post) => {
   );
 };
 
-const allPostsSelected = computed(
-  () =>
-    Boolean(posts.value?.length) &&
-    selectedPostNames.value.length >= (posts.value?.length || 0)
-);
-
 watch(
   () => posts.value,
   (items) => {
@@ -608,8 +601,10 @@ function onBatchSettingModalClose() {
             :selected-count="selectedPostNames.length"
             :item-count="posts?.length || 0"
             :refreshing="isFetching"
+            batch-actions-placement="action-bar"
             @select-all-change="handleSelectAllChange"
             @clear-filters="resetAllFilters"
+            @clear-selection="selectedPostNames = []"
             @refresh="refreshList"
           >
             <template #search>
@@ -653,6 +648,40 @@ function onBatchSettingModalClose() {
                 :clear-label="t('core.common.filters.item_labels.default')"
                 :options="sortOptions"
               />
+            </template>
+            <template #batchActions>
+              <VButton
+                color="primary"
+                variant="soft"
+                @click="handlePublishInBatch"
+              >
+                <template #icon>
+                  <IconSendPlaneFill />
+                </template>
+                {{ $t("core.common.buttons.publish") }}
+              </VButton>
+              <VButton variant="ghost" @click="handleCancelPublishInBatch">
+                <template #icon>
+                  <IconStopCircle />
+                </template>
+                {{ $t("core.common.buttons.cancel_publish") }}
+              </VButton>
+              <VButton variant="ghost" @click="handleOpenBatchSettingModal">
+                <template #icon>
+                  <IconListSettings />
+                </template>
+                {{ $t("core.post.operations.batch_setting.button") }}
+              </VButton>
+              <VButton
+                color="danger"
+                variant="ghost"
+                @click="handleDeleteInBatch"
+              >
+                <template #icon>
+                  <IconDeleteBin />
+                </template>
+                {{ $t("core.common.buttons.delete") }}
+              </VButton>
             </template>
           </VListToolbar>
         </template>
@@ -720,37 +749,4 @@ function onBatchSettingModalClose() {
       </VCard>
     </div>
   </VPageShell>
-
-  <VActionBar
-    :open="canManagePosts && selectedPostNames.length > 0"
-    :count="selectedPostNames.length"
-    :all-selected="allPostsSelected"
-    @toggle-select-all="handleSelectAllChange(!allPostsSelected)"
-    @close="selectedPostNames = []"
-  >
-    <VButton color="primary" variant="soft" @click="handlePublishInBatch">
-      <template #icon>
-        <IconSendPlaneFill />
-      </template>
-      {{ $t("core.common.buttons.publish") }}
-    </VButton>
-    <VButton variant="ghost" @click="handleCancelPublishInBatch">
-      <template #icon>
-        <IconStopCircle />
-      </template>
-      {{ $t("core.common.buttons.cancel_publish") }}
-    </VButton>
-    <VButton variant="ghost" @click="handleOpenBatchSettingModal">
-      <template #icon>
-        <IconListSettings />
-      </template>
-      {{ $t("core.post.operations.batch_setting.button") }}
-    </VButton>
-    <VButton color="danger" variant="ghost" @click="handleDeleteInBatch">
-      <template #icon>
-        <IconDeleteBin />
-      </template>
-      {{ $t("core.common.buttons.delete") }}
-    </VButton>
-  </VActionBar>
 </template>

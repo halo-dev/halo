@@ -14,7 +14,6 @@ import {
   IconRefreshLine,
   IconUpload,
   Toast,
-  VActionBar,
   VButton,
   VCard,
   VDropdown,
@@ -121,17 +120,6 @@ provide<Ref<Set<string>>>("selectedAttachmentNames", selectedAttachmentNames);
 const canManageAttachments = computed(() =>
   utils.permission.has(["system:attachments:manage"])
 );
-
-const allAttachmentsSelected = computed(() => {
-  const items = attachments.value;
-  if (!items?.length) {
-    return false;
-  }
-
-  return items.every((attachment) =>
-    selectedAttachmentNames.value.has(attachment.metadata.name)
-  );
-});
 
 const moving = ref(false);
 
@@ -333,8 +321,10 @@ watch(
               :select-all-label="
                 $t('core.attachment.select_modal.operations.select_page.button')
               "
+              batch-actions-placement="action-bar"
               @select-all-change="handleCheckAll"
               @clear-filters="resetAllFilters"
+              @clear-selection="selectedAttachmentNames.clear()"
             >
               <template #search>
                 <SearchInput v-model="keyword" />
@@ -443,6 +433,42 @@ watch(
                   </template>
                 </VButton>
               </template>
+              <template #batchActions>
+                <VDropdown v-if="groups?.length" placement="top">
+                  <VButton variant="ghost" :loading="moving">
+                    <template #icon>
+                      <IconExchange />
+                    </template>
+                    <span class="inline-flex items-center gap-1">
+                      {{ $t("core.attachment.operations.move.button") }}
+                      <IconArrowUpLine
+                        class="size-3.5 opacity-70"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </VButton>
+                  <template #popper>
+                    <VDropdownItem
+                      v-for="group in groups"
+                      :key="group.metadata.name"
+                      @click="handleMove(group)"
+                    >
+                      {{ group.spec.displayName }}
+                    </VDropdownItem>
+                  </template>
+                </VDropdown>
+                <VButton
+                  color="danger"
+                  :variant="groups?.length ? 'ghost' : 'soft'"
+                  :disabled="moving"
+                  @click="handleDeleteInBatch"
+                >
+                  <template #icon>
+                    <IconDeleteBin />
+                  </template>
+                  {{ $t("core.common.buttons.delete") }}
+                </VButton>
+              </template>
             </VListToolbar>
           </template>
 
@@ -536,44 +562,4 @@ watch(
       </div>
     </div>
   </VPageShell>
-
-  <VActionBar
-    :open="canManageAttachments && selectedAttachmentNames.size > 0"
-    :count="selectedAttachmentNames.size"
-    :all-selected="allAttachmentsSelected"
-    @toggle-select-all="handleCheckAll(!allAttachmentsSelected)"
-    @close="selectedAttachmentNames.clear()"
-  >
-    <VDropdown v-if="groups?.length" placement="top">
-      <VButton variant="ghost" :loading="moving">
-        <template #icon>
-          <IconExchange />
-        </template>
-        <span class="inline-flex items-center gap-1">
-          {{ $t("core.attachment.operations.move.button") }}
-          <IconArrowUpLine class="size-3.5 opacity-70" aria-hidden="true" />
-        </span>
-      </VButton>
-      <template #popper>
-        <VDropdownItem
-          v-for="group in groups"
-          :key="group.metadata.name"
-          @click="handleMove(group)"
-        >
-          {{ group.spec.displayName }}
-        </VDropdownItem>
-      </template>
-    </VDropdown>
-    <VButton
-      color="danger"
-      :variant="groups?.length ? 'ghost' : 'soft'"
-      :disabled="moving"
-      @click="handleDeleteInBatch"
-    >
-      <template #icon>
-        <IconDeleteBin />
-      </template>
-      {{ $t("core.common.buttons.delete") }}
-    </VButton>
-  </VActionBar>
 </template>

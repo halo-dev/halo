@@ -7,7 +7,6 @@ import {
   IconDeleteBin,
   IconMessage,
   Toast,
-  VActionBar,
   VButton,
   VCard,
   VEmpty,
@@ -176,12 +175,6 @@ function refreshList() {
 // Selection
 const selectedCommentNames = ref<string[]>([]);
 
-const allCommentsSelected = computed(
-  () =>
-    Boolean(comments.value?.items.length) &&
-    selectedCommentNames.value.length >= (comments.value?.items.length || 0)
-);
-
 watch(
   () => comments.value?.items,
   (items) => {
@@ -328,8 +321,10 @@ const handleApproveInBatch = async () => {
             :selected-count="selectedCommentNames.length"
             :item-count="comments?.items.length || 0"
             :refreshing="isFetching"
+            batch-actions-placement="action-bar"
             @select-all-change="handleSelectAllChange"
             @clear-filters="resetAllFilters"
+            @clear-selection="selectedCommentNames = []"
             @refresh="refreshList"
           >
             <template #search>
@@ -382,6 +377,30 @@ const handleApproveInBatch = async () => {
                   },
                 ]"
               />
+            </template>
+            <template #batchActions>
+              <VButton
+                color="primary"
+                variant="soft"
+                @click="handleApproveInBatch"
+              >
+                <template #icon>
+                  <IconCheck />
+                </template>
+                {{
+                  $t("core.comment.operations.approve_comment_in_batch.button")
+                }}
+              </VButton>
+              <VButton
+                color="danger"
+                variant="ghost"
+                @click="handleDeleteInBatch"
+              >
+                <template #icon>
+                  <IconDeleteBin />
+                </template>
+                {{ $t("core.common.buttons.delete") }}
+              </VButton>
             </template>
           </VListToolbar>
         </template>
@@ -445,25 +464,4 @@ const handleApproveInBatch = async () => {
       </VCard>
     </div>
   </VPageShell>
-
-  <VActionBar
-    :open="canManageComments && selectedCommentNames.length > 0"
-    :count="selectedCommentNames.length"
-    :all-selected="allCommentsSelected"
-    @toggle-select-all="handleSelectAllChange(!allCommentsSelected)"
-    @close="selectedCommentNames = []"
-  >
-    <VButton color="primary" variant="soft" @click="handleApproveInBatch">
-      <template #icon>
-        <IconCheck />
-      </template>
-      {{ $t("core.comment.operations.approve_comment_in_batch.button") }}
-    </VButton>
-    <VButton color="danger" variant="ghost" @click="handleDeleteInBatch">
-      <template #icon>
-        <IconDeleteBin />
-      </template>
-      {{ $t("core.common.buttons.delete") }}
-    </VButton>
-  </VActionBar>
 </template>

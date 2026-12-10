@@ -9,7 +9,6 @@ import {
   IconForbidLine,
   IconUserSettings,
   Toast,
-  VActionBar,
   VButton,
   VCard,
   VEmpty,
@@ -223,12 +222,6 @@ const checkSelection = (user: User) => {
   return selectedUserNames.value.includes(user.metadata.name);
 };
 
-const allUsersSelected = computed(
-  () =>
-    selectableUserCount.value > 0 &&
-    selectedUserNames.value.length >= selectableUserCount.value
-);
-
 watch(
   () => users.value,
   (items) => {
@@ -313,8 +306,10 @@ function onCreationModalClose() {
           :selected-count="selectedUserNames.length"
           :item-count="selectableUserCount"
           :refreshing="isFetching"
+          batch-actions-placement="action-bar"
           @select-all-change="handleSelectAllChange"
           @clear-filters="resetAllFilters"
+          @clear-selection="selectedUserNames = []"
           @refresh="refreshList"
         >
           <template #search>
@@ -375,6 +370,37 @@ function onCreationModalClose() {
                 },
               ]"
             />
+          </template>
+          <template #batchActions>
+            <VButton
+              color="primary"
+              variant="soft"
+              @click="handleEnableOrDisableInBatch('enable')"
+            >
+              <template #icon>
+                <IconCheck />
+              </template>
+              {{ $t("core.common.buttons.enable") }}
+            </VButton>
+            <VButton
+              variant="ghost"
+              @click="handleEnableOrDisableInBatch('disable')"
+            >
+              <template #icon>
+                <IconForbidLine />
+              </template>
+              {{ $t("core.common.buttons.disable") }}
+            </VButton>
+            <VButton
+              color="danger"
+              variant="ghost"
+              @click="handleDeleteInBatch"
+            >
+              <template #icon>
+                <IconDeleteBin />
+              </template>
+              {{ $t("core.common.buttons.delete") }}
+            </VButton>
           </template>
         </VListToolbar>
       </template>
@@ -456,35 +482,4 @@ function onCreationModalClose() {
       </template>
     </VCard>
   </VPageShell>
-
-  <VActionBar
-    :open="canManageUsers && selectedUserNames.length > 0"
-    :count="selectedUserNames.length"
-    :all-selected="allUsersSelected"
-    @toggle-select-all="handleSelectAllChange(!allUsersSelected)"
-    @close="selectedUserNames = []"
-  >
-    <VButton
-      color="primary"
-      variant="soft"
-      @click="handleEnableOrDisableInBatch('enable')"
-    >
-      <template #icon>
-        <IconCheck />
-      </template>
-      {{ $t("core.common.buttons.enable") }}
-    </VButton>
-    <VButton variant="ghost" @click="handleEnableOrDisableInBatch('disable')">
-      <template #icon>
-        <IconForbidLine />
-      </template>
-      {{ $t("core.common.buttons.disable") }}
-    </VButton>
-    <VButton color="danger" variant="ghost" @click="handleDeleteInBatch">
-      <template #icon>
-        <IconDeleteBin />
-      </template>
-      {{ $t("core.common.buttons.delete") }}
-    </VButton>
-  </VActionBar>
 </template>

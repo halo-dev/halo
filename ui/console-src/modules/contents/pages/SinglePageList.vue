@@ -13,7 +13,6 @@ import {
   IconDeleteBin,
   IconPages,
   Toast,
-  VActionBar,
   VButton,
   VCard,
   VEmpty,
@@ -335,12 +334,6 @@ const checkSelection = (singlePage: SinglePage) => {
   );
 };
 
-const allPagesSelected = computed(
-  () =>
-    Boolean(singlePages.value?.length) &&
-    selectedPageNames.value.length >= (singlePages.value?.length || 0)
-);
-
 watch(
   () => singlePages.value,
   (items) => {
@@ -475,8 +468,10 @@ const handleDeleteInBatch = async () => {
             :selected-count="selectedPageNames.length"
             :item-count="singlePages?.length || 0"
             :refreshing="isFetching"
+            batch-actions-placement="action-bar"
             @select-all-change="handleSelectAllChange"
             @clear-filters="resetAllFilters"
+            @clear-selection="selectedPageNames = []"
             @refresh="refreshList"
           >
             <template #search>
@@ -512,6 +507,18 @@ const handleDeleteInBatch = async () => {
                 :clear-label="t('core.common.filters.item_labels.default')"
                 :options="sortOptions"
               />
+            </template>
+            <template #batchActions>
+              <VButton
+                color="danger"
+                variant="soft"
+                @click="handleDeleteInBatch"
+              >
+                <template #icon>
+                  <IconDeleteBin />
+                </template>
+                {{ $t("core.common.buttons.delete") }}
+              </VButton>
             </template>
           </VListToolbar>
         </template>
@@ -579,19 +586,4 @@ const handleDeleteInBatch = async () => {
       </VCard>
     </div>
   </VPageShell>
-
-  <VActionBar
-    :open="canManageSinglePages && selectedPageNames.length > 0"
-    :count="selectedPageNames.length"
-    :all-selected="allPagesSelected"
-    @toggle-select-all="handleSelectAllChange(!allPagesSelected)"
-    @close="selectedPageNames = []"
-  >
-    <VButton color="danger" variant="soft" @click="handleDeleteInBatch">
-      <template #icon>
-        <IconDeleteBin />
-      </template>
-      {{ $t("core.common.buttons.delete") }}
-    </VButton>
-  </VActionBar>
 </template>

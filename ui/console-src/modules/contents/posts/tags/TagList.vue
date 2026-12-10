@@ -5,7 +5,6 @@ import {
   IconAddCircle,
   IconBookRead,
   IconDeleteBin,
-  VActionBar,
   VButton,
   VCard,
   VEmpty,
@@ -104,12 +103,6 @@ const handleDeleteTagInBatch = () => {
     selectedTagNames.value = [];
   });
 };
-
-const allTagsSelected = computed(
-  () =>
-    Boolean(tags.value?.length) &&
-    selectedTagNames.value.length >= (tags.value?.length || 0)
-);
 
 watch(
   () => tags.value,
@@ -238,8 +231,10 @@ onMounted(async () => {
           :selected-count="selectedTagNames.length"
           :item-count="tags?.length || 0"
           :refreshing="isFetching"
+          batch-actions-placement="action-bar"
           @select-all-change="handleSelectAllChange"
           @clear-filters="resetAllFilters"
+          @clear-selection="selectedTagNames = []"
           @refresh="handleFetchTags"
         >
           <template #search>
@@ -253,6 +248,18 @@ onMounted(async () => {
               :clear-label="t('core.common.filters.item_labels.default')"
               :options="sortOptions"
             />
+          </template>
+          <template #batchActions>
+            <VButton
+              color="danger"
+              variant="soft"
+              @click="handleDeleteTagInBatch"
+            >
+              <template #icon>
+                <IconDeleteBin />
+              </template>
+              {{ $t("core.common.buttons.delete") }}
+            </VButton>
           </template>
         </VListToolbar>
       </template>
@@ -328,19 +335,4 @@ onMounted(async () => {
       </template>
     </VCard>
   </VPageShell>
-
-  <VActionBar
-    :open="canManageTags && selectedTagNames.length > 0"
-    :count="selectedTagNames.length"
-    :all-selected="allTagsSelected"
-    @toggle-select-all="handleSelectAllChange(!allTagsSelected)"
-    @close="selectedTagNames = []"
-  >
-    <VButton color="danger" variant="soft" @click="handleDeleteTagInBatch">
-      <template #icon>
-        <IconDeleteBin />
-      </template>
-      {{ $t("core.common.buttons.delete") }}
-    </VButton>
-  </VActionBar>
 </template>

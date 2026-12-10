@@ -12,7 +12,6 @@ import {
   IconDeleteBin,
   IconForbidLine,
   IconPlug,
-  VActionBar,
   VButton,
   VCard,
   VDropdown,
@@ -211,12 +210,6 @@ watch(selectedAuthor, () => {
   selectedNames.value = [];
 });
 
-const allPluginsSelected = computed(
-  () =>
-    Boolean(results.value.length) &&
-    selectedNames.value.length >= results.value.length
-);
-
 watch(
   () => results.value,
   (items) => {
@@ -308,8 +301,10 @@ function resetAllFilters() {
             :selected-count="selectedNames.length"
             :item-count="results?.length || 0"
             :refreshing="isFetching"
+            batch-actions-placement="action-bar"
             @select-all-change="handleSelectAllChange"
             @clear-filters="resetAllFilters"
+            @clear-selection="selectedNames = []"
             @refresh="refetch"
           >
             <template #search>
@@ -372,6 +367,59 @@ function resetAllFilters() {
                   },
                 ]"
               />
+            </template>
+            <template #batchActions>
+              <VButton
+                color="primary"
+                variant="soft"
+                @click="handleChangeStatusInBatch(true)"
+              >
+                <template #icon>
+                  <IconCheck />
+                </template>
+                {{ $t("core.common.buttons.activate") }}
+              </VButton>
+              <VButton
+                variant="ghost"
+                @click="handleChangeStatusInBatch(false)"
+              >
+                <template #icon>
+                  <IconForbidLine />
+                </template>
+                {{ $t("core.common.buttons.inactivate") }}
+              </VButton>
+              <VDropdown placement="top">
+                <VButton color="danger" variant="ghost">
+                  <template #icon>
+                    <IconDeleteBin />
+                  </template>
+                  <span class="inline-flex items-center gap-1">
+                    {{ $t("core.common.buttons.uninstall") }}
+                    <IconArrowUpLine
+                      class="size-3.5 opacity-70"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </VButton>
+                <template #popper>
+                  <VDropdownItem
+                    type="danger"
+                    @click="handleUninstallInBatch(false)"
+                  >
+                    {{ $t("core.common.buttons.uninstall") }}
+                  </VDropdownItem>
+                  <VDropdownItem
+                    type="danger"
+                    @click="handleUninstallInBatch(true)"
+                  >
+                    {{
+                      $t(
+                        "core.plugin.operations.uninstall_and_delete_config.button"
+                      )
+                    }}
+                  </VDropdownItem>
+                </template>
+              </VDropdown>
             </template>
           </VListToolbar>
         </template>
@@ -444,48 +492,4 @@ function resetAllFilters() {
       </VCard>
     </div>
   </VPageShell>
-
-  <VActionBar
-    :open="canManagePlugins && selectedNames.length > 0"
-    :count="selectedNames.length"
-    :all-selected="allPluginsSelected"
-    @toggle-select-all="handleSelectAllChange(!allPluginsSelected)"
-    @close="selectedNames = []"
-  >
-    <VButton
-      color="primary"
-      variant="soft"
-      @click="handleChangeStatusInBatch(true)"
-    >
-      <template #icon>
-        <IconCheck />
-      </template>
-      {{ $t("core.common.buttons.activate") }}
-    </VButton>
-    <VButton variant="ghost" @click="handleChangeStatusInBatch(false)">
-      <template #icon>
-        <IconForbidLine />
-      </template>
-      {{ $t("core.common.buttons.inactivate") }}
-    </VButton>
-    <VDropdown placement="top">
-      <VButton color="danger" variant="ghost">
-        <template #icon>
-          <IconDeleteBin />
-        </template>
-        <span class="inline-flex items-center gap-1">
-          {{ $t("core.common.buttons.uninstall") }}
-          <IconArrowUpLine class="size-3.5 opacity-70" aria-hidden="true" />
-        </span>
-      </VButton>
-      <template #popper>
-        <VDropdownItem type="danger" @click="handleUninstallInBatch(false)">
-          {{ $t("core.common.buttons.uninstall") }}
-        </VDropdownItem>
-        <VDropdownItem type="danger" @click="handleUninstallInBatch(true)">
-          {{ $t("core.plugin.operations.uninstall_and_delete_config.button") }}
-        </VDropdownItem>
-      </template>
-    </VDropdown>
-  </VActionBar>
 </template>

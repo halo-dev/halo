@@ -11,7 +11,6 @@ import {
   IconDeleteBin,
   IconHistoryLine,
   Toast,
-  VActionBar,
   VButton,
   VCard,
   VDropdownItem,
@@ -83,12 +82,6 @@ const {
 const checkSelection = (post: Post) => {
   return selectedPostNames.value.includes(post.metadata.name);
 };
-
-const allPostsSelected = computed(
-  () =>
-    Boolean(posts.value?.length) &&
-    selectedPostNames.value.length >= (posts.value?.length || 0)
-);
 
 watch(
   () => posts.value,
@@ -262,11 +255,35 @@ watch(
           :selected-count="selectedPostNames.length"
           :item-count="posts?.length || 0"
           :refreshing="isFetching"
+          batch-actions-placement="action-bar"
           @select-all-change="handleSelectAllChange"
+          @clear-selection="selectedPostNames = []"
           @refresh="refetch"
         >
           <template #search>
             <SearchInput v-model="keyword" />
+          </template>
+          <template #batchActions>
+            <VButton
+              color="primary"
+              variant="soft"
+              @click="handleRecoveryInBatch"
+            >
+              <template #icon>
+                <IconHistoryLine />
+              </template>
+              {{ $t("core.common.buttons.restore") }}
+            </VButton>
+            <VButton
+              color="danger"
+              variant="ghost"
+              @click="handleDeletePermanentlyInBatch"
+            >
+              <template #icon>
+                <IconDeleteBin />
+              </template>
+              {{ $t("core.common.buttons.delete_permanently") }}
+            </VButton>
           </template>
         </VListToolbar>
       </template>
@@ -438,29 +455,4 @@ watch(
       </template>
     </VCard>
   </VPageShell>
-
-  <VActionBar
-    :open="canManagePosts && selectedPostNames.length > 0"
-    :count="selectedPostNames.length"
-    :all-selected="allPostsSelected"
-    @toggle-select-all="handleSelectAllChange(!allPostsSelected)"
-    @close="selectedPostNames = []"
-  >
-    <VButton color="primary" variant="soft" @click="handleRecoveryInBatch">
-      <template #icon>
-        <IconHistoryLine />
-      </template>
-      {{ $t("core.common.buttons.restore") }}
-    </VButton>
-    <VButton
-      color="danger"
-      variant="ghost"
-      @click="handleDeletePermanentlyInBatch"
-    >
-      <template #icon>
-        <IconDeleteBin />
-      </template>
-      {{ $t("core.common.buttons.delete_permanently") }}
-    </VButton>
-  </VActionBar>
 </template>
