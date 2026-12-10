@@ -173,7 +173,7 @@ async function mountList(query: Record<string, string> = {}) {
 
   await flushPromises();
 
-  return { wrapper, router };
+  return { wrapper, router, queryClient };
 }
 
 describe("CommentList", () => {
@@ -200,6 +200,33 @@ describe("CommentList", () => {
     );
     expect(wrapper.get("[data-comment]").attributes("data-expand")).toBe(
       "true"
+    );
+  });
+
+  it("refreshes status counts when the comment list is invalidated", async () => {
+    getCommentStatusCounts
+      .mockImplementationOnce(async () => ({
+        data: { all: 2, approved: 1, pending: 1 },
+      }))
+      .mockImplementationOnce(async () => ({
+        data: { all: 2, approved: 2, pending: 0 },
+      }));
+
+    const { wrapper, queryClient } = await mountList();
+
+    const segmented = wrapper.get("[data-segmented]");
+    expect(segmented.get('[data-option="pending"] [data-badge]').text()).toBe(
+      "1"
+    );
+
+    // Approving, replying to or deleting a comment invalidates the list query
+    // key only, so the status counts must be nested under that key to refresh.
+    await queryClient.invalidateQueries({ queryKey: ["core:comments"] });
+    await flushPromises();
+
+    expect(getCommentStatusCounts).toHaveBeenCalledTimes(2);
+    expect(segmented.get('[data-option="pending"] [data-badge]').text()).toBe(
+      "0"
     );
   });
 
