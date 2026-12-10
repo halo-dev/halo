@@ -42,7 +42,6 @@ export default definePlugin({
           component: () => import("./UIThemes.vue"),
           meta: {
             title: /* @x18n-key */ "core.setting.sections.ui_theme.title",
-            permissions: ["system:uithemes:manage"],
           },
         },
         {
