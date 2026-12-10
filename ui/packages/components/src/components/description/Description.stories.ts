@@ -84,7 +84,7 @@ export const Bordered: Story = {
   render: () => ({
     components: { VDescription, VDescriptionItem },
     template: `
-      <div class="max-w-3xl overflow-hidden rounded-base border border-border bg-surface">
+      <div class="max-w-3xl bg-surface">
         <VDescription bordered title="站点信息">
           <VDescriptionItem label="站点名称" content="Halo 官方博客" />
           <VDescriptionItem label="访问地址" content="https://www.halo.run" />
@@ -95,11 +95,25 @@ export const Bordered: Story = {
   }),
 };
 
+export const BorderedColumns: Story = {
+  render: () => ({
+    components: { VDescription, VDescriptionItem },
+    template: `
+      <div class="max-w-3xl bg-surface">
+        <VDescription :columns="2" bordered>
+          <VDescriptionItem label="来源" content="MCP Server" />
+          <VDescriptionItem label="分类" content="主题" />
+        </VDescription>
+      </div>
+    `,
+  }),
+};
+
 export const Vertical: Story = {
   render: () => ({
     components: { VDescription, VDescriptionItem },
     template: `
-      <div class="max-w-3xl overflow-hidden rounded-base border border-border bg-surface">
+      <div class="max-w-3xl bg-surface">
         <VDescription layout="vertical" :columns="3" bordered>
           <VDescriptionItem label="站点名称" content="Halo 官方博客" />
           <VDescriptionItem label="版本" content="2.28.0" />

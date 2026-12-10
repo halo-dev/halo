@@ -160,7 +160,13 @@ const wrapperClasses = computed(() => ({
     }
 
     &.description-wrapper--bordered {
-      @apply rounded-base border-border overflow-hidden border;
+      @apply rounded-base relative overflow-hidden;
+
+      &::after {
+        @apply border-border pointer-events-none absolute inset-0 border;
+        content: "";
+        border-radius: inherit;
+      }
 
       > .description-item-wrapper:last-child {
         @apply border-b-0;
