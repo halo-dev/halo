@@ -299,7 +299,7 @@ document.documentElement.dataset.theme = "dark";
 </html>
 ```
 
-A preset may override any semantic token, not only colors: radius, typography, shadows, and density tokens are valid targets too. Halo ships the `default` and `catppuccin` presets; Catppuccin maps Latte to the light appearance and Mocha to the dark appearance. Plugins only need to target `data-theme`; the selected preset reaches them through the host variables without changing their `dark:` selectors.
+A preset may override any semantic token, not only colors: radius, typography, shadows, and density tokens are valid targets too. Halo ships the `default` and `catppuccin` presets, plus the experimental `omarchy` preset; Catppuccin maps Latte to the light appearance and Mocha to the dark appearance, while Omarchy maps Lupine to the light appearance and Tokyo Night to the dark appearance. Plugins only need to target `data-theme`; the selected preset reaches them through the host variables without changing their `dark:` selectors.
 
 Appearance-specific overrides use `[data-theme-preset="catppuccin"][data-theme="light"]` or `[data-theme-preset="catppuccin"][data-theme="dark"]`; overrides shared by both appearances use `[data-theme-preset="catppuccin"]` alone.
 
@@ -307,7 +307,7 @@ Hand-written CSS that directly reads derived variables such as `--ui-color-prima
 
 Radius steps are computed where `--ui-radius` is declared. Override `--ui-radius` on `:root` to rescale the whole set. A nested scope that only sets `--ui-radius` changes `rounded-base` but keeps the inherited `rounded-sm`/`md`/`lg` values; to rescale inside a nested scope, redeclare the derived radius variables there as well.
 
-Halo ships both appearances and the `default` / `catppuccin` themes. Users can switch the appearance and theme from the profile menu in Console and User Center when the administrator allows it. Plugins only need to target `data-theme`; the selected theme reaches them through the host variables.
+Halo ships both appearances and the `default` / `catppuccin` / experimental `omarchy` themes. Users can switch the appearance and theme from the profile menu in Console and User Center when the administrator allows it. Plugins only need to target `data-theme`; the selected theme reaches them through the host variables.
 
 Nested theme scopes also work; for example, the Storybook playground only sets `data-theme` on the preview container and does not affect the host page.
 

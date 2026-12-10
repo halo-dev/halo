@@ -60,7 +60,7 @@ Halo marks the appearance with `data-theme` rather than the `.dark` class. Pass 
 </html>
 ```
 
-A preset may override any semantic token, not only colors: radius, typography, shadows, and density tokens are valid targets too. Halo ships the `default` and `catppuccin` presets; Catppuccin maps Latte to the light appearance and Mocha to the dark appearance. Plugins only need to target `data-theme`; the selected preset reaches them through the host variables without changing their `dark:` selectors.
+A preset may override any semantic token, not only colors: radius, typography, shadows, and density tokens are valid targets too. Halo ships the `default` and `catppuccin` presets, plus the experimental `omarchy` preset; Catppuccin maps Latte to the light appearance and Mocha to the dark appearance, while Omarchy maps Lupine to the light appearance and Tokyo Night to the dark appearance. Plugins only need to target `data-theme`; the selected preset reaches them through the host variables without changing their `dark:` selectors.
 
 Appearance-specific overrides use `[data-theme-preset="catppuccin"][data-theme="light"]` or `[data-theme-preset="catppuccin"][data-theme="dark"]`; overrides shared by both appearances use `[data-theme-preset="catppuccin"]` alone.
 

@@ -29,15 +29,15 @@ data:
     {
       "console": {
         "appearance": "auto",
-        "lightTheme": "default",
-        "darkTheme": "default",
+        "lightTheme": "omarchy",
+        "darkTheme": "omarchy",
         "allowUserAppearance": true,
         "allowUserTheme": true
       },
       "uc": {
         "appearance": "auto",
-        "lightTheme": "default",
-        "darkTheme": "default",
+        "lightTheme": "omarchy",
+        "darkTheme": "omarchy",
         "allowUserAppearance": true,
         "allowUserTheme": true
       }

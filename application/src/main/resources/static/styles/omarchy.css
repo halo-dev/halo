@@ -1,28 +1,9 @@
 /*
- * Experimental Omarchy skin for the server-rendered gateway pages.
- * These pages do not consume @halo-dev/design-tokens, so the same Tokyo
- * Night values are mapped onto the gateway's local CSS variables.
+ * Experimental Omarchy palette for the server-rendered gateway pages.
+ * These pages do not consume UITheme tokens, so this file maps the Tokyo
+ * Night values onto the gateway's local CSS variables. The Console and User
+ * Center palette lives in the omarchy UITheme resource instead.
  */
-
-@font-face {
-  font-family: "JetBrains Mono Omarchy";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("/fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
-    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "JetBrains Mono Omarchy";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 
 html,
 body {
@@ -44,8 +25,8 @@ body {
   --rounded-base: 0;
   --rounded-lg: 0;
   color: var(--color-text);
-  font-family: "JetBrains Mono Omarchy", "JetBrainsMono Nerd Font", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, "Noto Sans Mono CJK SC", "Noto Sans SC", "PingFang SC", sans-serif;
+  font-family: "JetBrainsMono Nerd Font", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Noto Sans Mono CJK SC", "Noto Sans SC", "PingFang SC", sans-serif;
 }
 
 .gateway-wrapper :is(button, input, select, textarea) {
