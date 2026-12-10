@@ -25,8 +25,8 @@ body {
   --rounded-base: 0;
   --rounded-lg: 0;
   color: var(--color-text);
-  font-family: "JetBrainsMono Nerd Font", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Noto Sans Mono CJK SC", "Noto Sans SC", "PingFang SC", sans-serif;
+  font-family: "JetBrainsMono Nerd Font", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Mono CJK SC",
+    "Noto Sans SC", "PingFang SC", sans-serif;
 }
 
 .gateway-wrapper :is(button, input, select, textarea) {
