@@ -1,5 +1,17 @@
 @reference "./tailwind.css";
 
+/*
+ * Theme tokens change the computed color of every descendant. Without this
+ * guard, elements with a color transition animate from the previous
+ * appearance instead of switching immediately.
+ */
+:root[data-theme-switching],
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 .fade-enter-active {
   @apply duration-200 ease-out;
 }

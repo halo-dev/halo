@@ -38,8 +38,17 @@ function readStoredThemePreset(): ThemePreset {
 }
 
 function applyTheme(appearance: Appearance, themePreset: ThemePreset) {
-  document.documentElement.dataset.theme = appearance;
-  document.documentElement.dataset.themePreset = themePreset;
+  const root = document.documentElement;
+
+  root.dataset.themeSwitching = "";
+  root.dataset.theme = appearance;
+  root.dataset.themePreset = themePreset;
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      delete root.dataset.themeSwitching;
+    });
+  });
 }
 
 function persistAppearance(appearance: Appearance) {
