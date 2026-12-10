@@ -1,14 +1,29 @@
 <script lang="ts" setup>
-import { provide, toRef } from "vue";
-import { menuContextKey } from "./context";
+import { provide, ref, toRef } from "vue";
+import { menuContextKey, menuItemContextKey } from "./context";
 
-const props = defineProps<{
-  openIds?: string[];
-  ariaLabel?: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    openIds?: string[];
+    ariaLabel?: string;
+    collapsed?: boolean;
+  }>(),
+  {
+    openIds: undefined,
+    ariaLabel: undefined,
+    collapsed: false,
+  }
+);
 
 provide(menuContextKey, {
   openIds: toRef(props, "openIds"),
+  collapsed: toRef(props, "collapsed"),
+  activeCollapsedMenu: ref<string | undefined>(undefined),
+});
+
+provide(menuItemContextKey, {
+  depth: 0,
+  closeCollapsedMenu: ref<(() => void) | undefined>(undefined),
 });
 </script>
 
