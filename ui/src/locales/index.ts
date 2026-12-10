@@ -58,7 +58,23 @@ export function getLocaleDefinition(
   return SUPPORTED_LOCALES.find((locale) => locale.code.includes(code));
 }
 
-export async function setLanguage(_language?: string): Promise<void> {
+let languageReady: Promise<void> = Promise.resolve();
+
+export function setLanguage(_language?: string): Promise<void> {
+  languageReady = loadLanguage(_language);
+  return languageReady;
+}
+
+export async function waitForLanguageReady(): Promise<void> {
+  try {
+    await languageReady;
+  } catch {
+    // Language loading already reports its own failure. Error handlers can
+    // still proceed with whatever messages are available.
+  }
+}
+
+async function loadLanguage(_language?: string): Promise<void> {
   const language = _language || getEnvironmentLanguage();
 
   if (!i18n.global.availableLocales.includes(language)) {

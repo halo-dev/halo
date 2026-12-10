@@ -1,16 +1,16 @@
 import modules from "@console/modules";
-import { stores } from "@halo-dev/ui-shared";
 import { createPinia } from "pinia";
 import "@/setup/setupStyles";
 import { createApp } from "vue";
 import { builtinFormKitInputs } from "@/formkit/inputs";
-import { setLanguage, setupI18n } from "@/locales";
+import { setupI18n } from "@/locales";
 import { setupApiClient } from "@/setup/setupApiClient";
 import "@/setup/setupFormKitRuntime";
 import {
   setupComponents,
   type SetupComponentsOptions,
 } from "@/setup/setupComponents";
+import { setupInitialData } from "@/setup/setupInitialData";
 import { setupCoreModules, setupUiPluginRuntime } from "@/setup/setupModules";
 import "core-js/es/object/has-own";
 import { setupUserPermissions } from "@/setup/setupUserPermissions";
@@ -43,13 +43,7 @@ async function initApp() {
   try {
     setupCoreModules({ app, router, platform: "console", modules });
 
-    await setLanguage();
-
-    const currentUserStore = stores.currentUser();
-    await currentUserStore.fetchCurrentUser();
-
-    const globalInfoStore = stores.globalInfo();
-    await globalInfoStore.fetchGlobalInfo();
+    const currentUserStore = await setupInitialData();
 
     if (currentUserStore.isAnonymous) {
       setupAppComponents();
