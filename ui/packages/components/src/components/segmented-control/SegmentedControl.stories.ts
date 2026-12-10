@@ -18,8 +18,8 @@ const deviceOptions: SegmentedControlOption<string>[] = [
 ];
 
 const badgeOptions: SegmentedControlOption<string>[] = [
-  { value: "", label: "全部", badge: 12 },
-  { value: "published", label: "已发布", badge: 8 },
+  { value: "", label: "全部", badge: 12_345 },
+  { value: "published", label: "已发布", badge: 9_876 },
   { value: "draft", label: "草稿", badge: 0 },
   { value: "scheduled", label: "计划发布", badge: "New" },
 ];
