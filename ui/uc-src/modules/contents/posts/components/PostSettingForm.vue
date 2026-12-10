@@ -115,7 +115,7 @@ const publishTimeHelp = computed(() => {
     @submit="onSubmit"
   >
     <div>
-      <div class="md:grid md:grid-cols-4 md:gap-6">
+      <div class="md:grid! md:grid-cols-4 md:gap-6">
         <div class="md:col-span-1">
           <div class="sticky top-0">
             <span class="text-foreground text-base font-medium">
@@ -124,7 +124,7 @@ const publishTimeHelp = computed(() => {
           </div>
         </div>
         <div
-          class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0"
+          class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0!"
         >
           <FormKit
             :label="$t('core.post.settings.fields.title.label')"
@@ -210,7 +210,7 @@ const publishTimeHelp = computed(() => {
         <div class="border-border border-t"></div>
       </div>
 
-      <div class="md:grid md:grid-cols-4 md:gap-6">
+      <div class="md:grid! md:grid-cols-4 md:gap-6">
         <div class="md:col-span-1">
           <div class="sticky top-0">
             <span class="text-foreground text-base font-medium">
@@ -219,7 +219,7 @@ const publishTimeHelp = computed(() => {
           </div>
         </div>
         <div
-          class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0"
+          class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0!"
         >
           <FormKit
             name="allowComment"

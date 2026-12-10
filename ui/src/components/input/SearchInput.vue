@@ -57,7 +57,7 @@ watch(
 <template>
   <FormKit
     :id="id"
-    outer-class="w-full sm:w-auto"
+    outer-class="w-full sm:w-auto!"
     :placeholder="placeholder || $t('core.common.placeholder.search')"
     type="text"
     name="keyword"

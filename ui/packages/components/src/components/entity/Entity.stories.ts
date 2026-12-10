@@ -54,7 +54,7 @@ const meta: Meta<typeof VEntity> = {
       return { args, posts };
     },
     template: `
-      <div class="max-w-4xl rounded border border-border bg-surface">
+      <div class="max-w-4xl rounded-base border border-border bg-surface">
         <VEntityContainer>
           <VEntity
             v-for="post in posts"
@@ -62,7 +62,7 @@ const meta: Meta<typeof VEntity> = {
             :is-selected="args.isSelected && post.selected"
           >
             <template #checkbox>
-              <input class="h-4 w-4 rounded border-border-strong text-primary" type="checkbox" :checked="post.selected" />
+              <input class="h-4 w-4 rounded-xs border-border-strong text-primary" type="checkbox" :checked="post.selected" />
             </template>
             <template #start>
               <VAvatar :alt="post.title" circle size="sm" />
@@ -79,7 +79,7 @@ const meta: Meta<typeof VEntity> = {
             </template>
             <template #end>
               <VStatusDot :state="post.status" :text="post.statusText" />
-              <span class="hidden text-xs text-foreground-subtle md:inline">刚刚更新</span>
+              <span class="hidden text-xs text-foreground-subtle md:inline!">刚刚更新</span>
             </template>
             <template #dropdownItems>
               <VDropdownItem>编辑</VDropdownItem>
@@ -124,7 +124,7 @@ export const WithFooter: Story = {
       return { args };
     },
     template: `
-      <div class="max-w-4xl rounded border border-border bg-surface">
+      <div class="max-w-4xl rounded-base border border-border bg-surface">
         <VEntityContainer>
           <VEntity
             v-for="index in 3"

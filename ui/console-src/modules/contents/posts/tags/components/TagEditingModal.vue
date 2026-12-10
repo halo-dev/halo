@@ -209,7 +209,7 @@ async function slugUniqueValidation(node: FormKitNode) {
       @submit="handleSaveTag"
     >
       <div>
-        <div class="md:grid md:grid-cols-4 md:gap-6">
+        <div class="md:grid! md:grid-cols-4 md:gap-6">
           <div class="md:col-span-1">
             <div class="sticky top-0">
               <span class="text-foreground text-base font-medium">
@@ -218,7 +218,7 @@ async function slugUniqueValidation(node: FormKitNode) {
             </div>
           </div>
           <div
-            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0"
+            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0!"
           >
             <FormKit
               id="displayNameInput"
@@ -304,7 +304,7 @@ async function slugUniqueValidation(node: FormKitNode) {
       <div class="border-border border-t"></div>
     </div>
 
-    <div class="md:grid md:grid-cols-4 md:gap-6">
+    <div class="md:grid! md:grid-cols-4 md:gap-6">
       <div class="md:col-span-1">
         <div class="sticky top-0">
           <span class="text-foreground text-base font-medium">
@@ -312,7 +312,7 @@ async function slugUniqueValidation(node: FormKitNode) {
           </span>
         </div>
       </div>
-      <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0">
+      <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0!">
         <AnnotationsForm
           :key="formState.metadata.name"
           ref="annotationsFormRef"

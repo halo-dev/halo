@@ -301,7 +301,7 @@ watch(
       </VPageHeader>
     </template>
 
-    <div class="flex flex-col gap-2 sm:flex-row">
+    <div class="flex flex-col gap-2 sm:flex-row!">
       <div class="w-full">
         <VCard :flush="viewType === 'list'">
           <template #toolbar>
@@ -410,7 +410,7 @@ watch(
                   v-model="viewType"
                   :aria-label="$t('core.attachment.filters.view_type.label')"
                   :options="viewTypes"
-                  size="sm"
+                  size="xs"
                 />
                 <VButton
                   :label="$t('core.common.buttons.refresh')"
@@ -477,7 +477,7 @@ watch(
           <div v-else>
             <Transition v-if="viewType === 'grid'" appear name="fade">
               <div
-                class="mt-2 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-3 md:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-12"
+                class="mt-2 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-3 md:grid-cols-6! xl:grid-cols-8! 2xl:grid-cols-12!"
                 role="list"
               >
                 <AttachmentGridListItem

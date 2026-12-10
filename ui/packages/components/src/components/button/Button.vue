@@ -313,6 +313,11 @@ function handleClick(event: MouseEvent) {
     }
   }
 
+  &:not(.btn-icon-only) .btn-icon {
+    height: 1.15em;
+    width: 1.15em;
+  }
+
   &.btn-round {
     border-radius: 9999px;
   }

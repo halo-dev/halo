@@ -12,6 +12,7 @@ import {
   VTabbar,
   type TabbarItem,
   type TabsDirection,
+  type TabsItemAlign,
   type TabsSize,
   type TabsType,
   type TabsVariant,
@@ -68,6 +69,7 @@ async function mountTabbar(
   props: {
     activeId?: string;
     direction?: TabsDirection;
+    itemAlign?: TabsItemAlign;
     flush?: boolean;
     items?: TabbarItem[];
     size?: TabsSize;
@@ -413,6 +415,38 @@ describe("Tabbar", () => {
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
+  it.each<{
+    direction: TabsDirection;
+    itemAlign?: TabsItemAlign;
+    expected: string;
+  }>([
+    {
+      direction: "row",
+      expected: "tabbar-item-align-center",
+    },
+    {
+      direction: "column",
+      expected: "tabbar-item-align-start",
+    },
+    {
+      direction: "column",
+      itemAlign: "center",
+      expected: "tabbar-item-align-center",
+    },
+    {
+      direction: "row",
+      itemAlign: "end",
+      expected: "tabbar-item-align-end",
+    },
+  ])(
+    "resolves $direction item alignment as $expected",
+    async ({ direction, itemAlign, expected }) => {
+      const { wrapper } = await mountTabbar({ direction, itemAlign });
+
+      expect(wrapper.classes()).toContain(expected);
+    }
+  );
+
   it("handles shift + wheel scrolling only away from the boundaries", async () => {
     const { scroller, scrollBy } = await mountTabbar();
     await flushPromises();
@@ -534,6 +568,7 @@ describe("Tabbar", () => {
         { id: "tab-1", icon, ariaLabel: "Icon tab" },
         { id: "tab-2", label: "Tab 2", badge: 3 },
         { id: "tab-3", label: "Tab 3", badge: 0 },
+        { id: "tab-4", label: "Tab 4", badge: "New" },
       ],
     });
     await flushPromises();
@@ -543,6 +578,7 @@ describe("Tabbar", () => {
     expect(items[0].attributes("aria-label")).toBe("Icon tab");
     expect(items[1].find(".tabbar-item-badge").text()).toBe("3");
     expect(items[2].find(".tabbar-item-badge").text()).toBe("0");
+    expect(items[3].find(".tabbar-item-badge").text()).toBe("New");
   });
 
   it("applies the flush form without changing keyboard behavior", async () => {

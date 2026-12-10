@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { VDrawer } from "@halo-dev/components";
 import {
   computed,
   onMounted,
@@ -29,7 +30,6 @@ const props = defineProps<{
 const visible = shallowRef(false);
 const query = shallowRef("");
 const shortcuts = shallowRef<ResolvedHaloKeyboardShortcut[]>([]);
-const panel = useTemplateRef<HTMLElement>("panel");
 const searchInput = useTemplateRef<HTMLInputElement>("searchInput");
 let unsubscribeRegistry: (() => void) | undefined;
 let unsubscribeHelp: (() => void) | undefined;
@@ -106,9 +106,10 @@ function isOpenHelpShortcut(event: KeyboardEvent) {
 }
 
 function close() {
-  const shouldRestoreEditorFocus = panel.value?.contains(
-    document.activeElement
-  );
+  const activeElement = document.activeElement;
+  const shouldRestoreEditorFocus =
+    activeElement instanceof HTMLElement &&
+    !!activeElement.closest(".shortcut-panel");
   visible.value = false;
   if (shouldRestoreEditorFocus) {
     props.editor.commands.focus();
@@ -153,141 +154,128 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition name="shortcut-panel">
-      <aside
-        v-if="visible"
-        ref="panel"
-        role="complementary"
-        :aria-label="i18n.global.t('editor.shortcuts.title')"
-        class="border-border bg-surface fixed inset-y-0 right-0 z-[1000] flex w-[min(30rem,calc(100vw-1rem))] flex-col border-l shadow-lg"
+  <VDrawer
+    v-model:visible="visible"
+    placement="right"
+    size="min(30rem, calc(100vw - 1rem))"
+    :modal="false"
+    :layer-closable="false"
+    :swipe-to-dismiss="false"
+    :title="i18n.global.t('editor.shortcuts.title')"
+    :description="i18n.global.t('editor.shortcuts.description')"
+    :close-label="i18n.global.t('editor.shortcuts.close')"
+    :content-class="['shortcut-panel']"
+    :body-class="['!h-auto', '!p-0']"
+  >
+    <template #title>
+      <span class="flex min-w-0 items-center gap-2.5">
+        <MingcuteKeyboardLine class="text-foreground-muted size-5 flex-none" />
+        <span class="truncate">
+          {{ i18n.global.t("editor.shortcuts.title") }}
+        </span>
+      </span>
+    </template>
+
+    <div
+      class="border-border bg-surface-elevated sticky top-0 z-10 border-b px-4 pt-3 pb-4"
+    >
+      <label
+        class="shortcut-search group focus-within:!ring-ring/30 bg-surface ring-input relative block h-10 w-full rounded-lg shadow-xs ring-1 transition focus-within:!ring-2"
       >
-        <header
-          class="border-border flex min-h-14 flex-none items-center justify-between border-b px-5"
+        <span class="sr-only">
+          {{ i18n.global.t("editor.shortcuts.search") }}
+        </span>
+        <MingcuteSearch2Line
+          class="group-focus-within:text-primary-strong text-foreground-subtle pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 transition-colors"
+        />
+        <input
+          ref="searchInput"
+          v-model="query"
+          type="text"
+          role="searchbox"
+          class="shortcut-search-input placeholder:text-foreground-muted text-foreground block size-full rounded-lg bg-transparent !pr-20 !pl-9 text-sm outline-hidden"
+          :placeholder="i18n.global.t('editor.shortcuts.search_placeholder')"
+        />
+        <div
+          v-if="query"
+          class="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1.5"
         >
-          <div class="flex min-w-0 items-center gap-2.5">
-            <MingcuteKeyboardLine
-              class="text-foreground-muted size-5 flex-none"
-            />
-            <h2 class="text-foreground truncate text-base font-semibold">
-              {{ i18n.global.t("editor.shortcuts.title") }}
-            </h2>
-          </div>
+          <span class="text-foreground-subtle text-xs tabular-nums">
+            {{ filteredShortcuts.length }}
+          </span>
           <button
             type="button"
-            class="text-foreground-subtle hover:bg-surface-hover hover:text-foreground flex size-8 flex-none items-center justify-center rounded-md transition-colors"
-            :aria-label="i18n.global.t('editor.shortcuts.close')"
-            @click="close"
+            class="text-foreground-subtle hover:bg-surface-hover hover:text-foreground flex size-6 items-center justify-center rounded-md transition-colors"
+            :aria-label="i18n.global.t('editor.shortcuts.clear_search')"
+            @click="clearSearch"
           >
-            <MingcuteCloseLine class="size-5" />
+            <MingcuteCloseLine class="size-3.5" />
           </button>
-        </header>
-
-        <div class="border-border flex-none border-b px-5 pt-3 pb-4">
-          <p class="text-foreground-muted mb-3 text-xs leading-5">
-            {{ i18n.global.t("editor.shortcuts.description") }}
-          </p>
-          <label
-            class="shortcut-search group focus-within:!ring-ring/30 bg-surface ring-input relative block h-10 w-full rounded-lg shadow-xs ring-1 transition focus-within:!ring-2"
-          >
-            <span class="sr-only">
-              {{ i18n.global.t("editor.shortcuts.search") }}
-            </span>
-            <MingcuteSearch2Line
-              class="group-focus-within:text-primary-strong text-foreground-subtle pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 transition-colors"
-            />
-            <input
-              ref="searchInput"
-              v-model="query"
-              type="text"
-              role="searchbox"
-              class="shortcut-search-input placeholder:text-foreground-muted text-foreground block size-full rounded-lg bg-transparent !pr-20 !pl-9 text-sm outline-hidden"
-              :placeholder="
-                i18n.global.t('editor.shortcuts.search_placeholder')
-              "
-            />
-            <div
-              v-if="query"
-              class="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1.5"
-            >
-              <span class="text-foreground-subtle text-xs tabular-nums">
-                {{ filteredShortcuts.length }}
-              </span>
-              <button
-                type="button"
-                class="text-foreground-subtle hover:bg-surface-hover hover:text-foreground flex size-6 items-center justify-center rounded-md transition-colors"
-                :aria-label="i18n.global.t('editor.shortcuts.clear_search')"
-                @click="clearSearch"
-              >
-                <MingcuteCloseLine class="size-3.5" />
-              </button>
-            </div>
-          </label>
         </div>
+      </label>
+    </div>
 
-        <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-          <div v-if="groups.length" class="space-y-6">
-            <section
-              v-for="group in groups"
-              :key="group.category"
-              :aria-labelledby="`shortcut-category-${group.category}`"
-            >
-              <div
-                class="border-border grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-1 pb-2"
-              >
-                <h3
-                  :id="`shortcut-category-${group.category}`"
-                  class="text-foreground text-sm font-semibold"
-                >
-                  {{ group.label }}
-                </h3>
-                <span class="text-foreground-subtle text-xs font-medium">
-                  {{ i18n.global.t("editor.shortcuts.key_column") }}
-                </span>
-              </div>
-              <div>
-                <div
-                  v-for="shortcut in group.shortcuts"
-                  :key="shortcut.id"
-                  class="border-border hover:bg-surface-hover-subtle grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-1 py-2.5 transition-colors"
-                >
-                  <div class="min-w-0">
-                    <div class="text-foreground text-sm">
-                      {{ shortcut.label }}
-                    </div>
-                    <p
-                      v-if="shortcut.description"
-                      class="text-foreground-subtle mt-0.5 text-xs leading-4"
-                    >
-                      {{ shortcut.description }}
-                    </p>
-                  </div>
-                  <KeyboardShortcutKeys :shortcuts="shortcut.keys" compact />
-                </div>
-              </div>
-            </section>
-          </div>
-
+    <div class="px-4 py-4">
+      <div v-if="groups.length" class="space-y-6">
+        <section
+          v-for="group in groups"
+          :key="group.category"
+          :aria-labelledby="`shortcut-category-${group.category}`"
+        >
           <div
-            v-else
-            class="flex min-h-72 flex-col items-center justify-center px-6 text-center"
+            class="border-border grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-1 pb-2"
           >
-            <div
-              class="bg-surface-muted text-foreground-subtle mb-3 flex size-11 items-center justify-center rounded-full"
+            <h3
+              :id="`shortcut-category-${group.category}`"
+              class="text-foreground text-sm font-semibold"
             >
-              <MingcuteSearch3Line class="size-5" />
-            </div>
-            <p class="text-foreground text-sm font-medium">
-              {{ i18n.global.t("editor.shortcuts.empty_title") }}
-            </p>
-            <p class="text-foreground-subtle mt-1 text-xs">
-              {{ i18n.global.t("editor.shortcuts.empty_description") }}
-            </p>
+              {{ group.label }}
+            </h3>
+            <span class="text-foreground-subtle text-xs font-medium">
+              {{ i18n.global.t("editor.shortcuts.key_column") }}
+            </span>
           </div>
+          <div>
+            <div
+              v-for="shortcut in group.shortcuts"
+              :key="shortcut.id"
+              class="border-border hover:bg-surface-hover-subtle grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-1 py-2.5 transition-colors"
+            >
+              <div class="min-w-0">
+                <div class="text-foreground text-sm">
+                  {{ shortcut.label }}
+                </div>
+                <p
+                  v-if="shortcut.description"
+                  class="text-foreground-subtle mt-0.5 text-xs leading-4"
+                >
+                  {{ shortcut.description }}
+                </p>
+              </div>
+              <KeyboardShortcutKeys :shortcuts="shortcut.keys" compact />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div
+        v-else
+        class="flex min-h-72 flex-col items-center justify-center px-6 text-center"
+      >
+        <div
+          class="bg-surface-muted text-foreground-subtle mb-3 flex size-11 items-center justify-center rounded-full"
+        >
+          <MingcuteSearch3Line class="size-5" />
         </div>
-      </aside>
-    </Transition>
-  </Teleport>
+        <p class="text-foreground text-sm font-medium">
+          {{ i18n.global.t("editor.shortcuts.empty_title") }}
+        </p>
+        <p class="text-foreground-subtle mt-1 text-xs">
+          {{ i18n.global.t("editor.shortcuts.empty_description") }}
+        </p>
+      </div>
+    </div>
+  </VDrawer>
 </template>
 
 <style scoped>
@@ -299,27 +287,5 @@ onUnmounted(() => {
 .shortcut-search-input:focus {
   outline: none !important;
   box-shadow: none !important;
-}
-
-.shortcut-panel-enter-active {
-  will-change: transform;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.shortcut-panel-leave-active {
-  will-change: transform;
-  transition: transform 220ms cubic-bezier(0.4, 0, 1, 1);
-}
-
-.shortcut-panel-enter-from,
-.shortcut-panel-leave-to {
-  transform: translate3d(100%, 0, 0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shortcut-panel-enter-active,
-  .shortcut-panel-leave-active {
-    transition: none;
-  }
 }
 </style>

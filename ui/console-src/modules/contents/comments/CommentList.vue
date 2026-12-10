@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ListedComment } from "@halo-dev/api-client";
+import type { CommentStatusCounts, ListedComment } from "@halo-dev/api-client";
 import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
@@ -105,40 +105,26 @@ const {
   keyword
 );
 
-interface CommentStatusCounts {
-  all: number;
-  approved: number;
-  pending: number;
-}
-
 const { data: statusCounts, refetch: refetchStatusCounts } =
   useQuery<CommentStatusCounts>({
-    queryKey: ["comment-status-counts", selectedUser, debouncedKeyword],
+    // Nested under the list query key so that invalidating "core:comments"
+    // after approving, replying to or deleting a comment also refreshes the
+    // status counts.
+    queryKey: [
+      "core:comments",
+      "status-counts",
+      selectedUser,
+      debouncedKeyword,
+    ],
     queryFn: async () => {
-      const countByStatus = async (approved?: string) => {
-        const { data } = await consoleApiClient.content.comment.listComments({
-          page: 1,
-          size: 1,
+      const { data } =
+        await consoleApiClient.content.comment.getCommentStatusCounts({
           keyword: debouncedKeyword.value,
-          approved,
           ownerName: selectedUser.value,
           ownerKind: selectedUser.value ? "User" : undefined,
         });
 
-        return data.total;
-      };
-
-      const [all, approved, pending] = await Promise.all([
-        countByStatus(),
-        countByStatus("true"),
-        countByStatus("false"),
-      ]);
-
-      return {
-        all,
-        approved,
-        pending,
-      };
+      return data;
     },
     staleTime: 30_000,
   });

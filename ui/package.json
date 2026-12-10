@@ -80,8 +80,6 @@
     "mime": "^4.1.0",
     "nprogress": "^0.2.0",
     "object-hash": "^3.0.0",
-    "overlayscrollbars": "^2.16.0",
-    "overlayscrollbars-vue": "^0.5.10",
     "path-browserify": "^1.0.1",
     "pinia": "^4.0.3",
     "pretty-bytes": "^6.0.0",

@@ -176,14 +176,16 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
 
 <template>
   <div id="installed-themes-wrapper">
-    <div class=":uno: bg-surface-subtle mb-3 block w-full rounded-sm px-3 py-2">
+    <div
+      class=":uno: bg-surface-subtle rounded-base mb-3 block w-full px-3 py-2"
+    >
       <div
-        class=":uno: relative flex flex-col items-start sm:flex-row sm:items-center"
+        class=":uno: relative flex flex-col items-start sm:flex-row! sm:items-center!"
       >
-        <div class=":uno: flex w-full flex-1 items-center sm:w-auto">
+        <div class=":uno: flex w-full flex-1 items-center sm:w-auto!">
           <SearchInput v-model="keyword" sync />
         </div>
-        <div class=":uno: mt-4 flex sm:mt-0">
+        <div class=":uno: mt-4 flex sm:mt-0!">
           <VButton
             :label="$t('core.common.buttons.refresh')"
             variant="ghost"

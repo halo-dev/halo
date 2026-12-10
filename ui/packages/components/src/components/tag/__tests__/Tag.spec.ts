@@ -95,6 +95,18 @@ describe("Tag", () => {
     expect(outline.classes()).toContain("tag-outline");
   });
 
+  it("should render a decorative status dot", () => {
+    const tag = mount(VTag, {
+      props: { dot: true, color: "success", variant: "soft" },
+      slots: { default: "已发布" },
+    });
+
+    const dot = tag.find(".tag-dot-indicator");
+    expect(dot.exists()).toBe(true);
+    expect(dot.attributes("aria-hidden")).toBe("true");
+    expect(tag.text()).toBe("已发布");
+  });
+
   it("should ignore the soft variant for custom colors", () => {
     const tag = mount(VTag, {
       props: { variant: "soft", color: "#4CCBA0" },
@@ -102,6 +114,15 @@ describe("Tag", () => {
 
     expect(tag.classes()).not.toContain("tag-soft");
     expect(tag.classes()).toContain("tag-custom");
+  });
+
+  it("should not apply a semantic fallback class to custom colors", () => {
+    const tag = mount(VTag, {
+      props: { color: "#4CCBA0", clickable: true, checkable: true },
+    });
+
+    expect(tag.classes()).toContain("tag-custom");
+    expect(tag.classes()).not.toContain("tag-neutral");
   });
 
   it("should support customColor and keep the legacy color overload", () => {

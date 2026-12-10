@@ -4,4 +4,3 @@ import "@/styles/tailwind.css";
 import "@halo-dev/content-css/content.css";
 import "@halo-dev/content-css/presets/halo-ui.css";
 import "@/styles/index.css";
-import "overlayscrollbars/overlayscrollbars.css";

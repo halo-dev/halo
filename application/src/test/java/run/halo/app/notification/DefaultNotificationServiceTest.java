@@ -2,9 +2,11 @@ package run.halo.app.notification;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static run.halo.app.extension.index.query.Queries.equal;
@@ -83,6 +85,27 @@ class DefaultNotificationServiceTest {
         service.deleteAllByUser(query).as(StepVerifier::create).verifyComplete();
 
         verify(paginatedOperator).deleteInitialBatch(Notification.class, listOptions);
+    }
+
+    @Test
+    void shouldGetUnreadAndReadNotificationStats() {
+        when(client.countBy(eq(Notification.class), any(ListOptions.class))).thenReturn(Mono.just(3L), Mono.just(7L));
+
+        StepVerifier.create(service.getStatsByUser("alice"))
+                .expectNext(new UserNotificationStats(3, 7))
+                .verifyComplete();
+
+        verify(client, times(2)).countBy(eq(Notification.class), any(ListOptions.class));
+        verify(client)
+                .countBy(
+                        eq(Notification.class),
+                        argThat(options ->
+                                "(spec.recipient = alice AND spec.unread = true)".equals(options.toString())));
+        verify(client)
+                .countBy(
+                        eq(Notification.class),
+                        argThat(options ->
+                                "(spec.recipient = alice AND spec.unread = false)".equals(options.toString())));
     }
 
     private static Notification notification(String name, String recipient, boolean unread) {

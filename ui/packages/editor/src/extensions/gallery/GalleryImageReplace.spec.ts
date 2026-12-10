@@ -17,6 +17,12 @@ vi.mock("@halo-dev/ui-shared", () => ({
 vi.mock("@halo-dev/components", () => ({
   VDropdown: { template: '<div><slot /><slot name="popper" /></div>' },
   VDropdownItem: { template: "<button><slot /></button>" },
+  VButton: {
+    name: "VButton",
+    props: ["label"],
+    template:
+      '<button :aria-label="label"><slot name="icon" /><slot /></button>',
+  },
 }));
 
 describe("GalleryImageReplace", () => {

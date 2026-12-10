@@ -250,7 +250,7 @@ function onUploaded(response: UppyUploadSuccessResponse) {
 }
 </script>
 <template>
-  <div class="bg-surface-subtle mb-3 block w-full rounded-sm px-3 py-2">
+  <div class="rounded-base bg-surface-subtle mb-3 block w-full px-3 py-2">
     <VListToolbar
       :selectable="false"
       :refreshing="isFetching"
@@ -306,7 +306,7 @@ function onUploaded(response: UppyUploadSuccessResponse) {
             v-model="viewType"
             :aria-label="$t('core.uc_attachment.filters.view_type.label')"
             :options="viewTypes"
-            size="sm"
+            size="xs"
           />
           <VButton
             :label="$t('core.common.buttons.refresh')"
@@ -410,7 +410,7 @@ function onUploaded(response: UppyUploadSuccessResponse) {
   <div v-else>
     <Transition v-if="viewType === 'grid'" appear name="fade">
       <div
-        class="mt-2 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-3 md:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-10"
+        class="mt-2 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-3 md:grid-cols-6! xl:grid-cols-8! 2xl:grid-cols-10!"
         role="list"
       >
         <AttachmentGridListItem
@@ -425,7 +425,7 @@ function onUploaded(response: UppyUploadSuccessResponse) {
           <template #actions>
             <button
               :aria-label="$t('core.common.buttons.preview')"
-              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 items-center justify-center text-white transition-all group-focus-within:flex group-hover:flex"
+              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 items-center justify-center text-white transition-all group-focus-within:flex! group-hover:flex!"
               type="button"
               @click.stop="handleOpenDetail(attachment)"
             >

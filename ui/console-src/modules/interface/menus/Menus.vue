@@ -340,19 +340,19 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
             <template #icon>
               <IconAddCircle />
             </template>
-            <span class="hidden sm:inline">
+            <span class="hidden sm:inline!">
               {{ $t("core.menu.operations.create_menu_item.button") }}
             </span>
-            <span class="sm:hidden">{{ $t("core.common.buttons.new") }}</span>
+            <span class="sm:hidden!">{{ $t("core.common.buttons.new") }}</span>
           </VButton>
         </div>
       </template>
+      <VLoading v-if="isMenuTreeLoading" />
       <VEmpty
-        v-if="!selectedMenu"
+        v-else-if="!selectedMenu"
         :message="$t('core.menu.select_menu_empty.message')"
         :title="$t('core.menu.select_menu_empty.title')"
       />
-      <VLoading v-else-if="isMenuTreeLoading" />
       <Transition v-else-if="!menuItemTree?.length" appear name="fade">
         <VEmpty
           :message="$t('core.menu.menu_item_empty.message')"

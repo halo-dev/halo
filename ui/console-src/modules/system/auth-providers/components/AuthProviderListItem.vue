@@ -7,6 +7,7 @@ import {
   IconSettings,
   Toast,
   VAvatar,
+  VButton,
   VEntity,
   VEntityField,
   VSwitch,
@@ -112,15 +113,19 @@ const handleChangeStatus = async () => {
       </VEntityField>
       <VEntityField>
         <template #description>
-          <RouterLink
-            class="group-hover:bg-surface-hover hover:text-primary text-foreground-muted cursor-pointer rounded-sm p-1 transition-all"
-            :to="{
+          <VButton
+            size="sm"
+            variant="ghost"
+            :label="$t('core.common.buttons.setting')"
+            :route="{
               name: 'AuthProviderDetail',
               params: { name: authProvider.name },
             }"
           >
-            <IconSettings />
-          </RouterLink>
+            <template #icon>
+              <IconSettings />
+            </template>
+          </VButton>
         </template>
       </VEntityField>
     </template>

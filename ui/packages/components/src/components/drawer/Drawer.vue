@@ -73,6 +73,7 @@ const emit = defineEmits<{
   (event: "update:snapPoint", value: DrawerSnapPoint): void;
   (event: "open"): void;
   (event: "close"): void;
+  (event: "after-close"): void;
 }>();
 
 const slots = useSlots();
@@ -675,6 +676,15 @@ function handleFocusOutside(event: FocusOutsideEvent) {
   }
 }
 
+async function handleAfterLeave() {
+  if (isOpen.value) {
+    return;
+  }
+
+  await nextTick();
+  emit("after-close");
+}
+
 watch(
   isOpen,
   (value) => {
@@ -745,6 +755,7 @@ defineExpose({
         :data-placement="placement"
         :data-snap-points="hasSnapPoints ? '' : undefined"
         @pointerdown="onPointerDown"
+        @after-leave="handleAfterLeave"
         @escape-key-down="handleEscapeKeyDown"
         @pointer-down-outside="handlePointerDownOutside"
         @focus-outside="handleFocusOutside"

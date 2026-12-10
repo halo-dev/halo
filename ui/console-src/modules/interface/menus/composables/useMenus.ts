@@ -13,7 +13,7 @@ import { Dialog, Toast } from "@halo-dev/components";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { useRouteQuery } from "@vueuse/router";
 import { cloneDeep } from "es-toolkit";
-import { onMounted, ref, type Ref } from "vue";
+import { ref, watch, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import {
   buildMenuItemHierarchyPatch,
@@ -234,23 +234,25 @@ export function useMenus(selectedMenu: Ref<Menu | undefined>) {
     menuEditingModal.value = true;
   };
 
-  onMounted(async () => {
-    await refetch();
-
-    if (menuQuery.value) {
-      const menu = menus.value?.find(
-        (m) => m.metadata.name === menuQuery.value
-      );
-      if (menu) {
-        handleSelect(menu);
+  watch(
+    menus,
+    (menuList) => {
+      if (selectedMenu.value || !menuList?.length) {
         return;
       }
-    }
 
-    if (menus.value?.length) {
-      handleSelect(menus.value[0]);
-    }
-  });
+      if (menuQuery.value) {
+        const menu = menuList.find((m) => m.metadata.name === menuQuery.value);
+        if (menu) {
+          handleSelect(menu);
+          return;
+        }
+      }
+
+      handleSelect(menuList[0]);
+    },
+    { immediate: true }
+  );
 
   const { data: primaryMenuName } = useQuery({
     queryKey: ["primary-menu-name"],

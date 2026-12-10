@@ -17,6 +17,8 @@ public interface PostService {
 
     Mono<ListResult<ListedPost>> listPost(PostQuery query);
 
+    Mono<PostStatusCounts> getStatusCounts(PostQuery query);
+
     Mono<Post> draftPost(PostRequest postRequest);
 
     Mono<Post> updatePost(PostRequest postRequest);

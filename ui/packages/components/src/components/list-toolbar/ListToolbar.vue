@@ -156,7 +156,7 @@ function onSelectAllChange(event: Event) {
     <div class="flex min-w-0 flex-1 items-center">
       <slot v-if="showBatchActions" name="batchActions">
         <div class="flex min-w-0 items-center">
-          <div class="hidden items-center gap-2 xl:flex">
+          <div class="hidden items-center gap-2 xl:flex!">
             <VButton
               v-for="(action, index) in batchActions"
               :key="index"
@@ -166,7 +166,7 @@ function onSelectAllChange(event: Event) {
               {{ action.label }}
             </VButton>
           </div>
-          <div class="xl:hidden">
+          <div class="xl:hidden!">
             <VDropdown placement="bottom-end" :distance="4">
               <VButton
                 :label="moreActionsLabel"
@@ -194,7 +194,7 @@ function onSelectAllChange(event: Event) {
       </slot>
       <slot v-else name="search" />
     </div>
-    <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+    <div class="flex shrink-0 items-center gap-1 sm:gap-2!">
       <VFilterBar
         v-if="$slots.filters"
         :label="filterLabel"
@@ -210,10 +210,14 @@ function onSelectAllChange(event: Event) {
           :label="refreshLabelText"
           variant="ghost"
           size="sm"
+          class="group"
           @click="emit('refresh')"
         >
           <template #icon>
-            <IconRefreshLine :class="{ 'animate-spin': refreshing }" />
+            <IconRefreshLine
+              class="text-foreground-secondary group-hover:text-foreground transition-colors"
+              :class="{ 'animate-spin': refreshing }"
+            />
           </template>
         </VButton>
       </slot>

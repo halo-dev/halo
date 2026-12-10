@@ -1,6 +1,8 @@
 import { VButton, VModal } from "@halo-dev/components";
+import { ConfigProvider } from "reka-ui";
 import { type Component, createApp, h } from "vue";
 import { i18n } from "@/locales";
+import { hasStableScrollbarGutter } from "@/utils/scrollbar";
 
 interface ModalOptions {
   uniqueId?: string;
@@ -28,6 +30,8 @@ export function createHTMLContentModal(options: ModalOptions) {
 
   const app = createApp({
     setup() {
+      const scrollBody = !hasStableScrollbarGutter();
+
       const handleClose = () => {
         app.unmount();
         container.remove();
@@ -35,28 +39,37 @@ export function createHTMLContentModal(options: ModalOptions) {
 
       return () =>
         h(
-          VModal,
+          ConfigProvider,
           {
-            title: options.title,
-            width: options.width || 500,
-            height: options.height,
-            centered: options.centered ?? true,
-            onClose: handleClose,
-            "onUpdate:visible": (value: boolean) => {
-              if (!value) handleClose();
-            },
+            scrollBody,
           },
           {
-            default: () => options.content,
-            footer: () =>
+            default: () =>
               h(
-                VButton,
+                VModal,
                 {
-                  onClick: handleClose,
+                  title: options.title,
+                  width: options.width || 500,
+                  height: options.height,
+                  centered: options.centered ?? true,
+                  onClose: handleClose,
+                  "onUpdate:visible": (value: boolean) => {
+                    if (!value) handleClose();
+                  },
                 },
                 {
-                  default: () =>
-                    h("div", i18n.global.t("core.common.buttons.close")),
+                  default: () => options.content,
+                  footer: () =>
+                    h(
+                      VButton,
+                      {
+                        onClick: handleClose,
+                      },
+                      {
+                        default: () =>
+                          h("div", i18n.global.t("core.common.buttons.close")),
+                      }
+                    ),
                 }
               ),
           }

@@ -351,6 +351,38 @@
         ]
       }
     },
+    "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/-/stats": {
+      "get": {
+        "description": "Get unread and read notification counts for the authenticated user.",
+        "operationId": "GetUserNotificationStats",
+        "parameters": [
+          {
+            "description": "User metadata.name",
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserNotificationStats"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "NotificationV1alpha1Uc"
+        ]
+      }
+    },
     "/apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications/{name}": {
       "delete": {
         "description": "Delete the specified notification.",
@@ -3945,6 +3977,26 @@
           "active",
           "currentDevice",
           "device"
+        ]
+      },
+      "UserNotificationStats": {
+        "type": "object",
+        "description": "Notification counts of a user.",
+        "properties": {
+          "read": {
+            "type": "integer",
+            "format": "int64",
+            "description": "read notification count"
+          },
+          "unread": {
+            "type": "integer",
+            "format": "int64",
+            "description": "unread notification count"
+          }
+        },
+        "required": [
+          "read",
+          "unread"
         ]
       },
       "UserPermission": {

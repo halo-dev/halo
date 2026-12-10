@@ -9,7 +9,7 @@ import {
   requestSudoConfirm,
   wasSudoRetried,
 } from "@/composables/use-sudo-confirm";
-import { i18n } from "@/locales";
+import { i18n, waitForLanguageReady } from "@/locales";
 import { createHTMLContentModal } from "@/utils/modal";
 
 export interface ProblemDetail {
@@ -29,6 +29,10 @@ export function setupApiClient() {
       if (error.code === "ERR_CANCELED") {
         return Promise.reject(error);
       }
+
+      // The first requests now start alongside the initial language load, so
+      // translated error messages have to wait for the locale to be ready.
+      await waitForLanguageReady();
 
       if (/Network Error/.test(error.message)) {
         // @ts-ignore

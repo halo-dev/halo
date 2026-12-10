@@ -9,6 +9,7 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -17,8 +18,10 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
 import run.halo.app.content.ContentUpdateParam;
+import run.halo.app.content.PostQuery;
 import run.halo.app.content.PostRequest;
 import run.halo.app.content.PostService;
+import run.halo.app.content.PostStatusCounts;
 import run.halo.app.content.TestPost;
 import run.halo.app.core.extension.content.Post;
 import run.halo.app.core.extension.content.Post.PostSpec;
@@ -82,6 +85,37 @@ class PostEndpointTest {
                 .isOk()
                 .expectBody(Post.class)
                 .value(post -> assertThat(post).isEqualTo(TestPost.postV1()));
+    }
+
+    @Test
+    void getPostStatusCounts() {
+        when(postService.getStatusCounts(any(PostQuery.class)))
+                .thenReturn(Mono.just(new PostStatusCounts(10, 6, 3, 1)));
+
+        webTestClient
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/posts/stats")
+                        .queryParam("labelSelector", "content.halo.run/deleted=false")
+                        .queryParam("keyword", "halo")
+                        .build())
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.all")
+                .isEqualTo(10)
+                .jsonPath("$.published")
+                .isEqualTo(6)
+                .jsonPath("$.draft")
+                .isEqualTo(3)
+                .jsonPath("$.scheduled")
+                .isEqualTo(1);
+
+        var queryCaptor = ArgumentCaptor.forClass(PostQuery.class);
+        verify(postService).getStatusCounts(queryCaptor.capture());
+        assertThat(queryCaptor.getValue().getLabelSelector()).containsExactly("content.halo.run/deleted=false");
+        assertThat(queryCaptor.getValue().getKeyword()).isEqualTo("halo");
     }
 
     @Test

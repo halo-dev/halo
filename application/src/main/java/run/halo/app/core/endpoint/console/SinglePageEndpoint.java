@@ -57,6 +57,14 @@ public class SinglePageEndpoint implements CustomEndpoint {
                                     .implementation(ListResult.generateGenericClass(ListedSinglePage.class)));
                     SinglePageQuery.buildParameters(builder);
                 })
+                .GET("singlepages/stats", this::getSinglePageStatusCounts, builder -> {
+                    builder.operationId("GetSinglePageStatusCounts")
+                            .description(
+                                    "Count single pages by publish status with the same filters as the single page list.")
+                            .tag(tag)
+                            .response(responseBuilder().implementation(SinglePageStatusCounts.class));
+                    SinglePageQuery.buildStatusCountsParameters(builder);
+                })
                 .GET(
                         "singlepages/{name}/head-content",
                         this::fetchHeadContent,
@@ -356,5 +364,11 @@ public class SinglePageEndpoint implements CustomEndpoint {
         return singlePageService
                 .list(listRequest)
                 .flatMap(listedPages -> ServerResponse.ok().bodyValue(listedPages));
+    }
+
+    Mono<ServerResponse> getSinglePageStatusCounts(ServerRequest request) {
+        return singlePageService
+                .getStatusCounts(new SinglePageQuery(request))
+                .flatMap(counts -> ServerResponse.ok().bodyValue(counts));
     }
 }

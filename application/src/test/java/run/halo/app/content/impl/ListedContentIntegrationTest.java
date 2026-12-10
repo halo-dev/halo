@@ -167,6 +167,81 @@ class ListedContentIntegrationTest {
     }
 
     @Test
+    void statsShouldCountPostsAndSinglePagesByStatus() {
+        var keyword = suffix;
+        createPost(
+                "it-stats-post-published-" + suffix,
+                UserService.GHOST_USER_NAME,
+                List.of(),
+                List.of(),
+                Map.of(Post.PUBLISHED_LABEL, "true"));
+        createPost(
+                "it-stats-post-draft-" + suffix,
+                UserService.GHOST_USER_NAME,
+                List.of(),
+                List.of(),
+                Map.of(Post.PUBLISHED_LABEL, "false"));
+        createPost(
+                "it-stats-post-scheduled-" + suffix,
+                UserService.GHOST_USER_NAME,
+                List.of(),
+                List.of(),
+                Map.of(Post.PUBLISHED_LABEL, "false", Post.SCHEDULING_PUBLISH_LABEL, "true"));
+
+        webTestClient
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/apis/api.console.halo.run/v1alpha1/posts")
+                        .queryParam("keyword", keyword)
+                        .build())
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.total")
+                .isEqualTo(3);
+
+        webTestClient
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/apis/api.console.halo.run/v1alpha1/posts/stats")
+                        .queryParam("keyword", keyword)
+                        .build())
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.all")
+                .isEqualTo(3)
+                .jsonPath("$.published")
+                .isEqualTo(1)
+                .jsonPath("$.draft")
+                .isEqualTo(1)
+                .jsonPath("$.scheduled")
+                .isEqualTo(1);
+
+        createSinglePage("it-stats-page-published-" + suffix, Map.of(SinglePage.PUBLISHED_LABEL, "true"));
+        createSinglePage("it-stats-page-draft-" + suffix, Map.of(SinglePage.PUBLISHED_LABEL, "false"));
+
+        webTestClient
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/apis/api.console.halo.run/v1alpha1/singlepages/stats")
+                        .queryParam("keyword", keyword)
+                        .build())
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.all")
+                .isEqualTo(2)
+                .jsonPath("$.published")
+                .isEqualTo(1)
+                .jsonPath("$.draft")
+                .isEqualTo(1);
+    }
+
+    @Test
     void listSinglePagesShouldResolveRelatedResourcesInBatch() {
         var owner = createUser("it-page-user-" + suffix, "IT Page User");
         var pageName = "it-page-" + suffix;
@@ -255,10 +330,14 @@ class ListedContentIntegrationTest {
     }
 
     void createPost(String name, String owner, List<Tag> tags, List<Category> categories) {
+        createPost(name, owner, tags, categories, Map.of(Post.PUBLISHED_LABEL, Boolean.TRUE.toString()));
+    }
+
+    void createPost(String name, String owner, List<Tag> tags, List<Category> categories, Map<String, String> labels) {
         var post = new Post();
         var metadata = new Metadata();
         metadata.setName(name);
-        metadata.setLabels(Map.of(Post.PUBLISHED_LABEL, Boolean.TRUE.toString()));
+        metadata.setLabels(labels);
         post.setMetadata(metadata);
         var spec = new Post.PostSpec();
         spec.setTitle("IT Post " + suffix);
@@ -278,6 +357,27 @@ class ListedContentIntegrationTest {
         post.setSpec(spec);
         post.getStatusOrDefault().setContributors(List.of(owner, "missing-contributor-" + suffix));
         client.create(post).block();
+    }
+
+    void createSinglePage(String name, Map<String, String> labels) {
+        var page = new SinglePage();
+        var metadata = new Metadata();
+        metadata.setName(name);
+        metadata.setLabels(labels);
+        page.setMetadata(metadata);
+        var spec = new SinglePage.SinglePageSpec();
+        spec.setTitle("IT Page " + suffix);
+        spec.setSlug(name);
+        spec.setOwner(UserService.GHOST_USER_NAME);
+        spec.setDeleted(false);
+        spec.setPublish("true".equals(labels.get(SinglePage.PUBLISHED_LABEL)));
+        spec.setPinned(false);
+        spec.setAllowComment(true);
+        spec.setVisible(Post.VisibleEnum.PUBLIC);
+        spec.setPriority(0);
+        spec.setExcerpt(excerpt());
+        page.setSpec(spec);
+        client.create(page).block();
     }
 
     void createCounter(String name, int visit, int upvote, int totalComment, int approvedComment) {
