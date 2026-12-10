@@ -780,7 +780,11 @@ importers:
 
   packages/content-css: {}
 
-  packages/design-tokens: {}
+  packages/design-tokens:
+    devDependencies:
+      js-yaml:
+        specifier: ^4.3.2
+        version: 4.3.2
 
   packages/editor:
     dependencies:

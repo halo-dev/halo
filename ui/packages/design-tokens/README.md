@@ -66,7 +66,7 @@ Appearance-specific overrides use `[data-theme-preset="catppuccin"][data-theme="
 
 Halo's runtime themes are `UITheme` extension resources, not only CSS files. A theme declares `spec.tokens.shared`, `spec.tokens.light`, and `spec.tokens.dark`; each key must be a semantic `--ui-*` variable. The host resolves Console and User Center defaults separately, injects the selected theme before the application loads, and stores each user's choice in the `ui` user-preference group. Built-in themes are labelled `ui.halo.run/builtin: "true"`; plugins can provide a theme by placing a `UITheme` YAML file under `extensions/`, and Halo adds the `plugin.halo.run/plugin-name` label automatically.
 
-The CSS files in `src/themes/` remain the fallback and the Storybook source for the built-in `default` and `catppuccin` themes. The corresponding `UITheme` resources in the application are what the running Console and User Center consume.
+`src/themes/generated.css` is generated from the `UITheme` resources in `application/src/main/resources/extensions/` and provides the fallback and Storybook values. The same `UITheme` resources are what the running Console and User Center consume.
 
 When using `presetWind4`, switch to the Wind4 theme key mapping with the `preset` option:
 
@@ -115,6 +115,7 @@ Utilities recompute derived colors at the use site with `color-mix(in oklab, ...
 ```json
 {
   "./tokens.css": "./src/tokens.css",
+  "./tokens.json": "./src/tokens.json",
   "./tailwind.css": "./src/tailwind.css",
   "./base.css": "./src/base.css",
   "./unocss": {
@@ -124,4 +125,4 @@ Utilities recompute derived colors at the use site with `color-mix(in oklab, ...
 }
 ```
 
-`src/tokens.css` is the entry point for shared variables and imports one file per built-in theme from `src/themes/`. The default theme lives in `default.css`; Catppuccin Latte/Mocha lives in `catppuccin.css`. To add a built-in runtime theme, add the matching `UITheme` resource under `application/src/main/resources/extensions/` and, for the design-token fallback and Storybook, add the CSS preset if needed. `src/tailwind.css` and `src/unocss.mjs` are the two compiler mappings. Their color, spacing, font-size, radius, font, and shadow keys are validated at build time by `src/check-sync.mjs`, which reads every preset file directly, to prevent drift.
+`src/tokens.json` is the single catalog of supported UI theme variables: names, groups, modes, and color-picker types. `application/src/main/resources/extensions/uitheme-*.yaml` is the single source of theme values. `scripts/generate.mjs` validates that both sides agree, rejects theme tokens declared in `tokens.css`, and generates `src/themes/generated.css`; `src/tokens.css` imports that generated file. Run `pnpm -C ui/packages/design-tokens generate` after changing a built-in `UITheme`. `src/tailwind.css` and `src/unocss.mjs` are the two compiler mappings, and `src/check-sync.mjs` validates their color, spacing, font-size, radius, font, and shadow keys against the generated CSS.

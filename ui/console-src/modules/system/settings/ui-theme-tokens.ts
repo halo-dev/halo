@@ -1,3 +1,5 @@
+import catalog from "@halo-dev/design-tokens/tokens.json";
+
 export type UIThemeTokenGroupId =
   | "base"
   | "text"
@@ -16,190 +18,20 @@ export interface UIThemeTokenDefinition {
   group: UIThemeTokenGroupId;
   mode: "shared" | "appearance";
   type?: "color" | "value";
+  structural?: boolean;
 }
 
-export const UI_THEME_TOKEN_GROUPS: {
+export const UI_THEME_TOKEN_GROUPS = catalog.groups as unknown as {
   id: UIThemeTokenGroupId;
   labelKey: string;
-}[] = [
-  {
-    id: "base",
-    labelKey: /* @x18n-key */ "core.setting.ui_theme.token_groups.base",
-  },
-  {
-    id: "text",
-    labelKey: /* @x18n-key */ "core.setting.ui_theme.token_groups.text",
-  },
-  {
-    id: "border",
-    labelKey: /* @x18n-key */ "core.setting.ui_theme.token_groups.border",
-  },
-  {
-    id: "brand",
-    labelKey: /* @x18n-key */ "core.setting.ui_theme.token_groups.brand",
-  },
-  {
-    id: "shadow",
-    labelKey: /* @x18n-key */ "core.setting.ui_theme.token_groups.shadow",
-  },
-  {
-    id: "type",
-    labelKey: /* @x18n-key */ "core.setting.ui_theme.token_groups.type",
-  },
-  {
-    id: "advanced",
-    labelKey: /* @x18n-key */ "core.setting.ui_theme.token_groups.advanced",
-  },
-  {
-    id: "custom",
-    labelKey: /* @x18n-key */ "core.setting.ui_theme.token_groups.custom",
-  },
-];
+}[];
 
-export const UI_THEME_TOKENS: UIThemeTokenDefinition[] = [
-  {
-    token: "--ui-radius",
-    labelKey: "core.setting.ui_theme.token_names.radius",
-    group: "type",
-    mode: "shared",
-    type: "value",
-  },
-  {
-    token: "--ui-font-sans",
-    labelKey: "core.setting.ui_theme.token_names.font_sans",
-    group: "type",
-    mode: "shared",
-    type: "value",
-  },
-  {
-    token: "--ui-font-mono",
-    labelKey: "core.setting.ui_theme.token_names.font_mono",
-    group: "type",
-    mode: "shared",
-    type: "value",
-  },
-  {
-    token: "--ui-focus-ring-width",
-    labelKey: "core.setting.ui_theme.token_names.focus_ring_width",
-    group: "type",
-    mode: "shared",
-    type: "value",
-  },
-  {
-    token: "--ui-page-padding-inline",
-    labelKey: "core.setting.ui_theme.token_names.page_padding_inline",
-    group: "type",
-    mode: "shared",
-    type: "value",
-  },
-  {
-    token: "--ui-page-padding-block",
-    labelKey: "core.setting.ui_theme.token_names.page_padding_block",
-    group: "type",
-    mode: "shared",
-    type: "value",
-  },
-  ...[
-    ["--ui-color-background", "background"],
-    ["--ui-color-surface", "surface"],
-    ["--ui-color-surface-subtle", "surface_subtle"],
-    ["--ui-color-surface-muted", "surface_muted"],
-    ["--ui-color-surface-hover-subtle", "surface_hover_subtle"],
-    ["--ui-color-surface-hover", "surface_hover"],
-    ["--ui-color-surface-hover-strong", "surface_hover_strong"],
-    ["--ui-color-surface-fill", "surface_fill"],
-    ["--ui-color-surface-selected", "surface_selected"],
-    ["--ui-color-surface-pressed", "surface_pressed"],
-    ["--ui-color-surface-pressed-strong", "surface_pressed_strong"],
-    ["--ui-color-surface-elevated", "surface_elevated"],
-    ["--ui-color-overlay", "overlay"],
-    ["--ui-color-scrim", "scrim"],
-    ["--ui-color-scrim-strong", "scrim_strong"],
-  ].map(([token, name]) => ({
-    token,
-    labelKey: `core.setting.ui_theme.token_names.${name}`,
-    group: "base" as const,
-    mode: "appearance" as const,
-    type: "color" as const,
-  })),
-  ...[
-    ["--ui-color-foreground", "foreground"],
-    ["--ui-color-foreground-secondary", "foreground_secondary"],
-    ["--ui-color-foreground-muted", "foreground_muted"],
-    ["--ui-color-foreground-subtle", "foreground_subtle"],
-    ["--ui-color-foreground-inverse", "foreground_inverse"],
-    ["--ui-color-inverse", "inverse"],
-  ].map(([token, name]) => ({
-    token,
-    labelKey: `core.setting.ui_theme.token_names.${name}`,
-    group: "text" as const,
-    mode: "appearance" as const,
-    type: "color" as const,
-  })),
-  ...[
-    ["--ui-color-border", "border"],
-    ["--ui-color-border-strong", "border_strong"],
-    ["--ui-color-input", "input"],
-  ].map(([token, name]) => ({
-    token,
-    labelKey: `core.setting.ui_theme.token_names.${name}`,
-    group: "border" as const,
-    mode: "appearance" as const,
-    type: "color" as const,
-  })),
-  ...[
-    ["--ui-color-primary", "primary"],
-    ["--ui-color-primary-foreground", "primary_foreground"],
-    ["--ui-color-ring", "ring"],
-    ["--ui-color-neutral", "neutral"],
-    ["--ui-color-neutral-foreground", "neutral_foreground"],
-    ["--ui-color-secondary", "secondary"],
-    ["--ui-color-secondary-foreground", "secondary_foreground"],
-    ["--ui-color-danger", "danger"],
-    ["--ui-color-danger-foreground", "danger_foreground"],
-    ["--ui-color-success", "success"],
-    ["--ui-color-success-foreground", "success_foreground"],
-    ["--ui-color-warning", "warning"],
-    ["--ui-color-warning-foreground", "warning_foreground"],
-    ["--ui-color-info", "info"],
-    ["--ui-color-info-foreground", "info_foreground"],
-    ["--ui-color-code-background", "code_background"],
-    ["--ui-color-code-foreground", "code_foreground"],
-  ].map(([token, name]) => ({
-    token,
-    labelKey: `core.setting.ui_theme.token_names.${name}`,
-    group: "brand" as const,
-    mode: "appearance" as const,
-    type: "color" as const,
-  })),
-  ...[
-    ["--ui-shadow-2xs", "shadow_2xs"],
-    ["--ui-shadow-xs", "shadow_xs"],
-    ["--ui-shadow-sm", "shadow_sm"],
-    ["--ui-shadow-md", "shadow_md"],
-    ["--ui-shadow-lg", "shadow_lg"],
-    ["--ui-shadow-xl", "shadow_xl"],
-    ["--ui-shadow-2xl", "shadow_2xl"],
-    ["--ui-shadow-up", "shadow_up"],
-  ].map(([token, name]) => ({
-    token,
-    labelKey: `core.setting.ui_theme.token_names.${name}`,
-    group: "shadow" as const,
-    mode: "appearance" as const,
-    type: "value" as const,
-  })),
-  ...[
-    ["--ui-neutral-hue", "neutral_hue"],
-    ["--ui-neutral-chroma", "neutral_chroma"],
-    ["--ui-color-mix", "color_mix"],
-  ].map(([token, name]) => ({
-    token,
-    labelKey: `core.setting.ui_theme.token_names.${name}`,
-    group: "advanced" as const,
-    mode: "appearance" as const,
-    type: name === "color_mix" ? ("color" as const) : ("value" as const),
-  })),
-];
+export const UI_THEME_TOKENS: UIThemeTokenDefinition[] = catalog.tokens.map(
+  ({ label, ...token }) => ({
+    ...token,
+    labelKey: `core.setting.ui_theme.token_names.${label}`,
+  })
+) as UIThemeTokenDefinition[];
 
 export function tokensForMode(
   mode: UIThemeTokenMode
@@ -215,9 +47,21 @@ export function findTokenDefinition(token: string) {
 }
 
 /**
- * Token labels are composed dynamically, so x18n cannot resolve the keys from
- * the catalog above. Keep the literal keys here for the translation checker.
+ * Group and token labels are composed dynamically, so x18n cannot resolve the
+ * keys from the catalog above. Keep the literal keys here for the translation
+ * checker.
  */
+export const UI_THEME_TOKEN_GROUP_LABEL_KEYS = [
+  /* @x18n-key */ "core.setting.ui_theme.token_groups.base",
+  /* @x18n-key */ "core.setting.ui_theme.token_groups.text",
+  /* @x18n-key */ "core.setting.ui_theme.token_groups.border",
+  /* @x18n-key */ "core.setting.ui_theme.token_groups.brand",
+  /* @x18n-key */ "core.setting.ui_theme.token_groups.shadow",
+  /* @x18n-key */ "core.setting.ui_theme.token_groups.type",
+  /* @x18n-key */ "core.setting.ui_theme.token_groups.advanced",
+  /* @x18n-key */ "core.setting.ui_theme.token_groups.custom",
+];
+
 export const UI_THEME_TOKEN_LABEL_KEYS = [
   /* @x18n-key */ "core.setting.ui_theme.token_names.radius",
   /* @x18n-key */ "core.setting.ui_theme.token_names.font_sans",

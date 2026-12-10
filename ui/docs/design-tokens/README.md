@@ -91,7 +91,7 @@ When a theme overrides a status color, it must provide the foreground as a pair.
 
 ### Color format
 
-Base theme colors are written in OKLCH under `src/themes/`: `default.css` contains the default light/dark colors and shadows, and `catppuccin.css` contains Latte/Mocha. For example, the default light theme `primary` is `oklch(0.7603 0.1288 167.1)`. OKLCH's L/C/H is better for theme fine-tuning and keeps the same hue and chroma across light and dark modes.
+Base theme colors are written in OKLCH in the built-in `UITheme` resources; `themes/generated.css` contains the generated fallback for the default light/dark colors, shadows, and Catppuccin Latte/Mocha. For example, the default light theme `primary` is `oklch(0.7603 0.1288 167.1)`. OKLCH's L/C/H is better for theme fine-tuning and keeps the same hue and chroma across light and dark modes.
 
 Theme overrides may still use hex, rgb, or other CSS colors; the variables themselves do not restrict the format. Derived colors consistently use `color-mix(in oklab, ...)`; do not change them to `oklch` mixing; OKLab's rectangular-coordinate interpolation is more stable. Overlay and scrim use OKLCH with transparency; shadows still use sRGB composite values because they are not part of the palette.
 
@@ -112,7 +112,7 @@ The compatibility layer preserves differences between adjacent steps (e.g. `gray
 | `shadow-xs` to `shadow-2xl` | `--ui-shadow-*` | Shadow levels |
 | `shadow-up` | `--ui-shadow-up` | Upward shadow for bottom bars and similar elements |
 
-Default shadow values live in `themes/default.css` with the light/dark color values, so a preset can override elevation with the same selector rules. `tokens.css` keeps only theme-independent scales.
+Default shadow values live alongside the light/dark color values in the built-in `UITheme`, so a preset can override elevation with the same selector rules. `tokens.css` keeps only theme-independent scales.
 
 `rounded-base` is the default 6px corner. At that base the scale is `xs 2px`, `sm 4px`, `md 6px`, `lg 8px`, `xl 12px`, `2xl 16px`, `3xl 24px`. The steps are ratios of the base, so a base that is not divisible by 3 produces fractional values: an 8px base yields `sm 5.33px` and `lg 10.67px`. Use a base divisible by 3 when integer steps are required.
 
@@ -192,7 +192,7 @@ Import Tailwind first in the style entry, then the tokens:
 @import "@halo-dev/design-tokens/base.css";
 ```
 
-`tokens.css` imports the theme preset files, declares shared variables, and is imported by the host; `tailwind.css` provides Tailwind mappings and the `dark:` variant; `base.css` provides the shared base layer and base animations. Plugins only import `tailwind.css`; variables are injected by the host; standalone environments need to import `tokens.css` and `base.css` as well.
+`tokens.css` imports `themes/generated.css` (generated from the built-in `UITheme` resources), declares structural variables, and is imported by the host; `tailwind.css` provides Tailwind mappings and the `dark:` variant; `base.css` provides the shared base layer and base animations. Plugins only import `tailwind.css`; variables are injected by the host; standalone environments need to import `tokens.css` and `base.css` as well.
 
 `@theme inline` expands status colors into `color-mix(...)` at the use site, so after overriding `--ui-color-primary` at runtime, `bg-primary-soft` and `text-primary-strong` also change without a rebuild.
 
@@ -245,7 +245,7 @@ The Halo host already provides a global reset; disable the UnoCSS reset so plugi
 
 Console and User Center themes are distributed as `UITheme` extension resources. The host resolves the active theme for the current user, injects its semantic variables into the HTML before the application bundle loads, and keeps the selection in the user preference group `ui`. This avoids a flash of the wrong appearance and replaces the old browser-only theme storage.
 
-The built-in themes live in `application/src/main/resources/extensions/uitheme-*.yaml`. They mirror the CSS preset files in this package: the CSS files remain the design-token fallback and are used by the Storybook playground, while the `UITheme` resources are the runtime source of truth.
+The built-in themes live in `application/src/main/resources/extensions/uitheme-*.yaml` and are the runtime source of truth. `ui/packages/design-tokens/src/tokens.json` is the single catalog of supported variables, and `scripts/generate.mjs` generates the fallback CSS used by Storybook from the same YAML files. Run `pnpm -C ui/packages/design-tokens generate` after changing a built-in theme; the build fails if the generated CSS or catalog is out of sync.
 
 ```yaml
 apiVersion: ui.halo.run/v1alpha1

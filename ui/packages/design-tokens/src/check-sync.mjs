@@ -27,11 +27,9 @@ const flatten = (value, prefix = "", result = new Map()) => {
 
 const css = readFileSync(new URL("./tailwind.css", import.meta.url), "utf8");
 const defaultThemeCss = readFileSync(
-  new URL("./themes/default.css", import.meta.url),
+  new URL("./themes/generated.css", import.meta.url),
   "utf8"
 );
-const readThemePresetCss = (name) =>
-  readFileSync(new URL(`./themes/${name}.css`, import.meta.url), "utf8");
 const tailwind = new Map();
 const declaration = /--color-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
 let match;
@@ -96,7 +94,7 @@ const blockAt = (source, selector) => {
 const themeBlock = (name) => blockAt(defaultThemeCss, `[data-theme="${name}"]`);
 const themePresetBlock = (preset, theme) =>
   blockAt(
-    readThemePresetCss(preset),
+    defaultThemeCss,
     `[data-theme-preset="${preset}"][data-theme="${theme}"]`
   );
 
@@ -124,9 +122,14 @@ for (const name of new Set([...lightColors, ...darkColors])) {
   }
 }
 
-const themePresetNames = readdirSync(new URL("./themes/", import.meta.url))
-  .filter((file) => file.endsWith(".css") && file !== "default.css")
-  .map((file) => file.slice(0, -".css".length))
+const themePresetNames = [
+  ...new Set(
+    [...defaultThemeCss.matchAll(/\[data-theme-preset="([^"]+)"\]/g)].map(
+      (match) => match[1]
+    )
+  ),
+]
+  .filter((preset) => preset !== "default")
   .sort();
 const themePresetBlocks = [];
 
