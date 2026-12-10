@@ -4,6 +4,9 @@ import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
   IconAddCircle,
+  IconCheck,
+  IconDeleteBin,
+  IconForbidLine,
   IconUserSettings,
   Toast,
   VButton,
@@ -17,7 +20,6 @@ import {
   VPageHeader,
   VPagination,
   VSpace,
-  type ListToolbarAction,
 } from "@halo-dev/components";
 import { stores, utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
@@ -220,6 +222,30 @@ const checkSelection = (user: User) => {
   return selectedUserNames.value.includes(user.metadata.name);
 };
 
+watch(
+  () => users.value,
+  (items) => {
+    if (!items || !selectedUserNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(
+      items
+        .filter(
+          (item) => item.user.metadata.name !== currentUser?.user.metadata.name
+        )
+        .map((item) => item.user.metadata.name)
+    );
+    const next = selectedUserNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedUserNames.value.length) {
+      selectedUserNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedUserNames.value =
@@ -234,26 +260,6 @@ const handleSelectAllChange = (checked: boolean) => {
     selectedUserNames.value = [];
   }
 };
-
-const batchActions = computed<ListToolbarAction[]>(() =>
-  canManageUsers.value
-    ? [
-        {
-          label: t("core.common.buttons.disable"),
-          onClick: () => handleEnableOrDisableInBatch("disable"),
-        },
-        {
-          label: t("core.common.buttons.enable"),
-          onClick: () => handleEnableOrDisableInBatch("enable"),
-        },
-        {
-          label: t("core.common.buttons.delete"),
-          color: "danger",
-          onClick: handleDeleteInBatch,
-        },
-      ]
-    : []
-);
 
 // Route query action
 const routeQueryAction = useRouteQuery<string | undefined>("action");
@@ -300,9 +306,10 @@ function onCreationModalClose() {
           :selected-count="selectedUserNames.length"
           :item-count="selectableUserCount"
           :refreshing="isFetching"
-          :batch-actions="batchActions"
+          batch-actions-placement="action-bar"
           @select-all-change="handleSelectAllChange"
           @clear-filters="resetAllFilters"
+          @clear-selection="selectedUserNames = []"
           @refresh="refreshList"
         >
           <template #search>
@@ -363,6 +370,37 @@ function onCreationModalClose() {
                 },
               ]"
             />
+          </template>
+          <template #batchActions>
+            <VButton
+              color="primary"
+              variant="soft"
+              @click="handleEnableOrDisableInBatch('enable')"
+            >
+              <template #icon>
+                <IconCheck />
+              </template>
+              {{ $t("core.common.buttons.enable") }}
+            </VButton>
+            <VButton
+              variant="ghost"
+              @click="handleEnableOrDisableInBatch('disable')"
+            >
+              <template #icon>
+                <IconForbidLine />
+              </template>
+              {{ $t("core.common.buttons.disable") }}
+            </VButton>
+            <VButton
+              color="danger"
+              variant="ghost"
+              @click="handleDeleteInBatch"
+            >
+              <template #icon>
+                <IconDeleteBin />
+              </template>
+              {{ $t("core.common.buttons.delete") }}
+            </VButton>
           </template>
         </VListToolbar>
       </template>

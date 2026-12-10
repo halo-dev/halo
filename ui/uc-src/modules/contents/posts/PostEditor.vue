@@ -514,7 +514,7 @@ useSessionKeepAlive();
 <template>
   <VPageShell fill bleed>
     <template #header>
-      <VPageHeader :title="$t('core.post.title')" :bordered="false">
+      <VPageHeader :title="$t('core.post.title')">
         <template #icon>
           <IconBookRead />
         </template>
@@ -568,7 +568,7 @@ useSessionKeepAlive();
       </VPageHeader>
     </template>
 
-    <div class="editor h-full overflow-hidden border-t">
+    <div class="editor h-full overflow-hidden">
       <component
         :is="currentEditorProvider.component"
         v-if="currentEditorProvider"

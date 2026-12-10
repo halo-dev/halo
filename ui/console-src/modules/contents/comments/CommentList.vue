@@ -3,6 +3,8 @@ import type { CommentStatusCounts, ListedComment } from "@halo-dev/api-client";
 import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
+  IconCheck,
+  IconDeleteBin,
   IconMessage,
   Toast,
   VButton,
@@ -16,7 +18,6 @@ import {
   VPageHeader,
   VPagination,
   VSegmentedControl,
-  type ListToolbarAction,
   type SegmentedControlOption,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
@@ -174,6 +175,26 @@ function refreshList() {
 // Selection
 const selectedCommentNames = ref<string[]>([]);
 
+watch(
+  () => comments.value?.items,
+  (items) => {
+    if (!items || !selectedCommentNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(
+      items.map((item) => item.comment.metadata.name)
+    );
+    const next = selectedCommentNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedCommentNames.value.length) {
+      selectedCommentNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedCommentNames.value =
@@ -274,18 +295,6 @@ const handleApproveInBatch = async () => {
     },
   });
 };
-
-const batchActions = computed<ListToolbarAction[]>(() => [
-  {
-    label: t("core.comment.operations.approve_comment_in_batch.button"),
-    onClick: handleApproveInBatch,
-  },
-  {
-    label: t("core.common.buttons.delete"),
-    color: "danger",
-    onClick: handleDeleteInBatch,
-  },
-]);
 </script>
 <template>
   <VPageShell>
@@ -312,9 +321,10 @@ const batchActions = computed<ListToolbarAction[]>(() => [
             :selected-count="selectedCommentNames.length"
             :item-count="comments?.items.length || 0"
             :refreshing="isFetching"
-            :batch-actions="batchActions"
+            batch-actions-placement="action-bar"
             @select-all-change="handleSelectAllChange"
             @clear-filters="resetAllFilters"
+            @clear-selection="selectedCommentNames = []"
             @refresh="refreshList"
           >
             <template #search>
@@ -367,6 +377,30 @@ const batchActions = computed<ListToolbarAction[]>(() => [
                   },
                 ]"
               />
+            </template>
+            <template #batchActions>
+              <VButton
+                color="primary"
+                variant="soft"
+                @click="handleApproveInBatch"
+              >
+                <template #icon>
+                  <IconCheck />
+                </template>
+                {{
+                  $t("core.comment.operations.approve_comment_in_batch.button")
+                }}
+              </VButton>
+              <VButton
+                color="danger"
+                variant="ghost"
+                @click="handleDeleteInBatch"
+              >
+                <template #icon>
+                  <IconDeleteBin />
+                </template>
+                {{ $t("core.common.buttons.delete") }}
+              </VButton>
             </template>
           </VListToolbar>
         </template>

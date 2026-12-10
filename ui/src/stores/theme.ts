@@ -43,6 +43,15 @@ function cloneSettings(settings: UIThemePreference): UIThemePreference {
   return JSON.parse(JSON.stringify(toRaw(settings)));
 }
 
+function suppressThemeTransitions(root: HTMLElement) {
+  root.dataset.themeSwitching = "";
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      delete root.dataset.themeSwitching;
+    });
+  });
+}
+
 function normalizeSettings(value: unknown): UIThemePreference {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return {};
@@ -228,6 +237,7 @@ export const useThemeStore = defineStore("theme", () => {
         : (bootstrap.value?.tokens?.[appearance] ?? {}));
     const root = document.documentElement;
 
+    suppressThemeTransitions(root);
     applyThemeTokens(root, tokens);
     root.dataset.theme = appearance;
     if (themeName) {

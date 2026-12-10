@@ -7,7 +7,10 @@ import {
 } from "@halo-dev/api-client";
 import {
   IconAddCircle,
-  IconMore,
+  IconArrowUpLine,
+  IconCheck,
+  IconDeleteBin,
+  IconForbidLine,
   IconPlug,
   VButton,
   VCard,
@@ -207,6 +210,22 @@ watch(selectedAuthor, () => {
   selectedNames.value = [];
 });
 
+watch(
+  () => results.value,
+  (items) => {
+    if (!selectedNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.item.metadata.name));
+    const next = selectedNames.value.filter((name) => visibleNames.has(name));
+
+    if (next.length !== selectedNames.value.length) {
+      selectedNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedNames.value =
@@ -282,8 +301,10 @@ function resetAllFilters() {
             :selected-count="selectedNames.length"
             :item-count="results?.length || 0"
             :refreshing="isFetching"
+            batch-actions-placement="action-bar"
             @select-all-change="handleSelectAllChange"
             @clear-filters="resetAllFilters"
+            @clear-selection="selectedNames = []"
             @refresh="refetch"
           >
             <template #search>
@@ -348,80 +369,57 @@ function resetAllFilters() {
               />
             </template>
             <template #batchActions>
-              <div
-                v-permission="['system:plugins:manage']"
-                class="flex min-w-0 items-center"
+              <VButton
+                color="primary"
+                variant="soft"
+                @click="handleChangeStatusInBatch(true)"
               >
-                <div class="hidden items-center gap-2 xl:flex!">
-                  <VButton @click="handleChangeStatusInBatch(true)">
-                    {{ $t("core.common.buttons.activate") }}
-                  </VButton>
-                  <VButton @click="handleChangeStatusInBatch(false)">
-                    {{ $t("core.common.buttons.inactivate") }}
-                  </VButton>
-                  <VDropdown>
-                    <VButton color="danger">
-                      {{ $t("core.common.buttons.uninstall") }}
-                    </VButton>
-                    <template #popper>
-                      <VDropdownItem
-                        type="danger"
-                        @click="handleUninstallInBatch(false)"
-                      >
-                        {{ $t("core.common.buttons.uninstall") }}
-                      </VDropdownItem>
-                      <VDropdownItem
-                        type="danger"
-                        @click="handleUninstallInBatch(true)"
-                      >
-                        {{
-                          $t(
-                            "core.plugin.operations.uninstall_and_delete_config.button"
-                          )
-                        }}
-                      </VDropdownItem>
-                    </template>
-                  </VDropdown>
-                </div>
-                <div class="xl:hidden!">
-                  <VDropdown placement="bottom-end" :distance="4">
-                    <VButton
-                      :label="$t('core.common.buttons.more')"
-                      variant="ghost"
-                      size="sm"
-                      shape="circle"
-                    >
-                      <template #icon>
-                        <IconMore />
-                      </template>
-                    </VButton>
-                    <template #popper>
-                      <VDropdownItem @click="handleChangeStatusInBatch(true)">
-                        {{ $t("core.common.buttons.activate") }}
-                      </VDropdownItem>
-                      <VDropdownItem @click="handleChangeStatusInBatch(false)">
-                        {{ $t("core.common.buttons.inactivate") }}
-                      </VDropdownItem>
-                      <VDropdownItem
-                        type="danger"
-                        @click="handleUninstallInBatch(false)"
-                      >
-                        {{ $t("core.common.buttons.uninstall") }}
-                      </VDropdownItem>
-                      <VDropdownItem
-                        type="danger"
-                        @click="handleUninstallInBatch(true)"
-                      >
-                        {{
-                          $t(
-                            "core.plugin.operations.uninstall_and_delete_config.button"
-                          )
-                        }}
-                      </VDropdownItem>
-                    </template>
-                  </VDropdown>
-                </div>
-              </div>
+                <template #icon>
+                  <IconCheck />
+                </template>
+                {{ $t("core.common.buttons.activate") }}
+              </VButton>
+              <VButton
+                variant="ghost"
+                @click="handleChangeStatusInBatch(false)"
+              >
+                <template #icon>
+                  <IconForbidLine />
+                </template>
+                {{ $t("core.common.buttons.inactivate") }}
+              </VButton>
+              <VDropdown placement="top">
+                <VButton color="danger" variant="ghost">
+                  <template #icon>
+                    <IconDeleteBin />
+                  </template>
+                  <span class="inline-flex items-center gap-1">
+                    {{ $t("core.common.buttons.uninstall") }}
+                    <IconArrowUpLine
+                      class="size-3.5 opacity-70"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </VButton>
+                <template #popper>
+                  <VDropdownItem
+                    type="danger"
+                    @click="handleUninstallInBatch(false)"
+                  >
+                    {{ $t("core.common.buttons.uninstall") }}
+                  </VDropdownItem>
+                  <VDropdownItem
+                    type="danger"
+                    @click="handleUninstallInBatch(true)"
+                  >
+                    {{
+                      $t(
+                        "core.plugin.operations.uninstall_and_delete_config.button"
+                      )
+                    }}
+                  </VDropdownItem>
+                </template>
+              </VDropdown>
             </template>
           </VListToolbar>
         </template>

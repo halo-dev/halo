@@ -132,6 +132,7 @@ beforeEach(() => {
   document.documentElement.removeAttribute("style");
   delete document.documentElement.dataset.theme;
   delete document.documentElement.dataset.themePreset;
+  delete document.documentElement.dataset.themeSwitching;
   delete document.documentElement.dataset.uiTheme;
   delete window.__HALO_UI_THEME__;
 
@@ -571,5 +572,19 @@ describe("useThemeStore", () => {
         uc: preferenceSurface({ darkTheme: "catppuccin" }),
       },
     });
+  });
+
+  it("suppresses transitions until the theme change is painted", async () => {
+    const themeStore = await initialize();
+
+    themeStore.setAppearance("dark");
+
+    expect(document.documentElement.dataset.themeSwitching).toBe("");
+
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+
+    expect(document.documentElement.dataset.themeSwitching).toBeUndefined();
   });
 });
