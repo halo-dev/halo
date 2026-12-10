@@ -19,7 +19,7 @@ import {
 } from "@halo-dev/components";
 import type { EditorProvider } from "@halo-dev/ui-shared";
 import { FormType, utils } from "@halo-dev/ui-shared";
-import { useLocalStorage } from "@vueuse/core";
+import { useLocalStorage, useMediaQuery } from "@vueuse/core";
 import { useRouteQuery } from "@vueuse/router";
 import type { AxiosRequestConfig } from "axios";
 import { isEqual } from "es-toolkit";
@@ -52,6 +52,7 @@ const uid = new ShortUniqueId();
 const router = useRouter();
 const { t } = useI18n();
 const { mutateAsync: postUpdateMutate } = usePostUpdateMutate();
+const isMobile = useMediaQuery("(max-width: 639px)");
 
 // Editor providers
 const { editorProviders, fetchEditorProviders } = useEditorExtensionPoints();
@@ -534,8 +535,10 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
           />
           <VButton
             v-if="isUpdateMode"
-            size="sm"
             color="neutral"
+            :label="
+              isMobile ? $t('core.post_editor.actions.snapshots') : undefined
+            "
             @click="
               $router.push({ name: 'PostSnapshots', query: { name: name } })
             "
@@ -543,50 +546,61 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
             <template #icon>
               <IconHistoryLine />
             </template>
-            {{ $t("core.post_editor.actions.snapshots") }}
+            <template v-if="!isMobile" #default>
+              {{ $t("core.post_editor.actions.snapshots") }}
+            </template>
           </VButton>
           <VButton
-            size="sm"
             color="neutral"
             :loading="previewPending"
+            :label="isMobile ? $t('core.common.buttons.preview') : undefined"
             @click="handlePreview"
           >
             <template #icon>
               <IconEye />
             </template>
-            {{ $t("core.common.buttons.preview") }}
+            <template v-if="!isMobile" #default>
+              {{ $t("core.common.buttons.preview") }}
+            </template>
           </VButton>
           <VButton
             :loading="saving"
-            size="sm"
             color="neutral"
+            :label="isMobile ? $t('core.common.buttons.save') : undefined"
             @click="handleSave"
           >
             <template #icon>
               <IconSave />
             </template>
-            {{ $t("core.common.buttons.save") }}
+            <template v-if="!isMobile" #default>
+              {{ $t("core.common.buttons.save") }}
+            </template>
           </VButton>
           <VButton
             v-if="isUpdateMode"
-            size="sm"
             color="neutral"
+            :label="isMobile ? $t('core.common.buttons.setting') : undefined"
             @click="handleOpenSettingModal"
           >
             <template #icon>
               <IconSettings />
             </template>
-            {{ $t("core.common.buttons.setting") }}
+            <template v-if="!isMobile" #default>
+              {{ $t("core.common.buttons.setting") }}
+            </template>
           </VButton>
           <VButton
             color="primary"
             :loading="publishing"
+            :label="isMobile ? $t('core.common.buttons.publish') : undefined"
             @click="handlePublishClick"
           >
             <template #icon>
               <IconSendPlaneFill />
             </template>
-            {{ $t("core.common.buttons.publish") }}
+            <template v-if="!isMobile" #default>
+              {{ $t("core.common.buttons.publish") }}
+            </template>
           </VButton>
         </template>
       </VPageHeader>
