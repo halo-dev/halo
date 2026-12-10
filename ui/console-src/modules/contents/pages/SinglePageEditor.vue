@@ -477,7 +477,7 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
 
   <VPageShell fill bleed>
     <template #header>
-      <VPageHeader :title="$t('core.page.title')" :bordered="false">
+      <VPageHeader :title="$t('core.page.title')">
         <template #icon>
           <IconPages />
         </template>
@@ -564,7 +564,7 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
       </VPageHeader>
     </template>
 
-    <div class="editor h-full overflow-hidden border-t">
+    <div class="editor h-full overflow-hidden">
       <component
         :is="currentEditorProvider.component"
         v-if="currentEditorProvider"
