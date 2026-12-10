@@ -7,6 +7,7 @@ import RiComputerLine from "~icons/ri/computer-line";
 import RiMoonLine from "~icons/ri/moon-line";
 import RiSunLine from "~icons/ri/sun-line";
 import UIThemePreviewCanvas from "@/components/UIThemePreviewCanvas.vue";
+import UIThemePreviewTrigger from "@/components/UIThemePreviewTrigger.vue";
 import { useThemeStore } from "@/stores/theme";
 import {
   mergeThemeTokens,
@@ -242,47 +243,54 @@ watch(
             </span>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
-            <button
+            <div
               v-for="theme in themesFor(column.appearance)"
               :key="theme.name"
-              type="button"
-              class="rounded-base bg-surface border-border overflow-hidden border text-left transition-colors"
-              :class="
-                column.current === theme.name
-                  ? 'border-primary ring-primary ring-1'
-                  : 'hover:border-border-strong'
-              "
-              @mouseenter="previewTheme(theme, column.appearance)"
-              @mouseleave="themeStore.clearPreview()"
-              @focus="previewTheme(theme, column.appearance)"
-              @blur="themeStore.clearPreview()"
-              @click="
-                themeStore.setAppearanceTheme(column.kind, theme.name ?? '')
-              "
+              class="group relative"
             >
-              <div class="relative aspect-[3/2] overflow-hidden">
-                <UIThemePreviewCanvas
-                  :tokens="themeTokens(theme, column.appearance)"
-                  :appearance="column.appearance"
-                />
-                <span
-                  v-if="column.current === theme.name"
-                  class="bg-primary text-primary-foreground absolute top-1.5 right-1.5 grid h-4 w-4 place-items-center rounded-full"
-                >
-                  <IconCheck class="size-2.5" />
-                </span>
-              </div>
-              <div class="flex items-center gap-1.5 px-2 pt-1.5 pb-1.5">
-                <span class="text-foreground truncate text-[11px] font-medium">
-                  {{ theme.displayName || theme.name }}
-                </span>
-                <span
-                  class="text-foreground-subtle ml-auto shrink-0 text-[10px]"
-                >
-                  {{ sourceLabel(theme) }}
-                </span>
-              </div>
-            </button>
+              <button
+                type="button"
+                class="rounded-base bg-surface border-border w-full overflow-hidden border text-left transition-colors"
+                :class="
+                  column.current === theme.name
+                    ? 'border-primary ring-primary ring-1'
+                    : 'hover:border-border-strong'
+                "
+                @click="
+                  themeStore.setAppearanceTheme(column.kind, theme.name ?? '')
+                "
+              >
+                <div class="relative aspect-[3/2] overflow-hidden">
+                  <UIThemePreviewCanvas
+                    :tokens="themeTokens(theme, column.appearance)"
+                    :appearance="column.appearance"
+                  />
+                  <span
+                    v-if="column.current === theme.name"
+                    class="bg-primary text-primary-foreground absolute top-1.5 left-1.5 grid h-4 w-4 place-items-center rounded-full"
+                  >
+                    <IconCheck class="size-2.5" />
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5 px-2 pt-1.5 pb-1.5">
+                  <span
+                    class="text-foreground truncate text-[11px] font-medium"
+                  >
+                    {{ theme.displayName || theme.name }}
+                  </span>
+                  <span
+                    class="text-foreground-subtle ml-auto shrink-0 text-[10px]"
+                  >
+                    {{ sourceLabel(theme) }}
+                  </span>
+                </div>
+              </button>
+              <UIThemePreviewTrigger
+                :label="t('core.common.buttons.preview')"
+                @preview="previewTheme(theme, column.appearance)"
+                @clear="themeStore.clearPreview()"
+              />
+            </div>
           </div>
           <p
             v-if="!themesFor(column.appearance).length"

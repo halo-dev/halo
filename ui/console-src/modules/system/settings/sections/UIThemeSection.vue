@@ -17,6 +17,7 @@ import RiComputerLine from "~icons/ri/computer-line";
 import RiMoonLine from "~icons/ri/moon-line";
 import RiSunLine from "~icons/ri/sun-line";
 import UIThemePreviewCanvas from "@/components/UIThemePreviewCanvas.vue";
+import UIThemePreviewTrigger from "@/components/UIThemePreviewTrigger.vue";
 import { useThemeStore } from "@/stores/theme";
 import {
   getThemePluginName,
@@ -386,45 +387,50 @@ async function handleSave() {
     </div>
 
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <button
+      <div
         v-for="entry in pickerThemes"
         :key="entry.theme.metadata.name"
-        type="button"
-        class="rounded-base bg-surface border-border overflow-hidden border text-left transition-colors"
-        :class="
-          draft[picker.surface][picker.kind] === entry.theme.metadata.name
-            ? 'border-primary ring-primary ring-1'
-            : 'hover:border-border-strong'
-        "
-        @mouseenter="previewTheme(entry)"
-        @mouseleave="themeStore.clearPreview()"
-        @focus="previewTheme(entry)"
-        @blur="themeStore.clearPreview()"
-        @click="selectTheme(entry)"
+        class="group relative"
       >
-        <div class="relative aspect-[3/2] overflow-hidden">
-          <UIThemePreviewCanvas
-            :tokens="previewTokens(entry, pickerAppearance)"
-            :appearance="pickerAppearance"
-          />
-          <span
-            v-if="
-              draft[picker.surface][picker.kind] === entry.theme.metadata.name
-            "
-            class="bg-primary text-primary-foreground absolute top-1.5 right-1.5 grid h-4 w-4 place-items-center rounded-full"
-          >
-            <IconCheck class="size-2.5" />
-          </span>
-        </div>
-        <div class="flex items-center gap-1.5 px-2 pt-1.5 pb-1.5">
-          <span class="text-foreground truncate text-xs font-medium">
-            {{ entry.theme.spec?.displayName || entry.theme.metadata.name }}
-          </span>
-          <span class="text-foreground-subtle ml-auto shrink-0 text-[10px]">
-            {{ sourceLabel(entry) }}
-          </span>
-        </div>
-      </button>
+        <button
+          type="button"
+          class="rounded-base bg-surface border-border w-full overflow-hidden border text-left transition-colors"
+          :class="
+            draft[picker.surface][picker.kind] === entry.theme.metadata.name
+              ? 'border-primary ring-primary ring-1'
+              : 'hover:border-border-strong'
+          "
+          @click="selectTheme(entry)"
+        >
+          <div class="relative aspect-[3/2] overflow-hidden">
+            <UIThemePreviewCanvas
+              :tokens="previewTokens(entry, pickerAppearance)"
+              :appearance="pickerAppearance"
+            />
+            <span
+              v-if="
+                draft[picker.surface][picker.kind] === entry.theme.metadata.name
+              "
+              class="bg-primary text-primary-foreground absolute top-1.5 left-1.5 grid h-4 w-4 place-items-center rounded-full"
+            >
+              <IconCheck class="size-2.5" />
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2 pt-1.5 pb-1.5">
+            <span class="text-foreground truncate text-xs font-medium">
+              {{ entry.theme.spec?.displayName || entry.theme.metadata.name }}
+            </span>
+            <span class="text-foreground-subtle ml-auto shrink-0 text-[10px]">
+              {{ sourceLabel(entry) }}
+            </span>
+          </div>
+        </button>
+        <UIThemePreviewTrigger
+          :label="t('core.common.buttons.preview')"
+          @preview="previewTheme(entry)"
+          @clear="themeStore.clearPreview()"
+        />
+      </div>
     </div>
 
     <p

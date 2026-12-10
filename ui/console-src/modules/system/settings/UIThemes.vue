@@ -118,12 +118,7 @@ function primaryActionLabel(entry: UIThemeEntry) {
     : t("core.setting.ui_theme.actions.customize");
 }
 
-function previewEntry(entry: UIThemeEntry) {
-  const themeAppearance = getThemeAppearance(entry.theme);
-  const appearance =
-    themeAppearance === "light" || themeAppearance === "dark"
-      ? themeAppearance
-      : themeStore.appearance;
+function previewEntry(entry: UIThemeEntry, appearance: "light" | "dark") {
   themeStore.previewTheme({
     appearance,
     themeName: entry.theme.metadata.name,
@@ -401,9 +396,8 @@ onBeforeUnmount(() => {
       <VCard
         v-for="entry in entries"
         :key="entry.theme.metadata.name"
+        class="group"
         :title="getThemeDisplayName(entry.theme)"
-        @mouseenter="previewEntry(entry)"
-        @mouseleave="themeStore.clearPreview()"
       >
         <template #actions>
           <VTag
@@ -436,12 +430,20 @@ onBeforeUnmount(() => {
             :tokens="lightTokens(entry)"
             appearance="light"
             :label="$t('core.setting.ui_theme.light_preview')"
+            previewable
+            :preview-label="$t('core.common.buttons.preview')"
+            @preview="previewEntry(entry, 'light')"
+            @clear="themeStore.clearPreview()"
           />
           <UIThemePreview
             v-if="supportsDark(entry)"
             :tokens="darkTokens(entry)"
             appearance="dark"
             :label="$t('core.setting.ui_theme.dark_preview')"
+            previewable
+            :preview-label="$t('core.common.buttons.preview')"
+            @preview="previewEntry(entry, 'dark')"
+            @clear="themeStore.clearPreview()"
           />
         </div>
 

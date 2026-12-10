@@ -1285,28 +1285,26 @@ function close() {
               }}
             </p>
           </div>
-          <div
+          <UIThemePreview
             v-if="activeModes.includes('light')"
-            @mouseenter="previewDraft('light')"
-            @mouseleave="themeStore.clearPreview()"
-          >
-            <UIThemePreview
-              :tokens="previewTokens('light')"
-              appearance="light"
-              :label="t('core.setting.ui_theme.light_preview')"
-            />
-          </div>
-          <div
+            :tokens="previewTokens('light')"
+            appearance="light"
+            :label="t('core.setting.ui_theme.light_preview')"
+            previewable
+            :preview-label="t('core.common.buttons.preview')"
+            @preview="previewDraft('light')"
+            @clear="themeStore.clearPreview()"
+          />
+          <UIThemePreview
             v-if="activeModes.includes('dark')"
-            @mouseenter="previewDraft('dark')"
-            @mouseleave="themeStore.clearPreview()"
-          >
-            <UIThemePreview
-              :tokens="previewTokens('dark')"
-              appearance="dark"
-              :label="t('core.setting.ui_theme.dark_preview')"
-            />
-          </div>
+            :tokens="previewTokens('dark')"
+            appearance="dark"
+            :label="t('core.setting.ui_theme.dark_preview')"
+            previewable
+            :preview-label="t('core.common.buttons.preview')"
+            @preview="previewDraft('dark')"
+            @clear="themeStore.clearPreview()"
+          />
 
           <div class="border-border border-t pt-3">
             <div class="flex items-center gap-2 text-xs">
