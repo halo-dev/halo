@@ -335,6 +335,30 @@ const checkSelection = (singlePage: SinglePage) => {
   );
 };
 
+const allPagesSelected = computed(
+  () =>
+    Boolean(singlePages.value?.length) &&
+    selectedPageNames.value.length >= (singlePages.value?.length || 0)
+);
+
+watch(
+  () => singlePages.value,
+  (items) => {
+    if (!items || !selectedPageNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.page.metadata.name));
+    const next = selectedPageNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedPageNames.value.length) {
+      selectedPageNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedPageNames.value =
@@ -557,18 +581,17 @@ const handleDeleteInBatch = async () => {
   </VPageShell>
 
   <VActionBar
-    :open="selectedPageNames.length > 0"
+    :open="canManageSinglePages && selectedPageNames.length > 0"
     :count="selectedPageNames.length"
+    :all-selected="allPagesSelected"
+    @toggle-select-all="handleSelectAllChange(!allPagesSelected)"
     @close="selectedPageNames = []"
   >
-    <VButton
-      color="danger"
-      :label="$t('core.common.buttons.delete')"
-      @click="handleDeleteInBatch"
-    >
+    <VButton color="danger" variant="soft" @click="handleDeleteInBatch">
       <template #icon>
         <IconDeleteBin />
       </template>
+      {{ $t("core.common.buttons.delete") }}
     </VButton>
   </VActionBar>
 </template>

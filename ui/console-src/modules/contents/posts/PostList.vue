@@ -406,6 +406,30 @@ const checkSelection = (post: Post) => {
   );
 };
 
+const allPostsSelected = computed(
+  () =>
+    Boolean(posts.value?.length) &&
+    selectedPostNames.value.length >= (posts.value?.length || 0)
+);
+
+watch(
+  () => posts.value,
+  (items) => {
+    if (!items || !selectedPostNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.post.metadata.name));
+    const next = selectedPostNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedPostNames.value.length) {
+      selectedPostNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedPostNames.value =
@@ -494,9 +518,15 @@ const batchSettingModalVisible = ref(false);
 const batchSettingPosts = ref<ListedPost[]>([]);
 
 function handleOpenBatchSettingModal() {
-  batchSettingPosts.value = selectedPostNames.value.map((name) => {
-    return posts.value?.find((post) => post.post.metadata.name === name);
-  }) as ListedPost[];
+  batchSettingPosts.value = selectedPostNames.value
+    .map((name) =>
+      posts.value?.find((post) => post.post.metadata.name === name)
+    )
+    .filter((post): post is ListedPost => Boolean(post));
+
+  if (!batchSettingPosts.value.length) {
+    return;
+  }
 
   batchSettingModalVisible.value = true;
 }
@@ -692,46 +722,35 @@ function onBatchSettingModalClose() {
   </VPageShell>
 
   <VActionBar
-    :open="selectedPostNames.length > 0"
+    :open="canManagePosts && selectedPostNames.length > 0"
     :count="selectedPostNames.length"
+    :all-selected="allPostsSelected"
+    @toggle-select-all="handleSelectAllChange(!allPostsSelected)"
     @close="selectedPostNames = []"
   >
-    <VButton
-      color="primary"
-      variant="solid"
-      :label="$t('core.common.buttons.publish')"
-      @click="handlePublishInBatch"
-    >
+    <VButton color="primary" variant="soft" @click="handlePublishInBatch">
       <template #icon>
         <IconSendPlaneFill />
       </template>
+      {{ $t("core.common.buttons.publish") }}
     </VButton>
-    <VButton
-      color="warning"
-      variant="outline"
-      :label="$t('core.common.buttons.cancel_publish')"
-      @click="handleCancelPublishInBatch"
-    >
+    <VButton variant="ghost" @click="handleCancelPublishInBatch">
       <template #icon>
         <IconStopCircle />
       </template>
+      {{ $t("core.common.buttons.cancel_publish") }}
     </VButton>
-    <VButton
-      :label="$t('core.post.operations.batch_setting.button')"
-      @click="handleOpenBatchSettingModal"
-    >
+    <VButton variant="ghost" @click="handleOpenBatchSettingModal">
       <template #icon>
         <IconListSettings />
       </template>
+      {{ $t("core.post.operations.batch_setting.button") }}
     </VButton>
-    <VButton
-      color="danger"
-      :label="$t('core.common.buttons.delete')"
-      @click="handleDeleteInBatch"
-    >
+    <VButton color="danger" variant="ghost" @click="handleDeleteInBatch">
       <template #icon>
         <IconDeleteBin />
       </template>
+      {{ $t("core.common.buttons.delete") }}
     </VButton>
   </VActionBar>
 </template>

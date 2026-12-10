@@ -285,12 +285,11 @@ describe("CommentList", () => {
 
     const actionBar = document.querySelector(".action-bar");
     expect(actionBar).not.toBeNull();
-    expect(
-      actionBar?.querySelector('[role="toolbar"] button[aria-label="Approve"]')
-    ).not.toBeNull();
-    expect(
-      actionBar?.querySelector('[role="toolbar"] button[aria-label="Delete"]')
-    ).not.toBeNull();
+    const toolbarButtons = Array.from(
+      actionBar?.querySelectorAll('[role="toolbar"] button') ?? []
+    ).map((button) => button.textContent?.trim());
+    expect(toolbarButtons).toContain("Approve");
+    expect(toolbarButtons).toContain("Delete");
 
     allowed.unmount();
     hasPermission.mockReturnValue(false);

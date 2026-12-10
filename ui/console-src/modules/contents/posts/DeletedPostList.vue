@@ -84,6 +84,30 @@ const checkSelection = (post: Post) => {
   return selectedPostNames.value.includes(post.metadata.name);
 };
 
+const allPostsSelected = computed(
+  () =>
+    Boolean(posts.value?.length) &&
+    selectedPostNames.value.length >= (posts.value?.length || 0)
+);
+
+watch(
+  () => posts.value,
+  (items) => {
+    if (!items || !selectedPostNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.post.metadata.name));
+    const next = selectedPostNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedPostNames.value.length) {
+      selectedPostNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedPostNames.value =
@@ -416,28 +440,27 @@ watch(
   </VPageShell>
 
   <VActionBar
-    :open="selectedPostNames.length > 0"
+    :open="canManagePosts && selectedPostNames.length > 0"
     :count="selectedPostNames.length"
+    :all-selected="allPostsSelected"
+    @toggle-select-all="handleSelectAllChange(!allPostsSelected)"
     @close="selectedPostNames = []"
   >
-    <VButton
-      color="primary"
-      variant="solid"
-      :label="$t('core.common.buttons.restore')"
-      @click="handleRecoveryInBatch"
-    >
+    <VButton color="primary" variant="soft" @click="handleRecoveryInBatch">
       <template #icon>
         <IconHistoryLine />
       </template>
+      {{ $t("core.common.buttons.restore") }}
     </VButton>
     <VButton
       color="danger"
-      :label="$t('core.common.buttons.delete_permanently')"
+      variant="ghost"
       @click="handleDeletePermanentlyInBatch"
     >
       <template #icon>
         <IconDeleteBin />
       </template>
+      {{ $t("core.common.buttons.delete_permanently") }}
     </VButton>
   </VActionBar>
 </template>

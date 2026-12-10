@@ -7,6 +7,7 @@ import {
 } from "@halo-dev/api-client";
 import {
   IconAddCircle,
+  IconArrowUpLine,
   IconCheck,
   IconDeleteBin,
   IconForbidLine,
@@ -209,6 +210,28 @@ const canManagePlugins = computed(() =>
 watch(selectedAuthor, () => {
   selectedNames.value = [];
 });
+
+const allPluginsSelected = computed(
+  () =>
+    Boolean(results.value.length) &&
+    selectedNames.value.length >= results.value.length
+);
+
+watch(
+  () => results.value,
+  (items) => {
+    if (!selectedNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.item.metadata.name));
+    const next = selectedNames.value.filter((name) => visibleNames.has(name));
+
+    if (next.length !== selectedNames.value.length) {
+      selectedNames.value = next;
+    }
+  }
+);
 
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
@@ -423,35 +446,37 @@ function resetAllFilters() {
   </VPageShell>
 
   <VActionBar
-    :open="selectedNames.length > 0"
+    :open="canManagePlugins && selectedNames.length > 0"
     :count="selectedNames.length"
+    :all-selected="allPluginsSelected"
+    @toggle-select-all="handleSelectAllChange(!allPluginsSelected)"
     @close="selectedNames = []"
   >
     <VButton
       color="primary"
-      variant="solid"
-      :label="$t('core.common.buttons.activate')"
+      variant="soft"
       @click="handleChangeStatusInBatch(true)"
     >
       <template #icon>
         <IconCheck />
       </template>
+      {{ $t("core.common.buttons.activate") }}
     </VButton>
-    <VButton
-      color="warning"
-      variant="outline"
-      :label="$t('core.common.buttons.inactivate')"
-      @click="handleChangeStatusInBatch(false)"
-    >
+    <VButton variant="ghost" @click="handleChangeStatusInBatch(false)">
       <template #icon>
         <IconForbidLine />
       </template>
+      {{ $t("core.common.buttons.inactivate") }}
     </VButton>
     <VDropdown placement="top">
-      <VButton color="danger" :label="$t('core.common.buttons.uninstall')">
+      <VButton color="danger" variant="ghost">
         <template #icon>
           <IconDeleteBin />
         </template>
+        <span class="inline-flex items-center gap-1">
+          {{ $t("core.common.buttons.uninstall") }}
+          <IconArrowUpLine class="size-3.5 opacity-70" aria-hidden="true" />
+        </span>
       </VButton>
       <template #popper>
         <VDropdownItem type="danger" @click="handleUninstallInBatch(false)">

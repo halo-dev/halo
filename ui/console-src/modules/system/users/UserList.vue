@@ -223,6 +223,36 @@ const checkSelection = (user: User) => {
   return selectedUserNames.value.includes(user.metadata.name);
 };
 
+const allUsersSelected = computed(
+  () =>
+    selectableUserCount.value > 0 &&
+    selectedUserNames.value.length >= selectableUserCount.value
+);
+
+watch(
+  () => users.value,
+  (items) => {
+    if (!items || !selectedUserNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(
+      items
+        .filter(
+          (item) => item.user.metadata.name !== currentUser?.user.metadata.name
+        )
+        .map((item) => item.user.metadata.name)
+    );
+    const next = selectedUserNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedUserNames.value.length) {
+      selectedUserNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedUserNames.value =
@@ -428,41 +458,33 @@ function onCreationModalClose() {
   </VPageShell>
 
   <VActionBar
-    :open="selectedUserNames.length > 0"
+    :open="canManageUsers && selectedUserNames.length > 0"
     :count="selectedUserNames.length"
+    :all-selected="allUsersSelected"
+    @toggle-select-all="handleSelectAllChange(!allUsersSelected)"
     @close="selectedUserNames = []"
   >
     <VButton
-      v-permission="['*']"
       color="primary"
-      variant="solid"
-      :label="$t('core.common.buttons.enable')"
+      variant="soft"
       @click="handleEnableOrDisableInBatch('enable')"
     >
       <template #icon>
         <IconCheck />
       </template>
+      {{ $t("core.common.buttons.enable") }}
     </VButton>
-    <VButton
-      v-permission="['*']"
-      color="warning"
-      variant="outline"
-      :label="$t('core.common.buttons.disable')"
-      @click="handleEnableOrDisableInBatch('disable')"
-    >
+    <VButton variant="ghost" @click="handleEnableOrDisableInBatch('disable')">
       <template #icon>
         <IconForbidLine />
       </template>
+      {{ $t("core.common.buttons.disable") }}
     </VButton>
-    <VButton
-      v-permission="['*']"
-      color="danger"
-      :label="$t('core.common.buttons.delete')"
-      @click="handleDeleteInBatch"
-    >
+    <VButton color="danger" variant="ghost" @click="handleDeleteInBatch">
       <template #icon>
         <IconDeleteBin />
       </template>
+      {{ $t("core.common.buttons.delete") }}
     </VButton>
   </VActionBar>
 </template>

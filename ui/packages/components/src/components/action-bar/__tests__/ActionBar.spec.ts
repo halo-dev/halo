@@ -29,6 +29,31 @@ describe("ActionBar", () => {
     expect(actionBar()).toBeNull();
   });
 
+  it("defers teleport mounting until opened", async () => {
+    const wrapper = mount(VActionBar, {
+      attachTo: document.body,
+      props: {
+        open: false,
+        count: 0,
+        teleportTo: "#deferred-modal-target",
+      },
+    });
+
+    expect(actionBar()).toBeNull();
+
+    const target = document.createElement("div");
+    target.id = "deferred-modal-target";
+    document.body.appendChild(target);
+
+    await wrapper.setProps({ open: true, count: 1 });
+    await nextTick();
+
+    expect(target.querySelector(".action-bar")).not.toBeNull();
+    expect(target.querySelector(".action-bar")?.classList).toContain(
+      "action-bar--contained"
+    );
+  });
+
   it("renders the selection count and actions", () => {
     mount(VActionBar, {
       attachTo: document.body,
@@ -39,14 +64,16 @@ describe("ActionBar", () => {
     });
 
     expect(actionBar()?.textContent).toContain("3");
-    expect(actionBar()?.textContent).toContain("items selected");
+    expect(actionBar()?.textContent).toContain("selected");
     expect(actionBar()?.querySelector(".test-action")).not.toBeNull();
     expect(
       actionBar()?.querySelector('[role="status"] .sr-only')?.textContent
-    ).toBe("3 items selected");
+    ).toBe("3 selected");
   });
 
   it("uses the singular label for one item", () => {
+    setComponentsLocale("es");
+
     mount(VActionBar, {
       attachTo: document.body,
       props: { open: true, count: 1 },
@@ -54,7 +81,26 @@ describe("ActionBar", () => {
 
     expect(
       actionBar()?.querySelector('[role="status"] .sr-only')?.textContent
-    ).toBe("1 item selected");
+    ).toBe("1 seleccionado");
+  });
+
+  it("renders a select-all toggle when allSelected is provided", async () => {
+    const wrapper = mount(VActionBar, {
+      attachTo: document.body,
+      props: { open: true, count: 2, allSelected: false },
+    });
+
+    const toggle = actionBar()?.querySelector<HTMLButtonElement>(
+      ".action-bar__select-all"
+    );
+    expect(toggle?.textContent?.trim()).toBe("Select all");
+
+    toggle?.click();
+    await nextTick();
+    expect(wrapper.emitted("toggle-select-all")).toHaveLength(1);
+
+    await wrapper.setProps({ allSelected: true });
+    expect(toggle?.textContent?.trim()).toBe("Deselect all");
   });
 
   it("omits the summary when count is not provided", () => {
@@ -87,7 +133,7 @@ describe("ActionBar", () => {
     expect(actionBar()?.classList).toContain("action-bar--keep-on-modal");
   });
 
-  it("teleports into a custom container", async () => {
+  it("teleports into a custom container in contained mode", async () => {
     const target = document.createElement("div");
     target.id = "action-bar-target";
     document.body.appendChild(target);
@@ -102,7 +148,9 @@ describe("ActionBar", () => {
     });
     await nextTick();
 
-    expect(target.querySelector(".action-bar")).not.toBeNull();
+    const bar = target.querySelector(".action-bar");
+    expect(bar).not.toBeNull();
+    expect(bar?.classList).toContain("action-bar--contained");
   });
 
   it("renders a custom summary without a count", () => {
@@ -135,23 +183,45 @@ describe("ActionBar", () => {
     expect(wrapper.emitted("close")).toHaveLength(1);
   });
 
-  it("emits close on Escape", async () => {
+  it("emits close on Escape even when focus is on a checkbox outside the bar", async () => {
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    document.body.appendChild(checkbox);
+    checkbox.focus();
+
     const wrapper = mount(VActionBar, {
       attachTo: document.body,
       props: { open: true, count: 2 },
     });
 
-    actionBar()
-      ?.querySelector(".action-bar__surface")
-      ?.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
-      );
+    checkbox.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
     await nextTick();
 
     expect(wrapper.emitted("close")).toHaveLength(1);
   });
 
-  it("leaves Escape to an open menu", async () => {
+  it("ignores Escape while typing inside a text input", async () => {
+    const input = document.createElement("input");
+    input.type = "text";
+    document.body.appendChild(input);
+    input.focus();
+
+    const wrapper = mount(VActionBar, {
+      attachTo: document.body,
+      props: { open: true, count: 2 },
+    });
+
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    await nextTick();
+
+    expect(wrapper.emitted("close")).toBeUndefined();
+  });
+
+  it("leaves Escape to an open menu or modal", async () => {
     const wrapper = mount(VActionBar, {
       attachTo: document.body,
       props: { open: true, count: 2 },
@@ -169,6 +239,55 @@ describe("ActionBar", () => {
     await nextTick();
 
     expect(wrapper.emitted("close")).toBeUndefined();
+
+    menu.remove();
+    const modal = document.createElement("div");
+    modal.className = "modal-content";
+    modal.setAttribute("data-state", "open");
+    document.body.appendChild(modal);
+
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    await nextTick();
+
+    expect(wrapper.emitted("close")).toBeUndefined();
+  });
+
+  it("handles Escape inside its own modal but yields to a stacked modal", async () => {
+    const hostModal = document.createElement("div");
+    hostModal.className = "modal-content";
+    hostModal.setAttribute("data-state", "open");
+    document.body.appendChild(hostModal);
+
+    const wrapper = mount(VActionBar, {
+      attachTo: document.body,
+      props: {
+        open: true,
+        count: 1,
+        hideOnModal: false,
+        teleportTo: '.modal-content[data-state="open"]',
+      },
+    });
+    await nextTick();
+
+    const stackedModal = document.createElement("div");
+    stackedModal.className = "modal-content";
+    stackedModal.setAttribute("data-state", "open");
+    document.body.appendChild(stackedModal);
+
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    await nextTick();
+    expect(wrapper.emitted("close")).toBeUndefined();
+
+    stackedModal.remove();
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    await nextTick();
+    expect(wrapper.emitted("close")).toHaveLength(1);
   });
 
   it("moves focus between toolbar buttons with arrow keys", async () => {

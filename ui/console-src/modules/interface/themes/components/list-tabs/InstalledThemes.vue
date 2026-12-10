@@ -5,6 +5,8 @@ import { coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
   IconAddCircle,
+  IconArrowUpLine,
+  IconDeleteBin,
   IconRefreshLine,
   Toast,
   VActionBar,
@@ -15,6 +17,7 @@ import {
   VLoading,
   VSpace,
 } from "@halo-dev/components";
+import { utils } from "@halo-dev/ui-shared";
 import { useQueryClient } from "@tanstack/vue-query";
 import { useFuse } from "@vueuse/integrations/useFuse";
 import { computed, inject, ref, shallowRef, watch, type Ref } from "vue";
@@ -57,7 +60,28 @@ const handleOpenPreview = (theme: Theme) => {
 };
 
 // Selected themes for batch operations (like uninstall)
+const canManageThemes = computed(() =>
+  utils.permission.has(["system:themes:manage"])
+);
 const selectedThemeNames = ref<string[]>([]);
+const allThemesSelected = computed(
+  () =>
+    Boolean(results.value.length) &&
+    results.value.every((entry) =>
+      selectedThemeNames.value.includes(entry.item.metadata.name)
+    )
+);
+
+function handleToggleSelectAll() {
+  if (allThemesSelected.value) {
+    selectedThemeNames.value = [];
+    return;
+  }
+
+  selectedThemeNames.value = results.value.map(
+    (entry) => entry.item.metadata.name
+  );
+}
 const selectedThemes = computed(() => {
   return (
     themes.value?.filter((theme) =>
@@ -260,15 +284,23 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
   </div>
 
   <VActionBar
-    :open="selectedThemeNames.length > 0"
+    :open="canManageThemes && selectedThemeNames.length > 0"
     :count="selectedThemeNames.length"
+    :all-selected="allThemesSelected"
     :hide-on-modal="false"
     teleport-to='.modal-content[data-state="open"]'
+    @toggle-select-all="handleToggleSelectAll"
     @close="selectedThemeNames = []"
   >
     <VDropdown placement="top">
       <VButton color="danger" variant="soft">
-        {{ $t("core.common.buttons.uninstall") }}
+        <template #icon>
+          <IconDeleteBin />
+        </template>
+        <span class="inline-flex items-center gap-1">
+          {{ $t("core.common.buttons.uninstall") }}
+          <IconArrowUpLine class="size-3.5 opacity-70" aria-hidden="true" />
+        </span>
       </VButton>
       <template #popper>
         <VDropdownItem type="danger" @click="handleUninstallInBatch(false)">

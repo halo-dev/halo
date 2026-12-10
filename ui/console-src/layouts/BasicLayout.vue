@@ -159,6 +159,27 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
   min-height: 100vh;
 }
 
+:root:has(.layout) {
+  @media (min-width: theme("screens.md")) {
+    --ui-action-bar-offset-left: 15rem;
+  }
+}
+
+body:has(> .action-bar:not(.action-bar--contained)) {
+  .main-content .v-page:not(.v-page--fill) > .v-page__content {
+    padding-bottom: 7.5rem;
+
+    @media (min-width: theme("screens.md")) {
+      padding-bottom: 3rem;
+    }
+  }
+
+  .main-content > .main-content__footer {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 .sidebar {
   position: fixed;
   z-index: 1;
@@ -273,6 +294,11 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
     padding: 1rem;
     text-align: center;
     font-size: 0.875rem;
+    transition: opacity 150ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
   .main-content__footer-text {

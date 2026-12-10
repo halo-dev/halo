@@ -20,7 +20,7 @@ import {
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useRouteQuery } from "@vueuse/router";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import TagEditingModal from "./components/TagEditingModal.vue";
 import TagListItem from "./components/TagListItem.vue";
@@ -104,6 +104,30 @@ const handleDeleteTagInBatch = () => {
     selectedTagNames.value = [];
   });
 };
+
+const allTagsSelected = computed(
+  () =>
+    Boolean(tags.value?.length) &&
+    selectedTagNames.value.length >= (tags.value?.length || 0)
+);
+
+watch(
+  () => tags.value,
+  (items) => {
+    if (!items || !selectedTagNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.metadata.name));
+    const next = selectedTagNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedTagNames.value.length) {
+      selectedTagNames.value = next;
+    }
+  }
+);
 
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
@@ -306,18 +330,17 @@ onMounted(async () => {
   </VPageShell>
 
   <VActionBar
-    :open="selectedTagNames.length > 0"
+    :open="canManageTags && selectedTagNames.length > 0"
     :count="selectedTagNames.length"
+    :all-selected="allTagsSelected"
+    @toggle-select-all="handleSelectAllChange(!allTagsSelected)"
     @close="selectedTagNames = []"
   >
-    <VButton
-      color="danger"
-      :label="$t('core.common.buttons.delete')"
-      @click="handleDeleteTagInBatch"
-    >
+    <VButton color="danger" variant="soft" @click="handleDeleteTagInBatch">
       <template #icon>
         <IconDeleteBin />
       </template>
+      {{ $t("core.common.buttons.delete") }}
     </VButton>
   </VActionBar>
 </template>

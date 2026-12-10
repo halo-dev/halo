@@ -198,11 +198,10 @@ describe("TagList filters", () => {
       .setValue(true);
     await flushPromises();
 
-    expect(
-      document.querySelector(
-        '.action-bar [role="toolbar"] button[aria-label="Delete"]'
-      )
-    ).not.toBeNull();
+    const toolbarButtons = Array.from(
+      document.querySelectorAll('.action-bar [role="toolbar"] button')
+    ).map((button) => button.textContent?.trim());
+    expect(toolbarButtons).toContain("Delete");
     expect(
       wrapper.find("[data-list-toolbar] [data-search-input]").exists()
     ).toBe(true);

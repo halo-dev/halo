@@ -4,6 +4,7 @@ import { coreApiClient } from "@halo-dev/api-client";
 import {
   IconArrowLeft,
   IconArrowRight,
+  IconArrowUpLine,
   IconDatabase2Line,
   IconDeleteBin,
   IconExchange,
@@ -121,6 +122,19 @@ const canManageAttachments = computed(() =>
   utils.permission.has(["system:attachments:manage"])
 );
 
+const allAttachmentsSelected = computed(() => {
+  const items = attachments.value;
+  if (!items?.length) {
+    return false;
+  }
+
+  return items.every((attachment) =>
+    selectedAttachmentNames.value.has(attachment.metadata.name)
+  );
+});
+
+const moving = ref(false);
+
 const hasActiveFilters = computed(
   () =>
     !!selectedPolicy.value ||
@@ -139,6 +153,11 @@ function resetAllFilters() {
 }
 
 const handleMove = async (group: Group) => {
+  if (moving.value) {
+    return;
+  }
+
+  moving.value = true;
   try {
     const promises = Array.from(selectedAttachmentNames.value).map((name) => {
       return coreApiClient.storage.attachment.patchAttachment({
@@ -160,6 +179,7 @@ const handleMove = async (group: Group) => {
   } catch (e) {
     console.error(e);
   } finally {
+    moving.value = false;
     handleFetchAttachments();
   }
 };
@@ -518,15 +538,21 @@ watch(
   </VPageShell>
 
   <VActionBar
-    :open="selectedAttachmentNames.size > 0"
+    :open="canManageAttachments && selectedAttachmentNames.size > 0"
     :count="selectedAttachmentNames.size"
+    :all-selected="allAttachmentsSelected"
+    @toggle-select-all="handleCheckAll(!allAttachmentsSelected)"
     @close="selectedAttachmentNames.clear()"
   >
     <VDropdown v-if="groups?.length" placement="top">
-      <VButton :label="$t('core.attachment.operations.move.button')">
+      <VButton variant="ghost" :loading="moving">
         <template #icon>
           <IconExchange />
         </template>
+        <span class="inline-flex items-center gap-1">
+          {{ $t("core.attachment.operations.move.button") }}
+          <IconArrowUpLine class="size-3.5 opacity-70" aria-hidden="true" />
+        </span>
       </VButton>
       <template #popper>
         <VDropdownItem
@@ -540,12 +566,14 @@ watch(
     </VDropdown>
     <VButton
       color="danger"
-      :label="$t('core.common.buttons.delete')"
+      :variant="groups?.length ? 'ghost' : 'soft'"
+      :disabled="moving"
       @click="handleDeleteInBatch"
     >
       <template #icon>
         <IconDeleteBin />
       </template>
+      {{ $t("core.common.buttons.delete") }}
     </VButton>
   </VActionBar>
 </template>

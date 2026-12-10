@@ -169,6 +169,32 @@ function refreshList() {
 // Selection
 const selectedCommentNames = ref<string[]>([]);
 
+const allCommentsSelected = computed(
+  () =>
+    Boolean(comments.value?.items.length) &&
+    selectedCommentNames.value.length >= (comments.value?.items.length || 0)
+);
+
+watch(
+  () => comments.value?.items,
+  (items) => {
+    if (!items || !selectedCommentNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(
+      items.map((item) => item.comment.metadata.name)
+    );
+    const next = selectedCommentNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedCommentNames.value.length) {
+      selectedCommentNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedCommentNames.value =
@@ -414,28 +440,23 @@ const handleApproveInBatch = async () => {
   </VPageShell>
 
   <VActionBar
-    :open="selectedCommentNames.length > 0"
+    :open="canManageComments && selectedCommentNames.length > 0"
     :count="selectedCommentNames.length"
+    :all-selected="allCommentsSelected"
+    @toggle-select-all="handleSelectAllChange(!allCommentsSelected)"
     @close="selectedCommentNames = []"
   >
-    <VButton
-      color="primary"
-      variant="solid"
-      :label="$t('core.comment.operations.approve_comment_in_batch.button')"
-      @click="handleApproveInBatch"
-    >
+    <VButton color="primary" variant="soft" @click="handleApproveInBatch">
       <template #icon>
         <IconCheck />
       </template>
+      {{ $t("core.comment.operations.approve_comment_in_batch.button") }}
     </VButton>
-    <VButton
-      color="danger"
-      :label="$t('core.common.buttons.delete')"
-      @click="handleDeleteInBatch"
-    >
+    <VButton color="danger" variant="ghost" @click="handleDeleteInBatch">
       <template #icon>
         <IconDeleteBin />
       </template>
+      {{ $t("core.common.buttons.delete") }}
     </VButton>
   </VActionBar>
 </template>

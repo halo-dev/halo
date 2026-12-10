@@ -78,6 +78,30 @@ const checkSelection = (singlePage: SinglePage) => {
   return selectedPageNames.value.includes(singlePage.metadata.name);
 };
 
+const allPagesSelected = computed(
+  () =>
+    Boolean(singlePages.value?.length) &&
+    selectedPageNames.value.length >= (singlePages.value?.length || 0)
+);
+
+watch(
+  () => singlePages.value,
+  (items) => {
+    if (!items || !selectedPageNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.page.metadata.name));
+    const next = selectedPageNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedPageNames.value.length) {
+      selectedPageNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedPageNames.value =
@@ -383,28 +407,27 @@ watch(
   </VPageShell>
 
   <VActionBar
-    :open="selectedPageNames.length > 0"
+    :open="canManageSinglePages && selectedPageNames.length > 0"
     :count="selectedPageNames.length"
+    :all-selected="allPagesSelected"
+    @toggle-select-all="handleSelectAllChange(!allPagesSelected)"
     @close="selectedPageNames = []"
   >
-    <VButton
-      color="primary"
-      variant="solid"
-      :label="$t('core.common.buttons.restore')"
-      @click="handleRecoveryInBatch"
-    >
+    <VButton color="primary" variant="soft" @click="handleRecoveryInBatch">
       <template #icon>
         <IconHistoryLine />
       </template>
+      {{ $t("core.common.buttons.restore") }}
     </VButton>
     <VButton
       color="danger"
-      :label="$t('core.common.buttons.delete_permanently')"
+      variant="ghost"
       @click="handleDeletePermanentlyInBatch"
     >
       <template #icon>
         <IconDeleteBin />
       </template>
+      {{ $t("core.common.buttons.delete_permanently") }}
     </VButton>
   </VActionBar>
 </template>

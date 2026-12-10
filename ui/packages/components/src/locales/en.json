@@ -1,9 +1,11 @@
 {
   "action_bar.actions": "Actions for selected items",
   "action_bar.clear": "Clear selection",
+  "action_bar.deselect_all": "Deselect all",
   "action_bar.generic_actions": "Actions",
-  "action_bar.item_selected": "item selected",
-  "action_bar.items_selected": "items selected",
+  "action_bar.item_selected": "selected",
+  "action_bar.items_selected": "selected",
+  "action_bar.select_all": "Select all",
   "common.close": "Close",
   "common.confirm": "Confirm",
   "common.cancel": "Cancel",

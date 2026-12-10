@@ -3,8 +3,10 @@ import { VActionBar } from ".";
 import {
   IconClose,
   IconDeleteBin,
+  IconListSettings,
   IconSave,
   IconSendPlaneFill,
+  IconStopCircle,
 } from "../../icons/icons";
 import { VButton } from "../button";
 
@@ -16,8 +18,10 @@ const meta: Meta<typeof VActionBar> = {
     components: {
       IconClose,
       IconDeleteBin,
+      IconListSettings,
       IconSave,
       IconSendPlaneFill,
+      IconStopCircle,
       VActionBar,
       VButton,
     },
@@ -27,19 +31,24 @@ const meta: Meta<typeof VActionBar> = {
     template: `
       <div class="max-w-2xl space-y-2 text-sm text-foreground-secondary">
         <p>Select rows in a list to reveal the floating action bar.</p>
-        <p>The bar stays centered in the content area and clears the selection when closed.</p>
+        <p>The bar stays centered in the content area and clears the selection when closed or when Escape is pressed.</p>
       </div>
       <VActionBar v-bind="args">
-        <VButton
-          label="Publish"
-          color="primary"
-          variant="solid"
-          shape="circle"
-        >
+        <VButton color="primary" variant="soft">
           <template #icon><IconSendPlaneFill /></template>
+          Publish
         </VButton>
-        <VButton label="Delete" color="danger" variant="soft" shape="circle">
+        <VButton variant="ghost">
+          <template #icon><IconStopCircle /></template>
+          Unpublish
+        </VButton>
+        <VButton variant="ghost">
+          <template #icon><IconListSettings /></template>
+          Settings
+        </VButton>
+        <VButton color="danger" variant="ghost">
           <template #icon><IconDeleteBin /></template>
+          Delete
         </VButton>
       </VActionBar>
     `,
@@ -47,6 +56,7 @@ const meta: Meta<typeof VActionBar> = {
   args: {
     open: true,
     count: 3,
+    allSelected: false,
   },
 };
 
@@ -59,6 +69,7 @@ export const CustomSummary: Story = {
   args: {
     open: true,
     count: undefined,
+    allSelected: undefined,
     ariaLabel: "Form actions",
   },
   render: (args) => ({
@@ -74,11 +85,13 @@ export const CustomSummary: Story = {
     template: `
       <VActionBar v-bind="args">
         <template #summary>Unsaved changes</template>
-        <VButton label="Save" color="primary" variant="solid" shape="circle">
+        <VButton color="primary" variant="soft">
           <template #icon><IconSave /></template>
+          Save
         </VButton>
-        <VButton label="Discard" color="warning" variant="ghost" shape="circle">
+        <VButton color="danger" variant="ghost">
           <template #icon><IconClose /></template>
+          Discard
         </VButton>
       </VActionBar>
     `,
