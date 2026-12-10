@@ -84,14 +84,14 @@ function parseTokens(
   }
   if (!isRecord(value)) {
     return fail(
-      /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.tokens_invalid"
+      /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.tokens_invalid"
     );
   }
 
   for (const group of Object.keys(value)) {
     if (!TOKEN_MODES.includes(group as (typeof TOKEN_MODES)[number])) {
       return fail(
-        /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.unknown_field",
+        /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.unknown_field",
         {
           field: `tokens.${group}`,
         }
@@ -106,19 +106,19 @@ function parseTokens(
     }
     if (!isRecord(group)) {
       return fail(
-        /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.token_group_invalid"
+        /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.token_group_invalid"
       );
     }
     for (const [name, tokenValue] of Object.entries(group)) {
       if (!isTokenName(name)) {
         return fail(
-          /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.token_name_invalid",
+          /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.token_name_invalid",
           { name }
         );
       }
       if (typeof tokenValue !== "string" || !isSafeToken(name, tokenValue)) {
         return fail(
-          /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.token_value_invalid",
+          /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.token_value_invalid",
           { name }
         );
       }
@@ -128,12 +128,12 @@ function parseTokens(
 
   if (appearance === "light" && Object.keys(tokens.dark).length > 0) {
     return fail(
-      /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.appearance_light_mismatch"
+      /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.appearance_light_mismatch"
     );
   }
   if (appearance === "dark" && Object.keys(tokens.light).length > 0) {
     return fail(
-      /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.appearance_dark_mismatch"
+      /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.appearance_dark_mismatch"
     );
   }
 
@@ -160,7 +160,7 @@ function parseSource(text: string): UIThemeSourceParseResult<unknown> {
     return { ok: true, data: JSON.parse(text) };
   } catch (error) {
     return fail(
-      /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.syntax",
+      /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.syntax",
       {
         detail: error instanceof Error ? error.message : String(error),
       }
@@ -207,13 +207,13 @@ export function parseUIThemeSource(
 
   if (!isRecord(raw)) {
     return fail(
-      /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.root"
+      /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.root"
     );
   }
   for (const field of Object.keys(raw)) {
     if (!THEME_FIELDS.has(field)) {
       return fail(
-        /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.unknown_field",
+        /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.unknown_field",
         {
           field,
         }
@@ -228,7 +228,7 @@ export function parseUIThemeSource(
       (name.length > 0 && !isValidThemeName(name))
     ) {
       return fail(
-        /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.name_invalid"
+        /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.name_invalid"
       );
     }
   }
@@ -236,7 +236,7 @@ export function parseUIThemeSource(
   const rawDisplayName = raw.displayName;
   if (rawDisplayName !== undefined && typeof rawDisplayName !== "string") {
     return fail(
-      /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.display_name_invalid"
+      /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.display_name_invalid"
     );
   }
   const displayName =
@@ -246,21 +246,21 @@ export function parseUIThemeSource(
     (!options.draft && displayName.length === 0)
   ) {
     return fail(
-      /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.display_name_invalid"
+      /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.display_name_invalid"
     );
   }
 
   const appearance = raw.appearance ?? "both";
   if (!["light", "dark", "both"].includes(appearance as string)) {
     return fail(
-      /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.appearance_invalid"
+      /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.appearance_invalid"
     );
   }
 
   const userSelectable = raw.userSelectable ?? true;
   if (typeof userSelectable !== "boolean") {
     return fail(
-      /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.user_selectable_invalid"
+      /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.user_selectable_invalid"
     );
   }
 
@@ -293,13 +293,13 @@ export function parseUIThemeOverrideSource(
 
   if (!isRecord(raw)) {
     return fail(
-      /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.root"
+      /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.root"
     );
   }
   for (const field of Object.keys(raw)) {
     if (!OVERRIDE_FIELDS.has(field)) {
       return fail(
-        /* @x18n-key */ "core.setting.ui_theme.editor.yaml.errors.unknown_field",
+        /* @x18n-key */ "core.setting.ui_theme.editor.source.errors.unknown_field",
         {
           field,
         }

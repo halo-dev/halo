@@ -1,12 +1,16 @@
 import {
   ucApiClient,
   type Surface,
+  type SurfacePreference,
   type UIThemeBootstrap,
   type UIThemeDescriptor,
+  type UIThemePreference,
   type UIThemeSettings,
 } from "@halo-dev/api-client";
+import { Toast } from "@halo-dev/components";
 import { defineStore } from "pinia";
 import { computed, ref, shallowRef, toRaw } from "vue";
+import { i18n } from "@/locales";
 import {
   applyThemeTokens,
   DEFAULT_UI_THEME,
@@ -34,15 +38,15 @@ function prefersDark() {
   );
 }
 
-function cloneSettings(settings: UIThemeSettings): UIThemeSettings {
+function cloneSettings(settings: UIThemePreference): UIThemePreference {
   return JSON.parse(JSON.stringify(toRaw(settings)));
 }
 
-function normalizeSettings(value: unknown): UIThemeSettings {
+function normalizeSettings(value: unknown): UIThemePreference {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return {};
   }
-  return { ...(value as UIThemeSettings) };
+  return { ...(value as UIThemePreference) };
 }
 
 function fallbackBootstrap(surface: UISurface): UIThemeBootstrap {
@@ -64,6 +68,7 @@ function fallbackBootstrap(surface: UISurface): UIThemeBootstrap {
       console: { ...fallbackSurface },
       uc: { ...fallbackSurface },
     },
+    preference: {},
     tokens: { light: {}, dark: {} },
     themes: [],
   };
@@ -72,12 +77,14 @@ function fallbackBootstrap(surface: UISurface): UIThemeBootstrap {
 export const useThemeStore = defineStore("theme", () => {
   const bootstrap = shallowRef<UIThemeBootstrap>();
   const surface = ref<UISurface>("console");
-  const preference = ref<UIThemeSettings>({});
+  const preference = ref<UIThemePreference>({});
   const systemDark = ref(prefersDark());
   const resolvedAppearance = ref<Appearance>(prefersDark() ? "dark" : "light");
   const activeThemeName = ref(DEFAULT_UI_THEME);
   const initialized = ref(false);
   const isSaving = ref(false);
+  const themes = ref<UIThemeDescriptor[]>([]);
+  const themesLoaded = ref(false);
   const preview = ref<{
     tokens: Record<string, string>;
     appearance: Appearance;
@@ -85,12 +92,10 @@ export const useThemeStore = defineStore("theme", () => {
   }>();
 
   let mediaQuery: MediaQueryList | undefined;
-  let persistTimer: ReturnType<typeof setTimeout> | undefined;
   let saveQueue: Promise<unknown> = Promise.resolve();
+  let pendingSaves = 0;
+  let preferenceRevision = 0;
 
-  const themes = computed<UIThemeDescriptor[]>(
-    () => bootstrap.value?.themes ?? []
-  );
   const selectableThemes = computed(() =>
     themes.value.filter((theme) => theme.userSelectable !== false)
   );
@@ -103,14 +108,14 @@ export const useThemeStore = defineStore("theme", () => {
   const configSurface = computed<Surface>(
     () => getSurfaceSettings(config.value, surface.value) ?? {}
   );
-  const preferenceSurface = computed<Surface | undefined>(() =>
+  const preferenceSurface = computed<SurfacePreference | undefined>(() =>
     getSurfaceSettings(preference.value, surface.value)
   );
-  const allowUserAppearance = computed(
-    () => configSurface.value.allowUserAppearance !== false
+  const allowUserAppearance = computed(() =>
+    bootstrap.value ? bootstrap.value.allowUserAppearance !== false : false
   );
-  const allowUserTheme = computed(
-    () => configSurface.value.allowUserTheme !== false
+  const allowUserTheme = computed(() =>
+    bootstrap.value ? bootstrap.value.allowUserTheme !== false : false
   );
   const appearanceIsForced = computed(() => !allowUserAppearance.value);
   const appearanceMode = computed<AppearanceMode>(() => {
@@ -123,12 +128,28 @@ export const useThemeStore = defineStore("theme", () => {
   const darkTheme = computed(() => resolveSurfaceTheme("darkTheme"));
   const isDark = computed(() => resolvedAppearance.value === "dark");
   const activeTheme = computed(() => activeThemeName.value);
-  const hasPreference = computed(
-    () => Object.keys(preferenceSurface.value ?? {}).length > 0
-  );
+  const hasPreference = computed(() => {
+    const values = preferenceSurface.value;
+    if (!values) {
+      return false;
+    }
+    if (allowUserAppearance.value && values.appearance) {
+      return true;
+    }
+    return (
+      allowUserTheme.value && Boolean(values.lightTheme || values.darkTheme)
+    );
+  });
 
   function resolveSurfaceTheme(kind: "lightTheme" | "darkTheme") {
     const appearance = kind === "darkTheme" ? "dark" : "light";
+    if (themes.value.length === 0) {
+      return (
+        (kind === "darkTheme"
+          ? bootstrap.value?.darkTheme
+          : bootstrap.value?.lightTheme) || DEFAULT_UI_THEME
+      );
+    }
     if (allowUserTheme.value) {
       const preferred = preferenceSurface.value?.[kind];
       if (preferred && findTheme(themes.value, preferred, true, appearance)) {
@@ -193,9 +214,16 @@ export const useThemeStore = defineStore("theme", () => {
     document
       .querySelector('meta[name="color-scheme"]')
       ?.setAttribute("content", appearance);
+    const computedBackground = document.body
+      ? getComputedStyle(document.body).backgroundColor
+      : "";
     const themeColor =
-      tokens["--ui-color-background"] ||
-      getComputedStyle(root).getPropertyValue("--ui-color-background").trim();
+      computedBackground && computedBackground !== "rgba(0, 0, 0, 0)" // design-token-allow
+        ? computedBackground
+        : tokens["--ui-color-background"] &&
+            !tokens["--ui-color-background"].includes("var(")
+          ? tokens["--ui-color-background"]
+          : "";
     if (themeColor) {
       document
         .querySelector('meta[name="theme-color"]')
@@ -214,6 +242,8 @@ export const useThemeStore = defineStore("theme", () => {
         ? data.surface
         : "console");
     bootstrap.value = data;
+    themes.value = data.themes ?? [];
+    themesLoaded.value = themes.value.length > 0;
     preference.value = cloneSettings(data.preference ?? {});
     resolveAndApply();
   }
@@ -229,9 +259,14 @@ export const useThemeStore = defineStore("theme", () => {
       applyBootstrap(injected, platform);
     } else {
       try {
-        const { data } = await ucApiClient.uiTheme.getUIThemeBootstrap({
-          surface: platform,
-        });
+        const { data } = await ucApiClient.ui.theme.getUIThemeBootstrap(
+          {
+            surface: platform,
+          },
+          {
+            mute: true,
+          }
+        );
         applyBootstrap(data, platform);
       } catch (error) {
         console.warn("Failed to load UI theme bootstrap.", error);
@@ -244,13 +279,32 @@ export const useThemeStore = defineStore("theme", () => {
   }
 
   async function refresh() {
-    const { data } = await ucApiClient.uiTheme.getUIThemeBootstrap({
+    const { data } = await ucApiClient.ui.theme.getUIThemeBootstrap({
       surface: surface.value,
     });
     applyBootstrap(data, surface.value);
   }
 
-  function updateSurfacePreference(patch: Partial<Surface>) {
+  async function loadThemes() {
+    if (!allowUserTheme.value || themesLoaded.value) {
+      return;
+    }
+    const { data } = await ucApiClient.ui.theme.getUIThemeBootstrap(
+      {
+        surface: surface.value,
+        includeThemes: true,
+      },
+      {
+        mute: true,
+      }
+    );
+    themes.value = data.themes ?? [];
+    themesLoaded.value = true;
+  }
+
+  function updateSurfacePreference(patch: Partial<SurfacePreference>) {
+    const previous = cloneSettings(preference.value);
+    const revision = ++preferenceRevision;
     preference.value = {
       ...preference.value,
       [surface.value]: {
@@ -259,7 +313,7 @@ export const useThemeStore = defineStore("theme", () => {
       },
     };
     resolveAndApply();
-    schedulePersist();
+    void persist(previous, revision);
   }
 
   function setAppearance(value: AppearanceMode) {
@@ -283,15 +337,32 @@ export const useThemeStore = defineStore("theme", () => {
   }
 
   function resetPreference() {
-    if (!hasPreference.value) {
+    if (
+      !hasPreference.value ||
+      (!allowUserAppearance.value && !allowUserTheme.value)
+    ) {
       return;
     }
     clearPreview();
+    const previous = cloneSettings(preference.value);
+    const revision = ++preferenceRevision;
     const next = cloneSettings(preference.value);
-    delete next[surface.value];
+    const nextSurface = { ...preferenceSurface.value };
+    if (allowUserAppearance.value) {
+      delete nextSurface.appearance;
+    }
+    if (allowUserTheme.value) {
+      delete nextSurface.lightTheme;
+      delete nextSurface.darkTheme;
+    }
+    if (Object.keys(nextSurface).length > 0) {
+      next[surface.value] = nextSurface;
+    } else {
+      delete next[surface.value];
+    }
     preference.value = next;
     resolveAndApply();
-    schedulePersist();
+    void persist(previous, revision);
   }
 
   function previewTheme(options: {
@@ -306,6 +377,24 @@ export const useThemeStore = defineStore("theme", () => {
     resolveAndApply();
   }
 
+  function appearanceTokens(appearance: Appearance) {
+    return bootstrap.value?.tokens?.[appearance] ?? {};
+  }
+
+  function applyConfig(config: UIThemeSettings) {
+    if (!bootstrap.value) {
+      return;
+    }
+    const configSurface = getSurfaceSettings(config, surface.value) ?? {};
+    bootstrap.value = {
+      ...bootstrap.value,
+      config,
+      allowUserAppearance: configSurface.allowUserAppearance !== false,
+      allowUserTheme: configSurface.allowUserTheme !== false,
+    };
+    resolveAndApply();
+  }
+
   function clearPreview() {
     if (!preview.value) {
       return;
@@ -314,25 +403,16 @@ export const useThemeStore = defineStore("theme", () => {
     resolveAndApply();
   }
 
-  function schedulePersist() {
-    if (persistTimer) {
-      clearTimeout(persistTimer);
-    }
-    persistTimer = setTimeout(() => {
-      persistTimer = undefined;
-      void persist();
-    }, 250);
-  }
-
-  function persist() {
+  function persist(previous: UIThemePreference, revision: number) {
     const currentSurface = surface.value;
     const currentSurfaceSettings = cloneSettings(preference.value)[
       currentSurface
     ];
-    saveQueue = saveQueue
+    pendingSaves += 1;
+    isSaving.value = true;
+    const task = saveQueue
       .catch(() => undefined)
       .then(async () => {
-        isSaving.value = true;
         try {
           const { data } = await ucApiClient.user.preference.getMyPreference({
             group: "ui",
@@ -352,10 +432,17 @@ export const useThemeStore = defineStore("theme", () => {
           });
         } catch (error) {
           console.warn("Failed to save UI theme preference.", error);
-        } finally {
-          isSaving.value = false;
+          if (preferenceRevision === revision) {
+            preference.value = previous;
+            resolveAndApply();
+          }
+          Toast.error(i18n.global.t("core.common.toast.save_failed_and_retry"));
         }
       });
+    saveQueue = task.finally(() => {
+      pendingSaves -= 1;
+      isSaving.value = pendingSaves > 0;
+    });
     return saveQueue;
   }
 
@@ -368,6 +455,7 @@ export const useThemeStore = defineStore("theme", () => {
     appearanceIsForced,
     isDark,
     themes,
+    themesLoaded,
     selectableThemes,
     selectableThemesFor,
     allowUserAppearance,
@@ -380,12 +468,15 @@ export const useThemeStore = defineStore("theme", () => {
     lightTheme,
     darkTheme,
     activeTheme,
+    applyConfig,
     initialize,
     refresh,
+    loadThemes,
     setAppearance,
     setAppearanceTheme,
     resetPreference,
     previewTheme,
+    appearanceTokens,
     clearPreview,
   };
 });

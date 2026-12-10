@@ -94,7 +94,7 @@ describe("ui theme source", () => {
     expect(parseUIThemeSource(source)).toMatchObject({
       ok: false,
       messageKey:
-        "core.setting.ui_theme.editor.yaml.errors.display_name_invalid",
+        "core.setting.ui_theme.editor.source.errors.display_name_invalid",
     });
   });
 
@@ -114,7 +114,7 @@ describe("ui theme source", () => {
     expect(result).toMatchObject({
       ok: false,
       messageKey:
-        "core.setting.ui_theme.editor.yaml.errors.appearance_light_mismatch",
+        "core.setting.ui_theme.editor.source.errors.appearance_light_mismatch",
     });
   });
 
@@ -128,7 +128,7 @@ describe("ui theme source", () => {
       )
     ).toMatchObject({
       ok: false,
-      messageKey: "core.setting.ui_theme.editor.yaml.errors.unknown_field",
+      messageKey: "core.setting.ui_theme.editor.source.errors.unknown_field",
     });
 
     expect(
@@ -145,7 +145,7 @@ describe("ui theme source", () => {
     ).toMatchObject({
       ok: false,
       messageKey:
-        "core.setting.ui_theme.editor.yaml.errors.token_value_invalid",
+        "core.setting.ui_theme.editor.source.errors.token_value_invalid",
     });
   });
 
@@ -183,7 +183,7 @@ describe("ui theme source", () => {
       )
     ).toMatchObject({
       ok: false,
-      messageKey: "core.setting.ui_theme.editor.yaml.errors.unknown_field",
+      messageKey: "core.setting.ui_theme.editor.source.errors.unknown_field",
     });
   });
 
@@ -202,7 +202,7 @@ describe("ui theme source", () => {
     ).toMatchObject({
       ok: false,
       messageKey:
-        "core.setting.ui_theme.editor.yaml.errors.appearance_light_mismatch",
+        "core.setting.ui_theme.editor.source.errors.appearance_light_mismatch",
     });
   });
 

@@ -15382,6 +15382,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "Whether to include the selectable theme descriptors.",
+            "in": "query",
+            "name": "includeThemes",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -24753,6 +24761,21 @@
           }
         }
       },
+      "SurfacePreference": {
+        "type": "object",
+        "description": "The per-surface values a user may persist.",
+        "properties": {
+          "appearance": {
+            "type": "string"
+          },
+          "darkTheme": {
+            "type": "string"
+          },
+          "lightTheme": {
+            "type": "string"
+          }
+        }
+      },
       "Tag": {
         "type": "object",
         "description": "Tag extension for grouping posts by free-form labels.",
@@ -25403,7 +25426,7 @@
             "type": "string"
           },
           "preference": {
-            "$ref": "#/components/schemas/UIThemeSettings"
+            "$ref": "#/components/schemas/UIThemePreference"
           },
           "surface": {
             "type": "string"
@@ -25619,6 +25642,18 @@
           "tokens"
         ]
       },
+      "UIThemePreference": {
+        "type": "object",
+        "description": "The user preference stored in the `ui` group, without administrator-only fields.",
+        "properties": {
+          "console": {
+            "$ref": "#/components/schemas/SurfacePreference"
+          },
+          "uc": {
+            "$ref": "#/components/schemas/SurfacePreference"
+          }
+        }
+      },
       "UIThemeSettings": {
         "type": "object",
         "properties": {
@@ -25646,7 +25681,9 @@
             "$ref": "#/components/schemas/Author"
           },
           "displayName": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
           },
           "formatVersion": {
             "type": "integer",

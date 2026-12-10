@@ -40,8 +40,8 @@ function setupAppComponents(options?: SetupComponentsOptions) {
 await initApp();
 
 async function initApp() {
-  await themeStore.initialize("uc");
   try {
+    await themeStore.initialize("uc");
     setupCoreModules({ app, router, platform: "uc", modules });
 
     await setLanguage();

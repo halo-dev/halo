@@ -2,7 +2,6 @@ package run.halo.app.core.extension;
 
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.LinkedHashMap;
@@ -35,7 +34,7 @@ public class UITheme extends AbstractExtension {
     @Data
     public static class UIThemeSpec {
 
-        @Schema(requiredMode = REQUIRED)
+        @Schema(requiredMode = REQUIRED, minLength = 1, maxLength = 100)
         private String displayName;
 
         private Author author;
@@ -70,7 +69,6 @@ public class UITheme extends AbstractExtension {
 
         private final String value;
 
-        @JsonCreator
         Appearance(String value) {
             this.value = value;
         }

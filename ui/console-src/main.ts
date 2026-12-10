@@ -40,8 +40,8 @@ function setupAppComponents(options?: SetupComponentsOptions) {
 await initApp();
 
 async function initApp() {
-  await themeStore.initialize("console");
   try {
+    await themeStore.initialize("console");
     setupCoreModules({ app, router, platform: "console", modules });
 
     await setLanguage();

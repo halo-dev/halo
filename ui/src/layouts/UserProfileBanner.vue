@@ -189,10 +189,19 @@ const actions = computed(() => {
     </div>
 
     <div class="user-profile__actions">
-      <VDropdown
-        v-if="showAppearanceSwitcher || showThemeSettings"
-        placement="top-end"
+      <VButton
+        v-if="!showAppearanceSwitcher && showThemeSettings"
+        :label="t('core.sidebar.operations.theme.settings')"
+        variant="ghost"
+        shape="circle"
+        size="sm"
+        @click="themeSettingsVisible = true"
       >
+        <template #icon>
+          <component :is="appearanceIcon" />
+        </template>
+      </VButton>
+      <VDropdown v-else-if="showAppearanceSwitcher" placement="top-end">
         <VButton
           :label="t('core.sidebar.operations.appearance.tooltip')"
           variant="ghost"

@@ -1,5 +1,6 @@
 import type {
   Surface,
+  SurfacePreference,
   UIThemeBootstrap,
   UIThemeDescriptor,
 } from "@halo-dev/api-client";
@@ -23,8 +24,10 @@ const apiMocks = vi.hoisted(() => ({
 
 vi.mock("@halo-dev/api-client", () => ({
   ucApiClient: {
-    uiTheme: {
-      getUIThemeBootstrap: apiMocks.getUIThemeBootstrap,
+    ui: {
+      theme: {
+        getUIThemeBootstrap: apiMocks.getUIThemeBootstrap,
+      },
     },
     user: {
       preference: {
@@ -48,6 +51,17 @@ function surface(overrides: Partial<Surface> = {}): Surface {
     darkTheme: "catppuccin",
     allowUserAppearance: true,
     allowUserTheme: true,
+    ...overrides,
+  };
+}
+
+function preferenceSurface(
+  overrides: Partial<SurfacePreference> = {}
+): SurfacePreference {
+  return {
+    appearance: "auto",
+    lightTheme: "default",
+    darkTheme: "catppuccin",
     ...overrides,
   };
 }
@@ -156,11 +170,48 @@ describe("useThemeStore", () => {
     const store = useThemeStore();
     await store.initialize("uc");
 
-    expect(apiMocks.getUIThemeBootstrap).toHaveBeenCalledWith({
-      surface: "uc",
-    });
+    expect(apiMocks.getUIThemeBootstrap).toHaveBeenCalledWith(
+      {
+        surface: "uc",
+      },
+      {
+        mute: true,
+      }
+    );
     expect(store.surface).toBe("uc");
     expect(document.documentElement.dataset.themePreset).toBe("default");
+  });
+
+  it("loads the selectable themes on demand", async () => {
+    const store = await initialize(bootstrap({ themes: [] }));
+    const themes = [
+      descriptor("default", { builtin: true }),
+      descriptor("catppuccin", { builtin: true }),
+      descriptor("private", { userSelectable: false }),
+    ];
+    apiMocks.getUIThemeBootstrap.mockResolvedValue({
+      data: bootstrap({ themes }),
+    });
+
+    expect(store.lightTheme).toBe("default");
+    expect(store.themes).toHaveLength(0);
+
+    await store.loadThemes();
+
+    expect(apiMocks.getUIThemeBootstrap).toHaveBeenCalledWith(
+      {
+        surface: "console",
+        includeThemes: true,
+      },
+      {
+        mute: true,
+      }
+    );
+    expect(store.themes).toHaveLength(3);
+    expect(store.selectableThemes.map((theme) => theme.name)).toEqual([
+      "default",
+      "catppuccin",
+    ]);
   });
 
   it("resolves the light and dark theme from the system appearance", async () => {
@@ -203,7 +254,7 @@ describe("useThemeStore", () => {
           uc: surface(),
         },
         preference: {
-          console: surface({
+          console: preferenceSurface({
             appearance: "light",
             lightTheme: "default",
             darkTheme: "catppuccin",
@@ -236,7 +287,7 @@ describe("useThemeStore", () => {
           uc: surface(),
         },
         preference: {
-          console: surface({
+          console: preferenceSurface({
             appearance: "dark",
             lightTheme: "catppuccin",
             darkTheme: "catppuccin",
@@ -255,6 +306,23 @@ describe("useThemeStore", () => {
     expect(store.darkTheme).toBe("default");
   });
 
+  it("honors the effective permissions returned by the server", async () => {
+    const store = await initialize(
+      bootstrap({
+        allowUserAppearance: false,
+        allowUserTheme: false,
+        config: {
+          console: surface(),
+          uc: surface(),
+        },
+      })
+    );
+
+    expect(store.allowUserAppearance).toBe(false);
+    expect(store.allowUserTheme).toBe(false);
+    expect(store.appearanceIsForced).toBe(true);
+  });
+
   it("ignores a preferred theme that users cannot select", async () => {
     const store = await initialize(
       bootstrap({
@@ -263,7 +331,7 @@ describe("useThemeStore", () => {
           uc: surface(),
         },
         preference: {
-          console: surface({ lightTheme: "private" }),
+          console: preferenceSurface({ lightTheme: "private" }),
         },
         themes: [
           descriptor("default", { builtin: true }),
@@ -313,7 +381,7 @@ describe("useThemeStore", () => {
           uc: surface(),
         },
         preference: {
-          console: surface({ lightTheme: "dark-only" }),
+          console: preferenceSurface({ lightTheme: "dark-only" }),
         },
         themes: [
           descriptor("default", { builtin: true }),
@@ -351,7 +419,7 @@ describe("useThemeStore", () => {
     const store = await initialize(
       bootstrap({
         preference: {
-          uc: surface({ darkTheme: "catppuccin" }),
+          uc: preferenceSurface({ darkTheme: "catppuccin" }),
         },
       })
     );
@@ -377,7 +445,7 @@ describe("useThemeStore", () => {
   it("preserves another surface stored on the server when saving", async () => {
     apiMocks.getMyPreference.mockResolvedValue({
       data: {
-        uc: surface({ darkTheme: "catppuccin" }),
+        uc: preferenceSurface({ darkTheme: "catppuccin" }),
       },
     });
     const store = await initialize();
@@ -391,7 +459,7 @@ describe("useThemeStore", () => {
     expect(apiMocks.updateMyPreference).toHaveBeenCalledWith({
       group: "ui",
       body: {
-        uc: surface({ darkTheme: "catppuccin" }),
+        uc: preferenceSurface({ darkTheme: "catppuccin" }),
         console: {
           lightTheme: "catppuccin",
         },
@@ -399,20 +467,33 @@ describe("useThemeStore", () => {
     });
   });
 
+  it("rolls back the local preference when saving fails", async () => {
+    apiMocks.updateMyPreference.mockRejectedValueOnce(new Error("save failed"));
+    const store = await initialize();
+
+    store.setAppearance("dark");
+    expect(store.appearanceMode).toBe("dark");
+
+    await flushPromises();
+
+    expect(store.appearanceMode).toBe("auto");
+    expect(store.isSaving).toBe(false);
+  });
+
   it("resets only the current surface preference", async () => {
     apiMocks.getMyPreference.mockResolvedValue({
       data: {
-        uc: surface({ darkTheme: "catppuccin" }),
+        uc: preferenceSurface({ darkTheme: "catppuccin" }),
       },
     });
     const store = await initialize(
       bootstrap({
         preference: {
-          console: surface({
+          console: preferenceSurface({
             appearance: "dark",
             lightTheme: "catppuccin",
           }),
-          uc: surface({ darkTheme: "catppuccin" }),
+          uc: preferenceSurface({ darkTheme: "catppuccin" }),
         },
       })
     );
@@ -429,7 +510,7 @@ describe("useThemeStore", () => {
     expect(apiMocks.updateMyPreference).toHaveBeenCalledWith({
       group: "ui",
       body: {
-        uc: surface({ darkTheme: "catppuccin" }),
+        uc: preferenceSurface({ darkTheme: "catppuccin" }),
       },
     });
   });

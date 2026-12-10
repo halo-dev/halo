@@ -31,10 +31,11 @@ export const UIThemeV1alpha1UcApiAxiosParamCreator = function (configuration?: C
         /**
          * Get the UI theme configuration and resolved tokens for a surface.
          * @param {string} [surface] UI surface, &#x60;console&#x60; or &#x60;uc&#x60;.
+         * @param {boolean} [includeThemes] Whether to include the selectable theme descriptors.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getUIThemeBootstrap: async (surface?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getUIThemeBootstrap: async (surface?: string, includeThemes?: boolean, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/apis/uc.api.halo.run/v1alpha1/ui-themes/bootstrap`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -57,6 +58,10 @@ export const UIThemeV1alpha1UcApiAxiosParamCreator = function (configuration?: C
 
             if (surface !== undefined) {
                 localVarQueryParameter['surface'] = surface;
+            }
+
+            if (includeThemes !== undefined) {
+                localVarQueryParameter['includeThemes'] = includeThemes;
             }
 
             localVarHeaderParameter['Accept'] = '*/*';
@@ -82,11 +87,12 @@ export const UIThemeV1alpha1UcApiFp = function(configuration?: Configuration) {
         /**
          * Get the UI theme configuration and resolved tokens for a surface.
          * @param {string} [surface] UI surface, &#x60;console&#x60; or &#x60;uc&#x60;.
+         * @param {boolean} [includeThemes] Whether to include the selectable theme descriptors.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getUIThemeBootstrap(surface?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UIThemeBootstrap>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getUIThemeBootstrap(surface, options);
+        async getUIThemeBootstrap(surface?: string, includeThemes?: boolean, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UIThemeBootstrap>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getUIThemeBootstrap(surface, includeThemes, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['UIThemeV1alpha1UcApi.getUIThemeBootstrap']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -107,7 +113,7 @@ export const UIThemeV1alpha1UcApiFactory = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         getUIThemeBootstrap(requestParameters: UIThemeV1alpha1UcApiGetUIThemeBootstrapRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UIThemeBootstrap> {
-            return localVarFp.getUIThemeBootstrap(requestParameters.surface, options).then((request) => request(axios, basePath));
+            return localVarFp.getUIThemeBootstrap(requestParameters.surface, requestParameters.includeThemes, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -120,6 +126,11 @@ export interface UIThemeV1alpha1UcApiGetUIThemeBootstrapRequest {
      * UI surface, &#x60;console&#x60; or &#x60;uc&#x60;.
      */
     readonly surface?: string
+
+    /**
+     * Whether to include the selectable theme descriptors.
+     */
+    readonly includeThemes?: boolean
 }
 
 /**
@@ -133,7 +144,7 @@ export class UIThemeV1alpha1UcApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public getUIThemeBootstrap(requestParameters: UIThemeV1alpha1UcApiGetUIThemeBootstrapRequest = {}, options?: RawAxiosRequestConfig) {
-        return UIThemeV1alpha1UcApiFp(this.configuration).getUIThemeBootstrap(requestParameters.surface, options).then((request) => request(this.axios, this.basePath));
+        return UIThemeV1alpha1UcApiFp(this.configuration).getUIThemeBootstrap(requestParameters.surface, requestParameters.includeThemes, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

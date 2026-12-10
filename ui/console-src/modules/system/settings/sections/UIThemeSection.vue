@@ -10,7 +10,7 @@ import {
   VSwitch,
 } from "@halo-dev/components";
 import { isEqual } from "es-toolkit";
-import { computed, onBeforeUnmount, reactive, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import RiComputerLine from "~icons/ri/computer-line";
@@ -78,15 +78,7 @@ const draft = reactive<Record<UISurface, SurfaceDraft>>({
   uc: { ...defaultSurface },
 });
 
-watch(
-  data,
-  (value) => {
-    const settings = (value ?? {}) as Record<string, unknown>;
-    draft.console = normalizeSurface(settings.console);
-    draft.uc = normalizeSurface(settings.uc);
-  },
-  { immediate: true, deep: true }
-);
+const hydrated = ref(false);
 
 const themes = computed(() => entries.value ?? []);
 
@@ -131,6 +123,23 @@ watch(isDirty, (dirty) => dirtyState?.setDirty(props.section.id, dirty), {
   immediate: true,
 });
 
+watch(
+  data,
+  (value) => {
+    if (!value) {
+      return;
+    }
+    if (hydrated.value && isDirty.value) {
+      return;
+    }
+    const settings = (value ?? {}) as Record<string, unknown>;
+    draft.console = normalizeSurface(settings.console);
+    draft.uc = normalizeSurface(settings.uc);
+    hydrated.value = true;
+  },
+  { immediate: true, deep: true }
+);
+
 const picker = reactive<{
   visible: boolean;
   surface: UISurface;
@@ -168,6 +177,26 @@ function selectedTheme(surface: UISurface, kind: "lightTheme" | "darkTheme") {
   return themes.value.find(
     (entry) => entry.theme.metadata.name === draft[surface][kind]
   );
+}
+
+function fallbackTheme(kind: "lightTheme" | "darkTheme") {
+  const appearance = kind === "darkTheme" ? "dark" : "light";
+  return (
+    themes.value.find(
+      (entry) =>
+        entry.theme.metadata.name === "default" &&
+        supportsAppearance(entry.theme, appearance)
+    ) ??
+    themes.value.find((entry) => supportsAppearance(entry.theme, appearance))
+  );
+}
+
+function resolvedTheme(surface: UISurface, kind: "lightTheme" | "darkTheme") {
+  const selected = selectedTheme(surface, kind);
+  const appearance = kind === "darkTheme" ? "dark" : "light";
+  return selected && supportsAppearance(selected.theme, appearance)
+    ? selected
+    : fallbackTheme(kind);
 }
 
 function selectTheme(entry: UIThemeEntry) {
@@ -214,14 +243,25 @@ onBeforeUnmount(() => {
 
 async function handleSave() {
   try {
+    for (const surface of ["console", "uc"] as const) {
+      for (const kind of ["lightTheme", "darkTheme"] as const) {
+        const selected = selectedTheme(surface, kind);
+        const appearance = kind === "darkTheme" ? "dark" : "light";
+        if (!selected || !supportsAppearance(selected.theme, appearance)) {
+          draft[surface][kind] =
+            fallbackTheme(kind)?.theme.metadata.name ?? "default";
+        }
+      }
+    }
     await save({
       console: { ...draft.console },
       uc: { ...draft.uc },
     });
-    Toast.success(t("core.common.toast.save_success"));
-    themeStore.refresh().catch((error) => {
-      console.warn("Failed to refresh UI theme after saving settings.", error);
+    themeStore.applyConfig({
+      console: { ...draft.console },
+      uc: { ...draft.uc },
     });
+    Toast.success(t("core.common.toast.save_success"));
   } catch (error) {
     console.error(error);
     Toast.error(t("core.common.toast.save_failed_and_retry"));
@@ -309,10 +349,10 @@ async function handleSave() {
                   class="border-border aspect-[3/2] w-16 flex-none overflow-hidden rounded-sm border"
                 >
                   <UIThemePreviewCanvas
-                    v-if="selectedTheme(surface.id, kind.id)"
+                    v-if="resolvedTheme(surface.id, kind.id)"
                     :tokens="
                       previewTokens(
-                        selectedTheme(surface.id, kind.id)!,
+                        resolvedTheme(surface.id, kind.id)!,
                         kind.id === 'darkTheme' ? 'dark' : 'light'
                       )
                     "
@@ -330,7 +370,7 @@ async function handleSave() {
                     class="text-foreground mt-0.5 truncate text-xs font-medium"
                   >
                     {{
-                      selectedTheme(surface.id, kind.id)?.theme.spec
+                      resolvedTheme(surface.id, kind.id)?.theme.spec
                         ?.displayName || draft[surface.id][kind.id]
                     }}
                   </div>

@@ -1,8 +1,10 @@
 import type {
   Surface,
+  SurfacePreference,
   Tokens,
   UITheme,
   UIThemeDescriptor,
+  UIThemePreference,
   UIThemeSettings,
 } from "@halo-dev/api-client";
 
@@ -45,7 +47,21 @@ export function supportsAppearance(
 export function getSurfaceSettings(
   settings: UIThemeSettings | null | undefined,
   surface: UISurface
-): Surface | undefined {
+): Surface | undefined;
+export function getSurfaceSettings(
+  settings: UIThemePreference | null | undefined,
+  surface: UISurface
+): SurfacePreference | undefined;
+export function getSurfaceSettings(
+  settings:
+    | {
+        console?: Surface | SurfacePreference;
+        uc?: Surface | SurfacePreference;
+      }
+    | null
+    | undefined,
+  surface: UISurface
+): Surface | SurfacePreference | undefined {
   return surface === "uc" ? settings?.uc : settings?.console;
 }
 
@@ -164,12 +180,19 @@ export function mergeThemeTokens(
 }
 
 export function isSafeToken(name: string, value: string) {
+  if (typeof name !== "string" || typeof value !== "string") {
+    return false;
+  }
+  const normalized = value.trim();
+  const lower = normalized.toLowerCase();
   return (
     /^--ui-[a-zA-Z0-9-]+$/.test(name) &&
-    value.length > 0 &&
-    value.length <= 1024 &&
-    !/[<>{}\\]|;/.test(value) &&
-    !value.toLowerCase().includes("url(")
+    normalized.length > 0 &&
+    normalized.length <= 1024 &&
+    !/[<>{}\\]|;|[\u0000-\u001F\u007F]/.test(normalized) &&
+    !["url(", "image-set(", "src(", "expression(", "@import"].some((token) =>
+      lower.includes(token)
+    )
   );
 }
 

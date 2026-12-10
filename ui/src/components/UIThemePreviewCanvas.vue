@@ -29,8 +29,9 @@ const style = computed(() => {
     :data-theme="appearance"
     :style="[style, { colorScheme: appearance }]"
     class="bg-background text-foreground flex h-full w-full overflow-hidden"
+    aria-hidden="true"
   >
-    <aside
+    <div
       class="bg-surface-subtle border-border flex w-[24%] min-w-8 flex-col border-r p-1.5"
     >
       <span class="bg-primary mb-2 h-1.5 w-6 rounded-full" />
@@ -39,8 +40,8 @@ const style = computed(() => {
       <span class="bg-surface-hover-strong mb-1 h-1 w-3/5 rounded-full" />
       <span class="bg-surface-fill mt-1 h-1 w-4/5 rounded-full" />
       <span class="bg-surface-hover-strong h-1 w-3/5 rounded-full" />
-    </aside>
-    <main class="min-w-0 flex-1 p-2">
+    </div>
+    <div class="min-w-0 flex-1 p-2">
       <div class="mb-1.5 flex items-center justify-between">
         <span class="bg-foreground h-1.5 w-10 rounded-full opacity-80" />
         <span class="bg-primary h-2.5 w-5 rounded-full" />
@@ -59,6 +60,6 @@ const style = computed(() => {
         <span class="bg-info-soft h-2.5 flex-1 rounded-xs" />
         <span class="bg-warning-soft h-2.5 flex-1 rounded-xs" />
       </div>
-    </main>
+    </div>
   </div>
 </template>

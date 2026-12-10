@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -37,12 +36,10 @@ public class UIThemeService {
     static final String DEFAULT_THEME = "default";
     static final String AUTO = "auto";
 
-    private static final Pattern TOKEN_NAME = Pattern.compile("--ui-[a-zA-Z0-9-]+");
-    private static final Pattern UNSAFE_TOKEN_VALUE = Pattern.compile("[<>{}\\\\]|;");
-    private static final int MAX_TOKEN_VALUE_LENGTH = 1024;
     private static final Comparator<UITheme> THEME_ORDER = Comparator.comparing(
                     (UITheme theme) -> !DEFAULT_THEME.equals(themeName(theme)))
             .thenComparing(theme -> !isBuiltin(theme))
+            .thenComparing(UIThemeService::isPluginTheme)
             .thenComparing(UIThemeService::themeDisplayName, String.CASE_INSENSITIVE_ORDER)
             .thenComparing(UIThemeService::themeName);
 
@@ -57,13 +54,25 @@ public class UIThemeService {
      * @param username the current username, or {@code null} for anonymous users
      */
     public Mono<UIThemeBootstrap> getBootstrap(String surface, String username) {
+        return getBootstrap(surface, username, false);
+    }
+
+    /**
+     * Builds the bootstrap payload for a UI surface.
+     *
+     * @param surface the UI surface, {@code console} or {@code uc}
+     * @param username the current username, or {@code null} for anonymous users
+     * @param includeThemes whether to include the selectable theme descriptors
+     */
+    public Mono<UIThemeBootstrap> getBootstrap(String surface, String username, boolean includeThemes) {
         return Mono.zip(getConfig(), listThemes(), listOverrides(), loadPreference(username))
                 .map(tuple -> buildBootstrap(
                         surface,
                         tuple.getT1(),
                         tuple.getT2(),
                         tuple.getT3(),
-                        tuple.getT4().orElse(null)));
+                        tuple.getT4().orElse(null),
+                        includeThemes));
     }
 
     /** Injects the theme bootstrap and an early appearance selection into the UI HTML template. */
@@ -87,7 +96,7 @@ public class UIThemeService {
         var settings = new SystemSetting.UIThemeSettings();
         settings.setConsole(defaultSurface());
         settings.setUc(defaultSurface());
-        return buildBootstrap(surface, settings, List.of(), Map.of(), null);
+        return buildBootstrap(surface, settings, List.of(), Map.of(), null, false);
     }
 
     private Mono<SystemSetting.UIThemeSettings> getConfig() {
@@ -136,7 +145,7 @@ public class UIThemeService {
                 });
     }
 
-    private Mono<Optional<SystemSetting.UIThemeSettings>> loadPreference(String username) {
+    private Mono<Optional<UIThemeBootstrap.UIThemePreference>> loadPreference(String username) {
         if (StringUtils.isBlank(username)) {
             return Mono.just(Optional.empty());
         }
@@ -144,7 +153,7 @@ public class UIThemeService {
                 .mapNotNull(ConfigMap::getData)
                 .mapNotNull(data -> data.get(PREFERENCE_GROUP))
                 .flatMap(json -> Mono.fromCallable(
-                        () -> Optional.ofNullable(mapper.readValue(json, SystemSetting.UIThemeSettings.class))))
+                        () -> Optional.ofNullable(mapper.readValue(json, UIThemeBootstrap.UIThemePreference.class))))
                 .defaultIfEmpty(Optional.empty())
                 .onErrorResume(error -> {
                     log.warn("Failed to read UI theme preference for {}.", username, error);
@@ -157,7 +166,8 @@ public class UIThemeService {
             SystemSetting.UIThemeSettings config,
             List<UITheme> themes,
             Map<String, UIThemeOverride> overrides,
-            SystemSetting.UIThemeSettings preference) {
+            UIThemeBootstrap.UIThemePreference preference,
+            boolean includeThemes) {
         var byName = new LinkedHashMap<String, UITheme>();
         var effectiveTokens = new LinkedHashMap<String, UITheme.Tokens>();
         for (var theme : themes) {
@@ -174,7 +184,7 @@ public class UIThemeService {
         }
 
         var configSurface = surface(config, surface);
-        var prefSurface = preference == null ? null : surface(preference, surface);
+        var prefSurface = preference == null ? null : preferenceSurface(preference, surface);
         var allowUserAppearance = configSurface.isAllowUserAppearance();
         var allowUserTheme = configSurface.isAllowUserTheme();
 
@@ -186,10 +196,13 @@ public class UIThemeService {
         tokens.put("light", mergeTokens(effectiveTokens.get(lightTheme), "light"));
         tokens.put("dark", mergeTokens(effectiveTokens.get(darkTheme), "dark"));
 
-        var descriptors = byName.values().stream()
-                .map(theme -> toDescriptor(
-                        theme, overrides.containsKey(themeName(theme)), effectiveTokens.get(themeName(theme))))
-                .toList();
+        var descriptors = includeThemes
+                ? byName.values().stream()
+                        .filter(UIThemeService::isUserSelectable)
+                        .map(theme -> toDescriptor(
+                                theme, overrides.containsKey(themeName(theme)), effectiveTokens.get(themeName(theme))))
+                        .toList()
+                : List.<UIThemeBootstrap.UIThemeDescriptor>of();
 
         return new UIThemeBootstrap(
                 surface,
@@ -244,6 +257,11 @@ public class UIThemeService {
         return "uc".equals(surface) ? settings.getUc() : settings.getConsole();
     }
 
+    private static UIThemeBootstrap.SurfacePreference preferenceSurface(
+            UIThemeBootstrap.UIThemePreference preference, String surface) {
+        return "uc".equals(surface) ? preference.uc() : preference.console();
+    }
+
     private static String normalizeAppearance(String appearance) {
         if ("light".equalsIgnoreCase(appearance)) {
             return "light";
@@ -256,22 +274,22 @@ public class UIThemeService {
 
     private static String resolveAppearance(
             SystemSetting.UIThemeSettings.Surface config,
-            SystemSetting.UIThemeSettings.Surface preference,
+            UIThemeBootstrap.SurfacePreference preference,
             boolean allowUserAppearance) {
-        if (allowUserAppearance && preference != null && StringUtils.isNotBlank(preference.getAppearance())) {
-            return normalizeAppearance(preference.getAppearance());
+        if (allowUserAppearance && preference != null && StringUtils.isNotBlank(preference.appearance())) {
+            return normalizeAppearance(preference.appearance());
         }
         return normalizeAppearance(config.getAppearance());
     }
 
     private static String resolveAppearanceTheme(
             SystemSetting.UIThemeSettings.Surface config,
-            SystemSetting.UIThemeSettings.Surface preference,
+            UIThemeBootstrap.SurfacePreference preference,
             boolean allowUserTheme,
             boolean light,
             Map<String, UITheme> themes) {
         if (allowUserTheme && preference != null) {
-            var preferred = light ? preference.getLightTheme() : preference.getDarkTheme();
+            var preferred = light ? preference.lightTheme() : preference.darkTheme();
             if (StringUtils.isNotBlank(preferred)) {
                 var theme = themes.get(preferred);
                 if (theme != null && isUserSelectable(theme) && supportsAppearance(theme, light)) {
@@ -317,7 +335,7 @@ public class UIThemeService {
         sanitizedTokens.put("dark", sanitizeTokens(tokens == null ? null : tokens.getDark()));
         return new UIThemeBootstrap.UIThemeDescriptor(
                 themeName(theme),
-                spec == null ? themeName(theme) : spec.getDisplayName(),
+                themeDisplayName(theme),
                 Boolean.parseBoolean(labels.get(UITheme.BUILTIN_LABEL)),
                 spec == null || !Boolean.FALSE.equals(spec.getUserSelectable()),
                 spec == null || spec.getAppearance() == null ? UITheme.Appearance.BOTH : spec.getAppearance(),
@@ -345,6 +363,13 @@ public class UIThemeService {
         return Boolean.parseBoolean(theme.getMetadata().getLabels().get(UITheme.BUILTIN_LABEL));
     }
 
+    private static boolean isPluginTheme(UITheme theme) {
+        if (theme.getMetadata() == null || theme.getMetadata().getLabels() == null) {
+            return false;
+        }
+        return StringUtils.isNotBlank(theme.getMetadata().getLabels().get(PLUGIN_NAME_LABEL_NAME));
+    }
+
     private static String themeName(UITheme theme) {
         return theme.getMetadata() == null
                 ? ""
@@ -362,14 +387,24 @@ public class UIThemeService {
         var overrideTokens = override == null || override.getSpec() == null
                 ? null
                 : override.getSpec().getTokens();
+        var safeBase = sanitizeTokenGroups(base);
+        var safeOverride = sanitizeTokenGroups(overrideTokens);
         var merged = new UITheme.Tokens();
-        merged.setShared(mergeMaps(
-                base == null ? null : base.getShared(), overrideTokens == null ? null : overrideTokens.getShared()));
-        merged.setLight(mergeMaps(
-                base == null ? null : base.getLight(), overrideTokens == null ? null : overrideTokens.getLight()));
-        merged.setDark(mergeMaps(
-                base == null ? null : base.getDark(), overrideTokens == null ? null : overrideTokens.getDark()));
+        merged.setShared(mergeMaps(safeBase.getShared(), safeOverride.getShared()));
+        merged.setLight(mergeMaps(safeBase.getLight(), safeOverride.getLight()));
+        merged.setDark(mergeMaps(safeBase.getDark(), safeOverride.getDark()));
         return merged;
+    }
+
+    private static UITheme.Tokens sanitizeTokenGroups(UITheme.Tokens tokens) {
+        var sanitized = new UITheme.Tokens();
+        if (tokens == null) {
+            return sanitized;
+        }
+        sanitized.setShared(sanitizeTokens(tokens.getShared()));
+        sanitized.setLight(sanitizeTokens(tokens.getLight()));
+        sanitized.setDark(sanitizeTokens(tokens.getDark()));
+        return sanitized;
     }
 
     private static Map<String, String> mergeMaps(Map<String, String> base, Map<String, String> override) {
@@ -406,10 +441,7 @@ public class UIThemeService {
             }
             name = name.trim();
             value = value.trim();
-            if (!TOKEN_NAME.matcher(name).matches()
-                    || value.length() > MAX_TOKEN_VALUE_LENGTH
-                    || UNSAFE_TOKEN_VALUE.matcher(value).find()
-                    || value.toLowerCase().contains("url(")) {
+            if (!UIThemeTokenRules.isSafeToken(name, value)) {
                 continue;
             }
             result.put(name, value);
@@ -442,7 +474,21 @@ public class UIThemeService {
                   }
                   var themeColor = document.querySelector('meta[name="theme-color"]');
                   if (themeColor) {
-                    themeColor.setAttribute("content", tokens["--ui-color-background"] || "#eff4f9");
+                    var applyThemeColor = function () {
+                      var resolved = document.body ? getComputedStyle(document.body).backgroundColor : "";
+                      if (!resolved || resolved === "rgba(0, 0, 0, 0)") {
+                        var token = tokens["--ui-color-background"] || "";
+                        resolved = token.indexOf("var(") === -1 ? token : "";
+                      }
+                      if (resolved) {
+                        themeColor.setAttribute("content", resolved);
+                      }
+                    };
+                    if (document.body) {
+                      applyThemeColor();
+                    } else {
+                      document.addEventListener("DOMContentLoaded", applyThemeColor, { once: true });
+                    }
                   }
                 })();
                 """.formatted(json);

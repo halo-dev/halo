@@ -1,5 +1,6 @@
 package run.halo.app.infra.ui;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 import java.util.Map;
 import run.halo.app.core.extension.UITheme;
@@ -21,8 +22,15 @@ public record UIThemeBootstrap(
         String darkTheme,
         Map<String, Map<String, String>> tokens,
         SystemSetting.UIThemeSettings config,
-        SystemSetting.UIThemeSettings preference,
+        UIThemePreference preference,
         List<UIThemeDescriptor> themes) {
+
+    /** The user preference stored in the `ui` group, without administrator-only fields. */
+    public record UIThemePreference(SurfacePreference console, SurfacePreference uc) {}
+
+    /** The per-surface values a user may persist. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record SurfacePreference(String appearance, String lightTheme, String darkTheme) {}
 
     /** A selectable theme entry exposed to the administration UI. */
     public record UIThemeDescriptor(

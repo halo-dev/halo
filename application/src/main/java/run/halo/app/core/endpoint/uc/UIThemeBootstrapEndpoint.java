@@ -47,6 +47,12 @@ class UIThemeBootstrapEndpoint implements CustomEndpoint {
                                         .description("UI surface, `console` or `uc`.")
                                         .implementation(String.class)
                                         .required(false))
+                                .parameter(parameterBuilder()
+                                        .in(ParameterIn.QUERY)
+                                        .name("includeThemes")
+                                        .description("Whether to include the selectable theme descriptors.")
+                                        .implementation(Boolean.class)
+                                        .required(false))
                                 .response(responseBuilder().implementation(UIThemeBootstrap.class)))
                 .build();
     }
@@ -56,8 +62,10 @@ class UIThemeBootstrapEndpoint implements CustomEndpoint {
         if (!"console".equals(surface) && !"uc".equals(surface)) {
             return Mono.error(new ServerWebInputException("Unsupported UI surface: " + surface));
         }
+        var includeThemes =
+                request.queryParam("includeThemes").map(Boolean::parseBoolean).orElse(false);
         return currentUsername()
-                .flatMap(username -> uiThemeService.getBootstrap(surface, username))
+                .flatMap(username -> uiThemeService.getBootstrap(surface, username, includeThemes))
                 .flatMap(bootstrap -> ServerResponse.ok().bodyValue(bootstrap));
     }
 

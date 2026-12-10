@@ -165,20 +165,31 @@ function updateThemeCache(updater: (items: UIThemeEntry[]) => UIThemeEntry[]) {
 
 function handleDelete(entry: UIThemeEntry) {
   themeStore.clearPreview();
+  const name = entry.theme.metadata.name;
+  const inUse = ["console", "uc"].some((surface) => {
+    const settings = themeStore.config[surface as "console" | "uc"];
+    return settings?.lightTheme === name || settings?.darkTheme === name;
+  });
   Dialog.warning({
     title: t("core.setting.ui_theme.delete.title"),
-    description: t("core.setting.ui_theme.delete.description", {
-      name: getThemeDisplayName(entry.theme),
-    }),
+    description: [
+      t("core.setting.ui_theme.delete.description", {
+        name: getThemeDisplayName(entry.theme),
+      }),
+      inUse ? t("core.setting.ui_theme.delete.in_use") : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
     onConfirm: async () => {
       try {
-        await coreApiClient.uiTheme.deleteUITheme({
-          name: entry.theme.metadata.name,
+        if (entry.override) {
+          await coreApiClient.ui.themeOverride.deleteUIThemeOverride({ name });
+        }
+        await coreApiClient.ui.theme.deleteUITheme({
+          name,
         });
         updateThemeCache((items) =>
-          items.filter(
-            (item) => item.theme.metadata.name !== entry.theme.metadata.name
-          )
+          items.filter((item) => item.theme.metadata.name !== name)
         );
         markThemesStale();
         refreshActiveTheme();
@@ -201,7 +212,7 @@ function handleRestore(entry: UIThemeEntry) {
     confirmText: t("core.setting.ui_theme.restore.confirm"),
     onConfirm: async () => {
       try {
-        await coreApiClient.uiThemeOverride.deleteUIThemeOverride({
+        await coreApiClient.ui.themeOverride.deleteUIThemeOverride({
           name: entry.theme.metadata.name,
         });
         updateThemeCache((items) =>
@@ -258,7 +269,7 @@ async function handleImportFile(event: Event) {
       Dialog.warning({
         title: t("core.setting.ui_theme.import_failed"),
         description: t(
-          "core.setting.ui_theme.editor.yaml.errors.name_required"
+          "core.setting.ui_theme.editor.source.errors.name_required"
         ),
       });
       return;
@@ -268,7 +279,7 @@ async function handleImportFile(event: Event) {
       result.data.name,
       entries.value.map((entry) => entry.theme.metadata.name)
     );
-    const { data: theme } = await coreApiClient.uiTheme.createUITheme({
+    const { data: theme } = await coreApiClient.ui.theme.createUITheme({
       uITheme: {
         apiVersion: "ui.halo.run/v1alpha1",
         kind: "UITheme",

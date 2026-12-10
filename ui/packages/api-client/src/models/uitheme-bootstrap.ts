@@ -18,6 +18,9 @@
 import type { UIThemeDescriptor } from './uitheme-descriptor';
 // May contain unused imports in some cases
 // @ts-ignore
+import type { UIThemePreference } from './uitheme-preference';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { UIThemeSettings } from './uitheme-settings';
 
 /**
@@ -30,7 +33,7 @@ export interface UIThemeBootstrap {
     'config'?: UIThemeSettings;
     'darkTheme'?: string;
     'lightTheme'?: string;
-    'preference'?: UIThemeSettings;
+    'preference'?: UIThemePreference;
     'surface'?: string;
     'themes'?: Array<UIThemeDescriptor>;
     'tokens'?: { [key: string]: { [key: string]: string; }; };

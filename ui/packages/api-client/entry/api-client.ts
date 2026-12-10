@@ -207,12 +207,16 @@ function createCoreApiClient(axiosInstance: AxiosInstance) {
     theme: {
       theme: new ThemeV1alpha1Api(undefined, baseURL, axiosInstance),
     },
-    uiTheme: new UIThemeV1alpha1Api(undefined, baseURL, axiosInstance),
-    uiThemeOverride: new UIThemeOverrideV1alpha1Api(
-      undefined,
-      baseURL,
-      axiosInstance
-    ),
+
+    // ui.halo.run
+    ui: {
+      theme: new UIThemeV1alpha1Api(undefined, baseURL, axiosInstance),
+      themeOverride: new UIThemeOverrideV1alpha1Api(
+        undefined,
+        baseURL,
+        axiosInstance
+      ),
+    },
 
     // notification.halo.run
     notification: {
@@ -431,7 +435,9 @@ function createUcApiClient(axiosInstance: AxiosInstance) {
         axiosInstance
       ),
     },
-    uiTheme: new UIThemeV1alpha1UcApi(undefined, baseURL, axiosInstance),
+    ui: {
+      theme: new UIThemeV1alpha1UcApi(undefined, baseURL, axiosInstance),
+    },
   };
 }
 

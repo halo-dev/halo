@@ -16,9 +16,9 @@ spec:
       --ui-font-sans: "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
       --ui-font-mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace"
       --ui-focus-ring-width: "3px"
-    light:
       --ui-neutral-hue: "264"
       --ui-neutral-chroma: "1"
+    light:
       --ui-color-background: "oklch( 0.99 calc(0.003 * var(--ui-neutral-chroma)) var(--ui-neutral-hue) )"
       --ui-color-surface: "oklch(1 0 0)"
       --ui-color-surface-subtle: "oklch( 0.9846 calc(0.0017 * var(--ui-neutral-chroma)) var(--ui-neutral-hue) )"

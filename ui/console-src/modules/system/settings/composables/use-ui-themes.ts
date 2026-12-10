@@ -50,8 +50,8 @@ export function useUIThemes() {
     queryKey: UI_THEME_QUERY_KEY,
     queryFn: async () => {
       const [{ data: themeList }, { data: overrideList }] = await Promise.all([
-        coreApiClient.uiTheme.listUITheme({ page: 0, size: 1000 }),
-        coreApiClient.uiThemeOverride.listUIThemeOverride({
+        coreApiClient.ui.theme.listUITheme({ page: 0, size: 1000 }),
+        coreApiClient.ui.themeOverride.listUIThemeOverride({
           page: 0,
           size: 1000,
         }),

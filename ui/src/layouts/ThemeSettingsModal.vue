@@ -1,7 +1,13 @@
 <script lang="ts" setup>
 import type { UIThemeDescriptor } from "@halo-dev/api-client";
-import { IconCheck, VButton, VModal, VSpace } from "@halo-dev/components";
-import { computed, watch } from "vue";
+import {
+  IconCheck,
+  VButton,
+  VLoading,
+  VModal,
+  VSpace,
+} from "@halo-dev/components";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import RiComputerLine from "~icons/ri/computer-line";
 import RiMoonLine from "~icons/ri/moon-line";
@@ -25,6 +31,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const themeStore = useThemeStore();
+const loadingThemes = ref(false);
 
 const appearanceOptions = computed<
   {
@@ -59,10 +66,10 @@ const darkTheme = computed(
 
 function appearancePreviewTokens(appearance: Appearance) {
   const name = appearance === "dark" ? darkTheme.value : lightTheme.value;
-  return themeTokens(
-    themeStore.themes.find((item) => item.name === name),
-    appearance
-  );
+  const theme = themeStore.themes.find((item) => item.name === name);
+  return theme
+    ? themeTokens(theme, appearance)
+    : themeStore.appearanceTokens(appearance);
 }
 
 function themeTokens(
@@ -88,6 +95,34 @@ function themesFor(appearance: Appearance) {
   return themeStore.selectableThemesFor(appearance);
 }
 
+const themeColumns = computed(() => {
+  const columns = [
+    {
+      kind: "lightTheme" as const,
+      appearance: "light" as const,
+      label: t("core.theme_settings.theme.light"),
+      icon: RiSunLine,
+      current: lightTheme.value,
+    },
+    {
+      kind: "darkTheme" as const,
+      appearance: "dark" as const,
+      label: t("core.theme_settings.theme.dark"),
+      icon: RiMoonLine,
+      current: darkTheme.value,
+    },
+  ];
+  if (
+    !themeStore.appearanceIsForced ||
+    themeStore.configSurface.appearance === "auto"
+  ) {
+    return columns;
+  }
+  return columns.filter(
+    (column) => column.appearance === themeStore.configSurface.appearance
+  );
+});
+
 function close() {
   emit("update:visible", false);
 }
@@ -102,12 +137,28 @@ function previewTheme(theme: UIThemeDescriptor, appearance: Appearance) {
 
 watch(
   () => props.visible,
-  (nextVisible) => {
+  async (nextVisible) => {
     if (!nextVisible) {
       themeStore.clearPreview();
+      return;
+    }
+    if (!themeStore.allowUserTheme) {
+      return;
+    }
+    loadingThemes.value = true;
+    try {
+      await themeStore.loadThemes();
+    } catch (error) {
+      console.warn("Failed to load UI themes.", error);
+    } finally {
+      loadingThemes.value = false;
     }
   }
 );
+
+onBeforeUnmount(() => {
+  themeStore.clearPreview();
+});
 </script>
 
 <template>
@@ -192,7 +243,7 @@ watch(
       {{ t("core.theme_settings.appearance.forced") }}
     </p>
 
-    <section class="mt-6">
+    <section v-if="themeStore.allowUserTheme" class="mt-6">
       <div class="mb-2.5 flex items-center justify-between gap-4">
         <h3 class="text-foreground text-sm font-semibold">
           {{ t("core.theme_settings.theme.title") }}
@@ -202,24 +253,10 @@ watch(
         </span>
       </div>
 
-      <div v-if="themeStore.allowUserTheme" class="grid gap-4 lg:grid-cols-2">
+      <VLoading v-if="loadingThemes" />
+      <div v-else class="grid gap-4 lg:grid-cols-2">
         <div
-          v-for="column in [
-            {
-              kind: 'lightTheme' as const,
-              appearance: 'light' as const,
-              label: t('core.theme_settings.theme.light'),
-              current: lightTheme,
-              icon: RiSunLine,
-            },
-            {
-              kind: 'darkTheme' as const,
-              appearance: 'dark' as const,
-              label: t('core.theme_settings.theme.dark'),
-              current: darkTheme,
-              icon: RiMoonLine,
-            },
-          ]"
+          v-for="column in themeColumns"
           :key="column.kind"
           class="bg-surface-subtle/60 border-border rounded-base border p-3"
         >

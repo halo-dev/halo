@@ -35,6 +35,6 @@
     "build": "node scripts/generate.mjs --check && node --check src/unocss.mjs && node src/check-sync.mjs"
   },
   "devDependencies": {
-    "js-yaml": "^4.3.2"
+    "js-yaml": "catalog:"
   }
 }
