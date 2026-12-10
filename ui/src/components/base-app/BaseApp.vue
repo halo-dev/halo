@@ -3,12 +3,16 @@ import type { FormKitConfig } from "@formkit/core";
 import { stores } from "@halo-dev/ui-shared";
 import { useFavicon } from "@vueuse/core";
 import { storeToRefs } from "pinia";
+import { ConfigProvider } from "reka-ui";
 import { computed, inject } from "vue";
 import { RouterView } from "vue-router";
 import SudoConfirmModal from "@/components/sudo/SudoConfirmModal.vue";
 import { useAppTitle } from "@/composables/use-title";
 import { i18n } from "@/locales";
-import { setupScrollbarStyles } from "@/utils/scrollbar";
+import {
+  hasStableScrollbarGutter,
+  setupScrollbarStyles,
+} from "@/utils/scrollbar";
 
 useAppTitle();
 
@@ -23,6 +27,8 @@ const favicon = computed(() => {
 useFavicon(favicon);
 
 setupScrollbarStyles();
+
+const scrollBody = !hasStableScrollbarGutter();
 
 // setup formkit locale
 // see https://formkit.com/essentials/internationalization
@@ -60,8 +66,10 @@ window.addEventListener(
 </script>
 
 <template>
-  <RouterView />
-  <SudoConfirmModal />
+  <ConfigProvider :scroll-body="scrollBody">
+    <RouterView />
+    <SudoConfirmModal />
+  </ConfigProvider>
 </template>
 
 <style>
@@ -107,6 +115,10 @@ body,
 )::-webkit-scrollbar {
   width: var(--ui-scrollbar-size, 10px);
   height: var(--ui-scrollbar-size, 10px);
+}
+
+html.has-classic-scrollbars {
+  scrollbar-gutter: stable;
 }
 
 :where(

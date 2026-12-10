@@ -267,8 +267,11 @@ const {
 
 const { data: statusCounts, refetch: refetchStatusCounts } =
   useQuery<PostStatusCounts>({
+    // Nested under the list query key so that invalidating "posts" after
+    // publishing or deleting a post also refreshes the status counts.
     queryKey: [
-      "post-status-counts",
+      "posts",
+      "status-counts",
       selectedVisible,
       selectedCategory,
       selectedTag,

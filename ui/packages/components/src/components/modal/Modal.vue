@@ -540,7 +540,7 @@ const ModalPortal = defineComponent({
     }
 
     .modal-body-content {
-      height: 100%;
+      min-height: 100%;
       padding: 12px 16px;
     }
 
@@ -567,6 +567,10 @@ const ModalPortal = defineComponent({
       height: 100vh !important;
       max-height: 100vh !important;
       border-radius: 0;
+
+      .modal-body-content {
+        height: 100%;
+      }
     }
   }
 }

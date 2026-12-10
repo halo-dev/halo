@@ -128,7 +128,7 @@ Native scrollbars are only styled on platforms that reserve a classic scrollbar 
 | `--ui-scrollbar-thumb` | Default thumb color, mixed at 60% opacity |
 | `--ui-scrollbar-thumb-hover` | Hover thumb color, mixed at 70% opacity |
 
-The page scrollbar uses the native implementation; Halo does not initialize OverlayScrollbars on the body.
+The page scrollbar uses the native implementation; Halo does not initialize OverlayScrollbars on the body. On platforms with classic scrollbars, the page reserves a stable gutter so pages do not shift when content starts or stops overflowing.
 
 ## Sizes and spacing
 
