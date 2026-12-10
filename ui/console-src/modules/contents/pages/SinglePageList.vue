@@ -10,6 +10,7 @@ import {
   IconAddCircle,
   IconArrowLeft,
   IconArrowRight,
+  IconDeleteBin,
   IconPages,
   Toast,
   VButton,
@@ -24,7 +25,6 @@ import {
   VPagination,
   VSegmentedControl,
   VSpace,
-  type ListToolbarAction,
   type SegmentedControlOption,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
@@ -334,6 +334,24 @@ const checkSelection = (singlePage: SinglePage) => {
   );
 };
 
+watch(
+  () => singlePages.value,
+  (items) => {
+    if (!items || !selectedPageNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.page.metadata.name));
+    const next = selectedPageNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedPageNames.value.length) {
+      selectedPageNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedPageNames.value =
@@ -380,14 +398,6 @@ const handleDeleteInBatch = async () => {
     },
   });
 };
-
-const batchActions = computed<ListToolbarAction[]>(() => [
-  {
-    label: t("core.common.buttons.delete"),
-    color: "danger",
-    onClick: handleDeleteInBatch,
-  },
-]);
 </script>
 
 <template>
@@ -458,9 +468,10 @@ const batchActions = computed<ListToolbarAction[]>(() => [
             :selected-count="selectedPageNames.length"
             :item-count="singlePages?.length || 0"
             :refreshing="isFetching"
-            :batch-actions="batchActions"
+            batch-actions-placement="action-bar"
             @select-all-change="handleSelectAllChange"
             @clear-filters="resetAllFilters"
+            @clear-selection="selectedPageNames = []"
             @refresh="refreshList"
           >
             <template #search>
@@ -496,6 +507,18 @@ const batchActions = computed<ListToolbarAction[]>(() => [
                 :clear-label="t('core.common.filters.item_labels.default')"
                 :options="sortOptions"
               />
+            </template>
+            <template #batchActions>
+              <VButton
+                color="danger"
+                variant="soft"
+                @click="handleDeleteInBatch"
+              >
+                <template #icon>
+                  <IconDeleteBin />
+                </template>
+                {{ $t("core.common.buttons.delete") }}
+              </VButton>
             </template>
           </VListToolbar>
         </template>
