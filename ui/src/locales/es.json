@@ -33,6 +33,8 @@
   "core.impersonation.operations.exit.title": "Salir",
   "core.impersonation.operations.exit.tooltip": "Salir del cambio de usuario",
   "core.sidebar.operations.profile.tooltip": "Perfil",
+  "core.sidebar.operations.collapse.tooltip": "Contraer barra lateral",
+  "core.sidebar.operations.expand.tooltip": "Expandir barra lateral",
   "core.sidebar.operations.appearance.tooltip": "Apariencia",
   "core.sidebar.operations.appearance.light": "Claro",
   "core.sidebar.operations.appearance.dark": "Oscuro",

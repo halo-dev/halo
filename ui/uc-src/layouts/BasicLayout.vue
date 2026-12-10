@@ -1,18 +1,41 @@
 <script lang="ts" setup>
-import { VScrollArea } from "@halo-dev/components";
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  VScrollArea,
+  VTooltipComponent,
+} from "@halo-dev/components";
 import { coreMenuGroups } from "@uc/router/constant";
 import { defineStore } from "pinia";
-import { nextTick, onMounted, useTemplateRef, watch } from "vue";
+import { nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { RouterView, useRoute } from "vue-router";
 import IconLogo from "~icons/core/logo?width=5rem&height=2rem";
+import LogoMark from "@/assets/logo-64x64.png?inline";
 import ImpersonationBanner from "@/components/impersonation/ImpersonationBanner.vue";
 import MenuLoading from "@/components/menu/MenuLoading.vue";
 import { RoutesMenu } from "@/components/menu/RoutesMenu";
 import { useRouteMenuGenerator } from "@/composables/use-route-menu-generator";
+import { useSidebarCollapse } from "@/composables/use-sidebar-collapse";
 import MobileMenu from "@/layouts/MobileMenu.vue";
 import UserProfileBanner from "@/layouts/UserProfileBanner.vue";
 
 const route = useRoute();
+
+const { isCollapsed, toggleSidebar } = useSidebarCollapse("uc");
+
+const collapseButton = ref<HTMLElement>();
+
+async function handleToggleSidebar() {
+  toggleSidebar();
+  await nextTick();
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+  const button = collapseButton.value?.isConnected
+    ? collapseButton.value
+    : document.querySelector<HTMLElement>(".sidebar__collapse-button");
+
+  button?.focus();
+}
 
 const { data, isLoading } = useRouteMenuGenerator(coreMenuGroups);
 
@@ -53,15 +76,22 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 </script>
 
 <template>
-  <div class="layout">
-    <aside class="sidebar">
+  <div class="layout" :class="{ 'layout--collapsed': isCollapsed }">
+    <aside id="sidebar" class="sidebar">
       <div class="sidebar__logo-container">
         <a
           href="/"
           target="_blank"
+          :aria-label="$t('core.sidebar.operations.visit_homepage.title')"
           :title="$t('core.sidebar.operations.visit_homepage.title')"
         >
-          <IconLogo class="sidebar__logo" />
+          <img
+            v-if="isCollapsed"
+            :src="LogoMark"
+            alt="Halo"
+            class="sidebar__logo-mark"
+          />
+          <IconLogo v-else class="sidebar__logo" />
         </a>
       </div>
       <VScrollArea
@@ -69,11 +99,48 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
         class="sidebar__content"
         @scroll="handleNavbarScroll"
       >
-        <MenuLoading v-if="isLoading" />
-        <RoutesMenu :menus="data?.menus || []" />
+        <MenuLoading v-if="isLoading" :collapsed="isCollapsed" />
+        <RoutesMenu
+          v-else
+          :menus="data?.menus || []"
+          :collapsed="isCollapsed"
+        />
       </VScrollArea>
+      <div class="sidebar__collapse">
+        <VTooltipComponent
+          :disabled="!isCollapsed"
+          placement="right"
+          :distance="12"
+        >
+          <button
+            ref="collapseButton"
+            type="button"
+            class="sidebar__collapse-button"
+            :class="{ 'sidebar__collapse-button--collapsed': isCollapsed }"
+            :aria-label="
+              $t(
+                isCollapsed
+                  ? 'core.sidebar.operations.expand.tooltip'
+                  : 'core.sidebar.operations.collapse.tooltip'
+              )
+            "
+            :aria-expanded="!isCollapsed"
+            aria-controls="sidebar"
+            @click="handleToggleSidebar"
+          >
+            <IconArrowRight v-if="isCollapsed" />
+            <IconArrowLeft v-else />
+            <span v-if="!isCollapsed">
+              {{ $t("core.sidebar.operations.collapse.tooltip") }}
+            </span>
+          </button>
+          <template #popper>
+            {{ $t("core.sidebar.operations.expand.tooltip") }}
+          </template>
+        </VTooltipComponent>
+      </div>
       <div class="sidebar__profile">
-        <UserProfileBanner platform="uc" />
+        <UserProfileBanner platform="uc" :collapsed="isCollapsed" />
       </div>
     </aside>
 
@@ -116,6 +183,12 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
   }
 }
 
+:root:has(.layout--collapsed) {
+  @media (min-width: theme("screens.md")) {
+    --ui-action-bar-offset-left: 4rem;
+  }
+}
+
 body:has(> .action-bar:not(.action-bar--contained)) {
   .main-content .v-page:not(.v-page--fill) > .v-page__content {
     padding-bottom: 7.5rem;
@@ -131,6 +204,10 @@ body:has(> .action-bar:not(.action-bar--contained)) {
   }
 }
 
+.layout--collapsed {
+  --sidebar-width: 4rem;
+}
+
 .sidebar {
   position: fixed;
   z-index: 1;
@@ -139,8 +216,10 @@ body:has(> .action-bar:not(.action-bar--contained)) {
   background-color: var(--ui-color-surface);
   box-shadow: var(--ui-shadow-sm);
   overflow-y: auto;
+  overflow-x: hidden;
   display: none;
   flex-direction: column;
+  transition: width 200ms ease;
 
   @media (min-width: theme("screens.md")) {
     display: flex;
@@ -163,6 +242,13 @@ body:has(> .action-bar:not(.action-bar--contained)) {
     }
   }
 
+  .sidebar__logo-mark {
+    display: block;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--ui-radius-md);
+  }
+
   .sidebar__content {
     flex: 1;
     min-height: 0;
@@ -170,6 +256,47 @@ body:has(> .action-bar:not(.action-bar--contained)) {
 
   .sidebar__profile {
     flex: none;
+  }
+
+  .sidebar__collapse {
+    flex: none;
+    padding: 0 0.75rem 0.375rem;
+  }
+
+  .sidebar__collapse-button {
+    display: flex;
+    width: 100%;
+    min-height: var(--ui-control-height-md);
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: var(--ui-radius);
+    background-color: transparent;
+    padding-inline: var(--ui-control-padding-x-md);
+    color: var(--ui-color-foreground-subtle);
+    font-size: var(--ui-control-font-size-md);
+    text-align: left;
+    transition: all;
+
+    &:hover {
+      background-color: var(--ui-color-surface-muted);
+      color: var(--ui-color-foreground);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-color-ring);
+      outline-offset: 2px;
+    }
+
+    span {
+      flex: 1;
+    }
+  }
+
+  .sidebar__collapse-button--collapsed {
+    justify-content: center;
+    padding-inline: 0;
   }
 }
 
@@ -185,6 +312,9 @@ body:has(> .action-bar:not(.action-bar--contained)) {
     width: calc(100% - var(--sidebar-width));
     margin-left: var(--sidebar-width);
     padding-bottom: 0;
+    transition:
+      width 200ms ease,
+      margin-left 200ms ease;
   }
 
   &:has(> .v-page--fill) {
@@ -214,6 +344,13 @@ body:has(> .action-bar:not(.action-bar--contained)) {
     &:hover {
       color: var(--ui-color-foreground-secondary);
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .main-content {
+    transition: none;
   }
 }
 </style>

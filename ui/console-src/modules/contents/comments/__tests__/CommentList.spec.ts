@@ -52,6 +52,15 @@ vi.mock("@halo-dev/ui-shared", () => ({
   },
 }));
 
+vi.mock("../composables/use-content-provider-extension-point", async () => {
+  const { ref } = await import("vue");
+
+  return {
+    commentContentProviderKey: Symbol("commentContentProvider"),
+    useContentProviderExtensionPoint: () => ({ data: ref(undefined) }),
+  };
+});
+
 vi.mock("../composables/use-comments-fetch", async () => {
   const { computed } = await import("vue");
 
