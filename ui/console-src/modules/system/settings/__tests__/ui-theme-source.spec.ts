@@ -5,6 +5,7 @@ import {
   parseUIThemeSource,
   serializeUIThemeOverrideSource,
   serializeUIThemeSource,
+  uniqueThemeName,
 } from "../ui-theme-source";
 
 describe("ui theme source", () => {
@@ -184,6 +185,39 @@ describe("ui theme source", () => {
       ok: false,
       messageKey: "core.setting.ui_theme.editor.yaml.errors.unknown_field",
     });
+  });
+
+  it("rejects override tokens for an unsupported appearance", () => {
+    expect(
+      parseUIThemeOverrideSource(
+        JSON.stringify({
+          tokens: {
+            dark: {
+              "--ui-color-background": "#000000",
+            },
+          },
+        }),
+        "light"
+      )
+    ).toMatchObject({
+      ok: false,
+      messageKey:
+        "core.setting.ui_theme.editor.yaml.errors.appearance_light_mismatch",
+    });
+  });
+
+  it("keeps generated theme names within the identifier limit", () => {
+    const name = "a".repeat(63);
+    const generated = uniqueThemeName(name, [name]);
+
+    expect(generated).toHaveLength(63);
+    expect(generated.endsWith("-imported")).toBe(true);
+    expect(isValidThemeName(generated)).toBe(true);
+
+    const numbered = uniqueThemeName(name, [name, generated]);
+    expect(numbered.length).toBeLessThanOrEqual(63);
+    expect(numbered.endsWith("-imported-2")).toBe(true);
+    expect(isValidThemeName(numbered)).toBe(true);
   });
 
   it("validates theme identifiers", () => {

@@ -172,6 +172,29 @@ export function isValidThemeName(name: string) {
   return name.length > 0 && name.length <= 63 && THEME_NAME_PATTERN.test(name);
 }
 
+export function uniqueThemeName(
+  name: string,
+  existingNames: Iterable<string>
+): string {
+  const names = new Set(existingNames);
+  if (!names.has(name)) {
+    return name;
+  }
+
+  const withSuffix = (suffix: string) => {
+    const base = name.slice(0, 63 - suffix.length).replace(/[-.]+$/, "");
+    return `${base}${suffix}`;
+  };
+
+  let suffix = 1;
+  let candidate = withSuffix("-imported");
+  while (names.has(candidate)) {
+    suffix += 1;
+    candidate = withSuffix(`-imported-${suffix}`);
+  }
+  return candidate;
+}
+
 export function parseUIThemeSource(
   text: string,
   options: UIThemeSourceParseOptions = {}
@@ -259,7 +282,8 @@ export function parseUIThemeSource(
 }
 
 export function parseUIThemeOverrideSource(
-  text: string
+  text: string,
+  appearance?: UIThemeAppearance
 ): UIThemeSourceParseResult<UIThemeOverrideSourceState> {
   const parsed = parseSource(text);
   if (!parsed.ok) {
@@ -283,7 +307,7 @@ export function parseUIThemeOverrideSource(
     }
   }
 
-  const tokens = parseTokens(raw.tokens);
+  const tokens = parseTokens(raw.tokens, appearance);
   if (!tokens.ok) {
     return tokens;
   }

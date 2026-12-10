@@ -45,7 +45,11 @@ import {
   useUIThemes,
   type UIThemeEntry,
 } from "./composables/use-ui-themes";
-import { parseUIThemeSource, serializeUIThemeSource } from "./ui-theme-source";
+import {
+  parseUIThemeSource,
+  serializeUIThemeSource,
+  uniqueThemeName,
+} from "./ui-theme-source";
 
 type EditorMode = "create" | "clone" | "edit" | "override";
 
@@ -233,22 +237,6 @@ function handleThemesSaved() {
   refreshActiveTheme();
 }
 
-function uniqueThemeName(name: string) {
-  const names = new Set(
-    entries.value.map((entry) => entry.theme.metadata.name)
-  );
-  if (!names.has(name)) {
-    return name;
-  }
-  let suffix = 1;
-  let candidate = `${name}-imported`;
-  while (names.has(candidate)) {
-    suffix += 1;
-    candidate = `${name}-imported-${suffix}`;
-  }
-  return candidate;
-}
-
 function triggerImport() {
   importInput.value?.click();
 }
@@ -281,7 +269,10 @@ async function handleImportFile(event: Event) {
       return;
     }
 
-    const name = uniqueThemeName(result.data.name);
+    const name = uniqueThemeName(
+      result.data.name,
+      entries.value.map((entry) => entry.theme.metadata.name)
+    );
     const { data: theme } = await coreApiClient.uiTheme.createUITheme({
       uITheme: {
         apiVersion: "ui.halo.run/v1alpha1",

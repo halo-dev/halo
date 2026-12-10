@@ -14,12 +14,6 @@ rules:
   - apiGroups: ["theme.halo.run"]
     resources: ["themes"]
     verbs: ["*"]
-  - apiGroups: ["ui.halo.run"]
-    resources: ["uithemes"]
-    verbs: ["*"]
-  - apiGroups: ["ui.halo.run"]
-    resources: ["uithemeoverrides"]
-    verbs: ["*"]
   - apiGroups: ["api.console.halo.run"]
     resources:
       [
@@ -52,12 +46,6 @@ metadata:
 rules:
   - apiGroups: ["theme.halo.run"]
     resources: ["themes"]
-    verbs: ["get", "list"]
-  - apiGroups: ["ui.halo.run"]
-    resources: ["uithemes"]
-    verbs: ["get", "list"]
-  - apiGroups: ["ui.halo.run"]
-    resources: ["uithemeoverrides"]
     verbs: ["get", "list"]
   - apiGroups: ["api.console.halo.run"]
     resources:

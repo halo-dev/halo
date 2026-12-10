@@ -269,11 +269,11 @@ spec:
 
 `tokens.shared` applies to both appearances; `tokens.light` and `tokens.dark` are merged on top. Only semantic `--ui-*` variables are accepted. Values are limited to 1024 characters and cannot contain `url(`, semicolons, braces, angle brackets, or backslashes. Themes that override a status color must also provide its matching `-foreground`.
 
-Administrators configure Console and User Center independently in **System settings → Interface themes**. Each surface has a default appearance (`auto`, `light`, or `dark`) and separate light and dark themes. Two switches control whether users may switch the appearance and whether they may switch themes. When theme switching is disabled, perhaps to enforce a brand theme, user theme preferences are ignored. A fixed appearance set by an administrator also overrides the user's appearance preference.
+Administrators configure Console and User Center independently in **System settings → Console theme**. Each surface has a default appearance (`auto`, `light`, or `dark`) and separate light and dark themes. Two switches control whether users may switch the appearance and whether they may switch themes. When theme switching is disabled, perhaps to enforce a brand theme, user theme preferences are ignored. A fixed appearance set by an administrator also overrides the user's appearance preference.
 
 Users can choose the appearance and theme from the profile menu. Their selection is saved to the `ui` user-preference group, so it follows the account across browsers and devices. A theme with `spec.userSelectable: false` is available to administrators but hidden from users; if such a theme is stored in an old preference, the server falls back to the configured default.
 
-Plugins provide themes by adding a `UITheme` YAML file under their `extensions/` resource directory. Halo's normal plugin extension loader stores it with the `plugin.halo.run/plugin-name` label, and the Console theme list shows the providing plugin. Built-in and plugin themes are read-only in the theme editor; cloning one creates an editable custom theme. Built-in themes carry `ui.halo.run/builtin: "true"`.
+Plugins provide themes by adding a `UITheme` YAML file under their `extensions/` resource directory. Halo's normal plugin extension loader stores it with the `plugin.halo.run/plugin-name` label, and the Console theme list shows the providing plugin. The editor keeps built-in and plugin theme definitions unchanged and stores customizations as a separate override; copying one creates an editable custom theme. Built-in themes carry `ui.halo.run/builtin: "true"`.
 
 Themes only override semantic variables. Utilities recompute derived colors at the use site, so overrides can be placed on any container:
 

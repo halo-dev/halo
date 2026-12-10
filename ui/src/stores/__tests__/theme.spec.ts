@@ -17,6 +17,7 @@ import { useThemeStore } from "../theme";
 
 const apiMocks = vi.hoisted(() => ({
   getUIThemeBootstrap: vi.fn(),
+  getMyPreference: vi.fn(),
   updateMyPreference: vi.fn(),
 }));
 
@@ -27,6 +28,7 @@ vi.mock("@halo-dev/api-client", () => ({
     },
     user: {
       preference: {
+        getMyPreference: apiMocks.getMyPreference,
         updateMyPreference: apiMocks.updateMyPreference,
       },
     },
@@ -120,6 +122,8 @@ beforeEach(() => {
   delete window.__HALO_UI_THEME__;
 
   apiMocks.getUIThemeBootstrap.mockReset();
+  apiMocks.getMyPreference.mockReset();
+  apiMocks.getMyPreference.mockResolvedValue({ data: null });
   apiMocks.updateMyPreference.mockReset();
   apiMocks.updateMyPreference.mockResolvedValue(undefined);
   setActivePinia(createPinia());
@@ -366,12 +370,41 @@ describe("useThemeStore", () => {
         console: {
           lightTheme: "catppuccin",
         },
+      },
+    });
+  });
+
+  it("preserves another surface stored on the server when saving", async () => {
+    apiMocks.getMyPreference.mockResolvedValue({
+      data: {
         uc: surface({ darkTheme: "catppuccin" }),
+      },
+    });
+    const store = await initialize();
+    vi.useFakeTimers();
+
+    store.setAppearanceTheme("lightTheme", "catppuccin");
+    await vi.advanceTimersByTimeAsync(300);
+    await flushPromises();
+
+    expect(apiMocks.getMyPreference).toHaveBeenCalledWith({ group: "ui" });
+    expect(apiMocks.updateMyPreference).toHaveBeenCalledWith({
+      group: "ui",
+      body: {
+        uc: surface({ darkTheme: "catppuccin" }),
+        console: {
+          lightTheme: "catppuccin",
+        },
       },
     });
   });
 
   it("resets only the current surface preference", async () => {
+    apiMocks.getMyPreference.mockResolvedValue({
+      data: {
+        uc: surface({ darkTheme: "catppuccin" }),
+      },
+    });
     const store = await initialize(
       bootstrap({
         preference: {

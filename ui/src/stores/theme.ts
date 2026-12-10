@@ -38,6 +38,13 @@ function cloneSettings(settings: UIThemeSettings): UIThemeSettings {
   return JSON.parse(JSON.stringify(toRaw(settings)));
 }
 
+function normalizeSettings(value: unknown): UIThemeSettings {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
+  return { ...(value as UIThemeSettings) };
+}
+
 function fallbackBootstrap(surface: UISurface): UIThemeBootstrap {
   const fallbackSurface: Surface = {
     appearance: "auto",
@@ -318,12 +325,27 @@ export const useThemeStore = defineStore("theme", () => {
   }
 
   function persist() {
-    const body = cloneSettings(preference.value);
+    const currentSurface = surface.value;
+    const currentSurfaceSettings = cloneSettings(preference.value)[
+      currentSurface
+    ];
     saveQueue = saveQueue
       .catch(() => undefined)
       .then(async () => {
         isSaving.value = true;
         try {
+          const { data } = await ucApiClient.user.preference.getMyPreference({
+            group: "ui",
+          });
+          const body = normalizeSettings(data);
+          if (
+            currentSurfaceSettings &&
+            Object.keys(currentSurfaceSettings).length > 0
+          ) {
+            body[currentSurface] = currentSurfaceSettings;
+          } else {
+            delete body[currentSurface];
+          }
           await ucApiClient.user.preference.updateMyPreference({
             group: "ui",
             body,

@@ -1,0 +1,32 @@
+apiVersion: v1alpha1
+kind: "Role"
+metadata:
+  name: role-template-manage-ui-themes
+  labels:
+    halo.run/role-template: "true"
+  annotations:
+    rbac.authorization.halo.run/dependencies: '[ "role-template-view-ui-themes" ]'
+    rbac.authorization.halo.run/module: "Console Themes Management"
+    rbac.authorization.halo.run/display-name: "Console Theme Manage"
+    rbac.authorization.halo.run/ui-permissions: |
+      ["system:uithemes:manage"]
+rules:
+  - apiGroups: ["ui.halo.run"]
+    resources: ["uithemes", "uithemeoverrides"]
+    verbs: ["get", "list", "create", "update", "patch", "delete"]
+---
+apiVersion: v1alpha1
+kind: "Role"
+metadata:
+  name: role-template-view-ui-themes
+  labels:
+    halo.run/role-template: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "Console Themes Management"
+    rbac.authorization.halo.run/display-name: "Console Theme View"
+    rbac.authorization.halo.run/ui-permissions: |
+      ["system:uithemes:view"]
+rules:
+  - apiGroups: ["ui.halo.run"]
+    resources: ["uithemes", "uithemeoverrides"]
+    verbs: ["get", "list"]

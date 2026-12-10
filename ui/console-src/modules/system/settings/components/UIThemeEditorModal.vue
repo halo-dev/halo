@@ -558,7 +558,7 @@ function setSourceError(error: UIThemeSourceError) {
 
 function applySource(text = sourceText.value) {
   if (isOverride.value) {
-    const result = parseUIThemeOverrideSource(text);
+    const result = parseUIThemeOverrideSource(text, draft.appearance);
     if (!result.ok) {
       setSourceError(result);
       return false;
