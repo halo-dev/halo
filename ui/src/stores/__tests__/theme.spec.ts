@@ -7,6 +7,7 @@ describe("useThemeStore", () => {
     localStorage.clear();
     delete document.documentElement.dataset.theme;
     delete document.documentElement.dataset.themePreset;
+    delete document.documentElement.dataset.themeSwitching;
     setActivePinia(createPinia());
   });
 
@@ -111,5 +112,19 @@ describe("useThemeStore", () => {
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(document.documentElement.dataset.themePreset).toBe("catppuccin");
     expect(localStorage.getItem("halo:ui:theme-preset")).toBe("catppuccin");
+  });
+
+  it("suppresses transitions until the theme change is painted", async () => {
+    const themeStore = useThemeStore();
+
+    themeStore.setAppearance("dark");
+
+    expect(document.documentElement.dataset.themeSwitching).toBe("");
+
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+
+    expect(document.documentElement.dataset.themeSwitching).toBeUndefined();
   });
 });
