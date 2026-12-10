@@ -23,6 +23,7 @@ const meta: Meta<typeof VTabs> = {
           :size="args.size"
           :stretch="args.stretch"
           :direction="args.direction"
+          :item-align="args.itemAlign"
         >
           <VTabItem id="general" label="基础设置">
             <VAlert
@@ -68,6 +69,10 @@ const meta: Meta<typeof VTabs> = {
       control: { type: "select" },
       options: ["xs", "sm", "md", "lg", "xl"],
     },
+    itemAlign: {
+      control: { type: "select" },
+      options: ["start", "center", "end"],
+    },
     centered: {
       control: "boolean",
     },
@@ -78,6 +83,7 @@ const meta: Meta<typeof VTabs> = {
   args: {
     centered: false,
     direction: "row",
+    itemAlign: undefined,
     stretch: false,
     variant: "default",
     size: "md",
@@ -118,6 +124,24 @@ export const Vertical: Story = {
     direction: "column",
     variant: "pills",
   },
+  decorators: [
+    () => ({
+      template: '<div class="w-64"><story /></div>',
+    }),
+  ],
+};
+
+export const VerticalCentered: Story = {
+  args: {
+    direction: "column",
+    variant: "pills",
+    itemAlign: "center",
+  },
+  decorators: [
+    () => ({
+      template: '<div class="w-64"><story /></div>',
+    }),
+  ],
 };
 
 export const WithIcons: Story = {

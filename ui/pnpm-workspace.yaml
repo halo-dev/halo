@@ -42,8 +42,8 @@ catalog:
   "@tiptap/y-tiptap": "^3.0.10"
   "@vitest/ui": 5.1.2
   reka-ui: "2.12.0"
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
-  vite-plus: 1.9.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite-plus: 1.10.0
   vitest: 5.1.2
 overrides:
   axios: ^1.20.0
@@ -53,11 +53,8 @@ overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
 peerDependencyRules:
-  allowAny:
-    - vitest
   allowedVersions:
     vite-plus: 0.2.0
-    vitest: "*"
 allowBuilds:
   "@nestjs/core": true
   "@openapitools/openapi-generator-cli": true
@@ -75,26 +72,17 @@ minimumReleaseAgeExclude:
   - "@vueuse/metadata@14.4.0"
   - "@vueuse/router@14.4.0"
   - "@vueuse/shared@14.4.0"
-  - "vue-router@5.6.1"
-  - "@voidzero-dev/vite-plus-core@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 || 1.0.0-rc.1
-    || 1.4.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-darwin-arm64@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 ||
-    1.0.0-rc.1 || 1.4.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-darwin-x64@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 ||
-    1.0.0-rc.1 || 1.4.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-linux-arm64-gnu@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 ||
-    1.0.0-rc.1 || 1.4.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-linux-arm64-musl@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2
-    || 1.0.0-rc.1 || 1.4.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-linux-x64-gnu@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 ||
-    1.0.0-rc.1 || 1.4.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-linux-x64-musl@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 ||
-    1.0.0-rc.1 || 1.4.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-win32-arm64-msvc@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2
-    || 1.0.0-rc.1 || 1.4.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-win32-x64-msvc@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 ||
-    1.0.0-rc.1 || 1.4.0 || 1.5.1"
-  - vite-plus@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 || 1.0.0-rc.1 || 1.4.0 || 1.5.1
+  - vue-router@5.6.1
+  - "@voidzero-dev/vite-plus-core@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 || 1.0.0-rc.1 || 1.4.0 || 1.5.1 || 8.4.2000"
+  - "@voidzero-dev/vite-plus-darwin-arm64@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 || 1.0.0-rc.1 || 1.4.0 || 1.5.1 || 1.10.0"
+  - "@voidzero-dev/vite-plus-darwin-x64@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 || 1.0.0-rc.1 || 1.4.0 || 1.5.1 || 1.10.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-gnu@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 || 1.0.0-rc.1 || 1.4.0 || 1.5.1 || 1.10.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-musl@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 || 1.0.0-rc.1 || 1.4.0 || 1.5.1 || 1.10.0"
+  - "@voidzero-dev/vite-plus-linux-x64-gnu@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 || 1.0.0-rc.1 || 1.4.0 || 1.5.1 || 1.10.0"
+  - "@voidzero-dev/vite-plus-linux-x64-musl@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 || 1.0.0-rc.1 || 1.4.0 || 1.5.1 || 1.10.0"
+  - "@voidzero-dev/vite-plus-win32-arm64-msvc@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 || 1.0.0-rc.1 || 1.4.0 || 1.5.1 || 1.10.0"
+  - "@voidzero-dev/vite-plus-win32-x64-msvc@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 || 1.0.0-rc.1 || 1.4.0 || 1.5.1 || 1.10.0"
+  - vite-plus@0.2.9 || 0.3.0 || 0.3.1 || 0.3.2 || 1.0.0-rc.1 || 1.4.0 || 1.5.1 || 1.10.0
   - "@tiptap/core@3.35.0"
   - "@tiptap/extension-audio@3.35.0"
   - "@tiptap/extension-blockquote@3.35.0"
@@ -144,3 +132,10 @@ minimumReleaseAgeExclude:
   - "@formkit/utils@2.10.0"
   - "@formkit/validation@2.10.0"
   - "@formkit/vue@2.10.0"
+  - "@yuku-toolchain/darwin-arm64@0.30.1"
+  - "@yuku-toolchain/darwin-x64@0.30.1"
+  - "@yuku-toolchain/linux-arm64@0.30.1"
+  - "@yuku-toolchain/linux-x64@0.30.1"
+  - "@yuku-toolchain/win32-arm64@0.30.1"
+  - "@yuku-toolchain/win32-x64@0.30.1"
+  - yuku@0.30.1

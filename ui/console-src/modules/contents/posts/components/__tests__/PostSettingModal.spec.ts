@@ -206,7 +206,7 @@ describe("PostSettingModal", () => {
     });
   });
 
-  it("uses a soft primary save button and labels it 'Save only' when publish is available", () => {
+  it("uses an outlined primary save button and labels it 'Save only' when publish is available", () => {
     utils.permission.setUserPermissions([]);
 
     const wrapper = mountSettingModal(createPost());
@@ -219,10 +219,11 @@ describe("PostSettingModal", () => {
 
     expect(buttonTexts).toContain("Save only");
     expect(saveButton?.classes()).toContain("btn-primary");
-    expect(saveButton?.classes()).toContain("btn-soft");
+    expect(saveButton?.classes()).toContain("btn-outline");
+    expect(saveButton?.classes()).not.toContain("btn-soft");
   });
 
-  it("labels the save button 'Save' when publish is unavailable", () => {
+  it("uses a solid primary save button and labels it 'Save' when publish is unavailable", () => {
     utils.permission.setUserPermissions([]);
 
     const post = createPost();
@@ -234,8 +235,14 @@ describe("PostSettingModal", () => {
     const buttonTexts = wrapper
       .findAll("button")
       .map((button) => button.text());
+    const saveButton = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Save");
 
     expect(buttonTexts).toContain("Save");
     expect(buttonTexts).not.toContain("Save only");
+    expect(saveButton?.classes()).toContain("btn-primary");
+    expect(saveButton?.classes()).toContain("btn-solid");
+    expect(saveButton?.classes()).not.toContain("btn-soft");
   });
 });

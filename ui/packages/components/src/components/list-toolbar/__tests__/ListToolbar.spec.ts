@@ -120,8 +120,11 @@ describe("ListToolbar", () => {
 
   it("emits refresh from the built-in action", async () => {
     const wrapper = mountToolbar();
+    const refreshButton = wrapper.get('button[aria-label="Refresh"]');
 
-    await wrapper.get('button[aria-label="Refresh"]').trigger("click");
+    expect(refreshButton.classes()).toContain("btn-sm");
+
+    await refreshButton.trigger("click");
 
     expect(wrapper.emitted("refresh")).toHaveLength(1);
   });

@@ -201,7 +201,7 @@ defineExpose({
 });
 </script>
 <template>
-  <div class="flex flex-col-reverse sm:flex-row">
+  <div class="flex flex-col-reverse sm:flex-row!">
     <div
       class="relative max-h-[500px] flex-auto overflow-hidden rounded-md sm:mr-4"
       :style="{ minHeight: `${cropperHeight}px` }"
@@ -232,13 +232,13 @@ defineExpose({
     </div>
     <div
       ref="previewElement"
-      class="mb-4 flex justify-around sm:mb-0 sm:inline-block sm:justify-start"
+      class="mb-4 flex justify-around sm:mb-0! sm:inline-block! sm:justify-start!"
     >
       <div
         class="preview border-border-strong overflow-hidden rounded-md border shadow-md sm:mb-4"
         :style="{ width: `${cropperWidth}px`, height: `${cropperHeight}px` }"
       ></div>
-      <div class="flex flex-col justify-between sm:flex-row">
+      <div class="flex flex-col justify-between sm:flex-row!">
         <div
           class="preview border-border-strong overflow-hidden rounded-full border"
           :style="{

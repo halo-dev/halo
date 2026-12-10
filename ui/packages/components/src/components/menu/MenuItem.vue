@@ -1,8 +1,19 @@
 <script lang="ts" setup>
-import { computed, inject, ref, useSlots, watch } from "vue";
+import {
+  computed,
+  inject,
+  onBeforeUnmount,
+  provide,
+  ref,
+  useId,
+  useSlots,
+  watch,
+} from "vue";
 import { IconArrowRight } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
-import { menuContextKey } from "./context";
+import VPopover from "../popover/Popover.vue";
+import VTooltipComponent from "../tooltip/Tooltip.vue";
+import { menuContextKey, menuItemContextKey } from "./context";
 
 const props = withDefaults(
   defineProps<{
@@ -32,6 +43,78 @@ const userCollapsed = ref(false);
 const { t } = useComponentsI18n();
 
 const menu = inject(menuContextKey, undefined);
+
+const parentItem = inject(menuItemContextKey, {
+  depth: 0,
+  closeCollapsedMenu: ref<(() => void) | undefined>(undefined),
+});
+
+const depth = parentItem.depth;
+
+const isCollapsed = computed(
+  () => Boolean(menu?.collapsed.value) && depth === 0
+);
+
+const collapsedOpen = ref(false);
+
+const openedByHover = ref(false);
+
+const fallbackId = useId();
+
+const itemKey = computed(() => props.id || fallbackId);
+
+const collapsedPopover = ref<InstanceType<typeof VPopover>>();
+
+const itemRef = ref<HTMLElement>();
+
+let hoverOpenTimer: number | undefined;
+
+let hoverCloseTimer: number | undefined;
+
+let collapsedWasOpenAtPointerDown = false;
+
+const fallbackLabel = computed(
+  () => props.title.trim().charAt(0).toUpperCase() || "•"
+);
+
+const closeCollapsedMenu = computed<(() => void) | undefined>(() =>
+  isCollapsed.value && slots.default
+    ? closeCollapsedMenuNow
+    : parentItem.closeCollapsedMenu.value
+);
+
+provide(menuItemContextKey, {
+  depth: depth + 1,
+  closeCollapsedMenu,
+});
+
+watch(isCollapsed, () => {
+  clearHoverTimers();
+  collapsedOpen.value = false;
+});
+
+watch(collapsedOpen, (isOpen) => {
+  if (isOpen) {
+    return;
+  }
+
+  openedByHover.value = false;
+
+  if (menu?.activeCollapsedMenu.value === itemKey.value) {
+    menu.activeCollapsedMenu.value = undefined;
+  }
+});
+
+watch(
+  () => menu?.activeCollapsedMenu.value,
+  (activeId) => {
+    if (activeId !== itemKey.value) {
+      collapsedOpen.value = false;
+    }
+  }
+);
+
+onBeforeUnmount(clearHoverTimers);
 
 const activeDescendant = computed(() => {
   if (!props.id) {
@@ -67,10 +150,24 @@ watch(
 );
 
 function handleClick() {
+  if (isCollapsed.value && slots.default) {
+    if (collapsedWasOpenAtPointerDown) {
+      closeCollapsedMenuNow();
+    } else {
+      openCollapsedMenu();
+    }
+
+    collapsedWasOpenAtPointerDown = false;
+  }
+
   if (!props.manualExpand && !open.value) {
     handleExpand();
   }
   emit("select", props.id);
+
+  if (depth > 0 && !slots.default) {
+    parentItem.closeCollapsedMenu.value?.();
+  }
 }
 
 function handleExpand() {
@@ -88,20 +185,192 @@ function handleDoubleClick() {
     userCollapsed.value = !open.value && autoExpanded.value;
   }
 }
+
+function clearHoverTimers() {
+  if (hoverOpenTimer !== undefined) {
+    window.clearTimeout(hoverOpenTimer);
+    hoverOpenTimer = undefined;
+  }
+
+  if (hoverCloseTimer !== undefined) {
+    window.clearTimeout(hoverCloseTimer);
+    hoverCloseTimer = undefined;
+  }
+}
+
+function openCollapsedMenu(byHover = false) {
+  if (!isCollapsed.value || !slots.default) {
+    return;
+  }
+
+  clearHoverTimers();
+  openedByHover.value = byHover;
+  collapsedOpen.value = true;
+
+  if (menu) {
+    menu.activeCollapsedMenu.value = itemKey.value;
+  }
+}
+
+function closeCollapsedMenuNow() {
+  clearHoverTimers();
+  collapsedOpen.value = false;
+}
+
+function scheduleCloseCollapsedMenu() {
+  if (!isCollapsed.value || !slots.default) {
+    return;
+  }
+
+  if (hoverCloseTimer !== undefined) {
+    window.clearTimeout(hoverCloseTimer);
+  }
+
+  hoverCloseTimer = window.setTimeout(() => {
+    hoverCloseTimer = undefined;
+    closeCollapsedMenuNow();
+  }, 150);
+}
+
+function handleMouseEnter() {
+  if (!isCollapsed.value || !slots.default) {
+    return;
+  }
+
+  if (hoverCloseTimer !== undefined) {
+    window.clearTimeout(hoverCloseTimer);
+    hoverCloseTimer = undefined;
+  }
+
+  if (collapsedOpen.value) {
+    return;
+  }
+
+  hoverOpenTimer = window.setTimeout(() => {
+    hoverOpenTimer = undefined;
+    openCollapsedMenu(true);
+  }, 80);
+}
+
+function handleMouseLeave() {
+  if (!isCollapsed.value || !slots.default) {
+    return;
+  }
+
+  if (hoverOpenTimer !== undefined) {
+    window.clearTimeout(hoverOpenTimer);
+    hoverOpenTimer = undefined;
+  }
+
+  scheduleCloseCollapsedMenu();
+}
+
+function handleOpenAutoFocus(event: Event) {
+  if (openedByHover.value) {
+    event.preventDefault();
+  }
+}
+
+function handleCloseAutoFocus(event: Event) {
+  const activeElement = document.activeElement;
+
+  if (!activeElement?.closest(".menu-collapsed-popover")) {
+    return;
+  }
+
+  event.preventDefault();
+  itemRef.value?.focus();
+}
+
+function handlePointerDown() {
+  if (!isCollapsed.value || !slots.default) {
+    return;
+  }
+
+  collapsedWasOpenAtPointerDown = collapsedOpen.value;
+}
 </script>
 
 <template>
   <li
+    ref="itemRef"
     :aria-current="active && !$slots.default ? 'page' : undefined"
-    :aria-expanded="$slots.default ? open : undefined"
-    :class="{ 'has-submenus': !!$slots.default }"
+    :aria-expanded="
+      $slots.default ? (isCollapsed ? collapsedOpen : open) : undefined
+    "
+    :aria-haspopup="isCollapsed && $slots.default ? 'dialog' : undefined"
+    :aria-label="isCollapsed ? title || undefined : undefined"
+    :class="{
+      'has-submenus': !!$slots.default,
+      'menu-item--collapsed': isCollapsed,
+    }"
     class="menu-item group"
     tabindex="0"
     @click.stop="handleClick"
+    @mouseenter="handleMouseEnter"
+    @mouseleave="handleMouseLeave"
+    @pointerdown.capture="handlePointerDown"
     @keydown.enter.stop.prevent="handleClick"
     @keydown.space.stop.prevent="handleClick"
   >
+    <VPopover
+      v-if="isCollapsed && $slots.default"
+      ref="collapsedPopover"
+      v-model:open="collapsedOpen"
+      :arrow="false"
+      :offset="8"
+      content-class="menu-collapsed-popover !p-0"
+      placement="right-start"
+      @open-auto-focus="handleOpenAutoFocus"
+      @close-auto-focus="handleCloseAutoFocus"
+    >
+      <div
+        :class="{ active }"
+        class="menu-item-title menu-item-title--collapsed"
+      >
+        <span v-if="$slots.icon" class="menu-icon self-center">
+          <slot name="icon" />
+        </span>
+        <span v-else class="menu-fallback-icon" aria-hidden="true">
+          {{ fallbackLabel }}
+        </span>
+      </div>
+      <template #content>
+        <div
+          class="menu-collapsed-popover__inner"
+          @mouseenter="clearHoverTimers"
+          @mouseleave="scheduleCloseCollapsedMenu"
+        >
+          <div class="menu-collapsed-popover__title">{{ title }}</div>
+          <ul class="menu-collapsed-submenu">
+            <slot />
+          </ul>
+        </div>
+      </template>
+    </VPopover>
+
+    <VTooltipComponent
+      v-else-if="isCollapsed"
+      :disabled="!title"
+      :distance="8"
+      placement="right"
+    >
+      <div
+        :class="{ active }"
+        class="menu-item-title menu-item-title--collapsed"
+      >
+        <span v-if="$slots.icon" class="menu-icon self-center">
+          <slot name="icon" />
+        </span>
+        <span v-else class="menu-fallback-icon" aria-hidden="true">
+          {{ fallbackLabel }}
+        </span>
+      </div>
+      <template #popper>{{ title }}</template>
+    </VTooltipComponent>
+
     <div
+      v-else
       :class="{ active }"
       class="menu-item-title"
       @dblclick="handleDoubleClick"
@@ -130,7 +399,7 @@ function handleDoubleClick() {
       </button>
     </div>
 
-    <Transition name="submenus-show">
+    <Transition v-if="!isCollapsed" name="submenus-show">
       <ul v-show="$slots.default && open" class="sub-menu-items">
         <slot />
       </ul>
@@ -180,6 +449,29 @@ function handleDoubleClick() {
     background: var(--ui-color-neutral);
     border-radius: var(--ui-radius-md);
   }
+}
+
+.menu-item--collapsed .menu-item-title {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.menu-item--collapsed .menu-icon {
+  margin-right: 0;
+}
+
+.menu-fallback-icon {
+  display: inline-flex;
+  width: var(--menu-icon-size);
+  height: var(--menu-icon-size);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-color-surface-muted);
+  color: var(--ui-color-foreground-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .menu-icon {
@@ -248,6 +540,35 @@ function handleDoubleClick() {
     min-height: var(--ui-control-height-sm);
     font-size: var(--ui-control-font-size-md);
     line-height: var(--ui-control-line-height-md);
+  }
+}
+
+.menu-collapsed-popover {
+  width: 13rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+
+.menu-collapsed-popover__inner {
+  padding: 0.375rem;
+}
+
+.menu-collapsed-popover__title {
+  margin-bottom: 0.25rem;
+  padding: 0.25rem 0.5rem 0.375rem;
+  border-bottom: 1px solid var(--ui-color-border);
+  color: var(--ui-color-foreground-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.menu-collapsed-submenu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  .menu-item {
+    --menu-item-padding-x: 0.5rem;
   }
 }
 </style>

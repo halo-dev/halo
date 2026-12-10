@@ -344,7 +344,7 @@ const showCancelPublishButton = computed(() => {
       @submit="handleSubmit"
     >
       <div>
-        <div class="md:grid md:grid-cols-4 md:gap-6">
+        <div class="md:grid! md:grid-cols-4 md:gap-6">
           <div class="md:col-span-1">
             <div class="sticky top-0">
               <span class="text-foreground text-base font-medium">
@@ -353,7 +353,7 @@ const showCancelPublishButton = computed(() => {
             </div>
           </div>
           <div
-            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0"
+            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0!"
           >
             <FormKit
               v-model="formState.spec.title"
@@ -444,7 +444,7 @@ const showCancelPublishButton = computed(() => {
           <div class="border-border border-t"></div>
         </div>
 
-        <div class="md:grid md:grid-cols-4 md:gap-6">
+        <div class="md:grid! md:grid-cols-4 md:gap-6">
           <div class="md:col-span-1">
             <div class="sticky top-0">
               <span class="text-foreground text-base font-medium">
@@ -453,7 +453,7 @@ const showCancelPublishButton = computed(() => {
             </div>
           </div>
           <div
-            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0"
+            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0!"
           >
             <FormKit
               v-if="utils.permission.has(['system:users:view'])"
@@ -519,7 +519,7 @@ const showCancelPublishButton = computed(() => {
       <div class="border-border border-t"></div>
     </div>
 
-    <div class="md:grid md:grid-cols-4 md:gap-6">
+    <div class="md:grid! md:grid-cols-4 md:gap-6">
       <div class="md:col-span-1">
         <div class="sticky top-0">
           <span class="text-foreground text-base font-medium">
@@ -527,7 +527,7 @@ const showCancelPublishButton = computed(() => {
           </span>
         </div>
       </div>
-      <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0">
+      <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0!">
         <AnnotationsForm
           :key="formState.metadata.name"
           ref="annotationsFormRef"
@@ -557,7 +557,7 @@ const showCancelPublishButton = computed(() => {
           <VButton
             :loading="isSubmitting"
             color="primary"
-            variant="soft"
+            :variant="showPublishButton ? 'outline' : 'solid'"
             @click="handleSaveClick()"
           >
             {{

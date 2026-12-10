@@ -155,7 +155,7 @@ const dayClasses =
       <div
         v-for="(month, monthIndex) in grid"
         :key="month.value.toString()"
-        :class="monthIndex > 0 ? 'hidden sm:block' : ''"
+        :class="monthIndex > 0 ? 'hidden sm:block!' : ''"
       >
         <RangeCalendarGrid class="w-full border-collapse">
           <RangeCalendarGridHead>

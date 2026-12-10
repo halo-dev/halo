@@ -34,7 +34,7 @@ const { data: configMapData, suspense } = useQuery({
     const { data } = await consoleApiClient.theme.theme.fetchThemeJsonConfig({
       name: selectedTheme?.value?.metadata.name as string,
     });
-    return data;
+    return data || {};
   },
   enabled: computed(() => {
     return !!setting.value && !!selectedTheme?.value;
@@ -84,7 +84,7 @@ await suspense();
 <template>
   <div class="p-4">
     <FormKit
-      v-if="group && formSchema && currentConfigMapGroupData"
+      v-if="group && formSchema && configMapData"
       :id="group"
       :key="group"
       :value="currentConfigMapGroupData || {}"
@@ -95,7 +95,7 @@ await suspense();
     >
       <FormKitSchema
         :schema="toRaw(formSchema)"
-        :data="toRaw(currentConfigMapGroupData)"
+        :data="toRaw(currentConfigMapGroupData || {})"
       />
     </FormKit>
     <StickyBlock

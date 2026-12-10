@@ -59,17 +59,46 @@ public class CommentQuery extends SortableRequest {
     /** Convert to list options. */
     @Override
     public ListOptions toListOptions() {
+        return toListOptions(getApproved());
+    }
+
+    /**
+     * Convert to list options without applying the approval state filter.
+     *
+     * <p>Status counts apply their own approval filters, so a request approval filter must not narrow the base result
+     * set.
+     *
+     * @return list options without an approval state filter
+     */
+    public ListOptions toListOptionsWithoutApproved() {
+        return toListOptions(null);
+    }
+
+    /**
+     * Convert to list options with the given approval state filter.
+     *
+     * <p>When {@code approved} is {@code false}, comments having pending replies are also included, matching the
+     * comment list.
+     *
+     * @param approved approval state filter
+     * @return list options with the given approval state filter
+     */
+    public ListOptions toListOptionsWithApproved(String approved) {
+        return toListOptions(approved);
+    }
+
+    private ListOptions toListOptions(@Nullable String approved) {
         var builder = ListOptions.builder(super.toListOptions());
 
         Optional.ofNullable(getKeyword())
                 .filter(StringUtils::isNotBlank)
                 .ifPresent(keyword -> builder.andQuery(contains("spec.raw", keyword)));
 
-        Optional.ofNullable(getApproved())
+        Optional.ofNullable(approved)
                 .filter(value -> "true".equals(value) || "false".equals(value))
-                .ifPresent(approved -> {
-                    var pendingCommentQuery = equal("spec.approved", approved);
-                    if (Boolean.parseBoolean(approved)) {
+                .ifPresent(approvedValue -> {
+                    var pendingCommentQuery = equal("spec.approved", approvedValue);
+                    if (Boolean.parseBoolean(approvedValue)) {
                         builder.andQuery(pendingCommentQuery);
                     } else {
                         // also match comments having pending replies, so that the whole tree
@@ -101,6 +130,36 @@ public class CommentQuery extends SortableRequest {
                         .name("approved")
                         .description("Approval state filter. When false, comments with pending replies "
                                 + "are also included.")
+                        .implementation(String.class))
+                .parameter(parameterBuilder()
+                        .in(ParameterIn.QUERY)
+                        .name("ownerKind")
+                        .description("Kind of the commenter identity. Defaults to User when ownerName is provided.")
+                        .implementation(String.class))
+                .parameter(parameterBuilder()
+                        .in(ParameterIn.QUERY)
+                        .name("ownerName")
+                        .description("Name of the commenter identity to filter by.")
+                        .implementation(String.class));
+    }
+
+    public static void buildStatusCountsParameters(Builder builder) {
+        builder.parameter(parameterBuilder()
+                        .in(ParameterIn.QUERY)
+                        .name("labelSelector")
+                        .required(false)
+                        .description("Label selector. e.g.: hidden!=true")
+                        .implementationArray(String.class))
+                .parameter(parameterBuilder()
+                        .in(ParameterIn.QUERY)
+                        .name("fieldSelector")
+                        .required(false)
+                        .description("Field selector. e.g.: metadata.name==halo")
+                        .implementationArray(String.class))
+                .parameter(parameterBuilder()
+                        .in(ParameterIn.QUERY)
+                        .name("keyword")
+                        .description("Keyword used to match the raw comment text.")
                         .implementation(String.class))
                 .parameter(parameterBuilder()
                         .in(ParameterIn.QUERY)

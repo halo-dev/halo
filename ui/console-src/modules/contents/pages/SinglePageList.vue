@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { ListedSinglePage, SinglePage } from "@halo-dev/api-client";
+import type {
+  ListedSinglePage,
+  SinglePage,
+  SinglePageStatusCounts,
+} from "@halo-dev/api-client";
 import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
@@ -199,58 +203,29 @@ const {
   },
 });
 
-interface SinglePageStatusCounts {
-  all: number;
-  published: number;
-  draft: number;
-}
-
 const { data: statusCounts, refetch: refetchStatusCounts } =
   useQuery<SinglePageStatusCounts>({
+    // Nested under the list query key so that invalidating "singlePages"
+    // after publishing or deleting a page also refreshes the status counts.
     queryKey: [
-      "single-page-status-counts",
+      "singlePages",
+      "status-counts",
       selectedVisible,
       selectedContributor,
       debouncedKeyword,
     ],
     queryFn: async () => {
-      const contributors = selectedContributor.value
-        ? [selectedContributor.value]
-        : undefined;
+      const { data } =
+        await consoleApiClient.content.singlePage.getSinglePageStatusCounts({
+          labelSelector: [`${singlePageLabels.DELETED}=false`],
+          visible: selectedVisible.value,
+          keyword: debouncedKeyword.value,
+          contributor: selectedContributor.value
+            ? [selectedContributor.value]
+            : undefined,
+        });
 
-      const countByStatus = async (status: SinglePagePublishStatus | "all") => {
-        const labelSelector = [`${singlePageLabels.DELETED}=false`];
-
-        if (status === "published") {
-          labelSelector.push(`${singlePageLabels.PUBLISHED}=true`);
-        } else if (status === "draft") {
-          labelSelector.push(`${singlePageLabels.PUBLISHED}=false`);
-        }
-
-        const { data } =
-          await consoleApiClient.content.singlePage.listSinglePages({
-            labelSelector,
-            page: 1,
-            size: 1,
-            visible: selectedVisible.value,
-            keyword: debouncedKeyword.value,
-            contributor: contributors,
-          });
-
-        return data.total;
-      };
-
-      const [all, published, draft] = await Promise.all([
-        countByStatus("all"),
-        countByStatus("published"),
-        countByStatus("draft"),
-      ]);
-
-      return {
-        all,
-        published,
-        draft,
-      };
+      return data;
     },
     staleTime: 30_000,
   });

@@ -1,180 +1,166 @@
 <script lang="ts" setup>
 import {
-  Dialog,
-  IconAccountCircleLine,
   IconArrowDownLine,
-  IconExchange,
-  IconLogoutCircleRLine,
-  IconSettings3Line,
   IconShieldUser,
   VAvatar,
-  VButton,
   VPopover,
   VTag,
 } from "@halo-dev/components";
 import { stores } from "@halo-dev/ui-shared";
 import { storeToRefs } from "pinia";
-import { computed } from "vue";
-import { useI18n } from "vue-i18n";
-import RiMoonLine from "~icons/ri/moon-line";
-import RiSunLine from "~icons/ri/sun-line";
+import { nextTick, ref } from "vue";
 import { rbacAnnotations } from "@/constants/annotations";
-import { useThemeStore } from "@/stores/theme";
-import { isConsoleAccessDisallowed } from "@/utils/role";
+import UserProfileActions from "./UserProfileActions.vue";
 
-const props = defineProps<{
+defineProps<{
   platform?: "console" | "uc";
+  collapsed?: boolean;
 }>();
 
-const { t } = useI18n();
-
 const { currentUser } = storeToRefs(stores.currentUser());
-const themeStore = useThemeStore();
 
-const handleLogout = () => {
-  Dialog.warning({
-    title: t("core.sidebar.operations.logout.title"),
-    description: t("core.sidebar.operations.logout.description"),
-    onConfirm: async () => {
-      window.location.href = "/logout";
-    },
+const profilePopoverContent = ref<HTMLElement>();
+
+function handleProfilePopoverOpenAutoFocus(event: Event) {
+  event.preventDefault();
+  nextTick(() => {
+    profilePopoverContent.value?.focus();
   });
-};
-
-const disallowAccessConsole = computed(() =>
-  isConsoleAccessDisallowed(currentUser.value?.roles)
-);
-
-const actions = computed(() => {
-  const items = [
-    {
-      label: t("core.sidebar.operations.logout.tooltip"),
-      icon: IconLogoutCircleRLine,
-      onClick: handleLogout,
-    },
-  ];
-
-  if (currentUser.value?.impersonator) {
-    items.unshift({
-      label: t("core.impersonation.operations.exit.tooltip"),
-      icon: IconExchange,
-      onClick: () => {
-        window.location.href = "/logout/impersonate";
-      },
-    });
-  }
-
-  if (props.platform === "console") {
-    items.unshift({
-      label: t("core.sidebar.operations.profile.tooltip"),
-      icon: IconAccountCircleLine,
-      onClick: () => {
-        window.location.href = "/uc";
-      },
-    });
-  }
-
-  if (props.platform === "uc" && !disallowAccessConsole.value) {
-    items.unshift({
-      label: t("core.uc_sidebar.operations.console.tooltip"),
-      icon: IconSettings3Line,
-      onClick: () => {
-        window.location.href = "/console";
-      },
-    });
-  }
-
-  items.unshift({
-    label: themeStore.isDark
-      ? t("core.sidebar.operations.theme.tooltip.light")
-      : t("core.sidebar.operations.theme.tooltip.dark"),
-    icon: themeStore.isDark ? RiSunLine : RiMoonLine,
-    onClick: themeStore.toggleTheme,
-  });
-
-  return items;
-});
+}
 </script>
+
 <template>
-  <div class="user-profile">
-    <div v-if="currentUser?.user.spec.avatar" class="user-profile__avatar">
-      <VAvatar
-        :key="currentUser?.user.spec.avatar"
-        :src="currentUser?.user.spec.avatar"
-        :alt="currentUser?.user.spec.displayName"
-        size="sm"
-        circle
-      ></VAvatar>
-    </div>
-    <div class="user-profile__info">
-      <div
-        class="user-profile__name"
-        :title="currentUser?.user.spec.displayName"
-      >
-        {{ currentUser?.user.spec.displayName }}
+  <div class="user-profile" :class="{ 'user-profile--collapsed': collapsed }">
+    <template v-if="!collapsed">
+      <div v-if="currentUser?.user.spec.avatar" class="user-profile__avatar">
+        <VAvatar
+          :key="currentUser?.user.spec.avatar"
+          :src="currentUser?.user.spec.avatar"
+          :alt="currentUser?.user.spec.displayName"
+          size="sm"
+          circle
+        ></VAvatar>
       </div>
-      <div v-if="currentUser?.roles.length" class="user-profile__roles">
-        <VTag v-if="currentUser.roles.length === 1">
-          <template #leftIcon>
-            <IconShieldUser />
-          </template>
-          {{
-            currentUser.roles[0].metadata.annotations?.[
-              rbacAnnotations.DISPLAY_NAME
-            ] || currentUser.roles[0].metadata.name
-          }}
-        </VTag>
-        <VPopover v-else>
-          <div class="user-profile__roles-dropdown">
-            <VTag>
+      <div class="user-profile__info">
+        <div
+          class="user-profile__name"
+          :title="currentUser?.user.spec.displayName"
+        >
+          {{ currentUser?.user.spec.displayName }}
+        </div>
+        <div v-if="currentUser?.roles.length" class="user-profile__roles">
+          <VTag v-if="currentUser.roles.length === 1" size="sm">
+            <template #leftIcon>
+              <IconShieldUser />
+            </template>
+            {{
+              currentUser.roles[0].metadata.annotations?.[
+                rbacAnnotations.DISPLAY_NAME
+              ] || currentUser.roles[0].metadata.name
+            }}
+          </VTag>
+          <VPopover v-else>
+            <div class="user-profile__roles-dropdown">
+              <VTag size="sm">
+                <template #leftIcon>
+                  <IconShieldUser />
+                </template>
+                {{ $t("core.sidebar.profile.aggregate_role") }}
+              </VTag>
+              <IconArrowDownLine />
+            </div>
+            <template #content>
+              <div class="user-profile__roles-popper">
+                <h2 class="user-profile__roles-title">
+                  {{ $t("core.sidebar.profile.aggregate_role") }}
+                </h2>
+                <div class="user-profile__roles-list">
+                  <VTag
+                    v-for="role in currentUser.roles"
+                    :key="role.metadata.name"
+                    class="user-profile__role-tag"
+                    size="sm"
+                  >
+                    <template #leftIcon>
+                      <IconShieldUser />
+                    </template>
+                    {{
+                      role.metadata.annotations?.[
+                        rbacAnnotations.DISPLAY_NAME
+                      ] || role.metadata.name
+                    }}
+                  </VTag>
+                </div>
+              </div>
+            </template>
+          </VPopover>
+        </div>
+      </div>
+
+      <UserProfileActions :platform="platform" />
+    </template>
+
+    <VPopover
+      v-else
+      :arrow="false"
+      :close-on-focus-outside="false"
+      :offset="8"
+      content-class="user-profile__popover !p-0"
+      placement="right-end"
+      @open-auto-focus="handleProfilePopoverOpenAutoFocus"
+    >
+      <button
+        type="button"
+        class="user-profile__avatar-trigger"
+        :aria-label="
+          currentUser?.user.spec.displayName ||
+          $t('core.sidebar.operations.profile.tooltip')
+        "
+      >
+        <VAvatar
+          :src="currentUser?.user.spec.avatar"
+          :alt="currentUser?.user.spec.displayName"
+          size="sm"
+          circle
+        />
+      </button>
+      <template #content>
+        <div
+          ref="profilePopoverContent"
+          class="user-profile__popover-content"
+          tabindex="-1"
+        >
+          <div
+            class="user-profile__popover-name"
+            :title="currentUser?.user.spec.displayName"
+          >
+            {{ currentUser?.user.spec.displayName }}
+          </div>
+          <div
+            v-if="currentUser?.roles.length"
+            class="user-profile__popover-roles"
+          >
+            <VTag
+              v-for="role in currentUser.roles"
+              :key="role.metadata.name"
+              size="sm"
+            >
               <template #leftIcon>
                 <IconShieldUser />
               </template>
-              {{ $t("core.sidebar.profile.aggregate_role") }}
+              {{
+                role.metadata.annotations?.[rbacAnnotations.DISPLAY_NAME] ||
+                role.metadata.name
+              }}
             </VTag>
-            <IconArrowDownLine />
           </div>
-          <template #content>
-            <div class="user-profile__roles-popper">
-              <h2 class="user-profile__roles-title">
-                {{ $t("core.sidebar.profile.aggregate_role") }}
-              </h2>
-              <div class="user-profile__roles-list">
-                <VTag
-                  v-for="role in currentUser.roles"
-                  :key="role.metadata.name"
-                  class="user-profile__role-tag"
-                >
-                  <template #leftIcon>
-                    <IconShieldUser />
-                  </template>
-                  {{
-                    role.metadata.annotations?.[rbacAnnotations.DISPLAY_NAME] ||
-                    role.metadata.name
-                  }}
-                </VTag>
-              </div>
-            </div>
-          </template>
-        </VPopover>
-      </div>
-    </div>
-
-    <div class="user-profile__actions">
-      <VButton
-        v-for="action in actions"
-        :key="action.label"
-        :label="action.label"
-        variant="ghost"
-        shape="circle"
-        size="sm"
-        @click="action.onClick"
-      >
-        <template #icon>
-          <component :is="action.icon" />
-        </template>
-      </VButton>
-    </div>
+          <UserProfileActions
+            :platform="platform"
+            class="user-profile__popover-actions"
+          />
+        </div>
+      </template>
+    </VPopover>
   </div>
 </template>
 
@@ -239,11 +225,72 @@ const actions = computed(() => {
     flex-wrap: wrap;
     margin-top: 0.5rem;
   }
+}
 
-  .user-profile__actions {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
+.user-profile--collapsed {
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 0.5rem;
+
+  .user-profile__avatar-trigger {
+    width: 2.5rem;
   }
+}
+
+.user-profile__avatar-trigger {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background-color: transparent;
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background-color: var(--ui-color-surface-muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-color-ring);
+    outline-offset: -2px;
+  }
+}
+
+.user-profile__popover {
+  width: 16rem;
+}
+
+.user-profile__popover-content {
+  padding: 0.75rem;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.user-profile__popover-name {
+  overflow: hidden;
+  color: var(--ui-color-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-profile__popover-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+}
+
+.user-profile__popover-actions {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--ui-color-border);
+  padding-top: 0.75rem;
 }
 </style>

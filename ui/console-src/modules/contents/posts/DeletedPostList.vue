@@ -228,9 +228,6 @@ watch(
           <IconDeleteBin class="text-success-strong" />
         </template>
         <template #actions>
-          <VButton :route="{ name: 'Posts' }" size="sm">
-            {{ $t("core.common.buttons.back") }}
-          </VButton>
           <VButton
             v-permission="['system:posts:manage']"
             :route="{ name: 'PostEditor' }"

@@ -174,7 +174,7 @@ const activeTab = useRouteQuery<string>("tab", tabs.value[0].id, {
       </header>
     </template>
 
-    <section class="bg-surface">
+    <section>
       <div
         class="px-[var(--ui-page-padding-inline)] py-[var(--ui-page-padding-block)]"
       >

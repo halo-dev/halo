@@ -91,7 +91,7 @@ const wrapperClasses = computed(() => ({
 
 .description {
   .description-header {
-    @apply flex items-center justify-between gap-4 px-4 py-3 sm:px-6;
+    @apply flex items-center justify-between gap-4 px-4 py-3;
 
     .description-title {
       @apply text-foreground text-base font-medium;
@@ -108,7 +108,7 @@ const wrapperClasses = computed(() => ({
     }
 
     &.description-wrapper--grid {
-      @apply sm:grid;
+      @apply sm:grid!;
     }
 
     &.description-wrapper--columns-1 {

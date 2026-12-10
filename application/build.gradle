@@ -196,6 +196,11 @@ tasks.register('downloadPluginPresets', Download) {
             filename  : 'appstore.jar',
             autoEnable: true,
         ],
+        [
+            url       : 'https://www.halo.run/store/apps/app-HTyhC/releases/download/app-release-mgrlu3sr/assets/app-release-mgrlu3sr-iusunn7a',
+            filename  : 'plugin-bytemd.jar',
+            autoEnable: true,
+        ],
     ]
     def presetPluginUrls = presetPlugins.collectEntries { [it.url, it.filename] }
     def presetPluginsDest = layout.buildDirectory.dir('resources/main/presets/plugins')

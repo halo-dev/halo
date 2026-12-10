@@ -275,7 +275,7 @@ function handleToggleUploadView() {
             v-model="viewType"
             :aria-label="$t('core.attachment.filters.view_type.label')"
             :options="viewTypes"
-            size="sm"
+            size="xs"
           />
 
           <VButton
@@ -384,7 +384,7 @@ function handleToggleUploadView() {
   <div v-else>
     <Transition v-if="viewType === 'grid'" appear name="fade">
       <div
-        class="mt-2 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-3 md:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-10"
+        class="mt-2 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-3 md:grid-cols-6! xl:grid-cols-8! 2xl:grid-cols-10!"
         role="list"
       >
         <AttachmentGridListItem
@@ -400,7 +400,7 @@ function handleToggleUploadView() {
             <button
               type="button"
               :aria-label="$t('core.common.buttons.preview')"
-              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 cursor-pointer items-center justify-center p-0 text-white transition-all group-focus-within:flex group-hover:flex"
+              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 cursor-pointer items-center justify-center p-0 text-white transition-all group-focus-within:flex! group-hover:flex!"
               @click.stop="handleOpenDetail(attachment)"
             >
               <IconEye aria-hidden="true" class="h-6 w-6" />

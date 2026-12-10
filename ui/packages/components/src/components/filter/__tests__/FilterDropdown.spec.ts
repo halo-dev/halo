@@ -109,6 +109,7 @@ describe("FilterDropdown", () => {
     const button = wrapper.get("button");
 
     expect(button.classes()).toContain("hover:bg-surface-hover");
+    expect(button.classes()).toContain("active:bg-surface-pressed");
     expect(button.classes()).not.toContain("border-input");
   });
 
@@ -116,9 +117,18 @@ describe("FilterDropdown", () => {
     const wrapper = mountDropdown({ variant: "inline" });
     const button = wrapper.get("button");
 
-    expect(button.classes()).toContain("h-[var(--ui-control-height-md)]");
+    expect(button.classes()).toContain("h-[var(--ui-control-height-sm)]");
     expect(button.classes()).toContain("rounded-base");
+    expect(button.classes()).toContain("active:bg-surface-pressed");
     expect(button.classes()).not.toContain("h-7");
+  });
+
+  it("uses a primary tint when pressing a selected inline trigger", () => {
+    const wrapper = mountDropdown({ variant: "inline", modelValue: "alice" });
+    const button = wrapper.get("button");
+
+    expect(button.classes()).toContain("bg-primary/8");
+    expect(button.classes()).toContain("active:bg-primary/16");
   });
 
   it("applies the outline trigger variant", () => {
@@ -129,6 +139,7 @@ describe("FilterDropdown", () => {
     expect(button.classes()).toContain("border-input");
     expect(button.classes()).toContain("bg-surface");
     expect(button.classes()).toContain("hover:bg-surface-hover");
+    expect(button.classes()).toContain("active:bg-surface-pressed");
     expect(button.classes()).not.toContain("border-border");
   });
 

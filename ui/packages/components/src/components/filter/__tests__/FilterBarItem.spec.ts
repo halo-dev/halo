@@ -163,6 +163,15 @@ describe("FilterBarItem", () => {
     expect(clear).toHaveBeenCalledOnce();
   });
 
+  it("shows the active filter count on the unified trigger", async () => {
+    const { wrapper } = mountCustomItem({ active: true });
+    await nextTick();
+
+    expect(
+      wrapper.get("[data-filter-bar-trigger] .badge-indicator").text()
+    ).toBe("1");
+  });
+
   it("does not add a custom filter without a panel to the unified panel", async () => {
     const active = ref(true);
     const clear = vi.fn();
@@ -202,7 +211,7 @@ describe("FilterBarItem", () => {
     expect(dialog.text()).toContain("No results");
     expect(wrapper.find("[data-filter-bar-clear]").exists()).toBe(true);
     expect(
-      wrapper.find("[data-filter-bar-trigger] span.bg-primary").exists()
+      wrapper.find("[data-filter-bar-trigger] .badge-indicator").exists()
     ).toBe(false);
   });
 });

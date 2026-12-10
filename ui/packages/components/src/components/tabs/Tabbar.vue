@@ -12,9 +12,11 @@ import {
 import { IconArrowLeft, IconArrowRight } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
 import { warnDeprecatedProp } from "../../utils/deprecated";
+import { VBadge } from "../badge";
 import type {
   TabbarItem,
   TabsDirection,
+  TabsItemAlign,
   TabsSize,
   TabsType,
   TabsVariant,
@@ -32,6 +34,11 @@ const props = withDefaults(
     type?: TabsType;
     size?: TabsSize;
     direction?: TabsDirection;
+    /**
+     * Align the content inside each tab. Defaults to `center` for rows and
+     * `start` for columns.
+     */
+    itemAlign?: TabsItemAlign;
     idKey?: string;
     labelKey?: string;
     flush?: boolean;
@@ -47,6 +54,7 @@ const props = withDefaults(
     type: undefined,
     size: "md",
     direction: "row",
+    itemAlign: undefined,
     idKey: "id",
     labelKey: "label",
     flush: false,
@@ -70,11 +78,16 @@ const resolvedVariant = computed<TabsVariant>(() => {
   return props.variant ?? props.type ?? "default";
 });
 
+const resolvedItemAlign = computed<TabsItemAlign>(() => {
+  return props.itemAlign ?? (props.direction === "column" ? "start" : "center");
+});
+
 const classes = computed(() => {
   return [
     `tabbar-${resolvedVariant.value}`,
     `tabbar-direction-${props.direction}`,
     `tabbar-size-${props.size}`,
+    `tabbar-item-align-${resolvedItemAlign.value}`,
     {
       "is-flush": props.flush,
       "is-centered": props.centered,
@@ -515,9 +528,16 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
           <div v-if="getItemLabel(item)" class="tabbar-item-label">
             {{ getItemLabel(item) }}
           </div>
-          <span v-if="hasBadge(item)" class="tabbar-item-badge">
-            {{ item.badge }}
-          </span>
+          <VBadge
+            v-if="hasBadge(item)"
+            :count="item.badge"
+            class="tabbar-item-badge"
+            color="neutral"
+            rounded
+            show-zero
+            size="xs"
+            variant="soft"
+          />
         </div>
       </div>
     </div>
@@ -529,7 +549,12 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
 .tabbar-wrapper {
   @apply relative;
 
-  --tabbar-item-height: var(--ui-control-height-md);
+  /* The default and pills items fill the control height; the outline variant
+     derives a smaller pill from the track inset below, so every bar keeps the
+     control height plus 4px at each size. */
+  --tabbar-control-height: var(--ui-control-height-md);
+  --tabbar-track-inset: 0.25rem;
+  --tabbar-item-height: var(--tabbar-control-height);
   --tabbar-item-padding-x: var(--ui-control-padding-x-md);
   --tabbar-item-gap: var(--ui-control-gap-md);
   --tabbar-item-font-size: var(--ui-control-font-size-md);
@@ -632,7 +657,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   .tabbar-item {
-    @apply focus-visible:ring-ring inline-flex cursor-pointer justify-center self-center whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+    @apply focus-visible:ring-ring inline-flex cursor-pointer self-center whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
 
     height: var(--tabbar-item-height);
     gap: var(--tabbar-item-gap);
@@ -645,16 +670,32 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
     }
 
     .tabbar-item-badge {
-      @apply bg-surface-fill text-foreground-secondary inline-flex h-4 min-w-4 items-center justify-center self-center rounded-full px-1 text-[11px] leading-none font-medium;
+      @apply self-center;
+
+      .badge-indicator {
+        @apply bg-surface-fill text-foreground-secondary text-[11px] font-medium;
+      }
     }
 
     &.is-disabled {
       @apply text-foreground-subtle cursor-not-allowed;
 
-      .tabbar-item-badge {
+      .tabbar-item-badge .badge-indicator {
         @apply bg-surface-muted text-foreground-subtle;
       }
     }
+  }
+
+  &.tabbar-item-align-start .tabbar-item {
+    @apply justify-start;
+  }
+
+  &.tabbar-item-align-center .tabbar-item {
+    @apply justify-center;
+  }
+
+  &.tabbar-item-align-end .tabbar-item {
+    @apply justify-end;
   }
 
   &.tabbar-default {
@@ -662,6 +703,13 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
 
     border-bottom-width: var(--tabbar-line-width);
     @apply border-b-border;
+
+    /* Match the pills and outline bars, whose box is the item height plus the
+       4px the scroller adds vertically, so tabs and segmented controls keep
+       the same height at every size. */
+    &.tabbar-direction-row {
+      padding-block-start: 0.125rem;
+    }
 
     .tabbar-items {
       /* Align the active underline with the bar's bottom line. */
@@ -713,14 +761,27 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   &.tabbar-outline {
-    @apply rounded-base bg-surface-muted px-1 py-0.5;
+    /* Same geometry as SegmentedControl: one inset on all four sides, with the
+       pill shrinking instead of the bar, so the track stays symmetric. */
+    --tabbar-item-height: calc(
+      var(--tabbar-control-height) + 0.25rem - 2 * var(--tabbar-track-inset)
+    );
+
+    padding: var(--tabbar-track-inset);
+
+    @apply rounded-base bg-surface-muted;
+
+    /* The track provides the vertical inset, so drop the scroller's own. */
+    .tabbar-items {
+      padding-block: 0;
+    }
 
     .tabbar-items-track {
       @apply justify-start gap-1;
     }
 
     .tabbar-item {
-      @apply text-foreground-secondary rounded-xs;
+      @apply text-foreground-secondary rounded-sm;
 
       padding-inline: var(--tabbar-item-padding-x);
 
@@ -814,7 +875,8 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   &.tabbar-size-xs {
-    --tabbar-item-height: var(--ui-control-height-xs);
+    --tabbar-control-height: var(--ui-control-height-xs);
+    --tabbar-track-inset: 0.125rem;
     --tabbar-item-padding-x: var(--ui-control-padding-x-xs);
     --tabbar-item-gap: var(--ui-control-gap-xs);
     --tabbar-item-font-size: var(--ui-control-font-size-xs);
@@ -822,7 +884,8 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   &.tabbar-size-sm {
-    --tabbar-item-height: var(--ui-control-height-sm);
+    --tabbar-control-height: var(--ui-control-height-sm);
+    --tabbar-track-inset: 0.1875rem;
     --tabbar-item-padding-x: var(--ui-control-padding-x-sm);
     --tabbar-item-gap: var(--ui-control-gap-sm);
     --tabbar-item-font-size: var(--ui-control-font-size-sm);
@@ -830,7 +893,8 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   &.tabbar-size-md {
-    --tabbar-item-height: var(--ui-control-height-md);
+    --tabbar-control-height: var(--ui-control-height-md);
+    --tabbar-track-inset: 0.25rem;
     --tabbar-item-padding-x: var(--ui-control-padding-x-md);
     --tabbar-item-gap: var(--ui-control-gap-md);
     --tabbar-item-font-size: var(--ui-control-font-size-md);
@@ -838,7 +902,8 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   &.tabbar-size-lg {
-    --tabbar-item-height: var(--ui-control-height-lg);
+    --tabbar-control-height: var(--ui-control-height-lg);
+    --tabbar-track-inset: 0.25rem;
     --tabbar-item-padding-x: var(--ui-control-padding-x-lg);
     --tabbar-item-gap: var(--ui-control-gap-lg);
     --tabbar-item-font-size: var(--ui-control-font-size-lg);
@@ -846,7 +911,8 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   }
 
   &.tabbar-size-xl {
-    --tabbar-item-height: var(--ui-control-height-xl);
+    --tabbar-control-height: var(--ui-control-height-xl);
+    --tabbar-track-inset: 0.25rem;
     --tabbar-item-padding-x: var(--ui-control-padding-x-xl);
     --tabbar-item-gap: var(--ui-control-gap-xl);
     --tabbar-item-font-size: var(--ui-control-font-size-xl);

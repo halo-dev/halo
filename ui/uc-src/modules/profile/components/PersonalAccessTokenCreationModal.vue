@@ -159,7 +159,7 @@ function onSubmit() {
     @close="emit('close')"
   >
     <div>
-      <div class="md:grid md:grid-cols-4 md:gap-6">
+      <div class="md:grid! md:grid-cols-4 md:gap-6">
         <div class="md:col-span-1">
           <div class="sticky top-0">
             <span class="text-foreground text-base font-medium">
@@ -167,7 +167,7 @@ function onSubmit() {
             </span>
           </div>
         </div>
-        <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0">
+        <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0!">
           <!-- @vue-ignore -->
           <FormKit
             id="pat-creation-form"
@@ -211,7 +211,7 @@ function onSubmit() {
       </div>
       <div
         v-if="roleTemplateGroups.length"
-        class="md:grid md:grid-cols-4 md:gap-6"
+        class="md:grid! md:grid-cols-4 md:gap-6"
       >
         <div class="md:col-span-1">
           <div class="sticky top-0">
@@ -220,7 +220,7 @@ function onSubmit() {
             </span>
           </div>
         </div>
-        <div class="mt-5 md:col-span-3 md:mt-0">
+        <div class="mt-5 md:col-span-3 md:mt-0!">
           <VTabs v-model:active-id="method" variant="outline">
             <VTabItem id="role" :label="$t('core.role.title')">
               <VAlert

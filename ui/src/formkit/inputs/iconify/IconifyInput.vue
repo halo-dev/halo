@@ -120,7 +120,7 @@ const editFormId = `icon-edit-form-${utils.id.uuid()}`;
     <VPopover
       ref="dropdown"
       class="inline-flex"
-      content-class="w-full sm:w-auto"
+      content-class="w-full sm:w-auto!"
       :placement="popperPlacement"
     >
       <button

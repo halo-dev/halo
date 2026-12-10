@@ -193,7 +193,7 @@ const handleDiffScroll = () => {
       class="grid h-full min-h-0 flex-1 shrink grid-cols-1 divide-x"
       :class="{
         'grid-cols-1': onlyDiff,
-        'md:grid-cols-3': !onlyDiff,
+        'md:grid-cols-3!': !onlyDiff,
       }"
     >
       <VScrollArea

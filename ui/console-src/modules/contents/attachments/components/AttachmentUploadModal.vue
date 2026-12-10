@@ -96,7 +96,7 @@ const onGroupEditingModalClose = async () => {
           {{ $t("core.attachment.upload_modal.filters.policy.label") }}
         </span>
       </div>
-      <div class="mb-3 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-4">
+      <div class="mb-3 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-4!">
         <AttachmentPolicyBadge
           v-for="policy in policies"
           :key="policy.metadata.name"
@@ -140,7 +140,7 @@ const onGroupEditingModalClose = async () => {
           {{ $t("core.attachment.upload_modal.filters.group.label") }}
         </span>
       </div>
-      <div class="mb-3 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-4">
+      <div class="mb-3 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-4!">
         <AttachmentGroupBadge
           v-for="group in [
             {

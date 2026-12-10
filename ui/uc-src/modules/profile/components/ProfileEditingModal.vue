@@ -93,7 +93,7 @@ async function onEmailVerifyModalClose() {
       @submit="handleUpdateUser"
     >
       <div>
-        <div class="md:grid md:grid-cols-4 md:gap-6">
+        <div class="md:grid! md:grid-cols-4 md:gap-6">
           <div class="md:col-span-1">
             <div class="sticky top-0">
               <span class="text-foreground text-base font-medium">
@@ -102,7 +102,7 @@ async function onEmailVerifyModalClose() {
             </div>
           </div>
           <div
-            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0"
+            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0!"
           >
             <FormKit
               id="userNameInput"

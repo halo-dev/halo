@@ -53,6 +53,13 @@ public class CommentEndpoint implements CustomEndpoint {
                                     .implementation(ListResult.generateGenericClass(ListedComment.class)));
                     CommentQuery.buildParameters(builder);
                 })
+                .GET("comments/stats", this::getCommentStatusCounts, builder -> {
+                    builder.operationId("GetCommentStatusCounts")
+                            .description("Count comments by approval status with the same filters as the comment list.")
+                            .tag(tag)
+                            .response(responseBuilder().implementation(CommentStatusCounts.class));
+                    CommentQuery.buildStatusCountsParameters(builder);
+                })
                 .POST(
                         "comments",
                         this::createComment,
@@ -106,6 +113,12 @@ public class CommentEndpoint implements CustomEndpoint {
         return commentService
                 .listComment(commentQuery)
                 .flatMap(listedComments -> ServerResponse.ok().bodyValue(listedComments));
+    }
+
+    Mono<ServerResponse> getCommentStatusCounts(ServerRequest request) {
+        return commentService
+                .getStatusCounts(new CommentQuery(request))
+                .flatMap(counts -> ServerResponse.ok().bodyValue(counts));
     }
 
     Mono<ServerResponse> createComment(ServerRequest request) {

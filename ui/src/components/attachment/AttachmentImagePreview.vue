@@ -102,7 +102,7 @@ const sizeOptions = computed<SegmentedControlOption<string>[]>(() =>
         </template>
         <template #default>
           <Transition appear name="fade">
-            <img :src="item.permalink" class="max-w-full rounded-sm" />
+            <img :src="item.permalink" class="rounded-base max-w-full" />
           </Transition>
         </template>
       </UseImage>

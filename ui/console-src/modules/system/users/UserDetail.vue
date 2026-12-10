@@ -279,23 +279,26 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
       </header>
     </template>
 
-    <section class="bg-surface">
-      <VTabbar
-        v-model:active-id="activeTab"
-        :items="tabbarItems"
-        class="w-full"
-        variant="outline"
-      ></VTabbar>
+    <section>
       <div
         class="px-[var(--ui-page-padding-inline)] py-[var(--ui-page-padding-block)]"
       >
-        <template v-for="tab in tabs" :key="tab.id">
-          <component
-            :is="tab.component"
-            v-if="activeTab === tab.id"
-            :user="user"
-          />
-        </template>
+        <VTabbar
+          v-model:active-id="activeTab"
+          :items="tabbarItems"
+          class="w-full"
+          variant="outline"
+        ></VTabbar>
+
+        <div class="mt-2">
+          <template v-for="tab in tabs" :key="tab.id">
+            <component
+              :is="tab.component"
+              v-if="activeTab === tab.id"
+              :user="user"
+            />
+          </template>
+        </div>
       </div>
     </section>
   </VPageShell>

@@ -161,7 +161,7 @@ const { data: configMapData } = useQuery({
     const { data } = await consoleApiClient.theme.theme.fetchThemeJsonConfig({
       name: selectedTheme?.value?.metadata.name as string,
     });
-    return data;
+    return data || {};
   },
   enabled: computed(
     () => !!setting.value && !!selectedTheme.value?.spec.configMapName
@@ -247,7 +247,7 @@ const iframeClasses = computed(() => {
   if (deviceActiveId.value === "tablet") {
     return "w-2/3 h-2/3 ring-2 rounded-base ring-border";
   }
-  return "w-96 h-[50rem] ring-2 rounded-base ring-border";
+  return "aspect-[384/800] h-[min(50rem,100%)] ring-2 rounded-base ring-border";
 });
 </script>
 <template>
@@ -370,9 +370,7 @@ const iframeClasses = computed(() => {
               ></VTabbar>
               <div class="bg-surface p-3">
                 <FormKit
-                  v-if="
-                    activeSettingTab && formSchema && currentConfigMapGroupData
-                  "
+                  v-if="activeSettingTab && formSchema && configMapData"
                   :id="activeSettingTab"
                   :key="activeSettingTab"
                   :value="currentConfigMapGroupData || {}"
@@ -383,7 +381,7 @@ const iframeClasses = computed(() => {
                 >
                   <FormKitSchema
                     :schema="toRaw(formSchema)"
-                    :data="toRaw(currentConfigMapGroupData)"
+                    :data="toRaw(currentConfigMapGroupData || {})"
                   />
                 </FormKit>
                 <StickyBlock
@@ -431,6 +429,7 @@ const iframeClasses = computed(() => {
       </transition>
       <div
         class="flex h-full flex-1 items-center justify-center transition-all duration-300"
+        :class="{ 'p-4': deviceActiveId === 'phone' }"
       >
         <VLoading v-if="!selectedTheme && activeThemeLoading" />
         <VEmpty

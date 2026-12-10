@@ -111,7 +111,7 @@ const pluginUpgradeModalVisible = ref(false);
     @close="conditionsModalVisible = false"
   />
   <div class="rounded-b-base overflow-hidden">
-    <div class="bg-surface flex items-center justify-between px-4 py-4 sm:px-6">
+    <div class="bg-surface flex items-center justify-between px-4 py-4">
       <div>
         <h3 class="text-foreground text-lg leading-6 font-medium">
           {{ $t("core.plugin.detail.header.title") }}
@@ -200,10 +200,7 @@ const pluginUpgradeModalVisible = ref(false);
         </VDropdown>
       </div>
     </div>
-    <div
-      v-if="errorAlertVisible && lastCondition"
-      class="w-full px-4 pb-2 sm:px-6"
-    >
+    <div v-if="errorAlertVisible && lastCondition" class="w-full px-4 pb-2">
       <VAlert color="danger" :title="lastCondition.reason" :closable="false">
         <template #description>
           <div class="overflow-x-auto">
@@ -326,12 +323,12 @@ const pluginUpgradeModalVisible = ref(false);
             <div
               v-for="(group, groupIndex) in pluginRoleTemplateGroups"
               :key="groupIndex"
-              class="rounded-base bg-surface-subtle hover:bg-surface-hover px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
+              class="rounded-base bg-surface-subtle hover:bg-surface-hover px-4 py-5 sm:grid! sm:grid-cols-3 sm:gap-4 sm:px-6!"
             >
               <dt class="text-foreground text-sm font-medium">
                 {{ group.module }}
               </dt>
-              <dd class="text-foreground mt-1 text-sm sm:col-span-2 sm:mt-0">
+              <dd class="text-foreground mt-1 text-sm sm:col-span-2 sm:mt-0!">
                 <ul class="space-y-2">
                   <li v-for="(role, index) in group.roles" :key="index">
                     <div

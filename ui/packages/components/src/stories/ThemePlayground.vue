@@ -316,7 +316,7 @@ function emptyPalette(): ThemePalette {
     foreground: "#000000",
     border: "#000000",
     input: "#000000",
-    radius: "4px",
+    radius: "6px",
   };
 }
 
@@ -376,6 +376,13 @@ const themeStyle = computed<ThemeStyle>(() => {
   const current = palette.value;
   const style: ThemeStyle = {
     "--ui-radius": current.radius,
+    "--ui-radius-xs": "calc(var(--ui-radius) / 3)",
+    "--ui-radius-sm": "calc(var(--ui-radius) / 3 * 2)",
+    "--ui-radius-md": "var(--ui-radius)",
+    "--ui-radius-lg": "calc(var(--ui-radius) / 3 * 4)",
+    "--ui-radius-xl": "calc(var(--ui-radius) * 2)",
+    "--ui-radius-2xl": "calc(var(--ui-radius) / 3 * 8)",
+    "--ui-radius-3xl": "calc(var(--ui-radius) * 4)",
   };
 
   for (const field of colorFields) {
@@ -406,6 +413,13 @@ const exportedCss = computed(() => {
         (field) => `  ${field.variable}: ${current[field.key]};`
       ),
       `  --ui-radius: ${current.radius};`,
+      `  --ui-radius-xs: calc(var(--ui-radius) / 3);`,
+      `  --ui-radius-sm: calc(var(--ui-radius) / 3 * 2);`,
+      `  --ui-radius-md: var(--ui-radius);`,
+      `  --ui-radius-lg: calc(var(--ui-radius) / 3 * 4);`,
+      `  --ui-radius-xl: calc(var(--ui-radius) * 2);`,
+      `  --ui-radius-2xl: calc(var(--ui-radius) / 3 * 8);`,
+      `  --ui-radius-3xl: calc(var(--ui-radius) * 4);`,
     ].join("\n");
 
   return `/* Halo UI theme */
@@ -461,7 +475,7 @@ function readPalette(theme: ThemeMode): ThemePalette {
     foreground: read("--ui-color-foreground"),
     border: read("--ui-color-border"),
     input: read("--ui-color-input"),
-    radius: read("--ui-radius") || "4px",
+    radius: read("--ui-radius") || "6px",
   };
 
   probe.remove();
@@ -628,7 +642,7 @@ watch([mode, themeStyle], applyRootTheme);
         </div>
       </header>
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]!">
         <aside class="flex flex-col gap-4">
           <section class="rounded-base border-border bg-surface border p-4">
             <h2 class="text-sm font-semibold">预设</h2>
@@ -767,7 +781,7 @@ watch([mode, themeStyle], applyRootTheme);
           </section>
         </aside>
 
-        <main class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <main class="grid grid-cols-1 gap-6 xl:grid-cols-2!">
           <VCard title="按钮">
             <div class="flex flex-wrap gap-2">
               <VButton color="primary">保存</VButton>
@@ -1300,7 +1314,7 @@ watch([mode, themeStyle], applyRootTheme);
                   <template #end>
                     <VStatusDot :state="item.state" :text="item.statusText" />
                     <span
-                      class="text-foreground-muted hidden text-xs md:inline"
+                      class="text-foreground-muted hidden text-xs md:inline!"
                     >
                       刚刚更新
                     </span>

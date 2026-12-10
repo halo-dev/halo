@@ -31,15 +31,15 @@ const meta: Meta<typeof VCard> = {
             </div>
 
             <div class="grid grid-cols-3 gap-3">
-              <div class="rounded bg-surface-subtle p-3">
+              <div class="rounded-sm bg-surface-subtle p-3">
                 <div class="text-xs text-foreground-muted">文章</div>
                 <div class="mt-1 text-lg font-semibold text-foreground">248</div>
               </div>
-              <div class="rounded bg-surface-subtle p-3">
+              <div class="rounded-sm bg-surface-subtle p-3">
                 <div class="text-xs text-foreground-muted">评论</div>
                 <div class="mt-1 text-lg font-semibold text-foreground">1,482</div>
               </div>
-              <div class="rounded bg-surface-subtle p-3">
+              <div class="rounded-sm bg-surface-subtle p-3">
                 <div class="text-xs text-foreground-muted">附件</div>
                 <div class="mt-1 text-lg font-semibold text-foreground">6.8 GB</div>
               </div>
@@ -107,7 +107,7 @@ export const Variants: Story = {
                 <div class="text-sm text-foreground-secondary">
                   页面主容器：白色表面 + 1px ring + shadow-xs。
                 </div>
-                <div class="rounded bg-surface-muted p-3 text-xs text-foreground-muted">
+                <div class="rounded-sm bg-surface-muted p-3 text-xs text-foreground-muted">
                   内容分区
                 </div>
               </div>
@@ -120,7 +120,7 @@ export const Variants: Story = {
                 <div class="text-sm text-foreground-secondary">
                   次级表面：无 ring、无默认阴影，适合嵌套在白色卡片中。
                 </div>
-                <div class="rounded bg-surface-muted p-3 text-xs text-foreground-muted">
+                <div class="rounded-sm bg-surface-muted p-3 text-xs text-foreground-muted">
                   内容分区
                 </div>
               </div>

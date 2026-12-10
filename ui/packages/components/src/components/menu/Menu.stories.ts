@@ -31,7 +31,7 @@ const meta: Meta<typeof VMenu> = {
       return { activeId, args };
     },
     template: `
-      <div class="w-72 rounded border border-border bg-surface">
+      <div class="w-72 rounded-base border border-border bg-surface">
         <VMenu :open-ids="args.openIds">
           <VMenuItem id="dashboard" title="仪表盘" :active="activeId === 'dashboard'" @select="activeId = $event">
             <template #icon>
