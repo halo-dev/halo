@@ -17,6 +17,7 @@ import { ref, watch, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import {
   buildMenuItemHierarchyPatch,
+  findDefaultMenu,
   findFallbackMenuAfterDelete,
   resolveClonedParentName,
 } from "../utils";
@@ -234,39 +235,35 @@ export function useMenus(selectedMenu: Ref<Menu | undefined>) {
     menuEditingModal.value = true;
   };
 
+  const { data: primaryMenuName, isLoading: isPrimaryMenuNameLoading } =
+    useQuery({
+      queryKey: ["primary-menu-name"],
+      queryFn: async () => {
+        const { data } =
+          await consoleApiClient.configMap.system.getSystemConfigByGroup({
+            group: "menu",
+          });
+
+        const { primary } = (data as SystemMenuConfig) || {};
+
+        return primary;
+      },
+    });
+
   watch(
-    menus,
-    (menuList) => {
-      if (selectedMenu.value || !menuList?.length) {
+    [menus, primaryMenuName, isPrimaryMenuNameLoading],
+    ([menuList, primaryName, isPrimaryLoading]) => {
+      if (selectedMenu.value || !menuList?.length || isPrimaryLoading) {
         return;
       }
 
-      if (menuQuery.value) {
-        const menu = menuList.find((m) => m.metadata.name === menuQuery.value);
-        if (menu) {
-          handleSelect(menu);
-          return;
-        }
+      const menu = findDefaultMenu(menuList, menuQuery.value, primaryName);
+      if (menu) {
+        handleSelect(menu);
       }
-
-      handleSelect(menuList[0]);
     },
     { immediate: true }
   );
-
-  const { data: primaryMenuName } = useQuery({
-    queryKey: ["primary-menu-name"],
-    queryFn: async () => {
-      const { data } =
-        await consoleApiClient.configMap.system.getSystemConfigByGroup({
-          group: "menu",
-        });
-
-      const { primary } = (data as SystemMenuConfig) || {};
-
-      return primary;
-    },
-  });
 
   const handleSetPrimaryMenu = async (menu: Menu) => {
     await consoleApiClient.configMap.system.updateSystemConfigByGroup({
