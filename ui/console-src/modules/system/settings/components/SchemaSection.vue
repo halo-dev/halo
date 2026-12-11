@@ -10,6 +10,7 @@ import { cloneDeep, isEqual } from "es-toolkit";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import RiPencilLine from "~icons/ri/pencil-line";
 import { useSchemaData } from "../composables/use-schema-data";
 import { useSettingsDirtyState } from "../composables/use-settings-dirty-state";
 import { useSystemConfigGroup } from "../composables/use-system-config";
@@ -157,12 +158,16 @@ async function handleSubmit(value: Record<string, unknown>) {
       </template>
       <VButton
         v-else
+        class="setting-section-edit"
         size="sm"
         variant="ghost"
+        :label="$t('core.common.buttons.edit')"
         :disabled="isLoading"
         @click="handleEdit"
       >
-        {{ $t("core.common.buttons.edit") }}
+        <template #icon>
+          <RiPencilLine />
+        </template>
       </VButton>
     </template>
 
@@ -217,3 +222,17 @@ async function handleSubmit(value: Record<string, unknown>) {
     </div>
   </SettingSectionCard>
 </template>
+
+<style scoped>
+.setting-section-edit :deep(.btn-icon) {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--ui-color-foreground-muted);
+  transition: color 0.15s ease;
+}
+
+.setting-section-edit:hover :deep(.btn-icon),
+.setting-section-edit:focus-visible :deep(.btn-icon) {
+  color: var(--ui-color-foreground-secondary);
+}
+</style>
