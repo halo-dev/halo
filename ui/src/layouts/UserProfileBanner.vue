@@ -208,7 +208,7 @@ function handleLogout() {
             :key="currentUser?.user.spec.avatar || 'fallback'"
             :src="currentUser?.user.spec.avatar"
             :alt="displayName"
-            size="sm"
+            size="xs"
             circle
           />
           <span
@@ -380,13 +380,13 @@ function handleLogout() {
   display: flex;
   width: 100%;
   min-width: 0;
-  min-height: 2.875rem;
+  min-height: 2.5rem;
   align-items: center;
   gap: 0.5rem;
   border: 0;
   border-radius: var(--ui-radius-lg);
   background-color: transparent;
-  padding: 0.375rem 0.5rem;
+  padding: 0.25rem 0.5rem;
   color: var(--ui-color-foreground);
   text-align: left;
   cursor: pointer;
@@ -442,9 +442,9 @@ function handleLogout() {
 .user-profile__name {
   overflow: hidden;
   color: var(--ui-color-foreground);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -453,7 +453,7 @@ function handleLogout() {
   overflow: hidden;
   color: var(--ui-color-foreground-muted);
   font-size: 0.75rem;
-  line-height: 1.25;
+  line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -263,9 +263,10 @@ body:has(> .action-bar:not(.action-bar--contained)) {
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    border-top: 1px solid var(--ui-color-border);
+    border-top: 1px solid
+      color-mix(in oklab, var(--ui-color-border) 50%, var(--ui-color-surface));
     background-color: var(--ui-color-surface);
-    padding: 0.5rem;
+    padding: 0.375rem 0.5rem;
   }
 
   .sidebar__footer--collapsed {
@@ -305,7 +306,11 @@ body:has(> .action-bar:not(.action-bar--contained)) {
       left: 0;
       width: 1px;
       height: 1.375rem;
-      background-color: var(--ui-color-border);
+      background-color: color-mix(
+        in oklab,
+        var(--ui-color-border) 50%,
+        var(--ui-color-surface)
+      );
     }
   }
 
