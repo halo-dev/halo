@@ -212,6 +212,33 @@ describe("CommentList", () => {
     );
   });
 
+  it("renders long comment pages in batches", async () => {
+    const renderCallbacks: FrameRequestCallback[] = [];
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      renderCallbacks.push(callback);
+      return renderCallbacks.length;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+
+    commentsState.items = Array.from({ length: 25 }, (_, index) => ({
+      comment: {
+        metadata: { name: `comment-${index}` },
+        spec: { approved: false },
+      },
+    })) as unknown as ListedComment[];
+
+    const { wrapper } = await mountList();
+
+    expect(wrapper.findAll("[data-comment]")).toHaveLength(10);
+
+    while (renderCallbacks.length) {
+      renderCallbacks.shift()?.(0);
+      await flushPromises();
+    }
+
+    expect(wrapper.findAll("[data-comment]")).toHaveLength(25);
+  });
+
   it("refreshes status counts when the comment list is invalidated", async () => {
     getCommentStatusCounts
       .mockImplementationOnce(async () => ({

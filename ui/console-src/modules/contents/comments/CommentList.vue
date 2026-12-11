@@ -25,7 +25,7 @@ import { useQuery } from "@tanstack/vue-query";
 import { useDebounce } from "@vueuse/core";
 import { useRouteQuery } from "@vueuse/router";
 import { chunk } from "es-toolkit";
-import { computed, provide, ref, watch } from "vue";
+import { computed, onBeforeUnmount, provide, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import UserFilterDropdown from "@/components/filter/UserFilterDropdown.vue";
 import CommentListItem from "./components/CommentListItem.vue";
@@ -110,6 +110,69 @@ const {
   selectedUser,
   keyword
 );
+
+const INITIAL_RENDER_BATCH_SIZE = 10;
+const RENDER_BATCH_SIZE = 20;
+
+const renderedCommentCount = ref(0);
+let renderFrame: number | undefined;
+
+function cancelPendingRender() {
+  if (renderFrame === undefined) {
+    return;
+  }
+
+  cancelAnimationFrame(renderFrame);
+  renderFrame = undefined;
+}
+
+watch(
+  () => comments.value?.items,
+  (items) => {
+    cancelPendingRender();
+
+    if (!items?.length) {
+      renderedCommentCount.value = 0;
+      return;
+    }
+
+    renderedCommentCount.value =
+      renderedCommentCount.value === 0
+        ? Math.min(INITIAL_RENDER_BATCH_SIZE, items.length)
+        : Math.min(renderedCommentCount.value, items.length);
+
+    const renderNextBatch = () => {
+      const nextCount = Math.min(
+        renderedCommentCount.value + RENDER_BATCH_SIZE,
+        items.length
+      );
+
+      if (nextCount <= renderedCommentCount.value) {
+        renderFrame = undefined;
+        return;
+      }
+
+      renderedCommentCount.value = nextCount;
+
+      if (nextCount < items.length) {
+        renderFrame = requestAnimationFrame(renderNextBatch);
+      } else {
+        renderFrame = undefined;
+      }
+    };
+
+    if (renderedCommentCount.value < items.length) {
+      renderFrame = requestAnimationFrame(renderNextBatch);
+    }
+  },
+  { immediate: true }
+);
+
+const renderedComments = computed(() => {
+  return comments.value?.items.slice(0, renderedCommentCount.value) ?? [];
+});
+
+onBeforeUnmount(cancelPendingRender);
 
 const { data: statusCounts, refetch: refetchStatusCounts } =
   useQuery<CommentStatusCounts>({
@@ -435,7 +498,7 @@ const handleApproveInBatch = async () => {
         <Transition v-else appear name="fade">
           <VEntityContainer>
             <CommentListItem
-              v-for="comment in comments.items"
+              v-for="comment in renderedComments"
               :key="comment.comment.metadata.name"
               :comment="comment"
               :is-selected="isSelection(comment)"
