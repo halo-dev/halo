@@ -91,7 +91,7 @@ When a theme overrides a status color, it must provide the foreground as a pair.
 
 ### Color format
 
-Base theme colors are written in OKLCH in the built-in `UITheme` resources; `themes/generated.css` contains the generated fallback for the default light/dark colors, shadows, and Catppuccin Latte/Mocha. For example, the default light theme `primary` is `oklch(0.7603 0.1288 167.1)`. OKLCH's L/C/H is better for theme fine-tuning and keeps the same hue and chroma across light and dark modes.
+Base theme colors are written in OKLCH in the built-in `UITheme` resources; `themes/generated.css` contains the generated fallback for the default light/dark colors, shadows, and the other built-in presets. For example, the default light theme `primary` is `oklch(0.7603 0.1288 167.1)`. OKLCH's L/C/H is better for theme fine-tuning and keeps the same hue and chroma across light and dark modes.
 
 Theme overrides may still use hex, rgb, or other CSS colors; the variables themselves do not restrict the format. Derived colors consistently use `color-mix(in oklab, ...)`; do not change them to `oklch` mixing; OKLab's rectangular-coordinate interpolation is more stable. Overlay and scrim use OKLCH with transparency; shadows still use sRGB composite values because they are not part of the palette.
 
@@ -299,7 +299,7 @@ document.documentElement.dataset.theme = "dark";
 </html>
 ```
 
-A preset may override any semantic token, not only colors: radius, typography, shadows, and density tokens are valid targets too. Halo ships the `default` and `catppuccin` presets; Catppuccin maps Latte to the light appearance and Mocha to the dark appearance. Plugins only need to target `data-theme`; the selected preset reaches them through the host variables without changing their `dark:` selectors.
+A preset may override any semantic token, not only colors: radius, typography, shadows, and density tokens are valid targets too. Halo ships the `default`, `catppuccin`, and `flexoki` presets; Catppuccin maps Latte to the light appearance and Mocha to the dark appearance. Plugins only need to target `data-theme`; the selected preset reaches them through the host variables without changing their `dark:` selectors.
 
 Appearance-specific overrides use `[data-theme-preset="catppuccin"][data-theme="light"]` or `[data-theme-preset="catppuccin"][data-theme="dark"]`; overrides shared by both appearances use `[data-theme-preset="catppuccin"]` alone.
 
@@ -307,7 +307,7 @@ Hand-written CSS that directly reads derived variables such as `--ui-color-prima
 
 Radius steps are computed where `--ui-radius` is declared. Override `--ui-radius` on `:root` to rescale the whole set. A nested scope that only sets `--ui-radius` changes `rounded-base` but keeps the inherited `rounded-sm`/`md`/`lg` values; to rescale inside a nested scope, redeclare the derived radius variables there as well.
 
-Halo ships both appearances and the `default` / `catppuccin` themes. Users can switch the appearance and theme from the profile menu in Console and User Center when the administrator allows it. Plugins only need to target `data-theme`; the selected theme reaches them through the host variables.
+Halo ships both appearances and the `default` / `catppuccin` / `flexoki` themes. Users can switch the appearance and theme from the profile menu in Console and User Center when the administrator allows it. Plugins only need to target `data-theme`; the selected theme reaches them through the host variables.
 
 Nested theme scopes also work; for example, the Storybook playground only sets `data-theme` on the preview container and does not affect the host page.
 
