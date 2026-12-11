@@ -132,7 +132,8 @@ async function onEmailVerifyModalClose() {
             >
               <template #suffix>
                 <VButton
-                  class="rounded-none border-y-0 border-r-0 border-l"
+                  class="mr-[3px]"
+                  size="xs"
                   @click="emailVerifyModal = true"
                 >
                   {{ $t("core.common.buttons.modify") }}
