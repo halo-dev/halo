@@ -108,6 +108,11 @@ const createCustomTheme = (height: string) => {
     ".cm-activeLine": {
       backgroundColor: "var(--ui-color-surface-muted)",
     },
+    // The active line is painted above the selection layer, so its opaque
+    // background would hide the selection highlight.
+    "&:has(.cm-selectionBackground) .cm-activeLine": {
+      backgroundColor: "transparent",
+    },
     ".cm-gutters": {
       backgroundColor: "var(--ui-color-surface-subtle)",
       color: "var(--ui-color-foreground-muted)",
