@@ -29,8 +29,6 @@
   "core.sidebar.operations.logout.tooltip": "Logout",
   "core.sidebar.operations.logout.title": "Logout",
   "core.sidebar.operations.logout.description": "Clicking Confirm will redirect to the logout page. Please ensure that the content you are editing is saved.",
-  "core.impersonation.banner.text": "You are operating as {displayName} (switched from {impersonator}).",
-  "core.impersonation.operations.exit.title": "Exit",
   "core.impersonation.operations.exit.tooltip": "Exit switched user",
   "core.sidebar.operations.profile.tooltip": "Profile",
   "core.sidebar.operations.collapse.tooltip": "Collapse sidebar",
