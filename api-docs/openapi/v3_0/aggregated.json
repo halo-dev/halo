@@ -5933,7 +5933,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -5973,7 +5974,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6064,7 +6066,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6146,7 +6149,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6186,7 +6190,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6234,7 +6239,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6316,7 +6322,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6356,7 +6363,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6438,7 +6446,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6478,7 +6487,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6569,7 +6579,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6681,7 +6692,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6750,7 +6762,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6788,14 +6801,6 @@
             }
           },
           {
-            "description": "BCP 47 content language tag.",
-            "in": "query",
-            "name": "locale",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "description": "Page number. Default is 0.",
             "in": "query",
             "name": "page",
@@ -6811,6 +6816,15 @@
             "schema": {
               "type": "integer",
               "format": "int32"
+            }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -6895,7 +6909,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6929,7 +6944,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -6943,7 +6959,7 @@
               }
             }
           },
-          "description": "Please note that the \"filterPublished\", \"filterExposed\" and \"filterRecycled\" fields are ignored in this endpoint. The search language follows the current localization context."
+          "description": "Please note that the \"filterPublished\", \"filterExposed\" and \"filterRecycled\" fields are ignored in this endpoint."
         },
         "responses": {
           "default": {
@@ -6970,7 +6986,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -7010,7 +7027,8 @@
           {
             "description": "BCP 47 content language tag.",
             "in": "query",
-            "name": "locale",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -7037,6 +7055,17 @@
       "get": {
         "description": "Gets site stats",
         "operationId": "queryStats",
+        "parameters": [
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "default": {
             "content": {
@@ -7214,6 +7243,15 @@
             "in": "query",
             "name": "token",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -7670,6 +7708,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7730,6 +7777,15 @@
                 "1200",
                 "1600"
               ]
+            }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -19150,24 +19206,6 @@
           }
         }
       },
-      "GroupVersionKind": {
-        "type": "object",
-        "description": "GroupVersionKind contains group, version and kind name of an Extension.",
-        "properties": {
-          "group": {
-            "type": "string",
-            "description": "is group name of Extension."
-          },
-          "kind": {
-            "type": "string",
-            "description": "is kind name of Extension."
-          },
-          "version": {
-            "type": "string",
-            "description": "is version name of Extension."
-          }
-        }
-      },
       "HaloDocument": {
         "type": "object",
         "description": "Document for search.",
@@ -19236,8 +19274,8 @@
             "type": "boolean",
             "description": "Whether the document is recycled."
           },
-          "resource": {
-            "$ref": "#/components/schemas/ResourceReference"
+          "resourceRef": {
+            "$ref": "#/components/schemas/Ref"
           },
           "sourceId": {
             "type": "string",
@@ -23005,27 +23043,6 @@
           "totalPages"
         ]
       },
-      "ResourceReference": {
-        "type": "object",
-        "description": "Identifies the original resource without exposing its mutable contents to a translation provider.\n\n \u003cp\u003eExtension resources use their group, version, kind and metadata name. Non-Extension resources use an explicit\n owner namespace, resource type and stable ID without inventing a GVK. These identities remain the same in every\n language. A translated title, slug or permalink must not be used as the identity. Translation providers combine this\n reference with the requested locale to find stored translations.",
-        "properties": {
-          "gvk": {
-            "$ref": "#/components/schemas/GroupVersionKind"
-          },
-          "name": {
-            "type": "string",
-            "description": "nonblank stable source identifier; \u003ccode\u003emetadata.name\u003c/code\u003e for Extensions"
-          },
-          "namespace": {
-            "type": "string",
-            "description": "external owner namespace, or null for Extensions"
-          },
-          "type": {
-            "type": "string",
-            "description": "external resource type, or null for Extensions"
-          }
-        }
-      },
       "RestoreRequest": {
         "type": "object",
         "description": "Multipart payload for restoring a backup.",
@@ -23443,11 +23460,6 @@
             "description": "Limit of result.",
             "maximum": 1000,
             "minimum": 1
-          },
-          "locale": {
-            "type": "string",
-            "description": "BCP 47 content locale derived from the trusted localization context. The public search endpoint ignores locale in the request body. A null value searches original documents only.",
-            "pattern": "[a-zA-Z]{2,8}(-[a-zA-Z0-9]{1,8})*"
           }
         },
         "required": [

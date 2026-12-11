@@ -15,7 +15,7 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import type { ResourceReference } from './resource-reference';
+import type { Ref } from './ref';
 
 /**
  * Document for search.
@@ -73,7 +73,7 @@ export interface HaloDocument {
      * Whether the document is recycled.
      */
     'recycled'?: boolean;
-    'resource'?: ResourceReference;
+    'resourceRef'?: Ref;
     /**
      * Index ID of the original document from which this language variant was derived, or null for an original document.  It refers to the original document\'s {@link run.halo.app.search.HaloDocument#id #id}, not its resource\'s {@link run.halo.app.search.HaloDocument#metadataName #metadataName}.   <p>Core assigns this relationship during variant expansion. Search engines that support localized documents  remove existing variants referencing this ID when the source is replaced or deleted, preventing stale  translations from remaining searchable.
      */

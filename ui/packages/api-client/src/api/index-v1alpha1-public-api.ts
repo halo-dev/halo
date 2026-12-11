@@ -32,12 +32,12 @@ export const IndexV1alpha1PublicApiAxiosParamCreator = function (configuration?:
     return {
         /**
          * Search indices.
-         * @param {string} [locale] BCP 47 content language tag.
-         * @param {SearchOption} [searchOption] Please note that the \&quot;filterPublished\&quot;, \&quot;filterExposed\&quot; and \&quot;filterRecycled\&quot; fields are ignored in this endpoint. The search language follows the current localization context.
+         * @param {string} [language] BCP 47 content language tag.
+         * @param {SearchOption} [searchOption] Please note that the \&quot;filterPublished\&quot;, \&quot;filterExposed\&quot; and \&quot;filterRecycled\&quot; fields are ignored in this endpoint.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        indicesSearch: async (locale?: string, searchOption?: SearchOption, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        indicesSearch: async (language?: string, searchOption?: SearchOption, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/apis/api.halo.run/v1alpha1/indices/-/search`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -58,8 +58,8 @@ export const IndexV1alpha1PublicApiAxiosParamCreator = function (configuration?:
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-            if (locale !== undefined) {
-                localVarQueryParameter['locale'] = locale;
+            if (language !== undefined) {
+                localVarQueryParameter['language'] = language;
             }
 
             localVarHeaderParameter['Content-Type'] = 'application/json';
@@ -86,13 +86,13 @@ export const IndexV1alpha1PublicApiFp = function(configuration?: Configuration) 
     return {
         /**
          * Search indices.
-         * @param {string} [locale] BCP 47 content language tag.
-         * @param {SearchOption} [searchOption] Please note that the \&quot;filterPublished\&quot;, \&quot;filterExposed\&quot; and \&quot;filterRecycled\&quot; fields are ignored in this endpoint. The search language follows the current localization context.
+         * @param {string} [language] BCP 47 content language tag.
+         * @param {SearchOption} [searchOption] Please note that the \&quot;filterPublished\&quot;, \&quot;filterExposed\&quot; and \&quot;filterRecycled\&quot; fields are ignored in this endpoint.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async indicesSearch(locale?: string, searchOption?: SearchOption, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchResult>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.indicesSearch(locale, searchOption, options);
+        async indicesSearch(language?: string, searchOption?: SearchOption, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchResult>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.indicesSearch(language, searchOption, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['IndexV1alpha1PublicApi.indicesSearch']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -113,7 +113,7 @@ export const IndexV1alpha1PublicApiFactory = function (configuration?: Configura
          * @throws {RequiredError}
          */
         indicesSearch(requestParameters: IndexV1alpha1PublicApiIndicesSearchRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<SearchResult> {
-            return localVarFp.indicesSearch(requestParameters.locale, requestParameters.searchOption, options).then((request) => request(axios, basePath));
+            return localVarFp.indicesSearch(requestParameters.language, requestParameters.searchOption, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -125,10 +125,10 @@ export interface IndexV1alpha1PublicApiIndicesSearchRequest {
     /**
      * BCP 47 content language tag.
      */
-    readonly locale?: string
+    readonly language?: string
 
     /**
-     * Please note that the \&quot;filterPublished\&quot;, \&quot;filterExposed\&quot; and \&quot;filterRecycled\&quot; fields are ignored in this endpoint. The search language follows the current localization context.
+     * Please note that the \&quot;filterPublished\&quot;, \&quot;filterExposed\&quot; and \&quot;filterRecycled\&quot; fields are ignored in this endpoint.
      */
     readonly searchOption?: SearchOption
 }
@@ -144,7 +144,7 @@ export class IndexV1alpha1PublicApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public indicesSearch(requestParameters: IndexV1alpha1PublicApiIndicesSearchRequest = {}, options?: RawAxiosRequestConfig) {
-        return IndexV1alpha1PublicApiFp(this.configuration).indicesSearch(requestParameters.locale, requestParameters.searchOption, options).then((request) => request(this.axios, this.basePath));
+        return IndexV1alpha1PublicApiFp(this.configuration).indicesSearch(requestParameters.language, requestParameters.searchOption, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

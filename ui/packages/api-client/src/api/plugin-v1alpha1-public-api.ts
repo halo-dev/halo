@@ -29,10 +29,11 @@ export const PluginV1alpha1PublicApiAxiosParamCreator = function (configuration?
         /**
          * Gets plugin available by metadata.name.
          * @param {string} name Plugin metadata.name
+         * @param {string} [language] BCP 47 content language tag.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        queryPluginAvailableByName: async (name: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        queryPluginAvailableByName: async (name: string, language?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'name' is not null or undefined
             assertParamExists('queryPluginAvailableByName', 'name', name)
             const localVarPath = `/apis/api.plugin.halo.run/v1alpha1/plugins/{name}/available`
@@ -55,6 +56,10 @@ export const PluginV1alpha1PublicApiAxiosParamCreator = function (configuration?
             // authentication bearerAuth required
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (language !== undefined) {
+                localVarQueryParameter['language'] = language;
+            }
 
             localVarHeaderParameter['Accept'] = '*/*';
 
@@ -79,11 +84,12 @@ export const PluginV1alpha1PublicApiFp = function(configuration?: Configuration)
         /**
          * Gets plugin available by metadata.name.
          * @param {string} name Plugin metadata.name
+         * @param {string} [language] BCP 47 content language tag.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async queryPluginAvailableByName(name: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<boolean>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.queryPluginAvailableByName(name, options);
+        async queryPluginAvailableByName(name: string, language?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<boolean>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.queryPluginAvailableByName(name, language, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['PluginV1alpha1PublicApi.queryPluginAvailableByName']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -104,7 +110,7 @@ export const PluginV1alpha1PublicApiFactory = function (configuration?: Configur
          * @throws {RequiredError}
          */
         queryPluginAvailableByName(requestParameters: PluginV1alpha1PublicApiQueryPluginAvailableByNameRequest, options?: RawAxiosRequestConfig): AxiosPromise<boolean> {
-            return localVarFp.queryPluginAvailableByName(requestParameters.name, options).then((request) => request(axios, basePath));
+            return localVarFp.queryPluginAvailableByName(requestParameters.name, requestParameters.language, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -117,6 +123,11 @@ export interface PluginV1alpha1PublicApiQueryPluginAvailableByNameRequest {
      * Plugin metadata.name
      */
     readonly name: string
+
+    /**
+     * BCP 47 content language tag.
+     */
+    readonly language?: string
 }
 
 /**
@@ -130,7 +141,7 @@ export class PluginV1alpha1PublicApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public queryPluginAvailableByName(requestParameters: PluginV1alpha1PublicApiQueryPluginAvailableByNameRequest, options?: RawAxiosRequestConfig) {
-        return PluginV1alpha1PublicApiFp(this.configuration).queryPluginAvailableByName(requestParameters.name, options).then((request) => request(this.axios, this.basePath));
+        return PluginV1alpha1PublicApiFp(this.configuration).queryPluginAvailableByName(requestParameters.name, requestParameters.language, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
