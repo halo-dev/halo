@@ -46,6 +46,12 @@ public enum SharedApplicationContextFactory {
         var reactiveExtensionClient = rootContext.getBean(ReactiveExtensionClient.class);
         beanFactory.registerSingleton("extensionClient", extensionClient);
         beanFactory.registerSingleton("reactiveExtensionClient", reactiveExtensionClient);
+        beanFactory.registerSingleton(
+                "reactivePresentationExtensionClient",
+                rootContext.getBean(run.halo.app.extension.ReactivePresentationExtensionClient.class));
+        beanFactory.registerSingleton(
+                "resourcePresentationService",
+                rootContext.getBean(run.halo.app.localization.ResourcePresentationService.class));
 
         DefaultSchemeManager defaultSchemeManager = rootContext.getBean(DefaultSchemeManager.class);
         beanFactory.registerSingleton("schemeManager", defaultSchemeManager);

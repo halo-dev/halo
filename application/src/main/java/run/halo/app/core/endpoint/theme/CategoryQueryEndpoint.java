@@ -19,7 +19,7 @@ import run.halo.app.core.extension.content.Category;
 import run.halo.app.core.extension.endpoint.CustomEndpoint;
 import run.halo.app.extension.GroupVersion;
 import run.halo.app.extension.ListResult;
-import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.ReactivePresentationExtensionClient;
 import run.halo.app.extension.index.query.Queries;
 import run.halo.app.extension.router.SortableRequest;
 import run.halo.app.theme.finders.PostPublicQueryService;
@@ -36,7 +36,7 @@ import run.halo.app.theme.finders.vo.ListedPostVo;
 @RequiredArgsConstructor
 public class CategoryQueryEndpoint implements CustomEndpoint {
 
-    private final ReactiveExtensionClient client;
+    private final ReactivePresentationExtensionClient client;
     private final PostPublicQueryService postPublicQueryService;
 
     @Override

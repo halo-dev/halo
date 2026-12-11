@@ -30,10 +30,11 @@ export const NotificationV1alpha1PublicApiAxiosParamCreator = function (configur
          * Unsubscribe a subscription
          * @param {string} name Subscription name
          * @param {string} token Unsubscribe token
+         * @param {string} [language] BCP 47 content language tag.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        unsubscribe: async (name: string, token: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        unsubscribe: async (name: string, token: string, language?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'name' is not null or undefined
             assertParamExists('unsubscribe', 'name', name)
             // verify required parameter 'token' is not null or undefined
@@ -63,6 +64,10 @@ export const NotificationV1alpha1PublicApiAxiosParamCreator = function (configur
                 localVarQueryParameter['token'] = token;
             }
 
+            if (language !== undefined) {
+                localVarQueryParameter['language'] = language;
+            }
+
             localVarHeaderParameter['Accept'] = '*/*';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -87,11 +92,12 @@ export const NotificationV1alpha1PublicApiFp = function(configuration?: Configur
          * Unsubscribe a subscription
          * @param {string} name Subscription name
          * @param {string} token Unsubscribe token
+         * @param {string} [language] BCP 47 content language tag.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async unsubscribe(name: string, token: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.unsubscribe(name, token, options);
+        async unsubscribe(name: string, token: string, language?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.unsubscribe(name, token, language, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['NotificationV1alpha1PublicApi.unsubscribe']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -112,7 +118,7 @@ export const NotificationV1alpha1PublicApiFactory = function (configuration?: Co
          * @throws {RequiredError}
          */
         unsubscribe(requestParameters: NotificationV1alpha1PublicApiUnsubscribeRequest, options?: RawAxiosRequestConfig): AxiosPromise<string> {
-            return localVarFp.unsubscribe(requestParameters.name, requestParameters.token, options).then((request) => request(axios, basePath));
+            return localVarFp.unsubscribe(requestParameters.name, requestParameters.token, requestParameters.language, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -130,6 +136,11 @@ export interface NotificationV1alpha1PublicApiUnsubscribeRequest {
      * Unsubscribe token
      */
     readonly token: string
+
+    /**
+     * BCP 47 content language tag.
+     */
+    readonly language?: string
 }
 
 /**
@@ -143,7 +154,7 @@ export class NotificationV1alpha1PublicApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public unsubscribe(requestParameters: NotificationV1alpha1PublicApiUnsubscribeRequest, options?: RawAxiosRequestConfig) {
-        return NotificationV1alpha1PublicApiFp(this.configuration).unsubscribe(requestParameters.name, requestParameters.token, options).then((request) => request(this.axios, this.basePath));
+        return NotificationV1alpha1PublicApiFp(this.configuration).unsubscribe(requestParameters.name, requestParameters.token, requestParameters.language, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

@@ -72,6 +72,15 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -101,6 +110,15 @@
             "in": "path",
             "name": "name",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -187,6 +205,15 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -261,6 +288,15 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -290,6 +326,15 @@
             "in": "path",
             "name": "name",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -330,6 +375,15 @@
             "description": "Scope of navigation. Use \u0027category\u0027 to limit navigation to the post\u0027s primary category. Defaults to global scope.",
             "in": "query",
             "name": "scope",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -407,6 +461,15 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -436,6 +499,15 @@
             "in": "path",
             "name": "name",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -513,6 +585,15 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -542,6 +623,15 @@
             "in": "path",
             "name": "name",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -627,6 +717,15 @@
               "items": {
                 "type": "string"
               }
+            }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -732,6 +831,15 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -793,6 +901,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -842,6 +959,15 @@
             "schema": {
               "type": "integer",
               "format": "int32"
+            }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -922,6 +1048,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -948,6 +1083,17 @@
       "post": {
         "description": "Search indices.",
         "operationId": "IndicesSearch",
+        "parameters": [
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "*/*": {
@@ -979,6 +1125,17 @@
       "get": {
         "description": "Gets primary menu.",
         "operationId": "queryPrimaryMenu",
+        "parameters": [
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "default": {
             "content": {
@@ -1009,6 +1166,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1032,6 +1198,17 @@
       "get": {
         "description": "Gets site stats",
         "operationId": "queryStats",
+        "parameters": [
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "default": {
             "content": {
@@ -1146,6 +1323,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1175,6 +1361,15 @@
             "in": "path",
             "name": "name",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -1238,6 +1433,15 @@
                 "1200",
                 "1600"
               ]
+            }
+          },
+          {
+            "description": "BCP 47 content language tag.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -2040,9 +2244,13 @@
             "description": "Document ID. It should be unique globally.",
             "minLength": 1
           },
+          "locale": {
+            "type": "string",
+            "description": "Content language of a localized search variant, expressed as a BCP 47 tag such as \u003ccode\u003een\u003c/code\u003e or \u003ccode\u003ezh-Hant\u003c/code\u003e.\n A null value identifies an original document, regardless of the language in which its content was written.\n\n \u003cp\u003eCore sets this field when expanding {@link HaloDocumentVariantProvider.Variant HaloDocumentVariantProvider.Variant} values. Locale-aware search\n engines use it to isolate translated results from original-document searches. It does not change resource\n ownership or visibility."
+          },
           "metadataName": {
             "type": "string",
-            "description": "Metadata name of the corresponding extension.",
+            "description": "Stable metadata name of the corresponding Extension, or the owner-defined stable identifier for a non-Extension\n source. This value is never a translated title or URL.",
             "minLength": 1
           },
           "ownerName": {
@@ -2062,6 +2270,13 @@
           "recycled": {
             "type": "boolean",
             "description": "Whether the document is recycled."
+          },
+          "resourceRef": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "sourceId": {
+            "type": "string",
+            "description": "Index ID of the original document from which this language variant was derived, or null for an original document.\n It refers to the original document\u0027s {@link run.halo.app.search.HaloDocument#id #id}, not its resource\u0027s {@link run.halo.app.search.HaloDocument#metadataName #metadataName}.\n\n \u003cp\u003eCore assigns this relationship during variant expansion. Search engines that support localized documents\n remove existing variants referencing this ID when the source is replaced or deleted, preventing stale\n translations from remaining searchable."
           },
           "tags": {
             "type": "array",

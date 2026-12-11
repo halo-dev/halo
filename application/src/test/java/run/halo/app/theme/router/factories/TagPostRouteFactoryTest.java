@@ -1,25 +1,33 @@
 package run.halo.app.theme.router.factories;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 import run.halo.app.core.extension.content.Tag;
+import run.halo.app.extension.GroupVersionKind;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.Metadata;
 import run.halo.app.extension.PageRequest;
-import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.ReactivePresentationExtensionClient;
+import run.halo.app.extension.Ref;
 import run.halo.app.theme.finders.PostFinder;
 import run.halo.app.theme.finders.TagFinder;
 import run.halo.app.theme.finders.vo.TagVo;
+import run.halo.app.theme.router.EmptyView;
+import run.halo.app.theme.router.ModelConst;
 
 /**
  * Tests for @link TagPostRouteFactory}.
@@ -30,7 +38,7 @@ import run.halo.app.theme.finders.vo.TagVo;
 @ExtendWith(MockitoExtension.class)
 class TagPostRouteFactoryTest extends RouteFactoryTestSuite {
     @Mock
-    private ReactiveExtensionClient client;
+    private ReactivePresentationExtensionClient client;
 
     @Mock
     private TagFinder tagFinder;
@@ -72,6 +80,33 @@ class TagPostRouteFactoryTest extends RouteFactoryTestSuite {
         webTestClient
                 .get()
                 .uri("/new-tags/tag-slug-2/page/1")
+                .exchange()
+                .expectStatus()
+                .isOk();
+    }
+
+    @Test
+    void exposesCurrentResourceReferenceForLocalizedDiscovery() {
+        var tag = new Tag();
+        tag.setMetadata(new Metadata());
+        tag.getMetadata().setName("fake-tag-name");
+        tag.setSpec(new Tag.TagSpec());
+        tag.getSpec().setSlug("tag-slug-2");
+        when(client.listBy(eq(Tag.class), any(), any(PageRequest.class)))
+                .thenReturn(Mono.just(new ListResult<>(List.of(tag))));
+        when(tagFinder.getByName("fake-tag-name")).thenReturn(Mono.just(TagVo.from(tag)));
+        when(viewResolver.resolveViewName(any(), any())).thenReturn(Mono.just(new EmptyView() {
+            @Override
+            public Mono<Void> render(Map<String, ?> model, MediaType contentType, ServerWebExchange exchange) {
+                assertThat((Object) model.get(ModelConst.RESOURCE_REFERENCE))
+                        .isEqualTo(Ref.of("fake-tag-name", GroupVersionKind.fromExtension(Tag.class)));
+                return super.render(model, contentType, exchange);
+            }
+        }));
+
+        getWebTestClient(tagPostRouteFactory.create("/new-tags"))
+                .get()
+                .uri("/new-tags/tag-slug-2")
                 .exchange()
                 .expectStatus()
                 .isOk();
