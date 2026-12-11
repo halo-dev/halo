@@ -10,9 +10,9 @@ CREATE
 CREATE
     TABLE
         IF NOT EXISTS notifications(
-            name VARCHAR(64) NOT NULL,
-            recipient VARCHAR(255) NOT NULL,
-            reason_type VARCHAR(255),
+            name VARCHAR(64) NOT NULL COLLATE utf8mb4_bin,
+            recipient VARCHAR(255) NOT NULL COLLATE utf8mb4_bin,
+            reason_type VARCHAR(255) COLLATE utf8mb4_bin,
             title VARCHAR(512) NOT NULL,
             raw_content LONGTEXT,
             html_content LONGTEXT,
@@ -38,8 +38,8 @@ CREATE
 CREATE
     TABLE
         IF NOT EXISTS notification_unsubscriptions(
-            recipient VARCHAR(255) NOT NULL,
-            reason_type VARCHAR(255) NOT NULL,
+            recipient VARCHAR(255) NOT NULL COLLATE utf8mb4_bin,
+            reason_type VARCHAR(255) NOT NULL COLLATE utf8mb4_bin,
             created_at DATETIME(6) NOT NULL,
             PRIMARY KEY(
                 recipient,

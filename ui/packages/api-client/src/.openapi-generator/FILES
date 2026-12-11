@@ -320,7 +320,6 @@ models/theme.ts
 models/totp-auth-link-response.ts
 models/totp-request.ts
 models/two-factor-auth-settings.ts
-models/uc-notification-endpoint-user-notification-list.ts
 models/uc-upload-from-url-request.ts
 models/uc-user-vo.ts
 models/ui-plugin-provider-descriptor.ts
@@ -337,6 +336,7 @@ models/user-connection.ts
 models/user-device.ts
 models/user-endpoint-listed-user-list.ts
 models/user-list.ts
+models/user-notification-list.ts
 models/user-notification-stats.ts
 models/user-notification.ts
 models/user-permission.ts

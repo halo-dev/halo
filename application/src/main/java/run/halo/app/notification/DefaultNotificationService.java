@@ -59,14 +59,25 @@ public class DefaultNotificationService implements UserNotificationService {
 
     @Override
     public Mono<NotificationRecord> markAsRead(String username, String name) {
-        return notificationStore.findByNameAndRecipient(name, username).flatMap(record -> {
-            var now = Instant.now();
-            return notificationStore.markAsRead(username, name, now).map(updated -> {
-                record.setUnread(false);
-                record.setLastReadAt(now);
-                return record;
-            });
-        });
+        return notificationStore
+                .findByName(name)
+                .switchIfEmpty(Mono.error(() -> new NotFoundException("Notification [" + name + "] was not found.")))
+                .doOnNext(record -> {
+                    if (!isRecipient(record, username)) {
+                        throw new AccessDeniedException("You have no permission to access this notification.");
+                    }
+                })
+                .flatMap(record -> {
+                    if (!record.isUnread()) {
+                        return Mono.just(record);
+                    }
+                    var now = Instant.now();
+                    return notificationStore.markAsRead(username, name, now).map(updated -> {
+                        record.setUnread(false);
+                        record.setLastReadAt(now);
+                        return record;
+                    });
+                });
     }
 
     @Override

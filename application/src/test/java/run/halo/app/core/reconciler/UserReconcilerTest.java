@@ -41,6 +41,7 @@ import run.halo.app.extension.controller.Reconciler;
 import run.halo.app.extension.controller.RequeueException;
 import run.halo.app.infra.AnonymousUserConst;
 import run.halo.app.infra.ExternalUrlSupplier;
+import run.halo.app.notification.store.NotificationStore;
 import run.halo.app.security.PersonalAccessToken;
 import run.halo.app.security.device.DeviceService;
 
@@ -63,6 +64,9 @@ class UserReconcilerTest {
 
     @Mock
     private DeviceService deviceService;
+
+    @Mock
+    private NotificationStore notificationStore;
 
     @InjectMocks
     private UserReconciler userReconciler;
@@ -186,9 +190,11 @@ class UserReconcilerTest {
         var user = deletingUser("fake-user");
         when(client.fetch(User.class, "fake-user")).thenReturn(Optional.of(user));
         when(roleService.listRoleBindings(any())).thenReturn(Flux.empty());
+        when(notificationStore.deleteAllByRecipient("fake-user", null)).thenReturn(Mono.just(2L));
 
         userReconciler.reconcile(new Reconciler.Request("fake-user"));
 
+        verify(notificationStore).deleteAllByRecipient("fake-user", null);
         verify(client).update(user);
         assertFalse(user.getMetadata().getFinalizers().contains("user-protection"));
     }
@@ -230,6 +236,7 @@ class UserReconcilerTest {
                     .thenReturn(Optional.empty());
         });
 
+        when(notificationStore.deleteAllByRecipient("fake-user", null)).thenReturn(Mono.just(0L));
         userReconciler.reconcile(new Reconciler.Request("fake-user"));
 
         verify(client).update(user);
@@ -245,6 +252,7 @@ class UserReconcilerTest {
                         User.LAST_AVATAR_ATTACHMENT_NAME_ANNO, ""));
         when(client.fetch(User.class, "fake-user")).thenReturn(Optional.of(user));
         when(roleService.listRoleBindings(any())).thenReturn(Flux.empty());
+        when(notificationStore.deleteAllByRecipient("fake-user", null)).thenReturn(Mono.just(0L));
 
         userReconciler.reconcile(new Reconciler.Request("fake-user"));
 

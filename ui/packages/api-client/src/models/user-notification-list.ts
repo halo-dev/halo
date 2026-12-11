@@ -17,7 +17,7 @@
 // @ts-ignore
 import type { UserNotification } from './user-notification';
 
-export interface UcNotificationEndpointUserNotificationList {
+export interface UserNotificationList {
     /**
      * Indicates whether current page is the first page.
      */

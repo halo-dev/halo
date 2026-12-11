@@ -8,17 +8,21 @@ import static org.mockito.Mockito.when;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
 import run.halo.app.extension.ListResult;
+import run.halo.app.extension.PageRequest;
 import run.halo.app.notification.UserNotificationService;
 import run.halo.app.notification.UserNotificationStats;
 import run.halo.app.notification.store.NotificationRecord;
@@ -160,5 +164,74 @@ class UcNotificationEndpointTest {
         unauthClient.get().uri("/notifications").exchange().expectStatus().isForbidden();
 
         assertThat(endpoint.groupVersion().toString()).isEqualTo("uc.api.notification.halo.run/v1beta1");
+    }
+
+    @Test
+    void usesDefaultPaginationWhenPageAndSizeOmitted() {
+        var pageCaptor = ArgumentCaptor.forClass(PageRequest.class);
+        when(notificationService.listByUser(eq("alice"), isNull(), isNull(), pageCaptor.capture()))
+                .thenReturn(Mono.just(new ListResult<>(1, 20, 0L, List.of())));
+
+        webTestClient.get().uri("/notifications").exchange().expectStatus().isOk();
+
+        assertThat(pageCaptor.getValue().getPageNumber()).isEqualTo(UcNotificationEndpoint.DEFAULT_PAGE);
+        assertThat(pageCaptor.getValue().getPageSize()).isEqualTo(UcNotificationEndpoint.DEFAULT_PAGE_SIZE);
+    }
+
+    @Test
+    void rejectsInvalidQueryParametersAndInvalidBatchPayloads() {
+        webTestClient
+                .get()
+                .uri("/notifications?unread=invalid")
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        webTestClient
+                .delete()
+                .uri("/notifications?unread=invalid")
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        webTestClient
+                .get()
+                .uri("/notifications?page=99999999999999999999")
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        webTestClient
+                .get()
+                .uri("/notifications?page=0")
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        webTestClient
+                .get()
+                .uri("/notifications?size=-5")
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        webTestClient
+                .put()
+                .uri("/notifications/-/read")
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        var tooManyNames = IntStream.range(0, UcNotificationEndpoint.MAX_BATCH_NAMES + 1)
+                .mapToObj(i -> "n-" + i)
+                .toList();
+        webTestClient
+                .put()
+                .uri("/notifications/-/read")
+                .bodyValue(new UcNotificationEndpoint.MarkReadRequest(tooManyNames))
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
     }
 }

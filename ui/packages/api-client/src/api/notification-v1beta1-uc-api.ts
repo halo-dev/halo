@@ -26,13 +26,13 @@ import type { DeletedCountResponse } from '../models';
 // @ts-ignore
 import type { MarkReadRequest } from '../models';
 // @ts-ignore
-import type { UcNotificationEndpointUserNotificationList } from '../models';
-// @ts-ignore
 import type { UnreadCountResponse } from '../models';
 // @ts-ignore
 import type { UpdatedCountResponse } from '../models';
 // @ts-ignore
 import type { UserNotification } from '../models';
+// @ts-ignore
+import type { UserNotificationList } from '../models';
 // @ts-ignore
 import type { UserNotificationStats } from '../models';
 /**
@@ -497,7 +497,7 @@ export const NotificationV1beta1UcApiFp = function(configuration?: Configuration
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async listMyNotifications(unread?: boolean, reasonType?: string, page?: number, size?: number, sort?: Array<string>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UcNotificationEndpointUserNotificationList>> {
+        async listMyNotifications(unread?: boolean, reasonType?: string, page?: number, size?: number, sort?: Array<string>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserNotificationList>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.listMyNotifications(unread, reasonType, page, size, sort, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['NotificationV1beta1UcApi.listMyNotifications']?.[localVarOperationServerIndex]?.url;
@@ -596,7 +596,7 @@ export const NotificationV1beta1UcApiFactory = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        listMyNotifications(requestParameters: NotificationV1beta1UcApiListMyNotificationsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UcNotificationEndpointUserNotificationList> {
+        listMyNotifications(requestParameters: NotificationV1beta1UcApiListMyNotificationsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UserNotificationList> {
             return localVarFp.listMyNotifications(requestParameters.unread, requestParameters.reasonType, requestParameters.page, requestParameters.size, requestParameters.sort, options).then((request) => request(axios, basePath));
         },
         /**

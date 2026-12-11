@@ -15,7 +15,7 @@
 
 
 /**
- * Flat notification representation returned by the v1beta1 UC API.
+ * Flat notification representation returned by the v1beta1 UC notification API.
  */
 export interface UserNotification {
     'createdAt': string;

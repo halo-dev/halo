@@ -33,6 +33,9 @@ import run.halo.app.extension.PageRequest;
 @RequiredArgsConstructor
 public class R2dbcNotificationStore implements NotificationStore {
 
+    static final int MAX_TITLE_LENGTH = 512;
+    static final int IN_CLAUSE_BATCH_SIZE = 500;
+
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Order.desc("created_at"), Sort.Order.desc("name"));
 
     private static final Map<String, String> SORT_COLUMN_MAP = Map.of(
@@ -55,6 +58,7 @@ public class R2dbcNotificationStore implements NotificationStore {
         if (StringUtils.isBlank(record.getName())) {
             record.setName(UUID.randomUUID().toString());
         }
+        record.setTitle(StringUtils.abbreviate(StringUtils.defaultString(record.getTitle()), MAX_TITLE_LENGTH));
         if (record.getCreatedAt() == null) {
             record.setCreatedAt(Instant.now());
         }
@@ -119,7 +123,12 @@ public class R2dbcNotificationStore implements NotificationStore {
         Assert.hasText(recipient, "Recipient must not be blank");
         Assert.hasText(name, "Notification name must not be blank");
         Assert.notNull(readAt, "readAt must not be null");
-        var query = Query.query(where("name").is(name).and("recipient").is(recipient));
+        var query = Query.query(where("name")
+                .is(name)
+                .and("recipient")
+                .is(recipient)
+                .and("unread")
+                .is(true));
         var update = Update.update("unread", false).set("last_read_at", readAt);
         return entityOperations.update(query, update, NotificationRecord.class);
     }
@@ -136,14 +145,19 @@ public class R2dbcNotificationStore implements NotificationStore {
         if (distinctNames.isEmpty()) {
             return Mono.just(0L);
         }
-        var query = Query.query(where("recipient")
-                .is(recipient)
-                .and("name")
-                .in(distinctNames)
-                .and("unread")
-                .is(true));
         var update = Update.update("unread", false).set("last_read_at", readAt);
-        return entityOperations.update(query, update, NotificationRecord.class);
+        return Flux.fromIterable(distinctNames)
+                .buffer(IN_CLAUSE_BATCH_SIZE)
+                .concatMap(batch -> {
+                    var query = Query.query(where("recipient")
+                            .is(recipient)
+                            .and("name")
+                            .in(batch)
+                            .and("unread")
+                            .is(true));
+                    return entityOperations.update(query, update, NotificationRecord.class);
+                })
+                .reduce(0L, Long::sum);
     }
 
     @Override

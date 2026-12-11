@@ -1,21 +1,13 @@
 package run.halo.app.notification;
 
-import static org.apache.commons.lang3.ObjectUtils.defaultIfNull;
-
-import com.nimbusds.jose.JOSEException;
-import com.nimbusds.jose.JOSEObjectType;
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.crypto.RSASSASigner;
-import com.nimbusds.jose.crypto.RSASSAVerifier;
-import com.nimbusds.jose.jwk.RSAKey;
-import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.SignedJWT;
-import java.net.URI;
-import java.text.ParseException;
-import java.util.Date;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.util.Base64;
 import java.util.Optional;
 import java.util.Set;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -24,11 +16,12 @@ import org.springframework.util.Assert;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 import run.halo.app.infra.ExternalUrlSupplier;
+import run.halo.app.infra.utils.JacksonUtils;
 import run.halo.app.notification.store.NotificationUnsubscriptionStore;
 import run.halo.app.security.authentication.CryptoService;
 
 /**
- * Generates and verifies stateless signed unsubscribe tokens and applies recipient opt-outs.
+ * Generates and verifies stateless HMAC-SHA256 signed unsubscribe tokens and applies recipient opt-outs.
  *
  * @since 2.28.0
  */
@@ -38,9 +31,12 @@ import run.halo.app.security.authentication.CryptoService;
 public class NotificationUnsubscribeService {
 
     public static final String UNSUBSCRIBE_PATH = "/apis/api.notification.halo.run/v1beta1/unsubscribe";
-    private static final String TOKEN_TYPE = "halo-notification-unsubscribe";
-    private static final String CLAIM_RECIPIENT = "rcp";
-    private static final String CLAIM_REASON_TYPE = "rt";
+    private static final String TOKEN_VERSION = "v1";
+    private static final String KEY_DERIVATION_DOMAIN = "halo-notification-unsubscribe:";
+    private static final String HMAC_ALGORITHM = "HmacSHA256";
+    private static final Base64.Encoder BASE64_URL_ENCODER =
+            Base64.getUrlEncoder().withoutPadding();
+    private static final Base64.Decoder BASE64_URL_DECODER = Base64.getUrlDecoder();
 
     private final CryptoService cryptoService;
     private final ExternalUrlSupplier externalUrlSupplier;
@@ -51,30 +47,25 @@ public class NotificationUnsubscribeService {
     public String generateToken(String recipient, String reasonType) {
         Assert.hasText(recipient, "Recipient must not be blank");
         Assert.hasText(reasonType, "Reason type must not be blank");
-        try {
-            var rsaKey = getRsaKey();
-            var header = new JWSHeader.Builder(JWSAlgorithm.RS256)
-                    .type(new JOSEObjectType(TOKEN_TYPE))
-                    .keyID(rsaKey.getKeyID())
-                    .build();
-            var claims = new JWTClaimsSet.Builder()
-                    .claim(CLAIM_RECIPIENT, recipient)
-                    .claim(CLAIM_REASON_TYPE, reasonType)
-                    .issueTime(new Date())
-                    .build();
-            var signedJwt = new SignedJWT(header, claims);
-            signedJwt.sign(new RSASSASigner(rsaKey));
-            return signedJwt.serialize();
-        } catch (JOSEException e) {
-            throw new IllegalStateException("Failed to sign notification unsubscribe token", e);
-        }
+        var payloadBytes = JacksonUtils.MAPPER.writeValueAsBytes(new TokenPayload(recipient, reasonType));
+        var encodedPayload = BASE64_URL_ENCODER.encodeToString(payloadBytes);
+        var signingInput = TOKEN_VERSION + "." + encodedPayload;
+        var signature = BASE64_URL_ENCODER.encodeToString(sign(signingInput));
+        return signingInput + "." + signature;
     }
 
     /** Builds a full unsubscribe URL containing a signed token. */
     public String buildUnsubscribeUrl(String recipient, String reasonType) {
         var token = generateToken(recipient, reasonType);
-        var externalUrl = defaultIfNull(externalUrlSupplier.getRaw(), URI.create("/"));
-        return UriComponentsBuilder.fromUriString(externalUrl.toString())
+        var externalUrl = externalUrlSupplier.getRaw();
+        if (externalUrl == null) {
+            return UriComponentsBuilder.fromPath(UNSUBSCRIBE_PATH)
+                    .queryParam("token", token)
+                    .build()
+                    .toUriString();
+        }
+        var baseUrl = StringUtils.stripEnd(externalUrl.toString(), "/");
+        return UriComponentsBuilder.fromUriString(baseUrl)
                 .path(UNSUBSCRIBE_PATH)
                 .queryParam("token", token)
                 .build()
@@ -86,24 +77,23 @@ public class NotificationUnsubscribeService {
         if (StringUtils.isBlank(token)) {
             return Optional.empty();
         }
+        var parts = token.split("\\.", -1);
+        if (parts.length != 3 || !TOKEN_VERSION.equals(parts[0]) || parts[1].isEmpty() || parts[2].isEmpty()) {
+            return Optional.empty();
+        }
         try {
-            var signedJwt = SignedJWT.parse(token);
-            var type = signedJwt.getHeader().getType();
-            if (type == null || !TOKEN_TYPE.equals(type.getType())) {
+            var providedSignature = BASE64_URL_DECODER.decode(parts[2]);
+            var expectedSignature = sign(parts[0] + "." + parts[1]);
+            if (!MessageDigest.isEqual(expectedSignature, providedSignature)) {
                 return Optional.empty();
             }
-            var verifier = new RSASSAVerifier(getRsaKey().toRSAPublicKey());
-            if (!signedJwt.verify(verifier)) {
+            var payloadBytes = BASE64_URL_DECODER.decode(parts[1]);
+            var payload = JacksonUtils.MAPPER.readValue(payloadBytes, TokenPayload.class);
+            if (payload == null || StringUtils.isBlank(payload.rcp()) || StringUtils.isBlank(payload.rt())) {
                 return Optional.empty();
             }
-            var claims = signedJwt.getJWTClaimsSet();
-            var recipient = claims.getStringClaim(CLAIM_RECIPIENT);
-            var reasonType = claims.getStringClaim(CLAIM_REASON_TYPE);
-            if (StringUtils.isBlank(recipient) || StringUtils.isBlank(reasonType)) {
-                return Optional.empty();
-            }
-            return Optional.of(new UnsubscribeTarget(recipient, reasonType));
-        } catch (ParseException | JOSEException e) {
+            return Optional.of(new UnsubscribeTarget(payload.rcp(), payload.rt()));
+        } catch (RuntimeException e) {
             log.debug("Invalid notification unsubscribe token", e);
             return Optional.empty();
         }
@@ -139,13 +129,21 @@ public class NotificationUnsubscribeService {
                 .thenReturn(true);
     }
 
-    private RSAKey getRsaKey() {
-        var jwk = cryptoService.getJwk();
-        if (jwk instanceof RSAKey rsaKey) {
-            return rsaKey;
+    private byte[] sign(String signingInput) {
+        var keyId = cryptoService.getKeyId();
+        Assert.hasText(keyId, "CryptoService key ID must not be blank");
+        try {
+            var digest = MessageDigest.getInstance("SHA-256");
+            var derivedKey = digest.digest((KEY_DERIVATION_DOMAIN + keyId).getBytes(StandardCharsets.UTF_8));
+            var mac = Mac.getInstance(HMAC_ALGORITHM);
+            mac.init(new SecretKeySpec(derivedKey, HMAC_ALGORITHM));
+            return mac.doFinal(signingInput.getBytes(StandardCharsets.UTF_8));
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Failed to sign notification unsubscribe token", e);
         }
-        throw new IllegalStateException("Expected RSA JWK from CryptoService, but got: " + jwk.getKeyType());
     }
+
+    private record TokenPayload(String rcp, String rt) {}
 
     public record UnsubscribeTarget(String recipient, String reasonType) {}
 }

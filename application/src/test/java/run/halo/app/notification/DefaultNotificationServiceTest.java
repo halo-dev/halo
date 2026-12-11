@@ -3,6 +3,7 @@ package run.halo.app.notification;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -79,11 +80,20 @@ class DefaultNotificationServiceTest {
     }
 
     @Test
-    void markAsReadUpdatesSingleRecord() {
+    void markAsReadUpdatesSingleRecordAndEnforcesOwnership() {
         var record = record("n1", "alice", true);
-        when(notificationStore.findByNameAndRecipient("n1", "alice")).thenReturn(Mono.just(record));
+        when(notificationStore.findByName("n1")).thenReturn(Mono.just(record));
+        when(notificationStore.findByName("missing")).thenReturn(Mono.empty());
         when(notificationStore.markAsRead(eq("alice"), eq("n1"), any(Instant.class)))
                 .thenReturn(Mono.just(1L));
+
+        StepVerifier.create(notificationService.markAsRead("alice", "missing"))
+                .expectError(NotFoundException.class)
+                .verify();
+
+        StepVerifier.create(notificationService.markAsRead("bob", "n1"))
+                .expectError(AccessDeniedException.class)
+                .verify();
 
         StepVerifier.create(notificationService.markAsRead("alice", "n1"))
                 .assertNext(updated -> {
@@ -91,6 +101,22 @@ class DefaultNotificationServiceTest {
                     assertThat(updated.getLastReadAt()).isNotNull();
                 })
                 .verifyComplete();
+    }
+
+    @Test
+    void markAsReadIsIdempotentWhenAlreadyRead() {
+        var originalReadAt = Instant.parse("2026-12-01T10:00:00Z");
+        var record = record("n2", "alice", false);
+        record.setLastReadAt(originalReadAt);
+        when(notificationStore.findByName("n2")).thenReturn(Mono.just(record));
+
+        StepVerifier.create(notificationService.markAsRead("alice", "n2"))
+                .assertNext(result -> {
+                    assertThat(result.isUnread()).isFalse();
+                    assertThat(result.getLastReadAt()).isEqualTo(originalReadAt);
+                })
+                .verifyComplete();
+        verify(notificationStore, never()).markAsRead(any(), any(), any());
     }
 
     @Test

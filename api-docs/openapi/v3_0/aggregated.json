@@ -15082,7 +15082,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/UcNotificationEndpoint.UserNotificationList"
+                  "$ref": "#/components/schemas/UserNotificationList"
                 }
               }
             },
@@ -24164,65 +24164,6 @@
           "totpConfigured"
         ]
       },
-      "UcNotificationEndpoint.UserNotificationList": {
-        "type": "object",
-        "properties": {
-          "first": {
-            "type": "boolean",
-            "description": "Indicates whether current page is the first page."
-          },
-          "hasNext": {
-            "type": "boolean",
-            "description": "Indicates whether current page has next page."
-          },
-          "hasPrevious": {
-            "type": "boolean",
-            "description": "Indicates whether current page has previous page."
-          },
-          "items": {
-            "type": "array",
-            "description": "A chunk of items.",
-            "items": {
-              "$ref": "#/components/schemas/UserNotification"
-            }
-          },
-          "last": {
-            "type": "boolean",
-            "description": "Indicates whether current page is the last page."
-          },
-          "page": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Page number, starts from 1. If not set or equal to 0, it means no pagination."
-          },
-          "size": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Size of each page. If not set or equal to 0, it means no pagination."
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Total elements."
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Indicates total pages."
-          }
-        },
-        "required": [
-          "first",
-          "hasNext",
-          "hasPrevious",
-          "items",
-          "last",
-          "page",
-          "size",
-          "total",
-          "totalPages"
-        ]
-      },
       "UcUploadFromUrlRequest": {
         "type": "object",
         "description": "User-center request payload for uploading from a URL.",
@@ -24756,7 +24697,7 @@
       },
       "UserNotification": {
         "type": "object",
-        "description": "Flat notification representation returned by the v1beta1 UC API.",
+        "description": "Flat notification representation returned by the v1beta1 UC notification API.",
         "properties": {
           "createdAt": {
             "type": "string",
@@ -24796,6 +24737,65 @@
           "recipient",
           "title",
           "unread"
+        ]
+      },
+      "UserNotificationList": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the first page."
+          },
+          "hasNext": {
+            "type": "boolean",
+            "description": "Indicates whether current page has next page."
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "description": "Indicates whether current page has previous page."
+          },
+          "items": {
+            "type": "array",
+            "description": "A chunk of items.",
+            "items": {
+              "$ref": "#/components/schemas/UserNotification"
+            }
+          },
+          "last": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the last page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page number, starts from 1. If not set or equal to 0, it means no pagination."
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Size of each page. If not set or equal to 0, it means no pagination."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total elements."
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Indicates total pages."
+          }
+        },
+        "required": [
+          "first",
+          "hasNext",
+          "hasPrevious",
+          "items",
+          "last",
+          "page",
+          "size",
+          "total",
+          "totalPages"
         ]
       },
       "UserNotificationStats": {

@@ -8,7 +8,6 @@ import static org.springdoc.core.fn.builders.requestbody.Builder.requestBodyBuil
 
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +28,7 @@ import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.server.ServerWebInputException;
 import reactor.core.publisher.Mono;
 import run.halo.app.core.extension.endpoint.CustomEndpoint;
 import run.halo.app.core.extension.endpoint.SortResolver;
@@ -37,7 +37,6 @@ import run.halo.app.extension.ListResult;
 import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.notification.UserNotificationService;
 import run.halo.app.notification.UserNotificationStats;
-import run.halo.app.notification.store.NotificationRecord;
 
 /**
  * User Center (UC) notification endpoint for the authenticated user (v1beta1).
@@ -49,6 +48,10 @@ import run.halo.app.notification.store.NotificationRecord;
 public class UcNotificationEndpoint implements CustomEndpoint {
 
     private static final String TAG = "NotificationV1beta1Uc";
+    static final int DEFAULT_PAGE = 1;
+    static final int DEFAULT_PAGE_SIZE = 20;
+    static final int MAX_PAGE_SIZE = PageRequestImpl.MAX_SIZE;
+    static final int MAX_BATCH_NAMES = 500;
 
     private final AuthenticationTrustResolver trustResolver = new AuthenticationTrustResolverImpl();
     private final UserNotificationService notificationService;
@@ -187,12 +190,12 @@ public class UcNotificationEndpoint implements CustomEndpoint {
 
     private Mono<ServerResponse> listNotifications(ServerRequest request) {
         return currentUsername().flatMap(username -> {
-            Boolean unread = parseOptionalBoolean(request.queryParam("unread"));
+            Boolean unread = parseOptionalBoolean("unread", request.queryParam("unread"));
             String reasonType = request.queryParam("reasonType")
                     .filter(StringUtils::isNotBlank)
                     .orElse(null);
-            int page = parsePositiveInt(request.queryParam("page"), 0);
-            int size = parsePositiveInt(request.queryParam("size"), 0);
+            int page = parsePositiveInt("page", request.queryParam("page"), DEFAULT_PAGE);
+            int size = Math.min(parsePositiveInt("size", request.queryParam("size"), DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE);
             Sort sort = SortResolver.defaultInstance.resolve(request.exchange());
             var pageRequest = PageRequestImpl.of(page, size, sort);
             return notificationService
@@ -239,7 +242,17 @@ public class UcNotificationEndpoint implements CustomEndpoint {
     private Mono<ServerResponse> markSpecifiedAsRead(ServerRequest request) {
         return currentUsername()
                 .flatMap(username -> request.bodyToMono(MarkReadRequest.class)
-                        .flatMap(body -> notificationService.markSpecifiedAsRead(username, body.names())))
+                        .switchIfEmpty(Mono.error(() -> new ServerWebInputException("Request body is required.")))
+                        .flatMap(body -> {
+                            if (body.names() == null) {
+                                return Mono.error(new ServerWebInputException("Field 'names' is required."));
+                            }
+                            if (body.names().size() > MAX_BATCH_NAMES) {
+                                return Mono.error(new ServerWebInputException(
+                                        "Field 'names' must not exceed " + MAX_BATCH_NAMES + " items."));
+                            }
+                            return notificationService.markSpecifiedAsRead(username, body.names());
+                        }))
                 .flatMap(updated -> ServerResponse.ok().bodyValue(new UpdatedCountResponse(updated)));
     }
 
@@ -258,10 +271,12 @@ public class UcNotificationEndpoint implements CustomEndpoint {
     }
 
     private Mono<ServerResponse> deleteNotifications(ServerRequest request) {
-        Boolean unread = parseOptionalBoolean(request.queryParam("unread"));
-        return currentUsername()
-                .flatMap(username -> notificationService.deleteAllByUser(username, unread))
-                .flatMap(deleted -> ServerResponse.ok().bodyValue(new DeletedCountResponse(deleted)));
+        return currentUsername().flatMap(username -> {
+            Boolean unread = parseOptionalBoolean("unread", request.queryParam("unread"));
+            return notificationService
+                    .deleteAllByUser(username, unread)
+                    .flatMap(deleted -> ServerResponse.ok().bodyValue(new DeletedCountResponse(deleted)));
+        });
     }
 
     private Mono<String> currentUsername() {
@@ -273,41 +288,36 @@ public class UcNotificationEndpoint implements CustomEndpoint {
                         HttpStatus.FORBIDDEN, "Anonymous user is not allowed to access notifications.")));
     }
 
-    private static @Nullable Boolean parseOptionalBoolean(Optional<String> value) {
-        return value.filter(StringUtils::isNotBlank).map(Boolean::parseBoolean).orElse(null);
-    }
-
-    private static int parsePositiveInt(Optional<String> value, int defaultValue) {
-        return value.filter(StringUtils::isNumeric)
-                .map(Integer::parseInt)
-                .filter(v -> v >= 0)
-                .orElse(defaultValue);
-    }
-
-    /** Flat notification representation returned by the v1beta1 UC API. */
-    public record UserNotification(
-            @Schema(requiredMode = REQUIRED) String name,
-            @Schema(requiredMode = REQUIRED) String recipient,
-            String reasonType,
-            @Schema(requiredMode = REQUIRED) String title,
-            @Schema(requiredMode = REQUIRED) String rawContent,
-            @Schema(requiredMode = REQUIRED) String htmlContent,
-            @Schema(requiredMode = REQUIRED) boolean unread,
-            Instant lastReadAt,
-            @Schema(requiredMode = REQUIRED) Instant createdAt) {
-
-        public static UserNotification from(NotificationRecord record) {
-            return new UserNotification(
-                    record.getName(),
-                    record.getRecipient(),
-                    record.getReasonType(),
-                    record.getTitle(),
-                    StringUtils.defaultString(record.getRawContent()),
-                    StringUtils.defaultString(record.getHtmlContent()),
-                    record.isUnread(),
-                    record.getLastReadAt(),
-                    record.getCreatedAt());
+    private static @Nullable Boolean parseOptionalBoolean(String paramName, Optional<String> value) {
+        if (value.isEmpty() || StringUtils.isBlank(value.get())) {
+            return null;
         }
+        var trimmed = value.get().trim();
+        if ("true".equalsIgnoreCase(trimmed)) {
+            return Boolean.TRUE;
+        }
+        if ("false".equalsIgnoreCase(trimmed)) {
+            return Boolean.FALSE;
+        }
+        throw new ServerWebInputException("Invalid boolean value for query parameter '" + paramName + "': " + trimmed);
+    }
+
+    private static int parsePositiveInt(String paramName, Optional<String> value, int defaultValue) {
+        if (value.isEmpty() || StringUtils.isBlank(value.get())) {
+            return defaultValue;
+        }
+        var trimmed = value.get().trim();
+        int parsed;
+        try {
+            parsed = Integer.parseInt(trimmed);
+        } catch (NumberFormatException e) {
+            throw new ServerWebInputException(
+                    "Invalid integer value for query parameter '" + paramName + "': " + trimmed);
+        }
+        if (parsed <= 0) {
+            throw new ServerWebInputException("Query parameter '" + paramName + "' must be positive, got: " + parsed);
+        }
+        return parsed;
     }
 
     public record MarkReadRequest(

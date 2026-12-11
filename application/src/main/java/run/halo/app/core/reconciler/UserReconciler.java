@@ -43,6 +43,7 @@ import run.halo.app.infra.AnonymousUserConst;
 import run.halo.app.infra.ExternalUrlSupplier;
 import run.halo.app.infra.utils.JacksonUtils;
 import run.halo.app.infra.utils.ReactiveUtils;
+import run.halo.app.notification.store.NotificationStore;
 import run.halo.app.security.PersonalAccessToken;
 import run.halo.app.security.device.DeviceService;
 
@@ -60,6 +61,7 @@ public class UserReconciler implements Reconciler<Request>, UserPreCreatingHandl
     private final AttachmentService attachmentService;
     private final UserService userService;
     private final DeviceService deviceService;
+    private final NotificationStore notificationStore;
 
     @Override
     public Mono<Void> preCreating(User user) {
@@ -85,6 +87,7 @@ public class UserReconciler implements Reconciler<Request>, UserPreCreatingHandl
                         || avatarsPending) {
                     throw new RequeueException(new Result(true, null), "User data is not deleted yet");
                 }
+                notificationStore.deleteAllByRecipient(request.name(), null).block(BLOCKING_TIMEOUT);
                 removeFinalizers(user.getMetadata(), Set.of(FINALIZER_NAME));
                 client.update(user);
                 return;

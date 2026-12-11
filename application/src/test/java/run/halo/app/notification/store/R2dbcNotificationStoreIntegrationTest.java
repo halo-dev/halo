@@ -182,6 +182,39 @@ class R2dbcNotificationStoreIntegrationTest {
                 .verifyComplete();
     }
 
+    @Test
+    void shouldAbbreviateOversizedTitleAndPreserveLastReadAtOnRepeatedMarkAsRead() {
+        var now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        var longTitle = "A".repeat(700);
+        var rec = NotificationRecord.builder()
+                .name("long-title-1")
+                .recipient("alice")
+                .reasonType("rt")
+                .title(longTitle)
+                .unread(true)
+                .createdAt(now)
+                .build();
+
+        StepVerifier.create(notificationStore.insert(rec))
+                .assertNext(saved -> {
+                    assertThat(saved.getTitle().length()).isLessThanOrEqualTo(R2dbcNotificationStore.MAX_TITLE_LENGTH);
+                    assertThat(saved.getTitle()).endsWith("...");
+                })
+                .verifyComplete();
+
+        var firstReadAt = now.plusSeconds(10);
+        var secondReadAt = now.plusSeconds(60);
+        StepVerifier.create(notificationStore.markAsRead("alice", "long-title-1", firstReadAt))
+                .expectNext(1L)
+                .verifyComplete();
+        StepVerifier.create(notificationStore.markAsRead("alice", "long-title-1", secondReadAt))
+                .expectNext(0L)
+                .verifyComplete();
+        StepVerifier.create(notificationStore.findByName("long-title-1"))
+                .assertNext(found -> assertThat(found.getLastReadAt()).isEqualTo(firstReadAt))
+                .verifyComplete();
+    }
+
     private static NotificationRecord record(
             String name, String recipient, String reasonType, boolean unread, Instant createdAt) {
         return NotificationRecord.builder()

@@ -3,13 +3,11 @@ package run.halo.app.notification;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.jwk.KeyUse;
-import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import java.net.URI;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,13 +41,8 @@ class NotificationUnsubscribeServiceTest {
     NotificationUnsubscribeService unsubscribeService;
 
     @BeforeEach
-    void setUp() throws Exception {
-        var rsaKey = new RSAKeyGenerator(2048)
-                .keyID("test-kid")
-                .keyUse(KeyUse.SIGNATURE)
-                .algorithm(JWSAlgorithm.RS256)
-                .generate();
-        when(cryptoService.getJwk()).thenReturn(rsaKey);
+    void setUp() {
+        lenient().when(cryptoService.getKeyId()).thenReturn("test-persisted-key-id-sha256");
         unsubscribeService = new NotificationUnsubscribeService(
                 cryptoService, externalUrlSupplier, unsubscriptionStore, preferenceService);
     }
@@ -64,20 +57,41 @@ class NotificationUnsubscribeServiceTest {
                 .startsWith("https://blog.example.com/apis/api.notification.halo.run/v1beta1/unsubscribe?token=");
 
         var token = url.substring(url.indexOf("token=") + "token=".length());
+        assertThat(token).startsWith("v1.");
+        assertThat(token.length()).isLessThan(200);
         var verified = unsubscribeService.verifyToken(token);
         assertThat(verified)
                 .contains(new NotificationUnsubscribeService.UnsubscribeTarget("alice", "new-comment-on-post"));
     }
 
     @Test
+    void buildsCleanUnsubscribeUrlWithoutDoubleSlashesWhenExternalUrlIsNullOrHasTrailingSlash() throws Exception {
+        when(externalUrlSupplier.getRaw()).thenReturn(null);
+        var relativeUrl = unsubscribeService.buildUnsubscribeUrl("alice", "new-comment-on-post");
+        assertThat(relativeUrl).startsWith("/apis/api.notification.halo.run/v1beta1/unsubscribe?token=");
+        assertThat(relativeUrl).doesNotStartWith("//");
+
+        when(externalUrlSupplier.getRaw())
+                .thenReturn(URI.create("https://blog.example.com/").toURL());
+        var trailingSlashUrl = unsubscribeService.buildUnsubscribeUrl("alice", "new-comment-on-post");
+        assertThat(trailingSlashUrl)
+                .startsWith("https://blog.example.com/apis/api.notification.halo.run/v1beta1/unsubscribe?token=");
+        assertThat(trailingSlashUrl).doesNotContain(".com//apis");
+    }
+
+    @Test
     void rejectsTamperedOrInvalidToken() {
         var token = unsubscribeService.generateToken("alice", "new-comment-on-post");
-        var tampered = token.substring(0, token.length() - 4) + "AAAA";
+        var tamperedSig = token.substring(0, token.length() - 4) + "AAAA";
+        var wrongVersion = "v2" + token.substring(2);
 
-        assertThat(unsubscribeService.verifyToken(tampered)).isEmpty();
-        assertThat(unsubscribeService.verifyToken("not-a-jwt")).isEmpty();
+        assertThat(unsubscribeService.verifyToken(tamperedSig)).isEmpty();
+        assertThat(unsubscribeService.verifyToken(wrongVersion)).isEmpty();
+        assertThat(unsubscribeService.verifyToken("not-a-token")).isEmpty();
+        assertThat(unsubscribeService.verifyToken("v1..")).isEmpty();
+        assertThat(unsubscribeService.verifyToken("   ")).isEmpty();
 
-        StepVerifier.create(unsubscribeService.unsubscribeByToken(tampered))
+        StepVerifier.create(unsubscribeService.unsubscribeByToken(tamperedSig))
                 .expectNext(false)
                 .verifyComplete();
         verifyNoInteractions(unsubscriptionStore, preferenceService);
