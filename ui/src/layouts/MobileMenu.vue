@@ -212,8 +212,8 @@ function handleAfterClose() {
   }
 
   .drawer-footer {
-    border-top-width: 0;
-    padding: 0;
+    border-top: 1px solid var(--ui-color-border);
+    padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
   }
 }
 </style>
