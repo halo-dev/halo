@@ -725,7 +725,7 @@ function close() {
           />
 
           <template v-if="editorView === 'form'">
-            <div v-if="!isOverride" class="grid gap-4 sm:grid-cols-2">
+            <div v-if="!isOverride" class="mb-6 grid gap-4 sm:grid-cols-2">
               <FormKit
                 v-model="draft.name"
                 type="text"
