@@ -31,7 +31,7 @@ import { isMac } from "@/utils/device";
 
 const route = useRoute();
 
-const { isCollapsed, toggleSidebar } = useSidebarCollapse("console");
+const { isCollapsed, toggleSidebar } = useSidebarCollapse();
 
 const collapseButton = ref<HTMLElement>();
 

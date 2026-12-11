@@ -146,7 +146,7 @@ it("toggles and persists the collapsed sidebar state", async () => {
   expect(wrapper.findComponent(UserProfileBannerStub).props("collapsed")).toBe(
     true
   );
-  expect(localStorage.getItem("halo:uc:sidebar-collapsed")).toBe("true");
+  expect(localStorage.getItem("halo:sidebar-collapsed")).toBe("true");
 
   const expand = wrapper.get(".sidebar__collapse-button--collapsed");
   expect(expand.attributes("aria-expanded")).toBe("false");
@@ -154,7 +154,7 @@ it("toggles and persists the collapsed sidebar state", async () => {
   await expand.trigger("click");
 
   expect(layout.classes()).not.toContain("layout--collapsed");
-  expect(localStorage.getItem("halo:uc:sidebar-collapsed")).toBe("false");
+  expect(localStorage.getItem("halo:sidebar-collapsed")).toBe("false");
 
   wrapper.unmount();
 });

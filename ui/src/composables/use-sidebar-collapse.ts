@@ -1,12 +1,9 @@
 import { useLocalStorage } from "@vueuse/core";
 
-const storageKeys = {
-  console: "halo:console:sidebar-collapsed",
-  uc: "halo:uc:sidebar-collapsed",
-} as const;
+const storageKey = "halo:sidebar-collapsed";
 
-export function useSidebarCollapse(platform: "console" | "uc") {
-  const isCollapsed = useLocalStorage(storageKeys[platform], false);
+export function useSidebarCollapse() {
+  const isCollapsed = useLocalStorage(storageKey, false);
 
   function toggleSidebar() {
     isCollapsed.value = !isCollapsed.value;
