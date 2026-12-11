@@ -29,8 +29,6 @@
   "core.sidebar.operations.logout.tooltip": "登出",
   "core.sidebar.operations.logout.title": "登出",
   "core.sidebar.operations.logout.description": "點擊確定將跳轉至退出登入頁面，請確保正在編輯的內容已保存。",
-  "core.impersonation.banner.text": "你正在以 {displayName} 的身分進行操作（切換自 {impersonator}）。",
-  "core.impersonation.operations.exit.title": "退出切換",
   "core.impersonation.operations.exit.tooltip": "退出切換身分",
   "core.sidebar.operations.profile.tooltip": "個人中心",
   "core.sidebar.operations.collapse.tooltip": "收合側邊欄",

@@ -69,7 +69,6 @@ async function mountLayout() {
         MenuLoading: true,
         MobileMenu: true,
         UserProfileBanner: true,
-        ImpersonationBanner: true,
       },
     },
   });

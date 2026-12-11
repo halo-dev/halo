@@ -20,7 +20,6 @@ import IconLogo from "~icons/core/logo?width=5rem&height=2rem";
 import RiSidebarFoldLine from "~icons/ri/sidebar-fold-line";
 import RiSidebarUnfoldLine from "~icons/ri/sidebar-unfold-line";
 import LogoMark from "@/assets/logo-64x64.png?inline";
-import ImpersonationBanner from "@/components/impersonation/ImpersonationBanner.vue";
 import MenuLoading from "@/components/menu/MenuLoading.vue";
 import { RoutesMenu } from "@/components/menu/RoutesMenu";
 import { useRouteMenuGenerator } from "@/composables/use-route-menu-generator";
@@ -218,7 +217,6 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
     </aside>
 
     <main class="main-content">
-      <ImpersonationBanner />
       <slot v-if="$slots.default" />
       <RouterView v-else />
       <footer v-if="!route.meta.hideFooter" class="main-content__footer">
