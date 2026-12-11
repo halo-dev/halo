@@ -166,6 +166,7 @@ onBeforeUnmount(() => {
     :visible="visible"
     :title="t('core.theme_settings.title')"
     :width="720"
+    :centered="false"
     mount-to-body
     layer-closable
     @update:visible="emit('update:visible', $event)"
