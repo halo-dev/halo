@@ -17,13 +17,13 @@ import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
 import run.halo.app.localization.PresentationTestSupport;
-import run.halo.app.localization.ResourceLocalizationService;
+import run.halo.app.localization.ResourceLocalizationProvider;
 
 class ThemeSettingsLocalizationTest {
     @Test
     void localizesThemeConfigOnlyWhenARequestContextExists() {
         var client = mock(ReactiveExtensionClient.class);
-        var localization = mock(ResourceLocalizationService.class);
+        var localization = mock(ResourceLocalizationProvider.class);
         var finder = new ThemeFinderImpl(
                 PresentationTestSupport.client(client, localization), mock(SystemConfigFetcher.class));
         var theme = new Theme();
@@ -35,7 +35,8 @@ class ThemeSettingsLocalizationTest {
         theme.setSpec(spec);
         when(client.fetch(Theme.class, "theme-test")).thenReturn(Mono.just(theme));
         when(client.fetch(ConfigMap.class, "theme-config")).thenReturn(Mono.just(config("源文")));
-        when(localization.localizeAll(any(), any())).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+        when(localization.localizeExtensions(any(), any()))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
         when(localization.localizeSettings(any(), any())).thenReturn(Mono.just(config("Welcome")));
 
         assertThat(finder.getByName("theme-test")

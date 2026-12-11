@@ -24,7 +24,6 @@ import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.infra.SystemSetting;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
-import run.halo.app.localization.PublicApiLocalizationResolver;
 import run.halo.app.localization.PublicApiLocalizationWebFilter;
 import run.halo.app.localization.ResourceLocalizationProvider;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
@@ -165,12 +164,12 @@ class MenuQueryEndpointTest {
                         LocalizationContext.current().map(current -> localized).defaultIfEmpty(source)));
 
         var router = new CustomEndpointsBuilder().add(filteredEndpoint).build();
-        var filter = new PublicApiLocalizationWebFilter(new PublicApiLocalizationResolver(extensions));
+        var filter = new PublicApiLocalizationWebFilter(extensions);
         WebTestClient.bindToRouterFunction(router)
                 .webFilter(filter)
                 .build()
                 .get()
-                .uri("/apis/api.halo.run/v1alpha1/menus/test-menu?locale=en")
+                .uri("/apis/api.halo.run/v1alpha1/menus/test-menu?language=en")
                 .exchange()
                 .expectStatus()
                 .isOk()

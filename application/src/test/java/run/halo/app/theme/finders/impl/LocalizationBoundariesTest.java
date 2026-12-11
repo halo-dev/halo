@@ -28,7 +28,7 @@ import run.halo.app.localization.PresentationTestSupport;
 class LocalizationBoundariesTest {
     private final LocalizationContext context =
             new LocalizationContext(Locale.CHINA, Locale.ENGLISH, List.of(), LocalizationScope.PUBLIC_PAGE);
-    private final ResourceLocalizationService localization = mock(ResourceLocalizationService.class);
+    private final ResourceLocalizationProvider localization = mock(ResourceLocalizationProvider.class);
     private final ReactiveExtensionClient client = mock(ReactiveExtensionClient.class);
 
     @Test
@@ -43,15 +43,15 @@ class LocalizationBoundariesTest {
         when(client.listAll(eq(MenuItem.class), any(), eq(Sort.unsorted()))).thenReturn(Flux.empty());
         var config = mock(SystemConfigFetcher.class);
         when(config.fetch(anyString(), eq(SystemSetting.Menu.class))).thenReturn(Mono.empty());
-        when(localization.localizeAll(List.of(source), context)).thenReturn(Mono.just(List.of(source)));
+        when(localization.localizeExtensions(List.of(source), context)).thenReturn(Mono.just(List.of(source)));
         new MenuFinderImpl(PresentationTestSupport.client(client, localization), config)
                 .getPrimary()
                 .contextWrite(ctx -> ctx.put(LocalizationContext.class, context))
                 .as(StepVerifier::create)
                 .assertNext(menu -> assertThat(menu.getMetadata().getName()).isEqualTo("primary"))
                 .verifyComplete();
-        verify(localization, times(1)).localizeAll(List.of(source), context);
-        verify(localization, never()).localize(any(), any());
+        verify(localization, times(1)).localizeExtensions(List.of(source), context);
+        verifyNoMoreInteractions(localization);
     }
 
     @Test
@@ -70,7 +70,7 @@ class LocalizationBoundariesTest {
         translated.setSpec(new User.UserSpec());
         translated.getSpec().setDisplayName("Author");
         when(users.getUserOrGhost("author")).thenReturn(Mono.just(source));
-        when(localization.localizeAll(List.of(source), context)).thenReturn(Mono.just(List.of(translated)));
+        when(localization.localizeExtensions(List.of(source), context)).thenReturn(Mono.just(List.of(translated)));
         var owner = new Comment.CommentOwner();
         owner.setName("author");
         owner.setKind(User.KIND);
@@ -133,7 +133,7 @@ class LocalizationBoundariesTest {
         translated.getSpec().setDisplayName("Author");
         when(users.getUserOrGhost("author")).thenReturn(Mono.just(source));
         when(users.getUsersOrGhosts(List.of("author"))).thenReturn(Flux.just(source));
-        when(localization.localizeAll(List.of(source), context)).thenReturn(Mono.just(List.of(translated)));
+        when(localization.localizeExtensions(List.of(source), context)).thenReturn(Mono.just(List.of(translated)));
         var finder = new ContributorFinderImpl(users, PresentationTestSupport.service(localization));
 
         finder.getContributor("author")
@@ -150,6 +150,6 @@ class LocalizationBoundariesTest {
                 .verifyComplete();
 
         assertThat(source.getSpec().getDisplayName()).isEqualTo("原作者");
-        verify(localization, times(2)).localizeAll(List.of(source), context);
+        verify(localization, times(2)).localizeExtensions(List.of(source), context);
     }
 }

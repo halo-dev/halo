@@ -24,7 +24,7 @@ import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
 import run.halo.app.localization.PresentationTestSupport;
-import run.halo.app.localization.ResourceLocalizationService;
+import run.halo.app.localization.ResourceLocalizationProvider;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 import run.halo.app.theme.ReactivePostContentHandler;
 
@@ -41,7 +41,7 @@ class PostPublicQueryServiceImplTest {
     private ExtensionGetter extensionGetter;
 
     @Mock
-    private ResourceLocalizationService localizationService;
+    private ResourceLocalizationProvider localizationProvider;
 
     private PostPublicQueryServiceImpl postPublicQueryService;
 
@@ -57,7 +57,7 @@ class PostPublicQueryServiceImplTest {
     @BeforeEach
     void setUp() {
         postPublicQueryService = new PostPublicQueryServiceImpl(
-                PresentationTestSupport.client(sourceClient, localizationService),
+                PresentationTestSupport.client(sourceClient, localizationProvider),
                 null,
                 null,
                 null,
@@ -107,7 +107,8 @@ class PostPublicQueryServiceImplTest {
         projected.setSpec(new Post.PostSpec());
         projected.getSpec().setTitle("Title");
         var context = new LocalizationContext(Locale.CHINA, Locale.ENGLISH, List.of(), LocalizationScope.PUBLIC_PAGE);
-        when(localizationService.localizeAll(List.of(source), context)).thenReturn(Mono.just(List.of(projected)));
+        when(localizationProvider.localizeExtensions(List.of(source), context))
+                .thenReturn(Mono.just(List.of(projected)));
         ReactivePostContentHandler handler = content -> {
             assertThat(content.getPost().getSpec().getTitle()).isEqualTo("Title");
             assertThat(content.getContent()).isEqualTo("<p>原文</p>");

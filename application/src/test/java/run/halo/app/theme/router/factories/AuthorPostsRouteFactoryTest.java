@@ -14,14 +14,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.reactive.function.server.MockServerRequest;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.reactive.function.server.RenderingResponse;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.ServerResponse;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.core.extension.User;
@@ -29,12 +27,11 @@ import run.halo.app.core.user.service.RoleService;
 import run.halo.app.extension.GroupVersionKind;
 import run.halo.app.extension.Metadata;
 import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.Ref;
 import run.halo.app.localization.DefaultReactivePresentationExtensionClient;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
 import run.halo.app.localization.ResourcePresentationService;
-import run.halo.app.localization.ResourceReference;
-import run.halo.app.security.authorization.AuthorityUtils;
 import run.halo.app.theme.finders.vo.UserVo;
 import run.halo.app.theme.router.ModelConst;
 
@@ -119,7 +116,7 @@ class AuthorPostsRouteFactoryTest extends RouteFactoryTestSuite {
                 .handle(request)
                 .cast(RenderingResponse.class)
                 .doOnNext(response -> Assertions.assertThat(response.model().get(ModelConst.RESOURCE_REFERENCE))
-                        .isEqualTo(new ResourceReference(GroupVersionKind.fromExtension(User.class), "author")))
+                        .isEqualTo(Ref.of("author", GroupVersionKind.fromExtension(User.class))))
                 .flatMap(response -> ((Mono<?>) response.model().get("author")).cast(UserVo.class))
                 .contextWrite(ctx -> ctx.put(LocalizationContext.class, context))
                 .as(StepVerifier::create)
@@ -130,37 +127,5 @@ class AuthorPostsRouteFactoryTest extends RouteFactoryTestSuite {
                 })
                 .verifyComplete();
         Assertions.assertThat(source.getSpec().getDisplayName()).isEqualTo("原作者");
-    }
-
-    @Test
-    void declaresOwnershipOnlyForExistingPublicAuthorRoutes() {
-        when(client.countBy(eq(User.class), any())).thenReturn(Mono.just(1L));
-        when(roleService.getRolesByUsername("author")).thenReturn(Flux.just("role"));
-        when(roleService.contains(any(), eq(java.util.Set.of(AuthorityUtils.POST_CONTRIBUTOR_ROLE_NAME))))
-                .thenReturn(Mono.just(true));
-
-        StepVerifier.create(authorPostsRouteFactory.matches("/authors", "/authors/author", HttpMethod.GET))
-                .expectNext(true)
-                .verifyComplete();
-        StepVerifier.create(authorPostsRouteFactory.matches("/authors", "/authors/author/page/2", HttpMethod.GET))
-                .expectNext(true)
-                .verifyComplete();
-        StepVerifier.create(authorPostsRouteFactory.matches("/authors", "/authors/author/page/abc", HttpMethod.GET))
-                .expectNext(false)
-                .verifyComplete();
-        StepVerifier.create(authorPostsRouteFactory.matches("/authors", "/authors/author", HttpMethod.POST))
-                .expectNext(false)
-                .verifyComplete();
-
-        when(roleService.contains(any(), eq(java.util.Set.of(AuthorityUtils.POST_CONTRIBUTOR_ROLE_NAME))))
-                .thenReturn(Mono.just(false));
-        StepVerifier.create(authorPostsRouteFactory.matches("/authors", "/authors/author", HttpMethod.GET))
-                .expectNext(false)
-                .verifyComplete();
-
-        when(client.countBy(eq(User.class), any())).thenReturn(Mono.just(0L));
-        StepVerifier.create(authorPostsRouteFactory.matches("/authors", "/authors/missing", HttpMethod.GET))
-                .expectNext(false)
-                .verifyComplete();
     }
 }

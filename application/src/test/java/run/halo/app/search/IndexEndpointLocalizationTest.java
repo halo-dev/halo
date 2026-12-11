@@ -15,13 +15,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.validation.Validator;
+import org.springframework.web.reactive.function.server.RequestPredicates;
+import org.springframework.web.reactive.function.server.RouterFunctions;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import run.halo.app.localization.DefaultPublicApiLocalizationFilter;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
-import run.halo.app.localization.PublicApiLocalizationFilter;
-import run.halo.app.localization.PublicApiLocalizationResolver;
+import run.halo.app.localization.PublicApiLocalizationWebFilter;
 import run.halo.app.localization.ResourceLocalizationProvider;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 import run.halo.app.search.lucene.LuceneSearchEngine;
@@ -32,7 +32,7 @@ class IndexEndpointLocalizationTest {
     Path directory;
 
     @Test
-    void queryLocaleEntersLocalizationContext() {
+    void queryLanguageEntersLocalizationContext() {
         var searchService = mock(SearchService.class);
         when(searchService.search(any(SearchOption.class)))
                 .thenReturn(Mono.defer(() -> LocalizationContext.current()
@@ -44,13 +44,15 @@ class IndexEndpointLocalizationTest {
         when(extensions.getEnabledExtension(ResourceLocalizationProvider.class)).thenReturn(Mono.just(provider));
         when(provider.resolveContext(Locale.ENGLISH, LocalizationScope.PUBLIC_API))
                 .thenReturn(Mono.just(context("en")));
-        var filter = new DefaultPublicApiLocalizationFilter(new PublicApiLocalizationResolver(extensions));
-        var endpoint = new IndexEndpoint(searchService, filter);
+        var filter = new PublicApiLocalizationWebFilter(extensions);
+        var endpoint = new IndexEndpoint(searchService);
+        var router = RouterFunctions.nest(RequestPredicates.path("/apis/api.halo.run/v1alpha1"), endpoint.endpoint());
 
-        WebTestClient.bindToRouterFunction(endpoint.endpoint())
+        WebTestClient.bindToRouterFunction(router)
+                .webFilter(filter)
                 .build()
                 .post()
-                .uri("/indices/-/search?locale=en")
+                .uri(PublicApiLocalizationWebFilter.PUBLIC_SEARCH_PATH + "?language=en")
                 .bodyValue(Map.of("keyword", "translationkeyword"))
                 .exchange()
                 .expectStatus()
@@ -72,8 +74,7 @@ class IndexEndpointLocalizationTest {
             when(extensions.getEnabledExtension(HaloDocumentVariantProvider.class))
                     .thenReturn(Mono.defer(() -> enabled.get() ? Mono.just(provider) : Mono.empty()));
             var validator = Validator.forInstanceOf(SearchOption.class, (option, errors) -> {});
-            PublicApiLocalizationFilter passthrough = (request, next) -> next.handle(request);
-            var endpoint = new IndexEndpoint(new SearchServiceImpl(validator, extensions), passthrough);
+            var endpoint = new IndexEndpoint(new SearchServiceImpl(validator, extensions));
 
             search(client(endpoint, null), "en", 0);
             search(client(endpoint, context("zh-CN")), "en", 0);

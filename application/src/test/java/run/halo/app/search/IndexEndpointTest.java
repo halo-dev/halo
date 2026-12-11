@@ -16,7 +16,6 @@ import org.springframework.web.reactive.function.server.HandlerStrategies;
 import org.springframework.web.server.handler.ResponseStatusExceptionHandler;
 import reactor.core.publisher.Mono;
 import run.halo.app.infra.exception.RequestBodyValidationException;
-import run.halo.app.localization.PublicApiLocalizationFilter;
 
 @ExtendWith(MockitoExtension.class)
 class IndexEndpointTest {
@@ -30,8 +29,7 @@ class IndexEndpointTest {
 
     @BeforeEach
     void setUp() {
-        PublicApiLocalizationFilter passthrough = (request, next) -> next.handle(request);
-        endpoint = new IndexEndpoint(searchService, passthrough);
+        endpoint = new IndexEndpoint(searchService);
         client = WebTestClient.bindToRouterFunction(endpoint.endpoint())
                 .handlerStrategies(HandlerStrategies.builder()
                         .exceptionHandler(new ResponseStatusExceptionHandler())

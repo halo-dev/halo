@@ -39,7 +39,7 @@ import run.halo.app.infra.utils.JsonUtils;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
 import run.halo.app.localization.PresentationTestSupport;
-import run.halo.app.localization.ResourceLocalizationService;
+import run.halo.app.localization.ResourceLocalizationProvider;
 import run.halo.app.theme.finders.vo.CategoryTreeVo;
 import run.halo.app.theme.finders.vo.CategoryVo;
 
@@ -59,16 +59,16 @@ class CategoryFinderImplTest {
     private CategoryService categoryService;
 
     @Mock
-    private ResourceLocalizationService localizationService;
+    private ResourceLocalizationProvider localizationProvider;
 
     private CategoryFinderImpl categoryFinder;
 
     @BeforeEach
     void setUp() {
         categoryFinder = new CategoryFinderImpl(
-                PresentationTestSupport.client(client, localizationService),
+                PresentationTestSupport.client(client, localizationProvider),
                 categoryService,
-                PresentationTestSupport.service(localizationService));
+                PresentationTestSupport.service(localizationProvider));
         lenient().when(categoryService.isCategoryHidden(any())).thenReturn(Mono.just(false));
     }
 
@@ -165,7 +165,8 @@ class CategoryFinderImplTest {
         translated.getSpec().setDisplayName("Translated parent");
         var context = new LocalizationContext(Locale.CHINA, Locale.ENGLISH, List.of(), LocalizationScope.PUBLIC_PAGE);
         when(categoryService.getParentByName("child")).thenReturn(Mono.just(parent));
-        when(localizationService.localizeAll(List.of(parent), context)).thenReturn(Mono.just(List.of(translated)));
+        when(localizationProvider.localizeExtensions(List.of(parent), context))
+                .thenReturn(Mono.just(List.of(translated)));
 
         var result = categoryFinder
                 .getParentByName("child")
@@ -174,9 +175,9 @@ class CategoryFinderImplTest {
 
         assertThat(result.getMetadata().getName()).isEqualTo("original-parent");
         assertThat(result.getSpec().getDisplayName()).isEqualTo("Translated parent");
-        var order = org.mockito.Mockito.inOrder(categoryService, localizationService);
+        var order = org.mockito.Mockito.inOrder(categoryService, localizationProvider);
         order.verify(categoryService).getParentByName("child");
-        order.verify(localizationService).localizeAll(List.of(parent), context);
+        order.verify(localizationProvider).localizeExtensions(List.of(parent), context);
         org.mockito.Mockito.verifyNoInteractions(client);
         assertThat(parent.getSpec().getDisplayName()).isNotEqualTo("Translated parent");
     }
@@ -190,7 +191,7 @@ class CategoryFinderImplTest {
         var context = new LocalizationContext(Locale.CHINA, Locale.ENGLISH, List.of(), LocalizationScope.PUBLIC_PAGE);
         when(client.listAll(eq(Category.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.fromIterable(sources));
-        when(localizationService.localizeAll(sources, context)).thenReturn(Mono.just(translated));
+        when(localizationProvider.localizeExtensions(sources, context)).thenReturn(Mono.just(translated));
 
         categoryFinder
                 .listAll()
@@ -206,7 +207,7 @@ class CategoryFinderImplTest {
         verify(client).listAll(eq(Category.class), options.capture(), any(Sort.class));
         assertThat(options.getValue().toCondition().toString()).isEqualTo("spec.hideFromList != true");
         assertThat(sources.getFirst().getSpec().getDisplayName()).isNotEqualTo("First category");
-        verify(localizationService).localizeAll(sources, context);
+        verify(localizationProvider).localizeExtensions(sources, context);
     }
 
     @Test
@@ -219,7 +220,8 @@ class CategoryFinderImplTest {
         when(categoryService.isCategoryHidden("hidden")).thenReturn(Mono.just(true));
         when(client.listAll(eq(Category.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.just(source));
-        when(localizationService.localizeAll(List.of(source), context)).thenReturn(Mono.just(List.of(translated)));
+        when(localizationProvider.localizeExtensions(List.of(source), context))
+                .thenReturn(Mono.just(List.of(translated)));
 
         categoryFinder
                 .listAsTree("hidden")
@@ -231,7 +233,7 @@ class CategoryFinderImplTest {
         var options = ArgumentCaptor.forClass(ListOptions.class);
         verify(client).listAll(eq(Category.class), options.capture(), any(Sort.class));
         assertThat(options.getValue().toCondition().toString()).isEqualTo("EMPTY");
-        verify(localizationService).localizeAll(List.of(source), context);
+        verify(localizationProvider).localizeExtensions(List.of(source), context);
     }
 
     @Test

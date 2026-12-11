@@ -1,10 +1,10 @@
 package run.halo.app.search;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import java.util.List;
 import java.util.Map;
 import lombok.Data;
@@ -18,34 +18,17 @@ import run.halo.app.localization.LocalizationContext;
 @Data
 public class SearchOption {
     /**
-     * BCP 47 content language used by a locale-aware search engine, for example {@code en} or {@code zh-Hant}. A null
-     * value searches original documents only; it does not mean all languages.
+     * Internal BCP 47 content language populated by {@link SearchService} from the subscription's server-selected
+     * {@link LocalizationContext}. A null value searches original documents only.
      *
-     * <p>{@link SearchService} derives this value from the subscription's server-selected {@link LocalizationContext},
-     * replacing any locale supplied in the options. The public search endpoint therefore ignores this field in the
-     * request body. An enabled localization context, a localized-document-capable engine and an enabled
-     * {@link HaloDocumentVariantProvider} are required to search translated documents; otherwise the service searches
-     * originals. Fallback languages are not queried separately by the search service.
-     *
-     * <p>A server-side caller that has already selected an allowed content language supplies the context on the
-     * reactive subscription instead of setting this field:
-     *
-     * <pre>{@code
-     * var context = new LocalizationContext(
-     *     Locale.forLanguageTag("zh-Hans"), Locale.ENGLISH, List.of(), LocalizationScope.PUBLIC_API);
-     * var option = new SearchOption();
-     * option.setKeyword("welcome");
-     * Mono<SearchResult> results = searchService.search(option)
-     *     .contextWrite(reactorContext -> reactorContext.put(LocalizationContext.class, context));
-     * }</pre>
+     * <p>This field is ignored during JSON deserialization and omitted from public OpenAPI schemas so public search
+     * clients specify the language exclusively through the {@code language} query parameter or language-prefixed page
+     * context.
      *
      * @since 2.28.0
      */
-    @Schema(
-            description = "BCP 47 content locale derived from the trusted localization context. "
-                    + "The public search endpoint ignores locale in the request body. "
-                    + "A null value searches original documents only.")
-    @Pattern(regexp = "[a-zA-Z]{2,8}(-[a-zA-Z0-9]{1,8})*")
+    @JsonIgnore
+    @Schema(hidden = true)
     private String locale;
 
     /** Search keyword. */

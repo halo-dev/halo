@@ -30,7 +30,7 @@ import run.halo.app.extension.*;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
 import run.halo.app.localization.PresentationTestSupport;
-import run.halo.app.localization.ResourceLocalizationService;
+import run.halo.app.localization.ResourceLocalizationProvider;
 import run.halo.app.theme.finders.CategoryFinder;
 import run.halo.app.theme.finders.ContributorFinder;
 import run.halo.app.theme.finders.PostPublicQueryService;
@@ -75,7 +75,7 @@ class PostFinderImplTest {
     ReactiveQueryPostPredicateResolver postPredicateResolver;
 
     @Mock
-    private ResourceLocalizationService localizationService;
+    private ResourceLocalizationProvider localizationProvider;
 
     private PostFinderImpl postFinder;
 
@@ -85,10 +85,10 @@ class PostFinderImplTest {
                 .when(postPredicateResolver.getPredicate())
                 .thenReturn(new DefaultQueryPostPredicateResolver().getPredicate());
         lenient()
-                .when(localizationService.localizeAll(anyList(), any()))
+                .when(localizationProvider.localizeExtensions(anyList(), any()))
                 .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
         postFinder = new PostFinderImpl(
-                PresentationTestSupport.client(client, localizationService),
+                PresentationTestSupport.client(client, localizationProvider),
                 publicQueryService,
                 postPredicateResolver,
                 org.mockito.Mockito.mock(run.halo.app.content.CategoryService.class));
@@ -185,7 +185,8 @@ class PostFinderImplTest {
         translated.getSpec().setTitle("Translated title");
         translated.getStatus().setPermalink("/en/post-2");
         var context = new LocalizationContext(Locale.CHINA, Locale.ENGLISH, List.of(), LocalizationScope.PUBLIC_PAGE);
-        when(localizationService.localizeAll(List.of(source), context)).thenReturn(Mono.just(List.of(translated)));
+        when(localizationProvider.localizeExtensions(List.of(source), context))
+                .thenReturn(Mono.just(List.of(translated)));
         var navigation = byCategory ? postFinder.cursorByCategory("post-1") : postFinder.cursor("post-1");
 
         navigation
@@ -199,14 +200,14 @@ class PostFinderImplTest {
 
         verifyNoInteractions(publicQueryService);
         verify(postPredicateResolver, never()).getPredicate();
-        verify(localizationService, times(2)).localizeAll(List.of(source), context);
-        verify(localizationService, times(1))
-                .localizeAll(
+        verify(localizationProvider, times(2)).localizeExtensions(List.of(source), context);
+        verify(localizationProvider, times(1))
+                .localizeExtensions(
                         argThat(posts -> posts.size() == 1
                                 && "post-1"
                                         .equals(posts.getFirst().getMetadata().getName())),
                         same(context));
-        verifyNoMoreInteractions(localizationService);
+        verifyNoMoreInteractions(localizationProvider);
         assertThat(source.getSpec().getTitle()).isEqualTo("title-2");
         assertThat(source.getStatus().getPermalink()).isEqualTo("/post-2");
     }

@@ -1,93 +1,112 @@
 package run.halo.app.localization;
 
+import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import java.util.function.Function;
 import org.pf4j.ExtensionPoint;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import run.halo.app.extension.ConfigMap;
+import run.halo.app.extension.Extension;
+import run.halo.app.extension.Ref;
 
 /**
- * Supplies stored translations and localized public links to Core's projection service.
+ * Single public-presentation localization extension point implemented by a localization plugin.
  *
- * <p>This is a {@code SINGLETON} extension point: Core uses the enabled provider. Resource owners declare translatable
- * fields through {@link ResourceLocalizationDescriptor}; the provider owns translation storage. It must never start AI
- * translation, publish content or persist a projection in response to a public read. All storage access must remain
- * non-blocking.
+ * <p>This is a {@code SINGLETON} extension point. Core enforces the public request scope, batch boundaries, and
+ * timeouts, then delegates display projection to the enabled provider. Implementations own field mapping, translation
+ * storage lookup, source freshness checks, and isolated copy creation.
  *
- * <p>The provider owns publication state and source freshness. Return only translations that are safe to display,
- * including published values produced from the current source revision. Core checks identity, locale, declared fields
- * and document pairs before applying a resource patch. A {@link LocalizationScope} identifies the consumer; it does not
- * grant access to protected source content.
+ * <p>Implementations must remain non-blocking and read-only: never mutate the supplied source instances, persist
+ * projected values, or trigger machine translation during a public read. Return the original source instance whenever
+ * no display value changes.
  *
- * @see ResourceLocalizationService
- * @see LocalizationPatch
+ * <pre>{@code
+ * @Component
+ * public class MyLocalizationProvider implements ResourceLocalizationProvider {
+ *     @Override
+ *     public <T extends Extension> Mono<List<T>> localizeExtensions(
+ *             List<T> sources, LocalizationContext context) {
+ *         return projectPublishedTranslations(sources, context);
+ *     }
+ * }
+ * }</pre>
+ *
+ * @see ResourcePresentationService
+ * @see LocalizationContext
  * @since 2.28.0
  */
 public interface ResourceLocalizationProvider extends ExtensionPoint {
+
     /**
-     * Resolves an explicitly requested language for a public API request. Providers validate configured and enabled
-     * languages and supply their source/fallback configuration. An empty result retains source values. This does not
-     * authorize the request or perform translation work.
+     * Resolves an explicitly requested language tag into a configured localization context for a public API request.
+     *
+     * <p>Providers validate enabled site languages and attach source and fallback locales. An empty result retains
+     * source values. This method does not authorize the request or perform translation work.
      *
      * @param requested explicitly requested language
-     * @param scope consumer scope; the public API filter requests {@link LocalizationScope#PUBLIC_API}
-     * @return configured context or an empty publisher when unavailable
-     * @see PublicApiLocalizationFilter
+     * @param scope consumer scope; public API filters request {@link LocalizationScope#PUBLIC_API}
+     * @return configured localization context, or an empty publisher when unavailable
      */
     default Mono<LocalizationContext> resolveContext(Locale requested, LocalizationScope scope) {
         return Mono.empty();
     }
 
     /**
-     * Resolves stored translations for a batch of resource identities.
+     * Projects already-loaded Extension instances into isolated display copies while preserving order and cardinality.
      *
-     * <p>Include available translations for {@link LocalizationContext#targetLocale()} and its ordered fallback
-     * languages. Emit at most one patch per resource and language, with at most one value per semantic field key; Core
-     * ignores ambiguous duplicates. The emission order does not determine language preference. Missing translations are
-     * omitted, and an empty input should produce an empty publisher.
+     * <p>Receiving the loaded source instances directly allows providers to inspect current source values without
+     * re-fetching resources from storage. Never mutate input instances or change resource identities.
      *
-     * <p>Emit only published translations whose stored source revision still matches the current source. Omit drafts,
-     * pending suggestions and any translation produced from an older source revision.
-     *
-     * @param subjects unique source identities requested by the consumer
-     * @param context requested language, ordered fallbacks and consumer scope
-     * @return available patches for the requested resources, or an empty publisher if none exist
+     * @param <T> extension type
+     * @param sources original, already authorized source extensions
+     * @param context requested language, ordered fallbacks, and consumer scope
+     * @return display extensions in source order with the same cardinality as {@code sources}
      */
-    Flux<LocalizationPatch> resolveAll(Set<ResourceReference> subjects, LocalizationContext context);
+    default <T extends Extension> Mono<List<T>> localizeExtensions(List<T> sources, LocalizationContext context) {
+        return Mono.just(sources);
+    }
 
     /**
-     * Projects explicitly selected display settings for a public request.
+     * Projects detached non-Extension display objects (such as custom R2DBC domain DTOs) into isolated display copies
+     * while preserving order and cardinality.
      *
-     * <p>The supplied configuration is an isolated copy. Use its metadata to identify the source settings, preserve
-     * unselected values and replace only display values with valid published translations. The provider is responsible
-     * for validating these setting translations; they are not checked as {@link LocalizationPatch} fields. Never
-     * persist the result or generate translations during this call.
+     * <p>Callers supply {@code refExtractor} to identify each object with a stable {@link Ref}. Never mutate input
+     * instances or return managed persistence entities.
      *
-     * <p>Core invokes this hook for {@link LocalizationScope#PUBLIC_PAGE} and {@link LocalizationScope#PUBLIC_API}, and
-     * retains the source metadata when applying the returned data. The default implementation returns the supplied
-     * configuration unchanged.
+     * @param <T> detached display object type
+     * @param sources original, already authorized display objects
+     * @param refExtractor pure function returning the stable {@link Ref} identity of each object
+     * @param context requested language, ordered fallbacks, and consumer scope
+     * @return display objects in source order with the same cardinality as {@code sources}
+     */
+    default <T> Mono<List<T>> localizeObjects(
+            List<T> sources, Function<T, Ref> refExtractor, LocalizationContext context) {
+        return Mono.just(sources);
+    }
+
+    /**
+     * Projects display values inside a site, theme, or plugin settings {@link ConfigMap}.
      *
-     * @param source configuration copy, identified by its original metadata
+     * <p>The supplied {@link ConfigMap} must not be mutated in place. Preserve unselected values and metadata; return
+     * the source instance unchanged when no setting value is localized.
+     *
+     * @param source original settings configuration
      * @param context public request language and consumer scope
-     * @return display configuration, or an empty publisher to retain the source
-     * @since 2.28.0
+     * @return isolated display configuration, or an empty publisher to retain {@code source}
      */
     default Mono<ConfigMap> localizeSettings(ConfigMap source, LocalizationContext context) {
         return Mono.just(source);
     }
 
     /**
-     * Maps a public content link to the requested language.
+     * Maps a site-owned public URL to the requested language.
      *
      * <p>Implementations must be pure and non-blocking. Rewrite only supported links belonging to this site, preserving
-     * query parameters and fragments. External, administrative and unsupported links must remain unchanged; resource
-     * identities must never be modified. This hook maps a display link, and does not register routes or authorize the
-     * destination. The default implementation returns the original link.
+     * query parameters and fragments. External, administrative, and unsupported links must remain unchanged.
      *
-     * @param url original public link
+     * @param url original public URL
      * @param context requested language and consumer scope
-     * @return the localized link, the original link when unchanged, or null to retain the original
+     * @return localized URL, the original URL when unchanged, or null to retain the original
      */
     default String localizeUrl(String url, LocalizationContext context) {
         return url;

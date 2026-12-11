@@ -26,7 +26,7 @@ import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
 import run.halo.app.localization.PresentationTestSupport;
-import run.halo.app.localization.ResourceLocalizationService;
+import run.halo.app.localization.ResourceLocalizationProvider;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 import run.halo.app.theme.ReactiveSinglePageContentHandler;
 
@@ -43,7 +43,7 @@ class SinglePageConversionServiceImplTest {
     private ExtensionGetter extensionGetter;
 
     @Mock
-    private ResourceLocalizationService localizationService;
+    private ResourceLocalizationProvider localizationProvider;
 
     private SinglePageConversionServiceImpl pageConversionService;
 
@@ -56,7 +56,7 @@ class SinglePageConversionServiceImplTest {
     @BeforeEach
     void setUp() {
         pageConversionService = new SinglePageConversionServiceImpl(
-                PresentationTestSupport.client(sourceClient, localizationService), pages, null, null, extensionGetter);
+                PresentationTestSupport.client(sourceClient, localizationProvider), pages, null, null, extensionGetter);
     }
 
     private Mono<run.halo.app.theme.finders.vo.ContentVo> readContent(SinglePage source, ContentWrapper content) {
@@ -138,7 +138,8 @@ class SinglePageConversionServiceImplTest {
         projected.setSpec(new SinglePage.SinglePageSpec());
         projected.getSpec().setTitle("Title");
         var context = new LocalizationContext(Locale.CHINA, Locale.ENGLISH, List.of(), LocalizationScope.PUBLIC_PAGE);
-        when(localizationService.localizeAll(List.of(source), context)).thenReturn(Mono.just(List.of(projected)));
+        when(localizationProvider.localizeExtensions(List.of(source), context))
+                .thenReturn(Mono.just(List.of(projected)));
         ReactiveSinglePageContentHandler handler = content -> {
             assertThat(content.getSinglePage().getSpec().getTitle()).isEqualTo("Title");
             assertThat(content.getContent()).isEqualTo("<p>原文</p>");

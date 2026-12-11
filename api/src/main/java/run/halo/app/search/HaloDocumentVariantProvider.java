@@ -10,8 +10,8 @@ import reactor.core.publisher.Flux;
  * search engine supports {@linkplain SearchEngine#supportsLocalizedDocuments() localized documents}. The provider
  * supplies display values; Core assigns each variant its own index ID and retains the original document's resource
  * identity. Other source metadata, such as owner, categories, tags and visibility flags, is retained when the source
- * declares it. Non-Extension documents identify their source with
- * {@link run.halo.app.localization.ResourceReference#external(String, String, String)}.
+ * declares it. Both Extension and non-Extension documents identify their source through
+ * {@link HaloDocument#getResourceRef()}.
  *
  * <p>Implementations must read existing, publicly available translations without modifying the supplied document or
  * invoking a translation service. Return an empty publisher for unsupported resources or missing translations. Core

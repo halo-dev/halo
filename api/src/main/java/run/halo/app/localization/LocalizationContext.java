@@ -8,9 +8,9 @@ import reactor.core.publisher.Mono;
 /**
  * Immutable language and consumer information for a localized read.
  *
- * <p>Pass this value directly to {@link ResourceLocalizationService}, or store it in Reactor's subscriber context under
- * {@code LocalizationContext.class} for consumers using {@link #current()}. Constructing the record alone does not
- * activate localization. The context is not a thread-local value and must be attached to the reactive chain that
+ * <p>Store this value in Reactor's subscriber context under {@code LocalizationContext.class} for consumers using
+ * {@link #current()}, or pass it directly to {@link ResourceLocalizationProvider}. Constructing the record alone does
+ * not activate localization. The context is not a thread-local value and must be attached to the reactive chain that
  * performs the read.
  *
  * <p>For example, an English public-page subscription can expose its requested language as follows:
@@ -23,9 +23,9 @@ import reactor.core.publisher.Mono;
  *     .contextWrite(context -> context.put(LocalizationContext.class, localization));
  * }</pre>
  *
- * <p>The target language is tried before the ordered fallbacks. Core stops trying translation languages at the source
- * language and retains original values when no valid translation is found. This record does not verify that a language
- * is enabled or that the caller may read a resource.
+ * <p>The target language is tried before the ordered fallbacks. Consumers stop trying translation languages at the
+ * source language and retain original values when no valid translation is found. This record does not verify that a
+ * language is enabled or that the caller may read a resource.
  *
  * @param sourceLocale language of the original resource values, not the Console interface language
  * @param targetLocale language requested by the consumer; equal to the source language disables projection
@@ -59,8 +59,8 @@ public record LocalizationContext(
     /**
      * Determines whether the scope and target language permit an attempt at localization.
      *
-     * <p>A true result does not mean that a provider, descriptor or published translation exists. It also does not
-     * authorize access to the source resource.
+     * <p>A true result does not mean that a provider or published translation exists. It also does not authorize access
+     * to the source resource.
      *
      * @return false for {@link LocalizationScope#CONSOLE}, {@link LocalizationScope#INTERNAL} or an unchanged source
      *     language; true otherwise

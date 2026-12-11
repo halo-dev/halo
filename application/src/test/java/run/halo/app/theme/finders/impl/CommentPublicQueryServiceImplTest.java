@@ -31,7 +31,6 @@ import run.halo.app.extension.*;
 import run.halo.app.infra.AnonymousUserConst;
 import run.halo.app.infra.utils.JsonUtils;
 import run.halo.app.localization.PresentationTestSupport;
-import run.halo.app.localization.ResourceLocalizationService;
 
 /**
  * Tests for {@link CommentFinderImpl}.
@@ -54,9 +53,6 @@ class CommentPublicQueryServiceImplTest {
     @Mock
     CommentPermalinkService permalinkService;
 
-    @Mock
-    ResourceLocalizationService localization;
-
     CommentPublicQueryServiceImpl commentPublicQueryService;
 
     @BeforeEach
@@ -66,7 +62,7 @@ class CommentPublicQueryServiceImplTest {
                 userService,
                 counterService,
                 permalinkService,
-                PresentationTestSupport.service(localization));
+                PresentationTestSupport.service());
         when(userService.getUserOrGhost(eq("fake-user"))).thenReturn(Mono.just(createUser()));
     }
 

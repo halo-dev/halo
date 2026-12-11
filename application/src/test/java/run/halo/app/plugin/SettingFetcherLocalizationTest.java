@@ -15,16 +15,17 @@ import run.halo.app.extension.Metadata;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
-import run.halo.app.localization.ResourceLocalizationService;
+import run.halo.app.localization.PresentationTestSupport;
+import run.halo.app.localization.ResourceLocalizationProvider;
 
 class SettingFetcherLocalizationTest {
     @Test
     void cachesOriginalConfigurationButProjectsEachRequestIndependently() {
         var client = mock(ReactiveExtensionClient.class);
-        var localization = mock(ResourceLocalizationService.class);
+        var provider = mock(ResourceLocalizationProvider.class);
         var source = config("源文");
         when(client.fetch(ConfigMap.class, "plugin-config")).thenReturn(Mono.just(source));
-        when(localization.localizeSettings(any(), any())).thenAnswer(invocation -> {
+        when(provider.localizeSettings(any(), any())).thenAnswer(invocation -> {
             LocalizationContext context = invocation.getArgument(1);
             return Mono.just(config(context.targetLocale().toLanguageTag()));
         });
@@ -32,7 +33,7 @@ class SettingFetcherLocalizationTest {
                 .name("sample")
                 .configMapName("plugin-config")
                 .build();
-        var fetcher = new DefaultReactiveSettingFetcher(plugin, client, localization);
+        var fetcher = new DefaultReactiveSettingFetcher(plugin, client, PresentationTestSupport.service(provider));
 
         var results = Flux.merge(
                         fetcher.getSettingValue("basic")
@@ -50,21 +51,21 @@ class SettingFetcherLocalizationTest {
                 .isEqualTo("源文");
         assertThat(fetcher.get("basic").block().get("notice").asText()).isEqualTo("源文");
         verify(client, times(1)).fetch(ConfigMap.class, "plugin-config");
-        verify(localization).localizeSettings(source, language(Locale.ENGLISH));
-        verify(localization).localizeSettings(source, language(Locale.JAPANESE));
+        verify(provider).localizeSettings(any(), eq(language(Locale.ENGLISH)));
+        verify(provider).localizeSettings(any(), eq(language(Locale.JAPANESE)));
     }
 
     @Test
     void legacyJacksonReaderAlsoUsesThePublicProjection() {
         var client = mock(ReactiveExtensionClient.class);
-        var localization = mock(ResourceLocalizationService.class);
+        var provider = mock(ResourceLocalizationProvider.class);
         when(client.fetch(ConfigMap.class, "plugin-config")).thenReturn(Mono.just(config("源文")));
-        when(localization.localizeSettings(any(), any())).thenReturn(Mono.just(config("Welcome")));
+        when(provider.localizeSettings(any(), any())).thenReturn(Mono.just(config("Welcome")));
         var plugin = PluginContext.builder()
                 .name("sample")
                 .configMapName("plugin-config")
                 .build();
-        var fetcher = new DefaultReactiveSettingFetcher(plugin, client, localization);
+        var fetcher = new DefaultReactiveSettingFetcher(plugin, client, PresentationTestSupport.service(provider));
 
         assertThat(fetcher.get("basic")
                         .contextWrite(context -> context.put(LocalizationContext.class, language(Locale.ENGLISH)))

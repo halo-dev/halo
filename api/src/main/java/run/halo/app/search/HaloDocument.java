@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import lombok.Data;
 import org.jspecify.annotations.Nullable;
-import run.halo.app.localization.ResourceReference;
+import run.halo.app.extension.Ref;
 
 /** Document for search. */
 @Data
@@ -52,14 +52,15 @@ public final class HaloDocument {
      * Stable resource identity of the indexed source, or null when the provider does not supply one.
      *
      * <p>Localized variant providers use this value to resolve translations without inferring a resource type from
-     * {@link #type}. Providers for Extension resources should set it from the source extension; providers for
-     * non-Extension data should use {@link ResourceReference#external(String, String, String)}. A search engine may
-     * omit it when returning results because variant expansion happens before indexing.
+     * {@link #type}. Providers for Extension resources should set it via
+     * {@link Ref#of(run.halo.app.extension.Extension)}; providers for non-Extension data should use
+     * {@link Ref#of(String, run.halo.app.extension.GroupVersionKind)}. A search engine may omit it when returning
+     * results because variant expansion happens before indexing.
      *
      * @since 2.28.0
      */
     @Nullable
-    private ResourceReference resource;
+    private Ref resourceRef;
 
     /** Custom metadata. Make sure the map is serializable. */
     private Map<String, String> annotations;

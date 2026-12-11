@@ -7,7 +7,10 @@ import io.swagger.v3.core.jackson.ModelResolver;
 import io.swagger.v3.core.jackson.TypeNameResolver;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.parameters.QueryParameter;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.util.Set;
@@ -23,8 +26,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.server.PathContainer;
 import run.halo.app.extension.router.JsonPatch;
 import run.halo.app.infra.utils.PublicApiPaths;
+import run.halo.app.localization.PublicApiLocalizationWebFilter;
+import run.halo.app.theme.ThemeLocaleContextResolver;
 
 @Configuration
 @ConditionalOnProperty(name = SPRINGDOC_ENABLED, matchIfMissing = true)
@@ -60,7 +66,47 @@ public class SwaggerConfig {
 
     @Bean
     GlobalOpenApiCustomizer openApiCustomizer() {
-        return openApi -> JsonPatch.addSchema(openApi.getComponents());
+        return openApi -> {
+            JsonPatch.addSchema(openApi.getComponents());
+            addPublicLanguageParameter(openApi);
+        };
+    }
+
+    private static void addPublicLanguageParameter(OpenAPI openApi) {
+        if (openApi.getPaths() == null) {
+            return;
+        }
+        openApi.getPaths().forEach((path, pathItem) -> {
+            if (pathItem == null) {
+                return;
+            }
+            if (PublicApiLocalizationWebFilter.PUBLIC_SEARCH_PATH.equals(path)) {
+                addLanguageParameter(pathItem.getPost());
+                return;
+            }
+            if (!PublicApiPaths.matches(PathContainer.parsePath(path))) {
+                return;
+            }
+            addLanguageParameter(pathItem.getGet());
+            addLanguageParameter(pathItem.getHead());
+        });
+    }
+
+    private static void addLanguageParameter(Operation operation) {
+        if (operation == null) {
+            return;
+        }
+        boolean alreadyDeclared = operation.getParameters() != null
+                && operation.getParameters().stream()
+                        .anyMatch(param -> ThemeLocaleContextResolver.LANGUAGE_PARAMETER_NAME.equals(param.getName()));
+        if (alreadyDeclared) {
+            return;
+        }
+        operation.addParametersItem(new QueryParameter()
+                .name(ThemeLocaleContextResolver.LANGUAGE_PARAMETER_NAME)
+                .description("BCP 47 content language tag.")
+                .required(false)
+                .schema(new StringSchema()));
     }
 
     @Bean

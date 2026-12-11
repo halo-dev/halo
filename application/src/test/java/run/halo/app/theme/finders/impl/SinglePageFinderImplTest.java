@@ -27,7 +27,7 @@ import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
 import run.halo.app.localization.PresentationTestSupport;
-import run.halo.app.localization.ResourceLocalizationService;
+import run.halo.app.localization.ResourceLocalizationProvider;
 import run.halo.app.theme.finders.SinglePageConversionService;
 import run.halo.app.theme.finders.vo.ContentVo;
 import run.halo.app.theme.finders.vo.SinglePageVo;
@@ -48,16 +48,16 @@ class SinglePageFinderImplTest {
     private SinglePageConversionService singlePageConversionService;
 
     @Mock
-    private ResourceLocalizationService localizationService;
+    private ResourceLocalizationProvider localizationProvider;
 
     private SinglePageFinderImpl singlePageFinder;
 
     @org.junit.jupiter.api.BeforeEach
     void setUp() {
         singlePageFinder = new SinglePageFinderImpl(
-                PresentationTestSupport.client(client, localizationService), singlePageConversionService);
+                PresentationTestSupport.client(client, localizationProvider), singlePageConversionService);
         lenient()
-                .when(localizationService.localizeAll(anyList(), any()))
+                .when(localizationProvider.localizeExtensions(anyList(), any()))
                 .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
     }
 
@@ -102,7 +102,7 @@ class SinglePageFinderImplTest {
         request.as(StepVerifier::create).expectNext(content).verifyComplete();
 
         verify(singlePageConversionService).getContent("private");
-        verifyNoInteractions(client, localizationService);
+        verifyNoInteractions(client, localizationProvider);
     }
 
     @ParameterizedTest
@@ -123,7 +123,7 @@ class SinglePageFinderImplTest {
         verifyNoInteractions(singlePageConversionService);
 
         if (localized) {
-            when(localizationService.localizeAll(List.of(page), localizationContext()))
+            when(localizationProvider.localizeExtensions(List.of(page), localizationContext()))
                     .thenReturn(Mono.just(List.of(page)));
         }
         var pageVo = mock(SinglePageVo.class);
@@ -146,7 +146,7 @@ class SinglePageFinderImplTest {
         when(singlePageConversionService.convertToVo(page)).thenReturn(Mono.just(pageVo));
         var request = singlePageFinder.getByName("private");
         if (localized) {
-            when(localizationService.localizeAll(List.of(page), localizationContext()))
+            when(localizationProvider.localizeExtensions(List.of(page), localizationContext()))
                     .thenReturn(Mono.just(List.of(page)));
             request = request.contextWrite(context -> context.put(LocalizationContext.class, localizationContext()));
         }

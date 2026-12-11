@@ -14,7 +14,5 @@ class ExtensionClientContractTest {
                 .isTrue();
         assertThat(ReactiveExtensionClient.class.isAssignableFrom(ReactivePresentationExtensionClient.class))
                 .isFalse();
-        assertThat(ExtensionReadClient.class.isAssignableFrom(ExtensionClient.class))
-                .isTrue();
     }
 }

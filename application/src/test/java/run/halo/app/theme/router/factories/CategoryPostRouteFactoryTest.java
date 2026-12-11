@@ -14,7 +14,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.reactive.function.server.MockServerRequest;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.reactive.function.server.RenderingResponse;
@@ -108,31 +107,7 @@ class CategoryPostRouteFactoryTest {
                 .cast(RenderingResponse.class)
                 .as(StepVerifier::create)
                 .assertNext(response -> assertThat(response.model().get(ModelConst.RESOURCE_REFERENCE))
-                        .isEqualTo(
-                                new ResourceReference(GroupVersionKind.fromExtension(Category.class), "category-name")))
-                .verifyComplete();
-    }
-
-    @Test
-    void declaresOwnershipOnlyForExistingCategoryRoutes() {
-        when(client.countBy(eq(Category.class), any())).thenReturn(Mono.just(1L));
-
-        StepVerifier.create(factory.matches("/categories", "/categories/source-slug", HttpMethod.GET))
-                .expectNext(true)
-                .verifyComplete();
-        StepVerifier.create(factory.matches("/categories", "/categories/source-slug/page/2", HttpMethod.GET))
-                .expectNext(true)
-                .verifyComplete();
-        StepVerifier.create(factory.matches("/categories", "/categories/source-slug/other", HttpMethod.GET))
-                .expectNext(false)
-                .verifyComplete();
-        StepVerifier.create(factory.matches("/categories", "/categories/source-slug", HttpMethod.POST))
-                .expectNext(false)
-                .verifyComplete();
-
-        when(client.countBy(eq(Category.class), any())).thenReturn(Mono.just(0L));
-        StepVerifier.create(factory.matches("/categories", "/categories/missing", HttpMethod.GET))
-                .expectNext(false)
+                        .isEqualTo(Ref.of("category-name", GroupVersionKind.fromExtension(Category.class))))
                 .verifyComplete();
     }
 

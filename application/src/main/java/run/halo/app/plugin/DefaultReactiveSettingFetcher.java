@@ -26,8 +26,7 @@ import run.halo.app.extension.controller.Reconciler;
 import run.halo.app.infra.utils.JsonUtils;
 import run.halo.app.infra.utils.ReactiveUtils;
 import run.halo.app.infra.utils.SystemConfigUtils;
-import run.halo.app.localization.LocalizationContext;
-import run.halo.app.localization.ResourceLocalizationService;
+import run.halo.app.localization.ResourcePresentationService;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -48,7 +47,7 @@ class DefaultReactiveSettingFetcher
     private final ObjectMapper v2Mapper = JsonUtils.mapper();
 
     private final ReactiveExtensionClient client;
-    private final ResourceLocalizationService localizationService;
+    private final ResourcePresentationService presentationService;
 
     private final Mono<ConfigMap> configMapCache;
 
@@ -64,9 +63,9 @@ class DefaultReactiveSettingFetcher
     public DefaultReactiveSettingFetcher(
             PluginContext pluginContext,
             ReactiveExtensionClient client,
-            ResourceLocalizationService localizationService) {
+            ResourcePresentationService presentationService) {
         this.client = client;
-        this.localizationService = localizationService;
+        this.presentationService = presentationService;
         this.pluginName = pluginContext.getName();
         this.configMapName = pluginContext.getConfigMapName();
         this.configMapCache = Mono.defer(() -> {
@@ -110,9 +109,7 @@ class DefaultReactiveSettingFetcher
     }
 
     private Mono<ConfigMap> displayConfig() {
-        return configMapCache.flatMap(config -> LocalizationContext.current()
-                .flatMap(context -> localizationService.localizeSettings(config, context))
-                .defaultIfEmpty(config));
+        return configMapCache.flatMap(presentationService::presentSettings);
     }
 
     private Map<String, tools.jackson.databind.JsonNode> toJackson3JsonNodeMap(@Nullable Map<String, String> data) {

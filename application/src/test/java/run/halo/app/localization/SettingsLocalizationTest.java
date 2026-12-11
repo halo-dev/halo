@@ -23,27 +23,26 @@ import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 
 class SettingsLocalizationTest {
     private final ExtensionGetter getter = mock(ExtensionGetter.class);
-    private final ResourceLocalizationProjector projector = mock(ResourceLocalizationProjector.class);
-    private final DefaultResourceLocalizationService service = new DefaultResourceLocalizationService(
+    private final ResourceLocalizationProvider provider = mock(ResourceLocalizationProvider.class);
+    private final DefaultResourcePresentationService service = new DefaultResourcePresentationService(
             getter, JsonMapper.builder().findAndAddModules().build());
 
     @BeforeEach
     void setup() {
-        when(getter.getEnabledExtension(ResourceLocalizationProjector.class)).thenReturn(Mono.just(projector));
+        when(getter.getEnabledExtension(ResourceLocalizationProvider.class)).thenReturn(Mono.just(provider));
     }
 
     @Test
     void isolatesInputAndOutputAndPreservesTheOriginalIdentity() {
         var source = source();
-        when(projector.localizeSettings(any(), any())).thenAnswer(invocation -> {
+        when(provider.localizeSettings(any(), any())).thenAnswer(invocation -> {
             ConfigMap copy = invocation.getArgument(0);
             copy.getMetadata().setName("unexpected-name");
             copy.getData().put("notice", "Welcome");
             return Mono.just(copy);
         });
 
-        var projected = service.localizeSettings(source, context(LocalizationScope.PUBLIC_PAGE))
-                .block();
+        var projected = present(source, context(LocalizationScope.PUBLIC_PAGE)).block();
 
         assertThat(projected).isNotNull().isNotSameAs(source);
         assertThat(projected.getMetadata().getName()).isEqualTo("theme-settings");
@@ -58,66 +57,67 @@ class SettingsLocalizationTest {
         var source = source();
         for (var scope :
                 List.of(LocalizationScope.CONSOLE, LocalizationScope.INTERNAL, LocalizationScope.SEARCH_INDEX)) {
-            assertThat(service.localizeSettings(source, context(scope)).block()).isSameAs(source);
+            assertThat(present(source, context(scope)).block()).isSameAs(source);
         }
         var sourceLanguage =
                 new LocalizationContext(Locale.CHINA, Locale.CHINA, List.of(), LocalizationScope.PUBLIC_PAGE);
-        assertThat(service.localizeSettings(source, sourceLanguage).block()).isSameAs(source);
-        verifyNoInteractions(projector);
+        assertThat(present(source, sourceLanguage).block()).isSameAs(source);
+        verifyNoInteractions(provider);
     }
 
     @Test
     void publicApiUsesTheSameProjection() {
         var source = source();
-        when(projector.localizeSettings(any(), any())).thenAnswer(invocation -> {
+        when(provider.localizeSettings(any(), any())).thenAnswer(invocation -> {
             ConfigMap copy = invocation.getArgument(0);
             copy.putDataItem("notice", "Welcome");
             return Mono.just(copy);
         });
-        assertThat(service.localizeSettings(source, context(LocalizationScope.PUBLIC_API))
+        assertThat(present(source, context(LocalizationScope.PUBLIC_API))
                         .block()
                         .getData())
                 .containsEntry("notice", "Welcome");
     }
 
     @Test
-    void missingProjectorAndEmptyResultsKeepTheSource() {
+    void missingProviderAndEmptyResultsKeepTheSource() {
         var source = source();
-        when(getter.getEnabledExtension(ResourceLocalizationProjector.class)).thenReturn(Mono.empty());
-        assertThat(service.localizeSettings(source, context(LocalizationScope.PUBLIC_PAGE))
-                        .block())
+        when(getter.getEnabledExtension(ResourceLocalizationProvider.class)).thenReturn(Mono.empty());
+        assertThat(present(source, context(LocalizationScope.PUBLIC_PAGE)).block())
                 .isSameAs(source);
 
-        when(getter.getEnabledExtension(ResourceLocalizationProjector.class)).thenReturn(Mono.just(projector));
-        when(projector.localizeSettings(any(), eq(context(LocalizationScope.PUBLIC_PAGE))))
+        when(getter.getEnabledExtension(ResourceLocalizationProvider.class)).thenReturn(Mono.just(provider));
+        when(provider.localizeSettings(any(), eq(context(LocalizationScope.PUBLIC_PAGE))))
                 .thenReturn(Mono.empty());
-        assertThat(service.localizeSettings(source, context(LocalizationScope.PUBLIC_PAGE))
-                        .block())
+        assertThat(present(source, context(LocalizationScope.PUBLIC_PAGE)).block())
                 .isSameAs(source);
     }
 
     @Test
-    void projectorFailureCannotChangeTheOriginalOrBreakThePage() {
+    void providerFailureCannotChangeTheOriginalOrBreakThePage() {
         var source = source();
-        when(projector.localizeSettings(any(), any())).thenAnswer(invocation -> {
+        when(provider.localizeSettings(any(), any())).thenAnswer(invocation -> {
             ConfigMap copy = invocation.getArgument(0);
             copy.getData().clear();
             throw new IllegalStateException("Unavailable");
         });
-        assertThat(service.localizeSettings(source, context(LocalizationScope.PUBLIC_PAGE))
-                        .block())
+        assertThat(present(source, context(LocalizationScope.PUBLIC_PAGE)).block())
                 .isSameAs(source);
         assertThat(source.getData()).containsEntry("notice", "欢迎");
     }
 
     @Test
-    void slowProjectorHasABoundedFallback() {
+    void slowProviderHasABoundedFallback() {
         var source = source();
-        when(projector.localizeSettings(any(), any())).thenReturn(Mono.never());
-        StepVerifier.withVirtualTime(() -> service.localizeSettings(source, context(LocalizationScope.PUBLIC_PAGE)))
+        when(provider.localizeSettings(any(), any())).thenReturn(Mono.never());
+        StepVerifier.withVirtualTime(() -> present(source, context(LocalizationScope.PUBLIC_PAGE)))
                 .thenAwait(Duration.ofSeconds(3))
                 .expectNext(source)
                 .verifyComplete();
+    }
+
+    private Mono<ConfigMap> present(ConfigMap source, LocalizationContext context) {
+        return service.presentSettings(source).contextWrite(view -> view.put(LocalizationContext.class, context));
     }
 
     private static LocalizationContext context(LocalizationScope scope) {

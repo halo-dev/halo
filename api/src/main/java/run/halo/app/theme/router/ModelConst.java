@@ -13,9 +13,9 @@ public enum ModelConst {
     /**
      * Stable identity of the public resource represented by the current page.
      *
-     * <p>The value is a {@code ResourceReference} for either an Extension or an owner-defined external resource. Route
-     * owners should set it when a public page represents one localizable resource; collection, index and error pages
-     * omit it.
+     * <p>The value is a {@link run.halo.app.extension.Ref} for either an Extension or a non-Extension domain resource.
+     * Route owners should set it when a public page represents one localizable resource; collection, index and error
+     * pages omit it.
      */
     public static final String RESOURCE_REFERENCE = "_resourceReference";
 

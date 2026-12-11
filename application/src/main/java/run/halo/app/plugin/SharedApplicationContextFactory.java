@@ -52,24 +52,9 @@ public enum SharedApplicationContextFactory {
         beanFactory.registerSingleton(
                 "resourcePresentationService",
                 rootContext.getBean(run.halo.app.localization.ResourcePresentationService.class));
-        beanFactory.registerSingleton(
-                "resourceLocalizationDescriptors",
-                rootContext.getBean(run.halo.app.localization.ResourceLocalizationDescriptors.class));
-        beanFactory.registerSingleton(
-                "resourceLocalizationDescriptorLocalizer",
-                rootContext.getBean(run.halo.app.localization.ResourceLocalizationDescriptorLocalizer.class));
-        beanFactory.registerSingleton(
-                "publicApiLocalizationFilter",
-                rootContext.getBean(run.halo.app.localization.PublicApiLocalizationFilter.class));
 
         DefaultSchemeManager defaultSchemeManager = rootContext.getBean(DefaultSchemeManager.class);
         beanFactory.registerSingleton("schemeManager", defaultSchemeManager);
-        beanFactory.registerSingleton(
-                "resourceLocalizationService",
-                rootContext.getBean(run.halo.app.localization.ResourceLocalizationService.class));
-        beanFactory.registerSingleton(
-                "localizationRouteService",
-                rootContext.getBean(run.halo.app.localization.LocalizationRouteService.class));
         beanFactory.registerSingleton("externalUrlSupplier", rootContext.getBean(ExternalUrlSupplier.class));
         beanFactory.registerSingleton(
                 "serverSecurityContextRepository", rootContext.getBean(ServerSecurityContextRepository.class));

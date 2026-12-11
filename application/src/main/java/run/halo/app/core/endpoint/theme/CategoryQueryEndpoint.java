@@ -62,7 +62,6 @@ public class CategoryQueryEndpoint implements CustomEndpoint {
                                         .name("name")
                                         .description("Category metadata.name")
                                         .required(true))
-                                .parameter(PublicApiUtils.localeParameter())
                                 .response(responseBuilder().implementation(CategoryVo.class)))
                 .GET("categories/{name}/posts", this::listPostsByCategoryName, builder -> {
                     builder.operationId("queryPostsByCategoryName")
@@ -118,7 +117,6 @@ public class CategoryQueryEndpoint implements CustomEndpoint {
 
         public static void buildParameters(Builder builder) {
             SortableRequest.buildParameters(builder);
-            builder.parameter(PublicApiUtils.localeParameter());
         }
     }
 

@@ -283,48 +283,15 @@ spec:
   className: run.halo.app.localization.ResourceLocalizationProvider
   displayName: "资源本地化提供者"
   type: SINGLETON
-  description: "为公开读取提供语言上下文、已存储译文、设置与链接本地化"
+  description: "为公开读取提供语言上下文、资源与对象投影、设置与链接本地化"
 
 ---
 apiVersion: plugin.halo.run/v1alpha1
 kind: ExtensionPointDefinition
 metadata:
-  name: resource-localization-projector
+  name: localizable-data-source
 spec:
-  className: run.halo.app.localization.ResourceLocalizationProjector
-  displayName: "资源本地化投影器"
-  type: SINGLETON
-  description: "将已存储译文投影为公开读取的临时展示值"
-
----
-apiVersion: plugin.halo.run/v1alpha1
-kind: ExtensionPointDefinition
-metadata:
-  name: resource-localization-descriptor
-spec:
-  className: run.halo.app.localization.ResourceLocalizationDescriptor
-  displayName: "资源本地化描述器"
-  type: MULTI_INSTANCE
-  description: "声明资源的可翻译字段、公开可见性、链接与文档绑定"
-
----
-apiVersion: plugin.halo.run/v1alpha1
-kind: ExtensionPointDefinition
-metadata:
-  name: localization-route-provider
-spec:
-  className: run.halo.app.localization.LocalizationRouteProvider
-  displayName: "本地化公开路由提供者"
-  type: MULTI_INSTANCE
-  description: "声明公开路由归属，避免语言前缀与原生路由冲突"
-
----
-apiVersion: plugin.halo.run/v1alpha1
-kind: ExtensionPointDefinition
-metadata:
-  name: localizable-resource-source
-spec:
-  className: run.halo.app.localization.LocalizableResourceSource
+  className: run.halo.app.localization.LocalizableDataSource
   displayName: "非 Extension 本地化数据源"
   type: MULTI_INSTANCE
-  description: "由数据所有者提供只读、已授权的公开数据读取适配"
+  description: "由数据所有者为非 Extension 实体提供只读公开数据访问适配"

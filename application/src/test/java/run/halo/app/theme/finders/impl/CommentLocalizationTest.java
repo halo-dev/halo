@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -34,12 +35,11 @@ import run.halo.app.extension.PageRequest;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.extension.Ref;
 import run.halo.app.infra.exception.UnsatisfiedAttributeValueException;
+import run.halo.app.localization.DefaultReactivePresentationExtensionClient;
 import run.halo.app.localization.DefaultResourcePresentationService;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
-import run.halo.app.localization.PresentationTestSupport;
 import run.halo.app.localization.ResourceLocalizationProvider;
-import run.halo.app.localization.ResourceLocalizationService;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 
 class CommentLocalizationTest {
@@ -51,13 +51,16 @@ class CommentLocalizationTest {
     private final UserService users = mock(UserService.class);
     private final CounterService counters = mock(CounterService.class);
     private final CommentPermalinkService permalinks = mock(CommentPermalinkService.class);
-    private final ResourceLocalizationService localization = mock(ResourceLocalizationService.class);
     private final ExtensionGetter extensions = mock(ExtensionGetter.class);
     private final ResourceLocalizationProvider provider = mock(ResourceLocalizationProvider.class);
-    private final DefaultResourcePresentationService presentation =
-            new DefaultResourcePresentationService(localization, extensions);
+    private final DefaultResourcePresentationService presentation = new DefaultResourcePresentationService(
+            extensions, JsonMapper.builder().findAndAddModules().build());
     private final CommentPublicQueryServiceImpl service = new CommentPublicQueryServiceImpl(
-            PresentationTestSupport.client(client, localization), users, counters, permalinks, presentation);
+            new DefaultReactivePresentationExtensionClient(client, presentation),
+            users,
+            counters,
+            permalinks,
+            presentation);
     private Comment comment;
     private Reply reply;
 
@@ -96,7 +99,7 @@ class CommentLocalizationTest {
         when(permalinks.getPermalink(comment)).thenReturn(Mono.just(COMMENT_URL));
         when(permalinks.getSubjectUrl(SUBJECT)).thenReturn(Mono.just(SUBJECT_URL));
         when(permalinks.getSubjectUrl(null)).thenReturn(Mono.empty());
-        when(localization.localizeAll(any(), any())).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+        when(provider.localizeExtensions(any(), any())).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
         when(extensions.getEnabledExtension(ResourceLocalizationProvider.class)).thenReturn(Mono.just(provider));
         when(provider.localizeUrl(anyString(), any())).thenAnswer(invocation -> "/en" + invocation.getArgument(0));
     }
@@ -177,7 +180,7 @@ class CommentLocalizationTest {
                 .verifyComplete();
         assertThat(comment.getSpec().getOwner().getName()).isEqualTo("writer@example.test");
         assertThat(comment.getSpec().getIpAddress()).isEqualTo("192.0.2.1");
-        verifyNoInteractions(localization, extensions, provider);
+        verifyNoInteractions(extensions, provider);
     }
 
     @Test
@@ -209,7 +212,7 @@ class CommentLocalizationTest {
                 .as(StepVerifier::create)
                 .verifyComplete();
         verify(client, never()).listBy(eq(Reply.class), any(ListOptions.class), any(PageRequest.class));
-        verifyNoInteractions(localization, extensions, provider, permalinks);
+        verifyNoInteractions(extensions, provider, permalinks);
     }
 
     @Test
@@ -221,8 +224,9 @@ class CommentLocalizationTest {
                 .as(StepVerifier::create)
                 .expectError(UnsatisfiedAttributeValueException.class)
                 .verify();
-        verify(localization).localizeAll(List.of(comment), context(LocalizationScope.PUBLIC_API));
-        verifyNoInteractions(extensions, provider, permalinks);
+        verify(provider).localizeExtensions(List.of(comment), context(LocalizationScope.PUBLIC_API));
+        verify(provider, never()).localizeUrl(anyString(), any());
+        verifyNoInteractions(permalinks);
     }
 
     private void assertOriginalCommentLink() {

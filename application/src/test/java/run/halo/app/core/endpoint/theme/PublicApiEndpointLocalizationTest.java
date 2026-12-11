@@ -14,7 +14,6 @@ import run.halo.app.extension.ListResult;
 import run.halo.app.extension.PageRequest;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
-import run.halo.app.localization.PublicApiLocalizationResolver;
 import run.halo.app.localization.PublicApiLocalizationWebFilter;
 import run.halo.app.localization.ResourceLocalizationProvider;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
@@ -42,13 +41,13 @@ class PublicApiEndpointLocalizationTest {
                         .switchIfEmpty(Mono.error(new AssertionError("Missing public API localization context"))));
         var endpoint = new PostQueryEndpoint(postFinder, publicQuery);
         var router = new CustomEndpointsBuilder().add(endpoint).build();
-        var filter = new PublicApiLocalizationWebFilter(new PublicApiLocalizationResolver(extensions));
+        var filter = new PublicApiLocalizationWebFilter(extensions);
 
         WebTestClient.bindToRouterFunction(router)
                 .webFilter(filter)
                 .build()
                 .get()
-                .uri("/apis/api.content.halo.run/v1alpha1/posts?locale=en")
+                .uri("/apis/api.content.halo.run/v1alpha1/posts?language=en")
                 .exchange()
                 .expectStatus()
                 .isOk();

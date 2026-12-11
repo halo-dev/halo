@@ -62,7 +62,6 @@ public class TagQueryEndpoint implements CustomEndpoint {
                                         .name("name")
                                         .description("Tag metadata.name")
                                         .required(true))
-                                .parameter(PublicApiUtils.localeParameter())
                                 .response(responseBuilder().implementation(TagVo.class)))
                 .GET("tags/{name}/posts", this::listPostsByTagName, builder -> {
                     builder.operationId("queryPostsByTagName")
@@ -121,7 +120,6 @@ public class TagQueryEndpoint implements CustomEndpoint {
 
         public static void buildParameters(Builder builder) {
             SortableRequest.buildParameters(builder);
-            builder.parameter(PublicApiUtils.localeParameter());
         }
     }
 

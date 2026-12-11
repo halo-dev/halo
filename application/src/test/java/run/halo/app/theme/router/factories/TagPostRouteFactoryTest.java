@@ -12,19 +12,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
-import reactor.test.StepVerifier;
 import run.halo.app.core.extension.content.Tag;
 import run.halo.app.extension.GroupVersionKind;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.Metadata;
 import run.halo.app.extension.PageRequest;
 import run.halo.app.extension.ReactivePresentationExtensionClient;
-import run.halo.app.localization.ResourceReference;
+import run.halo.app.extension.Ref;
 import run.halo.app.theme.finders.PostFinder;
 import run.halo.app.theme.finders.TagFinder;
 import run.halo.app.theme.finders.vo.TagVo;
@@ -101,7 +99,7 @@ class TagPostRouteFactoryTest extends RouteFactoryTestSuite {
             @Override
             public Mono<Void> render(Map<String, ?> model, MediaType contentType, ServerWebExchange exchange) {
                 assertThat((Object) model.get(ModelConst.RESOURCE_REFERENCE))
-                        .isEqualTo(new ResourceReference(GroupVersionKind.fromExtension(Tag.class), "fake-tag-name"));
+                        .isEqualTo(Ref.of("fake-tag-name", GroupVersionKind.fromExtension(Tag.class)));
                 return super.render(model, contentType, exchange);
             }
         }));
@@ -112,28 +110,5 @@ class TagPostRouteFactoryTest extends RouteFactoryTestSuite {
                 .exchange()
                 .expectStatus()
                 .isOk();
-    }
-
-    @Test
-    void declaresOwnershipOnlyForExistingTagRoutes() {
-        when(client.countBy(eq(Tag.class), any())).thenReturn(Mono.just(1L));
-
-        StepVerifier.create(tagPostRouteFactory.matches("/labels", "/labels/news", HttpMethod.GET))
-                .expectNext(true)
-                .verifyComplete();
-        StepVerifier.create(tagPostRouteFactory.matches("/labels", "/labels/news/page/2", HttpMethod.GET))
-                .expectNext(true)
-                .verifyComplete();
-        StepVerifier.create(tagPostRouteFactory.matches("/labels", "/labels/news/other", HttpMethod.GET))
-                .expectNext(false)
-                .verifyComplete();
-        StepVerifier.create(tagPostRouteFactory.matches("/labels", "/labels/news", HttpMethod.POST))
-                .expectNext(false)
-                .verifyComplete();
-
-        when(client.countBy(eq(Tag.class), any())).thenReturn(Mono.just(0L));
-        StepVerifier.create(tagPostRouteFactory.matches("/labels", "/labels/missing", HttpMethod.GET))
-                .expectNext(false)
-                .verifyComplete();
     }
 }

@@ -13,8 +13,9 @@ import org.pf4j.PluginWrapper;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.event.EventListener;
+import run.halo.app.extension.GroupVersionKind;
+import run.halo.app.extension.Ref;
 import run.halo.app.localization.LocalizableResourceChangedEvent;
-import run.halo.app.localization.ResourceReference;
 
 class LocalizableResourceChangedEventTest {
     @Test
@@ -35,7 +36,7 @@ class LocalizableResourceChangedEventTest {
             var plugins = List.of(wrapper(owner), wrapper(translations));
             when(manager.startedPlugins()).thenReturn(plugins);
             var event = new LocalizableResourceChangedEvent(
-                    ResourceReference.external("shop", "product", "42"),
+                    Ref.of("42", new GroupVersionKind("ecommerce.halo.run", "v1alpha1", "Product")),
                     LocalizableResourceChangedEvent.Change.UPDATED);
 
             owner.publishEvent(event);

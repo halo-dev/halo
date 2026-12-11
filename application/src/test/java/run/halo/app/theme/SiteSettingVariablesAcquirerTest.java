@@ -2,7 +2,6 @@ package run.halo.app.theme;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -30,7 +29,7 @@ import run.halo.app.infra.SystemSetting;
 import run.halo.app.infra.SystemVersionSupplier;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
-import run.halo.app.localization.ResourceLocalizationService;
+import run.halo.app.localization.ResourcePresentationService;
 import run.halo.app.theme.finders.vo.SiteSettingVo;
 
 /**
@@ -51,7 +50,7 @@ class SiteSettingVariablesAcquirerTest {
     private SystemConfigFetcher environmentFetcher;
 
     @Mock
-    private ResourceLocalizationService localizationService;
+    private ResourcePresentationService presentationService;
 
     @InjectMocks
     private SiteSettingVariablesAcquirer siteSettingVariablesAcquirer;
@@ -77,7 +76,7 @@ class SiteSettingVariablesAcquirerTest {
                 })
                 .verifyComplete();
 
-        verify(localizationService, never()).localizeSettings(any(), any());
+        verify(presentationService, never()).presentSettings(any());
     }
 
     @Test
@@ -87,7 +86,7 @@ class SiteSettingVariablesAcquirerTest {
         when(externalUrlSupplier.getURL(any())).thenReturn(url);
         when(systemVersionSupplier.get()).thenReturn(Version.parse("0.0.0-alpha.1"));
         when(environmentFetcher.getConfig()).thenReturn(Mono.just(sourceData()));
-        when(localizationService.localizeSettings(any(), eq(context))).thenAnswer(invocation -> {
+        when(presentationService.presentSettings(any())).thenAnswer(invocation -> {
             var source = invocation.<ConfigMap>getArgument(0);
             assertThat(source.getMetadata().getName()).isEqualTo(SystemSetting.SYSTEM_CONFIG);
             assertThat(source.getData()).containsEntry("post", "{\"postPageSize\":10}");

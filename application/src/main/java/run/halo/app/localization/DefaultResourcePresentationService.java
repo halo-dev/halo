@@ -1,44 +1,55 @@
 package run.halo.app.localization;
 
-import com.fasterxml.jackson.core.JsonPointer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
-import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
+import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import run.halo.app.extension.ConfigMap;
 import run.halo.app.extension.Extension;
+import run.halo.app.extension.Ref;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 
-/** Shared, bounded presentation processing for Extension and domain read clients. */
+/**
+ * Bounded, fail-safe presentation boundary delegating public display localization to the enabled
+ * {@link ResourceLocalizationProvider}.
+ *
+ * <p>Core enforces the public scope, batch size, timeout, and error fallback so a disabled, absent, or failing provider
+ * can never break a public page or API response.
+ *
+ * @since 2.28.0
+ */
 @Slf4j
 @Component("resourcePresentationService")
 public class DefaultResourcePresentationService implements ResourcePresentationService {
-    private static final int BATCH_SIZE = 100;
-    private static final int MAX_PATCHES = 1000;
-    private final ResourceLocalizationService localization;
-    private final ExtensionGetter extensions;
 
-    public DefaultResourcePresentationService(ResourceLocalizationService localization, ExtensionGetter extensions) {
-        this.localization = localization;
-        this.extensions = extensions;
+    private static final int BATCH_SIZE = 100;
+    private static final Duration PROJECTION_TIMEOUT = Duration.ofSeconds(2);
+
+    private final ExtensionGetter extensionGetter;
+    private final ObjectMapper mapper;
+
+    public DefaultResourcePresentationService(ExtensionGetter extensionGetter, ObjectMapper mapper) {
+        this.extensionGetter = Objects.requireNonNull(extensionGetter);
+        this.mapper = mapper.copy()
+                .configure(com.fasterxml.jackson.databind.cfg.JsonNodeFeature.STRIP_TRAILING_BIGDECIMAL_ZEROES, false);
     }
 
     @Override
     public <T extends Extension> Mono<List<T>> presentAll(List<T> sources) {
+        if (sources.isEmpty()) {
+            return Mono.just(sources);
+        }
         return publicContext()
                 .flatMap(context -> Flux.fromIterable(sources)
                         .buffer(BATCH_SIZE)
-                        .concatMap(batch -> localization
-                                .localizeAll(batch, context)
-                                .flatMap(display -> localizeSettings(display, context)))
+                        .concatMap(batch -> presentExtensionBatch(batch, context))
                         .flatMapIterable(items -> items)
                         .collectList())
                 .defaultIfEmpty(sources);
@@ -50,13 +61,40 @@ public class DefaultResourcePresentationService implements ResourcePresentationS
     }
 
     @Override
-    public Mono<String> presentUrl(String sourceUrl) {
+    public <T> Mono<List<T>> presentObjects(List<T> sources, Function<T, Ref> refExtractor) {
+        Objects.requireNonNull(refExtractor, "Reference extractor is required");
+        if (sources.isEmpty()) {
+            return Mono.just(sources);
+        }
         return publicContext()
-                .filter(LocalizationContext::enabled)
-                .flatMap(context -> extensions
-                        .getEnabledExtension(ResourceLocalizationProvider.class)
-                        .flatMap(provider -> Mono.fromSupplier(() -> provider.localizeUrl(sourceUrl, context))))
-                .timeout(Duration.ofSeconds(2))
+                .flatMap(context -> Flux.fromIterable(sources)
+                        .buffer(BATCH_SIZE)
+                        .concatMap(batch -> presentObjectBatch(batch, refExtractor, context))
+                        .flatMapIterable(items -> items)
+                        .collectList())
+                .defaultIfEmpty(sources);
+    }
+
+    @Override
+    public Mono<ConfigMap> presentSettings(ConfigMap source) {
+        if (source == null) {
+            return Mono.empty();
+        }
+        return publicContext()
+                .flatMap(context -> localizeSettings(source, context))
+                .defaultIfEmpty(source);
+    }
+
+    @Override
+    public Mono<String> presentUrl(String sourceUrl) {
+        if (sourceUrl == null || sourceUrl.isBlank()) {
+            return Mono.justOrEmpty(sourceUrl);
+        }
+        return publicContext()
+                .flatMap(context -> enabledProvider()
+                        .flatMap(provider -> Mono.fromSupplier(() -> provider.localizeUrl(sourceUrl, context))
+                                .contextWrite(reactor -> reactor.delete(LocalizationContext.class))))
+                .timeout(PROJECTION_TIMEOUT)
                 .defaultIfEmpty(sourceUrl)
                 .onErrorResume(error -> {
                     log.debug("URL presentation failed; returning source URL", error);
@@ -64,236 +102,127 @@ public class DefaultResourcePresentationService implements ResourcePresentationS
                 });
     }
 
-    private <T extends Extension> Mono<List<T>> localizeSettings(List<T> sources, LocalizationContext context) {
-        return Flux.fromIterable(sources)
-                .concatMap(source -> {
-                    if (source instanceof run.halo.app.extension.ConfigMap settings) {
-                        return localization.localizeSettings(settings, context).map(value -> {
-                            @SuppressWarnings("unchecked")
-                            T result = (T) value;
-                            return result;
-                        });
-                    }
-                    return Mono.just(source);
-                })
+    private <T extends Extension> Mono<List<T>> presentExtensionBatch(List<T> batch, LocalizationContext context) {
+        boolean allConfigMaps = batch.stream().allMatch(ConfigMap.class::isInstance);
+        if (allConfigMaps) {
+            return localizeConfigMapBatch(batch, context);
+        }
+        boolean hasConfigMap = batch.stream().anyMatch(ConfigMap.class::isInstance);
+        if (!hasConfigMap) {
+            return localizeExtensions(batch, context);
+        }
+        return localizeMixedBatch(batch, context);
+    }
+
+    private <T extends Extension> Mono<List<T>> localizeExtensions(List<T> batch, LocalizationContext context) {
+        return enabledProvider()
+                .flatMap(provider -> Mono.defer(() -> provider.localizeExtensions(batch, context))
+                        .contextWrite(reactor -> reactor.delete(LocalizationContext.class)))
+                .filter(result -> validBatchSize(result, batch.size()))
+                .timeout(PROJECTION_TIMEOUT)
+                .defaultIfEmpty(batch)
+                .onErrorResume(error -> {
+                    log.warn("Resource localization failed; returning source batch", error);
+                    return Mono.just(batch);
+                });
+    }
+
+    private <T extends Extension> Mono<List<T>> localizeConfigMapBatch(List<T> batch, LocalizationContext context) {
+        return Flux.fromIterable(batch)
+                .concatMap(item -> localizeSettings((ConfigMap) item, context).map(localized -> {
+                    @SuppressWarnings("unchecked")
+                    T typed = (T) localized;
+                    return typed;
+                }))
                 .collectList();
     }
 
-    @Override
-    public <T> Mono<List<T>> presentAll(List<T> sources, LocalizableResourceDescriptor<T> descriptor) {
-        return publicContext()
-                .flatMap(context -> Flux.fromIterable(sources)
-                        .buffer(BATCH_SIZE)
-                        .concatMap(batch -> presentBatch(batch, descriptor, context))
-                        .flatMapIterable(items -> items)
-                        .collectList())
-                .defaultIfEmpty(sources);
+    private <T extends Extension> Mono<List<T>> localizeMixedBatch(List<T> batch, LocalizationContext context) {
+        var nonConfigMaps = new ArrayList<T>();
+        for (var item : batch) {
+            if (!(item instanceof ConfigMap)) {
+                nonConfigMaps.add(item);
+            }
+        }
+        return localizeExtensions(nonConfigMaps, context).flatMap(localizedNonConfigs -> {
+            var iter = localizedNonConfigs.iterator();
+            return Flux.fromIterable(batch)
+                    .concatMap(item -> {
+                        if (item instanceof ConfigMap settings) {
+                            return localizeSettings(settings, context).map(localized -> {
+                                @SuppressWarnings("unchecked")
+                                T typed = (T) localized;
+                                return typed;
+                            });
+                        }
+                        return Mono.just(iter.hasNext() ? iter.next() : item);
+                    })
+                    .collectList();
+        });
+    }
+
+    private <T> Mono<List<T>> presentObjectBatch(
+            List<T> batch, Function<T, Ref> refExtractor, LocalizationContext context) {
+        return enabledProvider()
+                .flatMap(provider -> Mono.defer(() -> provider.localizeObjects(batch, refExtractor, context))
+                        .contextWrite(reactor -> reactor.delete(LocalizationContext.class)))
+                .filter(result -> validBatchSize(result, batch.size()))
+                .timeout(PROJECTION_TIMEOUT)
+                .defaultIfEmpty(batch)
+                .onErrorResume(error -> {
+                    log.warn("Domain resource presentation failed; returning source batch", error);
+                    return Mono.just(batch);
+                });
+    }
+
+    private Mono<ConfigMap> localizeSettings(ConfigMap source, LocalizationContext context) {
+        return enabledProvider()
+                .flatMap(provider -> Mono.defer(() -> provider.localizeSettings(copySettings(source), context))
+                        .contextWrite(reactor -> reactor.delete(LocalizationContext.class)))
+                .map(projected -> settingsData(source, projected))
+                .timeout(PROJECTION_TIMEOUT)
+                .defaultIfEmpty(source)
+                .onErrorResume(error -> {
+                    log.warn("Settings localization failed; returning source configuration", error);
+                    return Mono.just(source);
+                });
+    }
+
+    private Mono<ResourceLocalizationProvider> enabledProvider() {
+        return extensionGetter.getEnabledExtension(ResourceLocalizationProvider.class);
+    }
+
+    private ConfigMap settingsData(ConfigMap source, ConfigMap projected) {
+        if (Objects.equals(source.getData(), projected.getData())) {
+            return source;
+        }
+        var copy = copySettings(source);
+        copy.setData(projected.getData() == null ? null : new LinkedHashMap<>(projected.getData()));
+        return copy;
+    }
+
+    private ConfigMap copySettings(ConfigMap source) {
+        return mapper.convertValue(source, ConfigMap.class);
+    }
+
+    private static boolean validBatchSize(List<?> result, int expected) {
+        if (result == null || result.size() != expected) {
+            log.warn("Localization provider returned unexpected batch size; retaining source batch");
+            return false;
+        }
+        for (var item : result) {
+            if (item == null) {
+                log.warn("Localization provider returned a null item; retaining source batch");
+                return false;
+            }
+        }
+        return true;
     }
 
     private static Mono<LocalizationContext> publicContext() {
         return LocalizationContext.current()
+                .filter(LocalizationContext::enabled)
                 .filter(context -> context.scope() == LocalizationScope.PUBLIC_PAGE
                         || context.scope() == LocalizationScope.PUBLIC_API);
-    }
-
-    private <T> Mono<List<T>> presentBatch(
-            List<T> sources, LocalizableResourceDescriptor<T> descriptor, LocalizationContext context) {
-        return Mono.defer(() -> {
-                    var eligible =
-                            sources.stream().filter(descriptor::isEligible).toList();
-                    var subjects = eligible.stream()
-                            .map(source -> reference(descriptor, source))
-                            .toList();
-                    return patches(subjects, context)
-                            .flatMap(patches -> Flux.fromIterable(sources)
-                                    .concatMap(source -> project(source, descriptor, patches, context))
-                                    .collectList());
-                })
-                .timeout(Duration.ofSeconds(2))
-                .onErrorResume(error -> {
-                    log.warn("Domain resource presentation failed; returning source batch", error);
-                    return Mono.just(sources);
-                });
-    }
-
-    private <T> ResourceReference reference(LocalizableResourceDescriptor<T> descriptor, T source) {
-        var reference = descriptor.reference(source);
-        if (reference.isExtension()) {
-            throw new IllegalArgumentException("Domain resources require an external identity");
-        }
-        if (!Objects.equals(reference.namespace(), descriptor.namespace())
-                || !Objects.equals(reference.type(), descriptor.type())) {
-            throw new IllegalArgumentException("Domain identity does not match its descriptor");
-        }
-        return reference;
-    }
-
-    private Mono<List<LocalizationPatch>> patches(List<ResourceReference> subjects, LocalizationContext context) {
-        if (!context.enabled() || subjects.isEmpty()) {
-            return Mono.just(List.of());
-        }
-        return extensions
-                .getEnabledExtension(ResourceLocalizationProvider.class)
-                .flatMapMany(provider -> provider.resolveAll(Set.copyOf(subjects), context)
-                        .contextWrite(reactor -> reactor.delete(LocalizationContext.class)))
-                .take(MAX_PATCHES + 1L)
-                .collectList()
-                .map(patches -> {
-                    if (patches.size() > MAX_PATCHES) {
-                        throw new IllegalStateException("Localization provider exceeded batch limit");
-                    }
-                    return patches;
-                });
-    }
-
-    private <T> Mono<T> project(
-            T source,
-            LocalizableResourceDescriptor<T> descriptor,
-            List<LocalizationPatch> patches,
-            LocalizationContext context) {
-        if (!descriptor.isEligible(source) || !context.enabled()) {
-            return Mono.just(source);
-        }
-        if (!canResolveDocuments(descriptor)) {
-            return projectFields(source, descriptor, List.of(), patches, context);
-        }
-        return descriptor
-                .resolveDocuments(source)
-                .defaultIfEmpty(List.of())
-                .flatMap(documents -> projectFields(source, descriptor, documents, patches, context));
-    }
-
-    private static boolean canResolveDocuments(LocalizableResourceDescriptor<?> descriptor) {
-        var documentKeys = new HashSet<String>();
-        for (var document : descriptor.documents()) {
-            documentKeys.add(document.htmlField());
-            if (document.rawField() != null) {
-                documentKeys.add(document.rawField());
-            }
-        }
-        if (documentKeys.isEmpty()) {
-            return false;
-        }
-        var pointerKeys = new HashSet<String>();
-        for (var field : descriptor.fields()) {
-            if (field.pointer() != null) {
-                pointerKeys.add(field.key());
-            }
-        }
-        // Domain DTOs project document values through their JSON fields. A separate document cannot be applied when
-        // the declared document keys have no JSON pointers.
-        return pointerKeys.containsAll(documentKeys);
-    }
-
-    private <T> Mono<T> projectFields(
-            T source,
-            LocalizableResourceDescriptor<T> descriptor,
-            List<LocalizableDocument> documents,
-            List<LocalizationPatch> patches,
-            LocalizationContext context) {
-        var tree = descriptor.toJson(source);
-        validateFields(descriptor.fields());
-        var fields = descriptor.resolveDisplayFields(tree);
-        var values = sourceValues(tree, fields);
-        var translated = LocalizationProjection.translations(
-                reference(descriptor, source), values, descriptor.documents(), fields, documents, patches, context);
-        for (var field : fields) {
-            var value = translated.get(field.key());
-            if (value == null || field.pointer() == null) {
-                continue;
-            }
-            var pointer = field.pointer();
-            var projected = LocalizableValues.project(
-                    field.schema(), tree.at(pointer), LocalizableValues.decode(field.schema(), value));
-            setValue(tree, pointer, projected);
-        }
-        return localizeLinks(
-                        tree, LocalizableFieldResolver.validLinkPointers(fields, descriptor.linkPointers()), context)
-                .map(linksChanged -> {
-                    if (translated.isEmpty() && !linksChanged) {
-                        return source;
-                    }
-                    var result = descriptor.fromJson(tree);
-                    if (!descriptor.reference(source).equals(descriptor.reference(result))) {
-                        throw new IllegalArgumentException("Presentation cannot change a resource identity");
-                    }
-                    return result;
-                });
-    }
-
-    private Mono<Boolean> localizeLinks(ObjectNode tree, List<String> pointers, LocalizationContext context) {
-        if (pointers.isEmpty() || !context.enabled()) {
-            return Mono.just(false);
-        }
-        return extensions
-                .getEnabledExtension(ResourceLocalizationProvider.class)
-                .map(java.util.Optional::of)
-                .defaultIfEmpty(java.util.Optional.empty())
-                .map(provider -> {
-                    if (provider.isEmpty()) {
-                        return false;
-                    }
-                    boolean changed = false;
-                    for (var pointer : pointers) {
-                        changed |= localizeLink(tree, pointer, provider.get(), context);
-                    }
-                    return changed;
-                })
-                .onErrorReturn(false);
-    }
-
-    private static boolean localizeLink(
-            ObjectNode tree, String pointer, ResourceLocalizationProvider provider, LocalizationContext context) {
-        try {
-            var value = tree.at(pointer);
-            if (!value.isTextual()) {
-                return false;
-            }
-            var source = value.asText();
-            var translated = provider.localizeUrl(source, context);
-            if (translated == null || translated.equals(source)) {
-                return false;
-            }
-            setValue(tree, pointer, tree.textNode(translated));
-            return true;
-        } catch (RuntimeException error) {
-            log.debug("Unable to localize public URL", error);
-            return false;
-        }
-    }
-
-    private static void validateFields(List<LocalizableField> fields) {
-        if (LocalizableFieldResolver.resolveCombined(fields).size() != fields.size()) {
-            throw new IllegalArgumentException("Ambiguous localization field bindings");
-        }
-    }
-
-    private static Map<String, String> sourceValues(ObjectNode tree, List<LocalizableField> fields) {
-        var values = new LinkedHashMap<String, String>();
-        for (var field : fields) {
-            var pointer = field.pointer();
-            if (pointer == null) {
-                continue;
-            }
-            try {
-                values.put(field.key(), LocalizableValues.encode(field.schema(), tree.at(pointer)));
-            } catch (IllegalArgumentException ignored) {
-                // Invalid source values stay source-owned.
-            }
-        }
-        return values;
-    }
-
-    private static void setValue(ObjectNode tree, String pointer, JsonNode value) {
-        var path = JsonPointer.compile(pointer);
-        var parent = tree.at(path.head());
-        if (parent instanceof ObjectNode object) {
-            object.set(path.last().getMatchingProperty(), value);
-        } else if (parent instanceof com.fasterxml.jackson.databind.node.ArrayNode array) {
-            var index = path.last().getMatchingIndex();
-            if (index >= 0 && index < array.size()) {
-                array.set(index, value);
-            }
-        }
     }
 }

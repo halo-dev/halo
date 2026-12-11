@@ -21,7 +21,7 @@ import run.halo.app.theme.finders.impl.TagFinderImpl;
 
 class TaxonomyLocalizationTest {
     private final ReactiveExtensionClient client = mock(ReactiveExtensionClient.class);
-    private final ResourceLocalizationService service = mock(ResourceLocalizationService.class);
+    private final ResourceLocalizationProvider provider = mock(ResourceLocalizationProvider.class);
     private final LocalizationContext context =
             new LocalizationContext(Locale.CHINA, Locale.ENGLISH, List.of(), LocalizationScope.PUBLIC_API);
 
@@ -32,9 +32,9 @@ class TaxonomyLocalizationTest {
         when(client.get(Category.class, "category")).thenReturn(Mono.just(source));
         when(client.listBy(eq(Category.class), any(), any()))
                 .thenReturn(Mono.just(new ListResult<>(2, 3, 10, List.of(source))));
-        when(service.localizeAll(List.of(source), context)).thenReturn(Mono.just(List.of(translated)));
+        when(provider.localizeExtensions(List.of(source), context)).thenReturn(Mono.just(List.of(translated)));
         var endpoint = new CategoryQueryEndpoint(
-                PresentationTestSupport.client(client, service), mock(PostPublicQueryService.class));
+                PresentationTestSupport.client(client, provider), mock(PostPublicQueryService.class));
         var web = WebTestClient.bindToRouterFunction(endpoint.endpoint())
                 .webFilter((exchange, chain) ->
                         chain.filter(exchange).contextWrite(ctx -> ctx.put(LocalizationContext.class, context)))
@@ -71,10 +71,10 @@ class TaxonomyLocalizationTest {
         var translated = tag("Tag");
         when(client.listBy(eq(Tag.class), any(), any()))
                 .thenReturn(Mono.just(new ListResult<>(2, 3, 10, List.of(source))));
-        when(service.localizeAll(List.of(source), context)).thenReturn(Mono.just(List.of(translated)));
+        when(provider.localizeExtensions(List.of(source), context)).thenReturn(Mono.just(List.of(translated)));
         var endpoint = new TagQueryEndpoint(
-                PresentationTestSupport.client(client, service),
-                new TagFinderImpl(PresentationTestSupport.client(client, service)),
+                PresentationTestSupport.client(client, provider),
+                new TagFinderImpl(PresentationTestSupport.client(client, provider)),
                 mock(PostPublicQueryService.class));
         var web = WebTestClient.bindToRouterFunction(endpoint.endpoint())
                 .webFilter((exchange, chain) ->
