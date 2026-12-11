@@ -158,6 +158,7 @@ async function handleSubmit(value: Record<string, unknown>) {
       </template>
       <VButton
         v-else
+        class="setting-section-edit"
         size="sm"
         variant="ghost"
         :label="$t('core.common.buttons.edit')"
@@ -221,3 +222,17 @@ async function handleSubmit(value: Record<string, unknown>) {
     </div>
   </SettingSectionCard>
 </template>
+
+<style scoped>
+.setting-section-edit :deep(.btn-icon) {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--ui-color-foreground-muted);
+  transition: color 0.15s ease;
+}
+
+.setting-section-edit:hover :deep(.btn-icon),
+.setting-section-edit:focus-visible :deep(.btn-icon) {
+  color: var(--ui-color-foreground-secondary);
+}
+</style>
