@@ -48,7 +48,7 @@ async function handleChange(field: SettingSchemaField, value: boolean) {
     <li
       v-for="field in fields"
       :key="field.name"
-      class="flex items-center gap-4 px-4 py-3"
+      class="flex items-center gap-4 px-4 py-3 sm:min-h-[46px]"
     >
       <div class="min-w-0 flex-1">
         <label

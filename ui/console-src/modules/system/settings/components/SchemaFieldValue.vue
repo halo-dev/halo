@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import { VStatusDot } from "@halo-dev/components";
 import { computed } from "vue";
 import {
   countLines,
@@ -7,6 +6,7 @@ import {
   isEmptyValue,
   type SettingSchemaField,
 } from "../utils/schema";
+import SettingStatus from "./SettingStatus.vue";
 
 const props = defineProps<{
   field: SettingSchemaField;
@@ -79,16 +79,11 @@ const display = computed(() => {
 </script>
 
 <template>
-  <VStatusDot
-    v-if="display.kind === 'boolean'"
-    :state="display.enabled ? 'success' : 'default'"
-    :text="
-      display.enabled
-        ? $t('core.setting.summary.enabled')
-        : $t('core.setting.summary.disabled')
-    "
-  />
-  <span v-else-if="display.kind === 'empty'" class="text-foreground-subtle">
+  <SettingStatus v-if="display.kind === 'boolean'" :enabled="display.enabled" />
+  <span
+    v-else-if="display.kind === 'empty'"
+    class="text-foreground-subtle font-normal"
+  >
     {{ $t("core.setting.summary.not_set") }}
   </span>
   <span v-else-if="display.kind === 'configured'">
@@ -100,9 +95,12 @@ const display = computed(() => {
   <span v-else-if="display.kind === 'items'">
     {{ $t("core.setting.summary.items", display.count) }}
   </span>
-  <span v-else-if="display.kind === 'color'" class="inline-flex items-center">
+  <span
+    v-else-if="display.kind === 'color'"
+    class="inline-flex items-center justify-end gap-2 font-mono"
+  >
     <span
-      class="ring-border mr-2 inline-block size-4 rounded-full ring-1"
+      class="ring-border inline-block size-4 rounded-full ring-1"
       :style="{ background: display.text }"
     ></span>
     {{ display.text }}

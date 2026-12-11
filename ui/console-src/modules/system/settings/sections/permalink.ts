@@ -3,6 +3,35 @@ import type { SettingSchemaNode } from "./types";
 // `{name}` or `{name:regex}`, where the regex may contain `{n}` quantifiers.
 const TOKEN_PATTERN = /\{(\w+)(?::(?:[^{}]|\{[^{}]*\})*)?\}/g;
 
+export interface PermalinkSegment {
+  text: string;
+  /** Whether the segment is a `{...}` placeholder. */
+  token: boolean;
+}
+
+/** Splits a permalink pattern into its plain text and `{...}` placeholders. */
+export function splitPermalinkPattern(pattern: string): PermalinkSegment[] {
+  const segments: PermalinkSegment[] = [];
+  let index = 0;
+
+  for (const match of pattern.matchAll(TOKEN_PATTERN)) {
+    const start = match.index ?? index;
+
+    if (start > index) {
+      segments.push({ text: pattern.slice(index, start), token: false });
+    }
+
+    segments.push({ text: match[0], token: true });
+    index = start + match[0].length;
+  }
+
+  if (index < pattern.length) {
+    segments.push({ text: pattern.slice(index), token: false });
+  }
+
+  return segments;
+}
+
 /** Renders a post permalink pattern with sample values. */
 export function renderPermalinkExample(pattern: string, date = new Date()) {
   const pad = (value: number) => String(value).padStart(2, "0");

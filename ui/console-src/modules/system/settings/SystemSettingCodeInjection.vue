@@ -13,6 +13,7 @@ import {
 import { cloneDeep } from "es-toolkit";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRoute } from "vue-router";
 import RiCodeSSlashLine from "~icons/ri/code-s-slash-line";
 import { useSchemaData } from "./composables/use-schema-data";
 import {
@@ -25,6 +26,7 @@ const GROUP = "codeInjection";
 const FORM_ID = "system-setting-code-injection";
 
 const { t } = useI18n();
+const route = useRoute();
 
 const { data: setting, isLoading: isSettingLoading } = useSystemSetting();
 const { data, isLoading: isDataLoading, save } = useSystemConfigGroup(GROUP);
@@ -40,6 +42,22 @@ const selectedField = computed(
   () =>
     fields.value.find((field) => field.name === selectedName.value) ??
     fields.value[0]
+);
+
+const requestedField = computed(() => {
+  const field = route.query.field;
+  return typeof field === "string" ? field : undefined;
+});
+
+watch(
+  [requestedField, fields],
+  ([requested, available]) => {
+    if (!requested || !available.some((field) => field.name === requested)) {
+      return;
+    }
+    selectedName.value = requested;
+  },
+  { immediate: true }
 );
 
 const formValue = ref<Record<string, unknown>>();

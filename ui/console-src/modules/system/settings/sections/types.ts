@@ -78,6 +78,8 @@ export interface SettingSectionDefinition {
 export interface SettingSummaryProps {
   data: Record<string, unknown>;
   schema: SettingSchemaNode[];
+  /** Renders only the live preview of an editing section. */
+  previewOnly?: boolean;
 }
 
 /** A section resolved against the backend forms, ready to render. */

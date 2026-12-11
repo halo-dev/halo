@@ -13,18 +13,24 @@ function text(name: string) {
   return typeof value === "string" ? value : "";
 }
 
-const languageLabel = computed(() => {
+const language = computed(() => {
   const field = fields.value.find((item) => item.name === "language");
   const value = props.data.language ?? field?.node.value;
-  return (field && getOptionLabel(field, value)) || undefined;
+  const label = field && getOptionLabel(field, value);
+
+  if (!label) {
+    return undefined;
+  }
+
+  return { label, code: typeof value === "string" ? value : undefined };
 });
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="flex items-center gap-3">
+  <dl class="divide-border divide-y">
+    <div class="flex items-center gap-3 px-4 py-3.5">
       <div
-        class="bg-surface-subtle ring-border rounded-base flex size-12 flex-none items-center justify-center overflow-hidden ring-1"
+        class="bg-surface-subtle ring-border rounded-base flex size-[42px] flex-none items-center justify-center overflow-hidden ring-1"
       >
         <img
           v-if="text('logo')"
@@ -37,7 +43,7 @@ const languageLabel = computed(() => {
         </span>
       </div>
       <div class="min-w-0">
-        <div class="text-foreground truncate text-base font-semibold">
+        <div class="text-foreground truncate text-[15px] font-semibold">
           {{ text("title") }}
         </div>
         <div
@@ -48,24 +54,30 @@ const languageLabel = computed(() => {
         </div>
       </div>
     </div>
-    <dl class="space-y-3">
-      <SummaryItem label="Favicon">
-        <img
-          v-if="text('favicon')"
-          :src="text('favicon')"
-          alt=""
-          class="size-5 object-contain"
-        />
-        <span v-else class="text-foreground-subtle">
-          {{ $t("core.setting.summary.not_set") }}
-        </span>
-      </SummaryItem>
-      <SummaryItem
-        v-if="languageLabel"
-        :label="$t('core.setting.sections.basic.language')"
+    <SummaryItem label="Favicon">
+      <span
+        v-if="text('favicon')"
+        class="border-border bg-surface-subtle inline-flex size-[26px] items-center justify-center rounded-sm border"
       >
-        {{ languageLabel }}
-      </SummaryItem>
-    </dl>
-  </div>
+        <img :src="text('favicon')" alt="" class="size-4 object-contain" />
+      </span>
+      <span v-else class="text-foreground-subtle font-normal">
+        {{ $t("core.setting.summary.not_set") }}
+      </span>
+    </SummaryItem>
+    <SummaryItem
+      v-if="language"
+      :label="$t('core.setting.sections.basic.language')"
+    >
+      <span class="inline-flex items-center gap-1.5">
+        <span>{{ language.label }}</span>
+        <span
+          v-if="language.code"
+          class="border-border bg-surface-subtle text-foreground-muted rounded-sm border px-1.5 py-0.5 font-mono text-xs"
+        >
+          {{ language.code }}
+        </span>
+      </span>
+    </SummaryItem>
+  </dl>
 </template>

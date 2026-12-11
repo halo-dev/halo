@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
-import { IconArrowRight, VLoading, VStatusDot } from "@halo-dev/components";
+import { IconArrowRight, VLoading } from "@halo-dev/components";
 import { useQueries } from "@tanstack/vue-query";
 import { computed } from "vue";
 import SettingSectionCard from "../components/SettingSectionCard.vue";
+import SettingStatus from "../components/SettingStatus.vue";
 import {
   NOTIFIER_CONFIG_QUERY_KEY,
   useNotifierDescriptors,
@@ -88,7 +89,7 @@ const notifiers = computed(() =>
             name: 'SystemSettingNotifier',
             params: { name: notifier.name },
           }"
-          class="group hover:bg-surface-hover-subtle flex items-center gap-4 px-4 py-3 transition-colors"
+          class="group hover:bg-surface-hover-subtle flex items-center gap-4 px-4 py-3 transition-colors sm:min-h-[46px]"
         >
           <div class="min-w-0 flex-1">
             <div class="text-foreground truncate text-sm font-medium">
@@ -101,14 +102,9 @@ const notifiers = computed(() =>
               {{ notifier.description }}
             </p>
           </div>
-          <VStatusDot
+          <SettingStatus
             v-if="notifier.enabled !== undefined"
-            :state="notifier.enabled ? 'success' : 'default'"
-            :text="
-              notifier.enabled
-                ? $t('core.setting.summary.enabled')
-                : $t('core.setting.summary.disabled')
-            "
+            :enabled="notifier.enabled"
           />
           <IconArrowRight
             class="text-foreground-subtle group-hover:text-foreground flex-none transition-colors"

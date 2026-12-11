@@ -1,13 +1,13 @@
 <script lang="ts" setup>
-import { VStatusDot } from "@halo-dev/components";
 import { computed } from "vue";
+import SettingStatus from "../components/SettingStatus.vue";
 import SummaryItem from "../components/SummaryItem.vue";
 import {
   getFieldValue,
   getOptionLabel,
   getSchemaFields,
 } from "../utils/schema";
-import { renderPermalinkExample } from "./permalink";
+import { renderPermalinkExample, splitPermalinkPattern } from "./permalink";
 import type { SettingSummaryProps } from "./types";
 
 const props = defineProps<SettingSummaryProps>();
@@ -25,8 +25,11 @@ const permalink = computed(() => {
   if (!field || typeof value !== "string") {
     return undefined;
   }
+  const pattern = getOptionLabel(field, value) || value;
+
   return {
-    pattern: getOptionLabel(field, value) || value,
+    pattern,
+    segments: splitPermalinkPattern(pattern),
     example: renderPermalinkExample(value),
   };
 });
@@ -54,39 +57,41 @@ const themePreviewEnabled = computed(
 </script>
 
 <template>
-  <dl class="space-y-3">
+  <dl class="divide-border divide-y">
     <SummaryItem
       v-if="permalink"
       :label="$t('core.setting.sections.route_rules.post')"
     >
-      <div class="font-mono">{{ permalink.pattern }}</div>
-      <div class="text-foreground-muted font-mono text-xs">
-        {{ permalink.example }}
-      </div>
+      <template #description>
+        <span class="font-mono">{{ permalink.example }}</span>
+      </template>
+      <span
+        class="border-border bg-surface-subtle inline-block rounded-sm border px-2 py-0.5 font-mono text-xs"
+      >
+        <template v-for="(segment, index) in permalink.segments" :key="index">
+          <span
+            v-if="segment.token"
+            class="bg-primary-soft text-primary-strong rounded-xs px-1"
+            >{{ segment.text }}</span
+          >
+          <template v-else>{{ segment.text }}</template>
+        </template>
+      </span>
     </SummaryItem>
     <SummaryItem :label="$t('core.setting.sections.route_rules.prefixes')">
-      <div class="flex flex-wrap gap-x-6 gap-y-2">
-        <div
+      <div class="flex flex-wrap gap-1.5 sm:justify-end">
+        <span
           v-for="item in prefixes"
           :key="item.name"
-          class="flex items-baseline gap-1.5"
+          class="border-border bg-surface-subtle inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs"
         >
-          <span class="text-foreground-muted text-xs font-medium">{{
-            $t(item.label)
-          }}</span>
+          <span class="text-foreground-muted">{{ $t(item.label) }}</span>
           <span class="font-mono">/{{ item.value }}</span>
-        </div>
+        </span>
       </div>
     </SummaryItem>
     <SummaryItem :label="$t('core.setting.sections.route_rules.theme_preview')">
-      <VStatusDot
-        :state="themePreviewEnabled ? 'success' : 'default'"
-        :text="
-          themePreviewEnabled
-            ? $t('core.setting.summary.enabled')
-            : $t('core.setting.summary.disabled')
-        "
-      />
+      <SettingStatus :enabled="themePreviewEnabled" />
     </SummaryItem>
   </dl>
 </template>
