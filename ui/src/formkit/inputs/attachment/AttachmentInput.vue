@@ -166,10 +166,10 @@ const canViewAttachment = computed(() => {
           <button
             :aria-label="$t('core.common.buttons.more')"
             type="button"
-            class="inline-flex size-5 items-center justify-center rounded-sm transition-all"
+            class="focus-visible:ring-ring inline-flex size-5 items-center justify-center rounded-sm transition-all focus-visible:ring-2 focus-visible:outline-hidden"
             :class="{
               'bg-primary opacity-100': shown,
-              'bg-primary/80 hover:bg-primary active:bg-primary/80 opacity-0 group-hover/attachment-item:opacity-100':
+              'bg-primary/80 hover:bg-primary active:bg-primary/80 opacity-0 group-focus-within/attachment-item:opacity-100 group-hover/attachment-item:opacity-100':
                 !shown,
             }"
           >
@@ -218,7 +218,7 @@ const canViewAttachment = computed(() => {
       <button
         :aria-label="$t('core.common.buttons.add')"
         type="button"
-        class="group/trigger hover:border-primary inline-flex size-full items-center justify-center rounded-lg border border-dashed transition-colors"
+        class="group/trigger hover:border-primary focus-visible:border-ring focus-visible:ring-ring/30 inline-flex size-full items-center justify-center rounded-lg border border-dashed transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
       >
         <IconAddCircle
           aria-hidden="true"
