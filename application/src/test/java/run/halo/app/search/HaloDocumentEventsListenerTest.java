@@ -1,6 +1,6 @@
 package run.halo.app.search;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -63,12 +63,17 @@ class HaloDocumentEventsListenerTest {
     }
 
     @Test
-    void shouldFailWhenSearchEngineIsUnavailable() {
+    void shouldSkipWhenSearchEngineIsUnavailable() {
         var searchEngine = mock(SearchEngine.class);
         when(searchEngine.available()).thenReturn(false);
         when(extensionGetter.getEnabledExtension(SearchEngine.class)).thenReturn(Mono.just(searchEngine));
-        assertThrows(
-                SearchEngineUnavailableException.class,
-                () -> listener.onApplicationEvent(new HaloDocumentRebuildRequestEvent(this)));
+        assertDoesNotThrow(() -> listener.onApplicationEvent(new HaloDocumentRebuildRequestEvent(this)));
+        verify(searchEngine, never()).deleteAll();
+    }
+
+    @Test
+    void shouldSkipWhenNoSearchEngineFound() {
+        when(extensionGetter.getEnabledExtension(SearchEngine.class)).thenReturn(Mono.empty());
+        assertDoesNotThrow(() -> listener.onApplicationEvent(new HaloDocumentRebuildRequestEvent(this)));
     }
 }
