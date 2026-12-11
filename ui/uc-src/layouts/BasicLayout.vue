@@ -18,7 +18,7 @@ import UserProfileBanner from "@/layouts/UserProfileBanner.vue";
 
 const route = useRoute();
 
-const { isCollapsed, toggleSidebar } = useSidebarCollapse("uc");
+const { isCollapsed, toggleSidebar } = useSidebarCollapse();
 
 const collapseButton = ref<HTMLElement>();
 

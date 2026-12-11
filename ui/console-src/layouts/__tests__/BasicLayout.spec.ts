@@ -94,7 +94,7 @@ it("keeps search available when the sidebar collapses to icons", async () => {
   const search = wrapper.get(".sidebar__search--collapsed");
   expect(search.attributes("aria-label")).toContain("core.sidebar.search.");
   expect(wrapper.findComponent(RoutesMenuStub).props("collapsed")).toBe(true);
-  expect(localStorage.getItem("halo:console:sidebar-collapsed")).toBe("true");
+  expect(localStorage.getItem("halo:sidebar-collapsed")).toBe("true");
 
   wrapper.unmount();
 });
