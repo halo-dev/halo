@@ -11,6 +11,18 @@ export interface MenuItemMovePosition {
   beforeName?: string;
 }
 
+export function findDefaultMenu(
+  menus: Menu[],
+  menuName?: string,
+  primaryMenuName?: string
+) {
+  return (
+    menus.find((menu) => menu.metadata.name === menuName) ||
+    menus.find((menu) => menu.metadata.name === primaryMenuName) ||
+    menus[0]
+  );
+}
+
 export function findFallbackMenuAfterDelete(
   menus: Menu[],
   deletedName: string
