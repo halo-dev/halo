@@ -59,15 +59,21 @@ const scopes = computed(() =>
 </script>
 
 <template>
-  <dl class="space-y-3">
+  <dl class="divide-border divide-y">
     <SummaryItem v-for="scope in scopes" :key="scope.name" :label="scope.label">
-      <template v-if="scope.policy">
-        {{ scope.policy }}
-        <span v-if="scope.group" class="text-foreground-muted">
-          / {{ scope.group }}
+      <div
+        v-if="scope.policy"
+        class="flex flex-wrap items-center gap-1.5 sm:justify-end"
+      >
+        <span>{{ scope.policy }}</span>
+        <span
+          v-if="scope.group"
+          class="bg-surface-muted text-foreground-secondary rounded-sm px-2 py-0.5 text-xs"
+        >
+          {{ scope.group }}
         </span>
-      </template>
-      <span v-else class="text-foreground-subtle">
+      </div>
+      <span v-else class="text-foreground-subtle font-normal">
         {{ $t("core.setting.summary.not_set") }}
       </span>
     </SummaryItem>

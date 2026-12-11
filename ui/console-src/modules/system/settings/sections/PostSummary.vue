@@ -46,21 +46,28 @@ const slugStrategy = computed(() => {
   );
   return field && getOptionLabel(field, getFieldValue(field, props.data));
 });
+
+const slugHelp = computed(
+  () =>
+    fields.value.find((item) => item.name === "slugGenerationStrategy")?.help
+);
 </script>
 
 <template>
-  <dl class="space-y-3">
+  <dl class="divide-border divide-y">
     <SummaryItem :label="$t('core.setting.sections.post.page_size')">
-      <div class="flex flex-wrap gap-x-6 gap-y-2">
+      <div
+        class="border-border rounded-base inline-flex flex-wrap overflow-hidden border"
+      >
         <div
           v-for="item in pageSizes"
           :key="item.name"
-          class="flex items-baseline gap-1.5"
+          class="border-border bg-surface-subtle -mt-px -ml-px flex min-w-[52px] flex-none flex-col items-center border-t border-l px-2.5 py-1"
         >
-          <span class="text-foreground-muted text-xs font-medium">
+          <span class="text-foreground-muted text-[11px]">
             {{ $t(item.label) }}
           </span>
-          <span class="text-foreground font-medium tabular-nums">
+          <span class="text-foreground text-sm font-semibold tabular-nums">
             {{ valueOf(item.name) ?? "-" }}
           </span>
         </div>
@@ -69,6 +76,7 @@ const slugStrategy = computed(() => {
     <SummaryItem
       v-if="slugStrategy"
       :label="$t('core.setting.sections.post.slug_strategy')"
+      :description="slugHelp"
     >
       {{ slugStrategy }}
     </SummaryItem>

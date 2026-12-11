@@ -10,7 +10,7 @@ import {
   VSwitch,
 } from "@halo-dev/components";
 import { isEqual } from "es-toolkit";
-import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import RiComputerLine from "~icons/ri/computer-line";
@@ -56,6 +56,7 @@ const themeStore = useThemeStore();
 const dirtyState = useSettingsDirtyState();
 const { data, isLoading, save, isSaving } = useSystemConfigGroup("uiTheme");
 const { data: entries, isLoading: themesLoading } = useUIThemes();
+const idPrefix = `setting-ui-theme-${useId()}`;
 
 const defaultSurface: SurfaceDraft = {
   appearance: "auto",
@@ -106,6 +107,26 @@ function appearanceOptionsFor() {
     ariaLabel: option.label,
   }));
 }
+
+const surfaces = computed(() => [
+  { id: "console" as const, label: t("core.setting.ui_theme.console") },
+  { id: "uc" as const, label: t("core.setting.ui_theme.uc") },
+]);
+
+const themeKinds = computed(() => [
+  {
+    id: "lightTheme" as const,
+    appearance: "light" as const,
+    label: t("core.setting.ui_theme.light_preview"),
+    pickerTitle: t("core.setting.ui_theme.picker.light_title"),
+  },
+  {
+    id: "darkTheme" as const,
+    appearance: "dark" as const,
+    label: t("core.setting.ui_theme.dark_preview"),
+    pickerTitle: t("core.setting.ui_theme.picker.dark_title"),
+  },
+]);
 
 function setAppearance(surface: UISurface, value: string | number) {
   draft[surface].appearance = value as AppearanceMode;
@@ -274,6 +295,7 @@ async function handleSave() {
     :title="section.title"
     :icon="section.icon"
     :search-hits="searchHits"
+    flush
   >
     <template #actions>
       <VButton
@@ -295,113 +317,125 @@ async function handleSave() {
 
     <VLoading v-if="isLoading || themesLoading" />
 
-    <div v-else class="grid gap-4 lg:grid-cols-2">
-      <div
-        v-for="surface in [
-          { id: 'console' as const, label: t('core.setting.ui_theme.console') },
-          { id: 'uc' as const, label: t('core.setting.ui_theme.uc') },
-        ]"
-        :key="surface.id"
-        class="border-border rounded-base border p-4"
-      >
-        <h3 class="text-foreground mb-4 text-sm font-medium">
+    <div v-else class="divide-border divide-y">
+      <template v-for="surface in surfaces" :key="surface.id">
+        <div
+          class="bg-surface-subtle text-foreground-muted px-4 py-1.5 text-xs font-medium"
+        >
           {{ surface.label }}
-        </h3>
-        <div class="space-y-4">
-          <div>
-            <div class="text-foreground-muted mb-2 text-xs font-medium">
+        </div>
+
+        <div
+          class="flex flex-col gap-1.5 px-4 py-3 sm:min-h-[46px] sm:flex-row! sm:items-center! sm:justify-between! sm:gap-6!"
+        >
+          <div class="min-w-0 flex-1">
+            <div class="text-foreground-secondary text-sm font-normal">
               {{ t("core.setting.ui_theme.appearance") }}
             </div>
+          </div>
+          <div class="flex min-w-0 items-center sm:max-w-[62%]! sm:justify-end">
             <VSegmentedControl
               :model-value="draft[surface.id].appearance"
               :options="appearanceOptionsFor()"
               size="sm"
-              block
               :aria-label="t('core.setting.ui_theme.appearance')"
               @update:model-value="setAppearance(surface.id, $event)"
             />
           </div>
+        </div>
 
-          <div>
-            <div class="text-foreground-muted mb-2 text-xs font-medium">
+        <div
+          class="flex flex-col gap-1.5 px-4 py-3 sm:min-h-[46px] sm:flex-row! sm:items-center! sm:justify-between! sm:gap-6!"
+        >
+          <div class="min-w-0 flex-1">
+            <div class="text-foreground-secondary text-sm font-normal">
               {{ t("core.setting.ui_theme.theme") }}
             </div>
-            <div class="space-y-2">
-              <button
-                v-for="kind in [
-                  {
-                    id: 'lightTheme' as const,
-                    label: t('core.setting.ui_theme.light_theme'),
-                    icon: RiSunLine,
-                  },
-                  {
-                    id: 'darkTheme' as const,
-                    label: t('core.setting.ui_theme.dark_theme'),
-                    icon: RiMoonLine,
-                  },
-                ]"
-                :key="kind.id"
-                type="button"
-                class="border-border bg-surface hover:border-border-strong rounded-base flex w-full items-center gap-3 border p-2 text-left transition-colors"
-                @click="openPicker(surface.id, kind.id)"
+          </div>
+          <div
+            class="flex min-w-0 flex-wrap items-center gap-2 sm:max-w-[62%]! sm:justify-end"
+          >
+            <button
+              v-for="kind in themeKinds"
+              :key="kind.id"
+              type="button"
+              :aria-label="kind.pickerTitle"
+              class="border-border bg-surface hover:border-border-strong rounded-base inline-flex items-center gap-2 border py-1 pr-2.5 pl-1 text-left transition-colors"
+              @click="openPicker(surface.id, kind.id)"
+            >
+              <span
+                class="border-border relative block h-6 w-9 flex-none overflow-hidden rounded-sm border"
               >
                 <div
-                  class="border-border aspect-[3/2] w-16 flex-none overflow-hidden rounded-sm border"
+                  v-if="resolvedTheme(surface.id, kind.id)"
+                  class="absolute top-0 left-0 h-16 w-24 origin-top-left scale-[0.375]"
                 >
                   <UIThemePreviewCanvas
-                    v-if="resolvedTheme(surface.id, kind.id)"
                     :tokens="
                       previewTokens(
                         resolvedTheme(surface.id, kind.id)!,
-                        kind.id === 'darkTheme' ? 'dark' : 'light'
+                        kind.appearance
                       )
                     "
-                    :appearance="kind.id === 'darkTheme' ? 'dark' : 'light'"
+                    :appearance="kind.appearance"
                   />
                 </div>
-                <div class="min-w-0 flex-1">
-                  <div
-                    class="text-foreground-muted flex items-center gap-1 text-[11px]"
-                  >
-                    <component :is="kind.icon" class="size-3" />
-                    {{ kind.label }}
-                  </div>
-                  <div
-                    class="text-foreground mt-0.5 truncate text-xs font-medium"
-                  >
-                    {{
-                      resolvedTheme(surface.id, kind.id)?.theme.spec
-                        ?.displayName || draft[surface.id][kind.id]
-                    }}
-                  </div>
-                </div>
-                <span class="text-foreground-subtle text-sm">›</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="border-border space-y-3 border-t pt-3">
-            <div>
-              <VSwitch
-                v-model="draft[surface.id].allowUserAppearance"
-                :label="t('core.setting.ui_theme.allow_user_appearance')"
-              />
-              <p class="text-foreground-muted mt-1 text-xs">
-                {{ t("core.setting.ui_theme.allow_user_appearance_help") }}
-              </p>
-            </div>
-            <div>
-              <VSwitch
-                v-model="draft[surface.id].allowUserTheme"
-                :label="t('core.setting.ui_theme.allow_user_theme')"
-              />
-              <p class="text-foreground-muted mt-1 text-xs">
-                {{ t("core.setting.ui_theme.allow_user_theme_help") }}
-              </p>
-            </div>
+              </span>
+              <span class="min-w-0">
+                <span
+                  class="text-foreground-muted block text-[11px] leading-tight"
+                >
+                  {{ kind.label }}
+                </span>
+                <span
+                  class="text-foreground block truncate text-xs leading-tight font-medium"
+                >
+                  {{
+                    resolvedTheme(surface.id, kind.id)?.theme.spec
+                      ?.displayName || draft[surface.id][kind.id]
+                  }}
+                </span>
+              </span>
+            </button>
           </div>
         </div>
-      </div>
+
+        <div class="flex items-center gap-4 px-4 py-3 sm:min-h-[46px]">
+          <div class="min-w-0 flex-1">
+            <label
+              :for="`${idPrefix}-${surface.id}-appearance`"
+              class="text-foreground block text-sm font-medium"
+            >
+              {{ t("core.setting.ui_theme.allow_user_appearance") }}
+            </label>
+            <p class="text-foreground-muted mt-0.5 text-xs">
+              {{ t("core.setting.ui_theme.allow_user_appearance_help") }}
+            </p>
+          </div>
+          <VSwitch
+            :id="`${idPrefix}-${surface.id}-appearance`"
+            v-model="draft[surface.id].allowUserAppearance"
+          />
+        </div>
+
+        <div class="flex items-center gap-4 px-4 py-3 sm:min-h-[46px]">
+          <div class="min-w-0 flex-1">
+            <label
+              :for="`${idPrefix}-${surface.id}-theme`"
+              class="text-foreground block text-sm font-medium"
+            >
+              {{ t("core.setting.ui_theme.allow_user_theme") }}
+            </label>
+            <p class="text-foreground-muted mt-0.5 text-xs">
+              {{ t("core.setting.ui_theme.allow_user_theme_help") }}
+            </p>
+          </div>
+          <VSwitch
+            :id="`${idPrefix}-${surface.id}-theme`"
+            v-model="draft[surface.id].allowUserTheme"
+          />
+        </div>
+      </template>
     </div>
   </SettingSectionCard>
 

@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import { coreApiClient } from "@halo-dev/api-client";
-import { VAlert, VButton, VStatusDot } from "@halo-dev/components";
+import { VAlert, VButton } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 import { rbacAnnotations } from "@/constants/annotations";
 import { hasDataPermission } from "@/formkit/utils/permission";
+import SettingStatus from "../components/SettingStatus.vue";
 import SummaryItem from "../components/SummaryItem.vue";
 import {
   EMAIL_NOTIFIER_NAME,
@@ -86,60 +87,60 @@ const emailNotifierDisabled = computed(
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="divide-border divide-y">
     <VAlert
       v-if="emailNotifierDisabled"
       color="warning"
-      :title="$t('core.setting.sections.user.email_notifier_disabled')"
       :closable="false"
+      class="items-center! rounded-none!"
     >
-      <template #actions>
-        <VButton
-          size="sm"
-          :route="{
-            name: 'SystemSettingNotifier',
-            params: { name: EMAIL_NOTIFIER_NAME },
-          }"
+      <template #title>
+        <div
+          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
         >
-          {{ $t("core.common.buttons.setting") }}
-        </VButton>
+          <span>
+            {{ $t("core.setting.sections.user.email_notifier_disabled") }}
+          </span>
+          <VButton
+            size="sm"
+            :route="{
+              name: 'SystemSettingNotifier',
+              params: { name: EMAIL_NOTIFIER_NAME },
+            }"
+          >
+            {{ $t("core.common.buttons.setting") }}
+          </VButton>
+        </div>
       </template>
     </VAlert>
-    <dl class="space-y-3">
+    <dl class="divide-border divide-y">
       <SummaryItem :label="$t('core.setting.sections.user.registration')">
-        <VStatusDot
-          :state="allowRegistration ? 'success' : 'default'"
-          :text="
-            allowRegistration
-              ? $t('core.setting.summary.enabled')
-              : $t('core.setting.summary.disabled')
-          "
-        />
+        <SettingStatus :enabled="allowRegistration" />
       </SummaryItem>
       <SummaryItem :label="$t('core.setting.sections.user.email_verification')">
-        <VStatusDot
-          :state="mustVerifyEmail ? 'success' : 'default'"
-          :text="
-            mustVerifyEmail
-              ? $t('core.setting.summary.enabled')
-              : $t('core.setting.summary.disabled')
-          "
-        />
+        <SettingStatus :enabled="mustVerifyEmail" />
       </SummaryItem>
       <template v-if="allowRegistration">
         <SummaryItem :label="$t('core.setting.sections.user.default_role')">
           <span v-if="defaultRoleLabel">{{ defaultRoleLabel }}</span>
-          <span v-else-if="!defaultRoleName" class="text-foreground-subtle">
+          <span
+            v-else-if="!defaultRoleName"
+            class="text-foreground-subtle font-normal"
+          >
             {{ $t("core.setting.summary.not_set") }}
           </span>
         </SummaryItem>
         <SummaryItem
           :label="$t('core.setting.sections.user.protected_usernames')"
         >
-          {{ $t("core.setting.summary.items", protectedUsernameCount) }}
+          <span class="tabular-nums">
+            {{ $t("core.setting.summary.items", protectedUsernameCount) }}
+          </span>
         </SummaryItem>
         <SummaryItem :label="$t('core.setting.sections.user.agreements')">
-          {{ $t("core.setting.summary.items", agreementCount) }}
+          <span class="tabular-nums">
+            {{ $t("core.setting.summary.items", agreementCount) }}
+          </span>
         </SummaryItem>
       </template>
     </dl>

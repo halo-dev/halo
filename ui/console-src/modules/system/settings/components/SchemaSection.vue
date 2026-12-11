@@ -139,7 +139,7 @@ async function handleSubmit(value: Record<string, unknown>) {
     :icon="section.icon"
     :editing="editing"
     :search-hits="searchHits"
-    :flush="isInstant"
+    :flush="!editing"
   >
     <template v-if="canEdit && !isInstant" #actions>
       <template v-if="editing">
@@ -185,6 +185,7 @@ async function handleSubmit(value: Record<string, unknown>) {
           :is="definition.summary"
           :data="formValue"
           :schema="schema"
+          :preview-only="true"
         />
       </div>
       <FormKit
@@ -201,7 +202,7 @@ async function handleSubmit(value: Record<string, unknown>) {
       </FormKit>
     </div>
 
-    <div v-else class="space-y-4">
+    <div v-else class="divide-border divide-y">
       <component
         :is="definition.summary"
         v-if="definition?.summary"
