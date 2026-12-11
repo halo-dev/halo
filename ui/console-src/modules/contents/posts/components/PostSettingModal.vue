@@ -377,21 +377,16 @@ const showCancelPublishButton = computed(() => {
               :help="$t('core.post.settings.fields.slug.help')"
             >
               <template #suffix>
-                <button
-                  v-tooltip="
-                    $t('core.post.settings.fields.slug.refresh_message')
-                  "
-                  type="button"
-                  :aria-label="
-                    $t('core.post.settings.fields.slug.refresh_message')
-                  "
-                  class="group hover:bg-surface-hover flex h-full cursor-pointer items-center border-l px-3 transition-all"
+                <VButton
+                  :label="$t('core.post.settings.fields.slug.refresh_message')"
+                  class="mr-[3px]"
+                  size="xs"
                   @click="handleGenerateSlug(true)"
                 >
-                  <IconRefreshLine
-                    class="text-foreground-muted group-hover:text-foreground-secondary h-4 w-4"
-                  />
-                </button>
+                  <template #icon>
+                    <IconRefreshLine />
+                  </template>
+                </VButton>
               </template>
             </FormKit>
             <FormKit
