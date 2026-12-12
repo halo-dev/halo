@@ -459,7 +459,7 @@ onUnmounted(() => {
 }
 
 .halo-uppy-upload .uppy-DashboardTab-btn:focus {
-  background-color: var(--ui-color-surface-hover-subtle);
+  background-color: var(--ui-color-surface-hover);
 }
 
 .halo-uppy-upload .uppy-DashboardTab-inner,

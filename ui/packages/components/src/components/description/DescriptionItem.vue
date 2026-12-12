@@ -216,7 +216,7 @@ const contentStyles = computed<CSSProperties>(() => {
   }
 
   &.description-item--hoverable {
-    @apply hover:bg-surface-hover-subtle;
+    @apply hover:bg-surface-hover;
   }
 
   &.description-item--divided {

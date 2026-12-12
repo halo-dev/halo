@@ -26,13 +26,10 @@ The shared prefix is fixed to `--ui-*`; colors all use `--ui-color-*`.
 | `bg-surface` | `--ui-color-surface` | Card, popover, and input surfaces |
 | `bg-surface-subtle` | `--ui-color-surface-subtle` | Static secondary surfaces and raised surface backgrounds |
 | `bg-surface-muted` | `--ui-color-surface-muted` | Static muted layers: icon tiles, code block headers, segmented tracks |
-| `bg-surface-selected` | `--ui-color-surface-selected` | Persistent selected/current states: tabs, list rows, toggles |
-| `bg-surface-hover-subtle` | `--ui-color-surface-hover-subtle` | Hover on raised or bordered surfaces |
-| `bg-surface-hover` | `--ui-color-surface-hover` | Standard hover |
-| `bg-surface-hover-strong` | `--ui-color-surface-hover-strong` | Hover on controls whose resting fill is already `surface-muted` |
+| `bg-surface-hover` | `--ui-color-surface-hover` | Transient hover: `--ui-color-mix` at 8% |
+| `bg-surface-selected` | `--ui-color-surface-selected` | Persistent selected/current states: `--ui-color-mix` at 10% |
+| `bg-surface-pressed` | `--ui-color-surface-pressed` | Pressed states: `--ui-color-mix` at 12% |
 | `bg-surface-fill` | `--ui-color-surface-fill` | Non-interactive neutral fills: count badges, switch tracks, indicator dots |
-| `bg-surface-pressed` | `--ui-color-surface-pressed` | Pressed states for neutral interactive surfaces |
-| `bg-surface-pressed-strong` | `--ui-color-surface-pressed-strong` | Pressed state for neutral surfaces whose hover fill is already `surface-hover-strong` or `surface-pressed` |
 | `bg-surface-elevated` | `--ui-color-surface-elevated` | Modal, Dialog, Drawer, Popover and other floating surfaces |
 | `bg-overlay` | `--ui-color-overlay` | Modal backdrop |
 | `bg-scrim` / `bg-scrim-strong` | `--ui-color-scrim` / `--ui-color-scrim-strong` | Dark overlay on images and videos |
@@ -319,14 +316,14 @@ Nested theme scopes also work; for example, the Storybook playground only sets `
 - Filled components such as solid buttons and tags must explicitly pair with `*-foreground`.
 - Colored text on light backgrounds uses `*-strong`; do not use low-contrast `*-500` colors.
 - Structural tokens such as `border-*` and `foreground-*` describe dividers and text; never use them as interaction-state fills.
-- Transient highlights use the `surface-hover*` scale, persistent selection uses `surface-selected`, and pointer presses use `surface-pressed`. Keep these families separate: never express hover with `surface-muted` or a structural token.
+- Transient highlights use `surface-hover`, persistent selection uses `surface-selected`, and pointer presses use `surface-pressed`. Keep these roles separate: never express hover with `surface-muted` or a structural token.
 - `surface-muted` and `surface-subtle` describe static layers; use `surface-fill` for neutral fills such as badges, switch tracks, and indicator dots.
+- The three interaction tokens are alpha layers derived from `--ui-color-mix` at 8%, 10%, and 12%. They composite with any static surface, follow the current appearance, and are intentionally not part of the UITheme YAML or token editor; tune `surface-subtle` / `surface-muted` / `surface-fill` instead when a theme needs a different static surface palette.
 - Open or expanded trigger buttons are persistent states and use `surface-selected`; disclosure containers such as accordion items may keep `surface-subtle` so the expanded panel stays visually stable.
 - `surface-pressed` always means pressed, never selected or current; persistent selection uses `surface-selected`.
 - Colored selection uses one alpha scale instead of ad-hoc tints: `bg-primary/10` for keyboard highlight, `bg-primary/20` for selected, and `bg-primary/30` only as a hover boost on an already selected control.
 - A selected control keeps its selected fill on hover.
-- Neutral pressed surfaces use `surface-pressed`; use `surface-pressed-strong` when the hover fill is already `surface-hover-strong` or `surface-pressed`.
-- The interaction scale shares values with the static ramp by default to keep existing visuals stable; themes can tune `surface-hover*`, `surface-selected`, and `surface-pressed*` independently when adopting a custom surface palette.
+- Neutral pressed surfaces use `surface-pressed`; do not add stronger hover or pressed variants. Increase the alpha layer only if a real contrast measurement proves that the standard step is insufficient.
 - Interactive borders use `border-input`; keyboard focus uses `ring-ring` and `ring-offset-surface`; `ring-ring` defaults to `primary-strong`, and themes can override `--ui-color-ring` for higher-contrast adaptation.
 - Radius consistently uses `rounded-base` / `rounded-*`; do not hard-code pixel values.
 - Control sizes consistently use the five steps `xs` / `sm` / `md` / `lg` / `xl` and reference `--ui-control-*` variables; tags reference `--ui-tag-*` variables.

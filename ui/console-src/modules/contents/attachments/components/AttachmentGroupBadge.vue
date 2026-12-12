@@ -162,7 +162,7 @@ const onEditingModalClose = () => {
 
 <template>
   <div
-    class="border-border bg-surface text-foreground hover:bg-surface-hover-subtle inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium hover:shadow-xs"
+    class="border-border bg-surface text-foreground hover:bg-surface-hover inline-flex h-full w-full items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium hover:shadow-xs"
     :class="{ '!bg-surface-selected shadow-xs': isSelected }"
   >
     <button
