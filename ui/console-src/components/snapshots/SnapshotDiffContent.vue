@@ -265,16 +265,28 @@ const handleDiffScroll = () => {
   padding: 1rem;
 
   .vdd-removed {
-    background-color: var(--ui-color-danger-soft);
+    background-color: color-mix(
+      in oklab,
+      var(--ui-color-danger) 12%,
+      transparent
+    );
     text-decoration: line-through;
   }
 
   .vdd-added {
-    background-color: var(--ui-color-success-soft);
+    background-color: color-mix(
+      in oklab,
+      var(--ui-color-success) 12%,
+      transparent
+    );
   }
 
   .vdd-modified {
-    background-color: var(--ui-color-info-soft);
+    background-color: color-mix(
+      in oklab,
+      var(--ui-color-info) 12%,
+      transparent
+    );
   }
 }
 </style>

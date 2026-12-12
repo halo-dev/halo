@@ -114,16 +114,14 @@ export function useUIThemeTokenForm(options: UseUIThemeTokenFormOptions) {
   }
 
   const groups = computed<UIThemeTokenGroup[]>(() =>
-    UI_THEME_TOKEN_GROUPS.filter((group) => group.id !== "custom")
-      .map((group) => ({
-        ...group,
-        tokens: catalogTokens(tokenMode.value).filter(
-          (definition) =>
-            definition.group === group.id &&
-            matchesSearch(definition.token, i18n.global.t(definition.labelKey))
-        ),
-      }))
-      .filter((group) => group.tokens.length > 0)
+    UI_THEME_TOKEN_GROUPS.map((group) => ({
+      ...group,
+      tokens: catalogTokens(tokenMode.value).filter(
+        (definition) =>
+          definition.group === group.id &&
+          matchesSearch(definition.token, i18n.global.t(definition.labelKey))
+      ),
+    })).filter((group) => group.tokens.length > 0)
   );
 
   const visibleCustomRows = computed(() =>

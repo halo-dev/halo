@@ -17,6 +17,7 @@
  */
 
 @import "./themes/generated.css";
+@import "./derived/generated.css";
 
 /*
  * Base structural tokens. They do not vary by appearance; theme presets may
@@ -116,6 +117,8 @@
 
   --ui-page-padding-block: 0.75rem;
   --ui-page-padding-inline: 0.75rem;
+
+  --ui-scrollbar-size: 10px;
 }
 
 @media (min-width: 768px) {
@@ -135,171 +138,6 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-}
-
-/*
- * Derived tokens are kept for hand-written CSS. Tailwind and UnoCSS derive
- * the same colors inline from the base variables, so overriding a base token
- * on a container also recomputes utilities inside that container.
- */
-:root,
-[data-theme="light"],
-[data-theme="dark"] {
-  --ui-color-primary-soft: color-mix(
-    in oklab,
-    var(--ui-color-primary) 12%,
-    transparent
-  );
-  --ui-color-selection-background: color-mix(
-    in oklab,
-    var(--ui-color-primary) 30%,
-    transparent
-  );
-  --ui-color-primary-strong: color-mix(
-    in oklab,
-    var(--ui-color-primary) 52%,
-    var(--ui-color-foreground)
-  );
-  --ui-color-primary-hover: color-mix(
-    in oklab,
-    var(--ui-color-primary) 90%,
-    var(--ui-color-mix)
-  );
-  --ui-color-primary-active: color-mix(
-    in oklab,
-    var(--ui-color-primary) 82%,
-    var(--ui-color-mix)
-  );
-
-  --ui-color-neutral-soft: color-mix(
-    in oklab,
-    var(--ui-color-neutral) 12%,
-    transparent
-  );
-  --ui-color-neutral-strong: color-mix(
-    in oklab,
-    var(--ui-color-neutral) 60%,
-    var(--ui-color-foreground)
-  );
-  --ui-color-neutral-hover: color-mix(
-    in oklab,
-    var(--ui-color-neutral) 90%,
-    var(--ui-color-mix)
-  );
-  --ui-color-neutral-active: color-mix(
-    in oklab,
-    var(--ui-color-neutral) 82%,
-    var(--ui-color-mix)
-  );
-
-  --ui-color-secondary-soft: var(--ui-color-neutral-soft);
-  --ui-color-secondary-strong: var(--ui-color-neutral-strong);
-  --ui-color-secondary-hover: var(--ui-color-neutral-hover);
-  --ui-color-secondary-active: var(--ui-color-neutral-active);
-
-  --ui-color-danger-soft: color-mix(
-    in oklab,
-    var(--ui-color-danger) 12%,
-    transparent
-  );
-  --ui-color-danger-strong: color-mix(
-    in oklab,
-    var(--ui-color-danger) 60%,
-    var(--ui-color-foreground)
-  );
-  --ui-color-danger-hover: color-mix(
-    in oklab,
-    var(--ui-color-danger) 90%,
-    var(--ui-color-mix)
-  );
-  --ui-color-danger-active: color-mix(
-    in oklab,
-    var(--ui-color-danger) 82%,
-    var(--ui-color-mix)
-  );
-
-  --ui-color-success-soft: color-mix(
-    in oklab,
-    var(--ui-color-success) 12%,
-    transparent
-  );
-  --ui-color-success-strong: color-mix(
-    in oklab,
-    var(--ui-color-success) 60%,
-    var(--ui-color-foreground)
-  );
-  --ui-color-success-hover: color-mix(
-    in oklab,
-    var(--ui-color-success) 90%,
-    var(--ui-color-mix)
-  );
-  --ui-color-success-active: color-mix(
-    in oklab,
-    var(--ui-color-success) 82%,
-    var(--ui-color-mix)
-  );
-
-  --ui-color-warning-soft: color-mix(
-    in oklab,
-    var(--ui-color-warning) 12%,
-    transparent
-  );
-  --ui-color-warning-strong: color-mix(
-    in oklab,
-    var(--ui-color-warning) 60%,
-    var(--ui-color-foreground)
-  );
-  --ui-color-warning-hover: color-mix(
-    in oklab,
-    var(--ui-color-warning) 90%,
-    var(--ui-color-mix)
-  );
-  --ui-color-warning-active: color-mix(
-    in oklab,
-    var(--ui-color-warning) 82%,
-    var(--ui-color-mix)
-  );
-
-  --ui-color-info-soft: color-mix(
-    in oklab,
-    var(--ui-color-info) 12%,
-    transparent
-  );
-  --ui-color-info-strong: color-mix(
-    in oklab,
-    var(--ui-color-info) 60%,
-    var(--ui-color-foreground)
-  );
-  --ui-color-info-hover: color-mix(
-    in oklab,
-    var(--ui-color-info) 90%,
-    var(--ui-color-mix)
-  );
-  --ui-color-info-active: color-mix(
-    in oklab,
-    var(--ui-color-info) 82%,
-    var(--ui-color-mix)
-  );
-
-  --ui-color-link: var(--ui-color-primary-strong);
-  --ui-color-link-hover: color-mix(
-    in oklab,
-    var(--ui-color-primary) 40%,
-    var(--ui-color-foreground)
-  );
-  --ui-color-link-soft: var(--ui-color-primary-soft);
-
-  --ui-scrollbar-size: 10px;
-  --ui-scrollbar-thumb: color-mix(
-    in oklab,
-    var(--ui-color-foreground-subtle) 60%,
-    transparent
-  );
-  --ui-scrollbar-thumb-hover: color-mix(
-    in oklab,
-    var(--ui-color-foreground-muted) 70%,
-    transparent
-  );
 }
 
 /*

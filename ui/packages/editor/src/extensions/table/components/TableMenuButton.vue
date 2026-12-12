@@ -110,7 +110,11 @@ const emit = defineEmits<{
     0 0 0 1px
       color-mix(in oklab, var(--ui-color-foreground-inverse) 48%, transparent)
       inset;
-  color: var(--ui-color-primary-strong);
+  color: color-mix(
+    in oklab,
+    var(--ui-color-primary) 52%,
+    var(--ui-color-foreground)
+  );
 }
 
 .table-menu-button-menu:hover:not(:disabled) .table-menu-button-icon-frame,
@@ -127,6 +131,10 @@ const emit = defineEmits<{
 }
 
 .table-menu-button-check {
-  color: var(--ui-color-primary-strong);
+  color: color-mix(
+    in oklab,
+    var(--ui-color-primary) 52%,
+    var(--ui-color-foreground)
+  );
 }
 </style>

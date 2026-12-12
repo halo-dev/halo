@@ -160,6 +160,6 @@ async function handleUpdatePosition() {
   height: 60px;
   width: 100%;
   border: 1px dashed var(--ui-color-primary);
-  background: var(--ui-color-primary-soft);
+  background: color-mix(in oklab, var(--ui-color-primary) 12%, transparent);
 }
 </style>

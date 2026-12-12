@@ -132,7 +132,11 @@ const handleClose = () => {
 .alert-wrapper {
   --v-alert-accent: var(--ui-color-neutral);
   --v-alert-accent-soft: var(--ui-color-surface-muted);
-  --v-alert-accent-strong: var(--ui-color-neutral-strong);
+  --v-alert-accent-strong: color-mix(
+    in oklab,
+    var(--ui-color-neutral) 60%,
+    var(--ui-color-foreground)
+  );
   --v-alert-icon-color: var(--ui-color-foreground-muted);
   --v-alert-border-color: var(--ui-color-border);
   --v-alert-close-color: var(--ui-color-foreground-muted);
@@ -188,32 +192,72 @@ const handleClose = () => {
 
   &.alert-primary {
     --v-alert-accent: var(--ui-color-primary);
-    --v-alert-accent-soft: var(--ui-color-primary-soft);
-    --v-alert-accent-strong: var(--ui-color-primary-strong);
+    --v-alert-accent-soft: color-mix(
+      in oklab,
+      var(--ui-color-primary) 12%,
+      transparent
+    );
+    --v-alert-accent-strong: color-mix(
+      in oklab,
+      var(--ui-color-primary) 52%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.alert-success {
     --v-alert-accent: var(--ui-color-success);
-    --v-alert-accent-soft: var(--ui-color-success-soft);
-    --v-alert-accent-strong: var(--ui-color-success-strong);
+    --v-alert-accent-soft: color-mix(
+      in oklab,
+      var(--ui-color-success) 12%,
+      transparent
+    );
+    --v-alert-accent-strong: color-mix(
+      in oklab,
+      var(--ui-color-success) 60%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.alert-info {
     --v-alert-accent: var(--ui-color-info);
-    --v-alert-accent-soft: var(--ui-color-info-soft);
-    --v-alert-accent-strong: var(--ui-color-info-strong);
+    --v-alert-accent-soft: color-mix(
+      in oklab,
+      var(--ui-color-info) 12%,
+      transparent
+    );
+    --v-alert-accent-strong: color-mix(
+      in oklab,
+      var(--ui-color-info) 60%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.alert-warning {
     --v-alert-accent: var(--ui-color-warning);
-    --v-alert-accent-soft: var(--ui-color-warning-soft);
-    --v-alert-accent-strong: var(--ui-color-warning-strong);
+    --v-alert-accent-soft: color-mix(
+      in oklab,
+      var(--ui-color-warning) 12%,
+      transparent
+    );
+    --v-alert-accent-strong: color-mix(
+      in oklab,
+      var(--ui-color-warning) 60%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.alert-danger {
     --v-alert-accent: var(--ui-color-danger);
-    --v-alert-accent-soft: var(--ui-color-danger-soft);
-    --v-alert-accent-strong: var(--ui-color-danger-strong);
+    --v-alert-accent-soft: color-mix(
+      in oklab,
+      var(--ui-color-danger) 12%,
+      transparent
+    );
+    --v-alert-accent-strong: color-mix(
+      in oklab,
+      var(--ui-color-danger) 60%,
+      var(--ui-color-foreground)
+    );
   }
 
   &:not(.alert-neutral) {

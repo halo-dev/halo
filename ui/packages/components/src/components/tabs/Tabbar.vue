@@ -844,7 +844,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
         border-right-width: 2px;
 
         &.tabbar-item-active {
-          @apply border-r-secondary;
+          @apply border-r-neutral;
         }
       }
     }

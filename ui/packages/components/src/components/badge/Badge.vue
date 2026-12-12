@@ -291,37 +291,61 @@ const indicatorAttrs = computed(() => {
   &.badge--primary {
     --badge-color: var(--ui-color-primary);
     --badge-fg: var(--ui-color-primary-foreground);
-    --badge-solid: var(--ui-color-primary-strong);
-    --badge-soft: var(--ui-color-primary-soft);
-    --badge-strong: var(--ui-color-primary-strong);
+    --badge-solid: color-mix(
+      in oklab,
+      var(--ui-color-primary) 52%,
+      var(--ui-color-foreground)
+    );
+    --badge-soft: color-mix(in oklab, var(--ui-color-primary) 12%, transparent);
+    --badge-strong: color-mix(
+      in oklab,
+      var(--ui-color-primary) 52%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.badge--success {
     --badge-color: var(--ui-color-success);
     --badge-fg: var(--ui-color-success-foreground);
-    --badge-soft: var(--ui-color-success-soft);
-    --badge-strong: var(--ui-color-success-strong);
+    --badge-soft: color-mix(in oklab, var(--ui-color-success) 12%, transparent);
+    --badge-strong: color-mix(
+      in oklab,
+      var(--ui-color-success) 60%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.badge--warning {
     --badge-color: var(--ui-color-warning);
     --badge-fg: var(--ui-color-warning-foreground);
-    --badge-soft: var(--ui-color-warning-soft);
-    --badge-strong: var(--ui-color-warning-strong);
+    --badge-soft: color-mix(in oklab, var(--ui-color-warning) 12%, transparent);
+    --badge-strong: color-mix(
+      in oklab,
+      var(--ui-color-warning) 60%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.badge--info {
     --badge-color: var(--ui-color-info);
     --badge-fg: var(--ui-color-info-foreground);
-    --badge-soft: var(--ui-color-info-soft);
-    --badge-strong: var(--ui-color-info-strong);
+    --badge-soft: color-mix(in oklab, var(--ui-color-info) 12%, transparent);
+    --badge-strong: color-mix(
+      in oklab,
+      var(--ui-color-info) 60%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.badge--danger {
     --badge-color: var(--ui-color-danger);
     --badge-fg: var(--ui-color-danger-foreground);
-    --badge-soft: var(--ui-color-danger-soft);
-    --badge-strong: var(--ui-color-danger-strong);
+    --badge-soft: color-mix(in oklab, var(--ui-color-danger) 12%, transparent);
+    --badge-strong: color-mix(
+      in oklab,
+      var(--ui-color-danger) 60%,
+      var(--ui-color-foreground)
+    );
   }
 }
 </style>
