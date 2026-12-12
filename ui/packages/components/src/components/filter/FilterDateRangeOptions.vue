@@ -124,7 +124,7 @@ const footerButtonClasses =
       </button>
       <button
         type="button"
-        class="bg-primary hover:bg-primary-hover focus-visible:ring-ring text-primary-foreground rounded-base px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-60"
+        class="bg-primary hover:bg-primary-hover focus-visible:ring-ring text-primary-foreground rounded-base disabled:opacity-disabled px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed"
         :disabled="hasPartialDraft"
         @click="onConfirm"
       >

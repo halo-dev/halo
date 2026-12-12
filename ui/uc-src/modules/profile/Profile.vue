@@ -134,9 +134,7 @@ const activeTab = useRouteQuery<string>("tab", tabs.value[0].id, {
   <VPageShell bleed>
     <template #header>
       <header class="bg-surface">
-        <div
-          class="px-[var(--ui-page-padding-inline)] py-[var(--ui-page-padding-block)]"
-        >
+        <div class="px-page-inline py-page-block">
           <div class="flex items-center justify-between gap-4">
             <div class="flex min-w-0 flex-row items-center gap-5">
               <div class="group relative h-20 w-20 shrink-0">
@@ -175,9 +173,7 @@ const activeTab = useRouteQuery<string>("tab", tabs.value[0].id, {
     </template>
 
     <section>
-      <div
-        class="px-[var(--ui-page-padding-inline)] py-[var(--ui-page-padding-block)]"
-      >
+      <div class="px-page-inline py-page-block">
         <VTabbar
           v-model:active-id="activeTab"
           :items="tabbarItems"

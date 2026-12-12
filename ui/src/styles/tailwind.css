@@ -31,7 +31,7 @@
 
 @layer base {
   input[type="checkbox"] {
-    @apply border-border-strong bg-surface text-primary disabled:border-border rounded-sm checked:border-transparent disabled:cursor-not-allowed disabled:opacity-50 disabled:checked:border-none;
+    @apply border-border-strong bg-surface text-primary disabled:border-border disabled:opacity-disabled rounded-sm checked:border-transparent disabled:cursor-not-allowed disabled:checked:border-none;
 
     &:checked,
     &:indeterminate {
@@ -46,7 +46,7 @@
   }
 
   input[type="radio"] {
-    @apply border-border-strong bg-surface text-primary disabled:border-border disabled:cursor-not-allowed disabled:opacity-50;
+    @apply border-border-strong bg-surface text-primary disabled:border-border disabled:opacity-disabled disabled:cursor-not-allowed;
 
     &:checked {
       background-color: currentColor;

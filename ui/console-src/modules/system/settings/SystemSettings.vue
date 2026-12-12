@@ -128,7 +128,7 @@ watch(
     <div class="flex max-w-5xl gap-8">
       <aside class="hidden w-52 flex-none lg:block!">
         <SettingsNav
-          class="sticky top-[var(--ui-page-padding-block)]"
+          class="top-page-block sticky"
           :sections="sections"
           :active-id="activeId"
           :dirty-ids="dirtySections"
@@ -140,7 +140,7 @@ watch(
       <div class="min-w-0 flex-1">
         <div
           ref="band"
-          class="bg-background sticky top-0 z-[5] -mx-2 -mt-[var(--ui-page-padding-block)] px-2 pt-[var(--ui-page-padding-block)] pb-3"
+          class="bg-background -mt-page-block pt-page-block sticky top-0 z-[5] -mx-2 px-2 pb-3"
         >
           <SettingsSearch v-model="keyword" />
           <SettingsNav

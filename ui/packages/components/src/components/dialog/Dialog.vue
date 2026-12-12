@@ -381,7 +381,7 @@ defineExpose({
 }
 
 .dialog-close {
-  @apply focus-visible:ring-ring text-foreground-muted hover:bg-surface-hover hover:text-foreground -mt-1 -mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50;
+  @apply focus-visible:ring-ring text-foreground-muted hover:bg-surface-hover hover:text-foreground disabled:opacity-disabled -mt-1 -mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed;
 }
 
 .dialog-footer {
