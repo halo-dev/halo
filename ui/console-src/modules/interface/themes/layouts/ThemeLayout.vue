@@ -279,37 +279,42 @@ watch(
         </template>
       </VEmpty>
 
-      <div v-else>
-        <VCard flush overflow="visible">
-          <template #header>
-            <VTabbar
-              :active-id="activeTab"
-              :items="tabs.map((item) => ({ id: item.id, label: item.label }))"
-              flush
-              class="w-full"
-              variant="outline"
-              @change="handleTabChange"
-            ></VTabbar>
-          </template>
-          <div class="rounded-b-base bg-surface">
-            <VEmpty
-              v-if="settingError && !setting"
-              :title="$t('core.common.status.loading_error')"
-            >
-              <template #actions>
-                <VButton @click="refetchSetting()">{{
-                  $t("core.common.buttons.retry")
-                }}</VButton>
-              </template>
-            </VEmpty>
-            <VLoading v-if="route.name === 'ThemeSetting' && settingLoading" />
-            <RouterView
-              v-if="
-                route.name !== 'ThemeSetting' ||
-                (!settingLoading && !(settingError && !setting))
-              "
-              v-slot="{ Component }"
-            >
+      <div v-else class="flex flex-col gap-3">
+        <VTabbar
+          :active-id="activeTab"
+          :items="tabs.map((item) => ({ id: item.id, label: item.label }))"
+          class="w-full"
+          variant="outline"
+          @change="handleTabChange"
+        ></VTabbar>
+
+        <VCard v-if="settingError && !setting" flush>
+          <VEmpty :title="$t('core.common.status.loading_error')">
+            <template #actions>
+              <VButton @click="refetchSetting()">{{
+                $t("core.common.buttons.retry")
+              }}</VButton>
+            </template>
+          </VEmpty>
+        </VCard>
+
+        <template v-if="route.name === 'ThemeDetail'">
+          <RouterView v-slot="{ Component }">
+            <template v-if="Component">
+              <Suspense :key="selectedTheme.metadata.name">
+                <component :is="Component"></component>
+                <template #fallback>
+                  <VLoading />
+                </template>
+              </Suspense>
+            </template>
+          </RouterView>
+        </template>
+
+        <VCard v-else-if="!(settingError && !setting)" flush overflow="visible">
+          <div class="rounded-base bg-surface">
+            <VLoading v-if="settingLoading" />
+            <RouterView v-if="!settingLoading" v-slot="{ Component }">
               <template v-if="Component">
                 <Suspense :key="selectedTheme.metadata.name">
                   <component :is="Component"></component>
