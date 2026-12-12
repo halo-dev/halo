@@ -330,7 +330,7 @@
   "core.comment.operations.approve.button": "通過",
   "core.comment.operations.reply_and_approve.button": "回覆並通過",
   "core.comment.operations.cancel_approve.button": "取消通過",
-  "core.comment.filters.status.items.approved": "已審核",
+  "core.comment.filters.status.items.approved": "已通過",
   "core.comment.filters.status.items.pending_review": "待審核",
   "core.comment.filters.owner.label": "留言者",
   "core.comment.filters.sort.items.last_reply_time_desc": "較近回覆",
