@@ -32,7 +32,7 @@
   },
   "scripts": {
     "generate": "node scripts/generate.mjs",
-    "build": "node scripts/generate.mjs --check && node --check src/unocss.mjs && node src/check-sync.mjs"
+    "build": "node scripts/generate.mjs --check && node --check src/unocss.mjs && node src/check-dark-variant.mjs && node src/check-sync.mjs"
   },
   "devDependencies": {
     "js-yaml": "catalog:"

@@ -532,6 +532,7 @@
         "createTableColumnHelper",
         "findNearestSnapIndex",
         "getComponentsLocale",
+        "getContrastRatio",
         "isHorizontalPlacement",
         "normalizeSnapPoints",
         "resolveComponentsLocale",

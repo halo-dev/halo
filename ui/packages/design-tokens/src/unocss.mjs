@@ -16,47 +16,6 @@ const stateColor = (name, strongPercent = 60) => ({
   active: mix(name, 82, mixColor),
 });
 
-const legacyState = (name) => ({
-  50: mix(name, 12, "transparent"),
-  100: mix(name, 12, "transparent"),
-  200: mix(name, 30, "transparent"),
-  300: mix(name, 45, "transparent"),
-  400: mix(name, 65, "transparent"),
-  500: color(name),
-  600: mix(name, 88, foreground),
-  700: mix(name, 60, foreground),
-  800: mix(name, 50, foreground),
-  900: mix(name, 42, foreground),
-  950: mix(name, 36, foreground),
-});
-
-const legacyGray = {
-  50: color("surface-subtle"),
-  100: color("surface-muted"),
-  200: color("border"),
-  300: color("border-strong"),
-  400: color("foreground-subtle"),
-  500: color("foreground-muted"),
-  600: mix("foreground-muted", 50, color("foreground-secondary")),
-  700: color("foreground-secondary"),
-  800: `color-mix(in oklab, ${foreground} 88%, ${color("foreground-secondary")})`,
-  900: foreground,
-  950: foreground,
-};
-
-const legacyLink = {
-  50: mix("primary", 12, "transparent"),
-  100: mix("primary", 12, "transparent"),
-  200: mix("primary", 30, "transparent"),
-  300: mix("primary", 45, "transparent"),
-  400: mix("primary", 65, "transparent"),
-  500: color("primary"),
-  600: mix("primary", 52, foreground),
-  700: mix("primary", 40, foreground),
-  800: mix("primary", 36, foreground),
-  900: mix("primary", 32, foreground),
-};
-
 const sizeScale = {
   "control-xs": "var(--ui-control-height-xs)",
   "control-sm": "var(--ui-control-height-sm)",
@@ -73,6 +32,11 @@ const sizeScale = {
   "control-icon-md": "var(--ui-control-icon-size-md)",
   "control-icon-lg": "var(--ui-control-icon-size-lg)",
   "control-icon-xl": "var(--ui-control-icon-size-xl)",
+  "control-gap-xs": "var(--ui-control-gap-xs)",
+  "control-gap-sm": "var(--ui-control-gap-sm)",
+  "control-gap-md": "var(--ui-control-gap-md)",
+  "control-gap-lg": "var(--ui-control-gap-lg)",
+  "control-gap-xl": "var(--ui-control-gap-xl)",
   "tag-xs": "var(--ui-tag-height-xs)",
   "tag-sm": "var(--ui-tag-height-sm)",
   "tag-md": "var(--ui-tag-height-md)",
@@ -88,6 +52,13 @@ const sizeScale = {
   "tag-icon-md": "var(--ui-tag-icon-size-md)",
   "tag-icon-lg": "var(--ui-tag-icon-size-lg)",
   "tag-icon-xl": "var(--ui-tag-icon-size-xl)",
+  "tag-gap-xs": "var(--ui-tag-gap-xs)",
+  "tag-gap-sm": "var(--ui-tag-gap-sm)",
+  "tag-gap-md": "var(--ui-tag-gap-md)",
+  "tag-gap-lg": "var(--ui-tag-gap-lg)",
+  "tag-gap-xl": "var(--ui-tag-gap-xl)",
+  "page-inline": "var(--ui-page-padding-inline)",
+  "page-block": "var(--ui-page-padding-block)",
 };
 
 const createWind4Preflight = (theme) => {
@@ -210,19 +181,9 @@ export default function presetHaloDesignTokens({ preset = "wind3" } = {}) {
           hover: mix("primary", 40, foreground),
           soft: mix("primary", 12, "transparent"),
         },
-        gray: legacyGray,
-        green: legacyState("success"),
-        red: legacyState("danger"),
-        orange: legacyState("warning"),
-        yellow: legacyState("warning"),
-        sky: legacyState("info"),
-        blue: legacyLink,
-        teal: {
-          50: mix("primary", 12, "transparent"),
-          500: color("primary"),
-          600: mix("primary", 52, foreground),
-          700: mix("primary", 40, foreground),
-        },
+      },
+      opacity: {
+        disabled: "var(--ui-opacity-disabled)",
       },
       borderRadius: {
         xs: "var(--ui-radius-xs)",

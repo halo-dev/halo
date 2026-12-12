@@ -36,7 +36,7 @@ const theme: Record<string, Record<string, string>> = {
   global: {
     form: "formkit-stack divide-y divide-border",
     outer:
-      "formkit-disabled:opacity-70 formkit-disabled:cursor-not-allowed formkit-disabled:pointer-events-none min-w-0 transition-all",
+      "formkit-disabled:opacity-disabled formkit-disabled:cursor-not-allowed formkit-disabled:pointer-events-none min-w-0 transition-all",
     help: "text-xs mt-1 text-foreground-muted",
     messages:
       "formkit-messages list-none p-0 mt-1.5 mb-0 space-y-1 transition-all",
@@ -132,7 +132,7 @@ const theme: Record<string, Record<string, string>> = {
     controls:
       "flex flex-col items-center justify-center gap-1.5 py-2 bg-surface-muted col-span-1 flex items-center justify-center",
     control:
-      "cursor-pointer text-foreground-muted transition-all hover:text-primary-strong disabled:!cursor-not-allowed disabled:opacity-50 disabled:hover:!text-foreground-muted",
+      "cursor-pointer text-foreground-muted transition-all hover:text-primary-strong disabled:!cursor-not-allowed disabled:opacity-disabled disabled:hover:!text-foreground-muted",
   },
   array: {
     label: textClassification.label,
@@ -160,7 +160,7 @@ const theme: Record<string, Record<string, string>> = {
     content: "formkit-stack flex-1 col-span-9 divide-y divide-border",
     controls: "flex items-center justify-center gap-1 col-span-3",
     control:
-      "cursor-pointer text-foreground-muted transition-all hover:text-primary-strong disabled:!cursor-not-allowed disabled:opacity-50 disabled:hover:!text-foreground-muted",
+      "cursor-pointer text-foreground-muted transition-all hover:text-primary-strong disabled:!cursor-not-allowed disabled:opacity-disabled disabled:hover:!text-foreground-muted",
     up: "flex",
     remove: "flex",
     insert: "flex",

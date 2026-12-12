@@ -215,7 +215,7 @@ export const WithCustomFilter: Story = {
             <VPopover v-model:open="priorityOpen" placement="bottom-start" :offset="4">
               <button
                 type="button"
-                class="inline-flex h-[var(--ui-control-height-sm)] cursor-pointer select-none items-center gap-1 whitespace-nowrap rounded-base px-1.5 text-xs leading-none transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+                class="inline-flex h-[var(--ui-control-height-sm)] cursor-pointer select-none items-center gap-1 whitespace-nowrap rounded-base px-1.5 text-xs leading-none transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled"
                 :class="
                   priority
                     ? 'bg-primary/8 text-foreground font-medium'
