@@ -339,7 +339,7 @@
   "core.comment.operations.approve.button": "通过",
   "core.comment.operations.reply_and_approve.button": "回复并通过",
   "core.comment.operations.cancel_approve.button": "取消通过",
-  "core.comment.filters.status.items.approved": "已审核",
+  "core.comment.filters.status.items.approved": "已通过",
   "core.comment.filters.status.items.pending_review": "待审核",
   "core.comment.filters.owner.label": "评论者",
   "core.comment.filters.sort.items.last_reply_time_desc": "较近回复",
