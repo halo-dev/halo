@@ -533,7 +533,11 @@ function handleToolbarKeydown(event: KeyboardEvent) {
   }
 
   .action-bar__actions .btn.btn-ghost.btn-danger {
-    background-color: var(--ui-color-danger-soft) !important;
+    background-color: color-mix(
+      in oklab,
+      var(--ui-color-danger) 12%,
+      transparent
+    ) !important;
   }
 
   .action-bar__actions .btn.btn-ghost.btn-danger:hover {

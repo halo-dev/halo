@@ -36,16 +36,16 @@ const resolveTagColor = (tagNames: string[]) => {
     return "var(--ui-color-foreground-muted)";
   }
   if (tagNames.includes("keyword")) {
-    return "var(--ui-color-primary-strong)";
+    return "color-mix(in oklab, var(--ui-color-primary) 52%, var(--ui-color-foreground))";
   }
   if (tagNames.includes("string") || tagNames.includes("deleted")) {
-    return "var(--ui-color-danger-strong)";
+    return "color-mix(in oklab, var(--ui-color-danger) 60%, var(--ui-color-foreground))";
   }
   if (tagNames.includes("literal") || tagNames.includes("inserted")) {
-    return "var(--ui-color-success-strong)";
+    return "color-mix(in oklab, var(--ui-color-success) 60%, var(--ui-color-foreground))";
   }
   if (tagNames.includes("regexp") || tagNames.includes("escape")) {
-    return "var(--ui-color-warning-strong)";
+    return "color-mix(in oklab, var(--ui-color-warning) 60%, var(--ui-color-foreground))";
   }
   if (tagNames.includes("invalid")) {
     return "var(--ui-color-danger)";
@@ -55,15 +55,15 @@ const resolveTagColor = (tagNames: string[]) => {
     tagNames.includes("namespace") ||
     tagNames.includes("className")
   ) {
-    return "var(--ui-color-success-strong)";
+    return "color-mix(in oklab, var(--ui-color-success) 60%, var(--ui-color-foreground))";
   }
   if (
     tagNames.includes("definition(variableName)") ||
     tagNames.includes("local(variableName)")
   ) {
-    return "var(--ui-color-primary-strong)";
+    return "color-mix(in oklab, var(--ui-color-primary) 52%, var(--ui-color-foreground))";
   }
-  return "var(--ui-color-info-strong)";
+  return "color-mix(in oklab, var(--ui-color-info) 60%, var(--ui-color-foreground))";
 };
 
 // Reuse the default highlight tags so the editor does not need an extra
@@ -103,7 +103,8 @@ const createCustomTheme = (height: string) => {
     },
     "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
       {
-        backgroundColor: "var(--ui-color-selection-background)",
+        backgroundColor:
+          "color-mix(in oklab, var(--ui-color-primary) 30%, transparent)",
       },
     ".cm-activeLine": {
       backgroundColor: "var(--ui-color-surface-muted)",
@@ -129,11 +130,13 @@ const createCustomTheme = (height: string) => {
       color: "var(--ui-color-foreground)",
     },
     ".cm-matchingBracket": {
-      backgroundColor: "var(--ui-color-primary-soft)",
+      backgroundColor:
+        "color-mix(in oklab, var(--ui-color-primary) 12%, transparent)",
       outline: "1px solid var(--ui-color-primary)",
     },
     ".cm-nonmatchingBracket": {
-      backgroundColor: "var(--ui-color-danger-soft)",
+      backgroundColor:
+        "color-mix(in oklab, var(--ui-color-danger) 12%, transparent)",
       outline: "1px solid var(--ui-color-danger)",
     },
     ".cm-panels": {
@@ -152,14 +155,17 @@ const createCustomTheme = (height: string) => {
       border: "1px solid var(--ui-color-border)",
     },
     ".cm-searchMatch": {
-      backgroundColor: "var(--ui-color-warning-soft)",
+      backgroundColor:
+        "color-mix(in oklab, var(--ui-color-warning) 12%, transparent)",
       outline: "1px solid var(--ui-color-warning)",
     },
     ".cm-searchMatch.cm-searchMatch-selected": {
-      backgroundColor: "var(--ui-color-warning-strong)",
+      backgroundColor:
+        "color-mix(in oklab, var(--ui-color-warning) 60%, var(--ui-color-foreground))",
     },
     ".cm-selectionMatch": {
-      backgroundColor: "var(--ui-color-warning-soft)",
+      backgroundColor:
+        "color-mix(in oklab, var(--ui-color-warning) 12%, transparent)",
     },
     ".cm-specialChar": {
       color: "var(--ui-color-danger)",

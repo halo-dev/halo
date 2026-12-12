@@ -135,6 +135,8 @@ export default defineConfig(({ command, mode }) => ({
     insertFinalNewline: true,
     ignorePatterns: [
       "packages/api-client/src",
+      "packages/design-tokens/src/derived/generated.css",
+      "packages/design-tokens/src/tailwind/generated.css",
       "packages/design-tokens/src/themes/generated.css",
       "docs",
       "**/dist/**",

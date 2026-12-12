@@ -155,7 +155,7 @@ defineExpose({ focus });
 .table-insert-grid-cell:focus-visible,
 .table-insert-grid-cell-selected {
   border-color: var(--ui-color-primary);
-  background: var(--ui-color-primary-soft);
+  background: color-mix(in oklab, var(--ui-color-primary) 12%, transparent);
 }
 
 .table-insert-grid-cell:focus-visible {
