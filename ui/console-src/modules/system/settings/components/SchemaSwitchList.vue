@@ -53,7 +53,7 @@ async function handleChange(field: SettingSchemaField, value: boolean) {
       <div class="min-w-0 flex-1">
         <label
           :for="`${idPrefix}-${field.name}`"
-          class="text-foreground block text-sm font-medium"
+          class="text-foreground-secondary block text-sm font-normal"
         >
           {{ field.label || field.name }}
         </label>

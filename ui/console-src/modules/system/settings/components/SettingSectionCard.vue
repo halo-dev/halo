@@ -69,7 +69,7 @@ onMounted(updateStuck);
     class="setting-section-card"
   >
     <template #title>
-      <span class="flex min-w-0 items-center gap-2">
+      <span class="flex min-w-0 items-center gap-2 font-semibold">
         <component
           :is="icon"
           class="text-foreground-muted size-4 flex-none"

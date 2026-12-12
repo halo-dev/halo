@@ -92,7 +92,7 @@ const notifiers = computed(() =>
           class="group hover:bg-surface-hover-subtle flex items-center gap-4 px-4 py-3 transition-colors sm:min-h-[46px]"
         >
           <div class="min-w-0 flex-1">
-            <div class="text-foreground truncate text-sm font-medium">
+            <div class="text-foreground-secondary truncate text-sm font-normal">
               {{ notifier.displayName }}
             </div>
             <p
