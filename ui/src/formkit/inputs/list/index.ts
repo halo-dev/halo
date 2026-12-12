@@ -19,7 +19,6 @@ import {
   IconArrowUpCircleLine,
   IconCloseCircle,
 } from "@halo-dev/components";
-import { i18n } from "@/locales";
 import AddButton from "./AddButton.vue";
 import { lists } from "./features/lists";
 import {
@@ -77,7 +76,7 @@ export const list: FormKitTypeDefinition = {
           )
         ),
         suffix(),
-        addButton(`$addLabel || (${i18n.global.t("core.common.buttons.add")})`)
+        addButton()
       )
     ),
     messages(message("$message.value"))
