@@ -240,6 +240,18 @@ sources:
     es: 2944e997ba8d5
   core.role.title:
     es: 1acf90e9d9688f
+  core.setting.sections.attachment.scopes.avatar:
+    es: 1eeacc802f9d96
+  core.setting.sections.basic.title:
+    es: 2944e997ba8d5
+  core.setting.ui_theme.editor.tokens.fields.key:
+    es: 1e98dbded23d41
+  core.setting.ui_theme.editor.tokens.title:
+    es: 12fd3f1ecbfd73
+  core.setting.ui_theme.source.plugin:
+    es: 167ee0b8539b6b
+  core.setting.ui_theme.token_groups.base:
+    es: 19d0b68839e29b
   core.snapshots.status.base:
     es: 19d0b68839e29b
   core.theme.list_modal.not_installed_empty.title:
