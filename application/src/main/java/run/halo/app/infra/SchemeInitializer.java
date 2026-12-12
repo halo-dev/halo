@@ -540,16 +540,8 @@ class SchemeInitializer implements SmartLifecycle {
                             .map(PersonalAccessToken.Spec::getUsername)
                             .orElse(null)));
         });
-        schemeManager.register(RememberMeToken.class, indexSpecs -> {
-            indexSpecs.add(IndexSpecs.<RememberMeToken, String>single("spec.series", String.class)
-                    .indexFunc(token -> Optional.ofNullable(token.getSpec())
-                            .map(RememberMeToken.Spec::getSeries)
-                            .orElse(null)));
-            indexSpecs.add(IndexSpecs.<RememberMeToken, String>single("spec.username", String.class)
-                    .indexFunc(token -> Optional.ofNullable(token.getSpec())
-                            .map(RememberMeToken.Spec::getUsername)
-                            .orElse(null)));
-        });
+        // Backed by RememberMeTokenStorage (dedicated SQL table, no in-memory indices).
+        schemeManager.register(RememberMeToken.class);
         schemeManager.register(Device.class, indexSpecs -> {
             indexSpecs.add(IndexSpecs.<Device, String>single("spec.principalName", String.class)
                     .indexFunc(device -> Optional.ofNullable(device.getSpec())

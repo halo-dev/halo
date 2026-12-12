@@ -11,6 +11,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import run.halo.app.extension.*;
 import run.halo.app.extension.index.*;
+import run.halo.app.extension.storage.ExtensionStorage;
+import run.halo.app.extension.storage.ExtensionStorageRegistry;
 import run.halo.app.extension.store.*;
 
 class DefaultIndicesInitializerTest {
@@ -89,6 +91,22 @@ class DefaultIndicesInitializerTest {
         doNothing().when(snapshots).initialize(eq(scheme), any());
         initializer.initialize(scheme);
         assertThat(engine.retrieveAll(FakePost.class, null, null)).isEmpty();
+    }
+
+    @Test
+    void shouldSkipInitializationForRelationalStorage() {
+        @SuppressWarnings("unchecked")
+        ExtensionStorage<FakePost> relationalStorage = mock(ExtensionStorage.class);
+        when(relationalStorage.extensionType()).thenReturn(FakePost.class);
+        when(relationalStorage.usesInMemoryIndex()).thenReturn(false);
+
+        var registry = new ExtensionStorageRegistry(List.of(relationalStorage));
+        var relationalInitializer = new DefaultIndicesInitializer(engine, store, converter, snapshots, registry);
+        engine.getIndicesManager().remove(FakePost.class);
+
+        relationalInitializer.initialize(scheme);
+
+        verifyNoInteractions(store, converter, snapshots);
     }
 
     @GVK(group = "", version = "v1alpha1", kind = "FakePost", plural = "fakeposts", singular = "fakepost")

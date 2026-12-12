@@ -1,5 +1,6 @@
 package run.halo.app.infra.config;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -10,6 +11,7 @@ import run.halo.app.extension.controller.DefaultControllerManager;
 import run.halo.app.extension.index.IndexEngine;
 import run.halo.app.extension.index.IndexSnapshotManager;
 import run.halo.app.extension.index.IndexSnapshotWriteBarrier;
+import run.halo.app.extension.storage.ExtensionStorageRegistry;
 import run.halo.app.extension.store.ExtensionStoreRepository;
 import run.halo.app.infra.properties.HaloProperties;
 
@@ -28,7 +30,14 @@ public class ExtensionConfiguration {
             ExtensionStoreRepository repository,
             IndexSnapshotWriteBarrier writes,
             IndexEngine engine,
-            ObjectProvider<SchemeManager> schemes) {
-        return new IndexSnapshotManager(haloProperties.getWorkDir(), repository, writes, engine, schemes);
+            ObjectProvider<SchemeManager> schemes,
+            @Nullable ExtensionStorageRegistry storageRegistry) {
+        return new IndexSnapshotManager(
+                haloProperties.getWorkDir(),
+                repository,
+                writes,
+                engine,
+                schemes,
+                storageRegistry == null ? ExtensionStorageRegistry.empty() : storageRegistry);
     }
 }

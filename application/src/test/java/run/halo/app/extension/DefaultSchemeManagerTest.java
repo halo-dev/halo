@@ -17,6 +17,8 @@ import run.halo.app.extension.event.SchemeRemovedEvent;
 import run.halo.app.extension.exception.SchemeNotFoundException;
 import run.halo.app.extension.index.IndexEngine;
 import run.halo.app.extension.index.IndicesManager;
+import run.halo.app.extension.storage.ExtensionStorage;
+import run.halo.app.extension.storage.ExtensionStorageRegistry;
 
 @ExtendWith(MockitoExtension.class)
 class DefaultSchemeManagerTest {
@@ -184,6 +186,25 @@ class DefaultSchemeManagerTest {
         assertArrayEquals(new Throwable[] {cleanupFailure}, failure.getSuppressed());
         assertTrue(schemeManager.schemes().isEmpty());
         verify(indicesManager).remove(FakeExtension.class);
+    }
+
+    @Test
+    void shouldSkipInMemoryIndicesForRelationalStorage() {
+        @SuppressWarnings("unchecked")
+        ExtensionStorage<FakeExtension> relationalStorage = org.mockito.Mockito.mock(ExtensionStorage.class);
+        org.mockito.Mockito.when(relationalStorage.extensionType()).thenReturn(FakeExtension.class);
+        org.mockito.Mockito.when(relationalStorage.usesInMemoryIndex()).thenReturn(false);
+
+        var registry = new ExtensionStorageRegistry(java.util.List.of(relationalStorage));
+        var manager = new DefaultSchemeManager(indexEngine, eventPublisher, snapshotProvider, registry);
+
+        manager.register(FakeExtension.class);
+        var scheme = manager.get(FakeExtension.class);
+        manager.unregister(scheme);
+
+        verify(eventPublisher).publishEvent(isA(SchemeAddedEvent.class));
+        verify(eventPublisher).publishEvent(isA(SchemeRemovedEvent.class));
+        org.mockito.Mockito.verifyNoInteractions(indicesManager, snapshots);
     }
 
     @GVK(group = "fake.halo.run", version = "v1alpha1", kind = "Foo", plural = "foos", singular = "foo")

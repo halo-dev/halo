@@ -3,6 +3,8 @@ package run.halo.app.extension.indexer;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -16,6 +18,7 @@ import run.halo.app.extension.event.SchemeAddedEvent;
 import run.halo.app.extension.index.IndexEngine;
 import run.halo.app.extension.index.IndexSnapshotManager;
 import run.halo.app.extension.index.IndicesInitializer;
+import run.halo.app.extension.storage.ExtensionStorageRegistry;
 import run.halo.app.extension.store.ExtensionStore;
 import run.halo.app.extension.store.ExtensionStoreClient;
 
@@ -33,15 +36,28 @@ class DefaultIndicesInitializer implements IndicesInitializer {
 
     private final IndexSnapshotManager snapshotManager;
 
+    private final ExtensionStorageRegistry storageRegistry;
+
     DefaultIndicesInitializer(
             IndexEngine indexEngine,
             ExtensionStoreClient client,
             ExtensionConverter extensionConverter,
             IndexSnapshotManager snapshotManager) {
+        this(indexEngine, client, extensionConverter, snapshotManager, ExtensionStorageRegistry.empty());
+    }
+
+    @Autowired
+    DefaultIndicesInitializer(
+            IndexEngine indexEngine,
+            ExtensionStoreClient client,
+            ExtensionConverter extensionConverter,
+            IndexSnapshotManager snapshotManager,
+            @Nullable ExtensionStorageRegistry storageRegistry) {
         this.indexEngine = indexEngine;
         this.client = client;
         this.extensionConverter = extensionConverter;
         this.snapshotManager = snapshotManager;
+        this.storageRegistry = storageRegistry == null ? ExtensionStorageRegistry.empty() : storageRegistry;
     }
 
     /**
@@ -58,6 +74,12 @@ class DefaultIndicesInitializer implements IndicesInitializer {
 
     @Override
     public void initialize(Scheme scheme) {
+        if (!storageRegistry.usesInMemoryIndex(scheme.type())) {
+            log.debug(
+                    "Skipping in-memory index initialization for SQL-backed type: {}",
+                    scheme.type().getName());
+            return;
+        }
         doInitialize(scheme);
     }
 

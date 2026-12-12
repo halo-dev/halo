@@ -5,6 +5,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.function.Predicate;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.ReactiveTransactionManager;
@@ -21,6 +23,7 @@ import run.halo.app.extension.controller.*;
 import run.halo.app.extension.event.SchemeAddedEvent;
 import run.halo.app.extension.index.IndexEngine;
 import run.halo.app.extension.index.IndexSnapshotWriteBarrier;
+import run.halo.app.extension.storage.ExtensionStorageRegistry;
 import run.halo.app.extension.store.ReactiveExtensionStoreClient;
 
 @Slf4j
@@ -43,6 +46,8 @@ class GcReconciler implements Reconciler<GcRequest> {
 
     private final ReactiveTransactionManager transactionManager;
 
+    private final ExtensionStorageRegistry storageRegistry;
+
     private Scheduler scheduler;
 
     GcReconciler(
@@ -52,11 +57,31 @@ class GcReconciler implements Reconciler<GcRequest> {
             SchemeManager schemeManager,
             IndexEngine indexEngine,
             ReactiveTransactionManager transactionManager) {
+        this(
+                client,
+                storeClient,
+                converter,
+                schemeManager,
+                indexEngine,
+                transactionManager,
+                ExtensionStorageRegistry.empty());
+    }
+
+    @Autowired
+    GcReconciler(
+            ExtensionClient client,
+            ReactiveExtensionStoreClient storeClient,
+            ExtensionConverter converter,
+            SchemeManager schemeManager,
+            IndexEngine indexEngine,
+            ReactiveTransactionManager transactionManager,
+            @Nullable ExtensionStorageRegistry storageRegistry) {
         this.client = client;
         this.storeClient = storeClient;
         this.converter = converter;
         this.indexEngine = indexEngine;
         this.transactionManager = transactionManager;
+        this.storageRegistry = storageRegistry == null ? ExtensionStorageRegistry.empty() : storageRegistry;
         this.queue = new DefaultQueue<>(Instant::now, Duration.ofMillis(500));
         this.synchronizer = new GcSynchronizer(client, queue, schemeManager);
         this.schemeManager = schemeManager;
@@ -73,7 +98,21 @@ class GcReconciler implements Reconciler<GcRequest> {
         return null;
     }
 
+    @SuppressWarnings("unchecked")
     private <E extends Extension> Mono<Void> doDelete(E extension) {
+        var relationalStorage = storageRegistry.find((Class<E>) extension.getClass());
+        if (relationalStorage.isPresent()) {
+            return relationalStorage
+                    .get()
+                    .hardDelete(
+                            extension.getMetadata().getName(),
+                            extension.getMetadata().getVersion())
+                    .doOnSuccess(ignored -> log.info(
+                            "Extension {}/{} was deleted",
+                            extension.groupVersionKind(),
+                            extension.getMetadata().getName()));
+        }
+
         var extensionStore = converter.convertTo(extension);
         var tx = TransactionalOperator.create(transactionManager);
 
