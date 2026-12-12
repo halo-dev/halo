@@ -75,7 +75,7 @@ const entries = computed(() =>
     <template v-for="entry in entries" :key="entry.key">
       <div
         v-if="entry.kind === 'group'"
-        class="bg-surface-subtle text-foreground-muted px-4 py-1.5 text-xs font-medium"
+        class="bg-surface-subtle text-foreground-muted px-4 py-1.5 text-xs font-semibold"
       >
         {{ entry.label }}
       </div>
