@@ -1,6 +1,11 @@
 <!doctype html>
 <html>
   <head>
+    <!-- Must stay the first stylesheet in the document: it fixes the cascade
+         layer order so plugin layers can never register ahead of the host. -->
+    <style id="halo-css-layers">
+      @layer properties, theme, base, halo-plugins, components, utilities;
+    </style>
     <meta charset="UTF-8" />
     <meta content="IE=edge" http-equiv="X-UA-Compatible" />
     <meta content="webkit" name="renderer" />
