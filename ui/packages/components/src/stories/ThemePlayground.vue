@@ -654,7 +654,7 @@ watch([mode, themeStyle], applyRootTheme);
                 :class="
                   isPresetActive(preset)
                     ? 'border-ring bg-surface-muted'
-                    : 'border-border hover:bg-surface-hover-subtle'
+                    : 'border-border hover:bg-surface-hover'
                 "
                 type="button"
                 @click="applyPreset(preset)"
@@ -674,7 +674,7 @@ watch([mode, themeStyle], applyRootTheme);
               <label
                 v-for="field in colorFields"
                 :key="field.key"
-                class="hover:bg-surface-hover-subtle flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
+                class="hover:bg-surface-hover flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
               >
                 <span class="text-foreground-secondary flex-1">
                   {{ field.label }}
@@ -706,7 +706,7 @@ watch([mode, themeStyle], applyRootTheme);
               <label
                 v-for="field in foregroundFields"
                 :key="field.key"
-                class="hover:bg-surface-hover-subtle flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
+                class="hover:bg-surface-hover flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
               >
                 <span class="text-foreground-secondary flex-1">
                   {{ field.label }}上的文字
@@ -1506,7 +1506,7 @@ watch([mode, themeStyle], applyRootTheme);
                 悬停表面
               </div>
               <div
-                class="rounded-base border-border bg-surface-hover-strong text-foreground-secondary border p-3 text-sm"
+                class="rounded-base border-border bg-surface-fill text-foreground-secondary border p-3 text-sm"
               >
                 悬停强化
               </div>

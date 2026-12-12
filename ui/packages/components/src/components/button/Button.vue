@@ -557,8 +557,8 @@ function handleClick(event: MouseEvent) {
 
 .btn-soft.btn-neutral,
 .btn-soft.btn-secondary {
-  --btn-hover-bg: var(--ui-color-surface-hover-strong);
-  --btn-active-bg: var(--ui-color-surface-pressed-strong);
+  --btn-hover-bg: var(--ui-color-surface-hover);
+  --btn-active-bg: var(--ui-color-surface-pressed);
 }
 
 .btn-ghost {

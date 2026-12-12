@@ -239,7 +239,7 @@ onUnmounted(() => {
             <div
               v-for="shortcut in group.shortcuts"
               :key="shortcut.id"
-              class="border-border hover:bg-surface-hover-subtle grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-1 py-2.5 transition-colors"
+              class="border-border hover:bg-surface-hover grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-1 py-2.5 transition-colors"
             >
               <div class="min-w-0">
                 <div class="text-foreground text-sm">

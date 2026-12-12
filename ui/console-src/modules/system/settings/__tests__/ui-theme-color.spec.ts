@@ -18,8 +18,12 @@ describe("ui-theme-color", () => {
     expect(resolveColorToHex("", {})).toBe("#000000");
   });
 
-  it("converts oklch colors to an eight-digit hex value", () => {
-    expect(cssColorToHex("oklch(0.7 0.1 160)")).toBe("#62b289ff");
+  it("converts opaque oklch colors to a six-digit hex value", () => {
+    expect(cssColorToHex("oklch(0.7 0.1 160)")).toBe("#62b289");
+  });
+
+  it("keeps the alpha channel for translucent oklch colors", () => {
+    expect(cssColorToHex("oklch(0.7 0.1 160 / 0.5)")).toBe("#62b28980");
   });
 
   it("returns undefined for an invalid color", () => {

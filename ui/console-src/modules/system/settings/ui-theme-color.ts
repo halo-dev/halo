@@ -26,7 +26,12 @@ export function cssColorToHex(value: string) {
     const [red, green, blue] = color.coords;
     const alpha = Number(color.alpha);
 
-    return `#${[red, green, blue, alpha]
+    const channels =
+      Number.isFinite(alpha) && alpha < 1
+        ? [red, green, blue, alpha]
+        : [red, green, blue];
+
+    return `#${channels
       .map((channel) => {
         if (!Number.isFinite(channel)) {
           return "00";
@@ -43,13 +48,14 @@ export function cssColorToHex(value: string) {
 
 export function resolveColorToHex(
   value: string,
-  variables: Record<string, string>
+  variables: Record<string, string>,
+  appearance?: "light" | "dark"
 ) {
   if (!value) {
     return "#000000"; // design-token-allow
   }
 
-  const cacheKey = `${value}|${Object.entries(variables)
+  const cacheKey = `${appearance ?? "none"}|${value}|${Object.entries(variables)
     .map(([name, variable]) => `${name}:${variable}`)
     .join(";")}`;
   const cached = colorHexCache.get(cacheKey);
@@ -70,6 +76,11 @@ export function resolveColorToHex(
   }
   for (const [name, variable] of Object.entries(variables)) {
     colorProbe.style.setProperty(name, variable);
+  }
+  if (appearance) {
+    colorProbe.dataset.theme = appearance;
+  } else {
+    delete colorProbe.dataset.theme;
   }
   colorProbe.style.backgroundColor = value;
   const resolved = getComputedStyle(colorProbe).backgroundColor;

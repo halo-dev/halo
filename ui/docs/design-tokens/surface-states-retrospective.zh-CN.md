@@ -2,6 +2,8 @@
 
 > 范围：`@halo-dev/design-tokens` 的 surface 状态族，以及 Console、User Center、编辑器中的落地。
 > 时间：2026-12。对应改动为当前工作区的未提交变更。
+>
+> 2.28 发布前最终调整：本文记录的 6 档静态状态色已收敛为 `surface-hover` / `surface-selected` / `surface-pressed` 三个 alpha 派生层（`--ui-color-mix` 的 8% / 10% / 12%）。下文保留为当时的决策记录，最终规范以 README 为准。
 
 ## 1. 结论
 
@@ -175,5 +177,5 @@ pnpm -C ui exec eslint <changed vue/ts files>
 ## 8. 最终建议
 
 - **这次改动可以合**：它解决的是「组件作者该用哪个 token」的问题，视觉上绝大多数保持原样，回归风险低。
-- **2.28 前已经完成命名收口**：`surface-pressed` / `surface-fill` 直接采用，不留 alias；`surface-hover-subtle/strong` 暂保留为强度修饰，等真正引入 per-layer 矩阵时再考虑改名。
+- **2.28 前已经完成命名收口**：最终只保留 `surface-hover` / `surface-selected` / `surface-pressed` / `surface-fill` 四个交互相关名字；`surface-hover-subtle/strong` 与 `surface-pressed-strong` 已在发布前删除，不留 alias。
 - **如果只做一件后续**：修 Switch 对比度。状态 token 的基础守卫已经加进 `check-sync`，后者是当前最明确的 WCAG 缺口。

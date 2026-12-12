@@ -390,12 +390,12 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
         >
           <template #default="{ node }">
             <div
-              class="group hover:bg-surface-hover-subtle relative flex w-full items-center justify-between px-4 py-3"
+              class="group hover:bg-surface-hover relative flex w-full items-center justify-between px-4 py-3"
             >
               <div class="min-w-0 flex-1 shrink">
                 <div
                   v-permission="['system:menus:manage']"
-                  class="drag-element bg-surface-muted hover:bg-surface-hover-strong absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center transition-all group-hover:flex! [@media(hover:none)]:flex!"
+                  class="drag-element bg-surface-muted hover:bg-surface-hover absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center transition-all group-hover:flex! [@media(hover:none)]:flex!"
                 >
                   <IconList class="h-3.5 w-3.5" />
                 </div>

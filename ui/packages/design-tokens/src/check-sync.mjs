@@ -127,7 +127,7 @@ for (const preset of themePresetNames) {
       }
     }
 
-    themePresetBlocks.push({ label, block, ascending: theme === "dark" });
+    themePresetBlocks.push({ label, block });
   }
 }
 
@@ -145,77 +145,32 @@ for (const [name, value] of tailwind) {
   }
 }
 
-const neutralStateRamp = [
-  "surface-subtle",
-  "surface-muted",
-  "surface-selected",
-  "surface-pressed",
-  "surface-pressed-strong",
+const surfaceStates = [
+  ["--ui-color-surface-hover", "8"],
+  ["--ui-color-surface-selected", "10"],
+  ["--ui-color-surface-pressed", "12"],
 ];
 
-const lightnessOf = (block, token) => {
+for (const [token, percent] of surfaceStates) {
   const declaration = new RegExp(
-    `--ui-color-${token}\\s*:\\s*oklch\\(\\s*([\\d.]+)`
-  ).exec(block);
+    `${token}\\s*:\\s*color-mix\\(\\s*in oklab,\\s*` +
+      `var\\(--ui-color-mix\\)\\s*${percent}%,\\s*transparent\\s*\\)`
+  );
 
-  return declaration ? Number(declaration[1]) : undefined;
-};
-
-const themeBlocks = [
-  { label: "light", block: lightBlock, ascending: false },
-  { label: "dark", block: darkBlock, ascending: true },
-  ...themePresetBlocks,
-];
-
-for (const { label, block, ascending } of themeBlocks) {
-  const steps = neutralStateRamp.map((token) => lightnessOf(block, token));
-
-  if (steps.some((step) => step === undefined)) {
-    problems.push(`missing neutral state ramp in ${label}`);
-    continue;
+  if (!declaration.test(derivedCss)) {
+    problems.push(
+      `${token} must be derived from --ui-color-mix at ${percent}% in derived/generated.css`
+    );
   }
 
-  for (let index = 1; index < steps.length; index += 1) {
-    const ordered = ascending
-      ? steps[index] > steps[index - 1]
-      : steps[index] < steps[index - 1];
-
-    if (!ordered) {
-      problems.push(
-        `neutral state ramp is out of order in ${label}: ` +
-          `${neutralStateRamp[index - 1]} (${steps[index - 1]}) -> ` +
-          `${neutralStateRamp[index]} (${steps[index]})`
-      );
-    }
-  }
-}
-
-const hoverRamp = [
-  "surface-hover-subtle",
-  "surface-hover",
-  "surface-hover-strong",
-];
-
-for (const { label, block, ascending } of themeBlocks) {
-  const steps = hoverRamp.map((token) => lightnessOf(block, token));
-
-  if (steps.some((step) => step === undefined)) {
-    problems.push(`missing hover ramp in ${label}`);
-    continue;
-  }
-
-  for (let index = 1; index < steps.length; index += 1) {
-    const ordered = ascending
-      ? steps[index] > steps[index - 1]
-      : steps[index] < steps[index - 1];
-
-    if (!ordered) {
-      problems.push(
-        `hover ramp is out of order in ${label}: ` +
-          `${hoverRamp[index - 1]} (${steps[index - 1]}) -> ` +
-          `${hoverRamp[index]} (${steps[index]})`
-      );
-    }
+  if (
+    lightBlock.includes(`${token}:`) ||
+    darkBlock.includes(`${token}:`) ||
+    themePresetBlocks.some(({ block }) => block.includes(`${token}:`))
+  ) {
+    problems.push(
+      `${token} must not be declared by a UITheme; it is derived from --ui-color-mix`
+    );
   }
 }
 
@@ -280,8 +235,14 @@ const banned = [
       "use surface-hover/selected/pressed for interaction states instead of a static surface token",
   },
   {
-    pattern: /\bactive:bg-surface-(?:hover|hover-subtle|hover-strong)\b/,
+    pattern: /\bactive:bg-surface-hover\b/,
     message: "use surface-pressed for pressed states instead of a hover token",
+  },
+  {
+    pattern:
+      /\b(?:bg|hover:bg|active:bg|group-hover:bg|focus-visible:bg)-surface-(?:hover-subtle|hover-strong|pressed-strong)\b/,
+    message:
+      "surface interaction states are alpha-derived; use surface-hover, surface-selected, or surface-pressed",
   },
   {
     pattern: /\b(?:hover|group-hover|active):bg-border\b/,

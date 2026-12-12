@@ -30,13 +30,10 @@ export const colors = {
     DEFAULT: color("surface"),
     subtle: color("surface-subtle"),
     muted: color("surface-muted"),
-    "hover-subtle": color("surface-hover-subtle"),
     hover: color("surface-hover"),
-    "hover-strong": color("surface-hover-strong"),
     fill: color("surface-fill"),
     selected: color("surface-selected"),
     pressed: color("surface-pressed"),
-    "pressed-strong": color("surface-pressed-strong"),
     elevated: color("surface-elevated"),
   },
   overlay: color("overlay"),
@@ -76,6 +73,18 @@ export const colors = {
 };
 
 export const derivedColors = [
+  {
+    token: "--ui-color-surface-hover",
+    value: mix("mix", 8, "transparent"),
+  },
+  {
+    token: "--ui-color-surface-selected",
+    value: mix("mix", 10, "transparent"),
+  },
+  {
+    token: "--ui-color-surface-pressed",
+    value: mix("mix", 12, "transparent"),
+  },
   ...Object.entries(stateColors).flatMap(([name, strongPercent]) =>
     Object.entries(state(name, strongPercent)).map(([suffix, value]) => ({
       token: `--ui-color-${name}-${suffix}`,

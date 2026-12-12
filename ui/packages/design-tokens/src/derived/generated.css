@@ -9,6 +9,9 @@
 :root,
 [data-theme="light"],
 [data-theme="dark"] {
+  --ui-color-surface-hover: color-mix(in oklab, var(--ui-color-mix) 8%, transparent);
+  --ui-color-surface-selected: color-mix(in oklab, var(--ui-color-mix) 10%, transparent);
+  --ui-color-surface-pressed: color-mix(in oklab, var(--ui-color-mix) 12%, transparent);
   --ui-color-primary-soft: color-mix(in oklab, var(--ui-color-primary) 12%, transparent);
   --ui-color-primary-strong: color-mix(in oklab, var(--ui-color-primary) 52%, var(--ui-color-foreground));
   --ui-color-primary-hover: color-mix(in oklab, var(--ui-color-primary) 90%, var(--ui-color-mix));
