@@ -16,9 +16,8 @@ export function useAppTitle(baseTitle?: Ref<string>) {
     computed(() => {
       const { title: routeTitle } = route.meta;
       const siteTitle = globalInfo.value?.siteTitle || AppName;
-      return [t(baseTitle?.value || routeTitle || ""), siteTitle]
-        .filter(Boolean)
-        .join(" - ");
+      const title = baseTitle?.value || routeTitle;
+      return [title ? t(title) : "", siteTitle].filter(Boolean).join(" - ");
     })
   );
 }
