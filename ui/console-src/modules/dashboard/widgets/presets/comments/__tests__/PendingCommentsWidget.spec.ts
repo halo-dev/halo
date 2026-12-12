@@ -99,3 +99,27 @@ it("keeps a long pending comment list inside a bounded scroll viewport", async (
   wrapper.unmount();
   queryClient.clear();
 });
+
+it("does not render the scroll area when there are no pending comments", async () => {
+  listComments.mockResolvedValue({ data: { items: [] } });
+
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+
+  const wrapper = mount(PendingCommentsWidget, {
+    global: {
+      plugins: [[VueQueryPlugin, { queryClient }]],
+      mocks: { $t: (key: string) => key },
+    },
+  });
+
+  await flushPromises();
+  await nextTick();
+
+  expect(wrapper.find(".empty-wrapper").exists()).toBe(true);
+  expect(wrapper.find(".v-scroll-area").exists()).toBe(false);
+
+  wrapper.unmount();
+  queryClient.clear();
+});

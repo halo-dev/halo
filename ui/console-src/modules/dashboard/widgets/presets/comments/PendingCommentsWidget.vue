@@ -45,7 +45,7 @@ const { data, isLoading, isFetching, refetch } = useQuery<ListedComment[]>({
         </VButton>
       </template>
     </VEmpty>
-    <VScrollArea class="h-full w-full">
+    <VScrollArea v-else class="h-full w-full">
       <VEntityContainer>
         <CommentItem
           v-for="comment in data"
