@@ -22,7 +22,7 @@ Plugins only need the mapping; the Halo host injects the variables at runtime:
 
 After importing, utilities such as `bg-surface`, `text-foreground`, `border-border`, `bg-primary`, and `rounded-base` are available.
 
-`tailwind.css` provides the `dark:` variant, scoped to `[data-theme="dark"]` and its subtree:
+`tailwind.css` provides the `dark:` variant, scoped to `[data-theme="dark"]` and its subtree, excluding nested `[data-theme="light"]` subtrees so a light preview inside a dark console stays light:
 
 ```html
 <html data-theme="dark">

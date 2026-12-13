@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { Sketch, type Payload } from "@ckpack/vue-color";
 import {
+  getContrastRatio,
   IconAddCircle,
   IconDeleteBin,
   IconRefreshLine,
@@ -8,6 +9,7 @@ import {
   VPopover,
   VTabbar,
 } from "@halo-dev/components";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { UIThemeTokenMode } from "@/utils/ui-theme";
 import type {
@@ -52,6 +54,55 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+
+const contrastPairs = computed(() => {
+  if (props.tokenMode === "shared") {
+    return [];
+  }
+
+  const resolve = (token: string) =>
+    resolveColorToHex(`var(${token})`, props.currentModeVariables);
+
+  return [
+    {
+      id: "primary",
+      label: t("core.setting.ui_theme.editor.tokens.contrast.primary"),
+      background: resolve("--ui-color-primary"),
+      foreground: resolve("--ui-color-primary-foreground"),
+      minimum: 4.5,
+    },
+    {
+      id: "danger",
+      label: t("core.setting.ui_theme.editor.tokens.contrast.danger"),
+      background: resolve("--ui-color-danger"),
+      foreground: resolve("--ui-color-danger-foreground"),
+      minimum: 4.5,
+    },
+    {
+      id: "ring",
+      label: t("core.setting.ui_theme.editor.tokens.contrast.ring"),
+      background: resolve("--ui-color-surface"),
+      foreground: resolve("--ui-color-ring"),
+      minimum: 3,
+    },
+  ].map((pair) => ({
+    ...pair,
+    ratio: getContrastRatio(pair.background, pair.foreground),
+  }));
+});
+
+function contrastLevel(ratio: number | undefined, minimum: number) {
+  if (ratio === undefined) {
+    return "unknown";
+  }
+  if (ratio < minimum) {
+    return "fail";
+  }
+  if (minimum === 4.5 && ratio >= 7) {
+    return "aaa";
+  }
+  return "aa";
+}
 </script>
 
 <template>
@@ -94,6 +145,43 @@ const { t } = useI18n();
     </div>
 
     <div class="border-border rounded-base overflow-hidden border">
+      <div
+        v-if="contrastPairs.length"
+        class="border-border bg-surface-subtle/60 flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2"
+      >
+        <span class="text-foreground-muted text-[10px] font-medium">
+          {{ t("core.setting.ui_theme.editor.tokens.contrast.title") }}
+        </span>
+        <span
+          v-for="pair in contrastPairs"
+          :key="pair.id"
+          class="inline-flex items-center gap-1 text-[10px]"
+        >
+          <span class="text-foreground-subtle">{{ pair.label }}</span>
+          <span class="text-foreground font-mono">
+            {{ pair.ratio === undefined ? "—" : pair.ratio.toFixed(2) }}
+          </span>
+          <span
+            class="rounded-full px-1 py-0.5 font-medium"
+            :class="
+              contrastLevel(pair.ratio, pair.minimum) === 'fail'
+                ? 'bg-danger/10 text-danger'
+                : 'bg-success/10 text-success'
+            "
+          >
+            {{
+              pair.ratio === undefined
+                ? "—"
+                : t(
+                    `core.setting.ui_theme.editor.tokens.contrast.${contrastLevel(
+                      pair.ratio,
+                      pair.minimum
+                    )}`
+                  )
+            }}
+          </span>
+        </span>
+      </div>
       <div
         v-for="group in groups"
         :key="group.id"

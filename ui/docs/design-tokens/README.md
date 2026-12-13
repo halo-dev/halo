@@ -67,7 +67,7 @@ Pure white, pure black, the white surface of `surface` / `surface-elevated`, ove
 | `border-input` | `--ui-color-input` | Interactive borders for inputs, buttons, and similar controls |
 | `ring-ring` | `--ui-color-ring` | Keyboard focus ring |
 
-`border` is only for visual separation and does not carry component identity. Interactive control borders use `border-input`, slightly differentiated from general dividers; keyboard focus is provided by `ring-ring`. `--ui-color-ring` follows `--ui-color-primary` directly, so changing the primary color updates all focus rings; themes that need higher contrast can override it separately.
+`border` is only for visual separation and does not carry component identity. Interactive control borders use `border-input`, slightly differentiated from general dividers; keyboard focus is provided by `ring-ring`. `--ui-color-ring` follows `--ui-color-primary-strong`, so changing the primary color updates all focus rings while keeping the ring at least 3:1 against the surface across the built-in presets; themes that need higher contrast can override it separately.
 
 ### Status colors
 
@@ -95,11 +95,9 @@ Base theme colors are written in OKLCH in the built-in `UITheme` resources; `the
 
 Theme overrides may still use hex, rgb, or other CSS colors; the variables themselves do not restrict the format. Derived colors consistently use `color-mix(in oklab, ...)`; do not change them to `oklch` mixing; OKLab's rectangular-coordinate interpolation is more stable. Overlay and scrim use OKLCH with transparency; shadows still use sRGB composite values because they are not part of the palette.
 
-### Legacy palette
+### Removed compatibility palettes
 
-`gray`, `green`, `red`, `orange`, `yellow`, `sky`, `blue`, and `teal` have been mapped to semantic tokens; these utility classes in existing pages follow the theme. They remain only as a 2.28 compatibility layer; new code must use semantic names; later versions will remove them.
-
-The compatibility layer preserves differences between adjacent steps (e.g. `gray-600` vs `gray-700`, `red-500` vs `red-600`), so hover states in existing pages do not collapse into no change.
+The 2.28 development cycle briefly shipped themed `gray`, `green`, `red`, `orange`, `yellow`, `sky`, `blue`, and `teal` aliases. They were never released: first-party code did not use them, `orange-*` was a literal duplicate of `yellow-*`, and the layer only covered a small part of Tailwind's static palette. They are removed without an opt-in replacement. Utilities such as `bg-gray-100` now fall back to Tailwind's built-in static palette, exactly as they did in 2.27; use semantic utilities (`bg-surface-muted`, `text-foreground-secondary`, `bg-primary-soft`, …) for anything that should follow the theme.
 
 ## Radius, fonts, and shadows
 
@@ -178,6 +176,10 @@ Page layout spacing continues to use Tailwind's default 4px scale (`1 = 4px`, `2
 ```
 
 `tailwind.css` and the UnoCSS preset expose the same size utility names: controls use `h-control-{size}`, `px-control-x-{size}`, and `text-control-{size}`; tags use `h-tag-{size}`, `px-tag-x-{size}`, and `text-tag-{size}`. Font-size utilities include the corresponding line height, so plugins do not need to write `leading-*` separately.
+
+Content gaps and page padding have utilities too: `gap-control-gap-{size}` for controls, `gap-tag-gap-{size}` for tags, and `px-page-inline` / `py-page-block` for page shells. The page utilities follow the responsive token, so a single class works for both compact and regular breakpoints.
+
+Disabled controls use `disabled:opacity-disabled` (`0.5` by default) instead of ad-hoc `opacity-40` to `opacity-70` values, so a theme can tune the whole disabled state through `--ui-opacity-disabled`.
 
 To adjust the overall density, override the variables for the relevant step; if only the height changes, check whether the font size and line height still work together.
 
@@ -309,7 +311,7 @@ Radius steps are computed where `--ui-radius` is declared. Override `--ui-radius
 
 Halo ships both appearances and the `default` / `catppuccin` / `flexoki` / `graphite` themes. Users can switch the appearance and theme from the profile menu in Console and User Center when the administrator allows it. Plugins only need to target `data-theme`; the selected theme reaches them through the host variables.
 
-Nested theme scopes also work; for example, the Storybook playground only sets `data-theme` on the preview container and does not affect the host page.
+Nested theme scopes also work; for example, the Storybook playground only sets `data-theme` on the preview container and does not affect the host page. Token variables follow the nearest scope. The `dark:` variant excludes a nested light subtree, so a light preview inside a dark console does not inherit `dark:` utilities; the opposite direction (a dark preview inside a light console) keeps the token values but does not re-enable `dark:` utilities inside that island.
 
 ## Component conventions
 
@@ -325,7 +327,7 @@ Nested theme scopes also work; for example, the Storybook playground only sets `
 - A selected control keeps its selected fill on hover.
 - Neutral pressed surfaces use `surface-pressed`; use `surface-pressed-strong` when the hover fill is already `surface-hover-strong` or `surface-pressed`.
 - The interaction scale shares values with the static ramp by default to keep existing visuals stable; themes can tune `surface-hover*`, `surface-selected`, and `surface-pressed*` independently when adopting a custom surface palette.
-- Interactive borders use `border-input`; keyboard focus uses `ring-ring` and `ring-offset-surface`; `ring-ring` defaults to `primary`, and themes can override `--ui-color-ring` for higher-contrast adaptation.
+- Interactive borders use `border-input`; keyboard focus uses `ring-ring` and `ring-offset-surface`; `ring-ring` defaults to `primary-strong`, and themes can override `--ui-color-ring` for higher-contrast adaptation.
 - Radius consistently uses `rounded-base` / `rounded-*`; do not hard-code pixel values.
 - Control sizes consistently use the five steps `xs` / `sm` / `md` / `lg` / `xl` and reference `--ui-control-*` variables; tags reference `--ui-tag-*` variables.
 - Component-internal variables are named `--v-*` and only handle component state; they are not a theme API.

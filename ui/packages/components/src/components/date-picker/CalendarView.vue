@@ -88,7 +88,7 @@ function onUpdate(value: DateValue | undefined) {
 }
 
 const navButtonClasses =
-  "inline-flex h-control-sm w-control-sm items-center justify-center rounded-base text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-control-sm w-control-sm items-center justify-center rounded-base text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled";
 const dayClasses =
   "inline-flex h-control-md w-control-md items-center justify-center whitespace-nowrap rounded-md text-sm font-normal text-foreground-secondary transition-colors hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[today]:font-semibold data-[outside-view]:text-foreground-subtle data-[disabled]:pointer-events-none data-[disabled]:text-foreground-subtle data-[unavailable]:text-foreground-subtle data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary";
 </script>

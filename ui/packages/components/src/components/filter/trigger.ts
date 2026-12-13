@@ -18,7 +18,7 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
 
   if (state.variant === "inline") {
     return [
-      "inline-flex h-[var(--ui-control-height-sm)] cursor-pointer select-none items-center gap-1 whitespace-nowrap rounded-base px-1.5 text-xs leading-none transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
+      "inline-flex h-[var(--ui-control-height-sm)] cursor-pointer select-none items-center gap-1 whitespace-nowrap rounded-base px-1.5 text-xs leading-none transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled",
       state.selected
         ? "bg-primary/8 text-foreground font-medium active:bg-primary/16"
         : state.open
@@ -29,7 +29,7 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
 
   if (state.variant === "plain") {
     return [
-      "inline-flex h-[var(--ui-control-height-sm)] cursor-pointer select-none items-center whitespace-nowrap rounded-base px-[var(--ui-control-padding-x-xs)] leading-[var(--ui-control-line-height-md)] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
+      "inline-flex h-[var(--ui-control-height-sm)] cursor-pointer select-none items-center whitespace-nowrap rounded-base px-[var(--ui-control-padding-x-xs)] leading-[var(--ui-control-line-height-md)] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled",
       highlighted ? "text-foreground" : "text-foreground-secondary",
       "active:bg-surface-pressed",
       state.open
@@ -39,7 +39,7 @@ export function getFilterTriggerClasses(state: FilterTriggerState) {
   }
 
   return [
-    "inline-flex h-[var(--ui-control-height-sm)] cursor-pointer select-none items-center whitespace-nowrap rounded-base text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex h-[var(--ui-control-height-sm)] cursor-pointer select-none items-center whitespace-nowrap rounded-base text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled",
     highlighted ? "text-foreground" : "text-foreground-secondary",
     state.selected ? "font-semibold" : "",
     state.variant === "outline"

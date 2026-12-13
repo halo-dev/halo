@@ -98,8 +98,6 @@ export const UI_THEME_TOKEN_LABEL_KEYS = [
   /* @x18n-key */ "core.setting.ui_theme.token_names.ring",
   /* @x18n-key */ "core.setting.ui_theme.token_names.neutral",
   /* @x18n-key */ "core.setting.ui_theme.token_names.neutral_foreground",
-  /* @x18n-key */ "core.setting.ui_theme.token_names.secondary",
-  /* @x18n-key */ "core.setting.ui_theme.token_names.secondary_foreground",
   /* @x18n-key */ "core.setting.ui_theme.token_names.danger",
   /* @x18n-key */ "core.setting.ui_theme.token_names.danger_foreground",
   /* @x18n-key */ "core.setting.ui_theme.token_names.success",
@@ -121,4 +119,5 @@ export const UI_THEME_TOKEN_LABEL_KEYS = [
   /* @x18n-key */ "core.setting.ui_theme.token_names.neutral_hue",
   /* @x18n-key */ "core.setting.ui_theme.token_names.neutral_chroma",
   /* @x18n-key */ "core.setting.ui_theme.token_names.color_mix",
+  /* @x18n-key */ "core.setting.ui_theme.token_names.opacity_disabled",
 ];
