@@ -30,14 +30,17 @@ import run.halo.app.extension.ConfigMap;
 import run.halo.app.extension.DefaultSchemeManager;
 import run.halo.app.extension.ExtensionConverterTestSupport;
 import run.halo.app.extension.Metadata;
+import run.halo.app.extension.index.IndexEngine;
 import run.halo.app.extension.index.IndexEngineTestSupport;
 import run.halo.app.extension.index.IndexSnapshotManager;
 import run.halo.app.extension.index.IndexSnapshotWriteBarrier;
+import run.halo.app.extension.storage.DefaultExtensionRecordStore;
 import run.halo.app.extension.storage.ExtensionStorageRegistry;
 import run.halo.app.extension.storage.SharedTableLabelStorage;
 import run.halo.app.extension.storage.SqlQueryTranslator;
 import run.halo.app.extension.store.ExtensionStore;
 import run.halo.app.extension.store.ExtensionStoreRepository;
+import run.halo.app.extension.store.ReactiveExtensionStoreClient;
 import run.halo.app.infra.BackupRootGetter;
 import run.halo.app.infra.properties.HaloProperties;
 import run.halo.app.migration.Backup;
@@ -83,15 +86,16 @@ class RelationalBackupRestoreIntegrationTest {
         var backupRoot = mock(BackupRootGetter.class);
         when(backupRoot.get()).thenReturn(backupsDir);
 
-        var migrationService = new MigrationServiceImpl(
+        var recordStore = new DefaultExtensionRecordStore(
                 repository,
-                new IndexSnapshotWriteBarrier(),
-                haloProperties,
-                backupRoot,
-                txManager,
                 template,
-                registry,
-                converter);
+                mock(ReactiveExtensionStoreClient.class),
+                converter,
+                mock(IndexEngine.class),
+                txManager,
+                registry);
+        var migrationService = new MigrationServiceImpl(
+                new IndexSnapshotWriteBarrier(), haloProperties, backupRoot, txManager, recordStore);
 
         // Seed 1 legacy ConfigMap in `extensions` + 1 relational RememberMeToken in `remember_me_tokens`
         var configMap = new ConfigMap();

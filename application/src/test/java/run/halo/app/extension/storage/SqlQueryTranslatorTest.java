@@ -19,8 +19,8 @@ import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.extension.index.query.Queries;
 
 /**
- * Unit tests for {@link SqlQueryTranslator} verifying multi-value child table subqueries, computed predicates, label
- * predicates, LIKE escaping, NULLS FIRST sorting, and pagination SQL generation.
+ * Unit tests for {@link SqlQueryTranslator} verifying column predicates, label predicates, LIKE escaping, NULLS FIRST
+ * sorting, and pagination SQL generation.
  */
 class SqlQueryTranslatorTest {
 
@@ -52,11 +52,6 @@ class SqlQueryTranslatorTest {
             public Map<String, FieldMapping> entityFieldMappings() {
                 return RelationalEntityMapping.fieldMappings()
                         .column("roleRef.name", "role_ref_name", String.class, true)
-                        .multiValue("subjects", "role_binding_subjects", "binding_name", "subject_key", String.class)
-                        .computed(
-                                "requireSyncOnStartup",
-                                (alias, condition, bindings) -> "(" + alias + ".observed_version IS NULL OR " + alias
-                                        + ".observed_version < " + alias + ".version)")
                         .build();
             }
 
@@ -73,10 +68,9 @@ class SqlQueryTranslatorTest {
     }
 
     @Test
-    void shouldTranslateMultiValueAndLabelAndComputedConditionsToExistsSubqueries() {
+    void shouldTranslateColumnLabelSortAndPage() {
         var options = ListOptions.builder()
-                .andQuery(Queries.in("subjects", List.of("User/alice", "User/bob")))
-                .andQuery(Queries.equal("requireSyncOnStartup", true))
+                .andQuery(Queries.equal("roleRef.name", "guest"))
                 .labelSelector()
                 .eq("env", "prod")
                 .notExists("hidden")
@@ -88,9 +82,7 @@ class SqlQueryTranslatorTest {
 
         assertThat(query.sql())
                 .contains("FROM role_bindings t WHERE")
-                .contains(
-                        "EXISTS (SELECT 1 FROM role_binding_subjects mv WHERE mv.binding_name = t.name AND mv.subject_key IN (")
-                .contains("(t.observed_version IS NULL OR t.observed_version < t.version)")
+                .contains("t.role_ref_name = ")
                 .contains("EXISTS (SELECT 1 FROM extension_labels l WHERE l.resource_type = ")
                 .contains("AND l.resource_name = t.name AND l.label_key = ")
                 .contains("NOT EXISTS (SELECT 1 FROM extension_labels l WHERE l.resource_type = ")
@@ -99,8 +91,7 @@ class SqlQueryTranslatorTest {
                 .contains("LIMIT ")
                 .contains("OFFSET ");
 
-        assertThat(query.bindings().asMap().values())
-                .contains("User/alice", "User/bob", "env", "prod", "hidden", 10, 10L);
+        assertThat(query.bindings().asMap().values()).contains("guest", "env", "prod", "hidden", 10, 10L);
     }
 
     @Test
@@ -124,5 +115,105 @@ class SqlQueryTranslatorTest {
         var query = translator.buildCount(multiValueMapping, options);
         assertThat(query.sql()).isEqualTo("SELECT COUNT(*) FROM role_bindings t WHERE t.creation_timestamp > :p0");
         assertThat(query.bindings().asMap()).containsEntry("p0", ts);
+    }
+
+    @Test
+    void shouldCompareLowercasedStoredEmailAndTreatNullDisabledAsFalse() {
+        var options = ListOptions.builder()
+                .andQuery(Queries.equal("spec.email", "Alice@Example.com"))
+                .andQuery(Queries.equal("spec.disabled", false))
+                .build();
+
+        var query = translator.buildSelectNames(userMapping(), options, Sort.unsorted(), null, null);
+
+        assertThat(query.sql())
+                .contains("LOWER(t.email) = :p0")
+                .contains("(CASE WHEN t.disabled IS NULL THEN FALSE ELSE t.disabled END) = :p1");
+        assertThat(query.bindings().asMap())
+                .containsEntry("p0", "Alice@Example.com")
+                .containsEntry("p1", false);
+    }
+
+    @Test
+    void shouldKeepNullCheckOnRawColumnAndAvoidDoubleLower() {
+        var nullQuery = translator.buildSelectNames(
+                userMapping(),
+                ListOptions.builder().andQuery(Queries.isNull("spec.email")).build(),
+                Sort.unsorted(),
+                null,
+                null);
+        assertThat(nullQuery.sql()).contains("WHERE t.email IS NULL").doesNotContain("LOWER(t.email) IS NULL");
+
+        var containsQuery = translator.buildSelectNames(
+                userMapping(),
+                ListOptions.builder()
+                        .andQuery(Queries.contains("spec.email", "Alice"))
+                        .build(),
+                Sort.unsorted(),
+                null,
+                null);
+        assertThat(containsQuery.sql())
+                .contains("LOWER(t.email) LIKE :p0 ESCAPE '\\'")
+                .doesNotContain("LOWER(LOWER(");
+    }
+
+    @Test
+    void shouldQueryMultiValueRolesWithExists() {
+        var options = ListOptions.builder()
+                .andQuery(Queries.in("roles", List.of("guest", "author")))
+                .andQuery(Queries.notEqual("roles", "guest"))
+                .build();
+
+        var query = translator.buildSelectNames(userMapping(), options, Sort.by(Sort.Order.asc("roles")), null, null);
+
+        assertThat(query.sql())
+                .contains(
+                        "EXISTS (SELECT 1 FROM user_roles mv WHERE mv.user_name = t.name AND mv.role_name IN (:p0, :p1))")
+                .contains("EXISTS (SELECT 1 FROM user_roles mv WHERE mv.user_name = t.name) AND NOT "
+                        + "EXISTS (SELECT 1 FROM user_roles mv WHERE mv.user_name = t.name AND mv.role_name = :p2)")
+                .contains("(SELECT MIN(mv.role_name) FROM user_roles mv WHERE mv.user_name = t.name)");
+        assertThat(query.bindings().asMap().values()).contains("guest", "author");
+    }
+
+    private RelationalEntityMapping<run.halo.app.core.extension.User> userMapping() {
+        return new RelationalEntityMapping<>() {
+            @Override
+            public Class<run.halo.app.core.extension.User> extensionType() {
+                return run.halo.app.core.extension.User.class;
+            }
+
+            @Override
+            public String tableName() {
+                return "users";
+            }
+
+            @Override
+            public List<ColumnSpec> entityColumns() {
+                return List.of(new ColumnSpec("email", String.class), new ColumnSpec("disabled", Boolean.class));
+            }
+
+            @Override
+            public Map<String, FieldMapping> entityFieldMappings() {
+                return RelationalEntityMapping.fieldMappings()
+                        .lowercaseColumn("spec.email", "email", true)
+                        .falseIfNullColumn("spec.disabled", "disabled")
+                        .build();
+            }
+
+            @Override
+            public List<MultiValueField> multiValueFields() {
+                return List.of(new MultiValueField("roles", "user_roles", "user_name", "role_name", String.class));
+            }
+
+            @Override
+            public Map<String, Object> extractEntityColumns(run.halo.app.core.extension.User extension) {
+                return Map.of();
+            }
+
+            @Override
+            public run.halo.app.core.extension.User mapRow(Readable row, Metadata metadata) {
+                return new run.halo.app.core.extension.User();
+            }
+        };
     }
 }

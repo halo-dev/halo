@@ -28,6 +28,7 @@ import run.halo.app.extension.Extension;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.Metadata;
+import run.halo.app.extension.MetadataOperator;
 import run.halo.app.extension.PageRequest;
 import run.halo.app.infra.exception.DuplicateNameException;
 import run.halo.app.infra.utils.JacksonUtils;
@@ -101,7 +102,9 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
 
     @Override
     public Mono<E> fetch(String name) {
-        Assert.hasText(name, "Extension name must not be blank");
+        if (!StringUtils.hasText(name)) {
+            return Mono.empty();
+        }
         return databaseClient
                 .sql(fetchByNameSql)
                 .bind(RelationalEntityMapping.COL_NAME, name)
@@ -140,6 +143,26 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
 
     @Override
     public Mono<E> update(@Nullable E previous, E extension) {
+        boolean labelsChanged = previous == null
+                || !mapsEqual(
+                        previous.getMetadata() == null
+                                ? null
+                                : previous.getMetadata().getLabels(),
+                        extension.getMetadata() == null
+                                ? null
+                                : extension.getMetadata().getLabels());
+        boolean multiValuesChanged = multiValuesChanged(previous, extension);
+        return doUpdate(extension, labelsChanged, multiValuesChanged);
+    }
+
+    @Override
+    public Mono<E> softDelete(E extension) {
+        // Callers such as UserReconciler and UserServiceImpl may mutate multi-value source fields
+        // (e.g. clearing RoleBinding.subjects) before calling delete(), so keep child projections in sync.
+        return doUpdate(extension, false, !mapping.multiValueFields().isEmpty());
+    }
+
+    private Mono<E> doUpdate(E extension, boolean labelsChanged, boolean multiValuesChanged) {
         return Mono.defer(() -> {
                     var metadata = extension.getMetadata();
                     Assert.notNull(metadata, "Extension metadata must not be null");
@@ -149,12 +172,6 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
                         return Mono.error(new OptimisticLockingFailureException(
                                 "Cannot update extension without version: " + metadata.getName()));
                     }
-                    boolean labelsChanged = previous == null
-                            || !labelsEqual(
-                                    previous.getMetadata() == null
-                                            ? null
-                                            : previous.getMetadata().getLabels(),
-                                    metadata.getLabels());
                     long nextVersion = expectedVersion + 1L;
                     return executeUpdate(extension, expectedVersion, nextVersion)
                             .flatMap(rowsUpdated -> {
@@ -164,7 +181,8 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
                                                     + metadata.getName() + "' and version " + expectedVersion));
                                 }
                                 metadata.setVersion(nextVersion);
-                                return syncRelations(extension, labelsChanged).thenReturn(extension);
+                                return syncRelations(extension, labelsChanged, multiValuesChanged)
+                                        .thenReturn(extension);
                             });
                 })
                 .as(transactionalOperator::transactional);
@@ -183,11 +201,19 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
                     }
                     return spec.fetch().rowsUpdated().flatMap(rowsDeleted -> {
                         if (rowsDeleted == 0L) {
-                            return Mono.empty();
+                            if (version == null) {
+                                return Mono.empty();
+                            }
+                            return databaseClient
+                                    .sql("SELECT 1 FROM " + mapping.tableName() + " WHERE name = :name")
+                                    .bind("name", name)
+                                    .map(row -> Boolean.TRUE)
+                                    .one()
+                                    .flatMap(exists -> Mono.<Void>error(new OptimisticLockingFailureException(
+                                            "Failed to delete " + mapping.tableName() + " with name '" + name
+                                                    + "' and version " + version)));
                         }
-                        return labelStorage
-                                .deleteLabels(mapping.resourceType(), name)
-                                .then(mapping.deleteChildTables(name));
+                        return deleteMultiValues(name).then(labelStorage.deleteLabels(mapping.resourceType(), name));
                     });
                 })
                 .as(transactionalOperator::transactional);
@@ -296,7 +322,7 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
 
     @Override
     public Mono<Void> truncateAll() {
-        return Mono.defer(() -> mapping.truncateChildTables()
+        return Mono.defer(() -> deleteAllMultiValues()
                         .then(labelStorage.deleteAllByResourceType(mapping.resourceType()))
                         .then(databaseClient
                                 .sql("DELETE FROM " + mapping.tableName())
@@ -403,22 +429,169 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
     private Mono<Void> insertRelations(E extension) {
         var name = extension.getMetadata().getName();
         var labels = extension.getMetadata().getLabels();
-        return labelStorage.insertLabels(mapping.resourceType(), name, labels).then(mapping.syncChildTables(extension));
+        return labelStorage.insertLabels(mapping.resourceType(), name, labels).then(insertMultiValues(extension));
     }
 
     private Mono<Void> syncRelations(E extension) {
-        return syncRelations(extension, true);
+        return syncRelations(extension, true, true);
     }
 
-    private Mono<Void> syncRelations(E extension, boolean syncLabels) {
+    private Mono<Void> syncRelations(E extension, boolean syncLabels, boolean syncMultiValues) {
         var name = extension.getMetadata().getName();
         var labels = extension.getMetadata().getLabels();
-        Mono<Void> labelSync =
+        Mono<Void> labelsMono =
                 syncLabels ? labelStorage.replaceLabels(mapping.resourceType(), name, labels) : Mono.empty();
-        return labelSync.then(mapping.syncChildTables(extension));
+        Mono<Void> multiMono = syncMultiValues ? replaceMultiValues(extension) : Mono.empty();
+        return labelsMono.then(multiMono);
     }
 
-    private static boolean labelsEqual(@Nullable Map<String, String> previous, @Nullable Map<String, String> current) {
+    private boolean multiValuesChanged(@Nullable E previous, E current) {
+        if (mapping.multiValueFields().isEmpty()) {
+            return false;
+        }
+        if (previous == null) {
+            return true;
+        }
+        for (var field : mapping.multiValueFields()) {
+            var fieldName = field.fieldName();
+            if (!Objects.equals(
+                    normalizeMulti(mapping.multiValue(previous, fieldName)),
+                    normalizeMulti(mapping.multiValue(current, fieldName)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Set<String> normalizeMulti(@Nullable Set<String> values) {
+        if (CollectionUtils.isEmpty(values)) {
+            return Set.of();
+        }
+        return values;
+    }
+
+    private Mono<Void> insertMultiValues(E extension) {
+        var fields = mapping.multiValueFields();
+        if (fields.isEmpty()) {
+            return Mono.empty();
+        }
+        var name = extension.getMetadata().getName();
+        return Flux.fromIterable(fields)
+                .concatMap(field -> insertMultiValue(field, name, mapping.multiValue(extension, field.fieldName())))
+                .then();
+    }
+
+    private Mono<Void> insertMultiValue(
+            RelationalEntityMapping.MultiValueField field, String name, @Nullable Set<String> values) {
+        var keys = CollectionUtils.isEmpty(values)
+                ? List.<String>of()
+                : values.stream().filter(StringUtils::hasText).distinct().toList();
+        if (keys.isEmpty()) {
+            return Mono.empty();
+        }
+        return Flux.fromIterable(keys)
+                .concatMap(value -> databaseClient
+                        .sql("INSERT INTO " + field.tableName() + " (" + field.ownerColumn() + ", "
+                                + field.valueColumn() + ") VALUES (:owner, :value)")
+                        .bind("owner", name)
+                        .bind("value", value)
+                        .fetch()
+                        .rowsUpdated())
+                .then();
+    }
+
+    private Mono<Void> replaceMultiValues(E extension) {
+        var fields = mapping.multiValueFields();
+        if (fields.isEmpty()) {
+            return Mono.empty();
+        }
+        var name = extension.getMetadata().getName();
+        return Flux.fromIterable(fields)
+                .concatMap(field -> replaceMultiValue(field, name, mapping.multiValue(extension, field.fieldName())))
+                .then();
+    }
+
+    private Mono<Void> replaceMultiValue(
+            RelationalEntityMapping.MultiValueField field, String name, @Nullable Set<String> values) {
+        var delete = databaseClient
+                .sql("DELETE FROM " + field.tableName() + " WHERE " + field.ownerColumn() + " = :owner")
+                .bind("owner", name)
+                .fetch()
+                .rowsUpdated();
+        return delete.then(insertMultiValue(field, name, values));
+    }
+
+    private Mono<Void> deleteMultiValues(String name) {
+        return Flux.fromIterable(mapping.multiValueFields())
+                .concatMap(field -> databaseClient
+                        .sql("DELETE FROM " + field.tableName() + " WHERE " + field.ownerColumn() + " = :owner")
+                        .bind("owner", name)
+                        .fetch()
+                        .rowsUpdated())
+                .then();
+    }
+
+    private Mono<Void> deleteAllMultiValues() {
+        return Flux.fromIterable(mapping.multiValueFields())
+                .concatMap(field -> databaseClient
+                        .sql("DELETE FROM " + field.tableName())
+                        .fetch()
+                        .rowsUpdated())
+                .then();
+    }
+
+    @Override
+    public boolean isUnchanged(E oldExtension, E newExtension) {
+        if (oldExtension == newExtension) {
+            return true;
+        }
+        return metadataEqualIgnoringVersion(oldExtension.getMetadata(), newExtension.getMetadata())
+                && Objects.equals(
+                        mapping.extractEntityColumns(oldExtension), mapping.extractEntityColumns(newExtension));
+    }
+
+    /** Compares metadata including {@code version}, matching the JSON client's status-only check. */
+    protected static boolean metadataEqualIncludingVersion(
+            @Nullable MetadataOperator left, @Nullable MetadataOperator right) {
+        if (left == right) {
+            return true;
+        }
+        if (left == null || right == null) {
+            return false;
+        }
+        return metadataEqualIgnoringVersion(left, right) && Objects.equals(left.getVersion(), right.getVersion());
+    }
+
+    private static boolean metadataEqualIgnoringVersion(
+            @Nullable MetadataOperator left, @Nullable MetadataOperator right) {
+        if (left == right) {
+            return true;
+        }
+        if (left == null || right == null) {
+            return false;
+        }
+        return Objects.equals(left.getName(), right.getName())
+                && Objects.equals(left.getGenerateName(), right.getGenerateName())
+                && mapsEqual(left.getLabels(), right.getLabels())
+                && mapsEqual(left.getAnnotations(), right.getAnnotations())
+                && Objects.equals(left.getCreationTimestamp(), right.getCreationTimestamp())
+                && Objects.equals(left.getDeletionTimestamp(), right.getDeletionTimestamp())
+                && setsEqual(left.getFinalizers(), right.getFinalizers());
+    }
+
+    private static boolean mapsEqual(@Nullable Map<String, String> previous, @Nullable Map<String, String> current) {
+        boolean prevEmpty = CollectionUtils.isEmpty(previous);
+        boolean currEmpty = CollectionUtils.isEmpty(current);
+        if (prevEmpty && currEmpty) {
+            return true;
+        }
+        if (prevEmpty || currEmpty) {
+            return false;
+        }
+        return Objects.equals(previous, current);
+    }
+
+    private static boolean setsEqual(@Nullable Set<String> previous, @Nullable Set<String> current) {
         boolean prevEmpty = CollectionUtils.isEmpty(previous);
         boolean currEmpty = CollectionUtils.isEmpty(current);
         if (prevEmpty && currEmpty) {
@@ -453,7 +626,6 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
                         entity.getMetadata().setLabels(labels);
                     }
                 })
-                .then(mapping.populateChildTables(List.of(entity)))
                 .thenReturn(entity);
     }
 
@@ -472,7 +644,6 @@ public abstract class RelationalExtensionStorage<E extends Extension> implements
                         }
                     }
                 })
-                .then(mapping.populateChildTables(entities))
                 .thenMany(Flux.fromIterable(entities));
     }
 

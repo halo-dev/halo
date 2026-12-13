@@ -1,72 +1,38 @@
 package run.halo.app.extension.storage;
 
-import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import org.jspecify.annotations.Nullable;
-import run.halo.app.extension.index.query.Condition;
 
 /**
- * Declarative mapping from an Extension query field name (e.g. {@code spec.username}, {@code subjects}) to its
- * relational SQL representation.
+ * Maps one Extension query field name (for example {@code spec.username}) onto a column of the entity table.
+ *
+ * <p>{@code lowercaseStoredKey} compares {@code LOWER(column)} with the raw query key. Use it when the in-memory index
+ * stores a lowercased value but does not lowercase the query. {@code falseIfNull} treats SQL NULL as {@code false},
+ * matching an index function that substitutes {@code false} for null before indexing.
  */
-public sealed interface FieldMapping {
+public record FieldMapping(
+        String fieldName,
+        String columnName,
+        Class<?> valueType,
+        boolean nullable,
+        @Nullable UnaryOperator<Object> normalizer,
+        boolean lowercaseStoredKey,
+        boolean falseIfNull) {
 
-    /** The query field name used in {@code FieldSelector}, {@code Queries}, and {@code Sort}. */
-    String fieldName();
+    public FieldMapping(String fieldName, String columnName, Class<?> valueType, boolean nullable) {
+        this(fieldName, columnName, valueType, nullable, null, false, false);
+    }
 
-    /** Single-value column directly stored on the entity's main table. */
-    record ColumnField(
+    public FieldMapping(
             String fieldName,
             String columnName,
             Class<?> valueType,
             boolean nullable,
-            @Nullable UnaryOperator<Object> normalizer)
-            implements FieldMapping {
-
-        public ColumnField(String fieldName, String columnName, Class<?> valueType, boolean nullable) {
-            this(fieldName, columnName, valueType, nullable, null);
-        }
-
-        public Object normalize(Object value) {
-            return normalizer == null ? value : normalizer.apply(value);
-        }
+            @Nullable UnaryOperator<Object> normalizer) {
+        this(fieldName, columnName, valueType, nullable, normalizer, false, false);
     }
 
-    /**
-     * Multi-value field stored in a normalized child/join table (e.g. {@code role_binding_subjects},
-     * {@code post_tags}). Queries are translated to {@code EXISTS} / {@code NOT EXISTS} subqueries.
-     */
-    record MultiValueTableField(
-            String fieldName,
-            String joinTable,
-            String ownerColumn,
-            String valueColumn,
-            Class<?> valueType,
-            @Nullable UnaryOperator<Object> normalizer)
-            implements FieldMapping {
-
-        public MultiValueTableField(
-                String fieldName, String joinTable, String ownerColumn, String valueColumn, Class<?> valueType) {
-            this(fieldName, joinTable, ownerColumn, valueColumn, valueType, null);
-        }
-
-        public Object normalize(Object value) {
-            return normalizer == null ? value : normalizer.apply(value);
-        }
-    }
-
-    /**
-     * Derived SQL predicate/sort mapping (e.g. {@code requireSyncOnStartup} computed from {@code observed_version <
-     * version}).
-     */
-    record ComputedField(
-            String fieldName,
-            PredicateRenderer predicateRenderer,
-            @Nullable Function<Boolean, String> sortRenderer) implements FieldMapping {
-
-        @FunctionalInterface
-        public interface PredicateRenderer {
-            String render(String tableAlias, Condition condition, SqlBindings bindings);
-        }
+    public Object normalize(Object value) {
+        return normalizer == null ? value : normalizer.apply(value);
     }
 }

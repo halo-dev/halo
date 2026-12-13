@@ -449,6 +449,20 @@ class RelationalExtensionStorageContractIntegrationTest {
         assertThat(unchanged.getMetadata().getVersion()).isEqualTo(0L);
         assertThat(updatedNames).isEmpty();
 
+        // 3b. Identical content with a stale version is not a no-op
+        var staleSameContent = copyOf(created);
+        staleSameContent.getMetadata().setVersion(99L);
+        assertThatThrownBy(() -> relational.client.update(staleSameContent).block())
+                .isInstanceOf(OptimisticLockingFailureException.class);
+        assertThat(updatedNames).isEmpty();
+        assertThat(relational
+                        .client
+                        .get(RememberMeToken.class, generatedName)
+                        .block()
+                        .getMetadata()
+                        .getVersion())
+                .isEqualTo(0L);
+
         // 4. Real update increments version, replaces labels, triggers watcher
         var toUpdate = copyOf(created);
         toUpdate.getMetadata().setLabels(Map.of("k1", "v1-updated", "k3", "v3"));

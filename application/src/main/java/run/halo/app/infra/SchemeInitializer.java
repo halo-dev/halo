@@ -1,6 +1,5 @@
 package run.halo.app.infra;
 
-import static java.util.Objects.requireNonNullElse;
 import static run.halo.app.core.extension.Role.ROLE_AGGREGATE_LABEL_PREFIX;
 import static run.halo.app.core.extension.content.Comment.CommentOwner.ownerIdentity;
 
@@ -13,7 +12,6 @@ import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 import run.halo.app.content.Stats;
 import run.halo.app.core.extension.*;
-import run.halo.app.core.extension.UserConnection.UserConnectionSpec;
 import run.halo.app.core.extension.attachment.Attachment;
 import run.halo.app.core.extension.attachment.Attachment.AttachmentSpec;
 import run.halo.app.core.extension.attachment.Attachment.AttachmentStatus;
@@ -41,7 +39,6 @@ import run.halo.app.migration.Backup;
 import run.halo.app.plugin.extensionpoint.ExtensionDefinition;
 import run.halo.app.plugin.extensionpoint.ExtensionPointDefinition;
 import run.halo.app.security.PersonalAccessToken;
-import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 @Component
@@ -98,34 +95,10 @@ class SchemeInitializer implements SmartLifecycle {
             indexSpecs.add(IndexSpecs.<ExtensionDefinition, String>single("spec.extensionPointName", String.class)
                     .indexFunc(definition -> definition.getSpec().getExtensionPointName()));
         });
-        schemeManager.register(RoleBinding.class, is -> {
-            is.add(IndexSpecs.<RoleBinding, String>single("roleRef.name", String.class)
-                    .indexFunc(roleBinding -> roleBinding.getRoleRef().getName()));
-            is.add(IndexSpecs.<RoleBinding, String>multi("subjects", String.class)
-                    .indexFunc(roleBinding -> roleBinding.getSubjects().stream()
-                            .map(RoleBinding.Subject::toString)
-                            .collect(Collectors.toSet())));
-        });
-        schemeManager.register(User.class, indexSpecs -> {
-            indexSpecs.add(IndexSpecs.<User, String>single("spec.displayName", String.class)
-                    .indexFunc(user -> user.getSpec().getDisplayName()));
-            indexSpecs.add(IndexSpecs.<User, Boolean>single("spec.emailVerified", Boolean.class)
-                    .indexFunc(user -> user.getSpec().isEmailVerified()));
-            indexSpecs.add(IndexSpecs.<User, String>single("spec.email", String.class)
-                    .indexFunc(user -> Optional.ofNullable(user.getSpec().getEmail())
-                            .map(String::toLowerCase)
-                            .orElse(null)));
-            indexSpecs.add(IndexSpecs.<User, String>multi(User.USER_RELATED_ROLES_INDEX, String.class)
-                    .indexFunc(user -> Optional.ofNullable(user.getMetadata())
-                            .map(MetadataOperator::getAnnotations)
-                            .map(annotations -> annotations.get(User.ROLE_NAMES_ANNO))
-                            .filter(StringUtils::isNotBlank)
-                            .map(rolesJson -> JSON_MAPPER.readValue(rolesJson, new TypeReference<Set<String>>() {}))
-                            .orElseGet(Set::of)));
-            indexSpecs.add(IndexSpecs.<User, Boolean>single("spec.disabled", Boolean.class)
-                    .indexFunc(user -> requireNonNullElse(user.getSpec().getDisabled(), Boolean.FALSE))
-                    .nullable(false));
-        });
+        // Backed by RoleBindingStorage (dedicated SQL table, no in-memory indices).
+        schemeManager.register(RoleBinding.class);
+        // Backed by UserStorage (dedicated SQL table, no in-memory indices).
+        schemeManager.register(User.class);
         schemeManager.register(ReverseProxy.class);
         schemeManager.register(Setting.class);
         schemeManager.register(
@@ -516,36 +489,16 @@ class SchemeInitializer implements SmartLifecycle {
         schemeManager.register(Counter.class);
         // auth.halo.run
         schemeManager.register(AuthProvider.class);
-        schemeManager.register(UserConnection.class, is -> {
-            is.add(IndexSpecs.<UserConnection, String>single("spec.username", String.class)
-                    .indexFunc(connection -> Optional.ofNullable(connection.getSpec())
-                            .map(UserConnectionSpec::getUsername)
-                            .orElse(null)));
-            is.add(IndexSpecs.<UserConnection, String>single("spec.registrationId", String.class)
-                    .indexFunc(connection -> Optional.ofNullable(connection.getSpec())
-                            .map(UserConnectionSpec::getRegistrationId)
-                            .orElse(null)));
-            is.add(IndexSpecs.<UserConnection, String>single("spec.providerUserId", String.class)
-                    .indexFunc(connection -> Optional.ofNullable(connection.getSpec())
-                            .map(UserConnectionSpec::getProviderUserId)
-                            .orElse(null)));
-        });
+        // Backed by UserConnectionStorage (dedicated SQL table, no in-memory indices).
+        schemeManager.register(UserConnection.class);
 
         // security.halo.run
-        schemeManager.register(PersonalAccessToken.class, indexSpecs -> {
-            indexSpecs.add(IndexSpecs.<PersonalAccessToken, String>single("spec.username", String.class)
-                    .indexFunc(token -> Optional.ofNullable(token.getSpec())
-                            .map(PersonalAccessToken.Spec::getUsername)
-                            .orElse(null)));
-        });
+        // Backed by PersonalAccessTokenStorage (dedicated SQL table, no in-memory indices).
+        schemeManager.register(PersonalAccessToken.class);
         // Backed by RememberMeTokenStorage (dedicated SQL table, no in-memory indices).
         schemeManager.register(RememberMeToken.class);
-        schemeManager.register(Device.class, indexSpecs -> {
-            indexSpecs.add(IndexSpecs.<Device, String>single("spec.principalName", String.class)
-                    .indexFunc(device -> Optional.ofNullable(device.getSpec())
-                            .map(Device.Spec::getPrincipalName)
-                            .orElse(null)));
-        });
+        // Backed by DeviceStorage (dedicated SQL table, no in-memory indices).
+        schemeManager.register(Device.class);
 
         // migration.halo.run
         schemeManager.register(Backup.class);

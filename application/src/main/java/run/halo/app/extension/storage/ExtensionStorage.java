@@ -49,8 +49,14 @@ public interface ExtensionStorage<E extends Extension> {
     }
 
     /**
-     * Permanently removes the extension row and its associated data (labels, child tables) during garbage collection.
+     * Persists a soft delete ({@code metadata.deletionTimestamp} set). Implementations may skip rewriting unchanged
+     * labels while still synchronizing any entity columns or derived multi-value projections mutated by the caller.
      */
+    default Mono<E> softDelete(E extension) {
+        return update(extension);
+    }
+
+    /** Permanently removes the extension row and its labels during garbage collection. */
     Mono<Void> hardDelete(String name, @Nullable Long version);
 
     Flux<E> list(@Nullable Predicate<E> predicate, @Nullable Comparator<E> comparator);
@@ -80,7 +86,7 @@ public interface ExtensionStorage<E extends Extension> {
     /** Streams all stored extensions for full backup export. */
     Flux<E> exportAll();
 
-    /** Clears all rows (including labels and child tables) prior to backup restoration. */
+    /** Clears all rows, including labels, prior to backup restoration. */
     Mono<Void> truncateAll();
 
     /**

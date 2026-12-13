@@ -536,8 +536,11 @@ public class ReactiveExtensionClientImpl implements ReactiveExtensionClient, Dis
                     newMetadata.setCreationTimestamp(oldMetadata.getCreationTimestamp());
                     newMetadata.setGenerateName(oldMetadata.getGenerateName());
 
-                    if (storage.isUnchanged(old, newReal)) {
-                        return Mono.just(extension);
+                    // Metadata.equals excludes version, so a stale writer with the same document must
+                    // still hit the optimistic lock instead of being reported as a successful no-op.
+                    if (storage.isUnchanged(old, newReal)
+                            && Objects.equals(oldMetadata.getVersion(), newMetadata.getVersion())) {
+                        return Mono.just(adaptReturnType(extension, old));
                     }
 
                     if (extension instanceof Unstructured || extension instanceof JsonExtension) {
@@ -566,8 +569,7 @@ public class ReactiveExtensionClientImpl implements ReactiveExtensionClient, Dis
         schemeManager.get(extension.groupVersionKind());
         extension.getMetadata().setDeletionTimestamp(Instant.now());
         var realExt = (R) convertToRealExtension(extension);
-        // Soft delete only mutates deletionTimestamp and never modifies labels.
-        return storage.update(realExt, realExt)
+        return storage.softDelete(realExt)
                 .flatMap(deleted -> Mono.fromCallable(() -> {
                             watchers.onDelete(deleted);
                             return adaptReturnType(extension, deleted);

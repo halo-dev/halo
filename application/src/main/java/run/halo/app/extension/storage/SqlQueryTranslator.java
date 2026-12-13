@@ -2,6 +2,7 @@ package run.halo.app.extension.storage;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -14,7 +15,6 @@ import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.PageRequest;
 import run.halo.app.extension.index.query.Condition;
 import run.halo.app.extension.index.query.ConditionDispatcher;
-import run.halo.app.extension.index.query.Queries;
 
 /**
  * Translates Halo's {@link ListOptions} ({@link Condition}), {@link Sort}, and {@link PageRequest} into portable
@@ -149,7 +149,7 @@ public class SqlQueryTranslator {
     String translateCondition(RelationalEntityMapping<?> mapping, Condition condition, SqlBindings bindings) {
         var fields = mapping.allFieldMappings();
         var resourceType = mapping.resourceType();
-        var handler = new SqlConditionHandler(fields, resourceType, bindings);
+        var handler = new SqlConditionHandler(fields, mapping.multiValueFields(), resourceType, bindings);
         return ConditionDispatcher.dispatch(condition, handler);
     }
 
@@ -160,32 +160,18 @@ public class SqlQueryTranslator {
         if (sort != null && sort.isSorted()) {
             for (var order : sort) {
                 var property = order.getProperty();
-                var field = resolveField(fields, property);
                 boolean desc = order.isDescending();
                 String dir = desc ? "DESC" : "ASC";
                 if ("metadata.name".equals(property)) {
                     includesNameSort = true;
                 }
-                switch (field) {
-                    case FieldMapping.ColumnField cf -> {
-                        var colExpr = TABLE_ALIAS + "." + cf.columnName();
-                        if (cf.nullable()) {
-                            // Align with DefaultIndexEngine.compareSortKeys (NULLS FIRST for ASC, NULLS LAST for DESC)
-                            // using ANSI CASE expression for identical behavior across H2, MySQL, MariaDB, PostgreSQL.
-                            clauses.add("(CASE WHEN " + colExpr + " IS NULL THEN 0 ELSE 1 END) " + dir);
-                        }
-                        clauses.add(colExpr + " " + dir);
-                    }
-                    case FieldMapping.ComputedField computed -> {
-                        if (computed.sortRenderer() == null) {
-                            throw new UnsupportedOperationException("Field does not support sorting: " + property);
-                        }
-                        clauses.add(computed.sortRenderer().apply(desc));
-                    }
-                    case FieldMapping.MultiValueTableField ignored ->
-                        throw new UnsupportedOperationException(
-                                "Multi-value field does not support SQL sorting: " + property);
+                var colExpr = sortValueExpr(mapping, fields, property);
+                if (sortNullable(mapping, fields, property)) {
+                    // Align with DefaultIndexEngine.compareSortKeys (NULLS FIRST for ASC, NULLS LAST for DESC)
+                    // using ANSI CASE expression for identical behavior across H2, MySQL, MariaDB, PostgreSQL.
+                    clauses.add("(CASE WHEN " + colExpr + " IS NULL THEN 0 ELSE 1 END) " + dir);
                 }
+                clauses.add(colExpr + " " + dir);
             }
         }
         // Append stable primary-key tie-breaker (matching DefaultIndexEngine.buildComparator).
@@ -201,6 +187,64 @@ public class SqlQueryTranslator {
             throw new IllegalArgumentException("No field mapping found with name: " + fieldName);
         }
         return field;
+    }
+
+    private String sortValueExpr(
+            RelationalEntityMapping<?> mapping, Map<String, FieldMapping> fields, String property) {
+        var multi = findMulti(mapping.multiValueFields(), property);
+        if (multi != null) {
+            // MultiValueIndex sorts by the minimum key. No rows means a null sort key.
+            return "(SELECT MIN(mv." + multi.valueColumn() + ") FROM " + multi.tableName() + " mv WHERE mv."
+                    + multi.ownerColumn() + " = " + OWNER_NAME_EXPR + ")";
+        }
+        return columnExpr(resolveField(fields, property));
+    }
+
+    private boolean sortNullable(
+            RelationalEntityMapping<?> mapping, Map<String, FieldMapping> fields, String property) {
+        if (findMulti(mapping.multiValueFields(), property) != null) {
+            return true;
+        }
+        return resolveField(fields, property).nullable();
+    }
+
+    private static String rawColumnExpr(FieldMapping field) {
+        return TABLE_ALIAS + "." + field.columnName();
+    }
+
+    private static String columnExpr(FieldMapping field) {
+        var raw = rawColumnExpr(field);
+        if (field.falseIfNull()) {
+            return "(CASE WHEN " + raw + " IS NULL THEN FALSE ELSE " + raw + " END)";
+        }
+        if (field.lowercaseStoredKey()) {
+            return "LOWER(" + raw + ")";
+        }
+        return raw;
+    }
+
+    private static String lowerColumnExpr(FieldMapping field) {
+        return field.lowercaseStoredKey() ? columnExpr(field) : "LOWER(" + columnExpr(field) + ")";
+    }
+
+    private static RelationalEntityMapping.@Nullable MultiValueField findMulti(
+            List<RelationalEntityMapping.MultiValueField> fields, String fieldName) {
+        for (var field : fields) {
+            if (field.fieldName().equals(fieldName)) {
+                return field;
+            }
+        }
+        return null;
+    }
+
+    private static String exists(RelationalEntityMapping.MultiValueField field, String predicate) {
+        return "EXISTS (SELECT 1 FROM " + field.tableName() + " mv WHERE mv." + field.ownerColumn() + " = "
+                + OWNER_NAME_EXPR + " AND " + predicate + ")";
+    }
+
+    private static String existsAny(RelationalEntityMapping.MultiValueField field) {
+        return "EXISTS (SELECT 1 FROM " + field.tableName() + " mv WHERE mv." + field.ownerColumn() + " = "
+                + OWNER_NAME_EXPR + ")";
     }
 
     private Object convertValue(Class<?> targetType, Object rawValue) {
@@ -229,12 +273,19 @@ public class SqlQueryTranslator {
 
         private final Map<String, FieldMapping> fields;
 
+        private final List<RelationalEntityMapping.MultiValueField> multiFields;
+
         private final String resourceType;
 
         private final SqlBindings bindings;
 
-        SqlConditionHandler(Map<String, FieldMapping> fields, String resourceType, SqlBindings bindings) {
+        SqlConditionHandler(
+                Map<String, FieldMapping> fields,
+                List<RelationalEntityMapping.MultiValueField> multiFields,
+                String resourceType,
+                SqlBindings bindings) {
             this.fields = fields;
+            this.multiFields = multiFields;
             this.resourceType = resourceType;
             this.bindings = bindings;
         }
@@ -283,126 +334,103 @@ public class SqlQueryTranslator {
 
         @Override
         public String onEqual(String fieldName, Object key) {
-            return switch (resolveField(fields, fieldName)) {
-                case FieldMapping.ColumnField cf -> {
-                    var val = cf.normalize(convertValue(cf.valueType(), key));
-                    yield TABLE_ALIAS + "." + cf.columnName() + " = " + bindings.add(val);
-                }
-                case FieldMapping.MultiValueTableField mv -> {
-                    var val = mv.normalize(convertValue(mv.valueType(), key));
-                    yield "EXISTS (SELECT 1 FROM " + mv.joinTable() + " mv WHERE mv." + mv.ownerColumn() + " = "
-                            + OWNER_NAME_EXPR + " AND mv." + mv.valueColumn() + " = " + bindings.add(val) + ")";
-                }
-                case FieldMapping.ComputedField computed ->
-                    computed.predicateRenderer().render(TABLE_ALIAS, Queries.equal(fieldName, key), bindings);
-            };
+            var multi = findMulti(multiFields, fieldName);
+            if (multi != null) {
+                var val = convertValue(multi.valueType(), key);
+                return exists(multi, "mv." + multi.valueColumn() + " = " + bindings.add(val));
+            }
+            var field = resolveField(fields, fieldName);
+            var val = field.normalize(convertValue(field.valueType(), key));
+            return columnExpr(field) + " = " + bindings.add(val);
         }
 
         @Override
         public String onNotEqual(String fieldName, Object key) {
-            return switch (resolveField(fields, fieldName)) {
-                case FieldMapping.ColumnField cf -> {
-                    var val = cf.normalize(convertValue(cf.valueType(), key));
-                    // SQL `col <> :v` naturally excludes NULL rows, matching SingleValueIndex.notEqual.
-                    yield TABLE_ALIAS + "." + cf.columnName() + " <> " + bindings.add(val);
-                }
-                case FieldMapping.MultiValueTableField mv -> {
-                    var val = mv.normalize(convertValue(mv.valueType(), key));
-                    yield "(EXISTS (SELECT 1 FROM " + mv.joinTable() + " mv WHERE mv." + mv.ownerColumn() + " = "
-                            + OWNER_NAME_EXPR + ") AND NOT EXISTS (SELECT 1 FROM " + mv.joinTable()
-                            + " mv WHERE mv." + mv.ownerColumn() + " = " + OWNER_NAME_EXPR
-                            + " AND mv." + mv.valueColumn() + " = " + bindings.add(val) + "))";
-                }
-                case FieldMapping.ComputedField computed ->
-                    computed.predicateRenderer().render(TABLE_ALIAS, Queries.notEqual(fieldName, key), bindings);
-            };
+            var multi = findMulti(multiFields, fieldName);
+            if (multi != null) {
+                // MultiValueIndex.notEqual is notIn(singleton): a row must have some value, and none equal the key.
+                var val = convertValue(multi.valueType(), key);
+                return "(" + existsAny(multi) + " AND NOT "
+                        + exists(multi, "mv." + multi.valueColumn() + " = " + bindings.add(val)) + ")";
+            }
+            var field = resolveField(fields, fieldName);
+            var val = field.normalize(convertValue(field.valueType(), key));
+            // SQL `col <> :v` naturally excludes NULL rows, matching SingleValueIndex.notEqual.
+            return columnExpr(field) + " <> " + bindings.add(val);
         }
 
         @Override
         public String onIn(String fieldName, Collection<Object> keys) {
-            var field = resolveField(fields, fieldName);
+            var multi = findMulti(multiFields, fieldName);
             if (CollectionUtils.isEmpty(keys)) {
+                if (multi == null) {
+                    resolveField(fields, fieldName);
+                }
                 return "1 = 0";
             }
-            return switch (field) {
-                case FieldMapping.ColumnField cf -> {
-                    var converted = keys.stream()
-                            .map(k -> cf.normalize(convertValue(cf.valueType(), k)))
-                            .distinct()
-                            .collect(Collectors.toList());
-                    yield TABLE_ALIAS + "." + cf.columnName() + " IN (" + bindings.addAll(converted) + ")";
-                }
-                case FieldMapping.MultiValueTableField mv -> {
-                    var converted = keys.stream()
-                            .map(k -> mv.normalize(convertValue(mv.valueType(), k)))
-                            .distinct()
-                            .collect(Collectors.toList());
-                    yield "EXISTS (SELECT 1 FROM " + mv.joinTable() + " mv WHERE mv." + mv.ownerColumn() + " = "
-                            + OWNER_NAME_EXPR + " AND mv." + mv.valueColumn() + " IN ("
-                            + bindings.addAll(converted) + "))";
-                }
-                case FieldMapping.ComputedField computed ->
-                    computed.predicateRenderer().render(TABLE_ALIAS, Queries.in(fieldName, keys), bindings);
-            };
+            if (multi != null) {
+                var converted = convertMulti(multi, keys);
+                return exists(multi, "mv." + multi.valueColumn() + " IN (" + bindings.addAll(converted) + ")");
+            }
+            var field = resolveField(fields, fieldName);
+            var converted = keys.stream()
+                    .map(k -> field.normalize(convertValue(field.valueType(), k)))
+                    .distinct()
+                    .collect(Collectors.toList());
+            return columnExpr(field) + " IN (" + bindings.addAll(converted) + ")";
         }
 
         @Override
         public String onNotIn(String fieldName, Collection<Object> keys) {
-            return switch (resolveField(fields, fieldName)) {
-                case FieldMapping.ColumnField cf -> {
-                    if (CollectionUtils.isEmpty(keys)) {
-                        // Matches SingleValueIndex.notIn(empty) -> empty set
-                        yield "1 = 0";
-                    }
-                    var converted = keys.stream()
-                            .map(k -> cf.normalize(convertValue(cf.valueType(), k)))
-                            .distinct()
-                            .collect(Collectors.toList());
-                    yield TABLE_ALIAS + "." + cf.columnName() + " NOT IN (" + bindings.addAll(converted) + ")";
+            var multi = findMulti(multiFields, fieldName);
+            if (CollectionUtils.isEmpty(keys)) {
+                if (multi == null) {
+                    resolveField(fields, fieldName);
+                    return "1 = 0";
                 }
-                case FieldMapping.MultiValueTableField mv -> {
-                    if (CollectionUtils.isEmpty(keys)) {
-                        // Matches MultiValueIndex.notIn(empty) -> all()
-                        yield "1 = 1";
-                    }
-                    var converted = keys.stream()
-                            .map(k -> mv.normalize(convertValue(mv.valueType(), k)))
-                            .distinct()
-                            .collect(Collectors.toList());
-                    yield "(EXISTS (SELECT 1 FROM " + mv.joinTable() + " mv WHERE mv." + mv.ownerColumn() + " = "
-                            + OWNER_NAME_EXPR + ") AND NOT EXISTS (SELECT 1 FROM " + mv.joinTable()
-                            + " mv WHERE mv." + mv.ownerColumn() + " = " + OWNER_NAME_EXPR
-                            + " AND mv." + mv.valueColumn() + " IN (" + bindings.addAll(converted) + ")))";
-                }
-                case FieldMapping.ComputedField computed ->
-                    computed.predicateRenderer()
-                            .render(TABLE_ALIAS, Queries.in(fieldName, keys).not(), bindings);
-            };
+                // MultiValueIndex.notIn(empty) is every indexed row.
+                return "1 = 1";
+            }
+            if (multi != null) {
+                var converted = convertMulti(multi, keys);
+                return "(" + existsAny(multi) + " AND NOT "
+                        + exists(multi, "mv." + multi.valueColumn() + " IN (" + bindings.addAll(converted) + ")")
+                        + ")";
+            }
+            var field = resolveField(fields, fieldName);
+            var converted = keys.stream()
+                    .map(k -> field.normalize(convertValue(field.valueType(), k)))
+                    .distinct()
+                    .collect(Collectors.toList());
+            return columnExpr(field) + " NOT IN (" + bindings.addAll(converted) + ")";
         }
 
         @Override
         public String onLessThan(String fieldName, Object upperBound, boolean inclusive) {
-            var cf = requireColumnField(fieldName, "lessThan");
-            var val = cf.normalize(convertValue(cf.valueType(), upperBound));
+            rejectMulti(fieldName, "lessThan");
+            var field = resolveField(fields, fieldName);
+            var val = field.normalize(convertValue(field.valueType(), upperBound));
             var op = inclusive ? " <= " : " < ";
-            return TABLE_ALIAS + "." + cf.columnName() + op + bindings.add(val);
+            return columnExpr(field) + op + bindings.add(val);
         }
 
         @Override
         public String onGreaterThan(String fieldName, Object lowerBound, boolean inclusive) {
-            var cf = requireColumnField(fieldName, "greaterThan");
-            var val = cf.normalize(convertValue(cf.valueType(), lowerBound));
+            rejectMulti(fieldName, "greaterThan");
+            var field = resolveField(fields, fieldName);
+            var val = field.normalize(convertValue(field.valueType(), lowerBound));
             var op = inclusive ? " >= " : " > ";
-            return TABLE_ALIAS + "." + cf.columnName() + op + bindings.add(val);
+            return columnExpr(field) + op + bindings.add(val);
         }
 
         @Override
         public String onBetween(
                 String fieldName, Object fromKey, boolean fromInclusive, Object toKey, boolean toInclusive) {
-            var cf = requireColumnField(fieldName, "between");
-            var from = cf.normalize(convertValue(cf.valueType(), fromKey));
-            var to = cf.normalize(convertValue(cf.valueType(), toKey));
-            var col = TABLE_ALIAS + "." + cf.columnName();
+            rejectMulti(fieldName, "between");
+            var field = resolveField(fields, fieldName);
+            var from = field.normalize(convertValue(field.valueType(), fromKey));
+            var to = field.normalize(convertValue(field.valueType(), toKey));
+            var col = columnExpr(field);
             var lowOp = fromInclusive ? " >= " : " > ";
             var highOp = toInclusive ? " <= " : " < ";
             return "(" + col + lowOp + bindings.add(from) + " AND " + col + highOp + bindings.add(to) + ")";
@@ -411,10 +439,11 @@ public class SqlQueryTranslator {
         @Override
         public String onNotBetween(
                 String fieldName, Object fromKey, boolean fromInclusive, Object toKey, boolean toInclusive) {
-            var cf = requireColumnField(fieldName, "notBetween");
-            var from = cf.normalize(convertValue(cf.valueType(), fromKey));
-            var to = cf.normalize(convertValue(cf.valueType(), toKey));
-            var col = TABLE_ALIAS + "." + cf.columnName();
+            rejectMulti(fieldName, "notBetween");
+            var field = resolveField(fields, fieldName);
+            var from = field.normalize(convertValue(field.valueType(), fromKey));
+            var to = field.normalize(convertValue(field.valueType(), toKey));
+            var col = columnExpr(field);
             var lowOp = fromInclusive ? " < " : " <= ";
             var highOp = toInclusive ? " > " : " >= ";
             return "(" + col + lowOp + bindings.add(from) + " OR " + col + highOp + bindings.add(to) + ")";
@@ -422,94 +451,105 @@ public class SqlQueryTranslator {
 
         @Override
         public String onIsNull(String fieldName) {
-            return switch (resolveField(fields, fieldName)) {
-                case FieldMapping.ColumnField cf -> {
-                    Assert.isTrue(cf.nullable(), "Index " + fieldName + " is not nullable");
-                    yield TABLE_ALIAS + "." + cf.columnName() + " IS NULL";
-                }
-                case FieldMapping.MultiValueTableField mv ->
-                    "NOT EXISTS (SELECT 1 FROM " + mv.joinTable() + " mv WHERE mv." + mv.ownerColumn() + " = "
-                            + OWNER_NAME_EXPR + ")";
-                case FieldMapping.ComputedField computed ->
-                    computed.predicateRenderer().render(TABLE_ALIAS, Queries.isNull(fieldName), bindings);
-            };
+            var multi = findMulti(multiFields, fieldName);
+            if (multi != null) {
+                return "NOT " + existsAny(multi);
+            }
+            var field = resolveField(fields, fieldName);
+            Assert.isTrue(field.nullable(), "Index " + fieldName + " is not nullable");
+            return rawColumnExpr(field) + " IS NULL";
         }
 
         @Override
         public String onIsNotNull(String fieldName) {
-            return switch (resolveField(fields, fieldName)) {
-                case FieldMapping.ColumnField cf -> {
-                    Assert.isTrue(cf.nullable(), "Index is not nullable");
-                    yield TABLE_ALIAS + "." + cf.columnName() + " IS NOT NULL";
-                }
-                case FieldMapping.MultiValueTableField mv ->
-                    "EXISTS (SELECT 1 FROM " + mv.joinTable() + " mv WHERE mv." + mv.ownerColumn() + " = "
-                            + OWNER_NAME_EXPR + ")";
-                case FieldMapping.ComputedField computed ->
-                    computed.predicateRenderer()
-                            .render(TABLE_ALIAS, Queries.isNull(fieldName).not(), bindings);
-            };
+            var multi = findMulti(multiFields, fieldName);
+            if (multi != null) {
+                return existsAny(multi);
+            }
+            var field = resolveField(fields, fieldName);
+            Assert.isTrue(field.nullable(), "Index is not nullable");
+            return rawColumnExpr(field) + " IS NOT NULL";
         }
 
         @Override
         public String onStringContains(String fieldName, String keyword) {
-            var cf = requireStringColumnField(fieldName, "stringContains");
+            rejectMulti(fieldName, "stringContains");
+            var cf = requireStringField(fieldName, "stringContains");
             var pattern = "%" + escapeLike(keyword.toLowerCase()) + "%";
-            return "LOWER(" + TABLE_ALIAS + "." + cf.columnName() + ") LIKE " + bindings.add(pattern) + " ESCAPE '\\'";
+            return lowerColumnExpr(cf) + " LIKE " + bindings.add(pattern) + " ESCAPE '\\'";
         }
 
         @Override
         public String onStringNotContains(String fieldName, String keyword) {
-            var cf = requireStringColumnField(fieldName, "stringNotContains");
+            rejectMulti(fieldName, "stringNotContains");
+            var cf = requireStringField(fieldName, "stringNotContains");
             var pattern = "%" + escapeLike(keyword.toLowerCase()) + "%";
-            return "LOWER(" + TABLE_ALIAS + "." + cf.columnName() + ") NOT LIKE " + bindings.add(pattern)
-                    + " ESCAPE '\\'";
+            return lowerColumnExpr(cf) + " NOT LIKE " + bindings.add(pattern) + " ESCAPE '\\'";
         }
 
         @Override
         public String onStringStartsWith(String fieldName, String prefix) {
-            var cf = requireStringColumnField(fieldName, "stringStartsWith");
+            rejectMulti(fieldName, "stringStartsWith");
+            var cf = requireStringField(fieldName, "stringStartsWith");
             var pattern = escapeLike(prefix) + "%";
-            return TABLE_ALIAS + "." + cf.columnName() + " LIKE " + bindings.add(pattern) + " ESCAPE '\\'";
+            return columnExpr(cf) + " LIKE " + bindings.add(pattern) + " ESCAPE '\\'";
         }
 
         @Override
         public String onStringNotStartsWith(String fieldName, String prefix) {
-            var cf = requireStringColumnField(fieldName, "stringNotStartsWith");
+            rejectMulti(fieldName, "stringNotStartsWith");
+            var cf = requireStringField(fieldName, "stringNotStartsWith");
             var pattern = escapeLike(prefix) + "%";
-            return TABLE_ALIAS + "." + cf.columnName() + " NOT LIKE " + bindings.add(pattern) + " ESCAPE '\\'";
+            return columnExpr(cf) + " NOT LIKE " + bindings.add(pattern) + " ESCAPE '\\'";
         }
 
         @Override
         public String onStringEndsWith(String fieldName, String suffix) {
-            var cf = requireStringColumnField(fieldName, "stringEndsWith");
+            rejectMulti(fieldName, "stringEndsWith");
+            var cf = requireStringField(fieldName, "stringEndsWith");
             var pattern = "%" + escapeLike(suffix.toLowerCase());
-            return "LOWER(" + TABLE_ALIAS + "." + cf.columnName() + ") LIKE " + bindings.add(pattern) + " ESCAPE '\\'";
+            return lowerColumnExpr(cf) + " LIKE " + bindings.add(pattern) + " ESCAPE '\\'";
         }
 
         @Override
         public String onStringNotEndsWith(String fieldName, String suffix) {
-            var cf = requireStringColumnField(fieldName, "stringNotEndsWith");
+            rejectMulti(fieldName, "stringNotEndsWith");
+            var cf = requireStringField(fieldName, "stringNotEndsWith");
             var pattern = "%" + escapeLike(suffix.toLowerCase());
-            return "LOWER(" + TABLE_ALIAS + "." + cf.columnName() + ") NOT LIKE " + bindings.add(pattern)
-                    + " ESCAPE '\\'";
+            return lowerColumnExpr(cf) + " NOT LIKE " + bindings.add(pattern) + " ESCAPE '\\'";
         }
 
         @Override
         public String onAll(String fieldName) {
-            return switch (resolveField(fields, fieldName)) {
-                case FieldMapping.ColumnField cf ->
-                    cf.nullable() ? TABLE_ALIAS + "." + cf.columnName() + " IS NOT NULL" : "1 = 1";
-                case FieldMapping.MultiValueTableField ignored -> "1 = 1";
-                case FieldMapping.ComputedField computed ->
-                    computed.predicateRenderer().render(TABLE_ALIAS, Queries.all(fieldName), bindings);
-            };
+            var multi = findMulti(multiFields, fieldName);
+            if (multi != null) {
+                // MultiValueIndex.all includes rows whose value set is empty.
+                return "1 = 1";
+            }
+            var field = resolveField(fields, fieldName);
+            return field.nullable() ? rawColumnExpr(field) + " IS NOT NULL" : "1 = 1";
         }
 
         @Override
         public String onNone(String fieldName) {
-            resolveField(fields, fieldName);
+            if (findMulti(multiFields, fieldName) == null) {
+                resolveField(fields, fieldName);
+            }
             return "1 = 0";
+        }
+
+        private List<Object> convertMulti(RelationalEntityMapping.MultiValueField field, Collection<Object> keys) {
+            return keys.stream()
+                    .map(key -> convertValue(field.valueType(), key))
+                    .distinct()
+                    .collect(Collectors.toList());
+        }
+
+        private void rejectMulti(String fieldName, String operation) {
+            if (findMulti(multiFields, fieldName) != null) {
+                throw new UnsupportedOperationException(
+                        "Multi-value index does not support " + operation + " operation");
+            }
         }
 
         @Override
@@ -542,21 +582,12 @@ public class SqlQueryTranslator {
             return labelStorage.renderLabelNotIn(resourceType, OWNER_NAME_EXPR, labelKey, labelValues, bindings);
         }
 
-        private FieldMapping.ColumnField requireColumnField(String fieldName, String operation) {
+        private FieldMapping requireStringField(String fieldName, String operation) {
             var field = resolveField(fields, fieldName);
-            if (!(field instanceof FieldMapping.ColumnField cf)) {
-                throw new UnsupportedOperationException(
-                        "Field " + fieldName + " does not support " + operation + " operation");
-            }
-            return cf;
-        }
-
-        private FieldMapping.ColumnField requireStringColumnField(String fieldName, String operation) {
-            var cf = requireColumnField(fieldName, operation);
             Assert.isTrue(
-                    cf.valueType().equals(String.class),
+                    field.valueType().equals(String.class),
                     "Field " + fieldName + " must have String type for " + operation);
-            return cf;
+            return field;
         }
     }
 }

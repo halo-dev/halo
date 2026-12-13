@@ -1,8 +1,9 @@
 package run.halo.app.extension.gc;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -13,15 +14,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.transaction.ReactiveTransaction;
-import org.springframework.transaction.ReactiveTransactionManager;
 import reactor.core.publisher.Mono;
-import run.halo.app.extension.*;
-import run.halo.app.extension.index.IndexEngine;
-import run.halo.app.extension.storage.ExtensionStorage;
-import run.halo.app.extension.storage.ExtensionStorageRegistry;
-import run.halo.app.extension.store.ExtensionStore;
-import run.halo.app.extension.store.ReactiveExtensionStoreClient;
+import run.halo.app.extension.ExtensionClient;
+import run.halo.app.extension.FakeExtension;
+import run.halo.app.extension.Metadata;
+import run.halo.app.extension.Scheme;
+import run.halo.app.extension.SchemeManager;
+import run.halo.app.extension.storage.ExtensionRecordStore;
 
 @ExtendWith(MockitoExtension.class)
 class GcReconcilerTest {
@@ -30,19 +29,10 @@ class GcReconcilerTest {
     ExtensionClient client;
 
     @Mock
-    ReactiveExtensionStoreClient storeClient;
-
-    @Mock
-    ExtensionConverter converter;
-
-    @Mock
     SchemeManager schemeManager;
 
     @Mock
-    IndexEngine indexEngine;
-
-    @Mock
-    ReactiveTransactionManager txManager;
+    ExtensionRecordStore recordStore;
 
     @InjectMocks
     GcReconciler reconciler;
@@ -60,8 +50,7 @@ class GcReconcilerTest {
 
         var result = reconciler.reconcile(createGcRequest());
         assertNull(result);
-        verify(converter, never()).convertTo(any());
-        verify(storeClient, never()).delete(any(), any());
+        verify(recordStore, never()).hardDelete(org.mockito.ArgumentMatchers.any());
     }
 
     @Test
@@ -73,8 +62,7 @@ class GcReconcilerTest {
 
         var result = reconciler.reconcile(createGcRequest());
         assertNull(result);
-        verify(converter, never()).convertTo(any());
-        verify(storeClient, never()).delete(any(), any());
+        verify(recordStore, never()).hardDelete(org.mockito.ArgumentMatchers.any());
     }
 
     @Test
@@ -86,55 +74,20 @@ class GcReconcilerTest {
 
         var result = reconciler.reconcile(createGcRequest());
         assertNull(result);
-        verify(converter, never()).convertTo(any());
-        verify(storeClient, never()).delete(any(), any());
+        verify(recordStore, never()).hardDelete(org.mockito.ArgumentMatchers.any());
     }
 
     @Test
-    void shouldDeleteCorrectly() {
+    void shouldHardDeleteWhenDeletable() {
         var fake = createExtension();
         fake.getMetadata().setDeletionTimestamp(Instant.now());
         fake.getMetadata().setFinalizers(null);
         when(client.fetch(FakeExtension.class, fake.getMetadata().getName())).thenReturn(Optional.of(fake));
-
-        ExtensionStore store = new ExtensionStore();
-        store.setName("fake-store-name");
-        store.setVersion(1L);
-
-        when(converter.convertTo(any())).thenReturn(store);
-        doNothing().when(indexEngine).delete(any());
-        var tx = mock(ReactiveTransaction.class);
-        when(txManager.getReactiveTransaction(any())).thenReturn(Mono.just(tx));
-        when(txManager.commit(tx)).thenReturn(Mono.empty());
-        when(storeClient.delete("fake-store-name", 1L)).thenReturn(Mono.just(store));
+        when(recordStore.hardDelete(fake)).thenReturn(Mono.empty());
 
         var result = reconciler.reconcile(createGcRequest());
         assertNull(result);
-        verify(converter).convertTo(any());
-        verify(storeClient).delete("fake-store-name", 1L);
-    }
-
-    @Test
-    void shouldHardDeleteViaRelationalStorageWithoutTouchingLegacyStoreOrIndex() {
-        @SuppressWarnings("unchecked")
-        ExtensionStorage<FakeExtension> relationalStorage = mock(ExtensionStorage.class);
-        when(relationalStorage.extensionType()).thenReturn(FakeExtension.class);
-        when(relationalStorage.hardDelete("fake", 3L)).thenReturn(Mono.empty());
-
-        var registry = new ExtensionStorageRegistry(java.util.List.of(relationalStorage));
-        var relationalReconciler =
-                new GcReconciler(client, storeClient, converter, schemeManager, indexEngine, txManager, registry);
-
-        var fake = createExtension();
-        fake.getMetadata().setVersion(3L);
-        fake.getMetadata().setDeletionTimestamp(Instant.now());
-        fake.getMetadata().setFinalizers(null);
-        when(client.fetch(FakeExtension.class, "fake")).thenReturn(Optional.of(fake));
-
-        var result = relationalReconciler.reconcile(createGcRequest());
-        assertNull(result);
-        verify(relationalStorage).hardDelete("fake", 3L);
-        verifyNoInteractions(converter, storeClient, indexEngine);
+        verify(recordStore).hardDelete(fake);
     }
 
     GcRequest createGcRequest() {

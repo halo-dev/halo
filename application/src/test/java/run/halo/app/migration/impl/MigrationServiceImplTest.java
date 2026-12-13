@@ -26,17 +26,14 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.core.io.buffer.DefaultDataBufferFactory;
-import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
-import org.springframework.data.r2dbc.core.ReactiveSelectOperation.ReactiveSelect;
-import org.springframework.data.r2dbc.core.ReactiveSelectOperation.SelectWithQuery;
 import org.springframework.r2dbc.connection.R2dbcTransactionManager;
 import org.springframework.transaction.ReactiveTransaction;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.extension.Metadata;
+import run.halo.app.extension.storage.ExtensionRecordStore;
 import run.halo.app.extension.store.ExtensionStore;
-import run.halo.app.extension.store.ExtensionStoreRepository;
 import run.halo.app.infra.BackupRootGetter;
 import run.halo.app.infra.exception.BackupMalformedException;
 import run.halo.app.infra.exception.BackupPasswordRequiredException;
@@ -49,9 +46,6 @@ import tools.jackson.core.type.TypeReference;
 @ExtendWith(MockitoExtension.class)
 class MigrationServiceImplTest {
 
-    @Mock
-    ExtensionStoreRepository repository;
-
     @org.mockito.Spy
     run.halo.app.extension.index.IndexSnapshotWriteBarrier snapshotWrites =
             new run.halo.app.extension.index.IndexSnapshotWriteBarrier();
@@ -63,20 +57,14 @@ class MigrationServiceImplTest {
     BackupRootGetter backupRoot;
 
     @Mock
-    R2dbcEntityTemplate entityTemplate;
+    R2dbcTransactionManager txManager;
 
     @Mock
-    R2dbcTransactionManager txManager;
+    ExtensionRecordStore recordStore;
 
     @InjectMocks
     @Spy
     MigrationServiceImpl migrationService;
-
-    @Mock
-    ReactiveSelect<ExtensionStore> reactiveSelect;
-
-    @Mock
-    SelectWithQuery<ExtensionStore> selectWithQuery;
 
     @TempDir
     Path tempDir;
@@ -89,11 +77,7 @@ class MigrationServiceImplTest {
         when(txManager.getReactiveTransaction(any())).thenReturn(Mono.just(tx));
         when(txManager.commit(tx)).thenReturn(Mono.empty());
 
-        when(entityTemplate.select(ExtensionStore.class)).thenReturn(reactiveSelect);
-        when(reactiveSelect.withFetchSize(100)).thenReturn(selectWithQuery);
-        when(selectWithQuery.all())
-                .thenReturn(Flux.fromIterable(extensionStores))
-                .thenReturn(Flux.empty());
+        when(recordStore.exportAll(100)).thenReturn(Flux.fromIterable(extensionStores));
 
         when(haloProperties.getWorkDir()).thenReturn(tempDir);
         when(backupRoot.get()).thenReturn(tempDir.resolve("backups"));
@@ -144,8 +128,8 @@ class MigrationServiceImplTest {
         expectStore.setVersion(null);
 
         when(haloProperties.getWorkDir()).thenReturn(workdir);
-        when(repository.deleteAll()).thenReturn(Mono.empty());
-        when(repository.saveAll(List.of(expectStore))).thenReturn(Flux.empty());
+        when(recordStore.truncateAll()).thenReturn(Mono.empty());
+        when(recordStore.importBatch(List.of(expectStore))).thenReturn(Mono.empty());
 
         var tx = mock(ReactiveTransaction.class);
         when(txManager.getReactiveTransaction(any())).thenReturn(Mono.just(tx));
@@ -157,8 +141,8 @@ class MigrationServiceImplTest {
         assertFalse(snapshotWrites.isReusable(), "Restored database must invalidate shutdown snapshots");
 
         verify(haloProperties).getWorkDir();
-        verify(repository).deleteAll();
-        verify(repository).saveAll(List.of(expectStore));
+        verify(recordStore).truncateAll();
+        verify(recordStore).importBatch(List.of(expectStore));
 
         // make sure the workdir is recovered.
         var fakeFile = workdir.resolve("fake-file");
@@ -228,7 +212,7 @@ class MigrationServiceImplTest {
         var backupFile = tempDir.resolve("empty-backup.zip");
         FileUtils.zip(backupRoot, backupFile);
 
-        when(repository.deleteAll()).thenReturn(Mono.empty());
+        when(recordStore.truncateAll()).thenReturn(Mono.empty());
 
         var tx = mock(ReactiveTransaction.class);
         when(txManager.getReactiveTransaction(any())).thenReturn(Mono.just(tx));
@@ -253,11 +237,7 @@ class MigrationServiceImplTest {
         when(txManager.getReactiveTransaction(any())).thenReturn(Mono.just(tx));
         when(txManager.commit(tx)).thenReturn(Mono.empty());
 
-        when(entityTemplate.select(ExtensionStore.class)).thenReturn(reactiveSelect);
-        when(reactiveSelect.withFetchSize(100)).thenReturn(selectWithQuery);
-        when(selectWithQuery.all())
-                .thenReturn(Flux.fromIterable(extensionStores))
-                .thenReturn(Flux.empty());
+        when(recordStore.exportAll(100)).thenReturn(Flux.fromIterable(extensionStores));
 
         when(haloProperties.getWorkDir()).thenReturn(tempDir);
         when(backupRoot.get()).thenReturn(tempDir.resolve("backups"));
@@ -286,8 +266,8 @@ class MigrationServiceImplTest {
         var expectStore = createExtensionStore("fake-extension-store", "fake-data");
         expectStore.setVersion(null);
         when(haloProperties.getWorkDir()).thenReturn(workdir);
-        when(repository.deleteAll()).thenReturn(Mono.empty());
-        when(repository.saveAll(List.of(expectStore))).thenReturn(Flux.empty());
+        when(recordStore.truncateAll()).thenReturn(Mono.empty());
+        when(recordStore.importBatch(List.of(expectStore))).thenReturn(Mono.empty());
         var tx = mock(ReactiveTransaction.class);
         when(txManager.getReactiveTransaction(any())).thenReturn(Mono.just(tx));
         when(txManager.commit(tx)).thenReturn(Mono.empty());
@@ -295,8 +275,8 @@ class MigrationServiceImplTest {
         var content = DataBufferUtils.read(
                 backupFile, DefaultDataBufferFactory.sharedInstance, 2048, StandardOpenOption.READ);
         StepVerifier.create(migrationService.restore(content, "secret")).verifyComplete();
-        verify(repository).deleteAll();
-        verify(repository).saveAll(List.of(expectStore));
+        verify(recordStore).truncateAll();
+        verify(recordStore).importBatch(List.of(expectStore));
         assertEquals("halo", Files.readString(workdir.resolve("fake-file")));
     }
 

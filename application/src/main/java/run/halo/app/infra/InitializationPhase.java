@@ -3,6 +3,8 @@ package run.halo.app.infra;
 /**
  * Phase of system initialization.
  *
+ * <p>Values are explicit so inserting a phase does not shift the phases plugins already target.
+ *
  * @author johnniang
  */
 public enum InitializationPhase {
@@ -10,26 +12,21 @@ public enum InitializationPhase {
 
     SCHEME(Integer.MIN_VALUE + 100),
 
-    EXTENSION_STORAGE_MIGRATION,
+    /** Migrate legacy extension rows into dedicated tables after schemes exist and before resources are reconciled. */
+    EXTENSION_STORAGE_MIGRATION(150),
 
-    EXTENSION_RESOURCES,
+    EXTENSION_RESOURCES(200),
 
-    THEME_ROUTER_FUNCTIONS,
+    THEME_ROUTER_FUNCTIONS(300),
 
-    GC_CONTROLLER,
+    GC_CONTROLLER(400),
 
-    CONTROLLERS,
+    CONTROLLERS(500),
 
     LAST(Integer.MAX_VALUE),
     ;
 
-    private static final int GAP = 100;
-
     private final int phase;
-
-    InitializationPhase() {
-        this.phase = ordinal() * GAP;
-    }
 
     InitializationPhase(int phase) {
         this.phase = phase;

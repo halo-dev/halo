@@ -21,11 +21,14 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
 import run.halo.app.content.permalinks.PostPermalinkPolicy;
 import run.halo.app.core.extension.RoleBinding;
 import run.halo.app.core.extension.User;
@@ -34,6 +37,7 @@ import run.halo.app.core.extension.content.Post;
 import run.halo.app.core.extension.content.Reply;
 import run.halo.app.extension.*;
 import run.halo.app.extension.index.IndexEngine;
+import run.halo.app.extension.storage.ExtensionRecordStore;
 import run.halo.app.extension.store.ReactiveExtensionStoreClient;
 import run.halo.app.infra.properties.HaloProperties;
 import run.halo.app.infra.utils.JsonUtils;
@@ -61,6 +65,9 @@ class CommentPermalinkIntegrationTest {
 
     @Autowired
     ReactiveExtensionStoreClient storeClient;
+
+    @Autowired
+    ExtensionRecordStore recordStore;
 
     @Autowired
     SchemeManager schemeManager;
@@ -129,14 +136,14 @@ class CommentPermalinkIntegrationTest {
     @AfterEach
     void tearDown() {
         for (var extension : created.reversed()) {
-            var name = ExtensionStoreUtil.buildStoreName(
-                    schemeManager.get(extension.getClass()),
-                    extension.getMetadata().getName());
-            var stored = storeClient.fetchByName(name).block();
-            if (stored != null) {
-                storeClient.delete(name, stored.getVersion()).block();
-            }
+            Mono.defer(() -> client.fetch(
+                                    extension.getClass(),
+                                    extension.getMetadata().getName())
+                            .flatMap(recordStore::hardDelete))
+                    .retryWhen(Retry.max(5).filter(OptimisticLockingFailureException.class::isInstance))
+                    .block();
         }
+        created.clear();
     }
 
     @ParameterizedTest

@@ -6,10 +6,10 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
-import reactor.core.publisher.Mono;
 import run.halo.app.extension.Extension;
 import run.halo.app.extension.ExtensionStoreUtil;
 import run.halo.app.extension.Metadata;
@@ -71,40 +71,62 @@ public interface RelationalEntityMapping<E extends Extension> {
     /** Maps a database row + already-populated {@link Metadata} into an extension instance. */
     E mapRow(Readable row, Metadata metadata);
 
-    /** Optional hook to replace child-table rows during create/update/import within the active transaction. */
-    default Mono<Void> syncChildTables(E extension) {
-        return Mono.empty();
+    /**
+     * Queryable multi-value fields stored in child tables. Empty unless the model has an in-memory multi-value index
+     * such as {@code User.roles} or {@code RoleBinding.subjects}.
+     */
+    default List<MultiValueField> multiValueFields() {
+        return List.of();
     }
 
-    /** Optional hook to delete child-table rows during {@code hardDelete} within the active transaction. */
-    default Mono<Void> deleteChildTables(String name) {
-        return Mono.empty();
-    }
-
-    /** Optional hook to truncate child-table rows during backup restore. */
-    default Mono<Void> truncateChildTables() {
-        return Mono.empty();
-    }
-
-    /** Optional hook to batch-populate child-table data onto loaded entities (avoiding N+1). */
-    default Mono<Void> populateChildTables(List<E> entities) {
-        return Mono.empty();
+    /**
+     * Values for one {@link #multiValueFields() multi-value field}. An empty set matches an index entry with no keys.
+     */
+    default Set<String> multiValue(E extension, String fieldName) {
+        return Set.of();
     }
 
     /** Returns all queryable field mappings including the built-in metadata fields. */
     default Map<String, FieldMapping> allFieldMappings() {
         var mappings = new LinkedHashMap<String, FieldMapping>();
-        mappings.put("metadata.name", new FieldMapping.ColumnField("metadata.name", COL_NAME, String.class, false));
+        mappings.put("metadata.name", new FieldMapping("metadata.name", COL_NAME, String.class, false));
         mappings.put(
                 "metadata.creationTimestamp",
-                new FieldMapping.ColumnField(
-                        "metadata.creationTimestamp", COL_CREATION_TIMESTAMP, Instant.class, false));
+                new FieldMapping("metadata.creationTimestamp", COL_CREATION_TIMESTAMP, Instant.class, false));
         mappings.put(
                 "metadata.deletionTimestamp",
-                new FieldMapping.ColumnField(
-                        "metadata.deletionTimestamp", COL_DELETION_TIMESTAMP, Instant.class, true));
+                new FieldMapping("metadata.deletionTimestamp", COL_DELETION_TIMESTAMP, Instant.class, true));
         mappings.putAll(entityFieldMappings());
         return Collections.unmodifiableMap(mappings);
+    }
+
+    /**
+     * One multi-value index backed by a child table of {@code (owner, value)} rows.
+     *
+     * <p>The child table is a query projection. The extension row remains the source of truth and is rebuilt without
+     * reading the child table.
+     */
+    record MultiValueField(
+            String fieldName, String tableName, String ownerColumn, String valueColumn, Class<?> valueType) {
+        public MultiValueField {
+            Assert.hasText(fieldName, "fieldName must not be blank");
+            checkIdentifier(tableName, "tableName");
+            checkIdentifier(ownerColumn, "ownerColumn");
+            checkIdentifier(valueColumn, "valueColumn");
+            Assert.notNull(valueType, "valueType must not be null");
+        }
+
+        private static void checkIdentifier(String value, String label) {
+            Assert.hasText(value, label + " must not be blank");
+            for (int i = 0; i < value.length(); i++) {
+                char ch = value.charAt(i);
+                boolean ok = (ch >= 'a' && ch <= 'z')
+                        || (ch >= 'A' && ch <= 'Z')
+                        || ch == '_'
+                        || (i > 0 && ch >= '0' && ch <= '9');
+                Assert.isTrue(ok, label + " must be a SQL identifier");
+            }
+        }
     }
 
     /** Describes one entity-specific column on the main table. */
@@ -120,7 +142,7 @@ public interface RelationalEntityMapping<E extends Extension> {
         private final Map<String, FieldMapping> map = new LinkedHashMap<>();
 
         public FieldMappingsBuilder column(String fieldName, String columnName, Class<?> valueType, boolean nullable) {
-            return add(new FieldMapping.ColumnField(fieldName, columnName, valueType, nullable));
+            return add(new FieldMapping(fieldName, columnName, valueType, nullable));
         }
 
         public FieldMappingsBuilder column(
@@ -129,18 +151,20 @@ public interface RelationalEntityMapping<E extends Extension> {
                 Class<?> valueType,
                 boolean nullable,
                 UnaryOperator<Object> normalizer) {
-            return add(new FieldMapping.ColumnField(fieldName, columnName, valueType, nullable, normalizer));
+            return add(new FieldMapping(fieldName, columnName, valueType, nullable, normalizer));
         }
 
-        public FieldMappingsBuilder multiValue(
-                String fieldName, String joinTable, String ownerColumn, String valueColumn, Class<?> valueType) {
-            return add(
-                    new FieldMapping.MultiValueTableField(fieldName, joinTable, ownerColumn, valueColumn, valueType));
+        /** Index stores {@code LOWER(column)} while queries keep the caller's original key. */
+        public FieldMappingsBuilder lowercaseColumn(String fieldName, String columnName, boolean nullable) {
+            return add(new FieldMapping(fieldName, columnName, String.class, nullable, null, true, false));
         }
 
-        public FieldMappingsBuilder computed(
-                String fieldName, FieldMapping.ComputedField.PredicateRenderer predicateRenderer) {
-            return add(new FieldMapping.ComputedField(fieldName, predicateRenderer, null));
+        /**
+         * Index substitutes {@code false} for null, so SQL NULL matches {@code false}. The index itself is not
+         * nullable.
+         */
+        public FieldMappingsBuilder falseIfNullColumn(String fieldName, String columnName) {
+            return add(new FieldMapping(fieldName, columnName, Boolean.class, false, null, false, true));
         }
 
         public FieldMappingsBuilder add(FieldMapping mapping) {

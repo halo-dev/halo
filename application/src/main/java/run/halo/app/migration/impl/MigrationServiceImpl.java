@@ -15,27 +15,21 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import java.util.stream.BaseStream;
 import java.util.zip.ZipInputStream;
 import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.Nullable;
 import org.reactivestreams.Publisher;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DataBufferUtils;
-import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.ReactiveTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -48,16 +42,12 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Scheduler;
 import reactor.core.scheduler.Schedulers;
-import run.halo.app.extension.Extension;
-import run.halo.app.extension.ExtensionConverter;
 import run.halo.app.extension.ExtensionStoreUtil;
 import run.halo.app.extension.Scheme;
 import run.halo.app.extension.index.IndexSnapshotManager;
 import run.halo.app.extension.index.IndexSnapshotWriteBarrier;
-import run.halo.app.extension.storage.ExtensionStorage;
-import run.halo.app.extension.storage.ExtensionStorageRegistry;
+import run.halo.app.extension.storage.ExtensionRecordStore;
 import run.halo.app.extension.store.ExtensionStore;
-import run.halo.app.extension.store.ExtensionStoreRepository;
 import run.halo.app.infra.BackupRootGetter;
 import run.halo.app.infra.exception.BackupMalformedException;
 import run.halo.app.infra.exception.BackupPasswordRequiredException;
@@ -81,8 +71,6 @@ class MigrationServiceImpl implements MigrationService, InitializingBean {
     private static final String BACKUP_STORE_PREFIX =
             ExtensionStoreUtil.buildStoreNamePrefix(Scheme.buildFromType(Backup.class)) + "/";
 
-    private final ExtensionStoreRepository repository;
-
     private final IndexSnapshotWriteBarrier snapshotWrites;
 
     private final HaloProperties haloProperties;
@@ -91,48 +79,19 @@ class MigrationServiceImpl implements MigrationService, InitializingBean {
 
     private final ReactiveTransactionManager txManager;
 
-    private final R2dbcEntityTemplate entityTemplate;
-
-    private final ExtensionStorageRegistry storageRegistry;
-
-    private final @Nullable ExtensionConverter extensionConverter;
+    private final ExtensionRecordStore recordStore;
 
     MigrationServiceImpl(
-            ExtensionStoreRepository repository,
             IndexSnapshotWriteBarrier snapshotWrites,
             HaloProperties haloProperties,
             BackupRootGetter backupRoot,
             ReactiveTransactionManager txManager,
-            R2dbcEntityTemplate entityTemplate) {
-        this(
-                repository,
-                snapshotWrites,
-                haloProperties,
-                backupRoot,
-                txManager,
-                entityTemplate,
-                ExtensionStorageRegistry.empty(),
-                null);
-    }
-
-    @Autowired
-    MigrationServiceImpl(
-            ExtensionStoreRepository repository,
-            IndexSnapshotWriteBarrier snapshotWrites,
-            HaloProperties haloProperties,
-            BackupRootGetter backupRoot,
-            ReactiveTransactionManager txManager,
-            R2dbcEntityTemplate entityTemplate,
-            @Nullable ExtensionStorageRegistry storageRegistry,
-            @Nullable ExtensionConverter extensionConverter) {
-        this.repository = repository;
+            ExtensionRecordStore recordStore) {
         this.snapshotWrites = snapshotWrites;
         this.haloProperties = haloProperties;
         this.backupRoot = backupRoot;
         this.txManager = txManager;
-        this.entityTemplate = entityTemplate;
-        this.storageRegistry = Objects.requireNonNullElseGet(storageRegistry, ExtensionStorageRegistry::empty);
-        this.extensionConverter = extensionConverter;
+        this.recordStore = recordStore;
     }
 
     private final Set<String> excludes = Set.of(
@@ -219,9 +178,8 @@ class MigrationServiceImpl implements MigrationService, InitializingBean {
                                         // OptimisticLockingFailureException when updating the same record,
                                         // so we need to truncate all extension stores before saving(create or
                                         // update).
-                                        repository
-                                                .deleteAll()
-                                                .then(truncateRelationalStorages())
+                                        recordStore
+                                                .truncateAll()
                                                 .then(restoreExtensions(tempDir))
                                                 .as(tx::transactional)))
                                 .then(Mono.defer(() -> restoreWorkdir(tempDir))),
@@ -454,68 +412,13 @@ class MigrationServiceImpl implements MigrationService, InitializingBean {
         txDefinition.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
         txDefinition.setReadOnly(true);
         var tx = TransactionalOperator.create(txManager, txDefinition);
-        Flux<ExtensionStore> legacyStores = entityTemplate
-                .select(ExtensionStore.class)
-                .withFetchSize(batchSize)
-                .all();
-        var relationalStorages = storageRegistry.getRelationalStorages();
-        if (relationalStorages.isEmpty() || extensionConverter == null) {
-            return legacyStores.as(tx::transactional);
-        }
-        Flux<ExtensionStore> relationalStores = Flux.fromIterable(relationalStorages)
-                .concatMap(storage -> storage.exportAll().map(extensionConverter::convertTo));
-        return Flux.concat(legacyStores, relationalStores).as(tx::transactional);
-    }
-
-    private Mono<Void> truncateRelationalStorages() {
-        var relationalStorages = storageRegistry.getRelationalStorages();
-        if (relationalStorages.isEmpty()) {
-            return Mono.empty();
-        }
-        return Flux.fromIterable(relationalStorages)
-                .concatMap(ExtensionStorage::truncateAll)
-                .then();
+        return recordStore.exportAll(batchSize).as(tx::transactional);
     }
 
     private Mono<Void> restoreBatch(List<ExtensionStore> batch, AtomicInteger total) {
-        var legacyBatch = new ArrayList<ExtensionStore>();
-        var relationalBatches = new LinkedHashMap<ExtensionStorage<?>, List<ExtensionStore>>();
-
-        for (var store : batch) {
-            var storageOpt = extensionConverter == null
-                    ? java.util.Optional.<ExtensionStorage<?>>empty()
-                    : storageRegistry.findByStoreName(store.getName());
-            if (storageOpt.isPresent()) {
-                relationalBatches
-                        .computeIfAbsent(storageOpt.get(), ignored -> new ArrayList<>())
-                        .add(store);
-            } else {
-                legacyBatch.add(store);
-            }
-        }
-
-        Mono<Void> legacyRestore = legacyBatch.isEmpty()
-                ? Mono.empty()
-                : repository
-                        .saveAll(legacyBatch)
-                        .doOnNext(store -> logRestored(store.getName(), total))
-                        .then();
-
-        Mono<Void> relationalRestore = Flux.fromIterable(relationalBatches.entrySet())
-                .concatMap(entry -> importRelationalBatch(entry.getKey(), entry.getValue(), total))
-                .then();
-
-        return legacyRestore.then(relationalRestore);
-    }
-
-    private <E extends Extension> Mono<Void> importRelationalBatch(
-            ExtensionStorage<E> storage, List<ExtensionStore> stores, AtomicInteger total) {
-        var converter = Objects.requireNonNull(extensionConverter, "ExtensionConverter is required");
-        var entities = stores.stream()
-                .map(store -> converter.convertFrom(storage.extensionType(), store))
-                .toList();
-        return storage.importBatch(entities)
-                .doOnSuccess(ignored -> stores.forEach(store -> logRestored(store.getName(), total)));
+        return recordStore
+                .importBatch(batch)
+                .doOnSuccess(ignored -> batch.forEach(store -> logRestored(store.getName(), total)));
     }
 
     private void logRestored(String storeName, AtomicInteger total) {
