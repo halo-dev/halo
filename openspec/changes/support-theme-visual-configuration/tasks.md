@@ -10,11 +10,11 @@
 ## 2. Theme Loading and Validation
 
 - [x] 2.1 Add the `ThemeVisual` extension model with a stable GVK and document the public schema.
-- [ ] 2.2 Load `visual.yaml` during theme installation and reconciliation, label it with the theme name, add it to the theme extension whitelist, and delete it with the theme.
+- [x] 2.2 Load `visual.yaml` during theme installation and reconciliation, label it with the theme name, add it to the theme extension whitelist, and delete it with the theme.
 - [x] 2.3 Validate template names, storage types and keys, section references, unique types, field names, block types, preset references, limits, variants, and safe template paths.
-- [ ] 2.4 Reject unsafe or unsupported FormKit nodes, custom field shapes, unknown validation rules, and malformed option structures with actionable installation or reload errors.
+- [x] 2.4 Reject unsafe or unsupported FormKit nodes, custom field shapes, unknown validation rules, and malformed option structures with actionable installation or reload errors.
 - [x] 2.5 Add focused tests for valid manifests, duplicate declarations, missing references, invalid FormKit nodes, invalid storage keys, and path traversal.
-- [ ] 2.6 Add `themes/visual` and `themes/visual/documents` to the existing theme view/manage roles; do not introduce a new broad permission.
+- [x] 2.6 Add `themes/visual` and `themes/visual/documents` to the existing theme view/manage roles; do not introduce a new broad permission.
 
 ## 3. Homepage Persistence and API
 
