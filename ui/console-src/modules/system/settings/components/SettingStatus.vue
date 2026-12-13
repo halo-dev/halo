@@ -32,7 +32,7 @@ const text = computed(() => {
         class="text-sm"
         :class="
           enabled
-            ? 'text-foreground font-medium'
+            ? 'text-foreground font-normal'
             : 'text-foreground-muted font-normal'
         "
       >

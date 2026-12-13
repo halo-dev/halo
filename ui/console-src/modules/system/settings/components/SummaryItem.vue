@@ -30,7 +30,7 @@ withDefaults(
       </div>
     </dt>
     <dd
-      class="text-foreground min-w-0 text-sm font-medium break-words sm:max-w-[62%]! sm:text-right!"
+      class="text-foreground min-w-0 text-sm font-normal break-words sm:max-w-[62%]! sm:text-right!"
     >
       <slot />
     </dd>

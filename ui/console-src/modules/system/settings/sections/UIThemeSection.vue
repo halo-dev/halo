@@ -320,7 +320,7 @@ async function handleSave() {
     <div v-else class="divide-border divide-y">
       <template v-for="surface in surfaces" :key="surface.id">
         <div
-          class="bg-surface-subtle text-foreground-muted px-4 py-1.5 text-xs font-medium"
+          class="bg-surface-subtle text-foreground-muted px-4 py-1.5 text-xs font-semibold"
         >
           {{ surface.label }}
         </div>
@@ -404,7 +404,7 @@ async function handleSave() {
           <div class="min-w-0 flex-1">
             <label
               :for="`${idPrefix}-${surface.id}-appearance`"
-              class="text-foreground block text-sm font-medium"
+              class="text-foreground-secondary block text-sm font-normal"
             >
               {{ t("core.setting.ui_theme.allow_user_appearance") }}
             </label>
@@ -422,7 +422,7 @@ async function handleSave() {
           <div class="min-w-0 flex-1">
             <label
               :for="`${idPrefix}-${surface.id}-theme`"
-              class="text-foreground block text-sm font-medium"
+              class="text-foreground-secondary block text-sm font-normal"
             >
               {{ t("core.setting.ui_theme.allow_user_theme") }}
             </label>
