@@ -78,10 +78,24 @@ describe("Description", () => {
 
     expect(description.classes()).toContain("description-wrapper--grid");
     expect(description.classes()).toContain("description-wrapper--columns-2");
+    expect(description.classes()).toContain(
+      "description-wrapper--grid-divided"
+    );
     expect(description.classes()).not.toContain("description-wrapper--divided");
     expect(item.classes()).toContain("description-item--grid");
     expect(item.classes()).toContain("description-item--span-1");
     expect(item.classes()).toContain("description-item--divided");
+  });
+
+  it("does not add grid dividers when divider is disabled", () => {
+    const wrapper = mountDescription({ columns: 2, divider: false });
+    const description = wrapper.get(".description-wrapper");
+    const item = wrapper.get(".description-item-wrapper");
+
+    expect(description.classes()).not.toContain(
+      "description-wrapper--grid-divided"
+    );
+    expect(item.classes()).not.toContain("description-item--divided");
   });
 
   it("clamps the item span to the column count", () => {
