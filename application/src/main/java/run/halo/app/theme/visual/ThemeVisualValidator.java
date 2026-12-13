@@ -45,6 +45,10 @@ public class ThemeVisualValidator {
 
     private static final Set<String> FORBIDDEN_FIELD_KEYS = Set.of("type", "default", "required");
 
+    private static final String MUST_NOT_BE_BLANK = "must not be blank";
+
+    private static final String NAME_SUFFIX = ".name";
+
     /**
      * Validate a visual manifest for the given theme.
      *
@@ -57,7 +61,7 @@ public class ThemeVisualValidator {
             fail("visual", "must not be null");
         }
         if (StringUtils.isBlank(themeName)) {
-            fail("themeName", "must not be blank");
+            fail("themeName", MUST_NOT_BE_BLANK);
         }
 
         var metadata = visual.getMetadata();
@@ -66,7 +70,7 @@ public class ThemeVisualValidator {
         }
         var name = metadata.getName();
         if (StringUtils.isBlank(name)) {
-            fail("metadata.name", "must not be blank");
+            fail("metadata.name", MUST_NOT_BE_BLANK);
         }
         if (!themeName.equals(name)) {
             fail("metadata.name", "must match theme name '" + themeName + "'");
@@ -93,11 +97,11 @@ public class ThemeVisualValidator {
             if (section == null) {
                 fail(path, "must not be null");
             }
-            var type = requireText(section.getType(), path + ".type", "must not be blank");
+            var type = requireText(section.getType(), path + ".type", MUST_NOT_BE_BLANK);
             if (sectionsByType.putIfAbsent(type, section) != null) {
                 fail(path + ".type", "duplicates section type '" + type + "'");
             }
-            requireText(section.getLabel(), path + ".label", "must not be blank");
+            requireText(section.getLabel(), path + ".label", MUST_NOT_BE_BLANK);
             if (section.getTemplate() != null) {
                 validateTemplatePath(section.getTemplate(), path + ".template");
             }
@@ -125,11 +129,11 @@ public class ThemeVisualValidator {
             if (template == null) {
                 fail(path, "must not be null");
             }
-            var name = requireText(template.getName(), path + ".name", "must not be blank");
+            var name = requireText(template.getName(), path + NAME_SUFFIX, MUST_NOT_BE_BLANK);
             if (!templateNames.add(name)) {
-                fail(path + ".name", "duplicates template name '" + name + "'");
+                fail(path + NAME_SUFFIX, "duplicates template name '" + name + "'");
             }
-            requireText(template.getLabel(), path + ".label", "must not be blank");
+            requireText(template.getLabel(), path + ".label", MUST_NOT_BE_BLANK);
             validateStorage(template.getStorage(), path + ".storage", storageKeys);
 
             var allowedSectionTypes = validateAllowedSections(template.getSections(), sectionsByType, path);
@@ -144,11 +148,11 @@ public class ThemeVisualValidator {
                 if (preset == null) {
                     fail(presetPath, "must not be null");
                 }
-                var presetId = requireText(preset.getId(), presetPath + ".id", "must not be blank");
+                var presetId = requireText(preset.getId(), presetPath + ".id", MUST_NOT_BE_BLANK);
                 if (!presetIds.add(presetId)) {
                     fail(presetPath + ".id", "duplicates preset id '" + presetId + "'");
                 }
-                requireText(preset.getLabel(), presetPath + ".label", "must not be blank");
+                requireText(preset.getLabel(), presetPath + ".label", MUST_NOT_BE_BLANK);
                 if (preset.getSections() == null) {
                     fail(presetPath + ".sections", "must not be null");
                 }
@@ -167,7 +171,7 @@ public class ThemeVisualValidator {
         var allowed = new LinkedHashSet<String>();
         for (var i = 0; i < sectionTypes.size(); i++) {
             var path = templatePath + ".sections[" + i + "]";
-            var sectionType = requireText(sectionTypes.get(i), path, "must not be blank");
+            var sectionType = requireText(sectionTypes.get(i), path, MUST_NOT_BE_BLANK);
             if (!sectionsByType.containsKey(sectionType)) {
                 fail(path, "references unknown section type '" + sectionType + "'");
             }
@@ -182,10 +186,10 @@ public class ThemeVisualValidator {
         if (storage == null) {
             fail(path, "must not be null");
         }
-        var type = requireText(storage.getType(), path + ".type", "must not be blank");
+        var type = requireText(storage.getType(), path + ".type", MUST_NOT_BE_BLANK);
         switch (type) {
             case ThemeVisual.STORAGE_TYPE_THEME_VISUAL -> {
-                var key = requireText(storage.getKey(), path + ".key", "must not be blank");
+                var key = requireText(storage.getKey(), path + ".key", MUST_NOT_BE_BLANK);
                 if (key.length() > CONFIG_MAP_KEY_MAX_LENGTH
                         || !CONFIG_MAP_KEY.matcher(key).matches()) {
                     fail(path + ".key", "must be a valid ConfigMap key");
@@ -213,8 +217,8 @@ public class ThemeVisualValidator {
             if (variant == null) {
                 fail(path, "must not be null");
             }
-            var value = requireText(variant.getValue(), path + ".value", "must not be blank");
-            requireText(variant.getLabel(), path + ".label", "must not be blank");
+            var value = requireText(variant.getValue(), path + ".value", MUST_NOT_BE_BLANK);
+            requireText(variant.getLabel(), path + ".label", MUST_NOT_BE_BLANK);
             if (!values.add(value)) {
                 fail(path + ".value", "duplicates variant value '" + value + "'");
             }
@@ -235,11 +239,11 @@ public class ThemeVisualValidator {
             if (block == null) {
                 fail(blockPath, "must not be null");
             }
-            var type = requireText(block.getType(), blockPath + ".type", "must not be blank");
+            var type = requireText(block.getType(), blockPath + ".type", MUST_NOT_BE_BLANK);
             if (!blockTypes.add(type)) {
                 fail(blockPath + ".type", "duplicates block type '" + type + "'");
             }
-            requireText(block.getLabel(), blockPath + ".label", "must not be blank");
+            requireText(block.getLabel(), blockPath + ".label", MUST_NOT_BE_BLANK);
             validateLimit(block.getLimit(), blockPath + ".limit");
             validateFields(block.getFields(), blockPath + ".fields", sectionVariantValues);
             validateDefaultItems(block.getDefaultItems(), block.getLimit(), blockPath + ".defaultItems");
@@ -273,35 +277,40 @@ public class ThemeVisualValidator {
             if (field == null) {
                 fail(fieldPath, "must not be null");
             }
-            if (field.containsKey("$el")) {
-                fail(fieldPath + ".$el", "is not supported");
-            }
-            var formkit = field.get("$formkit");
-            if (!(formkit instanceof String formkitType) || !ALLOWED_FORMKIT_TYPES.contains(formkitType)) {
-                fail(fieldPath + ".$formkit", "must be a supported FormKit input type");
-            }
-            for (var forbiddenKey : FORBIDDEN_FIELD_KEYS) {
-                if (field.containsKey(forbiddenKey)) {
-                    fail(fieldPath + "." + forbiddenKey, "is not a valid FormKit manifest field");
-                }
-            }
-            var name = requireText(field.get("name"), fieldPath + ".name", "must not be blank");
-            if (!FIELD_NAME.matcher(name).matches()) {
-                fail(fieldPath + ".name", "must match [A-Za-z][A-Za-z0-9_-]*");
-            }
-            if (!fieldNames.add(name)) {
-                fail(fieldPath + ".name", "duplicates field name '" + name + "'");
-            }
-            validateValidation(field.get("validation"), fieldPath + ".validation");
-            validateOptions(field.get("options"), fieldPath + ".options");
-            validateFieldMetadata(field, fieldPath, sectionVariantValues);
+            validateField(field, fieldPath, fieldNames, sectionVariantValues);
         }
+    }
+
+    private static void validateField(
+            Map<String, Object> field, String path, Set<String> fieldNames, Set<String> sectionVariantValues) {
+        if (field.containsKey("$el")) {
+            fail(path + ".$el", "is not supported");
+        }
+        var formkit = field.get("$formkit");
+        if (!(formkit instanceof String formkitType) || !ALLOWED_FORMKIT_TYPES.contains(formkitType)) {
+            fail(path + ".$formkit", "must be a supported FormKit input type");
+        }
+        for (var forbiddenKey : FORBIDDEN_FIELD_KEYS) {
+            if (field.containsKey(forbiddenKey)) {
+                fail(path + "." + forbiddenKey, "is not a valid FormKit manifest field");
+            }
+        }
+        var name = requireText(field.get("name"), path + NAME_SUFFIX, MUST_NOT_BE_BLANK);
+        if (!FIELD_NAME.matcher(name).matches()) {
+            fail(path + NAME_SUFFIX, "must match [A-Za-z][A-Za-z0-9_-]*");
+        }
+        if (!fieldNames.add(name)) {
+            fail(path + NAME_SUFFIX, "duplicates field name '" + name + "'");
+        }
+        validateValidation(field.get("validation"), path + ".validation");
+        validateOptions(field.get("options"), path + ".options");
+        validateFieldMetadata(field, path, sectionVariantValues);
     }
 
     private static void validateFieldMetadata(
             Map<String, Object> field, String path, Set<String> sectionVariantValues) {
         if (field.containsKey("group")) {
-            requireText(field.get("group"), path + ".group", "must not be blank");
+            requireText(field.get("group"), path + ".group", MUST_NOT_BE_BLANK);
         }
         if (!field.containsKey("variants")) {
             return;
@@ -312,7 +321,7 @@ public class ThemeVisualValidator {
         }
         var variantList = (List<?>) variants;
         for (var i = 0; i < variantList.size(); i++) {
-            var variant = requireText(variantList.get(i), path + ".variants[" + i + "]", "must not be blank");
+            var variant = requireText(variantList.get(i), path + ".variants[" + i + "]", MUST_NOT_BE_BLANK);
             if (!sectionVariantValues.contains(variant)) {
                 fail(path + ".variants[" + i + "]", "references unknown section variant '" + variant + "'");
             }
@@ -332,7 +341,7 @@ public class ThemeVisualValidator {
         }
         var ruleList = (List<?>) validation;
         for (var i = 0; i < ruleList.size(); i++) {
-            var rule = requireText(ruleList.get(i), path + "[" + i + "]", "must not be blank");
+            var rule = requireText(ruleList.get(i), path + "[" + i + "]", MUST_NOT_BE_BLANK);
             validateValidationExpression(rule, path + "[" + i + "]");
         }
     }
@@ -397,7 +406,7 @@ public class ThemeVisualValidator {
                 fail(optionPath, "must be an object with label and value");
             }
             var optionMap = (Map<?, ?>) option;
-            requireText(optionMap.get("label"), optionPath + ".label", "must not be blank");
+            requireText(optionMap.get("label"), optionPath + ".label", MUST_NOT_BE_BLANK);
             if (!optionMap.containsKey("value")) {
                 fail(optionPath + ".value", "must not be null");
             }
@@ -424,7 +433,7 @@ public class ThemeVisualValidator {
             if (instance == null) {
                 fail(instancePath, "must not be null");
             }
-            var type = requireText(instance.getType(), instancePath + ".type", "must not be blank");
+            var type = requireText(instance.getType(), instancePath + ".type", MUST_NOT_BE_BLANK);
             var section = sectionsByType.get(type);
             if (section == null) {
                 fail(instancePath + ".type", "references unknown section type '" + type + "'");
@@ -438,7 +447,7 @@ public class ThemeVisualValidator {
             }
             if (instance.getVariant() != null) {
                 if (StringUtils.isBlank(instance.getVariant())) {
-                    fail(instancePath + ".variant", "must not be blank");
+                    fail(instancePath + ".variant", MUST_NOT_BE_BLANK);
                 }
                 if (!hasVariant(section, instance.getVariant())) {
                     fail(instancePath + ".variant", "references unknown variant '" + instance.getVariant() + "'");
@@ -465,7 +474,7 @@ public class ThemeVisualValidator {
             if (instance == null) {
                 fail(instancePath, "must not be null");
             }
-            var type = requireText(instance.getType(), instancePath + ".type", "must not be blank");
+            var type = requireText(instance.getType(), instancePath + ".type", MUST_NOT_BE_BLANK);
             var block = blocksByType.get(type);
             if (block == null) {
                 fail(instancePath + ".type", "references unknown block type '" + type + "'");
@@ -491,7 +500,7 @@ public class ThemeVisualValidator {
 
     private static void validateTemplatePath(String template, String path) {
         if (StringUtils.isBlank(template)) {
-            fail(path, "must not be blank");
+            fail(path, MUST_NOT_BE_BLANK);
         }
         if (template.startsWith("/") || template.contains("..") || template.contains("\\") || template.contains(":")) {
             fail(path, "must be a safe theme-relative path");
