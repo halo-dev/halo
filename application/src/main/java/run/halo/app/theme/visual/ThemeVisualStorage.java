@@ -1,7 +1,6 @@
 package run.halo.app.theme.visual;
 
 import java.util.Optional;
-import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
 import run.halo.app.core.extension.Theme;
@@ -18,10 +17,9 @@ public class ThemeVisualStorage {
 
     public static final String MANAGED_BY_HALO = "halo";
 
-    private static final Pattern DNS_SUBDOMAIN =
-            Pattern.compile("^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$");
-
     private static final int DNS_SUBDOMAIN_MAX_LENGTH = 253;
+
+    private static final int DNS_LABEL_MAX_LENGTH = 63;
 
     /**
      * Build the deterministic visual ConfigMap name for a theme.
@@ -43,7 +41,27 @@ public class ThemeVisualStorage {
         var name = configMapName(themeName);
         return StringUtils.isNotBlank(themeName)
                 && name.length() <= DNS_SUBDOMAIN_MAX_LENGTH
-                && DNS_SUBDOMAIN.matcher(name).matches();
+                && isValidDnsSubdomain(name);
+    }
+
+    private static boolean isValidDnsSubdomain(String value) {
+        for (var label : value.split("\\.", -1)) {
+            if (label.isEmpty() || label.length() > DNS_LABEL_MAX_LENGTH || !isValidDnsLabel(label)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isValidDnsLabel(String label) {
+        for (var i = 0; i < label.length(); i++) {
+            var character = label.charAt(i);
+            var alphanumeric = (character >= 'a' && character <= 'z') || (character >= '0' && character <= '9');
+            if (!alphanumeric && (character != '-' || i == 0 || i == label.length() - 1)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
