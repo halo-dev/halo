@@ -9,6 +9,7 @@ import {
   IconDeleteBin,
   IconErrorWarning,
   IconEyeOff,
+  IconList,
   Toast,
   VButton,
   VEmpty,
@@ -55,9 +56,13 @@ const emit = defineEmits<{
   (event: "add-block", definition: Block): void;
   (event: "delete-block", blockId: string): void;
   (event: "move-block", blockId: string, offset: number): void;
+  (event: "reorder-block", blockId: string, targetIndex: number): void;
 }>();
 
 const { t } = useI18n();
+
+const draggingBlockId = ref<string>();
+const dragOverBlockIndex = ref<number>();
 
 const sectionFormRef = ref<InstanceType<typeof VisualDocumentForm>>();
 const blockFormRef = ref<
@@ -181,6 +186,38 @@ function handleDeleteBlock(block: VisualBlock) {
     confirmType: "danger",
     onConfirm: () => emit("delete-block", block.id),
   });
+}
+
+function handleBlockDragStart(event: DragEvent, block: VisualBlock) {
+  draggingBlockId.value = block.id;
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", block.id);
+  }
+}
+
+function handleBlockDragOver(event: DragEvent, index: number) {
+  if (!draggingBlockId.value) {
+    return;
+  }
+  event.preventDefault();
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = "move";
+  }
+  dragOverBlockIndex.value = index;
+}
+
+function handleBlockDrop(index: number) {
+  const blockId = draggingBlockId.value;
+  resetBlockDrag();
+  if (blockId) {
+    emit("reorder-block", blockId, index);
+  }
+}
+
+function resetBlockDrag() {
+  draggingBlockId.value = undefined;
+  dragOverBlockIndex.value = undefined;
 }
 
 async function validate(): Promise<boolean> {
@@ -424,14 +461,29 @@ defineExpose({
             <div
               v-for="(block, index) in blocks"
               :key="block.id"
-              class="rounded-base border transition-colors"
+              class="rounded-base group border transition-colors"
               :class="
-                block.id === selectedBlockId
-                  ? 'border-border-strong bg-surface-selected'
-                  : 'border-border bg-surface hover:bg-surface-hover-subtle'
+                dragOverBlockIndex === index &&
+                draggingBlockId &&
+                draggingBlockId !== block.id
+                  ? 'border-border-strong bg-surface-selected ring-primary ring-1'
+                  : block.id === selectedBlockId
+                    ? 'border-border-strong bg-surface-selected'
+                    : 'border-border bg-surface hover:bg-surface-hover-subtle'
               "
+              @dragover="handleBlockDragOver($event, index)"
+              @drop.prevent="handleBlockDrop(index)"
             >
               <div class="flex items-center gap-1">
+                <span
+                  class="text-foreground-muted flex flex-none cursor-grab items-center pl-1.5 opacity-100 active:cursor-grabbing sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+                  draggable="true"
+                  aria-hidden="true"
+                  @dragstart.stop="handleBlockDragStart($event, block)"
+                  @dragend="resetBlockDrag"
+                >
+                  <IconList class="size-3.5" />
+                </span>
                 <button
                   class="min-w-0 flex-1 px-2.5 py-2 text-left"
                   type="button"

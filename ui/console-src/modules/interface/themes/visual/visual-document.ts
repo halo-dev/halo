@@ -251,12 +251,20 @@ export function moveItem<T>(
   index: number,
   offset: number
 ): boolean {
-  const target = index + offset;
+  return moveItemTo(items, index, index + offset);
+}
+
+export function moveItemTo<T>(
+  items: T[],
+  index: number,
+  target: number
+): boolean {
   if (
     index < 0 ||
     index >= items.length ||
     target < 0 ||
-    target >= items.length
+    target >= items.length ||
+    index === target
   ) {
     return false;
   }

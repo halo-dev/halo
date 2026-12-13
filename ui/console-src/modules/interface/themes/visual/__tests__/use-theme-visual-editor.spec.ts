@@ -195,4 +195,46 @@ describe("useThemeVisualEditor", () => {
       )
     ).toEqual(["First slide", "Second slide"]);
   });
+
+  it("reorders sections and blocks to a target index", async () => {
+    const { editor } = await setup();
+    await editor.loadDocument(home);
+    editor.states.index.document.sections = [
+      {
+        id: "section-1",
+        type: "hero",
+        settings: { title: "One" },
+        blocks: [
+          { id: "block-1", type: "slide", settings: { title: "First" } },
+          { id: "block-2", type: "slide", settings: { title: "Second" } },
+          { id: "block-3", type: "slide", settings: { title: "Third" } },
+        ],
+      },
+      {
+        id: "section-2",
+        type: "hero",
+        settings: { title: "Two" },
+        blocks: [],
+      },
+      {
+        id: "section-3",
+        type: "hero",
+        settings: { title: "Three" },
+        blocks: [],
+      },
+    ];
+
+    editor.reorderSections("index", "section-3", 0);
+    expect(
+      editor.states.index.document.sections.map((section) => section.id)
+    ).toEqual(["section-3", "section-1", "section-2"]);
+
+    editor.reorderBlocks("index", "section-1", "block-3", 0);
+    expect(
+      editor.states.index.document.sections
+        .find((section) => section.id === "section-1")
+        ?.blocks.map((block) => block.id)
+    ).toEqual(["block-3", "block-1", "block-2"]);
+    expect(editor.isDirty("index")).toBe(true);
+  });
 });

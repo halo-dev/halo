@@ -14,6 +14,7 @@ import {
   canAddSection,
   countBlocks,
   moveItem,
+  moveItemTo,
   newBlock,
   newSection,
   newSectionsFromPreset,
@@ -355,6 +356,42 @@ export function useThemeVisualEditor(themeName: Ref<string | undefined>) {
     }
   };
 
+  const reorderSections = (
+    templateName: string,
+    sectionId: string,
+    targetIndex: number
+  ): boolean => {
+    const state = states[templateName];
+    if (!state) {
+      return false;
+    }
+    const sections = state.document.sections;
+    const index = sections.findIndex((section) => section.id === sectionId);
+    if (moveItemTo(sections, index, targetIndex)) {
+      pushHistory(templateName);
+      return true;
+    }
+    return false;
+  };
+
+  const reorderBlocks = (
+    templateName: string,
+    sectionId: string,
+    blockId: string,
+    targetIndex: number
+  ): boolean => {
+    const section = findSection(states[templateName], sectionId);
+    if (!section) {
+      return false;
+    }
+    const index = section.blocks.findIndex((block) => block.id === blockId);
+    if (moveItemTo(section.blocks, index, targetIndex)) {
+      pushHistory(templateName);
+      return true;
+    }
+    return false;
+  };
+
   const selectSection = (
     templateName: string,
     sectionId: string | undefined
@@ -431,6 +468,8 @@ export function useThemeVisualEditor(themeName: Ref<string | undefined>) {
     addBlock,
     deleteBlock,
     moveBlock,
+    reorderSections,
+    reorderBlocks,
     selectSection,
     selectBlock,
     setSectionVariant,

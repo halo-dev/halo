@@ -5,10 +5,11 @@ import {
   IconArrowDownLine,
   IconArrowUpLine,
   IconEyeOff,
+  IconList,
   IconMagic,
   VButton,
 } from "@halo-dev/components";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { VisualDocument, VisualSection } from "../types";
 
@@ -26,6 +27,7 @@ const emit = defineEmits<{
   (event: "add"): void;
   (event: "presets"): void;
   (event: "move", sectionId: string, offset: number): void;
+  (event: "reorder", sectionId: string, targetIndex: number): void;
 }>();
 
 const { t } = useI18n();
@@ -80,6 +82,42 @@ const rows = computed<SectionRow[]>(() =>
     };
   })
 );
+
+const draggingId = ref<string>();
+const dragOverIndex = ref<number>();
+
+function handleDragStart(event: DragEvent, row: SectionRow) {
+  draggingId.value = row.section.id;
+  dragOverIndex.value = row.index;
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", row.section.id);
+  }
+}
+
+function handleDragOver(event: DragEvent, index: number) {
+  if (!draggingId.value) {
+    return;
+  }
+  event.preventDefault();
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = "move";
+  }
+  dragOverIndex.value = index;
+}
+
+function handleDrop(index: number) {
+  const sectionId = draggingId.value;
+  resetDrag();
+  if (sectionId) {
+    emit("reorder", sectionId, index);
+  }
+}
+
+function resetDrag() {
+  draggingId.value = undefined;
+  dragOverIndex.value = undefined;
+}
 </script>
 
 <template>
@@ -124,15 +162,33 @@ const rows = computed<SectionRow[]>(() =>
       class="min-h-0 flex-1 space-y-1 overflow-y-auto p-2"
       :aria-label="$t('core.theme.visual.sections.title')"
     >
-      <li v-for="row in rows" :key="row.section.id">
+      <li
+        v-for="row in rows"
+        :key="row.section.id"
+        @dragover="handleDragOver($event, row.index)"
+        @drop.prevent="handleDrop(row.index)"
+      >
         <div
           class="rounded-base group flex items-center gap-1 transition-colors"
           :class="
-            row.section.id === selectedSectionId
-              ? 'bg-surface-selected'
-              : 'hover:bg-surface-hover-subtle'
+            dragOverIndex === row.index &&
+            draggingId &&
+            draggingId !== row.section.id
+              ? 'ring-primary bg-surface-selected ring-1'
+              : row.section.id === selectedSectionId
+                ? 'bg-surface-selected'
+                : 'hover:bg-surface-hover-subtle'
           "
         >
+          <span
+            class="text-foreground-muted flex flex-none cursor-grab items-center pl-1.5 opacity-100 active:cursor-grabbing sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+            draggable="true"
+            aria-hidden="true"
+            @dragstart.stop="handleDragStart($event, row)"
+            @dragend="resetDrag"
+          >
+            <IconList class="size-3.5" />
+          </span>
           <button
             class="min-w-0 flex-1 px-2 py-2 text-left"
             type="button"

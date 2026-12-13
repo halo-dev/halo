@@ -656,6 +656,8 @@
   "core.theme.visual.announcements.section_shown": "Showed {label}.",
   "core.theme.visual.announcements.block_added": "Added {label}.",
   "core.theme.visual.announcements.block_deleted": "Item deleted.",
+  "core.theme.visual.announcements.section_reordered": "Section moved.",
+  "core.theme.visual.announcements.block_reordered": "Item moved.",
   "core.theme.visual.announcements.preset_applied": "Applied preset {label}.",
   "core.theme.visual.announcements.saved": "Changes saved.",
   "core.theme.visual.announcements.reloaded": "Saved version reloaded.",

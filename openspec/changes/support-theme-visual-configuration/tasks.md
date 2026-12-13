@@ -31,7 +31,7 @@
 - [x] 4.1 Add the theme detail entry and the page-first editor route, reusing existing theme and SinglePage permissions.
 - [x] 4.2 Implement the page list, section list, preview selection, and right-side FormKit inspector.
 - [x] 4.3 Implement per-document dirty state, undo/redo, validation errors, selected section, and saved revision; switching pages must not leak state.
-- [ ] 4.4 Implement add section, delete, hide/show, move up/down, drag reorder, keyboard reordering, and undo/redo.
+- [x] 4.4 Implement add section, delete, hide/show, move up/down, drag reorder, keyboard reordering, and undo/redo.
 - [x] 4.5 Implement block add, edit, reorder, and delete with manifest limits, defaults, and type-specific validation.
 - [x] 4.6 Implement preset application with a diff/confirm step, generated IDs, limit checks, and undo support.
 - [x] 4.7 Implement the unavailable section/block inspector with type, raw JSON, export, and delete actions; never fall back to another block definition.
