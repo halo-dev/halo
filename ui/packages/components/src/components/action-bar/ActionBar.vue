@@ -525,7 +525,7 @@ function handleToolbarKeydown(event: KeyboardEvent) {
   }
 
   .action-bar__actions .btn.btn-ghost.btn-neutral:hover {
-    background-color: var(--ui-color-surface-hover-strong) !important;
+    background-color: var(--ui-color-surface-hover) !important;
   }
 
   .action-bar__actions .btn.btn-ghost.btn-neutral:active {

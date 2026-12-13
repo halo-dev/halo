@@ -482,7 +482,7 @@ function handlePointerDown() {
 }
 
 .menu-icon-collapse {
-  @apply group-hover:bg-surface-hover-strong cursor-pointer rounded-full p-0.5;
+  @apply group-hover:bg-surface-hover cursor-pointer rounded-full p-0.5;
 
   &:focus-visible {
     outline: 2px solid var(--ui-color-primary);
@@ -490,7 +490,7 @@ function handlePointerDown() {
   }
 
   &:active {
-    @apply bg-surface-pressed-strong;
+    @apply bg-surface-pressed;
     scale: 0.85;
   }
 

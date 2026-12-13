@@ -117,7 +117,7 @@ watch(
                     selectedExtensionPointDefinitionName ===
                     extensionPointDefinition.metadata.name
                       ? 'bg-surface-selected'
-                      : 'hover:bg-surface-hover-subtle'
+                      : 'hover:bg-surface-hover'
                   "
                   @click="
                     selectExtensionPointDefinition(

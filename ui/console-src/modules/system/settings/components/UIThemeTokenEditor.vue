@@ -77,8 +77,9 @@ const contrastPairs = computed(() => {
     return [];
   }
 
+  const appearance = props.tokenMode === "dark" ? "dark" : "light";
   const resolve = (token: string) =>
-    resolveColorToHex(`var(${token})`, props.currentModeVariables);
+    resolveColorToHex(`var(${token})`, props.currentModeVariables, appearance);
 
   return [
     {
@@ -271,7 +272,8 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
                     :model-value="
                       resolveColorToHex(
                         values[tokenMode][definition.token] ?? '',
-                        currentModeVariables
+                        currentModeVariables,
+                        tokenMode === 'dark' ? 'dark' : 'light'
                       )
                     "
                     @update:model-value="

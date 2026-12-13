@@ -140,7 +140,7 @@ const handleClose = () => {
   --v-alert-icon-color: var(--ui-color-foreground-muted);
   --v-alert-border-color: var(--ui-color-border);
   --v-alert-close-color: var(--ui-color-foreground-muted);
-  --v-alert-close-hover-bg: var(--ui-color-surface-hover-strong);
+  --v-alert-close-hover-bg: var(--ui-color-surface-hover);
   --v-alert-close-hover-color: var(--ui-color-foreground);
 
   @apply rounded-base box-border flex items-start gap-2.5 px-4 py-3 text-sm;

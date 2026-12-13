@@ -45,7 +45,7 @@
       }
 
       &:hover {
-        background-color: var(--ui-color-surface-hover-subtle);
+        background-color: var(--ui-color-surface-hover);
       }
 
       &:not([data-empty="true"]) {

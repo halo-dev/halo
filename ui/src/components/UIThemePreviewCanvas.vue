@@ -37,9 +37,9 @@ const style = computed(() => {
       <span class="bg-primary mb-2 h-1.5 w-6 rounded-full" />
       <span class="bg-surface-selected mb-1 h-1.5 w-full rounded-full" />
       <span class="bg-surface-fill mb-1 h-1 w-4/5 rounded-full" />
-      <span class="bg-surface-hover-strong mb-1 h-1 w-3/5 rounded-full" />
+      <span class="bg-surface-fill mb-1 h-1 w-3/5 rounded-full" />
       <span class="bg-surface-fill mt-1 h-1 w-4/5 rounded-full" />
-      <span class="bg-surface-hover-strong h-1 w-3/5 rounded-full" />
+      <span class="bg-surface-fill h-1 w-3/5 rounded-full" />
     </div>
     <div class="min-w-0 flex-1 p-2">
       <div class="mb-1.5 flex items-center justify-between">

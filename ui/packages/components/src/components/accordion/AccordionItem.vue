@@ -255,7 +255,7 @@ function onContentAnimationEnd() {
 .v-accordion--bordered .v-accordion-trigger,
 .v-accordion--default .v-accordion-trigger {
   &:hover {
-    @apply bg-surface-hover-subtle;
+    @apply bg-surface-hover;
   }
 }
 

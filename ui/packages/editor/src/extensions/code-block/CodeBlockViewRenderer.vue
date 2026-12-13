@@ -114,7 +114,7 @@ const handleCopyCode = () => {
                   : 'editor.common.codeblock.collapse'
               )
             "
-            class="hover:bg-surface-hover-strong active:!bg-surface-pressed-strong focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
+            class="hover:bg-surface-hover active:!bg-surface-pressed focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
             @click.stop="collapsed = !collapsed"
           >
             <MingcuteRightSmallFill
@@ -154,8 +154,7 @@ const handleCopyCode = () => {
           type="button"
           class="focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded-sm focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
           :class="{
-            'hover:bg-surface-hover-strong active:!bg-surface-pressed-strong':
-              ready,
+            'hover:bg-surface-hover active:!bg-surface-pressed': ready,
           }"
           @click="handleCopyCode"
         >
