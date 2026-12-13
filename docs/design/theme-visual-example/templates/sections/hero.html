@@ -11,8 +11,8 @@
     <h1 th:text="${section.settings.title}">Title</h1>
     <p class="lead" th:text="${section.settings.description}">Description</p>
   </div>
-  <div class="hero-media" th:if="${section.settings.image}">
-    <img th:src="${section.settings.image}" alt="" />
+  <div class="hero-media" th:if="${section.settings['image']}">
+    <img th:src="${section.settings['image']}" alt="" />
   </div>
   <div class="slides" th:if="${!#lists.isEmpty(section.blocks)}">
     <article class="slide" th:each="block : ${section.blocks}">

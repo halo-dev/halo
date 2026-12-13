@@ -7,7 +7,7 @@ This directory is a minimal theme for the visual configuration rendering contrac
 - `visual.yaml` declares the homepage template, allowed sections, FormKit fields, variants, blocks, defaults, and presets.
 - `templates/index.html` reads `themeVisual.get()` and renders each visible section.
 - `templates/sections/*.html` own the section HTML and CSS hooks.
-- `assets/style.css` contains presentation only.
+- `templates/assets/style.css` contains presentation only.
 
 ## Render contract
 

@@ -70,6 +70,7 @@ import {
   TagV1alpha1PublicApi,
   ThemeV1alpha1Api,
   ThemeV1alpha1ConsoleApi,
+  ThemeVisualV1alpha1ConsoleApi,
   TwoFactorAuthV1alpha1UcApi,
   UIThemeOverrideV1alpha1Api,
   UIThemeV1alpha1Api,
@@ -346,6 +347,11 @@ function createConsoleApiClient(axiosInstance: AxiosInstance) {
     },
     theme: {
       theme: new ThemeV1alpha1ConsoleApi(undefined, baseURL, axiosInstance),
+      visual: new ThemeVisualV1alpha1ConsoleApi(
+        undefined,
+        baseURL,
+        axiosInstance
+      ),
     },
     configMap: {
       system: new SystemConfigV1alpha1ConsoleApi(

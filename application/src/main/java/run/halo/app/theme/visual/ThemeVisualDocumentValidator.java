@@ -279,41 +279,43 @@ public class ThemeVisualDocumentValidator {
      * @param settings stored settings, may be null
      * @return effective settings
      */
-    public static ObjectNode resolveSettings(@Nullable List<Map<String, Object>> fields, @Nullable JsonNode settings) {
+    public static ObjectNode resolveSettings(@Nullable List<?> fields, @Nullable JsonNode settings) {
         var effective = settings instanceof ObjectNode objectNode
                 ? objectNode.deepCopy()
                 : JacksonUtils.MAPPER.createObjectNode();
         if (fields == null) {
             return effective;
         }
-        for (var field : fields) {
-            var name = field.get("name");
-            if (!(name instanceof String fieldName) || effective.has(fieldName)) {
-                continue;
-            }
-            if (field.containsKey("value")) {
-                effective.set(fieldName, JacksonUtils.MAPPER.valueToTree(field.get("value")));
+        for (var item : fields) {
+            if (item instanceof Map<?, ?> field) {
+                var name = field.get("name");
+                if (name instanceof String fieldName && !effective.has(fieldName)) {
+                    if (field.containsKey("value")) {
+                        effective.set(fieldName, JacksonUtils.MAPPER.valueToTree(field.get("value")));
+                    } else {
+                        effective.putNull(fieldName);
+                    }
+                }
             }
         }
         return effective;
     }
 
     private static void validateFields(
-            @Nullable List<Map<String, Object>> fields, ObjectNode settings, @Nullable String variant, String path) {
+            @Nullable List<?> fields, ObjectNode settings, @Nullable String variant, String path) {
         if (fields == null) {
             return;
         }
-        for (var field : fields) {
-            if (!isApplicable(field, variant)) {
-                continue;
+        for (var item : fields) {
+            if (item instanceof Map<?, ?> field && isApplicable(field, variant)) {
+                var name = (String) field.get("name");
+                var value = settings.get(name);
+                validateField(field, value, path + "." + name);
             }
-            var name = (String) field.get("name");
-            var value = settings.get(name);
-            validateField(field, value, path + "." + name);
         }
     }
 
-    private static boolean isApplicable(Map<String, Object> field, @Nullable String variant) {
+    private static boolean isApplicable(Map<?, ?> field, @Nullable String variant) {
         if (!field.containsKey("variants")) {
             return true;
         }
@@ -323,7 +325,7 @@ public class ThemeVisualDocumentValidator {
         return variant != null && variants.contains(variant);
     }
 
-    private static void validateField(Map<String, Object> field, @Nullable JsonNode value, String path) {
+    private static void validateField(Map<?, ?> field, @Nullable JsonNode value, String path) {
         var type = (String) field.get("$formkit");
         var rules = validationRules(field.get("validation"));
         if (rules.contains("required") && isEmptyValue(value)) {
@@ -458,7 +460,7 @@ public class ThemeVisualDocumentValidator {
         return 0;
     }
 
-    private static void validateOption(Map<String, Object> field, JsonNode value, String path) {
+    private static void validateOption(Map<?, ?> field, JsonNode value, String path) {
         if (!value.isValueNode()) {
             fail(path, "must be a scalar value");
         }

@@ -135,7 +135,7 @@ class ThemeVisualDocumentValidatorTest {
                 }
                 """);
         var manifest = manifest();
-        manifest.getSpec().getSections().getFirst().getFields().getFirst().remove("value");
+        ((Map<?, ?>) manifest.getSpec().getSections().getFirst().getFields().getFirst()).remove("value");
 
         assertValidationError(document, "sections[0].settings.title", manifest);
     }
