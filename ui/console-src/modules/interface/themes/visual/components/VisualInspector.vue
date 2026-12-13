@@ -159,6 +159,23 @@ function blockName(block: VisualBlock) {
   );
 }
 
+function blockTitle(block: VisualBlock) {
+  const title = block.settings?.title;
+  return typeof title === "string" && title.trim()
+    ? title.trim()
+    : blockName(block);
+}
+
+function blockSubtitle(block: VisualBlock, index: number) {
+  const label = props.definition?.blocks?.find(
+    (item) => item.type === block.type
+  )?.label;
+  const order = t("core.theme.visual.inspector.block_order", {
+    index: index + 1,
+  });
+  return label ? `${label} · ${order}` : `${block.type} · ${order}`;
+}
+
 function handleDeleteSection() {
   if (!props.section) {
     return;
@@ -496,18 +513,10 @@ defineExpose({
                   "
                 >
                   <span class="text-foreground block truncate text-sm">
-                    {{ blockName(block) }}
+                    {{ blockTitle(block) }}
                   </span>
                   <span class="text-foreground-muted block truncate text-xs">
-                    {{
-                      definition.blocks?.find(
-                        (item) => item.type === block.type
-                      )?.label
-                        ? $t("core.theme.visual.inspector.block_order", {
-                            index: index + 1,
-                          })
-                        : block.type
-                    }}
+                    {{ blockSubtitle(block, index) }}
                   </span>
                 </button>
                 <VButton
