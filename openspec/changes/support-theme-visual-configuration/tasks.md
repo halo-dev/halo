@@ -75,6 +75,6 @@
 ## 8. Compatibility and Rollout
 
 - [x] 8.1 Verify themes without `visual.yaml` keep the existing settings UI and behavior.
-- [ ] 8.2 Verify theme upgrade, downgrade, and removal do not delete homepage documents or visual SinglePage content.
-- [ ] 8.3 Add migration notes for `theme-publica`-style theme-local implementations, including moving homepage data to the dedicated visual ConfigMap.
-- [ ] 8.4 Run backend, Console, OpenAPI, formatting, and end-to-end gates for the implementation phases.
+- [x] 8.2 Verify theme upgrade, downgrade, and removal do not delete homepage documents or visual SinglePage content.
+- [x] 8.3 Add migration notes for `theme-publica`-style theme-local implementations, including moving homepage data to the dedicated visual ConfigMap.
+- [x] 8.4 Run backend, Console, OpenAPI, formatting, and end-to-end gates for the implementation phases.
