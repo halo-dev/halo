@@ -1,0 +1,23 @@
+<section
+  class="section hero"
+  th:fragment="hero(section)"
+  th:classappend="${section.variant}"
+  th:attr="data-halo-section-id=${section.id},data-halo-section-type=${section.type}"
+>
+  <div class="hero-copy">
+    <p class="eyebrow" th:if="${section.settings.eyebrow}" th:text="${section.settings.eyebrow}">
+      Eyebrow
+    </p>
+    <h1 th:text="${section.settings.title}">Title</h1>
+    <p class="lead" th:text="${section.settings.description}">Description</p>
+  </div>
+  <div class="hero-media" th:if="${section.settings.image}">
+    <img th:src="${section.settings.image}" alt="" />
+  </div>
+  <div class="slides" th:if="${!#lists.isEmpty(section.blocks)}">
+    <article class="slide" th:each="block : ${section.blocks}">
+      <h2 th:text="${block.settings.title}">Slide title</h2>
+      <p th:text="${block.settings.description}">Slide description</p>
+    </article>
+  </div>
+</section>
