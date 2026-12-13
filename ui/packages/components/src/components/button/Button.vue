@@ -398,10 +398,22 @@ function handleClick(event: MouseEvent) {
   --btn-solid-fg: var(--ui-color-primary-foreground);
   --btn-accent: var(--ui-color-primary);
   --btn-outline-border: var(--ui-color-primary);
-  --btn-outline-fg: var(--ui-color-primary-strong);
-  --btn-soft-bg: var(--ui-color-primary-soft);
-  --btn-soft-fg: var(--ui-color-primary-strong);
-  --btn-ghost-fg: var(--ui-color-primary-strong);
+  --btn-outline-fg: color-mix(
+    in oklab,
+    var(--ui-color-primary) 52%,
+    var(--ui-color-foreground)
+  );
+  --btn-soft-bg: color-mix(in oklab, var(--ui-color-primary) 12%, transparent);
+  --btn-soft-fg: color-mix(
+    in oklab,
+    var(--ui-color-primary) 52%,
+    var(--ui-color-foreground)
+  );
+  --btn-ghost-fg: color-mix(
+    in oklab,
+    var(--ui-color-primary) 52%,
+    var(--ui-color-foreground)
+  );
 }
 
 .btn-danger {
@@ -409,10 +421,22 @@ function handleClick(event: MouseEvent) {
   --btn-solid-fg: var(--ui-color-danger-foreground);
   --btn-accent: var(--ui-color-danger);
   --btn-outline-border: var(--ui-color-danger);
-  --btn-outline-fg: var(--ui-color-danger-strong);
-  --btn-soft-bg: var(--ui-color-danger-soft);
-  --btn-soft-fg: var(--ui-color-danger-strong);
-  --btn-ghost-fg: var(--ui-color-danger-strong);
+  --btn-outline-fg: color-mix(
+    in oklab,
+    var(--ui-color-danger) 60%,
+    var(--ui-color-foreground)
+  );
+  --btn-soft-bg: color-mix(in oklab, var(--ui-color-danger) 12%, transparent);
+  --btn-soft-fg: color-mix(
+    in oklab,
+    var(--ui-color-danger) 60%,
+    var(--ui-color-foreground)
+  );
+  --btn-ghost-fg: color-mix(
+    in oklab,
+    var(--ui-color-danger) 60%,
+    var(--ui-color-foreground)
+  );
 }
 
 .btn-success {
@@ -420,10 +444,22 @@ function handleClick(event: MouseEvent) {
   --btn-solid-fg: var(--ui-color-success-foreground);
   --btn-accent: var(--ui-color-success);
   --btn-outline-border: var(--ui-color-success);
-  --btn-outline-fg: var(--ui-color-success-strong);
-  --btn-soft-bg: var(--ui-color-success-soft);
-  --btn-soft-fg: var(--ui-color-success-strong);
-  --btn-ghost-fg: var(--ui-color-success-strong);
+  --btn-outline-fg: color-mix(
+    in oklab,
+    var(--ui-color-success) 60%,
+    var(--ui-color-foreground)
+  );
+  --btn-soft-bg: color-mix(in oklab, var(--ui-color-success) 12%, transparent);
+  --btn-soft-fg: color-mix(
+    in oklab,
+    var(--ui-color-success) 60%,
+    var(--ui-color-foreground)
+  );
+  --btn-ghost-fg: color-mix(
+    in oklab,
+    var(--ui-color-success) 60%,
+    var(--ui-color-foreground)
+  );
 }
 
 .btn-warning {
@@ -431,10 +467,22 @@ function handleClick(event: MouseEvent) {
   --btn-solid-fg: var(--ui-color-warning-foreground);
   --btn-accent: var(--ui-color-warning);
   --btn-outline-border: var(--ui-color-warning);
-  --btn-outline-fg: var(--ui-color-warning-strong);
-  --btn-soft-bg: var(--ui-color-warning-soft);
-  --btn-soft-fg: var(--ui-color-warning-strong);
-  --btn-ghost-fg: var(--ui-color-warning-strong);
+  --btn-outline-fg: color-mix(
+    in oklab,
+    var(--ui-color-warning) 60%,
+    var(--ui-color-foreground)
+  );
+  --btn-soft-bg: color-mix(in oklab, var(--ui-color-warning) 12%, transparent);
+  --btn-soft-fg: color-mix(
+    in oklab,
+    var(--ui-color-warning) 60%,
+    var(--ui-color-foreground)
+  );
+  --btn-ghost-fg: color-mix(
+    in oklab,
+    var(--ui-color-warning) 60%,
+    var(--ui-color-foreground)
+  );
 }
 
 .btn-info {
@@ -442,10 +490,22 @@ function handleClick(event: MouseEvent) {
   --btn-solid-fg: var(--ui-color-info-foreground);
   --btn-accent: var(--ui-color-info);
   --btn-outline-border: var(--ui-color-info);
-  --btn-outline-fg: var(--ui-color-info-strong);
-  --btn-soft-bg: var(--ui-color-info-soft);
-  --btn-soft-fg: var(--ui-color-info-strong);
-  --btn-ghost-fg: var(--ui-color-info-strong);
+  --btn-outline-fg: color-mix(
+    in oklab,
+    var(--ui-color-info) 60%,
+    var(--ui-color-foreground)
+  );
+  --btn-soft-bg: color-mix(in oklab, var(--ui-color-info) 12%, transparent);
+  --btn-soft-fg: color-mix(
+    in oklab,
+    var(--ui-color-info) 60%,
+    var(--ui-color-foreground)
+  );
+  --btn-ghost-fg: color-mix(
+    in oklab,
+    var(--ui-color-info) 60%,
+    var(--ui-color-foreground)
+  );
 }
 
 .btn-neutral,

@@ -434,7 +434,7 @@ onUnmounted(() => {
 .halo-uppy-upload .uppy-DashboardContent-save:hover,
 .halo-uppy-upload .uppy-DashboardContent-addMore:hover,
 .halo-uppy-upload .uppy-StatusBar-actionBtn--done:hover {
-  color: var(--ui-color-primary-hover);
+  color: color-mix(in oklab, var(--ui-color-primary) 90%, var(--ui-color-mix));
 }
 
 .halo-uppy-upload .uppy-Dashboard-browse:hover,
@@ -544,7 +544,11 @@ onUnmounted(() => {
 .halo-uppy-upload
   .uppy-StatusBar.is-waiting
   .uppy-StatusBar-actionBtn--upload:hover {
-  background-color: var(--ui-color-primary-hover);
+  background-color: color-mix(
+    in oklab,
+    var(--ui-color-primary) 90%,
+    var(--ui-color-mix)
+  );
 }
 
 .halo-uppy-upload
@@ -563,7 +567,11 @@ onUnmounted(() => {
 }
 
 .halo-uppy-upload .uppy-StatusBar-actionBtn--retry:hover {
-  background-color: var(--ui-color-danger-hover);
+  background-color: color-mix(
+    in oklab,
+    var(--ui-color-danger) 90%,
+    var(--ui-color-mix)
+  );
 }
 
 .halo-uppy-upload .uppy-Dashboard-FileCard {
@@ -623,7 +631,11 @@ onUnmounted(() => {
 }
 
 .halo-uppy-upload .uppy-c-btn-primary:not(:disabled):hover {
-  background-color: var(--ui-color-primary-hover);
+  background-color: color-mix(
+    in oklab,
+    var(--ui-color-primary) 90%,
+    var(--ui-color-mix)
+  );
 }
 
 .halo-uppy-upload .uppy-c-btn-primary.uppy-c-btn--disabled,
@@ -663,13 +675,25 @@ onUnmounted(() => {
 }
 
 .halo-uppy-upload .uppy-Dashboard-Item-errorMessage {
-  color: var(--ui-color-danger-strong);
-  background-color: var(--ui-color-danger-soft);
+  color: color-mix(
+    in oklab,
+    var(--ui-color-danger) 60%,
+    var(--ui-color-foreground)
+  );
+  background-color: color-mix(
+    in oklab,
+    var(--ui-color-danger) 12%,
+    transparent
+  );
   border-color: var(--ui-color-danger);
 }
 
 .halo-uppy-upload .uppy-Dashboard-Item-errorMessageBtn {
-  color: var(--ui-color-danger-strong);
+  color: color-mix(
+    in oklab,
+    var(--ui-color-danger) 60%,
+    var(--ui-color-foreground)
+  );
 }
 
 .halo-uppy-upload .uppy-Dashboard-serviceMsg {

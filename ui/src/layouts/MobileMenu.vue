@@ -161,11 +161,19 @@ function handleAfterClose() {
   }
 
   .mobile-nav__item--active {
-    background-color: var(--ui-color-primary-soft);
+    background-color: color-mix(
+      in oklab,
+      var(--ui-color-primary) 12%,
+      transparent
+    );
     border-radius: var(--ui-radius-md);
 
     .mobile-nav__button {
-      color: var(--ui-color-primary-strong);
+      color: color-mix(
+        in oklab,
+        var(--ui-color-primary) 52%,
+        var(--ui-color-foreground)
+      );
     }
   }
 

@@ -470,6 +470,10 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
 :deep(.he-tree-drag-placeholder) {
   height: 60px;
   border: 1px dashed var(--ui-color-primary);
-  background-color: var(--ui-color-primary-soft);
+  background-color: color-mix(
+    in oklab,
+    var(--ui-color-primary) 12%,
+    transparent
+  );
 }
 </style>

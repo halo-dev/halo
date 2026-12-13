@@ -2,6 +2,18 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
+import {
+  boxShadows,
+  colors,
+  derivedColors,
+  extraThemeVars,
+  flattenColors,
+  fontFamilies,
+  fontSizes,
+  radiusScale,
+  ringWidth,
+  sizeScale,
+} from "../src/theme-map.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(scriptDir, "..");
@@ -13,6 +25,12 @@ const themeDir = path.join(
 const catalogPath = path.join(packageRoot, "src/tokens.json");
 const tokensCssPath = path.join(packageRoot, "src/tokens.css");
 const outputPath = path.join(packageRoot, "src/themes/generated.css");
+const derivedPath = path.join(packageRoot, "src/derived/generated.css");
+const tailwindPath = path.join(packageRoot, "src/tailwind/generated.css");
+const tokenKeysPath = path.join(
+  repoRoot,
+  "ui/console-src/modules/system/settings/ui-theme-token-keys.generated.ts"
+);
 const checkOnly = process.argv.includes("--check");
 
 const fail = (message) => {
@@ -208,25 +226,124 @@ for (const theme of themes) {
   );
 }
 
-const output = lines.join("\n").trimEnd() + "\n";
+const header = (description) => [
+  "/*",
+  " * AUTO-GENERATED FILE. DO NOT EDIT.",
+  " *",
+  ` * ${description}`,
+  " * Source: src/theme-map.mjs",
+  " * Generate: pnpm -C ui/packages/design-tokens generate",
+  " */",
+  "",
+];
+
+const derivedCss = [
+  ...header("Derived color tokens."),
+  ':root,\n[data-theme="light"],\n[data-theme="dark"] {',
+  ...derivedColors.map(({ token, value }) => `  ${token}: ${value};`),
+  "}",
+  "",
+].join("\n");
+
+const tailwindLines = [
+  ...header("Tailwind CSS v4 theme mapping."),
+  "@theme inline {",
+  `  --default-ring-width: ${ringWidth};`,
+  "",
+];
+
+for (const [name, value] of Object.entries(flattenColors(colors))) {
+  tailwindLines.push(`  --color-${name}: ${value};`);
+}
+
+tailwindLines.push("");
+for (const [name, value] of Object.entries(radiusScale)) {
+  tailwindLines.push(`  --radius-${name}: ${value};`);
+}
+
+tailwindLines.push("");
+for (const [name, value] of Object.entries(fontFamilies)) {
+  tailwindLines.push(`  --font-${name}: ${value};`);
+}
+
+tailwindLines.push("");
+for (const [name, value] of Object.entries(boxShadows)) {
+  tailwindLines.push(`  --shadow-${name}: ${value};`);
+}
+
+tailwindLines.push("");
+for (const [name, value] of Object.entries(sizeScale)) {
+  tailwindLines.push(`  --spacing-${name}: ${value};`);
+}
+
+tailwindLines.push("");
+for (const [name, [size, lineHeight]] of Object.entries(fontSizes)) {
+  tailwindLines.push(`  --text-${name}: ${size};`);
+  tailwindLines.push(`  --text-${name}--line-height: ${lineHeight};`);
+}
+
+tailwindLines.push("");
+for (const [name, value] of Object.entries(extraThemeVars)) {
+  tailwindLines.push(`  ${name}: ${value};`);
+}
+
+tailwindLines.push("}", "");
+
+const outputs = [
+  { path: outputPath, content: lines.join("\n").trimEnd() + "\n" },
+  { path: derivedPath, content: derivedCss },
+  { path: tailwindPath, content: tailwindLines.join("\n") },
+  {
+    path: tokenKeysPath,
+    content: [
+      "// AUTO-GENERATED FILE. DO NOT EDIT.",
+      "//",
+      "// Source: ui/packages/design-tokens/src/tokens.json",
+      "// Generate: pnpm -C ui/packages/design-tokens generate",
+      "",
+      "export const UI_THEME_TOKEN_GROUP_LABEL_KEYS = [",
+      ...catalog.groups.map(
+        (group) => `  /* @x18n-key */ "${group.labelKey}",`
+      ),
+      "];",
+      "",
+      "export const UI_THEME_TOKEN_LABEL_KEYS = [",
+      ...catalog.tokens.map(
+        (token) =>
+          `  /* @x18n-key */ "core.setting.ui_theme.token_names.${token.label}",`
+      ),
+      "];",
+      "",
+    ].join("\n"),
+  },
+];
 
 if (checkOnly) {
-  const current = existsSync(outputPath)
-    ? readFileSync(outputPath, "utf8")
-    : "";
-  if (current !== output) {
+  const stale = outputs.filter(({ path: file, content }) => {
+    const current = existsSync(file) ? readFileSync(file, "utf8") : "";
+    return current !== content;
+  });
+
+  if (stale.length) {
     console.error(
-      "Design token CSS is out of date. Run `pnpm -C ui/packages/design-tokens generate` and commit the result."
+      "Design token files are out of date:\n" +
+        stale
+          .map(({ path: file }) => `  ${path.relative(repoRoot, file)}`)
+          .join("\n") +
+        "\nRun `pnpm -C ui/packages/design-tokens generate` and commit the result."
     );
     process.exit(1);
   }
+
   console.log(
-    `Design token CSS is in sync: ${themes.length} themes, ${catalogTokens.size} tokens.`
+    `Design token files are in sync: ${themes.length} themes, ${catalogTokens.size} tokens.`
   );
 } else {
-  writeFileSync(outputPath, output);
-  console.log(
-    `Generated ${path.relative(repoRoot, outputPath)}: ` +
-      `${themes.length} themes, ${catalogTokens.size} tokens.`
-  );
+  for (const { path: file, content } of outputs) {
+    writeFileSync(file, content);
+    console.log(
+      `Generated ${path.relative(repoRoot, file)}: ` +
+        `${themes.length} themes, ${catalogTokens.size} tokens.`
+    );
+  }
 }

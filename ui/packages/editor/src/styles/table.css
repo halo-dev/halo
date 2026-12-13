@@ -43,9 +43,17 @@
   --halo-table-cell-background: var(--ui-color-surface);
   --halo-table-control-background: var(--ui-color-surface-muted);
   --halo-table-control-active: var(--ui-color-primary);
-  --halo-table-control-active-soft: var(--ui-color-primary-soft);
+  --halo-table-control-active-soft: color-mix(
+    in oklab,
+    var(--ui-color-primary) 12%,
+    transparent
+  );
   --halo-table-selection: var(--ui-color-primary);
-  --halo-table-selection-soft: var(--ui-color-primary-soft);
+  --halo-table-selection-soft: color-mix(
+    in oklab,
+    var(--ui-color-primary) 12%,
+    transparent
+  );
   --halo-table-resize-handle: var(--ui-color-primary);
 
   .ProseMirror {

@@ -581,12 +581,24 @@ function handleLogout() {
 
 .user-profile__impersonation-item {
   &.dropdown-item-wrapper--default {
-    color: var(--ui-color-warning-strong);
+    color: color-mix(
+      in oklab,
+      var(--ui-color-warning) 60%,
+      var(--ui-color-foreground)
+    );
 
     &:hover,
     &[data-highlighted] {
-      background-color: var(--ui-color-warning-soft);
-      color: var(--ui-color-warning-strong);
+      background-color: color-mix(
+        in oklab,
+        var(--ui-color-warning) 12%,
+        transparent
+      );
+      color: color-mix(
+        in oklab,
+        var(--ui-color-warning) 60%,
+        var(--ui-color-foreground)
+      );
     }
   }
 }

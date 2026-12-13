@@ -9,7 +9,7 @@ import {
   VPopover,
   VTabbar,
 } from "@halo-dev/components";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { UIThemeTokenMode } from "@/utils/ui-theme";
 import type {
@@ -54,6 +54,23 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const showAdvanced = ref(false);
+
+const visibleGroups = computed(() => {
+  const searching = props.search.trim().length > 0;
+
+  return props.groups
+    .map((group) => ({
+      ...group,
+      tokens: group.tokens.filter(
+        (definition) =>
+          showAdvanced.value ||
+          searching ||
+          definition.visibility !== "advanced"
+      ),
+    }))
+    .filter((group) => group.tokens.length > 0);
+});
 
 const contrastPairs = computed(() => {
   if (props.tokenMode === "shared") {
@@ -123,6 +140,17 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
       <span class="text-foreground-muted w-full text-xs sm:ml-auto sm:w-auto">
         {{ t("core.setting.ui_theme.editor.tokens.help") }}
       </span>
+      <button
+        type="button"
+        class="text-foreground-muted hover:text-foreground text-[10px] underline underline-offset-2"
+        @click="showAdvanced = !showAdvanced"
+      >
+        {{
+          showAdvanced
+            ? t("core.setting.ui_theme.editor.tokens.hide_advanced")
+            : t("core.setting.ui_theme.editor.tokens.show_advanced")
+        }}
+      </button>
     </div>
 
     <div class="mb-3 flex flex-wrap items-center gap-2">
@@ -183,7 +211,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
         </span>
       </div>
       <div
-        v-for="group in groups"
+        v-for="group in visibleGroups"
         :key="group.id"
         class="border-border border-b last:border-b-0"
       >
