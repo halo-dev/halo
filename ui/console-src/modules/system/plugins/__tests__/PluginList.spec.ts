@@ -2,6 +2,7 @@ import { consoleApiClient, type Plugin } from "@halo-dev/api-client";
 import { VFilterDropdown, VSegmentedControl } from "@halo-dev/components";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
+import { createPinia } from "pinia";
 import {
   afterEach,
   beforeEach,
@@ -109,6 +110,7 @@ async function mountList(query: Record<string, string> = {}) {
     global: {
       plugins: [
         router,
+        createPinia(),
         [VueQueryPlugin, { queryClient: client }],
         createI18n({ legacy: false, missingWarn: false, fallbackWarn: false }),
       ],

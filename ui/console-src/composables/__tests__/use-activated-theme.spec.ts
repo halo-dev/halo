@@ -6,6 +6,7 @@ import { consoleApiClient, type Theme } from "@halo-dev/api-client";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
 import { AxiosError } from "axios";
+import { createPinia } from "pinia";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { defineComponent, h, ref, type RenderFunction } from "vue";
 import { createI18n } from "vue-i18n";
@@ -60,6 +61,7 @@ async function setup(
           VActionBar: true,
         },
         plugins: [
+          createPinia(),
           [VueQueryPlugin, { queryClient: client }],
           [formKitPlugin, defaultConfig()],
           createI18n({

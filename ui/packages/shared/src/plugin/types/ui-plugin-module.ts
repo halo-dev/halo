@@ -6,7 +6,9 @@ import type {
   ListedPost,
   ListedReply,
   ListedSinglePage,
+  ListedUser,
   Plugin,
+  Tag,
   Theme,
 } from "@halo-dev/api-client";
 import type { AnyExtension } from "@tiptap/core";
@@ -24,6 +26,10 @@ import type {
   DashboardWidgetQuickActionItem,
 } from "./dashboard-widget";
 import type { EditorProvider } from "./editor-provider";
+import type {
+  BatchOperationContext,
+  BatchOperationItem,
+} from "./list-batch-operation";
 import type { EntityFieldItem } from "./list-entity-field";
 import type { OperationItem } from "./list-operation";
 import type { PluginInstallationTab } from "./plugin-installation-tab";
@@ -241,6 +247,96 @@ export interface ExtensionPoint {
   "attachment:list-item:operation:create"?: (
     attachment: Ref<Attachment>
   ) => OperationItem<Attachment>[];
+
+  /**
+   * Creates custom batch operations for the post list.
+   *
+   * @param context - The selected posts and list helpers.
+   * @returns An array of batch operations for the selected posts.
+   */
+  "post:list:batch-operation:create"?: (
+    context: BatchOperationContext<ListedPost>
+  ) =>
+    | BatchOperationItem<ListedPost>[]
+    | Promise<BatchOperationItem<ListedPost>[]>;
+
+  /**
+   * Creates custom batch operations for the single page list.
+   *
+   * @param context - The selected single pages and list helpers.
+   * @returns An array of batch operations for the selected single pages.
+   */
+  "single-page:list:batch-operation:create"?: (
+    context: BatchOperationContext<ListedSinglePage>
+  ) =>
+    | BatchOperationItem<ListedSinglePage>[]
+    | Promise<BatchOperationItem<ListedSinglePage>[]>;
+
+  /**
+   * Creates custom batch operations for the comment list.
+   *
+   * @param context - The selected comments and list helpers.
+   * @returns An array of batch operations for the selected comments.
+   */
+  "comment:list:batch-operation:create"?: (
+    context: BatchOperationContext<ListedComment>
+  ) =>
+    | BatchOperationItem<ListedComment>[]
+    | Promise<BatchOperationItem<ListedComment>[]>;
+
+  /**
+   * Creates custom batch operations for the attachment list.
+   *
+   * @param context - The selected attachments and list helpers.
+   * @returns An array of batch operations for the selected attachments.
+   */
+  "attachment:list:batch-operation:create"?: (
+    context: BatchOperationContext<Attachment>
+  ) =>
+    | BatchOperationItem<Attachment>[]
+    | Promise<BatchOperationItem<Attachment>[]>;
+
+  /**
+   * Creates custom batch operations for the user list.
+   *
+   * @param context - The selected users and list helpers.
+   * @returns An array of batch operations for the selected users.
+   */
+  "user:list:batch-operation:create"?: (
+    context: BatchOperationContext<ListedUser>
+  ) =>
+    | BatchOperationItem<ListedUser>[]
+    | Promise<BatchOperationItem<ListedUser>[]>;
+
+  /**
+   * Creates custom batch operations for the plugin list.
+   *
+   * @param context - The selected plugins and list helpers.
+   * @returns An array of batch operations for the selected plugins.
+   */
+  "plugin:list:batch-operation:create"?: (
+    context: BatchOperationContext<Plugin>
+  ) => BatchOperationItem<Plugin>[] | Promise<BatchOperationItem<Plugin>[]>;
+
+  /**
+   * Creates custom batch operations for the theme list.
+   *
+   * @param context - The selected themes and list helpers.
+   * @returns An array of batch operations for the selected themes.
+   */
+  "theme:list:batch-operation:create"?: (
+    context: BatchOperationContext<Theme>
+  ) => BatchOperationItem<Theme>[] | Promise<BatchOperationItem<Theme>[]>;
+
+  /**
+   * Creates custom batch operations for the tag list.
+   *
+   * @param context - The selected tags and list helpers.
+   * @returns An array of batch operations for the selected tags.
+   */
+  "tag:list:batch-operation:create"?: (
+    context: BatchOperationContext<Tag>
+  ) => BatchOperationItem<Tag>[] | Promise<BatchOperationItem<Tag>[]>;
 
   /**
    * Creates custom fields for plugin list items.

@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import {
   consoleApiClient,
   paginate,
@@ -240,6 +242,21 @@ const handleSelectAllChange = (checked: boolean) => {
 const { handleChangeStatusInBatch, handleUninstallInBatch } =
   usePluginBatchOperations(selectedNames);
 
+const selectedPlugins = computed(() =>
+  results.value
+    .map((result) => result.item)
+    .filter((plugin) => selectedNames.value.includes(plugin.metadata.name))
+);
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "plugin:list:batch-operation:create",
+    items: selectedPlugins,
+    selectionKey: selectedNames,
+    refresh: refetch,
+    clearSelection: () => (selectedNames.value = []),
+  });
+
 const hasActiveFilters = computed(
   () =>
     selectedStatusTab.value !== "all" ||
@@ -420,6 +437,10 @@ function resetAllFilters() {
                   </VDropdownItem>
                 </template>
               </VDropdown>
+              <BatchOperationItems
+                :operations="batchOperations || []"
+                :context="batchOperationContext"
+              />
             </template>
           </VListToolbar>
         </template>

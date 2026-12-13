@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type { CommentStatusCounts, ListedComment } from "@halo-dev/api-client";
 import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
@@ -273,6 +275,21 @@ const isSelection = (comment: ListedComment) => {
   return selectedCommentNames.value.includes(comment.comment.metadata.name);
 };
 
+const selectedComments = computed(() =>
+  (comments.value?.items || []).filter((comment) =>
+    selectedCommentNames.value.includes(comment.comment.metadata.name)
+  )
+);
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "comment:list:batch-operation:create",
+    items: selectedComments,
+    selectionKey: selectedCommentNames,
+    refresh: refreshList,
+    clearSelection: () => (selectedCommentNames.value = []),
+  });
+
 const handleDeleteInBatch = async () => {
   Dialog.warning({
     title: t("core.comment.operations.delete_comment_in_batch.title"),
@@ -464,6 +481,10 @@ const handleApproveInBatch = async () => {
                 </template>
                 {{ $t("core.common.buttons.delete") }}
               </VButton>
+              <BatchOperationItems
+                :operations="batchOperations || []"
+                :context="batchOperationContext"
+              />
             </template>
           </VListToolbar>
         </template>

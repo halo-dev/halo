@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type { ListedPost, Post, PostStatusCounts } from "@halo-dev/api-client";
 import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
@@ -434,6 +436,21 @@ const handleSelectAllChange = (checked: boolean) => {
   }
 };
 
+const selectedPosts = computed(() =>
+  (posts.value || []).filter((post) =>
+    selectedPostNames.value.includes(post.post.metadata.name)
+  )
+);
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "post:list:batch-operation:create",
+    items: selectedPosts,
+    selectionKey: selectedPostNames,
+    refresh: refreshList,
+    clearSelection: () => (selectedPostNames.value = []),
+  });
+
 const handleDeleteInBatch = async () => {
   Dialog.warning({
     title: t("core.post.operations.delete_in_batch.title"),
@@ -682,6 +699,10 @@ function onBatchSettingModalClose() {
                 </template>
                 {{ $t("core.common.buttons.delete") }}
               </VButton>
+              <BatchOperationItems
+                :operations="batchOperations || []"
+                :context="batchOperationContext"
+              />
             </template>
           </VListToolbar>
         </template>

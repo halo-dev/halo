@@ -1,5 +1,7 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
 import { invalidateThemeQueries } from "@console/composables/use-activated-theme";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type { Theme } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
 import {
@@ -89,6 +91,15 @@ const selectedThemes = computed(() => {
     ) || []
   );
 });
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "theme:list:batch-operation:create",
+    items: selectedThemes,
+    selectionKey: selectedThemeNames,
+    refresh: () => invalidateThemeQueries(queryClient),
+    clearSelection: () => (selectedThemeNames.value = []),
+  });
 
 watch(
   () => themes.value,
@@ -311,5 +322,9 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
         </VDropdownItem>
       </template>
     </VDropdown>
+    <BatchOperationItems
+      :operations="batchOperations || []"
+      :context="batchOperationContext"
+    />
   </VActionBar>
 </template>
