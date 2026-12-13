@@ -24,6 +24,12 @@ const stateColor = (name, strongPercent) => ({
   ...state(name, strongPercent),
 });
 
+export const surfaceStateAlphas = {
+  hover: 6,
+  selected: 8,
+  pressed: 10,
+};
+
 export const colors = {
   background: color("background"),
   surface: {
@@ -73,18 +79,10 @@ export const colors = {
 };
 
 export const derivedColors = [
-  {
-    token: "--ui-color-surface-hover",
-    value: mix("mix", 8, "transparent"),
-  },
-  {
-    token: "--ui-color-surface-selected",
-    value: mix("mix", 10, "transparent"),
-  },
-  {
-    token: "--ui-color-surface-pressed",
-    value: mix("mix", 12, "transparent"),
-  },
+  ...Object.entries(surfaceStateAlphas).map(([name, percent]) => ({
+    token: `--ui-color-surface-${name}`,
+    value: mix("mix", percent, "transparent"),
+  })),
   ...Object.entries(stateColors).flatMap(([name, strongPercent]) =>
     Object.entries(state(name, strongPercent)).map(([suffix, value]) => ({
       token: `--ui-color-${name}-${suffix}`,

@@ -3,7 +3,7 @@
 > 范围：`@halo-dev/design-tokens` 的 surface 状态族，以及 Console、User Center、编辑器中的落地。
 > 时间：2026-12。对应改动为当前工作区的未提交变更。
 >
-> 2.28 发布前最终调整：本文记录的 6 档静态状态色已收敛为 `surface-hover` / `surface-selected` / `surface-pressed` 三个 alpha 派生层（`--ui-color-mix` 的 8% / 10% / 12%）。下文保留为当时的决策记录，最终规范以 README 为准。
+> 2.28 发布前最终调整：本文记录的 6 档静态状态色已收敛为 `surface-hover` / `surface-selected` / `surface-pressed` 三个 alpha 派生层（`--ui-color-mix` 的 6% / 8% / 10%）。下文保留为当时的决策记录，最终规范以 README 为准。
 
 ## 1. 结论
 

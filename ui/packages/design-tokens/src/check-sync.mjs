@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { surfaceStateAlphas } from "./theme-map.mjs";
 
 const generatedCss = readFileSync(
   new URL("./themes/generated.css", import.meta.url),
@@ -145,11 +146,9 @@ for (const [name, value] of tailwind) {
   }
 }
 
-const surfaceStates = [
-  ["--ui-color-surface-hover", "8"],
-  ["--ui-color-surface-selected", "10"],
-  ["--ui-color-surface-pressed", "12"],
-];
+const surfaceStates = Object.entries(surfaceStateAlphas).map(
+  ([name, percent]) => [`--ui-color-surface-${name}`, String(percent)]
+);
 
 for (const [token, percent] of surfaceStates) {
   const declaration = new RegExp(

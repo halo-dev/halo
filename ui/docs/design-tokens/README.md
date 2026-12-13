@@ -26,9 +26,9 @@ The shared prefix is fixed to `--ui-*`; colors all use `--ui-color-*`.
 | `bg-surface` | `--ui-color-surface` | Card, popover, and input surfaces |
 | `bg-surface-subtle` | `--ui-color-surface-subtle` | Static secondary surfaces and raised surface backgrounds |
 | `bg-surface-muted` | `--ui-color-surface-muted` | Static muted layers: icon tiles, code block headers, segmented tracks |
-| `bg-surface-hover` | `--ui-color-surface-hover` | Transient hover: `--ui-color-mix` at 8% |
-| `bg-surface-selected` | `--ui-color-surface-selected` | Persistent selected/current states: `--ui-color-mix` at 10% |
-| `bg-surface-pressed` | `--ui-color-surface-pressed` | Pressed states: `--ui-color-mix` at 12% |
+| `bg-surface-hover` | `--ui-color-surface-hover` | Transient hover: `--ui-color-mix` at 6% |
+| `bg-surface-selected` | `--ui-color-surface-selected` | Persistent selected/current states: `--ui-color-mix` at 8% |
+| `bg-surface-pressed` | `--ui-color-surface-pressed` | Pressed states: `--ui-color-mix` at 10% |
 | `bg-surface-fill` | `--ui-color-surface-fill` | Non-interactive neutral fills: count badges, switch tracks, indicator dots |
 | `bg-surface-elevated` | `--ui-color-surface-elevated` | Modal, Dialog, Drawer, Popover and other floating surfaces |
 | `bg-overlay` | `--ui-color-overlay` | Modal backdrop |
@@ -318,7 +318,7 @@ Nested theme scopes also work; for example, the Storybook playground only sets `
 - Structural tokens such as `border-*` and `foreground-*` describe dividers and text; never use them as interaction-state fills.
 - Transient highlights use `surface-hover`, persistent selection uses `surface-selected`, and pointer presses use `surface-pressed`. Keep these roles separate: never express hover with `surface-muted` or a structural token.
 - `surface-muted` and `surface-subtle` describe static layers; use `surface-fill` for neutral fills such as badges, switch tracks, and indicator dots.
-- The three interaction tokens are alpha layers derived from `--ui-color-mix` at 8%, 10%, and 12%. They composite with any static surface, follow the current appearance, and are intentionally not part of the UITheme YAML or token editor; tune `surface-subtle` / `surface-muted` / `surface-fill` instead when a theme needs a different static surface palette.
+- The three interaction tokens are alpha layers derived from `--ui-color-mix` at 6%, 8%, and 10%. They composite with any static surface, follow the current appearance, and are intentionally not part of the UITheme YAML or token editor; tune `surface-subtle` / `surface-muted` / `surface-fill` instead when a theme needs a different static surface palette.
 - Open or expanded trigger buttons are persistent states and use `surface-selected`; disclosure containers such as accordion items may keep `surface-subtle` so the expanded panel stays visually stable.
 - `surface-pressed` always means pressed, never selected or current; persistent selection uses `surface-selected`.
 - Colored selection uses one alpha scale instead of ad-hoc tints: `bg-primary/10` for keyboard highlight, `bg-primary/20` for selected, and `bg-primary/30` only as a hover boost on an already selected control.
