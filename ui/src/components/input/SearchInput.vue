@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { getNode, reset } from "@formkit/core";
+import { getNode } from "@formkit/core";
 import { IconCloseCircle } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { nextTick, watch } from "vue";
@@ -24,7 +24,6 @@ const id = `search-input-${utils.id.uuid()}`;
 
 function handleReset() {
   emit("update:modelValue", "");
-  reset(id);
 }
 
 function onKeywordChange() {
