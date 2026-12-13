@@ -5291,6 +5291,128 @@
         ]
       }
     },
+    "/apis/api.console.halo.run/v1alpha1/themes/{name}/visual": {
+      "get": {
+        "description": "Fetch the theme visual manifest and templates.",
+        "operationId": "FetchThemeVisual",
+        "parameters": [
+          {
+            "description": "metadata.name of the theme.",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeVisualDetail"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "ThemeVisualV1alpha1Console"
+        ]
+      }
+    },
+    "/apis/api.console.halo.run/v1alpha1/themes/{name}/visual/documents/{templateName}": {
+      "get": {
+        "description": "Fetch a theme visual document and its revision.",
+        "operationId": "FetchThemeVisualDocument",
+        "parameters": [
+          {
+            "description": "metadata.name of the theme.",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Name of the visual template.",
+            "in": "path",
+            "name": "templateName",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeVisualDocumentView"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "ThemeVisualV1alpha1Console"
+        ]
+      },
+      "put": {
+        "description": "Save a theme visual document with optimistic concurrency.",
+        "operationId": "SaveThemeVisualDocument",
+        "parameters": [
+          {
+            "description": "metadata.name of the theme.",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Name of the visual template.",
+            "in": "path",
+            "name": "templateName",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveThemeVisualDocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeVisualDocumentView"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "ThemeVisualV1alpha1Console"
+        ]
+      }
+    },
     "/apis/api.console.halo.run/v1alpha1/ui-plugins/-/bundle.css": {
       "get": {
         "description": "Merge CSS bundles of enabled plugins and the activated theme into one.",
@@ -24022,6 +24144,20 @@
           }
         }
       },
+      "SaveThemeVisualDocumentRequest": {
+        "type": "object",
+        "description": "Request to save one visual document.",
+        "properties": {
+          "document": {
+            "type": "object",
+            "description": "full document, including unknown properties"
+          },
+          "expectedRevision": {
+            "type": "string",
+            "description": "revision returned by the last read or save"
+          }
+        }
+      },
       "SearchOption": {
         "type": "object",
         "description": "Search option. It is used to control search behavior.",
@@ -25801,6 +25937,39 @@
           "metadata",
           "spec"
         ]
+      },
+      "ThemeVisualDetail": {
+        "type": "object",
+        "description": "Visual manifest and the templates that can be opened in the editor.",
+        "properties": {
+          "manifest": {
+            "$ref": "#/components/schemas/ThemeVisual"
+          },
+          "templates": {
+            "type": "array",
+            "description": "declared templates",
+            "items": {
+              "$ref": "#/components/schemas/Template"
+            }
+          }
+        }
+      },
+      "ThemeVisualDocumentView": {
+        "type": "object",
+        "description": "A visual document with the revision used for optimistic concurrency.",
+        "properties": {
+          "document": {
+            "type": "object",
+            "description": "raw document, including unknown properties"
+          },
+          "revision": {
+            "type": "string",
+            "description": "opaque ConfigMap revision"
+          },
+          "template": {
+            "$ref": "#/components/schemas/Template"
+          }
+        }
       },
       "ThemeVisualList": {
         "type": "object",

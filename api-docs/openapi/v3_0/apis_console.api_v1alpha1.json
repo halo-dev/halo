@@ -3158,6 +3158,128 @@
         ]
       }
     },
+    "/apis/api.console.halo.run/v1alpha1/themes/{name}/visual": {
+      "get": {
+        "description": "Fetch the theme visual manifest and templates.",
+        "operationId": "FetchThemeVisual",
+        "parameters": [
+          {
+            "description": "metadata.name of the theme.",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeVisualDetail"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "ThemeVisualV1alpha1Console"
+        ]
+      }
+    },
+    "/apis/api.console.halo.run/v1alpha1/themes/{name}/visual/documents/{templateName}": {
+      "get": {
+        "description": "Fetch a theme visual document and its revision.",
+        "operationId": "FetchThemeVisualDocument",
+        "parameters": [
+          {
+            "description": "metadata.name of the theme.",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Name of the visual template.",
+            "in": "path",
+            "name": "templateName",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeVisualDocumentView"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "ThemeVisualV1alpha1Console"
+        ]
+      },
+      "put": {
+        "description": "Save a theme visual document with optimistic concurrency.",
+        "operationId": "SaveThemeVisualDocument",
+        "parameters": [
+          {
+            "description": "metadata.name of the theme.",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Name of the visual template.",
+            "in": "path",
+            "name": "templateName",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveThemeVisualDocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeVisualDocumentView"
+                }
+              }
+            },
+            "description": "default response"
+          }
+        },
+        "tags": [
+          "ThemeVisualV1alpha1Console"
+        ]
+      }
+    },
     "/apis/api.console.halo.run/v1alpha1/ui-plugins/-/bundle.css": {
       "get": {
         "description": "Merge CSS bundles of enabled plugins and the activated theme into one.",
@@ -4465,6 +4587,72 @@
             "description": "Size of backup file."
           }
         }
+      },
+      "Block": {
+        "type": "object",
+        "description": "Repeatable block definition nested inside a section.",
+        "properties": {
+          "defaultItems": {
+            "type": "array",
+            "description": "Default settings maps used when adding a block instance.",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
+            }
+          },
+          "fields": {
+            "type": "array",
+            "description": "FormKit schema nodes for block settings.",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable name shown in the editor.",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Maximum number of block instances allowed on one section."
+          },
+          "type": {
+            "type": "string",
+            "description": "Stable block type referenced by documents.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "label",
+          "type"
+        ]
+      },
+      "BlockInstance": {
+        "type": "object",
+        "description": "Block instance template used by defaults and presets.",
+        "properties": {
+          "settings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            },
+            "description": "Block setting values."
+          },
+          "type": {
+            "type": "string",
+            "description": "Block type from the owning section definition.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type"
+        ]
       },
       "Category": {
         "type": "object",
@@ -6869,6 +7057,37 @@
           "scheduled"
         ]
       },
+      "Preset": {
+        "type": "object",
+        "description": "Page-level section preset.",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Optional preset description."
+          },
+          "id": {
+            "type": "string",
+            "description": "Stable preset identifier, unique within the template.",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable preset label.",
+            "minLength": 1
+          },
+          "sections": {
+            "type": "array",
+            "description": "Sections that replace the current page sections.",
+            "items": {
+              "$ref": "#/components/schemas/SectionInstance"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ]
+      },
       "Ref": {
         "type": "object",
         "description": "Extension reference object. The name is mandatory",
@@ -7182,6 +7401,113 @@
           "kind",
           "metadata",
           "rules"
+        ]
+      },
+      "SaveThemeVisualDocumentRequest": {
+        "type": "object",
+        "description": "Request to save one visual document.",
+        "properties": {
+          "document": {
+            "type": "object",
+            "description": "full document, including unknown properties"
+          },
+          "expectedRevision": {
+            "type": "string",
+            "description": "revision returned by the last read or save"
+          }
+        }
+      },
+      "Section": {
+        "type": "object",
+        "description": "Reusable section definition.",
+        "properties": {
+          "blocks": {
+            "type": "array",
+            "description": "Repeatable child item definitions.",
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            }
+          },
+          "defaultVariant": {
+            "type": "string",
+            "description": "Variant selected for new section instances."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional description shown in the section picker."
+          },
+          "fields": {
+            "type": "array",
+            "description": "FormKit schema nodes for section settings.",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable name shown in the editor.",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Maximum number of section instances allowed on one page."
+          },
+          "template": {
+            "type": "string",
+            "description": "Theme-relative section template path."
+          },
+          "type": {
+            "type": "string",
+            "description": "Stable section type referenced by documents and templates.",
+            "minLength": 1
+          },
+          "variants": {
+            "type": "array",
+            "description": "Variants supported by this section.",
+            "items": {
+              "$ref": "#/components/schemas/Variant"
+            }
+          }
+        },
+        "required": [
+          "label",
+          "type"
+        ]
+      },
+      "SectionInstance": {
+        "type": "object",
+        "description": "Section instance template used by defaults and presets.",
+        "properties": {
+          "blocks": {
+            "type": "array",
+            "description": "Nested block instances.",
+            "items": {
+              "$ref": "#/components/schemas/BlockInstance"
+            }
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            },
+            "description": "Section setting values."
+          },
+          "type": {
+            "type": "string",
+            "description": "Section type from the manifest.",
+            "minLength": 1
+          },
+          "variant": {
+            "type": "string",
+            "description": "Optional section variant."
+          }
+        },
+        "required": [
+          "type"
         ]
       },
       "Setting": {
@@ -7530,6 +7856,24 @@
           }
         }
       },
+      "Storage": {
+        "type": "object",
+        "description": "Visual document storage declaration.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "ConfigMap key for \u003ccode\u003etheme-visual\u003c/code\u003e storage."
+          },
+          "type": {
+            "type": "string",
+            "description": "Storage type: \u003ccode\u003etheme-visual\u003c/code\u003e or \u003ccode\u003esingle-page\u003c/code\u003e.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
       "Tag": {
         "type": "object",
         "description": "A chunk of items.",
@@ -7673,6 +8017,59 @@
             "description": "Total number of published and public posts associated with the tag."
           }
         }
+      },
+      "Template": {
+        "type": "object",
+        "description": "Page template exposed by the visual editor.",
+        "properties": {
+          "allowSectionVisibility": {
+            "type": "boolean",
+            "description": "Whether the editor allows hiding sections."
+          },
+          "defaultSections": {
+            "type": "array",
+            "description": "Sections used when creating a new document.",
+            "items": {
+              "$ref": "#/components/schemas/SectionInstance"
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable page name.",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Halo template name, such as \u003ccode\u003eindex\u003c/code\u003e.",
+            "minLength": 1
+          },
+          "presets": {
+            "type": "array",
+            "description": "Page-level presets.",
+            "items": {
+              "$ref": "#/components/schemas/Preset"
+            }
+          },
+          "route": {
+            "type": "string",
+            "description": "Optional public route for singleton pages, such as \u003ccode\u003e/\u003c/code\u003e."
+          },
+          "sections": {
+            "type": "array",
+            "description": "Section types allowed on this page; null means all declared sections.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "storage": {
+            "$ref": "#/components/schemas/Storage"
+          }
+        },
+        "required": [
+          "label",
+          "name",
+          "storage"
+        ]
       },
       "TemplateDescriptor": {
         "type": "object",
@@ -7930,6 +8327,92 @@
             "description": "Resolved Console/User Center UI stylesheet URL served from the theme root."
           }
         }
+      },
+      "ThemeVisual": {
+        "type": "object",
+        "description": "Theme visual configuration manifest.\n\n \u003cp\u003eA theme may ship one \u003ccode\u003evisual.yaml\u003c/code\u003e file. The manifest declares the pages, sections, blocks, FormKit fields,\n variants, and presets that the Console visual editor can use. It does not contain user document data.",
+        "properties": {
+          "apiVersion": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/ThemeVisualSpec"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata",
+          "spec"
+        ]
+      },
+      "ThemeVisualDetail": {
+        "type": "object",
+        "description": "Visual manifest and the templates that can be opened in the editor.",
+        "properties": {
+          "manifest": {
+            "$ref": "#/components/schemas/ThemeVisual"
+          },
+          "templates": {
+            "type": "array",
+            "description": "declared templates",
+            "items": {
+              "$ref": "#/components/schemas/Template"
+            }
+          }
+        }
+      },
+      "ThemeVisualDocumentView": {
+        "type": "object",
+        "description": "A visual document with the revision used for optimistic concurrency.",
+        "properties": {
+          "document": {
+            "type": "object",
+            "description": "raw document, including unknown properties"
+          },
+          "revision": {
+            "type": "string",
+            "description": "opaque ConfigMap revision"
+          },
+          "template": {
+            "$ref": "#/components/schemas/Template"
+          }
+        }
+      },
+      "ThemeVisualSpec": {
+        "type": "object",
+        "description": "Declared visual pages, reusable sections, blocks, fields, variants, and presets.",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "format": "int32",
+            "default": 1,
+            "description": "Manifest schema version understood by the running Core."
+          },
+          "sections": {
+            "type": "array",
+            "description": "Reusable section definitions keyed by their stable type.",
+            "items": {
+              "$ref": "#/components/schemas/Section"
+            }
+          },
+          "templates": {
+            "type": "array",
+            "description": "Page templates exposed by the visual editor.",
+            "items": {
+              "$ref": "#/components/schemas/Template"
+            }
+          }
+        },
+        "required": [
+          "schemaVersion"
+        ]
       },
       "UiPluginProvider": {
         "type": "object",
@@ -8302,6 +8785,26 @@
             "description": "Public permalink of the user\u0027s profile or author page."
           }
         }
+      },
+      "Variant": {
+        "type": "object",
+        "description": "Section variant declaration.",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Human-readable variant label.",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "description": "Stable variant value stored in documents.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ]
       },
       "VerifyCodeRequest": {
         "type": "object",
