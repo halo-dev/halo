@@ -153,7 +153,13 @@ export async function setupUiPluginRuntime({
     );
   }
 
-  const styleInsertionPoint = document.head.firstChild;
+  // Plugin stylesheets must never land before the host layer order
+  // declaration, otherwise a plugin that declares its own `@layer` registers
+  // it ahead of the host layers and loses to the host base reset.
+  const layerOrder = document.getElementById("halo-css-layers");
+  const styleInsertionPoint = layerOrder
+    ? layerOrder.nextSibling
+    : document.head.firstChild;
   const styleLoads = styledProviders.map((provider) =>
     runtime.loadStyle(provider.style, styleInsertionPoint)
   );

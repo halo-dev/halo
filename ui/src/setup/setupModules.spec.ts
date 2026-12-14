@@ -171,6 +171,60 @@ describe("setupUiPluginRuntime", () => {
     );
   });
 
+  it("inserts provider stylesheets after the host layer order declaration", async () => {
+    document.head.innerHTML =
+      '<style id="halo-css-layers">@layer theme, base, halo-plugins, components, utilities;</style><link rel="stylesheet" href="/ui-assets/console.css" />';
+    const hostStylesheet =
+      document.getElementById("halo-css-layers")?.nextSibling;
+    const loadStyle = vi.fn().mockResolvedValue(undefined);
+    const { router } = createRouter();
+
+    await setupUiPluginRuntime({
+      app: createApp(RootComponent),
+      router,
+      platform: "console",
+      setupComponents: vi.fn(),
+      registeredFormKitInputs: {},
+      runtime: {
+        fetchProviders: async () => esmDescriptor(["a"]),
+        importModule: async () => ({
+          default: pluginModuleWithRoute("RouteA"),
+        }),
+        loadStyle,
+      },
+    });
+
+    expect(loadStyle).toHaveBeenCalledWith(
+      "/plugins/a/assets/ui/style.css?v=version",
+      hostStylesheet
+    );
+  });
+
+  it("falls back to the head start when the layer order declaration is missing", async () => {
+    const loadStyle = vi.fn().mockResolvedValue(undefined);
+    const { router } = createRouter();
+
+    await setupUiPluginRuntime({
+      app: createApp(RootComponent),
+      router,
+      platform: "console",
+      setupComponents: vi.fn(),
+      registeredFormKitInputs: {},
+      runtime: {
+        fetchProviders: async () => esmDescriptor(["a"]),
+        importModule: async () => ({
+          default: pluginModuleWithRoute("RouteA"),
+        }),
+        loadStyle,
+      },
+    });
+
+    expect(loadStyle).toHaveBeenCalledWith(
+      "/plugins/a/assets/ui/style.css?v=version",
+      null
+    );
+  });
+
   it("starts 50 provider styles and entries before waiting for settlement", async () => {
     const names = Array.from({ length: 50 }, (_, index) => `provider-${index}`);
     const gate = deferred<void>();
