@@ -35,6 +35,8 @@ public class UIThemeService {
     static final String PREFERENCE_PREFIX = "user-preferences-";
     static final String DEFAULT_THEME = "default";
     static final String AUTO = "auto";
+    static final String LIGHT = "light";
+    static final String DARK = "dark";
 
     private static final Comparator<UITheme> THEME_ORDER = Comparator.comparing(
                     (UITheme theme) -> !DEFAULT_THEME.equals(themeName(theme)))
@@ -193,8 +195,8 @@ public class UIThemeService {
         var darkTheme = resolveAppearanceTheme(configSurface, prefSurface, allowUserTheme, false, byName);
 
         var tokens = new LinkedHashMap<String, Map<String, String>>();
-        tokens.put("light", mergeTokens(effectiveTokens.get(lightTheme), "light"));
-        tokens.put("dark", mergeTokens(effectiveTokens.get(darkTheme), "dark"));
+        tokens.put(LIGHT, mergeTokens(effectiveTokens.get(lightTheme), LIGHT));
+        tokens.put(DARK, mergeTokens(effectiveTokens.get(darkTheme), DARK));
 
         var descriptors = includeThemes
                 ? byName.values().stream()
@@ -232,7 +234,7 @@ public class UIThemeService {
 
     private static SystemSetting.UIThemeSettings.Surface defaultSurface() {
         var surface = new SystemSetting.UIThemeSettings.Surface();
-        surface.setAppearance("light");
+        surface.setAppearance(LIGHT);
         surface.setLightTheme(DEFAULT_THEME);
         surface.setDarkTheme(DEFAULT_THEME);
         surface.setAllowUserAppearance(true);
@@ -242,7 +244,7 @@ public class UIThemeService {
 
     private static void normalizeSurface(SystemSetting.UIThemeSettings.Surface surface) {
         if (StringUtils.isBlank(surface.getAppearance())) {
-            surface.setAppearance("light");
+            surface.setAppearance(LIGHT);
         }
         if (StringUtils.isBlank(surface.getLightTheme())) {
             surface.setLightTheme(DEFAULT_THEME);
@@ -263,11 +265,11 @@ public class UIThemeService {
     }
 
     private static String normalizeAppearance(String appearance) {
-        if ("light".equalsIgnoreCase(appearance)) {
-            return "light";
+        if (LIGHT.equalsIgnoreCase(appearance)) {
+            return LIGHT;
         }
-        if ("dark".equalsIgnoreCase(appearance)) {
-            return "dark";
+        if (DARK.equalsIgnoreCase(appearance)) {
+            return DARK;
         }
         return AUTO;
     }
@@ -424,7 +426,7 @@ public class UIThemeService {
             return merged;
         }
         merged.putAll(sanitizeTokens(tokens.getShared()));
-        merged.putAll(sanitizeTokens("dark".equals(appearance) ? tokens.getDark() : tokens.getLight()));
+        merged.putAll(sanitizeTokens(DARK.equals(appearance) ? tokens.getDark() : tokens.getLight()));
         return merged;
     }
 
