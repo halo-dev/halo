@@ -3,6 +3,7 @@ export * from "./backup";
 export * from "./comment";
 export * from "./dashboard-widget";
 export * from "./editor-provider";
+export * from "./list-batch-operation";
 export * from "./list-entity-field";
 export * from "./list-operation";
 export * from "./plugin-installation-tab";

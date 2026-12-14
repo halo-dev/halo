@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type { Tag } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
 import {
@@ -130,6 +132,21 @@ const handleSelectAllChange = (checked: boolean) => {
   }
 };
 
+const selectedTags = computed(() =>
+  (tags.value || []).filter((tag) =>
+    selectedTagNames.value.includes(tag.metadata.name)
+  )
+);
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "tag:list:batch-operation:create",
+    items: selectedTags,
+    selectionKey: selectedTagNames,
+    refresh: handleFetchTags,
+    clearSelection: () => (selectedTagNames.value = []),
+  });
+
 const handleSelectPrevious = async () => {
   if (!tags.value) return;
 
@@ -260,6 +277,10 @@ onMounted(async () => {
               </template>
               {{ $t("core.common.buttons.delete") }}
             </VButton>
+            <BatchOperationItems
+              :operations="batchOperations || []"
+              :context="batchOperationContext"
+            />
           </template>
         </VListToolbar>
       </template>

@@ -3,6 +3,7 @@ import { utils } from "@halo-dev/ui-shared";
 import messages from "@intlify/unplugin-vue-i18n/messages";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
+import { createPinia } from "pinia";
 import {
   afterEach,
   beforeEach,
@@ -97,6 +98,7 @@ async function mountTagList(query: Record<string, string | null> = {}) {
     global: {
       plugins: [
         router,
+        createPinia(),
         [VueQueryPlugin, { queryClient }],
         createI18n({
           legacy: false,

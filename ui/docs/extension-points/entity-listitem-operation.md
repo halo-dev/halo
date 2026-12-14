@@ -70,3 +70,5 @@ export interface OperationItem<T> {
   children?: OperationItem<T>[];        // 子菜单
 }
 ```
+
+批量操作扩展点见 [Entity 数据列表批量操作扩展点](./entity-list-batch-operation.md)。

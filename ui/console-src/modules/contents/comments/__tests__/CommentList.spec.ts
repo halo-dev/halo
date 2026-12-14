@@ -3,6 +3,7 @@ import type { ListedComment } from "@halo-dev/api-client";
 import messages from "@intlify/unplugin-vue-i18n/messages";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
+import { createPinia } from "pinia";
 import {
   afterEach,
   beforeEach,
@@ -158,6 +159,7 @@ async function mountList(query: Record<string, string> = {}) {
     global: {
       plugins: [
         router,
+        createPinia(),
         [VueQueryPlugin, { queryClient }],
         createI18n({ legacy: false, locale: "en", messages }),
       ],

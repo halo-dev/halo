@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type {
   ListedSinglePage,
   SinglePage,
@@ -363,6 +365,21 @@ const handleSelectAllChange = (checked: boolean) => {
   }
 };
 
+const selectedSinglePages = computed(() =>
+  (singlePages.value || []).filter((singlePage) =>
+    selectedPageNames.value.includes(singlePage.page.metadata.name)
+  )
+);
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "single-page:list:batch-operation:create",
+    items: selectedSinglePages,
+    selectionKey: selectedPageNames,
+    refresh: refreshList,
+    clearSelection: () => (selectedPageNames.value = []),
+  });
+
 const handleDeleteInBatch = async () => {
   Dialog.warning({
     title: t("core.page.operations.delete_in_batch.title"),
@@ -519,6 +536,10 @@ const handleDeleteInBatch = async () => {
                 </template>
                 {{ $t("core.common.buttons.delete") }}
               </VButton>
+              <BatchOperationItems
+                :operations="batchOperations || []"
+                :context="batchOperationContext"
+              />
             </template>
           </VListToolbar>
         </template>

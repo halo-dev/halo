@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type { ListedUser, User } from "@halo-dev/api-client";
 import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
@@ -261,6 +263,21 @@ const handleSelectAllChange = (checked: boolean) => {
   }
 };
 
+const selectedUsers = computed(() =>
+  (users.value || []).filter((user) =>
+    selectedUserNames.value.includes(user.user.metadata.name)
+  )
+);
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "user:list:batch-operation:create",
+    items: selectedUsers,
+    selectionKey: selectedUserNames,
+    refresh: refreshList,
+    clearSelection: () => (selectedUserNames.value = []),
+  });
+
 // Route query action
 const routeQueryAction = useRouteQuery<string | undefined>("action");
 
@@ -401,6 +418,10 @@ function onCreationModalClose() {
               </template>
               {{ $t("core.common.buttons.delete") }}
             </VButton>
+            <BatchOperationItems
+              :operations="batchOperations || []"
+              :context="batchOperationContext"
+            />
           </template>
         </VListToolbar>
       </template>

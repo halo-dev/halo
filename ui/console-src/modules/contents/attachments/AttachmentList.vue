@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type { Attachment, Group } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
 import {
@@ -87,6 +89,7 @@ watch(
 const {
   attachments,
   selectedAttachment,
+  selectedAttachments,
   selectedAttachmentNames,
   isLoading,
   isFetching,
@@ -120,6 +123,15 @@ provide<Ref<Set<string>>>("selectedAttachmentNames", selectedAttachmentNames);
 const canManageAttachments = computed(() =>
   utils.permission.has(["system:attachments:manage"])
 );
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "attachment:list:batch-operation:create",
+    items: selectedAttachments,
+    selectionKey: computed(() => [...selectedAttachmentNames.value]),
+    refresh: handleFetchAttachments,
+    clearSelection: () => selectedAttachmentNames.value.clear(),
+  });
 
 const moving = ref(false);
 
@@ -468,6 +480,10 @@ watch(
                   </template>
                   {{ $t("core.common.buttons.delete") }}
                 </VButton>
+                <BatchOperationItems
+                  :operations="batchOperations || []"
+                  :context="batchOperationContext"
+                />
               </template>
             </VListToolbar>
           </template>
