@@ -130,6 +130,8 @@ const autoExpanded = computed(
     ((menu?.openIds.value?.includes(props.id) ?? false) && !props.manualExpand)
 );
 
+const isDirectActive = computed(() => props.active && !activeDescendant.value);
+
 watch(
   [() => menu?.openIds.value?.includes(props.id) ?? false, activeDescendant],
   ([, hasActiveDescendant]) => {
@@ -149,6 +151,15 @@ watch(
   { immediate: true }
 );
 
+function setOpen(nextOpen: boolean) {
+  if (!slots.default) {
+    return;
+  }
+
+  open.value = nextOpen;
+  userCollapsed.value = !nextOpen && autoExpanded.value;
+}
+
 function handleClick() {
   if (isCollapsed.value && slots.default) {
     if (collapsedWasOpenAtPointerDown) {
@@ -158,10 +169,13 @@ function handleClick() {
     }
 
     collapsedWasOpenAtPointerDown = false;
+  } else if (isDirectActive.value && slots.default) {
+    handleExpand();
+    return;
   }
 
   if (!props.manualExpand && !open.value) {
-    handleExpand();
+    setOpen(true);
   }
   emit("select", props.id);
 
@@ -171,18 +185,44 @@ function handleClick() {
 }
 
 function handleExpand() {
-  if (slots.default) {
-    open.value = !open.value;
-    if (open.value) {
-      userCollapsed.value = false;
+  setOpen(!open.value);
+}
+
+function handleArrowRight(event: KeyboardEvent) {
+  if (!slots.default) {
+    return;
+  }
+
+  if (isCollapsed.value) {
+    if (!collapsedOpen.value) {
+      event.preventDefault();
+      openCollapsedMenu();
     }
+    return;
+  }
+
+  if (!open.value) {
+    event.preventDefault();
+    setOpen(true);
   }
 }
 
-function handleDoubleClick() {
-  if (props.manualExpand || open.value) {
-    handleExpand();
-    userCollapsed.value = !open.value && autoExpanded.value;
+function handleArrowLeft(event: KeyboardEvent) {
+  if (!slots.default) {
+    return;
+  }
+
+  if (isCollapsed.value) {
+    if (collapsedOpen.value) {
+      event.preventDefault();
+      closeCollapsedMenuNow();
+    }
+    return;
+  }
+
+  if (open.value) {
+    event.preventDefault();
+    setOpen(false);
   }
 }
 
@@ -312,6 +352,8 @@ function handlePointerDown() {
     @pointerdown.capture="handlePointerDown"
     @keydown.enter.stop.prevent="handleClick"
     @keydown.space.stop.prevent="handleClick"
+    @keydown.right.stop="handleArrowRight"
+    @keydown.left.stop="handleArrowLeft"
   >
     <VPopover
       v-if="isCollapsed && $slots.default"
@@ -369,12 +411,7 @@ function handlePointerDown() {
       <template #popper>{{ title }}</template>
     </VTooltipComponent>
 
-    <div
-      v-else
-      :class="{ active }"
-      class="menu-item-title"
-      @dblclick="handleDoubleClick"
-    >
+    <div v-else :class="{ active }" class="menu-item-title">
       <span v-if="$slots.icon" class="menu-icon self-center">
         <slot name="icon" />
       </span>
@@ -392,7 +429,6 @@ function handlePointerDown() {
         :class="{ open }"
         class="menu-icon-collapse inline-flex items-center justify-center self-center leading-none transition-all"
         @click.stop="handleExpand"
-        @dblclick.stop
         @keydown.stop
       >
         <IconArrowRight aria-hidden="true" />
@@ -482,7 +518,13 @@ function handlePointerDown() {
 }
 
 .menu-icon-collapse {
-  @apply group-hover:bg-surface-hover cursor-pointer rounded-full p-0.5;
+  @apply group-hover:bg-surface-hover relative cursor-pointer rounded-full p-0.5;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -0.25rem;
+  }
 
   &:focus-visible {
     outline: 2px solid var(--ui-color-primary);
