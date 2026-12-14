@@ -45,7 +45,7 @@ function handleEscape() {
 
 <template>
   <div
-    class="bg-surface border-input focus-within:border-ring rounded-base flex h-[var(--ui-control-height-md)] items-center border transition-all focus-within:shadow-xs"
+    class="bg-surface border-input focus-within:border-ring focus-within:ring-ring/30 rounded-base flex h-[var(--ui-control-height-md)] items-center border transition-all focus-within:ring-2"
   >
     <IconSearch
       class="text-foreground-muted ml-[var(--ui-control-padding-x-md)] size-4 flex-none"

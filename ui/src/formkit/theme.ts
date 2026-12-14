@@ -3,7 +3,7 @@ const textClassification = {
     "block text-sm font-medium text-foreground-secondary formkit-invalid:text-danger",
   wrapper: "flex flex-col gap-1.5",
   inner:
-    "bg-surface inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger h-[var(--ui-control-height-md)] rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
+    "bg-surface inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger formkit-invalid:ring-danger/30 h-[var(--ui-control-height-md)] rounded-base overflow-hidden focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 sm:max-w-lg transition-all",
   input:
     "resize-none w-full border-none bg-transparent py-0 text-foreground block transition-all px-[var(--ui-control-padding-x-md)] text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] placeholder:text-foreground-muted",
 };
@@ -28,7 +28,7 @@ const selectClassification = {
   label: textClassification.label,
   wrapper: textClassification.wrapper,
   inner:
-    "group/select bg-surface min-h-[var(--ui-control-height-md)] inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
+    "group/select bg-surface min-h-[var(--ui-control-height-md)] inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger formkit-invalid:ring-danger/30 rounded-base overflow-hidden focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 sm:max-w-lg transition-all",
   input: "py-0",
 };
 

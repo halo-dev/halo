@@ -41,7 +41,7 @@
 
     &:focus,
     &:focus-visible {
-      --tw-ring-color: var(--ui-color-primary);
+      @apply ring-ring/30 ring-2 ring-offset-0 outline-hidden;
     }
   }
 
@@ -55,7 +55,7 @@
 
     &:focus,
     &:focus-visible {
-      --tw-ring-color: var(--ui-color-primary);
+      @apply ring-ring/30 ring-2 ring-offset-0 outline-hidden;
     }
   }
 }

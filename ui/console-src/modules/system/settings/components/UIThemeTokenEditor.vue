@@ -286,7 +286,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
               <input
                 :value="values[tokenMode][definition.token]"
                 type="text"
-                class="bg-surface border-border text-foreground focus:border-ring col-span-3 row-start-2 h-7 w-full rounded-sm border border-solid px-2 font-mono text-[11px] outline-none sm:col-span-1 sm:col-start-3 sm:row-start-1"
+                class="bg-surface border-border text-foreground focus:border-ring focus:ring-ring/30 col-span-3 row-start-2 h-7 w-full rounded-sm border border-solid px-2 font-mono text-[11px] outline-none focus:ring-2 sm:col-span-1 sm:col-start-3 sm:row-start-1"
                 :aria-label="t(definition.labelKey)"
                 @input="
                   emit(
@@ -336,7 +336,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
             <input
               :value="row.key"
               type="text"
-              class="bg-surface border-border text-foreground focus:border-ring col-start-1 row-start-1 h-7 w-full rounded-sm border border-solid px-2 font-mono text-[11px] outline-none"
+              class="bg-surface border-border text-foreground focus:border-ring focus:ring-ring/30 col-start-1 row-start-1 h-7 w-full rounded-sm border border-solid px-2 font-mono text-[11px] outline-none focus:ring-2"
               :aria-label="t('core.setting.ui_theme.editor.tokens.fields.key')"
               placeholder="--ui-*"
               @input="
@@ -351,7 +351,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
             <input
               :value="row.value"
               type="text"
-              class="bg-surface border-border text-foreground focus:border-ring col-span-2 row-start-2 h-7 w-full rounded-sm border border-solid px-2 font-mono text-[11px] outline-none sm:col-span-1 sm:col-start-2 sm:row-start-1"
+              class="bg-surface border-border text-foreground focus:border-ring focus:ring-ring/30 col-span-2 row-start-2 h-7 w-full rounded-sm border border-solid px-2 font-mono text-[11px] outline-none focus:ring-2 sm:col-span-1 sm:col-start-2 sm:row-start-1"
               :aria-label="
                 t('core.setting.ui_theme.editor.tokens.fields.value')
               "
