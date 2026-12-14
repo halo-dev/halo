@@ -1,9 +1,11 @@
 package run.halo.app.theme.router.factories;
 
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -13,8 +15,12 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
 import run.halo.app.core.extension.User;
-import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.core.user.service.UserService;
+import run.halo.app.extension.ListResult;
+import run.halo.app.extension.Metadata;
+import run.halo.app.theme.finders.PostFinder;
 
 /**
  * Tests for {@link AuthorPostsRouteFactory}.
@@ -25,20 +31,23 @@ import run.halo.app.extension.ReactiveExtensionClient;
 @ExtendWith(MockitoExtension.class)
 class AuthorPostsRouteFactoryTest extends RouteFactoryTestSuite {
     @Mock
-    ReactiveExtensionClient client;
+    PostFinder postFinder;
+
+    @Mock
+    UserService userService;
 
     @InjectMocks
     AuthorPostsRouteFactory authorPostsRouteFactory;
 
     @Test
     void create() {
-        var spyAuthorRoute = spy(authorPostsRouteFactory);
-        doReturn(Mono.just(true)).when(spyAuthorRoute).hasPostManageRole(anyString());
+        when(postFinder.listByOwner(eq(1), anyInt(), eq("fake-user")))
+                .thenReturn(Mono.just(new ListResult<>(1, 10, 1, List.of())));
+        when(userService.getUserOrGhost("fake-user")).thenReturn(Mono.just(createUser("fake-user")));
 
-        RouterFunction<ServerResponse> routerFunction = spyAuthorRoute.create(null);
+        RouterFunction<ServerResponse> routerFunction = authorPostsRouteFactory.create(null);
         WebTestClient webClient = getWebTestClient(routerFunction);
 
-        when(client.fetch(eq(User.class), eq("fake-user"))).thenReturn(Mono.just(new User()));
         webClient.get().uri("/authors/fake-user").exchange().expectStatus().isOk();
 
         webClient
@@ -54,5 +63,41 @@ class AuthorPostsRouteFactoryTest extends RouteFactoryTestSuite {
                 .exchange()
                 .expectStatus()
                 .isNotFound();
+    }
+
+    @Test
+    void shouldReturnNotFoundIfAuthorHasNoPublishedPosts() {
+        when(postFinder.listByOwner(anyInt(), anyInt(), eq("fake-user")))
+                .thenReturn(Mono.just(new ListResult<>(1, 10, 0, List.of())));
+
+        RouterFunction<ServerResponse> routerFunction = authorPostsRouteFactory.create(null);
+        WebTestClient webClient = getWebTestClient(routerFunction);
+
+        webClient.get().uri("/authors/fake-user").exchange().expectStatus().isNotFound();
+    }
+
+    @Test
+    void shouldUseGhostIfAuthorWasDeleted() {
+        when(postFinder.listByOwner(eq(1), anyInt(), eq("deleted-user")))
+                .thenReturn(Mono.just(new ListResult<>(1, 10, 1, List.of())));
+        when(userService.getUserOrGhost("deleted-user")).thenReturn(Mono.just(createUser("ghost")));
+
+        RouterFunction<ServerResponse> routerFunction = authorPostsRouteFactory.create(null);
+        WebTestClient webClient = getWebTestClient(routerFunction);
+
+        webClient.get().uri("/authors/deleted-user").exchange().expectStatus().isOk();
+
+        StepVerifier.create(authorPostsRouteFactory.getByName("deleted-user"))
+                .assertNext(userVo -> assertThat(userVo.getMetadata().getName()).isEqualTo("ghost"))
+                .verifyComplete();
+    }
+
+    private static User createUser(String name) {
+        var user = new User();
+        var metadata = new Metadata();
+        metadata.setName(name);
+        user.setMetadata(metadata);
+        user.setSpec(new User.UserSpec());
+        return user;
     }
 }

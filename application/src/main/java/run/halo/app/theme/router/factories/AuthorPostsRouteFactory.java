@@ -5,20 +5,16 @@ import static org.springframework.web.reactive.function.server.RequestPredicates
 import static run.halo.app.theme.router.PageUrlUtils.totalPage;
 
 import java.util.Map;
-import java.util.Set;
 import lombok.AllArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.*;
 import org.springframework.web.server.i18n.LocaleContextResolver;
 import reactor.core.publisher.Mono;
-import run.halo.app.core.extension.User;
-import run.halo.app.core.user.service.RoleService;
-import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.core.user.service.UserService;
 import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.infra.SystemSetting;
 import run.halo.app.infra.exception.NotFoundException;
-import run.halo.app.security.authorization.AuthorityUtils;
 import run.halo.app.theme.DefaultTemplateEnum;
 import run.halo.app.theme.finders.PostFinder;
 import run.halo.app.theme.finders.vo.ListedPostVo;
@@ -40,8 +36,7 @@ import run.halo.app.theme.router.UrlContextListResult;
 public class AuthorPostsRouteFactory implements RouteFactory {
 
     private final PostFinder postFinder;
-    private final ReactiveExtensionClient client;
-    private final RoleService roleService;
+    private final UserService userService;
     private SystemConfigFetcher environmentFetcher;
 
     private final TitleVisibilityIdentifyCalculator titleVisibilityIdentifyCalculator;
@@ -60,32 +55,24 @@ public class AuthorPostsRouteFactory implements RouteFactory {
     HandlerFunction<ServerResponse> handlerFunction() {
         return request -> {
             String name = request.pathVariable("name");
-            return hasPostManageRole(name).flatMap(hasPostManageRole -> {
-                if (hasPostManageRole) {
-                    return ServerResponse.ok()
-                            .render(
-                                    DefaultTemplateEnum.AUTHOR.getValue(),
-                                    Map.of(
-                                            "name",
-                                            name,
-                                            "author",
-                                            getByName(name),
-                                            "posts",
-                                            postList(request, name),
-                                            ModelConst.TEMPLATE_ID,
-                                            DefaultTemplateEnum.AUTHOR.getValue()));
+            return postList(request, name).flatMap(posts -> {
+                if (posts.getTotal() <= 0) {
+                    return Mono.error(new NotFoundException("Author page not found."));
                 }
-                return Mono.error(new NotFoundException("Author page not found."));
+                return ServerResponse.ok()
+                        .render(
+                                DefaultTemplateEnum.AUTHOR.getValue(),
+                                Map.of(
+                                        "name",
+                                        name,
+                                        "author",
+                                        getByName(name),
+                                        "posts",
+                                        posts,
+                                        ModelConst.TEMPLATE_ID,
+                                        DefaultTemplateEnum.AUTHOR.getValue()));
             });
         };
-    }
-
-    protected Mono<Boolean> hasPostManageRole(String username) {
-        return roleService
-                .getRolesByUsername(username)
-                .collectList()
-                .flatMap(roles -> roleService.contains(roles, Set.of(AuthorityUtils.POST_CONTRIBUTOR_ROLE_NAME)))
-                .defaultIfEmpty(false);
     }
 
     private Mono<UrlContextListResult<ListedPostVo>> postList(ServerRequest request, String name) {
@@ -112,9 +99,7 @@ public class AuthorPostsRouteFactory implements RouteFactory {
                         .build());
     }
 
-    private Mono<UserVo> getByName(String name) {
-        return client.fetch(User.class, name)
-                .switchIfEmpty(Mono.error(() -> new NotFoundException("Author page not found.")))
-                .map(UserVo::from);
+    Mono<UserVo> getByName(String name) {
+        return userService.getUserOrGhost(name).map(UserVo::from);
     }
 }
