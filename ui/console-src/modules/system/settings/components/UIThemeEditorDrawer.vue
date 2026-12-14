@@ -4,11 +4,16 @@ import type { Tokens, UITheme, UIThemeOverride } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
+  IconArrowLeft,
+  IconArrowRight,
+  IconClose,
+  IconDeleteBin,
+  IconPalette,
+  IconRefreshLine,
   Toast,
   VAlert,
   VButton,
-  VModal,
-  VSpace,
+  VDrawer,
   VSwitch,
   VTabbar,
 } from "@halo-dev/components";
@@ -39,6 +44,10 @@ import {
   sortUIThemeEntries,
   type UIThemeEntry,
 } from "../composables/use-ui-themes";
+import {
+  useUIThemeEditorStore,
+  type UIThemeEditorMode,
+} from "../stores/ui-theme-editor";
 import { hexToCssColor } from "../ui-theme-color";
 import {
   isValidThemeName,
@@ -49,28 +58,22 @@ import {
   uniqueThemeName,
   type UIThemeSourceError,
 } from "../ui-theme-source";
-import UIThemeEditorPreview from "./UIThemeEditorPreview.vue";
 import UIThemeTokenEditor from "./UIThemeTokenEditor.vue";
 
-type EditorMode = "create" | "clone" | "edit" | "override";
 type EditorView = "form" | "source";
 
 const props = withDefaults(
   defineProps<{
-    visible: boolean;
     entries?: UIThemeEntry[];
-    mode?: EditorMode;
     entry?: UIThemeEntry;
   }>(),
   {
     entries: () => [],
-    mode: "create",
     entry: undefined,
   }
 );
 
 const emit = defineEmits<{
-  (event: "update:visible", value: boolean): void;
   (event: "saved"): void;
 }>();
 
@@ -81,6 +84,16 @@ const NAME_PATTERN =
 const { t } = useI18n();
 const queryClient = useQueryClient();
 const themeStore = useThemeStore();
+const editorStore = useUIThemeEditorStore();
+
+const visible = computed(() => editorStore.active);
+const collapsed = computed(() => editorStore.collapsed);
+const mode = computed<UIThemeEditorMode>(() => editorStore.mode);
+const drawerClass = computed(() => [
+  "ui-theme-editor-drawer",
+  ...(collapsed.value ? ["ui-theme-editor-drawer--collapsed"] : []),
+]);
+const baseAppearance = ref<"light" | "dark">("light");
 
 const isSaving = ref(false);
 const editorView = ref<EditorView>("form");
@@ -97,12 +110,12 @@ const draft = reactive({
   appearance: "both" as UIThemeAppearance,
 });
 
-const isCreate = computed(() => props.mode === "create");
-const isClone = computed(() => props.mode === "clone");
-const isEdit = computed(() => props.mode === "edit");
-const isOverride = computed(() => props.mode === "override");
+const isCreate = computed(() => mode.value === "create");
+const isClone = computed(() => mode.value === "clone");
+const isEdit = computed(() => mode.value === "edit");
+const isOverride = computed(() => mode.value === "override");
 
-const modalTitle = computed(() => {
+const editorTitle = computed(() => {
   if (isOverride.value) {
     return t("core.setting.ui_theme.editor.titles.override", {
       name: props.entry ? getThemeDisplayName(props.entry.theme) : "",
@@ -230,6 +243,7 @@ function cloneThemeName(baseName: string) {
 }
 
 function resetDraft() {
+  baseAppearance.value = themeStore.appearance === "dark" ? "dark" : "light";
   const entry = props.entry;
   const sourceTokens = isOverride.value
     ? entry?.tokens
@@ -295,15 +309,59 @@ function resetDraft() {
 }
 
 watch(
-  () => props.visible,
-  (visible) => {
-    if (visible) {
+  [visible, mode, () => props.entry?.theme.metadata.name],
+  ([isVisible]) => {
+    if (isVisible) {
       resetDraft();
     } else {
       themeStore.clearPreview();
     }
   },
   { immediate: true }
+);
+
+const previewAppearance = computed<"light" | "dark">(() => {
+  if (draft.appearance === "light") {
+    return "light";
+  }
+  if (draft.appearance === "dark") {
+    return "dark";
+  }
+  if (tokenMode.value === "light" || tokenMode.value === "dark") {
+    return tokenMode.value;
+  }
+  return baseAppearance.value;
+});
+
+const previewPayload = computed(() => {
+  const appearance = previewAppearance.value;
+  return {
+    appearance,
+    tokens: buildPreviewTokens(appearance),
+  };
+});
+
+function applyPreview() {
+  themeStore.previewTheme(previewPayload.value);
+}
+
+watch(
+  [visible, previewPayload],
+  ([isVisible]) => {
+    if (isVisible) {
+      applyPreview();
+    }
+  },
+  { immediate: true }
+);
+
+watch(
+  () => themeStore.preview,
+  (value) => {
+    if (visible.value && !value) {
+      applyPreview();
+    }
+  }
 );
 
 onBeforeUnmount(() => {
@@ -422,17 +480,6 @@ watch(sourceText, (value) => {
     applySource(value);
   }
 });
-
-function previewTokens(appearance: "light" | "dark") {
-  return buildPreviewTokens(appearance);
-}
-
-function previewDraft(appearance: "light" | "dark") {
-  themeStore.previewTheme({
-    appearance,
-    tokens: previewTokens(appearance),
-  });
-}
 
 function updateTokenValue(
   mode: UIThemeTokenMode,
@@ -622,7 +669,7 @@ async function handleSave() {
         : t("core.common.toast.save_success")
     );
     emit("saved");
-    emit("update:visible", false);
+    editorStore.close();
   } catch (error) {
     console.error("Failed to save UI theme.", error);
     Toast.error(
@@ -667,7 +714,7 @@ function deleteOverride() {
         updateThemeEntryCache(entry.theme);
         Toast.success(t("core.setting.ui_theme.restore.success"));
         emit("saved");
-        emit("update:visible", false);
+        editorStore.close();
       } catch (error) {
         console.error("Failed to delete UI theme override.", error);
         Toast.error(t("core.common.toast.operation_failed"));
@@ -680,18 +727,89 @@ function close() {
   if (isSaving.value) {
     return;
   }
-  emit("update:visible", false);
+  editorStore.close();
+}
+
+function handleVisibleChange(value: boolean) {
+  if (!value) {
+    close();
+  }
 }
 </script>
 
 <template>
-  <VModal
+  <VDrawer
     :visible="visible"
-    :title="modalTitle"
-    :width="1120"
-    height="calc(100vh - 40px)"
-    @update:visible="emit('update:visible', $event)"
+    placement="right"
+    :size="collapsed ? 64 : 420"
+    :modal="false"
+    :layer-closable="false"
+    :close-on-esc="false"
+    :swipe-to-dismiss="false"
+    :show-close="false"
+    :content-class="drawerClass"
+    @update:visible="handleVisibleChange"
   >
+    <template #header>
+      <div
+        v-if="!collapsed"
+        class="flex w-full min-w-0 items-center justify-between gap-2"
+      >
+        <p class="text-foreground min-w-0 truncate text-sm font-medium">
+          {{ editorTitle }}
+        </p>
+        <div class="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            class="ui-theme-editor-icon-button"
+            :aria-label="t('core.common.buttons.fold')"
+            :title="t('core.common.buttons.fold')"
+            @click="editorStore.toggleCollapsed()"
+          >
+            <IconArrowRight class="size-4" />
+          </button>
+          <button
+            type="button"
+            class="ui-theme-editor-icon-button"
+            :aria-label="t('core.common.buttons.close')"
+            :title="t('core.common.buttons.close')"
+            @click="close"
+          >
+            <IconClose class="size-4" />
+          </button>
+        </div>
+      </div>
+      <div
+        v-else
+        class="flex h-full w-full flex-col items-center justify-start gap-2 pt-1"
+      >
+        <span
+          class="text-primary grid size-7 place-items-center"
+          :title="editorTitle"
+        >
+          <IconPalette class="size-5" />
+        </span>
+        <button
+          type="button"
+          class="ui-theme-editor-icon-button"
+          :aria-label="t('core.common.buttons.unfold')"
+          :title="t('core.common.buttons.unfold')"
+          @click="editorStore.toggleCollapsed()"
+        >
+          <IconArrowLeft class="size-4" />
+        </button>
+        <button
+          type="button"
+          class="ui-theme-editor-icon-button"
+          :aria-label="t('core.common.buttons.close')"
+          :title="t('core.common.buttons.close')"
+          @click="close"
+        >
+          <IconClose class="size-4" />
+        </button>
+      </div>
+    </template>
+
     <FormKit
       :id="FORM_ID"
       :name="FORM_ID"
@@ -699,162 +817,164 @@ function close() {
       :config="{ validationVisibility: 'submit' }"
       @submit="handleSave"
     >
-      <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div class="min-w-0">
-          <div class="mb-4 w-fit">
-            <VTabbar
-              :active-id="editorView"
-              :items="editorViewOptions"
-              variant="outline"
-              @update:active-id="switchEditorView"
-            />
-          </div>
-
-          <VAlert
-            v-if="isOverride"
-            class="mb-4"
-            color="primary"
-            :closable="false"
-            :title="t('core.setting.ui_theme.editor.override.notice_title')"
-            :description="
-              t('core.setting.ui_theme.editor.override.notice', {
-                name: entry ? getThemeDisplayName(entry.theme) : '',
-                count: changedCount,
-              })
-            "
+      <div class="min-w-0">
+        <div class="mb-4 w-fit">
+          <VTabbar
+            :active-id="editorView"
+            :items="editorViewOptions"
+            variant="outline"
+            @update:active-id="switchEditorView"
           />
-
-          <template v-if="editorView === 'form'">
-            <div v-if="!isOverride" class="mb-6 grid gap-4 sm:grid-cols-2">
-              <FormKit
-                v-model="draft.name"
-                type="text"
-                name="name"
-                :label="t('core.setting.ui_theme.editor.fields.name.label')"
-                :help="t('core.setting.ui_theme.editor.fields.name.help')"
-                :disabled="isEdit"
-                :validation="[
-                  ['required'],
-                  ['length', 1, 63],
-                  ['matches', NAME_PATTERN],
-                ]"
-                :validation-messages="{
-                  matches: t(
-                    'core.setting.ui_theme.editor.fields.name.validation'
-                  ),
-                }"
-              />
-              <FormKit
-                v-if="isCreate || isClone"
-                v-model="draft.baseName"
-                type="select"
-                name="baseTheme"
-                :label="
-                  t('core.setting.ui_theme.editor.fields.base_theme.label')
-                "
-                :help="t('core.setting.ui_theme.editor.fields.base_theme.help')"
-                :options="baseOptions"
-                @update:model-value="handleBaseChange"
-              />
-              <FormKit
-                v-model="draft.displayName"
-                type="text"
-                name="displayName"
-                :label="
-                  t('core.setting.ui_theme.editor.fields.display_name.label')
-                "
-                validation="required|length:1,100"
-              />
-              <FormKit
-                v-model="draft.appearance"
-                type="select"
-                name="appearance"
-                :label="
-                  t('core.setting.ui_theme.editor.fields.appearance.label')
-                "
-                :help="t('core.setting.ui_theme.editor.fields.appearance.help')"
-                :options="appearanceOptions"
-              />
-              <div class="flex items-center sm:col-span-2">
-                <VSwitch
-                  v-model="draft.userSelectable"
-                  :label="
-                    t(
-                      'core.setting.ui_theme.editor.fields.user_selectable.label'
-                    )
-                  "
-                />
-              </div>
-            </div>
-
-            <UIThemeTokenEditor
-              v-model:search="search"
-              :groups="groups"
-              :custom-rows="visibleCustomRows"
-              :token-mode="tokenMode"
-              :token-mode-options="tokenModeOptions"
-              :values="values"
-              :current-mode-variables="currentModeVariables"
-              :changed-count="changedCount"
-              :is-group-open="isGroupOpen"
-              :is-changed="isChanged"
-              @update:token-mode="tokenMode = $event"
-              @toggle-group="toggleGroup"
-              @update-value="updateTokenValue"
-              @revert="revertToken"
-              @add-custom="addCustomRow"
-              @remove-custom="removeCustomRow"
-              @update-custom="updateCustomRow"
-              @color-change="handleColorChange"
-            />
-          </template>
-
-          <div v-else class="space-y-3">
-            <VAlert
-              v-if="sourceError"
-              color="danger"
-              :closable="false"
-              :title="t('core.setting.ui_theme.editor.source.invalid')"
-              :description="sourceError"
-            />
-            <div class="ui-theme-source-editor">
-              <FormKit
-                v-model="sourceText"
-                type="code"
-                name="source"
-                language="json"
-                :label="t('core.setting.ui_theme.editor.views.source')"
-                height="calc(100vh - 340px)"
-              />
-            </div>
-            <div class="flex items-center justify-between gap-3">
-              <p class="text-foreground-muted text-xs">
-                {{ t("core.setting.ui_theme.editor.source.live_help") }}
-              </p>
-              <VButton size="sm" @click="formatSource">
-                {{ t("core.setting.ui_theme.editor.source.format") }}
-              </VButton>
-            </div>
-          </div>
         </div>
 
-        <UIThemeEditorPreview
-          :active-modes="activeModes"
-          :appearance="draft.appearance"
-          :preview-tokens="previewTokens"
-          :is-override="isOverride"
-          :entry-name="entry ? getThemeDisplayName(entry.theme) : ''"
-          :has-override="Boolean(entry?.override)"
-          @preview="previewDraft"
-          @clear="themeStore.clearPreview()"
-          @reset-all="resetAll"
-          @delete-override="deleteOverride"
+        <VAlert
+          v-if="isOverride"
+          class="mb-4"
+          color="primary"
+          :closable="false"
+          :title="t('core.setting.ui_theme.editor.override.notice_title')"
+          :description="
+            t('core.setting.ui_theme.editor.override.notice', {
+              name: entry ? getThemeDisplayName(entry.theme) : '',
+              count: changedCount,
+            })
+          "
         />
+
+        <template v-if="editorView === 'form'">
+          <div v-if="!isOverride" class="mb-6 grid gap-4">
+            <FormKit
+              v-model="draft.name"
+              type="text"
+              name="name"
+              :label="t('core.setting.ui_theme.editor.fields.name.label')"
+              :help="t('core.setting.ui_theme.editor.fields.name.help')"
+              :disabled="isEdit"
+              :validation="[
+                ['required'],
+                ['length', 1, 63],
+                ['matches', NAME_PATTERN],
+              ]"
+              :validation-messages="{
+                matches: t(
+                  'core.setting.ui_theme.editor.fields.name.validation'
+                ),
+              }"
+            />
+            <FormKit
+              v-if="isCreate || isClone"
+              v-model="draft.baseName"
+              type="select"
+              name="baseTheme"
+              :label="t('core.setting.ui_theme.editor.fields.base_theme.label')"
+              :help="t('core.setting.ui_theme.editor.fields.base_theme.help')"
+              :options="baseOptions"
+              @update:model-value="handleBaseChange"
+            />
+            <FormKit
+              v-model="draft.displayName"
+              type="text"
+              name="displayName"
+              :label="
+                t('core.setting.ui_theme.editor.fields.display_name.label')
+              "
+              validation="required|length:1,100"
+            />
+            <FormKit
+              v-model="draft.appearance"
+              type="select"
+              name="appearance"
+              :label="t('core.setting.ui_theme.editor.fields.appearance.label')"
+              :help="t('core.setting.ui_theme.editor.fields.appearance.help')"
+              :options="appearanceOptions"
+            />
+            <div class="flex items-center">
+              <VSwitch
+                v-model="draft.userSelectable"
+                :label="
+                  t('core.setting.ui_theme.editor.fields.user_selectable.label')
+                "
+              />
+            </div>
+          </div>
+
+          <UIThemeTokenEditor
+            v-model:search="search"
+            :groups="groups"
+            :custom-rows="visibleCustomRows"
+            :token-mode="tokenMode"
+            :token-mode-options="tokenModeOptions"
+            :values="values"
+            :current-mode-variables="currentModeVariables"
+            :changed-count="changedCount"
+            :is-group-open="isGroupOpen"
+            :is-changed="isChanged"
+            @update:token-mode="tokenMode = $event"
+            @toggle-group="toggleGroup"
+            @update-value="updateTokenValue"
+            @revert="revertToken"
+            @add-custom="addCustomRow"
+            @remove-custom="removeCustomRow"
+            @update-custom="updateCustomRow"
+            @color-change="handleColorChange"
+          />
+        </template>
+
+        <div v-else class="space-y-3">
+          <VAlert
+            v-if="sourceError"
+            color="danger"
+            :closable="false"
+            :title="t('core.setting.ui_theme.editor.source.invalid')"
+            :description="sourceError"
+          />
+          <div class="ui-theme-source-editor">
+            <FormKit
+              v-model="sourceText"
+              type="code"
+              name="source"
+              language="json"
+              :label="t('core.setting.ui_theme.editor.views.source')"
+              height="calc(100vh - 300px)"
+            />
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-foreground-muted text-xs">
+              {{ t("core.setting.ui_theme.editor.source.live_help") }}
+            </p>
+            <VButton size="sm" @click="formatSource">
+              {{ t("core.setting.ui_theme.editor.source.format") }}
+            </VButton>
+          </div>
+        </div>
       </div>
     </FormKit>
 
     <template #footer>
-      <VSpace>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1">
+          <button
+            type="button"
+            class="ui-theme-editor-icon-button"
+            :aria-label="t('core.setting.ui_theme.editor.actions.reset_all')"
+            :title="t('core.setting.ui_theme.editor.actions.reset_all')"
+            @click="resetAll"
+          >
+            <IconRefreshLine class="size-4" />
+          </button>
+          <button
+            v-if="isOverride && entry?.override"
+            type="button"
+            class="ui-theme-editor-icon-button ui-theme-editor-icon-button--danger"
+            :aria-label="
+              t('core.setting.ui_theme.editor.actions.delete_override')
+            "
+            :title="t('core.setting.ui_theme.editor.actions.delete_override')"
+            @click="deleteOverride"
+          >
+            <IconDeleteBin class="size-4" />
+          </button>
+        </div>
         <VButton
           color="primary"
           :loading="isSaving"
@@ -862,17 +982,40 @@ function close() {
         >
           {{ t("core.common.buttons.save") }}
         </VButton>
-        <VButton @click="close">
-          {{ t("core.common.buttons.cancel") }}
-        </VButton>
-      </VSpace>
+      </div>
     </template>
-  </VModal>
+  </VDrawer>
 </template>
 
 <style scoped>
+@reference "../../../../../src/styles/tailwind.css";
+
+.ui-theme-editor-icon-button {
+  @apply text-foreground-secondary hover:bg-surface-hover hover:text-foreground focus-visible:ring-ring inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-hidden;
+}
+
+.ui-theme-editor-icon-button--danger:hover {
+  @apply text-danger;
+}
+
 .ui-theme-source-editor :deep(.formkit-inner) {
   width: 100%;
   max-width: none;
+}
+
+:global(.ui-theme-editor-drawer) {
+  transition: width 180ms cubic-bezier(0.32, 0.72, 0, 1);
+  max-width: 100vw;
+}
+
+:global(.ui-theme-editor-drawer--collapsed .drawer-body),
+:global(.ui-theme-editor-drawer--collapsed .drawer-footer) {
+  display: none;
+}
+
+:global(.ui-theme-editor-drawer--collapsed .drawer-header) {
+  flex: 1 1 auto;
+  padding-inline: 0;
+  border-bottom: 0;
 }
 </style>

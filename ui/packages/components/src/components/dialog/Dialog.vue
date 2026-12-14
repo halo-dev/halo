@@ -364,7 +364,7 @@ defineExpose({
 }
 
 .dialog-body-content {
-  height: 100%;
+  min-height: 100%;
   @apply px-4 pt-5 pb-4;
 }
 

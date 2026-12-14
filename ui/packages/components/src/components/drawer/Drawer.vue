@@ -1004,7 +1004,7 @@ defineExpose({
 }
 
 .drawer-body-content {
-  height: 100%;
+  min-height: 100%;
   @apply px-4 py-3;
 }
 

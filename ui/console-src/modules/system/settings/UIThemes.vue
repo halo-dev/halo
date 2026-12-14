@@ -24,7 +24,7 @@ import {
 } from "@halo-dev/components";
 import { useQueryClient } from "@tanstack/vue-query";
 import { useMediaQuery } from "@vueuse/core";
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import RiDownload2Line from "~icons/ri/download-2-line";
 import RiFileCopyLine from "~icons/ri/file-copy-line";
@@ -39,7 +39,6 @@ import {
   mergeThemeTokenGroups,
   mergeThemeTokens,
 } from "@/utils/ui-theme";
-import UIThemeEditorModal from "./components/UIThemeEditorModal.vue";
 import {
   sortUIThemeEntries,
   UI_THEME_QUERY_KEY,
@@ -47,22 +46,22 @@ import {
   type UIThemeEntry,
 } from "./composables/use-ui-themes";
 import {
+  useUIThemeEditorStore,
+  type UIThemeEditorMode,
+} from "./stores/ui-theme-editor";
+import {
   parseUIThemeSource,
   serializeUIThemeSource,
   uniqueThemeName,
 } from "./ui-theme-source";
 
-type EditorMode = "create" | "clone" | "edit" | "override";
-
 const { t } = useI18n();
 const isMobile = useMediaQuery("(max-width: 639px)");
 const themeStore = useThemeStore();
 const queryClient = useQueryClient();
+const editorStore = useUIThemeEditorStore();
 const { data, isLoading } = useUIThemes();
 
-const editorVisible = ref(false);
-const editorMode = ref<EditorMode>("create");
-const editingEntry = ref<UIThemeEntry>();
 const importInput = ref<HTMLInputElement>();
 const isImporting = ref(false);
 
@@ -130,16 +129,15 @@ function previewEntry(entry: UIThemeEntry, appearance: "light" | "dark") {
 
 function openCreate() {
   themeStore.clearPreview();
-  editorMode.value = "create";
-  editingEntry.value = undefined;
-  editorVisible.value = true;
+  editorStore.open({ mode: "create" });
 }
 
-function openWithEntry(mode: EditorMode, entry: UIThemeEntry) {
+function openWithEntry(mode: UIThemeEditorMode, entry: UIThemeEntry) {
   themeStore.clearPreview();
-  editorMode.value = mode;
-  editingEntry.value = entry;
-  editorVisible.value = true;
+  editorStore.open({
+    mode,
+    entryName: entry.theme.metadata.name,
+  });
 }
 
 function handlePrimaryAction(entry: UIThemeEntry) {
@@ -166,8 +164,12 @@ function updateThemeCache(updater: (items: UIThemeEntry[]) => UIThemeEntry[]) {
 }
 
 function handleDelete(entry: UIThemeEntry) {
-  themeStore.clearPreview();
   const name = entry.theme.metadata.name;
+  if (editorStore.entryName === name) {
+    editorStore.close();
+  } else if (!editorStore.active) {
+    themeStore.clearPreview();
+  }
   const inUse = ["console", "uc"].some((surface) => {
     const settings = themeStore.config[surface as "console" | "uc"];
     return settings?.lightTheme === name || settings?.darkTheme === name;
@@ -205,7 +207,9 @@ function handleDelete(entry: UIThemeEntry) {
 }
 
 function handleRestore(entry: UIThemeEntry) {
-  themeStore.clearPreview();
+  if (!editorStore.active) {
+    themeStore.clearPreview();
+  }
   Dialog.warning({
     title: t("core.setting.ui_theme.restore.title"),
     description: t("core.setting.ui_theme.restore.description", {
@@ -238,11 +242,6 @@ function handleRestore(entry: UIThemeEntry) {
       }
     },
   });
-}
-
-function handleThemesSaved() {
-  markThemesStale();
-  refreshActiveTheme();
 }
 
 function triggerImport() {
@@ -340,10 +339,6 @@ function handleExport(entry: UIThemeEntry) {
     Toast.error(t("core.common.toast.download_failed"));
   }
 }
-
-onBeforeUnmount(() => {
-  themeStore.clearPreview();
-});
 </script>
 
 <template>
@@ -539,13 +534,5 @@ onBeforeUnmount(() => {
         </template>
       </VCard>
     </div>
-
-    <UIThemeEditorModal
-      v-model:visible="editorVisible"
-      :entries="entries"
-      :mode="editorMode"
-      :entry="editingEntry"
-      @saved="handleThemesSaved"
-    />
   </VPageShell>
 </template>
