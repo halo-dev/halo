@@ -630,46 +630,66 @@ function handleKeydown(event: KeyboardEvent) {
 
   &.tag-outline.tag-primary {
     --tag-outline-border: var(--ui-color-primary);
-    --tag-outline-color: color-mix(
-      in oklab,
-      var(--ui-color-primary) 52%,
-      var(--ui-color-foreground)
+    --tag-outline-color: oklch(
+      from var(--ui-color-primary)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
   &.tag-outline.tag-danger {
     --tag-outline-border: var(--ui-color-danger);
-    --tag-outline-color: color-mix(
-      in oklab,
-      var(--ui-color-danger) 60%,
-      var(--ui-color-foreground)
+    --tag-outline-color: oklch(
+      from var(--ui-color-danger)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
   &.tag-outline.tag-success {
     --tag-outline-border: var(--ui-color-success);
-    --tag-outline-color: color-mix(
-      in oklab,
-      var(--ui-color-success) 60%,
-      var(--ui-color-foreground)
+    --tag-outline-color: oklch(
+      from var(--ui-color-success)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
   &.tag-outline.tag-warning {
     --tag-outline-border: var(--ui-color-warning);
-    --tag-outline-color: color-mix(
-      in oklab,
-      var(--ui-color-warning) 60%,
-      var(--ui-color-foreground)
+    --tag-outline-color: oklch(
+      from var(--ui-color-warning)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
   &.tag-outline.tag-info {
     --tag-outline-border: var(--ui-color-info);
-    --tag-outline-color: color-mix(
-      in oklab,
-      var(--ui-color-info) 60%,
-      var(--ui-color-foreground)
+    --tag-outline-color: oklch(
+      from var(--ui-color-info)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
@@ -687,10 +707,14 @@ function handleKeydown(event: KeyboardEvent) {
         var(--ui-color-primary) 12%,
         transparent
       );
-      color: color-mix(
-        in oklab,
-        var(--ui-color-primary) 52%,
-        var(--ui-color-foreground)
+      color: oklch(
+        from var(--ui-color-primary)
+          clamp(
+            var(--ui-strong-lightness-min, 0),
+            l,
+            var(--ui-strong-lightness-max, 0.58)
+          )
+          c h
       );
     }
 
@@ -701,10 +725,14 @@ function handleKeydown(event: KeyboardEvent) {
         var(--ui-color-danger) 12%,
         transparent
       );
-      color: color-mix(
-        in oklab,
-        var(--ui-color-danger) 60%,
-        var(--ui-color-foreground)
+      color: oklch(
+        from var(--ui-color-danger)
+          clamp(
+            var(--ui-strong-lightness-min, 0),
+            l,
+            var(--ui-strong-lightness-max, 0.58)
+          )
+          c h
       );
     }
 
@@ -715,10 +743,14 @@ function handleKeydown(event: KeyboardEvent) {
         var(--ui-color-success) 12%,
         transparent
       );
-      color: color-mix(
-        in oklab,
-        var(--ui-color-success) 60%,
-        var(--ui-color-foreground)
+      color: oklch(
+        from var(--ui-color-success)
+          clamp(
+            var(--ui-strong-lightness-min, 0),
+            l,
+            var(--ui-strong-lightness-max, 0.58)
+          )
+          c h
       );
     }
 
@@ -729,20 +761,28 @@ function handleKeydown(event: KeyboardEvent) {
         var(--ui-color-warning) 12%,
         transparent
       );
-      color: color-mix(
-        in oklab,
-        var(--ui-color-warning) 60%,
-        var(--ui-color-foreground)
+      color: oklch(
+        from var(--ui-color-warning)
+          clamp(
+            var(--ui-strong-lightness-min, 0),
+            l,
+            var(--ui-strong-lightness-max, 0.58)
+          )
+          c h
       );
     }
 
     &.tag-info {
       background: color-mix(in oklab, var(--ui-color-info) 12%, transparent);
       border-color: color-mix(in oklab, var(--ui-color-info) 12%, transparent);
-      color: color-mix(
-        in oklab,
-        var(--ui-color-info) 60%,
-        var(--ui-color-foreground)
+      color: oklch(
+        from var(--ui-color-info)
+          clamp(
+            var(--ui-strong-lightness-min, 0),
+            l,
+            var(--ui-strong-lightness-max, 0.58)
+          )
+          c h
       );
     }
   }

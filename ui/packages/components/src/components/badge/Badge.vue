@@ -291,16 +291,24 @@ const indicatorAttrs = computed(() => {
   &.badge--primary {
     --badge-color: var(--ui-color-primary);
     --badge-fg: var(--ui-color-primary-foreground);
-    --badge-solid: color-mix(
-      in oklab,
-      var(--ui-color-primary) 52%,
-      var(--ui-color-foreground)
+    --badge-solid: oklch(
+      from var(--ui-color-primary)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
     --badge-soft: color-mix(in oklab, var(--ui-color-primary) 12%, transparent);
-    --badge-strong: color-mix(
-      in oklab,
-      var(--ui-color-primary) 52%,
-      var(--ui-color-foreground)
+    --badge-strong: oklch(
+      from var(--ui-color-primary)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
@@ -308,10 +316,14 @@ const indicatorAttrs = computed(() => {
     --badge-color: var(--ui-color-success);
     --badge-fg: var(--ui-color-success-foreground);
     --badge-soft: color-mix(in oklab, var(--ui-color-success) 12%, transparent);
-    --badge-strong: color-mix(
-      in oklab,
-      var(--ui-color-success) 60%,
-      var(--ui-color-foreground)
+    --badge-strong: oklch(
+      from var(--ui-color-success)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
@@ -319,10 +331,14 @@ const indicatorAttrs = computed(() => {
     --badge-color: var(--ui-color-warning);
     --badge-fg: var(--ui-color-warning-foreground);
     --badge-soft: color-mix(in oklab, var(--ui-color-warning) 12%, transparent);
-    --badge-strong: color-mix(
-      in oklab,
-      var(--ui-color-warning) 60%,
-      var(--ui-color-foreground)
+    --badge-strong: oklch(
+      from var(--ui-color-warning)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
@@ -330,10 +346,14 @@ const indicatorAttrs = computed(() => {
     --badge-color: var(--ui-color-info);
     --badge-fg: var(--ui-color-info-foreground);
     --badge-soft: color-mix(in oklab, var(--ui-color-info) 12%, transparent);
-    --badge-strong: color-mix(
-      in oklab,
-      var(--ui-color-info) 60%,
-      var(--ui-color-foreground)
+    --badge-strong: oklch(
+      from var(--ui-color-info)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
@@ -341,10 +361,14 @@ const indicatorAttrs = computed(() => {
     --badge-color: var(--ui-color-danger);
     --badge-fg: var(--ui-color-danger-foreground);
     --badge-soft: color-mix(in oklab, var(--ui-color-danger) 12%, transparent);
-    --badge-strong: color-mix(
-      in oklab,
-      var(--ui-color-danger) 60%,
-      var(--ui-color-foreground)
+    --badge-strong: oklch(
+      from var(--ui-color-danger)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 }

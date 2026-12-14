@@ -675,10 +675,14 @@ onUnmounted(() => {
 }
 
 .halo-uppy-upload .uppy-Dashboard-Item-errorMessage {
-  color: color-mix(
-    in oklab,
-    var(--ui-color-danger) 60%,
-    var(--ui-color-foreground)
+  color: oklch(
+    from var(--ui-color-danger)
+      clamp(
+        var(--ui-strong-lightness-min, 0),
+        l,
+        var(--ui-strong-lightness-max, 0.58)
+      )
+      c h
   );
   background-color: color-mix(
     in oklab,
@@ -689,10 +693,14 @@ onUnmounted(() => {
 }
 
 .halo-uppy-upload .uppy-Dashboard-Item-errorMessageBtn {
-  color: color-mix(
-    in oklab,
-    var(--ui-color-danger) 60%,
-    var(--ui-color-foreground)
+  color: oklch(
+    from var(--ui-color-danger)
+      clamp(
+        var(--ui-strong-lightness-min, 0),
+        l,
+        var(--ui-strong-lightness-max, 0.58)
+      )
+      c h
   );
 }
 

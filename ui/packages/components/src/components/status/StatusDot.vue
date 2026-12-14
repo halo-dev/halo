@@ -119,10 +119,14 @@ const style = computed((): CSSProperties | undefined => {
   }
 
   &.status-dot-warning {
-    --status-dot-color: color-mix(
-      in oklab,
-      var(--ui-color-warning) 60%,
-      var(--ui-color-foreground)
+    --status-dot-color: oklch(
+      from var(--ui-color-warning)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 

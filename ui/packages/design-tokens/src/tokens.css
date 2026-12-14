@@ -129,15 +129,20 @@
 }
 
 /*
- * Browser appearance hints. They follow `data-theme`, not the preset.
+ * Browser appearance hints and appearance-scoped derivation bounds.
+ * They follow `data-theme`, not the preset.
  */
 :root,
 [data-theme="light"] {
   color-scheme: light;
+  --ui-strong-lightness-min: 0;
+  --ui-strong-lightness-max: 0.58;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
+  --ui-strong-lightness-min: 0.76;
+  --ui-strong-lightness-max: 1;
 }
 
 /*

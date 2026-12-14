@@ -44,7 +44,7 @@ Use `text-foreground-muted` for placeholders; do not use `text-foreground-subtle
 
 ### Neutral colors
 
-Neutral colors are derived from `--ui-neutral-hue` and `--ui-neutral-chroma`. The default is a cool neutral set (hue `264`, chroma multiplier `1`). background, surface, foreground, border, input, inverse, and the semantic `neutral` color are all computed from these two variables, so overriding them adjusts the overall warm/cool tendency:
+Neutral colors are derived from `--ui-neutral-hue` and `--ui-neutral-chroma`. The default is a crisp low-chroma cool neutral set (hue `255`, chroma multiplier `1`). background, surface, foreground, border, input, inverse, and the semantic `neutral` color are all computed from these two variables, so overriding them adjusts the overall warm/cool tendency:
 
 ```css
 [data-theme="dark"] {
@@ -64,7 +64,7 @@ Pure white, pure black, the white surface of `surface` / `surface-elevated`, ove
 | `border-input` | `--ui-color-input` | Interactive borders for inputs, buttons, and similar controls |
 | `ring-ring` | `--ui-color-ring` | Keyboard focus ring |
 
-`border` is only for visual separation and does not carry component identity. Interactive control borders use `border-input`, slightly differentiated from general dividers; keyboard focus is provided by `ring-ring`. `--ui-color-ring` follows `--ui-color-primary-strong`, so changing the primary color updates all focus rings while keeping the ring at least 3:1 against the surface across the built-in presets; themes that need higher contrast can override it separately.
+`border` is only for visual separation and does not carry component identity. Interactive control borders use `border-input`, slightly differentiated from general dividers; keyboard focus is provided by `ring-ring`. `--ui-color-ring` follows `--ui-color-primary`, so changing the primary color updates all focus rings and focused input borders consistently; themes that need higher contrast can override it separately.
 
 ### Status colors
 
@@ -324,7 +324,7 @@ Nested theme scopes also work; for example, the Storybook playground only sets `
 - Colored selection uses one alpha scale instead of ad-hoc tints: `bg-primary/10` for keyboard highlight, `bg-primary/20` for selected, and `bg-primary/30` only as a hover boost on an already selected control.
 - A selected control keeps its selected fill on hover.
 - Neutral pressed surfaces use `surface-pressed`; do not add stronger hover or pressed variants. Increase the alpha layer only if a real contrast measurement proves that the standard step is insufficient.
-- Interactive borders use `border-input`; keyboard focus uses `ring-ring` and `ring-offset-surface`; `ring-ring` defaults to `primary-strong`, and themes can override `--ui-color-ring` for higher-contrast adaptation.
+- Interactive borders use `border-input`; keyboard focus uses `ring-ring` and `ring-offset-surface`; `ring-ring` defaults to `primary`, and themes can override `--ui-color-ring` for higher-contrast adaptation.
 - Radius consistently uses `rounded-base` / `rounded-*`; do not hard-code pixel values.
 - Control sizes consistently use the five steps `xs` / `sm` / `md` / `lg` / `xl` and reference `--ui-control-*` variables; tags reference `--ui-tag-*` variables.
 - Component-internal variables are named `--v-*` and only handle component state; they are not a theme API.
