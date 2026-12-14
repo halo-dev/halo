@@ -138,7 +138,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
           })
         }}
       </span>
-      <span class="text-foreground-muted w-full text-xs sm:ml-auto sm:w-auto">
+      <span class="text-foreground-muted w-full text-xs">
         {{ t("core.setting.ui_theme.editor.tokens.help") }}
       </span>
       <button
@@ -163,7 +163,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
           emit('update:token-mode', $event as UIThemeTokenMode)
         "
       />
-      <div class="w-full sm:ml-auto sm:w-52">
+      <div class="w-full">
         <SearchInput
           :model-value="search"
           sync
@@ -236,7 +236,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
             <div
               v-for="definition in group.tokens"
               :key="definition.token"
-              class="border-border/70 grid grid-cols-[minmax(0,1fr)_28px_24px] items-center gap-x-2 gap-y-1.5 border-b py-1.5 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_28px_minmax(0,1.15fr)_24px]"
+              class="border-border/70 grid grid-cols-[minmax(0,1fr)_28px_24px] items-center gap-x-2 gap-y-1.5 border-b py-1.5 last:border-b-0"
             >
               <div class="col-start-1 row-start-1 min-w-0">
                 <div class="text-foreground truncate text-xs">
@@ -286,7 +286,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
               <input
                 :value="values[tokenMode][definition.token]"
                 type="text"
-                class="bg-surface border-border text-foreground focus:border-ring focus:ring-ring/30 col-span-3 row-start-2 h-7 w-full rounded-sm border border-solid px-2 font-mono text-[11px] outline-none focus:ring-2 sm:col-span-1 sm:col-start-3 sm:row-start-1"
+                class="bg-surface border-border text-foreground focus:border-ring focus:ring-ring/30 col-span-3 row-start-2 h-7 w-full rounded-sm border border-solid px-2 font-mono text-[11px] outline-none focus:ring-2"
                 :aria-label="t(definition.labelKey)"
                 @input="
                   emit(
@@ -300,7 +300,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
               <button
                 v-if="isChanged(tokenMode, definition.token)"
                 type="button"
-                class="text-foreground-subtle hover:text-foreground col-start-3 row-start-1 grid h-6 w-6 place-items-center rounded-sm sm:col-start-4"
+                class="text-foreground-subtle hover:text-foreground col-start-3 row-start-1 grid h-6 w-6 place-items-center rounded-sm"
                 :title="t('core.setting.ui_theme.editor.tokens.revert')"
                 @click="emit('revert', tokenMode, definition.token)"
               >
@@ -308,7 +308,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
               </button>
               <span
                 v-else
-                class="col-start-3 row-start-1 m-auto h-1.5 w-1.5 rounded-full bg-transparent sm:col-start-4"
+                class="col-start-3 row-start-1 m-auto h-1.5 w-1.5 rounded-full bg-transparent"
               />
             </div>
           </div>
@@ -331,7 +331,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
           <div
             v-for="row in customRows"
             :key="row.id"
-            class="grid grid-cols-[minmax(0,1fr)_24px] items-center gap-x-2 gap-y-1.5 py-1.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_24px]"
+            class="grid grid-cols-[minmax(0,1fr)_24px] items-center gap-x-2 gap-y-1.5 py-1.5"
           >
             <input
               :value="row.key"
@@ -351,7 +351,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
             <input
               :value="row.value"
               type="text"
-              class="bg-surface border-border text-foreground focus:border-ring focus:ring-ring/30 col-span-2 row-start-2 h-7 w-full rounded-sm border border-solid px-2 font-mono text-[11px] outline-none focus:ring-2 sm:col-span-1 sm:col-start-2 sm:row-start-1"
+              class="bg-surface border-border text-foreground focus:border-ring focus:ring-ring/30 col-span-2 row-start-2 h-7 w-full rounded-sm border border-solid px-2 font-mono text-[11px] outline-none focus:ring-2"
               :aria-label="
                 t('core.setting.ui_theme.editor.tokens.fields.value')
               "
@@ -369,7 +369,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
             />
             <button
               type="button"
-              class="text-foreground-subtle hover:text-danger col-start-2 row-start-1 grid h-6 w-6 place-items-center rounded-sm sm:col-start-3"
+              class="text-foreground-subtle hover:text-danger col-start-2 row-start-1 grid h-6 w-6 place-items-center rounded-sm"
               :aria-label="t('core.setting.ui_theme.editor.tokens.remove')"
               :title="t('core.setting.ui_theme.editor.tokens.remove')"
               @click="emit('remove-custom', row.id)"

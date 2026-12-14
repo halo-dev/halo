@@ -527,6 +527,7 @@ export const useThemeStore = defineStore("theme", () => {
     setAppearance,
     setAppearanceTheme,
     resetPreference,
+    preview,
     previewTheme,
     appearanceTokens,
     clearPreview,
