@@ -90,7 +90,7 @@ function surfacePreferenceDiff(
 
 function fallbackBootstrap(surface: UISurface): UIThemeBootstrap {
   const fallbackSurface: Surface = {
-    appearance: "auto",
+    appearance: "light",
     lightTheme: DEFAULT_UI_THEME,
     darkTheme: DEFAULT_UI_THEME,
     allowUserAppearance: false,
@@ -100,7 +100,7 @@ function fallbackBootstrap(surface: UISurface): UIThemeBootstrap {
     surface,
     allowUserAppearance: false,
     allowUserTheme: false,
-    appearance: "auto",
+    appearance: "light",
     lightTheme: DEFAULT_UI_THEME,
     darkTheme: DEFAULT_UI_THEME,
     config: {

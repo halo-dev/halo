@@ -232,7 +232,7 @@ public class UIThemeService {
 
     private static SystemSetting.UIThemeSettings.Surface defaultSurface() {
         var surface = new SystemSetting.UIThemeSettings.Surface();
-        surface.setAppearance(AUTO);
+        surface.setAppearance("light");
         surface.setLightTheme(DEFAULT_THEME);
         surface.setDarkTheme(DEFAULT_THEME);
         surface.setAllowUserAppearance(true);
@@ -242,7 +242,7 @@ public class UIThemeService {
 
     private static void normalizeSurface(SystemSetting.UIThemeSettings.Surface surface) {
         if (StringUtils.isBlank(surface.getAppearance())) {
-            surface.setAppearance(AUTO);
+            surface.setAppearance("light");
         }
         if (StringUtils.isBlank(surface.getLightTheme())) {
             surface.setLightTheme(DEFAULT_THEME);

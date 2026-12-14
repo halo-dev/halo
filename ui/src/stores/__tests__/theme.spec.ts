@@ -183,6 +183,21 @@ describe("useThemeStore", () => {
     expect(document.documentElement.dataset.themePreset).toBe("default");
   });
 
+  it("falls back to the light appearance when the bootstrap request fails", async () => {
+    mediaQuery.matches = true;
+    apiMocks.getUIThemeBootstrap.mockRejectedValueOnce(
+      new Error("unavailable")
+    );
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const store = useThemeStore();
+    await store.initialize("console");
+
+    expect(store.appearanceMode).toBe("light");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    warn.mockRestore();
+  });
+
   it("loads the selectable themes on demand", async () => {
     const store = await initialize(bootstrap({ themes: [] }));
     const themes = [
