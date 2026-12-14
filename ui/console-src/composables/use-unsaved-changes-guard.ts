@@ -1,4 +1,4 @@
-import { getNode } from "@formkit/core";
+import { getNode, type FormKitNode } from "@formkit/core";
 import { Dialog } from "@halo-dev/components";
 import { useEventListener } from "@vueuse/core";
 import { cloneDeep, isEqual } from "es-toolkit";
@@ -39,6 +39,8 @@ export function useUnsavedChangesGuard(formId: MaybeRef<string>) {
   let commitReceipt: string | undefined;
   let subscribedNodeId: string | undefined;
   let initialFormValue: unknown;
+  let hasBaseline = false;
+  let baselineToken = 0;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
   const clearRetryTimer = () => {
@@ -54,6 +56,34 @@ export function useUnsavedChangesGuard(formId: MaybeRef<string>) {
 
   const updateDirtyState = (currentValue: unknown) => {
     isDirty.value = !isEqual(currentValue, initialFormValue);
+  };
+
+  const resetBaseline = () => {
+    baselineToken++;
+    initialFormValue = undefined;
+    hasBaseline = false;
+    markClean();
+  };
+
+  const captureBaseline = (node: FormKitNode, id: string) => {
+    const token = ++baselineToken;
+    const applyBaseline = () => {
+      if (token !== baselineToken || subscribedNodeId !== id) {
+        return;
+      }
+      initialFormValue = cloneDeep(node.value);
+      hasBaseline = true;
+      markClean();
+    };
+
+    // FormKit emits commits while the form hydrates its inputs. Capturing the
+    // value then would keep transient keys such as an unnamed group's value,
+    // so wait until the form is fully settled.
+    if (node.isSettled) {
+      applyBaseline();
+    } else {
+      void node.settled.then(applyBaseline);
+    }
   };
 
   const unsubscribeFromNode = () => {
@@ -77,9 +107,8 @@ export function useUnsavedChangesGuard(formId: MaybeRef<string>) {
 
     if (subscribedNodeId !== id) {
       unsubscribeFromNode();
-      markClean();
+      resetBaseline();
       subscribedNodeId = undefined;
-      initialFormValue = undefined;
     }
 
     const node = getNode(id);
@@ -92,23 +121,29 @@ export function useUnsavedChangesGuard(formId: MaybeRef<string>) {
     }
 
     clearRetryTimer();
+    const isNewNode = subscribedNodeId !== id;
     subscribedNodeId = id;
-
-    if (initialFormValue === undefined) {
-      initialFormValue = cloneDeep(node.value);
-    }
 
     // Re-subscribe to avoid duplicate listeners
     if (commitReceipt) {
       node.off(commitReceipt);
     }
     commitReceipt = node.on("commit", () => {
+      if (!hasBaseline) {
+        return;
+      }
       updateDirtyState(node.value);
     });
+
+    if (isNewNode) {
+      captureBaseline(node, id);
+    }
   };
 
   const markSaved = (savedValue: unknown) => {
+    baselineToken++;
     initialFormValue = cloneDeep(savedValue);
+    hasBaseline = true;
     markClean();
   };
 
@@ -128,14 +163,13 @@ export function useUnsavedChangesGuard(formId: MaybeRef<string>) {
         return;
       }
       unsubscribeFromNode();
-      initialFormValue = undefined;
-      markClean();
+      resetBaseline();
     }
   );
 
   onUnmounted(() => {
     unsubscribeFromNode();
-    initialFormValue = undefined;
+    resetBaseline();
   });
 
   const showLeaveDialog = (next: (valid?: boolean) => void) => {
