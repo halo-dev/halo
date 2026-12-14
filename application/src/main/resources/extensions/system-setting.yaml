@@ -121,8 +121,20 @@ spec:
         - $formkit: checkbox
           name: mustVerifyEmailOnRegistration
           label: "注册需验证邮箱"
-          help: "开启后，用户需验证邮箱后才能访问受保护资源，具有超级管理员权限的请求除外。此设置同样影响已有用户和个人令牌（PAT），关闭注册后仍然生效。请确保已正确配置邮件通知器"
+          help: "开启后，新注册用户必须验证邮箱，通过 OAuth2 注册且服务商未提供已验证邮箱的用户会被引导补全。请确保已正确配置邮件通知器"
           value: false
+        - $formkit: select
+          name: incompleteUserPolicy
+          label: "未完成验证的账号"
+          help: "对邮箱未验证的账号生效，具有超级管理员权限的请求除外，个人令牌（PAT）同样受限。请确保已正确配置邮件通知器"
+          value: "off"
+          options:
+            - label: "不限制"
+              value: "off"
+            - label: "只读（只能读取，不能创建、修改或删除）"
+              value: "readonly"
+            - label: "完全禁止（不能访问任何受保护资源）"
+              value: "blocked"
         - $formkit: textarea
           name: protectedUsernames
           label: "保留用户名与名称"

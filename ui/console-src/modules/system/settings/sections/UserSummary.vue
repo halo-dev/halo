@@ -4,6 +4,7 @@ import { VAlert, VButton } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { rbacAnnotations } from "@/constants/annotations";
 import { hasDataPermission } from "@/formkit/utils/permission";
 import SettingStatus from "../components/SettingStatus.vue";
@@ -16,10 +17,38 @@ import type { SettingSummaryProps } from "./types";
 
 const props = defineProps<SettingSummaryProps>();
 
+const { t } = useI18n();
+
+const knownIncompleteUserPolicies = ["off", "readonly", "blocked"];
+
 const allowRegistration = computed(() => props.data.allowRegistration === true);
 const mustVerifyEmail = computed(
   () => props.data.mustVerifyEmailOnRegistration === true
 );
+
+const incompleteUserPolicy = computed(() => {
+  const value = props.data.incompleteUserPolicy;
+  if (typeof value !== "string") {
+    return "off";
+  }
+  const normalized = value.trim().toLowerCase();
+  return knownIncompleteUserPolicies.includes(normalized) ? normalized : "off";
+});
+
+const emailVerificationEnforced = computed(
+  () => mustVerifyEmail.value || incompleteUserPolicy.value !== "off"
+);
+
+const incompleteUserPolicyLabel = computed(() => {
+  switch (incompleteUserPolicy.value) {
+    case "readonly":
+      return t("core.setting.sections.user.incomplete_user_policy.readonly");
+    case "blocked":
+      return t("core.setting.sections.user.incomplete_user_policy.blocked");
+    default:
+      return t("core.setting.sections.user.incomplete_user_policy.off");
+  }
+});
 
 const defaultRoleName = computed(() =>
   typeof props.data.defaultRole === "string" ? props.data.defaultRole : ""
@@ -75,12 +104,12 @@ const canConfigureNotifier = utils.permission.has([
 ]);
 const { data: emailConfig } = useNotifierConfig(
   EMAIL_NOTIFIER_NAME,
-  computed(() => canConfigureNotifier && mustVerifyEmail.value)
+  computed(() => canConfigureNotifier && emailVerificationEnforced.value)
 );
 // The sender form defaults `enable` to false, so an unsaved config is off too.
 const emailNotifierDisabled = computed(
   () =>
-    mustVerifyEmail.value &&
+    emailVerificationEnforced.value &&
     !!emailConfig.value &&
     emailConfig.value.enable !== true
 );
@@ -119,6 +148,11 @@ const emailNotifierDisabled = computed(
       </SummaryItem>
       <SummaryItem :label="$t('core.setting.sections.user.email_verification')">
         <SettingStatus :enabled="mustVerifyEmail" />
+      </SummaryItem>
+      <SummaryItem
+        :label="$t('core.setting.sections.user.incomplete_user_policy.label')"
+      >
+        <span>{{ incompleteUserPolicyLabel }}</span>
       </SummaryItem>
       <template v-if="allowRegistration">
         <SummaryItem :label="$t('core.setting.sections.user.default_role')">
