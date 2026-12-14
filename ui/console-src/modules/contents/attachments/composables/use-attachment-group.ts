@@ -4,7 +4,7 @@ import type {
 } from "@halo-dev/api-client";
 import { coreApiClient, paginate } from "@halo-dev/api-client";
 import { useQuery } from "@tanstack/vue-query";
-import type { Ref } from "vue";
+import type { MaybeRefOrGetter, Ref } from "vue";
 
 interface useFetchAttachmentGroupReturn {
   groups: Ref<Group[] | undefined>;
@@ -12,7 +12,9 @@ interface useFetchAttachmentGroupReturn {
   handleFetchGroups: () => void;
 }
 
-export function useFetchAttachmentGroup(): useFetchAttachmentGroupReturn {
+export function useFetchAttachmentGroup(options?: {
+  enabled?: MaybeRefOrGetter<boolean>;
+}): useFetchAttachmentGroupReturn {
   const { data, isLoading, refetch } = useQuery<Group[]>({
     queryKey: ["attachment-groups"],
     queryFn: async () => {
@@ -32,6 +34,7 @@ export function useFetchAttachmentGroup(): useFetchAttachmentGroupReturn {
 
       return hasDeletingGroup ? 1000 : false;
     },
+    enabled: options?.enabled,
   });
 
   return {

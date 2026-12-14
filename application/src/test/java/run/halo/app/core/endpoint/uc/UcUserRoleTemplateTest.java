@@ -9,7 +9,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpMethod;
+import run.halo.app.core.extension.Role;
 import run.halo.app.core.extension.Role.PolicyRule;
+import run.halo.app.extension.Unstructured;
+import run.halo.app.infra.utils.YamlUnstructuredLoader;
 import run.halo.app.security.authorization.AttributesRecord;
 import run.halo.app.security.authorization.RbacRequestEvaluation;
 import run.halo.app.security.authorization.RequestInfoFactory;
@@ -25,6 +28,25 @@ class UcUserRoleTemplateTest {
                 .contains("role-template-change-own-password")
                 .contains("uc.api.halo.run")
                 .contains("users/password");
+    }
+
+    @Test
+    void shouldGrantAnonymousUserReadAccessToCurrentUserDetailOnly() {
+        var roles = new YamlUnstructuredLoader(new ClassPathResource("extensions/role-template-anonymous.yaml"))
+                .load().stream()
+                        .map(value -> Unstructured.OBJECT_MAPPER.convertValue(value.getData(), Role.class))
+                        .toList();
+        var rules = roles.stream().flatMap(role -> role.getRules().stream()).toList();
+
+        var getRequest =
+                method(HttpMethod.GET, "/apis/uc.api.halo.run/v1alpha1/users/-").build();
+        var getAttributes = new AttributesRecord(RequestInfoFactory.INSTANCE.newRequestInfo(getRequest));
+        assertThat(new RbacRequestEvaluation().rulesAllow(getAttributes, rules)).isTrue();
+
+        var putRequest =
+                method(HttpMethod.PUT, "/apis/uc.api.halo.run/v1alpha1/users/-").build();
+        var putAttributes = new AttributesRecord(RequestInfoFactory.INSTANCE.newRequestInfo(putRequest));
+        assertThat(new RbacRequestEvaluation().rulesAllow(putAttributes, rules)).isFalse();
     }
 
     @Test

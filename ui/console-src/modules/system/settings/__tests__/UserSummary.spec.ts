@@ -1,0 +1,94 @@
+import messages from "@intlify/unplugin-vue-i18n/messages";
+import { mount } from "@vue/test-utils";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { createI18n } from "vue-i18n";
+import UserSummary from "../sections/UserSummary.vue";
+
+const mocks = vi.hoisted(() => ({
+  hasDataPermission: vi.fn(() => true),
+  useQuery: vi.fn(),
+  useNotifierConfig: vi.fn(() => ({ data: { value: undefined } })),
+}));
+
+vi.mock("@/formkit/utils/permission", () => ({
+  hasDataPermission: mocks.hasDataPermission,
+}));
+
+vi.mock("@tanstack/vue-query", () => ({ useQuery: mocks.useQuery }));
+
+vi.mock("@halo-dev/ui-shared", () => ({
+  utils: { permission: { has: () => true } },
+}));
+
+vi.mock("../composables/use-notifier", () => ({
+  EMAIL_NOTIFIER_NAME: "default-email-notifier",
+  useNotifierConfig: mocks.useNotifierConfig,
+}));
+
+function mountSummary(data: Record<string, unknown>) {
+  return mount(UserSummary, {
+    props: { data, schema: [] },
+    global: {
+      plugins: [createI18n({ legacy: false, locale: "en", messages })],
+    },
+  });
+}
+
+describe("UserSummary", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.hasDataPermission.mockReturnValue(true);
+    mocks.useQuery.mockReturnValue({ data: { value: undefined } });
+  });
+
+  it("falls back to the configured role name when the role cannot be read", () => {
+    const wrapper = mountSummary({
+      allowRegistration: true,
+      defaultRole: "guest",
+    });
+
+    expect(wrapper.text()).toContain("guest");
+  });
+
+  it("does not query roles without permission", () => {
+    mocks.hasDataPermission.mockReturnValue(false);
+
+    mountSummary({ allowRegistration: true, defaultRole: "guest" });
+
+    const options = mocks.useQuery.mock.calls[0][0] as {
+      enabled: { value: boolean };
+    };
+    expect(options.enabled.value).toBe(false);
+  });
+
+  it("queries roles when registration is on, a role is set and permission is granted", () => {
+    mountSummary({ allowRegistration: true, defaultRole: "guest" });
+
+    const options = mocks.useQuery.mock.calls[0][0] as {
+      enabled: { value: boolean };
+    };
+    expect(options.enabled.value).toBe(true);
+  });
+
+  it("prefers the role display name when it loads", () => {
+    mocks.useQuery.mockReturnValue({
+      data: {
+        value: {
+          metadata: {
+            name: "guest",
+            annotations: {
+              "rbac.authorization.halo.run/display-name": "Guest",
+            },
+          },
+        },
+      },
+    });
+
+    const wrapper = mountSummary({
+      allowRegistration: true,
+      defaultRole: "guest",
+    });
+
+    expect(wrapper.text()).toContain("Guest");
+  });
+});

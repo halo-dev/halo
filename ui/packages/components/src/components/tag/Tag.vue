@@ -630,27 +630,47 @@ function handleKeydown(event: KeyboardEvent) {
 
   &.tag-outline.tag-primary {
     --tag-outline-border: var(--ui-color-primary);
-    --tag-outline-color: var(--ui-color-primary-strong);
+    --tag-outline-color: color-mix(
+      in oklab,
+      var(--ui-color-primary) 52%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.tag-outline.tag-danger {
     --tag-outline-border: var(--ui-color-danger);
-    --tag-outline-color: var(--ui-color-danger-strong);
+    --tag-outline-color: color-mix(
+      in oklab,
+      var(--ui-color-danger) 60%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.tag-outline.tag-success {
     --tag-outline-border: var(--ui-color-success);
-    --tag-outline-color: var(--ui-color-success-strong);
+    --tag-outline-color: color-mix(
+      in oklab,
+      var(--ui-color-success) 60%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.tag-outline.tag-warning {
     --tag-outline-border: var(--ui-color-warning);
-    --tag-outline-color: var(--ui-color-warning-strong);
+    --tag-outline-color: color-mix(
+      in oklab,
+      var(--ui-color-warning) 60%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.tag-outline.tag-info {
     --tag-outline-border: var(--ui-color-info);
-    --tag-outline-color: var(--ui-color-info-strong);
+    --tag-outline-color: color-mix(
+      in oklab,
+      var(--ui-color-info) 60%,
+      var(--ui-color-foreground)
+    );
   }
 
   &.tag-soft {
@@ -661,33 +681,69 @@ function handleKeydown(event: KeyboardEvent) {
     }
 
     &.tag-primary {
-      background: var(--ui-color-primary-soft);
-      border-color: var(--ui-color-primary-soft);
-      color: var(--ui-color-primary-strong);
+      background: color-mix(in oklab, var(--ui-color-primary) 12%, transparent);
+      border-color: color-mix(
+        in oklab,
+        var(--ui-color-primary) 12%,
+        transparent
+      );
+      color: color-mix(
+        in oklab,
+        var(--ui-color-primary) 52%,
+        var(--ui-color-foreground)
+      );
     }
 
     &.tag-danger {
-      background: var(--ui-color-danger-soft);
-      border-color: var(--ui-color-danger-soft);
-      color: var(--ui-color-danger-strong);
+      background: color-mix(in oklab, var(--ui-color-danger) 12%, transparent);
+      border-color: color-mix(
+        in oklab,
+        var(--ui-color-danger) 12%,
+        transparent
+      );
+      color: color-mix(
+        in oklab,
+        var(--ui-color-danger) 60%,
+        var(--ui-color-foreground)
+      );
     }
 
     &.tag-success {
-      background: var(--ui-color-success-soft);
-      border-color: var(--ui-color-success-soft);
-      color: var(--ui-color-success-strong);
+      background: color-mix(in oklab, var(--ui-color-success) 12%, transparent);
+      border-color: color-mix(
+        in oklab,
+        var(--ui-color-success) 12%,
+        transparent
+      );
+      color: color-mix(
+        in oklab,
+        var(--ui-color-success) 60%,
+        var(--ui-color-foreground)
+      );
     }
 
     &.tag-warning {
-      background: var(--ui-color-warning-soft);
-      border-color: var(--ui-color-warning-soft);
-      color: var(--ui-color-warning-strong);
+      background: color-mix(in oklab, var(--ui-color-warning) 12%, transparent);
+      border-color: color-mix(
+        in oklab,
+        var(--ui-color-warning) 12%,
+        transparent
+      );
+      color: color-mix(
+        in oklab,
+        var(--ui-color-warning) 60%,
+        var(--ui-color-foreground)
+      );
     }
 
     &.tag-info {
-      background: var(--ui-color-info-soft);
-      border-color: var(--ui-color-info-soft);
-      color: var(--ui-color-info-strong);
+      background: color-mix(in oklab, var(--ui-color-info) 12%, transparent);
+      border-color: color-mix(in oklab, var(--ui-color-info) 12%, transparent);
+      color: color-mix(
+        in oklab,
+        var(--ui-color-info) 60%,
+        var(--ui-color-foreground)
+      );
     }
   }
 

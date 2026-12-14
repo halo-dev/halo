@@ -120,13 +120,13 @@ const editFormId = `icon-edit-form-${utils.id.uuid()}`;
     <VPopover
       ref="dropdown"
       class="inline-flex"
-      content-class="w-full sm:w-auto"
+      content-class="w-full sm:w-auto!"
       :placement="popperPlacement"
     >
       <button
         v-tooltip="$t('core.formkit.iconify.placeholder')"
         type="button"
-        class="bg-surface rounded-base hover:bg-surface-hover-subtle active:bg-surface-pressed inline-flex h-[var(--ui-control-height-md)] items-center justify-center border px-2 transition-all hover:shadow"
+        class="bg-surface rounded-base hover:bg-surface-hover active:bg-surface-pressed inline-flex h-[var(--ui-control-height-md)] items-center justify-center border px-2 transition-all hover:shadow"
         :aria-label="$t('core.formkit.iconify.placeholder')"
       >
         <div

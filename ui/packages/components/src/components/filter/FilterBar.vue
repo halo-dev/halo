@@ -141,7 +141,7 @@ const panelTriggerAriaLabel = computed(() =>
 
 const inlineClasses = computed(() =>
   props.collapsible
-    ? "hidden min-w-0 flex-nowrap items-center lg:flex"
+    ? "hidden min-w-0 flex-nowrap items-center lg:flex!"
     : "flex min-w-0 flex-nowrap items-center"
 );
 
@@ -320,7 +320,7 @@ defineExpose({
       <button
         type="button"
         data-filter-bar-trigger
-        :class="[panelTriggerClasses, 'relative shrink-0 lg:hidden']"
+        :class="[panelTriggerClasses, 'relative shrink-0 lg:hidden!']"
         style="
           width: var(--ui-control-height-sm);
           justify-content: center;
@@ -404,7 +404,7 @@ defineExpose({
             <div class="border-border border-t p-2">
               <button
                 type="button"
-                class="bg-surface-muted text-foreground hover:bg-surface-hover-subtle flex h-8 w-full items-center justify-center rounded-md border border-transparent text-sm transition-colors"
+                class="bg-surface-muted text-foreground hover:bg-surface-hover flex h-8 w-full items-center justify-center rounded-md border border-transparent text-sm transition-colors"
                 @click="isOpen = false"
               >
                 {{ t("filter.done") }}

@@ -56,7 +56,7 @@ const moreGroups = computed(() => {
     <div class="text-foreground text-sm">
       {{ $t("core.attachment.upload_modal.filters.group.label") }}
     </div>
-    <div class="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-5">
+    <div class="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-5!">
       <AttachmentGroupBadge
         :is-selected="!modelValue"
         :features="{ actions: false, checkIcon: true }"

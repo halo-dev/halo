@@ -92,7 +92,7 @@ const handleUpdateUser = async () => {
       @submit="handleUpdateUser"
     >
       <div>
-        <div class="md:grid md:grid-cols-4 md:gap-6">
+        <div class="md:grid! md:grid-cols-4 md:gap-6">
           <div class="md:col-span-1">
             <div class="sticky top-0">
               <span class="text-foreground text-base font-medium">
@@ -101,7 +101,7 @@ const handleUpdateUser = async () => {
             </div>
           </div>
           <div
-            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0"
+            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0!"
           >
             <FormKit
               id="userNameInput"
@@ -145,7 +145,7 @@ const handleUpdateUser = async () => {
       <div class="border-border border-t"></div>
     </div>
 
-    <div class="md:grid md:grid-cols-4 md:gap-6">
+    <div class="md:grid! md:grid-cols-4 md:gap-6">
       <div class="md:col-span-1">
         <div class="sticky top-0">
           <span class="text-foreground text-base font-medium">
@@ -153,7 +153,7 @@ const handleUpdateUser = async () => {
           </span>
         </div>
       </div>
-      <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0">
+      <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0!">
         <AnnotationsForm
           :key="formState.metadata.name"
           ref="annotationsFormRef"

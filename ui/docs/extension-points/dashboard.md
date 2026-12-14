@@ -97,7 +97,7 @@ export interface DashboardWidgetDefinition {
         </div>
         <IconSettings
           v-if="editMode"
-          class="hover:text-gray-600 cursor-pointer"
+          class="hover:text-foreground-secondary cursor-pointer"
           @click="showConfigModal = true"
         />
       </div>
@@ -105,7 +105,7 @@ export interface DashboardWidgetDefinition {
     
     <!-- 小部件内容 -->
     <div class="p-4">
-      <div v-if="previewMode" class="text-center text-gray-500">
+      <div v-if="previewMode" class="text-center text-foreground-muted">
         预览模式
       </div>
       <div v-else>
@@ -223,14 +223,14 @@ export default definePlugin({
 
 ```vue
 <template>
-  <div class="group relative cursor-pointer rounded-lg bg-blue-50 p-4 transition-all hover:bg-blue-100">
+  <div class="group bg-primary-soft hover:bg-primary/15 relative cursor-pointer rounded-lg p-4 transition-all">
     <div class="flex items-center gap-3">
-      <component :is="item.icon" class="text-blue-600" />
+      <component :is="item.icon" class="text-primary" />
       <div>
-        <h3 class="text-sm font-semibold text-blue-900">
+        <h3 class="text-primary-strong text-sm font-semibold">
           {{ item.title }}
         </h3>
-        <p class="text-xs text-blue-700">自定义操作描述</p>
+        <p class="text-primary-strong text-xs">自定义操作描述</p>
       </div>
     </div>
   </div>

@@ -130,7 +130,7 @@ const isPercentageWidth = computed(() => {
         ></audio>
         <div
           v-if="src"
-          class="from-surface-muted/90 absolute top-0 left-0 hidden w-full cursor-pointer justify-end gap-2 rounded-md bg-gradient-to-b to-transparent p-2 ease-in-out group-hover:flex"
+          class="from-surface-muted/90 absolute top-0 left-0 hidden w-full cursor-pointer justify-end gap-2 rounded-md bg-gradient-to-b to-transparent p-2 ease-in-out group-hover:flex!"
         >
           <VButton
             v-if="

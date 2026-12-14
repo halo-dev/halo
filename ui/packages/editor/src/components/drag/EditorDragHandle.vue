@@ -90,9 +90,20 @@ const handleMenuHide = () => {
   editor.view.dispatch(tr);
 };
 
+const cloneDragButtonItem = (item: DragButtonType): DragButtonType => ({
+  ...item,
+  children: item.children
+    ? {
+        ...item.children,
+        items: item.children.items?.map((child) => ({ ...child })),
+      }
+    : undefined,
+});
+
 const dragMenuItems = computed(() => {
   const extensionManager = editor?.extensionManager;
-  const rootDragButtonItems: DragButtonType[] = [...defaultDragItems];
+  const rootDragButtonItems: DragButtonType[] =
+    defaultDragItems.map(cloneDragButtonItem);
   const extendsDragButtonItems: DragButtonType[] = [];
   for (const extension of extensionManager.extensions) {
     const { getDraggableMenuItems } = extension.options as ExtensionOptions;

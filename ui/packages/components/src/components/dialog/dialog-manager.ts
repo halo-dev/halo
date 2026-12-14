@@ -1,4 +1,6 @@
+import { ConfigProvider } from "reka-ui";
 import { createVNode, render } from "vue";
+import { hasStableScrollbarGutter } from "../../utils/scrollbar";
 import DialogComponent from "./Dialog.vue";
 import type { DialogProps } from "./types";
 
@@ -86,9 +88,22 @@ const dialog: DialogEntry = (userProps: DialogProps) => {
     dispose,
   };
 
+  const dialogVNode = createVNode(DialogComponent, {
+    ...defaultProps,
+    ...userProps,
+    visible: true,
+    onClose: () => {
+      if (leaveTimer !== undefined) {
+        clearTimeout(leaveTimer);
+      }
+
+      leaveTimer = setTimeout(dispose, LEAVE_ANIMATION_MS);
+    },
+  });
+
   const instance: DialogInstance = {
     close: () => {
-      const exposed = vnode.component?.exposed as
+      const exposed = dialogVNode.component?.exposed as
         | { close?: () => void }
         | undefined;
 
@@ -101,18 +116,15 @@ const dialog: DialogEntry = (userProps: DialogProps) => {
     destroy: dispose,
   };
 
-  const vnode = createVNode(DialogComponent, {
-    ...defaultProps,
-    ...userProps,
-    visible: true,
-    onClose: () => {
-      if (leaveTimer !== undefined) {
-        clearTimeout(leaveTimer);
-      }
-
-      leaveTimer = setTimeout(dispose, LEAVE_ANIMATION_MS);
+  const vnode = createVNode(
+    ConfigProvider,
+    {
+      scrollBody: !hasStableScrollbarGutter(),
     },
-  });
+    {
+      default: () => dialogVNode,
+    }
+  );
 
   activeDialogs.add(active);
   render(vnode, host);

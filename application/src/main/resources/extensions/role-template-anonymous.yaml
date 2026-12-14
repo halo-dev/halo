@@ -19,6 +19,10 @@ rules:
     resources: ["users"]
     resourceNames: ["-"]
     verbs: ["get"]
+  - apiGroups: ["uc.api.halo.run"]
+    resources: ["users"]
+    resourceNames: ["-"]
+    verbs: ["get"]
   - nonResourceURLs: ["/apis/api.halo.run/v1alpha1/trackers/*"]
     verbs: ["create"]
   - nonResourceURLs:

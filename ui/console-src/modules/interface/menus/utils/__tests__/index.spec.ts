@@ -5,6 +5,7 @@ import {
   buildMenuItemHierarchyPatch,
   buildMenuItemPositionRequest,
   filterMenuItemTreeNodes,
+  findDefaultMenu,
   findFallbackMenuAfterDelete,
   flattenMenuItemTreeNodes,
   getMenuItemTreeNodeChildrenNames,
@@ -215,6 +216,32 @@ describe("findFallbackMenuAfterDelete", () => {
     expect(findFallbackMenuAfterDelete([menu("primary")], "primary")).toBe(
       undefined
     );
+  });
+});
+
+describe("findDefaultMenu", () => {
+  const menuList = [menu("primary"), menu("secondary"), menu("footer")];
+
+  it("should prefer the menu specified in the route query", () => {
+    expect(findDefaultMenu(menuList, "footer", "primary")?.metadata.name).toBe(
+      "footer"
+    );
+  });
+
+  it("should prefer the primary menu over the first menu", () => {
+    expect(
+      findDefaultMenu(menuList, undefined, "secondary")?.metadata.name
+    ).toBe("secondary");
+  });
+
+  it("should fall back to the first menu when the primary menu is missing", () => {
+    expect(findDefaultMenu(menuList, undefined, "missing")?.metadata.name).toBe(
+      "primary"
+    );
+  });
+
+  it("should fall back to the first menu when no primary menu is configured", () => {
+    expect(findDefaultMenu(menuList)?.metadata.name).toBe("primary");
   });
 });
 

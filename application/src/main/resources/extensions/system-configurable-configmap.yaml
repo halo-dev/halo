@@ -25,6 +25,23 @@ data:
     {
       "active": "theme-earth"
     }
+  uiTheme: |
+    {
+      "console": {
+        "appearance": "auto",
+        "lightTheme": "default",
+        "darkTheme": "default",
+        "allowUserAppearance": true,
+        "allowUserTheme": true
+      },
+      "uc": {
+        "appearance": "auto",
+        "lightTheme": "default",
+        "darkTheme": "default",
+        "allowUserAppearance": true,
+        "allowUserTheme": true
+      }
+    }
   routeRules: |
     {
       "categories": "categories",

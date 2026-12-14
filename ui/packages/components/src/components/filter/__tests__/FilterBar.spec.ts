@@ -133,7 +133,7 @@ describe("FilterBar", () => {
       "hidden"
     );
     expect(wrapper.get("[data-filter-bar-trigger]").classes()).toContain(
-      "lg:hidden"
+      "lg:hidden!"
     );
   });
 

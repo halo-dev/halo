@@ -340,19 +340,19 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
             <template #icon>
               <IconAddCircle />
             </template>
-            <span class="hidden sm:inline">
+            <span class="hidden sm:inline!">
               {{ $t("core.menu.operations.create_menu_item.button") }}
             </span>
-            <span class="sm:hidden">{{ $t("core.common.buttons.new") }}</span>
+            <span class="sm:hidden!">{{ $t("core.common.buttons.new") }}</span>
           </VButton>
         </div>
       </template>
+      <VLoading v-if="isMenuTreeLoading" />
       <VEmpty
-        v-if="!selectedMenu"
+        v-else-if="!selectedMenu"
         :message="$t('core.menu.select_menu_empty.message')"
         :title="$t('core.menu.select_menu_empty.title')"
       />
-      <VLoading v-else-if="isMenuTreeLoading" />
       <Transition v-else-if="!menuItemTree?.length" appear name="fade">
         <VEmpty
           :message="$t('core.menu.menu_item_empty.message')"
@@ -390,12 +390,12 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
         >
           <template #default="{ node }">
             <div
-              class="group hover:bg-surface-hover-subtle relative flex w-full items-center justify-between px-4 py-3"
+              class="group hover:bg-surface-hover relative flex w-full items-center justify-between px-4 py-3"
             >
               <div class="min-w-0 flex-1 shrink">
                 <div
                   v-permission="['system:menus:manage']"
-                  class="drag-element bg-surface-muted hover:bg-surface-hover-strong absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center transition-all group-hover:flex! [@media(hover:none)]:flex!"
+                  class="drag-element bg-surface-muted hover:bg-surface-hover absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center transition-all group-hover:flex! [@media(hover:none)]:flex!"
                 >
                   <IconList class="h-3.5 w-3.5" />
                 </div>
@@ -470,6 +470,10 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
 :deep(.he-tree-drag-placeholder) {
   height: 60px;
   border: 1px dashed var(--ui-color-primary);
-  background-color: var(--ui-color-primary-soft);
+  background-color: color-mix(
+    in oklab,
+    var(--ui-color-primary) 12%,
+    transparent
+  );
 }
 </style>

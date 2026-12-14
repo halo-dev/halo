@@ -18,7 +18,7 @@ import type { EditorProvider } from "@halo-dev/ui-shared";
 import { FormType, utils } from "@halo-dev/ui-shared";
 import { useMutation } from "@tanstack/vue-query";
 import { usePostUpdateMutate } from "@uc/modules/contents/posts/composables/use-post-update-mutate";
-import { useLocalStorage } from "@vueuse/core";
+import { useLocalStorage, useMediaQuery } from "@vueuse/core";
 import { useRouteQuery } from "@vueuse/router";
 import { AxiosError, type AxiosRequestConfig } from "axios";
 import { isEqual } from "es-toolkit";
@@ -101,6 +101,7 @@ watch(
 const isUpdateMode = computed(
   () => !!formState.value.metadata.creationTimestamp
 );
+const isMobile = useMediaQuery("(max-width: 639px)");
 
 // provide some data to editor
 provide<ComputedRef<string | undefined>>(
@@ -513,7 +514,7 @@ useSessionKeepAlive();
 <template>
   <VPageShell fill bleed>
     <template #header>
-      <VPageHeader :title="$t('core.post.title')" :bordered="false">
+      <VPageHeader :title="$t('core.post.title')">
         <template #icon>
           <IconBookRead />
         </template>
@@ -525,42 +526,49 @@ useSessionKeepAlive();
             @select="handleChangeEditorProvider"
           />
           <VButton
-            size="sm"
             :loading="isSaving && !isPublishing"
+            :label="isMobile ? $t('core.common.buttons.save') : undefined"
             @click="handleSaveClick"
           >
             <template #icon>
               <IconSave />
             </template>
-            {{ $t("core.common.buttons.save") }}
+            <template v-if="!isMobile" #default>
+              {{ $t("core.common.buttons.save") }}
+            </template>
           </VButton>
           <VButton
             v-if="isUpdateMode"
-            size="sm"
+            :label="isMobile ? $t('core.common.buttons.setting') : undefined"
             @click="handleOpenPostSettingEditModal"
           >
             <template #icon>
               <IconSettings />
             </template>
-            {{ $t("core.common.buttons.setting") }}
+            <template v-if="!isMobile" #default>
+              {{ $t("core.common.buttons.setting") }}
+            </template>
           </VButton>
           <HasPermission :permissions="['uc:posts:publish']">
             <VButton
               :loading="isPublishing"
               color="primary"
+              :label="isMobile ? $t('core.common.buttons.publish') : undefined"
               @click="handlePublishClick"
             >
               <template #icon>
                 <IconSendPlaneFill />
               </template>
-              {{ $t("core.common.buttons.publish") }}
+              <template v-if="!isMobile" #default>
+                {{ $t("core.common.buttons.publish") }}
+              </template>
             </VButton>
           </HasPermission>
         </template>
       </VPageHeader>
     </template>
 
-    <div class="editor h-full overflow-hidden border-t">
+    <div class="editor h-full overflow-hidden">
       <component
         :is="currentEditorProvider.component"
         v-if="currentEditorProvider"

@@ -32,7 +32,7 @@ const emit = defineEmits<{
 <template>
   <button
     type="button"
-    class="table-menu-button min-h-control-md inline-flex items-center gap-[0.4375rem] rounded-md text-[0.8125rem] leading-[1.125rem] transition-[background-color,color,box-shadow] duration-[150ms,150ms,150ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+    class="table-menu-button min-h-control-md disabled:opacity-disabled inline-flex items-center gap-[0.4375rem] rounded-md text-[0.8125rem] leading-[1.125rem] transition-[background-color,color,box-shadow] duration-[150ms,150ms,150ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed"
     :class="[
       variantClasses[variant ?? 'menu'],
       {
@@ -110,7 +110,11 @@ const emit = defineEmits<{
     0 0 0 1px
       color-mix(in oklab, var(--ui-color-foreground-inverse) 48%, transparent)
       inset;
-  color: var(--ui-color-primary-strong);
+  color: color-mix(
+    in oklab,
+    var(--ui-color-primary) 52%,
+    var(--ui-color-foreground)
+  );
 }
 
 .table-menu-button-menu:hover:not(:disabled) .table-menu-button-icon-frame,
@@ -127,6 +131,10 @@ const emit = defineEmits<{
 }
 
 .table-menu-button-check {
-  color: var(--ui-color-primary-strong);
+  color: color-mix(
+    in oklab,
+    var(--ui-color-primary) 52%,
+    var(--ui-color-foreground)
+  );
 }
 </style>

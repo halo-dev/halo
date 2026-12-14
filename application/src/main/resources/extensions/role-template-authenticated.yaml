@@ -42,6 +42,10 @@ rules:
   - apiGroups: ["uc.api.halo.run"]
     resources: ["user-preferences", "annotationsettings"]
     verbs: ["get", "list", "update"]
+  - apiGroups: ["uc.api.halo.run"]
+    resources: ["ui-themes"]
+    resourceNames: ["bootstrap"]
+    verbs: ["get"]
 ---
 apiVersion: v1alpha1
 kind: "Role"

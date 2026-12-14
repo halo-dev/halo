@@ -20,12 +20,14 @@ const mocks = vi.hoisted(() => ({
   callback: undefined as ResizeObserverCallback | undefined,
   observe: vi.fn(),
   disconnect: vi.fn(),
+  instances: 0,
 }));
 
 vi.stubGlobal(
   "ResizeObserver",
   class {
     constructor(callback: ResizeObserverCallback) {
+      mocks.instances += 1;
       mocks.callback = callback;
     }
     observe = mocks.observe;
@@ -46,7 +48,10 @@ function triggerResize(height: number) {
     "[id^='collapsible-comment-content-']"
   ) as HTMLElement;
   setScrollHeight(el, height);
-  mocks.callback?.([], {} as ResizeObserver);
+  mocks.callback?.(
+    [{ target: el } as ResizeObserverEntry],
+    {} as ResizeObserver
+  );
 }
 
 beforeEach(() => {
@@ -54,6 +59,7 @@ beforeEach(() => {
   mocks.callback = undefined;
   mocks.observe.mockClear();
   mocks.disconnect.mockClear();
+  mocks.instances = 0;
 });
 
 function mountContent(content: string) {
@@ -126,4 +132,15 @@ it("stops collapsing when content shrinks below the threshold", async () => {
     wrapper.get("[id^='collapsible-comment-content-']").attributes("style")
   ).toBeUndefined();
   wrapper.unmount();
+});
+
+it("shares one ResizeObserver between content blocks", async () => {
+  const first = mountContent("first");
+  const second = mountContent("second");
+  await flushPromises();
+
+  expect(mocks.instances).toBe(1);
+
+  first.unmount();
+  second.unmount();
 });

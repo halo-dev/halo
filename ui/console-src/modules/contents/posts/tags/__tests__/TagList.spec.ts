@@ -3,6 +3,7 @@ import { utils } from "@halo-dev/ui-shared";
 import messages from "@intlify/unplugin-vue-i18n/messages";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
+import { createPinia } from "pinia";
 import {
   afterEach,
   beforeEach,
@@ -97,6 +98,7 @@ async function mountTagList(query: Record<string, string | null> = {}) {
     global: {
       plugins: [
         router,
+        createPinia(),
         [VueQueryPlugin, { queryClient }],
         createI18n({
           legacy: false,
@@ -198,11 +200,12 @@ describe("TagList filters", () => {
       .setValue(true);
     await flushPromises();
 
-    expect(
-      wrapper.findAll("button").some((button) => button.text() === "Delete")
-    ).toBe(true);
+    const toolbarButtons = Array.from(
+      document.querySelectorAll('.action-bar [role="toolbar"] button')
+    ).map((button) => button.textContent?.trim());
+    expect(toolbarButtons).toContain("Delete");
     expect(
       wrapper.find("[data-list-toolbar] [data-search-input]").exists()
-    ).toBe(false);
+    ).toBe(true);
   });
 });

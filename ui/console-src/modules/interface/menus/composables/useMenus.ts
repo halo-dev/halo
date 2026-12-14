@@ -13,10 +13,11 @@ import { Dialog, Toast } from "@halo-dev/components";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { useRouteQuery } from "@vueuse/router";
 import { cloneDeep } from "es-toolkit";
-import { onMounted, ref, type Ref } from "vue";
+import { ref, watch, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import {
   buildMenuItemHierarchyPatch,
+  findDefaultMenu,
   findFallbackMenuAfterDelete,
   resolveClonedParentName,
 } from "../utils";
@@ -234,37 +235,35 @@ export function useMenus(selectedMenu: Ref<Menu | undefined>) {
     menuEditingModal.value = true;
   };
 
-  onMounted(async () => {
-    await refetch();
+  const { data: primaryMenuName, isLoading: isPrimaryMenuNameLoading } =
+    useQuery({
+      queryKey: ["primary-menu-name"],
+      queryFn: async () => {
+        const { data } =
+          await consoleApiClient.configMap.system.getSystemConfigByGroup({
+            group: "menu",
+          });
 
-    if (menuQuery.value) {
-      const menu = menus.value?.find(
-        (m) => m.metadata.name === menuQuery.value
-      );
-      if (menu) {
-        handleSelect(menu);
+        const { primary } = (data as SystemMenuConfig) || {};
+
+        return primary;
+      },
+    });
+
+  watch(
+    [menus, primaryMenuName, isPrimaryMenuNameLoading],
+    ([menuList, primaryName, isPrimaryLoading]) => {
+      if (selectedMenu.value || !menuList?.length || isPrimaryLoading) {
         return;
       }
-    }
 
-    if (menus.value?.length) {
-      handleSelect(menus.value[0]);
-    }
-  });
-
-  const { data: primaryMenuName } = useQuery({
-    queryKey: ["primary-menu-name"],
-    queryFn: async () => {
-      const { data } =
-        await consoleApiClient.configMap.system.getSystemConfigByGroup({
-          group: "menu",
-        });
-
-      const { primary } = (data as SystemMenuConfig) || {};
-
-      return primary;
+      const menu = findDefaultMenu(menuList, menuQuery.value, primaryName);
+      if (menu) {
+        handleSelect(menu);
+      }
     },
-  });
+    { immediate: true }
+  );
 
   const handleSetPrimaryMenu = async (menu: Menu) => {
     await consoleApiClient.configMap.system.updateSystemConfigByGroup({

@@ -1,13 +1,15 @@
 package run.halo.app.theme.router.factories;
 
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.when;
 
 import java.net.URI;
 import java.util.List;
 import java.util.Locale;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,7 +17,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.reactive.function.server.MockServerRequest;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.reactive.function.server.RenderingResponse;
 import org.springframework.web.reactive.function.server.RouterFunction;
@@ -23,15 +24,15 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.core.extension.User;
-import run.halo.app.core.user.service.RoleService;
+import run.halo.app.core.user.service.UserService;
 import run.halo.app.extension.GroupVersionKind;
+import run.halo.app.extension.ListResult;
 import run.halo.app.extension.Metadata;
-import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.extension.Ref;
-import run.halo.app.localization.DefaultReactivePresentationExtensionClient;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
 import run.halo.app.localization.ResourcePresentationService;
+import run.halo.app.theme.finders.PostFinder;
 import run.halo.app.theme.finders.vo.UserVo;
 import run.halo.app.theme.router.ModelConst;
 
@@ -44,34 +45,33 @@ import run.halo.app.theme.router.ModelConst;
 @ExtendWith(MockitoExtension.class)
 class AuthorPostsRouteFactoryTest extends RouteFactoryTestSuite {
     @Mock
-    ReactiveExtensionClient client;
+    PostFinder postFinder;
+
+    @Mock
+    UserService userService;
 
     @Mock
     ResourcePresentationService presentation;
-
-    @Mock
-    RoleService roleService;
 
     @InjectMocks
     AuthorPostsRouteFactory authorPostsRouteFactory;
 
     @BeforeEach
-    void wirePresentationClient() {
-        ReflectionTestUtils.setField(
-                authorPostsRouteFactory,
-                "client",
-                new DefaultReactivePresentationExtensionClient(client, presentation));
+    void setupPresentation() {
+        lenient()
+                .when(presentation.present(any(User.class)))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
     }
 
     @Test
     void create() {
-        var spyAuthorRoute = spy(authorPostsRouteFactory);
-        doReturn(Mono.just(true)).when(spyAuthorRoute).hasPostManageRole(anyString());
+        when(postFinder.listByOwner(eq(1), anyInt(), eq("fake-user")))
+                .thenReturn(Mono.just(new ListResult<>(1, 10, 1, List.of())));
+        when(userService.getUserOrGhost("fake-user")).thenReturn(Mono.just(createUser("fake-user")));
 
-        RouterFunction<ServerResponse> routerFunction = spyAuthorRoute.create(null);
+        RouterFunction<ServerResponse> routerFunction = authorPostsRouteFactory.create(null);
         WebTestClient webClient = getWebTestClient(routerFunction);
 
-        when(client.fetch(eq(User.class), eq("fake-user"))).thenReturn(Mono.just(new User()));
         webClient.get().uri("/authors/fake-user").exchange().expectStatus().isOk();
 
         webClient
@@ -91,41 +91,73 @@ class AuthorPostsRouteFactoryTest extends RouteFactoryTestSuite {
 
     @Test
     void projectsAuthorTemplateVariableAndKeepsPasswordProtected() {
-        var source = new User();
-        var metadata = new Metadata();
-        metadata.setName("author");
-        source.setMetadata(metadata);
-        source.setSpec(new User.UserSpec());
+        var source = createUser("author");
         source.getSpec().setDisplayName("原作者");
         source.getSpec().setPassword("password-hash");
-        var translated = new User();
-        translated.setMetadata(metadata);
-        translated.setSpec(new User.UserSpec());
+        var translated = createUser("author");
         translated.getSpec().setDisplayName("Author");
         translated.getSpec().setPassword("password-hash");
         var context = new LocalizationContext(Locale.CHINA, Locale.ENGLISH, List.of(), LocalizationScope.PUBLIC_PAGE);
-        when(client.fetch(User.class, "author")).thenReturn(Mono.just(source));
-        when(presentation.presentAll(List.of(source))).thenReturn(Mono.just(List.of(translated)));
-        var route = spy(authorPostsRouteFactory);
-        doReturn(Mono.just(true)).when(route).hasPostManageRole("author");
+        when(postFinder.listByOwner(eq(1), anyInt(), eq("author")))
+                .thenReturn(Mono.just(new ListResult<>(1, 10, 1, List.of())));
+        when(userService.getUserOrGhost("author")).thenReturn(Mono.just(source));
+        when(presentation.present(source)).thenReturn(Mono.just(translated));
+
         var request = MockServerRequest.builder()
                 .uri(URI.create("/authors/author"))
                 .pathVariable("name", "author")
                 .build();
-        route.handlerFunction()
+        authorPostsRouteFactory
+                .handlerFunction()
                 .handle(request)
                 .cast(RenderingResponse.class)
-                .doOnNext(response -> Assertions.assertThat(response.model().get(ModelConst.RESOURCE_REFERENCE))
+                .doOnNext(response -> assertThat(response.model().get(ModelConst.RESOURCE_REFERENCE))
                         .isEqualTo(Ref.of("author", GroupVersionKind.fromExtension(User.class))))
                 .flatMap(response -> ((Mono<?>) response.model().get("author")).cast(UserVo.class))
                 .contextWrite(ctx -> ctx.put(LocalizationContext.class, context))
                 .as(StepVerifier::create)
                 .assertNext(vo -> {
-                    Assertions.assertThat(vo.getSpec().getDisplayName()).isEqualTo("Author");
-                    Assertions.assertThat(vo.getSpec().getPassword()).isEqualTo("[PROTECTED]");
-                    Assertions.assertThat(vo.getMetadata().getName()).isEqualTo("author");
+                    assertThat(vo.getSpec().getDisplayName()).isEqualTo("Author");
+                    assertThat(vo.getSpec().getPassword()).isEqualTo("[PROTECTED]");
+                    assertThat(vo.getMetadata().getName()).isEqualTo("author");
                 })
                 .verifyComplete();
-        Assertions.assertThat(source.getSpec().getDisplayName()).isEqualTo("原作者");
+        assertThat(source.getSpec().getDisplayName()).isEqualTo("原作者");
+    }
+
+    @Test
+    void shouldReturnNotFoundIfAuthorHasNoPublishedPosts() {
+        when(postFinder.listByOwner(anyInt(), anyInt(), eq("fake-user")))
+                .thenReturn(Mono.just(new ListResult<>(1, 10, 0, List.of())));
+
+        RouterFunction<ServerResponse> routerFunction = authorPostsRouteFactory.create(null);
+        WebTestClient webClient = getWebTestClient(routerFunction);
+
+        webClient.get().uri("/authors/fake-user").exchange().expectStatus().isNotFound();
+    }
+
+    @Test
+    void shouldUseGhostIfAuthorWasDeleted() {
+        when(postFinder.listByOwner(eq(1), anyInt(), eq("deleted-user")))
+                .thenReturn(Mono.just(new ListResult<>(1, 10, 1, List.of())));
+        when(userService.getUserOrGhost("deleted-user")).thenReturn(Mono.just(createUser("ghost")));
+
+        RouterFunction<ServerResponse> routerFunction = authorPostsRouteFactory.create(null);
+        WebTestClient webClient = getWebTestClient(routerFunction);
+
+        webClient.get().uri("/authors/deleted-user").exchange().expectStatus().isOk();
+
+        StepVerifier.create(authorPostsRouteFactory.getByName("deleted-user"))
+                .assertNext(userVo -> assertThat(userVo.getMetadata().getName()).isEqualTo("ghost"))
+                .verifyComplete();
+    }
+
+    private static User createUser(String name) {
+        var user = new User();
+        var metadata = new Metadata();
+        metadata.setName(name);
+        user.setMetadata(metadata);
+        user.setSpec(new User.UserSpec());
+        return user;
     }
 }

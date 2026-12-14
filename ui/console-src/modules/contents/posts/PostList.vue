@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type { ListedPost, Post, PostStatusCounts } from "@halo-dev/api-client";
 import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
@@ -7,6 +9,10 @@ import {
   IconArrowLeft,
   IconArrowRight,
   IconBookRead,
+  IconDeleteBin,
+  IconListSettings,
+  IconSendPlaneFill,
+  IconStopCircle,
   Toast,
   VButton,
   VCard,
@@ -20,7 +26,6 @@ import {
   VPagination,
   VSegmentedControl,
   VSpace,
-  type ListToolbarAction,
   type SegmentedControlOption,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
@@ -267,8 +272,11 @@ const {
 
 const { data: statusCounts, refetch: refetchStatusCounts } =
   useQuery<PostStatusCounts>({
+    // Nested under the list query key so that invalidating "posts" after
+    // publishing or deleting a post also refreshes the status counts.
     queryKey: [
-      "post-status-counts",
+      "posts",
+      "status-counts",
       selectedVisible,
       selectedCategory,
       selectedTag,
@@ -399,6 +407,24 @@ const checkSelection = (post: Post) => {
   );
 };
 
+watch(
+  () => posts.value,
+  (items) => {
+    if (!items || !selectedPostNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.post.metadata.name));
+    const next = selectedPostNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedPostNames.value.length) {
+      selectedPostNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedPostNames.value =
@@ -409,6 +435,21 @@ const handleSelectAllChange = (checked: boolean) => {
     selectedPostNames.value = [];
   }
 };
+
+const selectedPosts = computed(() =>
+  (posts.value || []).filter((post) =>
+    selectedPostNames.value.includes(post.post.metadata.name)
+  )
+);
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "post:list:batch-operation:create",
+    items: selectedPosts,
+    selectionKey: selectedPostNames,
+    refresh: refreshList,
+    clearSelection: () => (selectedPostNames.value = []),
+  });
 
 const handleDeleteInBatch = async () => {
   Dialog.warning({
@@ -487,9 +528,15 @@ const batchSettingModalVisible = ref(false);
 const batchSettingPosts = ref<ListedPost[]>([]);
 
 function handleOpenBatchSettingModal() {
-  batchSettingPosts.value = selectedPostNames.value.map((name) => {
-    return posts.value?.find((post) => post.post.metadata.name === name);
-  }) as ListedPost[];
+  batchSettingPosts.value = selectedPostNames.value
+    .map((name) =>
+      posts.value?.find((post) => post.post.metadata.name === name)
+    )
+    .filter((post): post is ListedPost => Boolean(post));
+
+  if (!batchSettingPosts.value.length) {
+    return;
+  }
 
   batchSettingModalVisible.value = true;
 }
@@ -498,26 +545,6 @@ function onBatchSettingModalClose() {
   batchSettingModalVisible.value = false;
   batchSettingPosts.value = [];
 }
-
-const batchActions = computed<ListToolbarAction[]>(() => [
-  {
-    label: t("core.common.buttons.publish"),
-    onClick: handlePublishInBatch,
-  },
-  {
-    label: t("core.common.buttons.cancel_publish"),
-    onClick: handleCancelPublishInBatch,
-  },
-  {
-    label: t("core.post.operations.batch_setting.button"),
-    onClick: handleOpenBatchSettingModal,
-  },
-  {
-    label: t("core.common.buttons.delete"),
-    color: "danger",
-    onClick: handleDeleteInBatch,
-  },
-]);
 </script>
 <template>
   <PostSettingModal
@@ -591,9 +618,10 @@ const batchActions = computed<ListToolbarAction[]>(() => [
             :selected-count="selectedPostNames.length"
             :item-count="posts?.length || 0"
             :refreshing="isFetching"
-            :batch-actions="batchActions"
+            batch-actions-placement="action-bar"
             @select-all-change="handleSelectAllChange"
             @clear-filters="resetAllFilters"
+            @clear-selection="selectedPostNames = []"
             @refresh="refreshList"
           >
             <template #search>
@@ -636,6 +664,44 @@ const batchActions = computed<ListToolbarAction[]>(() => [
                 show-clear-option
                 :clear-label="t('core.common.filters.item_labels.default')"
                 :options="sortOptions"
+              />
+            </template>
+            <template #batchActions>
+              <VButton
+                color="primary"
+                variant="soft"
+                @click="handlePublishInBatch"
+              >
+                <template #icon>
+                  <IconSendPlaneFill />
+                </template>
+                {{ $t("core.common.buttons.publish") }}
+              </VButton>
+              <VButton variant="ghost" @click="handleCancelPublishInBatch">
+                <template #icon>
+                  <IconStopCircle />
+                </template>
+                {{ $t("core.common.buttons.cancel_publish") }}
+              </VButton>
+              <VButton variant="ghost" @click="handleOpenBatchSettingModal">
+                <template #icon>
+                  <IconListSettings />
+                </template>
+                {{ $t("core.post.operations.batch_setting.button") }}
+              </VButton>
+              <VButton
+                color="danger"
+                variant="ghost"
+                @click="handleDeleteInBatch"
+              >
+                <template #icon>
+                  <IconDeleteBin />
+                </template>
+                {{ $t("core.common.buttons.delete") }}
+              </VButton>
+              <BatchOperationItems
+                :operations="batchOperations || []"
+                :context="batchOperationContext"
               />
             </template>
           </VListToolbar>

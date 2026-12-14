@@ -55,7 +55,7 @@
 └── vite.config.ts                      # Console 和 User Center 共用的 Vite 配置
 ```
 
-TailwindCSS 4 的设计变量位于 `packages/design-tokens/src/tokens.css`，Tailwind 映射位于 `src/tailwind.css`，各样式入口按宿主或插件场景通过 `@import` 引入。命名、分层和插件接入方式见 [设计 Token](../design-tokens/README.md)。
+TailwindCSS 4 的变量清单位于 `packages/design-tokens/src/tokens.json`，主题值位于 `application/src/main/resources/extensions/uitheme-*.yaml`，构建时生成 `packages/design-tokens/src/themes/generated.css`；Tailwind 映射位于 `src/tailwind.css`，各样式入口按宿主或插件场景通过 `@import` 引入。命名、分层和插件接入方式见 [设计 Token](../design-tokens/README.md)。
 
 可以注意到 Console 和 User Center 仅仅只是使用源码目录和多页面入口进行区分，本质上还是同一个项目。
 

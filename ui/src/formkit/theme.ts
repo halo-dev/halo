@@ -3,7 +3,7 @@ const textClassification = {
     "block text-sm font-medium text-foreground-secondary formkit-invalid:text-danger",
   wrapper: "flex flex-col gap-1.5",
   inner:
-    "bg-surface inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger h-[var(--ui-control-height-md)] rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
+    "bg-surface inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger formkit-invalid:ring-danger/30 h-[var(--ui-control-height-md)] rounded-base overflow-hidden focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 sm:max-w-lg transition-all",
   input:
     "resize-none w-full border-none bg-transparent py-0 text-foreground block transition-all px-[var(--ui-control-padding-x-md)] text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] placeholder:text-foreground-muted",
 };
@@ -28,7 +28,7 @@ const selectClassification = {
   label: textClassification.label,
   wrapper: textClassification.wrapper,
   inner:
-    "group/select bg-surface min-h-[var(--ui-control-height-md)] inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger rounded-base overflow-hidden focus-within:border-ring focus-within:shadow-xs sm:max-w-lg transition-all",
+    "group/select bg-surface min-h-[var(--ui-control-height-md)] inline-flex items-center w-full relative box-border border border-input formkit-invalid:border-danger formkit-invalid:ring-danger/30 rounded-base overflow-hidden focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 sm:max-w-lg transition-all",
   input: "py-0",
 };
 
@@ -36,7 +36,7 @@ const theme: Record<string, Record<string, string>> = {
   global: {
     form: "formkit-stack divide-y divide-border",
     outer:
-      "formkit-disabled:opacity-70 formkit-disabled:cursor-not-allowed formkit-disabled:pointer-events-none min-w-0 transition-all",
+      "formkit-disabled:opacity-disabled formkit-disabled:cursor-not-allowed formkit-disabled:pointer-events-none min-w-0 transition-all",
     help: "text-xs mt-1 text-foreground-muted",
     messages:
       "formkit-messages list-none p-0 mt-1.5 mb-0 space-y-1 transition-all",
@@ -132,7 +132,7 @@ const theme: Record<string, Record<string, string>> = {
     controls:
       "flex flex-col items-center justify-center gap-1.5 py-2 bg-surface-muted col-span-1 flex items-center justify-center",
     control:
-      "cursor-pointer text-foreground-muted transition-all hover:text-primary-strong disabled:!cursor-not-allowed disabled:opacity-50 disabled:hover:!text-foreground-muted",
+      "cursor-pointer text-foreground-muted transition-all hover:text-primary-strong disabled:!cursor-not-allowed disabled:opacity-disabled disabled:hover:!text-foreground-muted",
   },
   array: {
     label: textClassification.label,
@@ -160,7 +160,7 @@ const theme: Record<string, Record<string, string>> = {
     content: "formkit-stack flex-1 col-span-9 divide-y divide-border",
     controls: "flex items-center justify-center gap-1 col-span-3",
     control:
-      "cursor-pointer text-foreground-muted transition-all hover:text-primary-strong disabled:!cursor-not-allowed disabled:opacity-50 disabled:hover:!text-foreground-muted",
+      "cursor-pointer text-foreground-muted transition-all hover:text-primary-strong disabled:!cursor-not-allowed disabled:opacity-disabled disabled:hover:!text-foreground-muted",
     up: "flex",
     remove: "flex",
     insert: "flex",

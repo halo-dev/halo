@@ -22,7 +22,7 @@ Plugins only need the mapping; the Halo host injects the variables at runtime:
 
 After importing, utilities such as `bg-surface`, `text-foreground`, `border-border`, `bg-primary`, and `rounded-base` are available.
 
-`tailwind.css` provides the `dark:` variant, scoped to `[data-theme="dark"]` and its subtree:
+`tailwind.css` provides the `dark:` variant, scoped to `[data-theme="dark"]` and its subtree, excluding nested `[data-theme="light"]` subtrees so a light preview inside a dark console stays light:
 
 ```html
 <html data-theme="dark">
@@ -48,7 +48,25 @@ export default defineConfig({
 });
 ```
 
-Halo marks themes with `data-theme` rather than the `.dark` class. Pass the `dark` option to `presetWind3` or `presetWind4`; otherwise `dark:` generates a `.dark` selector that never matches.
+Halo marks the appearance with `data-theme` rather than the `.dark` class. Pass the `dark` option to `presetWind3` or `presetWind4`; otherwise `dark:` generates a `.dark` selector that never matches.
+
+### Theme presets
+
+`data-theme` describes the appearance (`light` or `dark`) and keeps the `dark:` variant working. A theme preset is selected separately with `data-theme-preset`:
+
+```html
+<html data-theme="dark" data-theme-preset="catppuccin">
+  ...
+</html>
+```
+
+A preset may override any semantic token, not only colors: radius, typography, shadows, and density tokens are valid targets too. Halo ships the `default`, `catppuccin`, `flexoki`, and `graphite` presets. Graphite follows the shadcn default neutral palette, while Catppuccin maps Latte to the light appearance and Mocha to the dark appearance. Plugins only need to target `data-theme`; the selected preset reaches them through the host variables without changing their `dark:` selectors.
+
+Appearance-specific overrides use `[data-theme-preset="catppuccin"][data-theme="light"]` or `[data-theme-preset="catppuccin"][data-theme="dark"]`; overrides shared by both appearances use `[data-theme-preset="catppuccin"]` alone.
+
+Halo's runtime themes are `UITheme` extension resources, not only CSS files. A theme declares `spec.tokens.shared`, `spec.tokens.light`, and `spec.tokens.dark`; each key must be a semantic `--ui-*` variable. The host resolves Console and User Center defaults separately, injects the selected theme before the application loads, and stores each user's choice in the `ui` user-preference group. Built-in themes are labelled `ui.halo.run/builtin: "true"`; plugins can provide a theme by placing a `UITheme` YAML file under `extensions/`, and Halo adds the `plugin.halo.run/plugin-name` label automatically.
+
+`src/themes/generated.css` is generated from the `UITheme` resources in `application/src/main/resources/extensions/` and provides the fallback and Storybook values. The same `UITheme` resources are what the running Console and User Center consume.
 
 When using `presetWind4`, switch to the Wind4 theme key mapping with the `preset` option:
 
@@ -97,6 +115,7 @@ Utilities recompute derived colors at the use site with `color-mix(in oklab, ...
 ```json
 {
   "./tokens.css": "./src/tokens.css",
+  "./tokens.json": "./src/tokens.json",
   "./tailwind.css": "./src/tailwind.css",
   "./base.css": "./src/base.css",
   "./unocss": {
@@ -106,4 +125,4 @@ Utilities recompute derived colors at the use site with `color-mix(in oklab, ...
 }
 ```
 
-`src/tokens.css` is the single source of variables; `src/tailwind.css` and `src/unocss.mjs` are the two compiler mappings. Their color, spacing, font-size, radius, font, and shadow keys are validated at build time by `src/check-sync.mjs` to prevent drift.
+`src/tokens.json` is the single catalog of supported UI theme variables: names, groups, modes, and color-picker types. `application/src/main/resources/extensions/uitheme-*.yaml` is the single source of theme values. `scripts/generate.mjs` validates that both sides agree, rejects theme tokens declared in `tokens.css`, and generates `src/themes/generated.css`; `src/tokens.css` imports that generated file. Run `pnpm -C ui/packages/design-tokens generate` after changing a built-in `UITheme`. `src/tailwind.css` and `src/unocss.mjs` are the two compiler mappings, and `src/check-sync.mjs` validates their color, spacing, font-size, radius, font, and shadow keys against the generated CSS.

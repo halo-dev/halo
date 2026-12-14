@@ -54,6 +54,7 @@ afterEach(() => {
   Dialog.destroyAll();
   setComponentsLocale("en");
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -252,6 +253,33 @@ describe("Dialog", () => {
   });
 
   describe("manager api", () => {
+    it("does not compensate body padding when the page reserves a scrollbar gutter", async () => {
+      const getComputedStyle = window.getComputedStyle.bind(window);
+
+      vi.spyOn(window, "getComputedStyle").mockImplementation((element) => {
+        if (element === document.documentElement) {
+          return { scrollbarGutter: "stable" } as CSSStyleDeclaration;
+        }
+
+        return getComputedStyle(element);
+      });
+      vi.stubGlobal("innerWidth", 1280);
+      Object.defineProperty(document.documentElement, "clientWidth", {
+        configurable: true,
+        value: 1270,
+      });
+
+      try {
+        Dialog.info({ title: "Notice" });
+        await settle();
+
+        expect(document.body.style.paddingRight).toBe("");
+      } finally {
+        delete (document.documentElement as { clientWidth?: number })
+          .clientWidth;
+      }
+    });
+
     it("mounts into the document and can be destroyed", async () => {
       const instance = Dialog.info({ title: "Notice" });
 

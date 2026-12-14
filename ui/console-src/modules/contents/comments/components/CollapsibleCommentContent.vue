@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, ref, useId } from "vue";
 import { useContentProviderExtensionPoint } from "../composables/use-content-provider-extension-point";
+import {
+  observeResize,
+  unobserveResize,
+} from "../utils/shared-resize-observer";
 
 defineProps<{
   content?: string;
@@ -36,21 +40,27 @@ function handleContentClick() {
   }
 }
 
-let observer: ResizeObserver | undefined;
+let observedElement: HTMLElement | undefined;
 
 onMounted(() => {
-  observer = new ResizeObserver(() => {
-    if (contentRef.value) {
-      collapsible.value = contentRef.value.scrollHeight > COLLAPSED_MAX_HEIGHT;
-    }
-  });
-  if (contentRef.value) {
-    observer.observe(contentRef.value);
+  const element = contentRef.value;
+  if (!element) {
+    return;
   }
+
+  observedElement = element;
+  observeResize(element, () => {
+    collapsible.value = element.scrollHeight > COLLAPSED_MAX_HEIGHT;
+  });
 });
 
 onBeforeUnmount(() => {
-  observer?.disconnect();
+  if (!observedElement) {
+    return;
+  }
+
+  unobserveResize(observedElement);
+  observedElement = undefined;
 });
 </script>
 

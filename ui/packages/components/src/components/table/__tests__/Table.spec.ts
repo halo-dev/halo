@@ -232,7 +232,7 @@ describe("Table", () => {
       "bg-surface-selected"
     );
     expect(wrapper.findAll("tbody tr")[0].classes()).not.toContain(
-      "hover:bg-surface-hover-subtle"
+      "hover:bg-surface-hover"
     );
     expect(
       (wrapper.find("thead input[type='checkbox']").element as HTMLInputElement)

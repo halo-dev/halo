@@ -323,7 +323,7 @@ const showPublishButton = computed(() => {
       @submit="handleSubmit"
     >
       <div>
-        <div class="md:grid md:grid-cols-4 md:gap-6">
+        <div class="md:grid! md:grid-cols-4 md:gap-6">
           <div class="md:col-span-1">
             <div class="sticky top-0">
               <span class="text-foreground text-base font-medium">
@@ -332,7 +332,7 @@ const showPublishButton = computed(() => {
             </div>
           </div>
           <div
-            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0"
+            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0!"
           >
             <FormKit
               v-model="formState.spec.title"
@@ -356,21 +356,16 @@ const showPublishButton = computed(() => {
               :help="$t('core.page.settings.fields.slug.help')"
             >
               <template #suffix>
-                <button
-                  v-tooltip="
-                    $t('core.page.settings.fields.slug.refresh_message')
-                  "
-                  type="button"
-                  :aria-label="
-                    $t('core.page.settings.fields.slug.refresh_message')
-                  "
-                  class="group hover:bg-surface-hover flex h-full cursor-pointer items-center border-l px-3 transition-all"
+                <VButton
+                  :label="$t('core.page.settings.fields.slug.refresh_message')"
+                  class="mr-[3px]"
+                  size="xs"
                   @click="handleGenerateSlug(true)"
                 >
-                  <IconRefreshLine
-                    class="text-foreground-muted group-hover:text-foreground-secondary h-4 w-4"
-                  />
-                </button>
+                  <template #icon>
+                    <IconRefreshLine />
+                  </template>
+                </VButton>
               </template>
             </FormKit>
             <FormKit
@@ -409,7 +404,7 @@ const showPublishButton = computed(() => {
           <div class="border-border border-t"></div>
         </div>
 
-        <div class="md:grid md:grid-cols-4 md:gap-6">
+        <div class="md:grid! md:grid-cols-4 md:gap-6">
           <div class="md:col-span-1">
             <div class="sticky top-0">
               <span class="text-foreground text-base font-medium">
@@ -418,7 +413,7 @@ const showPublishButton = computed(() => {
             </div>
           </div>
           <div
-            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0"
+            class="formkit-stack divide-border mt-5 divide-y md:col-span-3 md:mt-0!"
           >
             <FormKit
               v-model="formState.spec.allowComment"
@@ -468,7 +463,7 @@ const showPublishButton = computed(() => {
       <div class="border-border border-t"></div>
     </div>
 
-    <div class="md:grid md:grid-cols-4 md:gap-6">
+    <div class="md:grid! md:grid-cols-4 md:gap-6">
       <div class="md:col-span-1">
         <div class="sticky top-0">
           <span class="text-foreground text-base font-medium">
@@ -476,7 +471,7 @@ const showPublishButton = computed(() => {
           </span>
         </div>
       </div>
-      <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0">
+      <div class="divide-border mt-5 divide-y md:col-span-3 md:mt-0!">
         <AnnotationsForm
           :key="formState.metadata.name"
           ref="annotationsFormRef"

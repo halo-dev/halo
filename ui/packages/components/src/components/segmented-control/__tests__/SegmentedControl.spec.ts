@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { markRaw, nextTick } from "vue";
 import { IconComputer } from "../../../icons/icons";
+import { setComponentsLocale } from "../../../locales";
 import { VSegmentedControl } from "../index";
 import type { SegmentedControlOption } from "../types";
 
@@ -17,6 +18,8 @@ function mountControl(
     options: readonly SegmentedControlOption<never>[];
     orientation: "horizontal" | "vertical";
     size: "xs" | "sm" | "md";
+    itemAlign: "start" | "center" | "end";
+    trackPadding: number;
     block: boolean;
     disabled: boolean;
     ariaLabel: string;
@@ -90,6 +93,7 @@ function mockControlOffsets(
 
 describe("SegmentedControl", () => {
   afterEach(() => {
+    setComponentsLocale("en");
     vi.restoreAllMocks();
   });
 
@@ -111,19 +115,49 @@ describe("SegmentedControl", () => {
   it("renders optional badges next to the labels", () => {
     const wrapper = mountControl({
       options: [
-        { value: "all", label: "全部", badge: 5 },
+        { value: "all", label: "全部", badge: 12_345 },
+        { value: "scheduled", label: "计划发布", badge: 9_999 },
         { value: "published", label: "已发布", badge: 0 },
         { value: "draft", label: "草稿", badge: "New" },
-        { value: "scheduled", label: "计划发布", badge: "" },
+        { value: "archived", label: "已归档", badge: "" },
       ],
     });
     const badges = wrapper.findAll(".segmented-control-item-badge");
 
-    expect(badges).toHaveLength(3);
-    expect(badges[0].text()).toBe("5");
-    expect(badges[1].text()).toBe("0");
-    expect(badges[2].text()).toBe("New");
+    expect(badges).toHaveLength(4);
+    expect(badges[0].text()).toBe("12.3K");
+    expect(badges[1].text()).toBe("9,999");
+    expect(badges[2].text()).toBe("0");
+    expect(badges[3].text()).toBe("New");
     expect(badges[0].attributes("aria-hidden")).toBe("true");
+
+    wrapper.unmount();
+  });
+
+  it("formats numeric badges with the components locale", () => {
+    setComponentsLocale("zh-CN");
+
+    const wrapper = mountControl({
+      options: [{ value: "all", label: "全部", badge: 12_345 }],
+    });
+
+    expect(wrapper.get(".segmented-control-item-badge").text()).toBe("1.2万");
+
+    wrapper.unmount();
+  });
+
+  it("exposes the complete numeric badge value as a tooltip when abbreviated", () => {
+    const wrapper = mountControl({
+      options: [{ value: "all", label: "全部", badge: 12_345 }],
+    });
+    const radio = wrapper.get('[role="radio"]');
+    const element = radio.element as HTMLElement & {
+      $_popper?: { options: { content?: unknown } };
+    };
+
+    expect(radio.attributes("aria-label")).toBeUndefined();
+    expect(radio.classes()).toContain("v-popper--has-tooltip");
+    expect(element.$_popper?.options.content).toBe("12,345");
 
     wrapper.unmount();
   });
@@ -403,5 +437,57 @@ describe("SegmentedControl", () => {
     const extraSmall = mountControl({ size: "xs" });
     expect(extraSmall.classes()).toContain("segmented-control-xs");
     extraSmall.unmount();
+  });
+
+  it("applies a custom track padding through a CSS variable", () => {
+    const wrapper = mountControl({ trackPadding: 6 });
+
+    expect(wrapper.get('[role="radiogroup"]').attributes("style")).toContain(
+      "--v-segmented-control-track-padding: 6px"
+    );
+
+    wrapper.unmount();
+  });
+
+  it("falls back to the size-specific track padding by default", () => {
+    const wrapper = mountControl();
+    const style = wrapper.get('[role="radiogroup"]').attributes("style") ?? "";
+
+    expect(style).not.toContain("--v-segmented-control-track-padding");
+
+    wrapper.unmount();
+  });
+
+  it("clamps a negative track padding to zero", () => {
+    const wrapper = mountControl({ trackPadding: -4 });
+
+    expect(wrapper.get('[role="radiogroup"]').attributes("style")).toContain(
+      "--v-segmented-control-track-padding: 0px"
+    );
+
+    wrapper.unmount();
+  });
+
+  it("aligns item content based on orientation and itemAlign", () => {
+    const horizontal = mountControl();
+    expect(horizontal.classes()).toContain(
+      "segmented-control-item-align-center"
+    );
+    horizontal.unmount();
+
+    const vertical = mountControl({ orientation: "vertical" });
+    expect(vertical.classes()).toContain("segmented-control-item-align-start");
+    vertical.unmount();
+
+    const centered = mountControl({
+      orientation: "vertical",
+      itemAlign: "center",
+    });
+    expect(centered.classes()).toContain("segmented-control-item-align-center");
+    centered.unmount();
+
+    const end = mountControl({ itemAlign: "end" });
+    expect(end.classes()).toContain("segmented-control-item-align-end");
+    end.unmount();
   });
 });

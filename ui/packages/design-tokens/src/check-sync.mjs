@@ -1,89 +1,50 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import presetHaloDesignTokens from "./unocss.mjs";
+import { surfaceStateAlphas } from "./theme-map.mjs";
 
-const normalize = (value) =>
-  value
-    .replace(/\s+/g, " ")
-    .replace(/\(\s+/g, "(")
-    .replace(/\s+\)/g, ")")
-    .trim();
-
-const flatten = (value, prefix = "", result = new Map()) => {
-  for (const [key, entry] of Object.entries(value)) {
-    const name =
-      key === "DEFAULT" ? prefix : [prefix, key].filter(Boolean).join("-");
-
-    if (typeof entry === "object") {
-      flatten(entry, name, result);
-    } else {
-      result.set(name, normalize(entry));
-    }
-  }
-
-  return result;
-};
-
-const css = readFileSync(new URL("./tailwind.css", import.meta.url), "utf8");
-const tokensCss = readFileSync(
-  new URL("./tokens.css", import.meta.url),
+const generatedCss = readFileSync(
+  new URL("./themes/generated.css", import.meta.url),
   "utf8"
 );
+const tailwindCss = readFileSync(
+  new URL("./tailwind/generated.css", import.meta.url),
+  "utf8"
+);
+const derivedCss = readFileSync(
+  new URL("./derived/generated.css", import.meta.url),
+  "utf8"
+);
+const problems = [];
+
 const tailwind = new Map();
 const declaration = /--color-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
 let match;
 
-while ((match = declaration.exec(css))) {
-  tailwind.set(match[1], normalize(match[2]));
+while ((match = declaration.exec(tailwindCss))) {
+  tailwind.set(match[1], match[2].trim());
 }
 
-const wind3 = presetHaloDesignTokens();
-const wind4 = presetHaloDesignTokens({ preset: "wind4" });
-const unocss = flatten(wind3.theme.colors);
-const problems = [];
-
-const compare = (label, expected, actual) => {
-  for (const [name, value] of expected) {
-    if (!actual.has(name)) {
-      problems.push(`missing in UnoCSS ${label}: ${name}`);
-    } else if (actual.get(name) !== value) {
-      problems.push(
-        `value mismatch for ${label} ${name}:\n  tailwind: ${value}\n  unocss: ${actual.get(name)}`
-      );
-    }
-  }
-
-  for (const name of actual.keys()) {
-    if (!expected.has(name)) {
-      problems.push(`missing in Tailwind ${label}: ${name}`);
-    }
-  }
-};
-
-compare("color", tailwind, unocss);
-compare("Wind4 color", tailwind, flatten(wind4.theme.colors));
-
-const themeBlock = (name) => {
-  const start = tokensCss.indexOf(`[data-theme="${name}"]`);
+const blockAt = (source, selector) => {
+  const start = source.indexOf(selector);
 
   if (start === -1) {
     return "";
   }
 
-  const open = tokensCss.indexOf("{", start);
+  const open = source.indexOf("{", start);
   let depth = 0;
 
-  for (let index = open; index < tokensCss.length; index += 1) {
-    if (tokensCss[index] === "{") {
+  for (let index = open; index < source.length; index += 1) {
+    if (source[index] === "{") {
       depth += 1;
     }
 
-    if (tokensCss[index] === "}") {
+    if (source[index] === "}") {
       depth -= 1;
 
       if (depth === 0) {
-        return tokensCss.slice(open, index + 1);
+        return source.slice(open, index + 1);
       }
     }
   }
@@ -91,15 +52,27 @@ const themeBlock = (name) => {
   return "";
 };
 
-const declaredColors = (theme) =>
-  new Set(
-    [...themeBlock(theme).matchAll(/(--ui-color-[a-z0-9-]+)\s*:/g)].map(
-      ([, name]) => name
-    )
+const themeBlock = (name) => blockAt(generatedCss, `[data-theme="${name}"]`);
+const themePresetBlock = (preset, theme) =>
+  blockAt(
+    generatedCss,
+    `[data-theme-preset="${preset}"][data-theme="${theme}"]`
   );
 
-const lightColors = declaredColors("light");
-const darkColors = declaredColors("dark");
+const declaredColors = (block) =>
+  new Set(
+    [...block.matchAll(/(--ui-color-[a-z0-9-]+)\s*:/g)].map(([, name]) => name)
+  );
+
+const lightBlock = themeBlock("light");
+const darkBlock = themeBlock("dark");
+const lightColors = declaredColors(lightBlock);
+const darkColors = declaredColors(darkBlock);
+const derivedColorNames = new Set(
+  [...derivedCss.matchAll(/(--ui-color-[a-z0-9-]+)\s*:/g)].map(
+    ([, name]) => name
+  )
+);
 
 if (!lightColors.size || !darkColors.size) {
   problems.push("missing light or dark theme color declarations");
@@ -115,218 +88,87 @@ for (const name of new Set([...lightColors, ...darkColors])) {
   }
 }
 
+const themePresetNames = [
+  ...new Set(
+    [...generatedCss.matchAll(/\[data-theme-preset="([^"]+)"\]/g)].map(
+      (match) => match[1]
+    )
+  ),
+]
+  .filter((preset) => preset !== "default")
+  .sort();
+const themePresetBlocks = [];
+
+for (const preset of themePresetNames) {
+  for (const theme of ["light", "dark"]) {
+    const label = `theme preset "${preset}" ${theme}`;
+    const block = themePresetBlock(preset, theme);
+
+    if (!block) {
+      problems.push(`missing ${label} theme block`);
+      continue;
+    }
+
+    const colors = declaredColors(block);
+
+    if (!colors.size) {
+      problems.push(`missing ${label} color declarations`);
+      continue;
+    }
+
+    for (const name of lightColors) {
+      if (!colors.has(name)) {
+        problems.push(`missing in ${label}: ${name}`);
+      }
+    }
+
+    for (const name of colors) {
+      if (!lightColors.has(name)) {
+        problems.push(`unknown token in ${label}: ${name}`);
+      }
+    }
+
+    themePresetBlocks.push({ label, block });
+  }
+}
+
 for (const [name, value] of tailwind) {
   const reference = /^var\((--ui-color-[a-z0-9-]+)\)$/.exec(value);
 
-  if (reference && !lightColors.has(reference[1])) {
+  if (
+    reference &&
+    !lightColors.has(reference[1]) &&
+    !derivedColorNames.has(reference[1])
+  ) {
     problems.push(
       `color ${name} references an undefined token: ${reference[1]}`
     );
   }
 }
 
-const neutralStateRamp = [
-  "surface-subtle",
-  "surface-muted",
-  "surface-selected",
-  "surface-pressed",
-  "surface-pressed-strong",
-];
+const surfaceStates = Object.entries(surfaceStateAlphas).map(
+  ([name, percent]) => [`--ui-color-surface-${name}`, String(percent)]
+);
 
-const lightnessOf = (theme, token) => {
+for (const [token, percent] of surfaceStates) {
   const declaration = new RegExp(
-    `--ui-color-${token}\\s*:\\s*oklch\\(\\s*([\\d.]+)`
-  ).exec(themeBlock(theme));
-
-  return declaration ? Number(declaration[1]) : undefined;
-};
-
-for (const theme of ["light", "dark"]) {
-  const steps = neutralStateRamp.map((token) => lightnessOf(theme, token));
-
-  if (steps.some((step) => step === undefined)) {
-    problems.push(`missing neutral state ramp in ${theme} theme`);
-    continue;
-  }
-
-  const ascending = theme === "dark";
-
-  for (let index = 1; index < steps.length; index += 1) {
-    const ordered = ascending
-      ? steps[index] > steps[index - 1]
-      : steps[index] < steps[index - 1];
-
-    if (!ordered) {
-      problems.push(
-        `neutral state ramp is out of order in ${theme} theme: ` +
-          `${neutralStateRamp[index - 1]} (${steps[index - 1]}) -> ` +
-          `${neutralStateRamp[index]} (${steps[index]})`
-      );
-    }
-  }
-}
-
-const hoverRamp = [
-  "surface-hover-subtle",
-  "surface-hover",
-  "surface-hover-strong",
-];
-
-for (const theme of ["light", "dark"]) {
-  const steps = hoverRamp.map((token) => lightnessOf(theme, token));
-
-  if (steps.some((step) => step === undefined)) {
-    problems.push(`missing hover ramp in ${theme} theme`);
-    continue;
-  }
-
-  const ascending = theme === "dark";
-
-  for (let index = 1; index < steps.length; index += 1) {
-    const ordered = ascending
-      ? steps[index] > steps[index - 1]
-      : steps[index] < steps[index - 1];
-
-    if (!ordered) {
-      problems.push(
-        `hover ramp is out of order in ${theme} theme: ` +
-          `${hoverRamp[index - 1]} (${steps[index - 1]}) -> ` +
-          `${hoverRamp[index]} (${steps[index]})`
-      );
-    }
-  }
-}
-
-const spacing = new Map();
-const spacingDeclaration = /--spacing-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
-while ((match = spacingDeclaration.exec(css))) {
-  spacing.set(match[1], normalize(match[2]));
-}
-
-const spacingUno = flatten(wind3.theme.spacing ?? {});
-compare("spacing", spacing, spacingUno);
-
-const heightUno = flatten(wind3.theme.height ?? {});
-compare("height", spacing, heightUno);
-
-const widthUno = flatten(wind3.theme.width ?? {});
-compare("width", spacing, widthUno);
-
-compare("Wind4 spacing", spacing, flatten(wind4.theme.spacing ?? {}));
-
-const radius = new Map();
-const radiusDeclaration = /--radius-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
-while ((match = radiusDeclaration.exec(css))) {
-  radius.set(match[1], normalize(match[2]));
-}
-
-compare("radius", radius, flatten(wind3.theme.borderRadius ?? {}));
-compare("Wind4 radius", radius, flatten(wind4.theme.radius ?? {}));
-
-const fontFamily = new Map();
-const fontDeclaration = /--font-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
-while ((match = fontDeclaration.exec(css))) {
-  fontFamily.set(match[1], normalize(match[2]));
-}
-
-compare("font family", fontFamily, flatten(wind3.theme.fontFamily ?? {}));
-compare("Wind4 font family", fontFamily, flatten(wind4.theme.font ?? {}));
-
-const shadow = new Map();
-const shadowDeclaration = /--shadow-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
-while ((match = shadowDeclaration.exec(css))) {
-  shadow.set(match[1], normalize(match[2]));
-}
-
-compare("shadow", shadow, flatten(wind3.theme.boxShadow ?? {}));
-compare("Wind4 shadow", shadow, flatten(wind4.theme.shadow ?? {}));
-
-const fontSize = new Map();
-const textDeclaration = /--text-([a-z0-9-]+)\s*:\s*([\s\S]*?);/g;
-while ((match = textDeclaration.exec(css))) {
-  const name = match[1];
-  if (name.endsWith("--line-height")) {
-    fontSize.set(`line-height:${name.slice(0, -13)}`, normalize(match[2]));
-  } else {
-    fontSize.set(name, normalize(match[2]));
-  }
-}
-
-const toFontSizeMap = (values) => {
-  const result = new Map();
-
-  for (const [name, value] of Object.entries(values)) {
-    if (Array.isArray(value)) {
-      result.set(name, normalize(String(value[0])));
-      const lineHeight = value[1];
-      if (typeof lineHeight === "string") {
-        result.set(`line-height:${name}`, normalize(lineHeight));
-      } else if (
-        lineHeight &&
-        typeof lineHeight === "object" &&
-        "lineHeight" in lineHeight
-      ) {
-        result.set(
-          `line-height:${name}`,
-          normalize(String(lineHeight.lineHeight))
-        );
-      }
-    } else if (typeof value === "string") {
-      result.set(name, normalize(value));
-    } else if (value && typeof value === "object") {
-      result.set(name, normalize(String(value.fontSize)));
-      if (value.lineHeight) {
-        result.set(`line-height:${name}`, normalize(String(value.lineHeight)));
-      }
-    }
-  }
-
-  return result;
-};
-
-compare("font size", fontSize, toFontSizeMap(wind3.theme.fontSize ?? {}));
-compare("Wind4 font size", fontSize, toFontSizeMap(wind4.theme.text ?? {}));
-
-const defaultRingWidth = /--default-ring-width\s*:\s*([\s\S]*?);/.exec(
-  css
-)?.[1];
-const wind3RingWidth = wind3.theme.ringWidth?.DEFAULT;
-const wind4RingShortcut = wind4.shortcuts?.find(
-  ([name]) => name === "ring"
-)?.[1];
-
-if (!defaultRingWidth) {
-  problems.push("missing in Tailwind default ring width");
-}
-
-if (!wind3RingWidth) {
-  problems.push("missing in UnoCSS Wind3 default ring width");
-}
-
-if (
-  defaultRingWidth &&
-  wind3RingWidth &&
-  normalize(defaultRingWidth) !== normalize(wind3RingWidth)
-) {
-  problems.push(
-    "value mismatch for Wind3 default ring width:\n" +
-      `  tailwind: ${normalize(defaultRingWidth)}\n` +
-      `  unocss: ${normalize(wind3RingWidth)}`
+    `${token}\\s*:\\s*color-mix\\(\\s*in oklab,\\s*` +
+      `var\\(--ui-color-mix\\)\\s*${percent}%,\\s*transparent\\s*\\)`
   );
-}
 
-if (!wind4RingShortcut) {
-  problems.push("missing in UnoCSS Wind4 default ring width");
-}
-
-if (defaultRingWidth && wind4RingShortcut) {
-  const expected = `ring-[length:${normalize(defaultRingWidth)}]`;
-
-  if (normalize(wind4RingShortcut) !== normalize(expected)) {
+  if (!declaration.test(derivedCss)) {
     problems.push(
-      "value mismatch for Wind4 default ring width:\n" +
-        `  tailwind: ${normalize(defaultRingWidth)}\n` +
-        `  unocss: ${normalize(wind4RingShortcut)}`
+      `${token} must be derived from --ui-color-mix at ${percent}% in derived/generated.css`
+    );
+  }
+
+  if (
+    lightBlock.includes(`${token}:`) ||
+    darkBlock.includes(`${token}:`) ||
+    themePresetBlocks.some(({ block }) => block.includes(`${token}:`))
+  ) {
+    problems.push(
+      `${token} must not be declared by a UITheme; it is derived from --ui-color-mix`
     );
   }
 }
@@ -392,13 +234,30 @@ const banned = [
       "use surface-hover/selected/pressed for interaction states instead of a static surface token",
   },
   {
-    pattern: /\bactive:bg-surface-(?:hover|hover-subtle|hover-strong)\b/,
+    pattern: /\bactive:bg-surface-hover\b/,
     message: "use surface-pressed for pressed states instead of a hover token",
+  },
+  {
+    pattern:
+      /\b(?:bg|hover:bg|active:bg|group-hover:bg|focus-visible:bg)-surface-(?:hover-subtle|hover-strong|pressed-strong)\b/,
+    message:
+      "surface interaction states are alpha-derived; use surface-hover, surface-selected, or surface-pressed",
   },
   {
     pattern: /\b(?:hover|group-hover|active):bg-border\b/,
     message:
       "use a surface state token instead of border as an interaction fill",
+  },
+  {
+    pattern:
+      /var\(--ui-color-(?:primary|neutral|secondary|danger|success|warning|info|link)-(?:soft|strong|hover|active)\)/,
+    message:
+      "derive the color from its base token with color-mix() instead of reading a root-scoped derived variable",
+  },
+  {
+    pattern: /var\(--ui-color-(?:link|selection-background)\)/,
+    message:
+      "derive the color from its base token with color-mix() instead of reading a root-scoped derived variable",
   },
 ];
 const violations = [];

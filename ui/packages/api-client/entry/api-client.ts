@@ -71,6 +71,9 @@ import {
   ThemeV1alpha1Api,
   ThemeV1alpha1ConsoleApi,
   TwoFactorAuthV1alpha1UcApi,
+  UIThemeOverrideV1alpha1Api,
+  UIThemeV1alpha1Api,
+  UIThemeV1alpha1UcApi,
   UiPluginV1alpha1ConsoleApi,
   UserConnectionV1alpha1Api,
   UserPreferenceV1alpha1UcApi,
@@ -203,6 +206,16 @@ function createCoreApiClient(axiosInstance: AxiosInstance) {
     // theme.halo.run
     theme: {
       theme: new ThemeV1alpha1Api(undefined, baseURL, axiosInstance),
+    },
+
+    // ui.halo.run
+    ui: {
+      theme: new UIThemeV1alpha1Api(undefined, baseURL, axiosInstance),
+      themeOverride: new UIThemeOverrideV1alpha1Api(
+        undefined,
+        baseURL,
+        axiosInstance
+      ),
     },
 
     // notification.halo.run
@@ -421,6 +434,9 @@ function createUcApiClient(axiosInstance: AxiosInstance) {
         baseURL,
         axiosInstance
       ),
+    },
+    ui: {
+      theme: new UIThemeV1alpha1UcApi(undefined, baseURL, axiosInstance),
     },
   };
 }

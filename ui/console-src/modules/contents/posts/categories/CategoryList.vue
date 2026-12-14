@@ -92,9 +92,9 @@ async function handleUpdatePosition() {
     <VCard flush>
       <template #toolbar>
         <div
-          class="relative flex flex-col items-start sm:flex-row sm:items-center"
+          class="relative flex flex-col items-start sm:flex-row! sm:items-center!"
         >
-          <div class="flex w-full flex-1 sm:w-auto">
+          <div class="flex w-full flex-1 sm:w-auto!">
             <span class="text-base font-medium">
               {{
                 $t("core.post_category.header.title", {
@@ -160,6 +160,6 @@ async function handleUpdatePosition() {
   height: 60px;
   width: 100%;
   border: 1px dashed var(--ui-color-primary);
-  background: var(--ui-color-primary-soft);
+  background: color-mix(in oklab, var(--ui-color-primary) 12%, transparent);
 }
 </style>

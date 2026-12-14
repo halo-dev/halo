@@ -6,9 +6,12 @@ import type {
 } from "@halo-dev/api-client";
 import { coreApiClient, paginate } from "@halo-dev/api-client";
 import { useQuery } from "@tanstack/vue-query";
+import type { MaybeRefOrGetter } from "vue";
 import { attachmentPolicyLabels } from "@/constants/labels";
 
-export function useFetchAttachmentPolicy() {
+export function useFetchAttachmentPolicy(options?: {
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
   return useQuery<Policy[]>({
     queryKey: ["attachment-policies"],
     queryFn: async () => {
@@ -36,6 +39,7 @@ export function useFetchAttachmentPolicy() {
       );
       return hasDeletingPolicy ? 1000 : false;
     },
+    enabled: options?.enabled,
   });
 }
 

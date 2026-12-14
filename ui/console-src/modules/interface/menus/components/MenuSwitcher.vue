@@ -74,13 +74,13 @@ function shouldShowPrimaryTag(menu?: Menu) {
       </span>
       <VTag
         v-if="shouldShowPrimaryTag(selectedMenu)"
-        class="hidden shrink-0 sm:inline-flex"
+        class="hidden shrink-0 sm:inline-flex!"
       >
         {{ $t("core.menu.list.fields.primary") }}
       </VTag>
       <span
         v-if="selectedMenu"
-        class="text-foreground-muted hidden shrink-0 text-xs sm:inline"
+        class="text-foreground-muted hidden shrink-0 text-xs sm:inline!"
       >
         {{
           $t("core.menu.list.fields.items_count", {
@@ -90,7 +90,7 @@ function shouldShowPrimaryTag(menu?: Menu) {
       </span>
       <span
         v-if="selectedMenu"
-        class="text-foreground-muted shrink-0 text-xs sm:hidden"
+        class="text-foreground-muted shrink-0 text-xs sm:hidden!"
       >
         {{
           $t("core.menu.switcher.items_count", {

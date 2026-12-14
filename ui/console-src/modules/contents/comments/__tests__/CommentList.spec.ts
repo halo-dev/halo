@@ -3,6 +3,7 @@ import type { ListedComment } from "@halo-dev/api-client";
 import messages from "@intlify/unplugin-vue-i18n/messages";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
+import { createPinia } from "pinia";
 import {
   afterEach,
   beforeEach,
@@ -51,6 +52,15 @@ vi.mock("@halo-dev/ui-shared", () => ({
     },
   },
 }));
+
+vi.mock("../composables/use-content-provider-extension-point", async () => {
+  const { ref } = await import("vue");
+
+  return {
+    commentContentProviderKey: Symbol("commentContentProvider"),
+    useContentProviderExtensionPoint: () => ({ data: ref(undefined) }),
+  };
+});
 
 vi.mock("../composables/use-comments-fetch", async () => {
   const { computed } = await import("vue");
@@ -149,6 +159,7 @@ async function mountList(query: Record<string, string> = {}) {
     global: {
       plugins: [
         router,
+        createPinia(),
         [VueQueryPlugin, { queryClient }],
         createI18n({ legacy: false, locale: "en", messages }),
       ],
@@ -173,7 +184,7 @@ async function mountList(query: Record<string, string> = {}) {
 
   await flushPromises();
 
-  return { wrapper, router };
+  return { wrapper, router, queryClient };
 }
 
 describe("CommentList", () => {
@@ -200,6 +211,60 @@ describe("CommentList", () => {
     );
     expect(wrapper.get("[data-comment]").attributes("data-expand")).toBe(
       "true"
+    );
+  });
+
+  it("renders long comment pages in batches", async () => {
+    const renderCallbacks: FrameRequestCallback[] = [];
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      renderCallbacks.push(callback);
+      return renderCallbacks.length;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+
+    commentsState.items = Array.from({ length: 25 }, (_, index) => ({
+      comment: {
+        metadata: { name: `comment-${index}` },
+        spec: { approved: false },
+      },
+    })) as unknown as ListedComment[];
+
+    const { wrapper } = await mountList();
+
+    expect(wrapper.findAll("[data-comment]")).toHaveLength(10);
+
+    while (renderCallbacks.length) {
+      renderCallbacks.shift()?.(0);
+      await flushPromises();
+    }
+
+    expect(wrapper.findAll("[data-comment]")).toHaveLength(25);
+  });
+
+  it("refreshes status counts when the comment list is invalidated", async () => {
+    getCommentStatusCounts
+      .mockImplementationOnce(async () => ({
+        data: { all: 2, approved: 1, pending: 1 },
+      }))
+      .mockImplementationOnce(async () => ({
+        data: { all: 2, approved: 2, pending: 0 },
+      }));
+
+    const { wrapper, queryClient } = await mountList();
+
+    const segmented = wrapper.get("[data-segmented]");
+    expect(segmented.get('[data-option="pending"] [data-badge]').text()).toBe(
+      "1"
+    );
+
+    // Approving, replying to or deleting a comment invalidates the list query
+    // key only, so the status counts must be nested under that key to refresh.
+    await queryClient.invalidateQueries({ queryKey: ["core:comments"] });
+    await flushPromises();
+
+    expect(getCommentStatusCounts).toHaveBeenCalledTimes(2);
+    expect(segmented.get('[data-option="pending"] [data-badge]').text()).toBe(
+      "0"
     );
   });
 
@@ -256,8 +321,13 @@ describe("CommentList", () => {
     await selectAll.setValue(true);
     await flushPromises();
 
-    expect(allowed.text()).toContain("Approve");
-    expect(allowed.text()).toContain("Delete");
+    const actionBar = document.querySelector(".action-bar");
+    expect(actionBar).not.toBeNull();
+    const toolbarButtons = Array.from(
+      actionBar?.querySelectorAll('[role="toolbar"] button') ?? []
+    ).map((button) => button.textContent?.trim());
+    expect(toolbarButtons).toContain("Approve");
+    expect(toolbarButtons).toContain("Delete");
 
     allowed.unmount();
     hasPermission.mockReturnValue(false);

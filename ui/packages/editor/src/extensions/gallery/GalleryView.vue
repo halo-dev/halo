@@ -318,6 +318,7 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
           />
           <div
             class="group/actions via-scrim/10 to-scrim/75 pointer-events-none absolute inset-0 bg-gradient-to-t from-transparent p-1 opacity-0 transition-all group-hover/image:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+            @click.stop
           >
             <div class="flex justify-end gap-1">
               <GalleryImageAlt
@@ -331,19 +332,20 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
                 @upload="uploadReplacement(image, $event)"
                 @replace="replaceImage(imageIdentity(image), $event)"
               />
-              <button
-                v-tooltip="
+              <VButton
+                :label="
                   i18n.global.t(
                     'editor.extensions.upload.operations.remove.button'
                   )
                 "
-                aria-label="Delete"
-                class="text-foreground group bg-surface/90 hover:bg-surface active:!bg-surface/80 pointer-events-none relative flex size-8 cursor-pointer items-center justify-center rounded-md transition-all group-focus-within/actions:pointer-events-auto group-hover/image:pointer-events-auto [@media(hover:none)]:pointer-events-auto"
-                type="button"
-                @click.stop="removeImage(groupIndex * groupSize + imgIndex)"
+                class="pointer-events-none group-focus-within/actions:pointer-events-auto group-hover/image:pointer-events-auto [@media(hover:none)]:pointer-events-auto"
+                variant="soft"
+                @click="removeImage(groupIndex * groupSize + imgIndex)"
               >
-                <MingcuteDelete2Line class="size-4" />
-              </button>
+                <template #icon>
+                  <MingcuteDelete2Line />
+                </template>
+              </VButton>
             </div>
           </div>
         </div>

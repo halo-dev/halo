@@ -17,6 +17,10 @@ const RoutesMenu = defineComponent({
       type: String,
       default: undefined,
     },
+    collapsed: {
+      type: Boolean,
+      default: false,
+    },
   },
   emits: ["select"],
   setup(props, { emit }) {
@@ -78,7 +82,11 @@ const RoutesMenu = defineComponent({
 
     return () => (
       // @ts-ignore
-      <VMenu openIds={openIds.value} ariaLabel={props.ariaLabel}>
+      <VMenu
+        openIds={openIds.value}
+        ariaLabel={props.ariaLabel}
+        collapsed={props.collapsed}
+      >
         {props.menus?.map((menu: MenuGroupType) => {
           return (
             <Fragment key={menu.id}>

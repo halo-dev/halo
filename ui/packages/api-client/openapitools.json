@@ -2,6 +2,9 @@
   "$schema": "./node_modules/@openapitools/openapi-generator-cli/config.schema.json",
   "spaces": 2,
   "generator-cli": {
-    "version": "7.26.0"
+    "version": "7.26.0",
+    "repository": {
+      "downloadUrl": "https://github.com/OpenAPITools/openapi-generator/releases/download/v${versionName}/openapi-generator-cli-${versionName}.jar"
+    }
   }
 }

@@ -193,7 +193,7 @@ const handleDiffScroll = () => {
       class="grid h-full min-h-0 flex-1 shrink grid-cols-1 divide-x"
       :class="{
         'grid-cols-1': onlyDiff,
-        'md:grid-cols-3': !onlyDiff,
+        'md:grid-cols-3!': !onlyDiff,
       }"
     >
       <VScrollArea
@@ -265,16 +265,28 @@ const handleDiffScroll = () => {
   padding: 1rem;
 
   .vdd-removed {
-    background-color: var(--ui-color-danger-soft);
+    background-color: color-mix(
+      in oklab,
+      var(--ui-color-danger) 12%,
+      transparent
+    );
     text-decoration: line-through;
   }
 
   .vdd-added {
-    background-color: var(--ui-color-success-soft);
+    background-color: color-mix(
+      in oklab,
+      var(--ui-color-success) 12%,
+      transparent
+    );
   }
 
   .vdd-modified {
-    background-color: var(--ui-color-info-soft);
+    background-color: color-mix(
+      in oklab,
+      var(--ui-color-info) 12%,
+      transparent
+    );
   }
 }
 </style>

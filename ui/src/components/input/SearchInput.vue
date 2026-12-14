@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { getNode, reset } from "@formkit/core";
+import { getNode } from "@formkit/core";
 import { IconCloseCircle } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { nextTick, watch } from "vue";
@@ -24,7 +24,6 @@ const id = `search-input-${utils.id.uuid()}`;
 
 function handleReset() {
   emit("update:modelValue", "");
-  reset(id);
 }
 
 function onKeywordChange() {
@@ -57,7 +56,7 @@ watch(
 <template>
   <FormKit
     :id="id"
-    outer-class="w-full sm:w-auto"
+    outer-class="w-full sm:w-auto!"
     :placeholder="placeholder || $t('core.common.placeholder.search')"
     type="text"
     name="keyword"
@@ -69,7 +68,7 @@ watch(
     <template v-if="modelValue" #suffix>
       <button
         :aria-label="$t('core.common.buttons.clear')"
-        class="group bg-surface hover:bg-surface-hover-subtle flex h-full cursor-pointer items-center px-2 transition-all"
+        class="group bg-surface hover:bg-surface-hover flex h-full cursor-pointer items-center px-2 transition-all"
         type="button"
         @click="handleReset"
       >

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { VDropdown, VDropdownItem } from "@halo-dev/components";
+import { VButton, VDropdown, VDropdownItem } from "@halo-dev/components";
 import { utils, type AttachmentLike } from "@halo-dev/ui-shared";
 import { useFileDialog } from "@vueuse/core";
 import { computed, ref } from "vue";
@@ -61,19 +61,17 @@ function onAttachmentSelect(attachments: AttachmentLike[]) {
     @mousedown.stop
     @dragstart.stop.prevent
   >
-    <button
-      v-tooltip="
-        i18n.global.t('editor.extensions.upload.operations.replace.button')
-      "
-      type="button"
-      :aria-label="
-        i18n.global.t('editor.extensions.upload.operations.replace.button')
-      "
+    <VButton
       :aria-expanded="shown"
-      class="text-foreground bg-surface/90 hover:bg-surface active:!bg-surface/80 flex size-8 cursor-pointer items-center justify-center rounded-md transition-all"
+      :label="
+        i18n.global.t('editor.extensions.upload.operations.replace.button')
+      "
+      variant="soft"
     >
-      <MingcuteRefresh2Line class="size-4" />
-    </button>
+      <template #icon>
+        <MingcuteRefresh2Line />
+      </template>
+    </VButton>
     <template #popper>
       <VDropdownItem v-if="canUpload" @click="openFileDialog()">
         {{ i18n.global.t("editor.common.button.upload") }}

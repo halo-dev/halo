@@ -14,6 +14,7 @@ import { VTabbar } from "./index";
 import type {
   TabbarItem,
   TabsDirection,
+  TabsItemAlign,
   TabsSize,
   TabsType,
   TabsVariant,
@@ -30,6 +31,11 @@ const props = withDefaults(
     type?: TabsType;
     size?: TabsSize;
     direction?: TabsDirection;
+    /**
+     * Align the content inside each tab. Defaults to `center` for rows and
+     * `start` for columns.
+     */
+    itemAlign?: TabsItemAlign;
     idKey?: string;
     labelKey?: string;
     flush?: boolean;
@@ -44,6 +50,7 @@ const props = withDefaults(
     type: undefined,
     size: "md",
     direction: "row",
+    itemAlign: undefined,
     idKey: "id",
     labelKey: "label",
     flush: false,
@@ -156,6 +163,7 @@ const handleChange = (id: string | number) => {
         :centered="centered"
         :direction="direction"
         :flush="flush"
+        :item-align="itemAlign"
         :items="tabItems"
         :stretch="stretch"
         :variant="resolvedVariant"

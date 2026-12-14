@@ -1,9 +1,12 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type { Tag } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
 import {
   IconAddCircle,
   IconBookRead,
+  IconDeleteBin,
   VButton,
   VCard,
   VEmpty,
@@ -15,11 +18,10 @@ import {
   VPageHeader,
   VPagination,
   VSpace,
-  type ListToolbarAction,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useRouteQuery } from "@vueuse/router";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import TagEditingModal from "./components/TagEditingModal.vue";
 import TagListItem from "./components/TagListItem.vue";
@@ -104,6 +106,24 @@ const handleDeleteTagInBatch = () => {
   });
 };
 
+watch(
+  () => tags.value,
+  (items) => {
+    if (!items || !selectedTagNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.metadata.name));
+    const next = selectedTagNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedTagNames.value.length) {
+      selectedTagNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedTagNames.value = tags.value?.map((tag) => tag.metadata.name) || [];
@@ -112,13 +132,20 @@ const handleSelectAllChange = (checked: boolean) => {
   }
 };
 
-const batchActions = computed<ListToolbarAction[]>(() => [
-  {
-    label: t("core.common.buttons.delete"),
-    color: "danger",
-    onClick: handleDeleteTagInBatch,
-  },
-]);
+const selectedTags = computed(() =>
+  (tags.value || []).filter((tag) =>
+    selectedTagNames.value.includes(tag.metadata.name)
+  )
+);
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "tag:list:batch-operation:create",
+    items: selectedTags,
+    selectionKey: selectedTagNames,
+    refresh: handleFetchTags,
+    clearSelection: () => (selectedTagNames.value = []),
+  });
 
 const handleSelectPrevious = async () => {
   if (!tags.value) return;
@@ -221,9 +248,10 @@ onMounted(async () => {
           :selected-count="selectedTagNames.length"
           :item-count="tags?.length || 0"
           :refreshing="isFetching"
-          :batch-actions="batchActions"
+          batch-actions-placement="action-bar"
           @select-all-change="handleSelectAllChange"
           @clear-filters="resetAllFilters"
+          @clear-selection="selectedTagNames = []"
           @refresh="handleFetchTags"
         >
           <template #search>
@@ -236,6 +264,22 @@ onMounted(async () => {
               show-clear-option
               :clear-label="t('core.common.filters.item_labels.default')"
               :options="sortOptions"
+            />
+          </template>
+          <template #batchActions>
+            <VButton
+              color="danger"
+              variant="soft"
+              @click="handleDeleteTagInBatch"
+            >
+              <template #icon>
+                <IconDeleteBin />
+              </template>
+              {{ $t("core.common.buttons.delete") }}
+            </VButton>
+            <BatchOperationItems
+              :operations="batchOperations || []"
+              :context="batchOperationContext"
             />
           </template>
         </VListToolbar>

@@ -642,7 +642,7 @@ watch([mode, themeStyle], applyRootTheme);
         </div>
       </header>
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]!">
         <aside class="flex flex-col gap-4">
           <section class="rounded-base border-border bg-surface border p-4">
             <h2 class="text-sm font-semibold">预设</h2>
@@ -654,7 +654,7 @@ watch([mode, themeStyle], applyRootTheme);
                 :class="
                   isPresetActive(preset)
                     ? 'border-ring bg-surface-muted'
-                    : 'border-border hover:bg-surface-hover-subtle'
+                    : 'border-border hover:bg-surface-hover'
                 "
                 type="button"
                 @click="applyPreset(preset)"
@@ -674,7 +674,7 @@ watch([mode, themeStyle], applyRootTheme);
               <label
                 v-for="field in colorFields"
                 :key="field.key"
-                class="hover:bg-surface-hover-subtle flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
+                class="hover:bg-surface-hover flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
               >
                 <span class="text-foreground-secondary flex-1">
                   {{ field.label }}
@@ -706,7 +706,7 @@ watch([mode, themeStyle], applyRootTheme);
               <label
                 v-for="field in foregroundFields"
                 :key="field.key"
-                class="hover:bg-surface-hover-subtle flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
+                class="hover:bg-surface-hover flex cursor-pointer items-center gap-3 rounded-sm px-1 py-1.5 text-sm"
               >
                 <span class="text-foreground-secondary flex-1">
                   {{ field.label }}上的文字
@@ -781,7 +781,7 @@ watch([mode, themeStyle], applyRootTheme);
           </section>
         </aside>
 
-        <main class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <main class="grid grid-cols-1 gap-6 xl:grid-cols-2!">
           <VCard title="按钮">
             <div class="flex flex-wrap gap-2">
               <VButton color="primary">保存</VButton>
@@ -1314,7 +1314,7 @@ watch([mode, themeStyle], applyRootTheme);
                   <template #end>
                     <VStatusDot :state="item.state" :text="item.statusText" />
                     <span
-                      class="text-foreground-muted hidden text-xs md:inline"
+                      class="text-foreground-muted hidden text-xs md:inline!"
                     >
                       刚刚更新
                     </span>
@@ -1506,7 +1506,7 @@ watch([mode, themeStyle], applyRootTheme);
                 悬停表面
               </div>
               <div
-                class="rounded-base border-border bg-surface-hover-strong text-foreground-secondary border p-3 text-sm"
+                class="rounded-base border-border bg-surface-fill text-foreground-secondary border p-3 text-sm"
               >
                 悬停强化
               </div>

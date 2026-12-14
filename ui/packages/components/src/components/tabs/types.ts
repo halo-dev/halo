@@ -9,6 +9,7 @@ export type TabsType = TabsVariant;
 
 export type TabsDirection = "row" | "column";
 export type TabsSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type TabsItemAlign = "start" | "center" | "end";
 
 export interface TabbarItem {
   id?: string | number;

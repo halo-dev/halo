@@ -162,9 +162,7 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
   <VPageShell bleed>
     <template #header>
       <header class="bg-surface">
-        <div
-          class="px-[var(--ui-page-padding-inline)] py-[var(--ui-page-padding-block)]"
-        >
+        <div class="px-page-inline py-page-block">
           <div class="flex items-center justify-between gap-4">
             <div class="flex min-w-0 flex-row items-center gap-5">
               <div class="group relative h-20 w-20 shrink-0">
@@ -279,23 +277,24 @@ const { handleEnableOrDisableUser } = useUserEnableDisable();
       </header>
     </template>
 
-    <section class="bg-surface">
-      <VTabbar
-        v-model:active-id="activeTab"
-        :items="tabbarItems"
-        class="w-full"
-        variant="outline"
-      ></VTabbar>
-      <div
-        class="px-[var(--ui-page-padding-inline)] py-[var(--ui-page-padding-block)]"
-      >
-        <template v-for="tab in tabs" :key="tab.id">
-          <component
-            :is="tab.component"
-            v-if="activeTab === tab.id"
-            :user="user"
-          />
-        </template>
+    <section>
+      <div class="px-page-inline py-page-block">
+        <VTabbar
+          v-model:active-id="activeTab"
+          :items="tabbarItems"
+          class="w-full"
+          variant="outline"
+        ></VTabbar>
+
+        <div class="mt-2">
+          <template v-for="tab in tabs" :key="tab.id">
+            <component
+              :is="tab.component"
+              v-if="activeTab === tab.id"
+              :user="user"
+            />
+          </template>
+        </div>
       </div>
     </section>
   </VPageShell>

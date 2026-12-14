@@ -63,6 +63,8 @@ const wrapperClasses = computed(() => ({
   [`description-wrapper--columns-${columns.value}`]: columns.value > 1,
   "description-wrapper--divided":
     props.divider && !props.bordered && columns.value === 1,
+  "description-wrapper--grid-divided":
+    props.divider && !props.bordered && columns.value > 1,
   "description-wrapper--bordered": props.bordered,
 }));
 </script>
@@ -91,7 +93,7 @@ const wrapperClasses = computed(() => ({
 
 .description {
   .description-header {
-    @apply flex items-center justify-between gap-4 px-4 py-3 sm:px-6;
+    @apply flex items-center justify-between gap-4 px-4 py-3;
 
     .description-title {
       @apply text-foreground text-base font-medium;
@@ -108,7 +110,11 @@ const wrapperClasses = computed(() => ({
     }
 
     &.description-wrapper--grid {
-      @apply sm:grid;
+      @apply sm:grid!;
+    }
+
+    &.description-wrapper--grid-divided {
+      @apply overflow-hidden;
     }
 
     &.description-wrapper--columns-1 {
@@ -160,7 +166,13 @@ const wrapperClasses = computed(() => ({
     }
 
     &.description-wrapper--bordered {
-      @apply rounded-base border-border overflow-hidden border;
+      @apply rounded-base relative overflow-hidden;
+
+      &::after {
+        @apply border-border pointer-events-none absolute inset-0 border;
+        content: "";
+        border-radius: inherit;
+      }
 
       > .description-item-wrapper:last-child {
         @apply border-b-0;

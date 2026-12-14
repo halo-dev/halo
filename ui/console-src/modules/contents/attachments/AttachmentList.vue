@@ -1,14 +1,18 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type { Attachment, Group } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
 import {
   IconArrowLeft,
   IconArrowRight,
+  IconArrowUpLine,
   IconDatabase2Line,
+  IconDeleteBin,
+  IconExchange,
   IconFolder,
   IconGrid,
   IconList,
-  IconMore,
   IconRefreshLine,
   IconUpload,
   Toast,
@@ -85,6 +89,7 @@ watch(
 const {
   attachments,
   selectedAttachment,
+  selectedAttachments,
   selectedAttachmentNames,
   isLoading,
   isFetching,
@@ -119,6 +124,17 @@ const canManageAttachments = computed(() =>
   utils.permission.has(["system:attachments:manage"])
 );
 
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "attachment:list:batch-operation:create",
+    items: selectedAttachments,
+    selectionKey: computed(() => [...selectedAttachmentNames.value]),
+    refresh: handleFetchAttachments,
+    clearSelection: () => selectedAttachmentNames.value.clear(),
+  });
+
+const moving = ref(false);
+
 const hasActiveFilters = computed(
   () =>
     !!selectedPolicy.value ||
@@ -137,6 +153,11 @@ function resetAllFilters() {
 }
 
 const handleMove = async (group: Group) => {
+  if (moving.value) {
+    return;
+  }
+
+  moving.value = true;
   try {
     const promises = Array.from(selectedAttachmentNames.value).map((name) => {
       return coreApiClient.storage.attachment.patchAttachment({
@@ -158,6 +179,7 @@ const handleMove = async (group: Group) => {
   } catch (e) {
     console.error(e);
   } finally {
+    moving.value = false;
     handleFetchAttachments();
   }
 };
@@ -299,7 +321,7 @@ watch(
       </VPageHeader>
     </template>
 
-    <div class="flex flex-col gap-2 sm:flex-row">
+    <div class="flex flex-col gap-2 sm:flex-row!">
       <div class="w-full">
         <VCard :flush="viewType === 'list'">
           <template #toolbar>
@@ -311,85 +333,13 @@ watch(
               :select-all-label="
                 $t('core.attachment.select_modal.operations.select_page.button')
               "
+              batch-actions-placement="action-bar"
               @select-all-change="handleCheckAll"
               @clear-filters="resetAllFilters"
+              @clear-selection="selectedAttachmentNames.clear()"
             >
               <template #search>
                 <SearchInput v-model="keyword" />
-              </template>
-              <template #batchActions>
-                <div class="flex min-w-0 items-center">
-                  <div class="hidden items-center gap-2 xl:flex">
-                    <VButton color="danger" @click="handleDeleteInBatch">
-                      {{ $t("core.common.buttons.delete") }}
-                    </VButton>
-                    <VButton @click="selectedAttachmentNames.clear()">
-                      {{
-                        $t("core.attachment.operations.deselect_items.button")
-                      }}
-                    </VButton>
-                    <VDropdown v-if="groups?.length">
-                      <VButton>
-                        {{ $t("core.attachment.operations.move.button") }}
-                      </VButton>
-                      <template #popper>
-                        <VDropdownItem
-                          v-for="group in groups"
-                          :key="group.metadata.name"
-                          @click="handleMove(group)"
-                        >
-                          {{ group.spec.displayName }}
-                        </VDropdownItem>
-                      </template>
-                    </VDropdown>
-                  </div>
-                  <div class="xl:hidden">
-                    <VDropdown placement="bottom-start" :distance="4">
-                      <VButton
-                        :label="$t('core.common.buttons.more')"
-                        variant="ghost"
-                        size="sm"
-                        shape="circle"
-                      >
-                        <template #icon>
-                          <IconMore />
-                        </template>
-                      </VButton>
-                      <template #popper>
-                        <VDropdownItem
-                          type="danger"
-                          @click="handleDeleteInBatch"
-                        >
-                          {{ $t("core.common.buttons.delete") }}
-                        </VDropdownItem>
-                        <VDropdownItem @click="selectedAttachmentNames.clear()">
-                          {{
-                            $t(
-                              "core.attachment.operations.deselect_items.button"
-                            )
-                          }}
-                        </VDropdownItem>
-                        <VDropdown v-if="groups?.length">
-                          <VDropdownItem>
-                            {{ $t("core.attachment.operations.move.button") }}
-                            <template #suffix-icon>
-                              <IconArrowRight />
-                            </template>
-                          </VDropdownItem>
-                          <template #popper>
-                            <VDropdownItem
-                              v-for="group in groups"
-                              :key="group.metadata.name"
-                              @click="handleMove(group)"
-                            >
-                              {{ group.spec.displayName }}
-                            </VDropdownItem>
-                          </template>
-                        </VDropdown>
-                      </template>
-                    </VDropdown>
-                  </div>
-                </div>
               </template>
               <template #filters>
                 <VFilterDropdown
@@ -495,6 +445,46 @@ watch(
                   </template>
                 </VButton>
               </template>
+              <template #batchActions>
+                <VDropdown v-if="groups?.length" placement="top">
+                  <VButton variant="ghost" :loading="moving">
+                    <template #icon>
+                      <IconExchange />
+                    </template>
+                    <span class="inline-flex items-center gap-1">
+                      {{ $t("core.attachment.operations.move.button") }}
+                      <IconArrowUpLine
+                        class="size-3.5 opacity-70"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </VButton>
+                  <template #popper>
+                    <VDropdownItem
+                      v-for="group in groups"
+                      :key="group.metadata.name"
+                      @click="handleMove(group)"
+                    >
+                      {{ group.spec.displayName }}
+                    </VDropdownItem>
+                  </template>
+                </VDropdown>
+                <VButton
+                  color="danger"
+                  :variant="groups?.length ? 'ghost' : 'soft'"
+                  :disabled="moving"
+                  @click="handleDeleteInBatch"
+                >
+                  <template #icon>
+                    <IconDeleteBin />
+                  </template>
+                  {{ $t("core.common.buttons.delete") }}
+                </VButton>
+                <BatchOperationItems
+                  :operations="batchOperations || []"
+                  :context="batchOperationContext"
+                />
+              </template>
             </VListToolbar>
           </template>
 
@@ -549,7 +539,7 @@ watch(
           <div v-else>
             <Transition v-if="viewType === 'grid'" appear name="fade">
               <div
-                class="mt-2 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-3 md:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-12"
+                class="mt-2 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-3 md:grid-cols-6! xl:grid-cols-8! 2xl:grid-cols-12!"
                 role="list"
               >
                 <AttachmentGridListItem

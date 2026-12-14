@@ -161,11 +161,19 @@ function handleAfterClose() {
   }
 
   .mobile-nav__item--active {
-    background-color: var(--ui-color-primary-soft);
+    background-color: color-mix(
+      in oklab,
+      var(--ui-color-primary) 12%,
+      transparent
+    );
     border-radius: var(--ui-radius-md);
 
     .mobile-nav__button {
-      color: var(--ui-color-primary-strong);
+      color: color-mix(
+        in oklab,
+        var(--ui-color-primary) 52%,
+        var(--ui-color-foreground)
+      );
     }
   }
 
@@ -212,8 +220,8 @@ function handleAfterClose() {
   }
 
   .drawer-footer {
-    border-top-width: 0;
-    padding: 0;
+    border-top: 1px solid var(--ui-color-border);
+    padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
   }
 }
 </style>

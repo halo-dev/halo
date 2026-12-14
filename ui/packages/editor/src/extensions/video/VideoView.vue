@@ -130,7 +130,7 @@ const alignItems = computed(() => {
         ></video>
         <div
           v-if="src"
-          class="from-surface-muted/90 absolute top-0 left-0 hidden w-full cursor-pointer justify-end gap-2 bg-gradient-to-b to-transparent p-2 ease-in-out group-hover:flex"
+          class="from-surface-muted/90 absolute top-0 left-0 hidden w-full cursor-pointer justify-end gap-2 bg-gradient-to-b to-transparent p-2 ease-in-out group-hover:flex!"
         >
           <VButton
             v-if="

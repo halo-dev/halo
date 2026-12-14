@@ -14,8 +14,16 @@
     --halo-content-text: var(--ui-color-foreground);
     --halo-content-heading: var(--ui-color-foreground);
     --halo-content-muted: var(--ui-color-foreground-muted);
-    --halo-content-link: var(--ui-color-link);
-    --halo-content-link-hover: var(--ui-color-link-hover);
+    --halo-content-link: color-mix(
+      in oklab,
+      var(--ui-color-primary) 52%,
+      var(--ui-color-foreground)
+    );
+    --halo-content-link-hover: color-mix(
+      in oklab,
+      var(--ui-color-primary) 40%,
+      var(--ui-color-foreground)
+    );
     --halo-content-border: var(--ui-color-border);
     --halo-content-surface: var(--ui-color-surface-muted);
     --halo-content-surface-subtle: var(--ui-color-surface-subtle);
@@ -23,10 +31,18 @@
     --halo-content-code-text: var(--ui-color-foreground);
     --halo-content-code-block-bg: var(--ui-color-code-background);
     --halo-content-code-block-text: var(--ui-color-code-foreground);
-    --halo-content-mark-bg: var(--ui-color-warning-soft);
+    --halo-content-mark-bg: color-mix(
+      in oklab,
+      var(--ui-color-warning) 12%,
+      transparent
+    );
     --halo-content-mark-text: var(--ui-color-foreground);
     --halo-content-focus: var(--ui-color-ring);
-    --halo-content-selection-bg: var(--ui-color-selection-background);
+    --halo-content-selection-bg: color-mix(
+      in oklab,
+      var(--ui-color-primary) 30%,
+      transparent
+    );
     --halo-content-radius: var(--ui-radius-md);
   }
 

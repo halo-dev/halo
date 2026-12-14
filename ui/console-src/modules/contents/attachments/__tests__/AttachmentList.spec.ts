@@ -1,4 +1,6 @@
+import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
+import { createPinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { ref } from "vue";
 import { createI18n } from "vue-i18n";
@@ -56,6 +58,7 @@ const i18n = createI18n({
 beforeEach(() => {
   Object.assign(attachmentState, {
     attachments: ref([]),
+    selectedAttachments: ref([]),
     selectedAttachment: ref(),
     selectedAttachmentNames: ref(new Set<string>()),
     isLoading: ref(false),
@@ -82,7 +85,19 @@ async function mountList(query: Record<string, string> = {}) {
 
   const wrapper = mount(AttachmentList, {
     global: {
-      plugins: [router, i18n],
+      plugins: [
+        router,
+        createPinia(),
+        [
+          VueQueryPlugin,
+          {
+            queryClient: new QueryClient({
+              defaultOptions: { queries: { retry: false } },
+            }),
+          },
+        ],
+        i18n,
+      ],
       stubs: {
         HasPermission: { template: "<div><slot /></div>" },
         SearchInput: true,

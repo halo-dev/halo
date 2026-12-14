@@ -18,8 +18,8 @@ const deviceOptions: SegmentedControlOption<string>[] = [
 ];
 
 const badgeOptions: SegmentedControlOption<string>[] = [
-  { value: "", label: "全部", badge: 12 },
-  { value: "published", label: "已发布", badge: 8 },
+  { value: "", label: "全部", badge: 12_345 },
+  { value: "published", label: "已发布", badge: 9_876 },
   { value: "draft", label: "草稿", badge: 0 },
   { value: "scheduled", label: "计划发布", badge: "New" },
 ];
@@ -41,9 +41,11 @@ const meta: Meta<typeof VSegmentedControl> = {
         aria-label="内容状态"
         :block="args.block"
         :disabled="args.disabled"
+        :item-align="args.itemAlign"
         :options="statusOptions"
         :orientation="args.orientation"
         :size="args.size"
+        :track-padding="args.trackPadding"
       />
     `,
   }),
@@ -56,18 +58,29 @@ const meta: Meta<typeof VSegmentedControl> = {
       control: { type: "select" },
       options: ["horizontal", "vertical"],
     },
+    itemAlign: {
+      control: { type: "select" },
+      options: ["start", "center", "end"],
+    },
     block: {
       control: { type: "boolean" },
     },
     disabled: {
       control: { type: "boolean" },
     },
+    trackPadding: {
+      control: { type: "number", min: 0, max: 6, step: 1 },
+      description:
+        "Track inset in pixels. Defaults to 2/3/4/4/4 for xs/sm/md/lg/xl and keeps the outer height unchanged.",
+    },
   },
   args: {
     modelValue: "",
     options: statusOptions,
     orientation: "horizontal",
+    itemAlign: undefined,
     size: "md",
+    trackPadding: undefined,
     block: false,
     disabled: false,
   },
@@ -172,6 +185,49 @@ export const Sizes: Story = {
   }),
 };
 
+export const TrackPadding: Story = {
+  render: () => ({
+    components: { VSegmentedControl },
+    setup() {
+      const compact = ref("");
+      const defaultPadding = ref("");
+      const roomy = ref("");
+
+      return { compact, defaultPadding, roomy, statusOptions };
+    },
+    template: `
+      <div class="flex flex-col items-start gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-24 text-xs text-foreground-muted">2px</span>
+          <VSegmentedControl
+            v-model="compact"
+            aria-label="内容状态（2px 轨道内边距）"
+            :options="statusOptions"
+            :track-padding="2"
+          />
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="w-24 text-xs text-foreground-muted">默认（4px）</span>
+          <VSegmentedControl
+            v-model="defaultPadding"
+            aria-label="内容状态（默认轨道内边距）"
+            :options="statusOptions"
+          />
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="w-24 text-xs text-foreground-muted">6px</span>
+          <VSegmentedControl
+            v-model="roomy"
+            aria-label="内容状态（6px 轨道内边距）"
+            :options="statusOptions"
+            :track-padding="6"
+          />
+        </div>
+      </div>
+    `,
+  }),
+};
+
 export const Block: Story = {
   args: {
     block: true,
@@ -195,6 +251,56 @@ export const Vertical: Story = {
   ],
 };
 
+export const VerticalCentered: Story = {
+  args: {
+    orientation: "vertical",
+    block: true,
+    itemAlign: "center",
+  },
+  decorators: [
+    () => ({
+      template: '<div class="w-48"><story /></div>',
+    }),
+  ],
+};
+
+export const ItemAlignment: Story = {
+  render: () => ({
+    components: { VSegmentedControl },
+    setup() {
+      const start = ref("");
+      const center = ref("");
+
+      return { center, start, statusOptions };
+    },
+    template: `
+      <div class="flex items-start gap-8">
+        <div class="w-48 space-y-2">
+          <div class="text-xs text-foreground-muted">默认（vertical → start）</div>
+          <VSegmentedControl
+            v-model="start"
+            aria-label="内容状态（默认对齐）"
+            :options="statusOptions"
+            block
+            orientation="vertical"
+          />
+        </div>
+        <div class="w-48 space-y-2">
+          <div class="text-xs text-foreground-muted">item-align="center"</div>
+          <VSegmentedControl
+            v-model="center"
+            aria-label="内容状态（居中对齐）"
+            :options="statusOptions"
+            block
+            item-align="center"
+            orientation="vertical"
+          />
+        </div>
+      </div>
+    `,
+  }),
+};
+
 export const WithIcons: Story = {
   render: (args) => ({
     components: { VSegmentedControl },
@@ -208,6 +314,7 @@ export const WithIcons: Story = {
         aria-label="预览设备"
         :options="deviceOptions"
         :size="args.size"
+        :track-padding="args.trackPadding"
       />
     `,
   }),

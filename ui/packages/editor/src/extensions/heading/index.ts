@@ -322,6 +322,7 @@ export const ExtensionHeading = TiptapHeading.extend<ExtensionHeadingOptions>({
             items: [
               {
                 priority: 10,
+                key: "paragraph",
                 icon: markRaw(MingcuteParagraphLine),
                 title: i18n.global.t("editor.common.heading.paragraph"),
                 action: ({ editor }: { editor: Editor }) =>
@@ -329,6 +330,7 @@ export const ExtensionHeading = TiptapHeading.extend<ExtensionHeadingOptions>({
               },
               {
                 priority: 20,
+                key: "heading-1",
                 icon: markRaw(LucideHeading1),
                 title: i18n.global.t("editor.common.heading.heading1"),
                 action: ({ editor }: { editor: Editor }) =>
@@ -336,6 +338,7 @@ export const ExtensionHeading = TiptapHeading.extend<ExtensionHeadingOptions>({
               },
               {
                 priority: 30,
+                key: "heading-2",
                 icon: markRaw(LucideHeading2),
                 title: i18n.global.t("editor.common.heading.heading2"),
                 action: ({ editor }: { editor: Editor }) =>
@@ -343,6 +346,7 @@ export const ExtensionHeading = TiptapHeading.extend<ExtensionHeadingOptions>({
               },
               {
                 priority: 40,
+                key: "heading-3",
                 icon: markRaw(LucideHeading3),
                 title: i18n.global.t("editor.common.heading.heading3"),
                 action: ({ editor }: { editor: Editor }) =>
@@ -350,6 +354,7 @@ export const ExtensionHeading = TiptapHeading.extend<ExtensionHeadingOptions>({
               },
               {
                 priority: 50,
+                key: "heading-4",
                 icon: markRaw(LucideHeading4),
                 title: i18n.global.t("editor.common.heading.heading4"),
                 action: ({ editor }: { editor: Editor }) =>
@@ -357,6 +362,7 @@ export const ExtensionHeading = TiptapHeading.extend<ExtensionHeadingOptions>({
               },
               {
                 priority: 60,
+                key: "heading-5",
                 icon: markRaw(LucideHeading5),
                 title: i18n.global.t("editor.common.heading.heading5"),
                 action: ({ editor }: { editor: Editor }) =>
@@ -364,6 +370,7 @@ export const ExtensionHeading = TiptapHeading.extend<ExtensionHeadingOptions>({
               },
               {
                 priority: 70,
+                key: "heading-6",
                 icon: markRaw(LucideHeading6),
                 title: i18n.global.t("editor.common.heading.heading6"),
                 action: ({ editor }: { editor: Editor }) =>

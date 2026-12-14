@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type {
   ListedSinglePage,
   SinglePage,
@@ -10,6 +12,7 @@ import {
   IconAddCircle,
   IconArrowLeft,
   IconArrowRight,
+  IconDeleteBin,
   IconPages,
   Toast,
   VButton,
@@ -24,7 +27,6 @@ import {
   VPagination,
   VSegmentedControl,
   VSpace,
-  type ListToolbarAction,
   type SegmentedControlOption,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
@@ -205,8 +207,11 @@ const {
 
 const { data: statusCounts, refetch: refetchStatusCounts } =
   useQuery<SinglePageStatusCounts>({
+    // Nested under the list query key so that invalidating "singlePages"
+    // after publishing or deleting a page also refreshes the status counts.
     queryKey: [
-      "single-page-status-counts",
+      "singlePages",
+      "status-counts",
       selectedVisible,
       selectedContributor,
       debouncedKeyword,
@@ -331,6 +336,24 @@ const checkSelection = (singlePage: SinglePage) => {
   );
 };
 
+watch(
+  () => singlePages.value,
+  (items) => {
+    if (!items || !selectedPageNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(items.map((item) => item.page.metadata.name));
+    const next = selectedPageNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedPageNames.value.length) {
+      selectedPageNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedPageNames.value =
@@ -341,6 +364,21 @@ const handleSelectAllChange = (checked: boolean) => {
     selectedPageNames.value = [];
   }
 };
+
+const selectedSinglePages = computed(() =>
+  (singlePages.value || []).filter((singlePage) =>
+    selectedPageNames.value.includes(singlePage.page.metadata.name)
+  )
+);
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "single-page:list:batch-operation:create",
+    items: selectedSinglePages,
+    selectionKey: selectedPageNames,
+    refresh: refreshList,
+    clearSelection: () => (selectedPageNames.value = []),
+  });
 
 const handleDeleteInBatch = async () => {
   Dialog.warning({
@@ -377,14 +415,6 @@ const handleDeleteInBatch = async () => {
     },
   });
 };
-
-const batchActions = computed<ListToolbarAction[]>(() => [
-  {
-    label: t("core.common.buttons.delete"),
-    color: "danger",
-    onClick: handleDeleteInBatch,
-  },
-]);
 </script>
 
 <template>
@@ -455,9 +485,10 @@ const batchActions = computed<ListToolbarAction[]>(() => [
             :selected-count="selectedPageNames.length"
             :item-count="singlePages?.length || 0"
             :refreshing="isFetching"
-            :batch-actions="batchActions"
+            batch-actions-placement="action-bar"
             @select-all-change="handleSelectAllChange"
             @clear-filters="resetAllFilters"
+            @clear-selection="selectedPageNames = []"
             @refresh="refreshList"
           >
             <template #search>
@@ -492,6 +523,22 @@ const batchActions = computed<ListToolbarAction[]>(() => [
                 show-clear-option
                 :clear-label="t('core.common.filters.item_labels.default')"
                 :options="sortOptions"
+              />
+            </template>
+            <template #batchActions>
+              <VButton
+                color="danger"
+                variant="soft"
+                @click="handleDeleteInBatch"
+              >
+                <template #icon>
+                  <IconDeleteBin />
+                </template>
+                {{ $t("core.common.buttons.delete") }}
+              </VButton>
+              <BatchOperationItems
+                :operations="batchOperations || []"
+                :context="batchOperationContext"
               />
             </template>
           </VListToolbar>

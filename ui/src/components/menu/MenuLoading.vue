@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import { VSkeleton } from "@halo-dev/components";
 
+defineProps<{
+  collapsed?: boolean;
+}>();
+
 const itemWidths = [52, 68, 44, 60, 48];
 </script>
 
@@ -14,6 +18,7 @@ const itemWidths = [52, 68, 44, 60, 48];
       >
         <VSkeleton class="mr-3 rounded-lg" width="1.2rem" height="1.2rem" />
         <VSkeleton
+          v-if="!collapsed"
           class="rounded-lg"
           :width="`${itemWidths[x - 1]}%`"
           height="1.5rem"

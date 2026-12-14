@@ -53,7 +53,7 @@ const showExternalUrlForm = ref(false);
     <ExternalUrlForm v-else @close="showExternalUrlForm = false" />
     <VAlert
       v-if="!isExternalUrlValid && !showExternalUrlForm"
-      class="mt-3"
+      class="mt-3 max-w-lg"
       color="warning"
       :title="$t('core.common.text.warning')"
       :closable="false"

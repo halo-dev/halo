@@ -10,9 +10,12 @@ import {
   type CSSProperties,
   type ComponentPublicInstance,
 } from "vue";
+import { useComponentsI18n } from "../../locales";
 import { VBadge } from "../badge";
 import { vTooltip } from "../tooltip";
+import { formatBadgeCount } from "./count";
 import type {
+  SegmentedControlItemAlign,
   SegmentedControlOption,
   SegmentedControlOrientation,
   SegmentedControlSize,
@@ -25,6 +28,16 @@ const props = withDefaults(
     options: readonly SegmentedControlOption<T>[];
     orientation?: SegmentedControlOrientation;
     size?: SegmentedControlSize;
+    /**
+     * Align the content inside each item. Defaults to `center` for horizontal
+     * controls and `start` for vertical controls.
+     */
+    itemAlign?: SegmentedControlItemAlign;
+    /**
+     * Track inset in pixels. Defaults to a size-specific value (2/3/4/4/4
+     * for xs/sm/md/lg/xl) while keeping the control's outer height unchanged.
+     */
+    trackPadding?: number;
     block?: boolean;
     disabled?: boolean;
     ariaLabel?: string;
@@ -32,11 +45,15 @@ const props = withDefaults(
   {
     orientation: "horizontal",
     size: "md",
+    itemAlign: undefined,
+    trackPadding: undefined,
     block: false,
     disabled: false,
     ariaLabel: undefined,
   }
 );
+
+const { locale: componentsLocale } = useComponentsI18n();
 
 const emit = defineEmits<{
   (event: "update:modelValue", value: T): void;
@@ -51,9 +68,16 @@ let resizeObserver: ResizeObserver | undefined;
 let readyFrame: number | undefined;
 let isUnmounted = false;
 
+const resolvedItemAlign = computed<SegmentedControlItemAlign>(() => {
+  return (
+    props.itemAlign ?? (props.orientation === "vertical" ? "start" : "center")
+  );
+});
+
 const classes = computed(() => {
   return [
     `segmented-control-${props.size}`,
+    `segmented-control-item-align-${resolvedItemAlign.value}`,
     {
       "is-block": props.block,
       "is-disabled": props.disabled,
@@ -61,6 +85,18 @@ const classes = computed(() => {
       "is-vertical": props.orientation === "vertical",
     },
   ];
+});
+
+const rootStyle = computed<CSSProperties | undefined>(() => {
+  const padding = props.trackPadding;
+
+  if (padding === undefined || !Number.isFinite(padding)) {
+    return undefined;
+  }
+
+  return {
+    "--v-segmented-control-track-padding": `${Math.max(0, padding)}px`,
+  } as CSSProperties;
 });
 
 function updateIndicator() {
@@ -136,10 +172,33 @@ function hasVisibleLabel(option: SegmentedControlOption<T>) {
   return Boolean(option.label);
 }
 
-function hasBadge(option: SegmentedControlOption<T>) {
-  return (
-    option.badge !== undefined && option.badge !== null && option.badge !== ""
+const formattedBadges = computed(() => {
+  const locale = componentsLocale.value;
+
+  return new Map(
+    props.options.map((option) => [
+      option.value,
+      formatBadgeCount(option.badge, locale),
+    ])
   );
+});
+
+function getBadge(option: SegmentedControlOption<T>) {
+  return formattedBadges.value.get(option.value);
+}
+
+function hasBadge(option: SegmentedControlOption<T>) {
+  return Boolean(getBadge(option));
+}
+
+function getOptionTooltip(option: SegmentedControlOption<T>) {
+  const badge = getBadge(option);
+
+  if (badge?.label) {
+    return badge.label;
+  }
+
+  return hasVisibleLabel(option) ? undefined : option.ariaLabel;
 }
 
 watch(
@@ -148,6 +207,7 @@ watch(
     props.options,
     props.orientation,
     props.size,
+    props.trackPadding,
     props.block,
   ],
   scheduleIndicatorUpdate,
@@ -213,6 +273,7 @@ if (import.meta.env.DEV) {
     :model-value="modelValue ?? null"
     class="segmented-control"
     :orientation="orientation"
+    :style="rootStyle"
     @update:model-value="handleUpdate"
   >
     <span
@@ -230,7 +291,7 @@ if (import.meta.env.DEV) {
     >
       <button
         :ref="(element) => setItemRef(option.value, element)"
-        v-tooltip="hasVisibleLabel(option) ? undefined : option.ariaLabel"
+        v-tooltip="getOptionTooltip(option)"
         :class="{ 'is-icon-only': !hasVisibleLabel(option) }"
         class="segmented-control-item"
         type="button"
@@ -247,7 +308,7 @@ if (import.meta.env.DEV) {
         </span>
         <VBadge
           v-if="hasBadge(option)"
-          :count="option.badge"
+          :count="getBadge(option)?.display"
           aria-hidden="true"
           class="segmented-control-item-badge"
           color="neutral"
@@ -264,7 +325,21 @@ if (import.meta.env.DEV) {
 @reference "../../styles/tailwind.css";
 
 .segmented-control {
-  @apply rounded-base bg-surface-muted relative isolate inline-flex w-max items-center gap-0.5 p-0.5;
+  --v-segmented-control-surface-height: calc(
+    var(--ui-control-height-md) + 0.25rem
+  );
+  --v-segmented-control-track-padding: 0.25rem;
+  --v-segmented-control-item-height: max(
+    1.5rem,
+    calc(
+      var(--v-segmented-control-surface-height) - 2 *
+        var(--v-segmented-control-track-padding)
+    )
+  );
+
+  @apply rounded-base bg-surface-muted relative isolate inline-flex w-max items-center gap-0.5;
+
+  padding: var(--v-segmented-control-track-padding);
 
   .segmented-control-indicator {
     @apply bg-surface pointer-events-none absolute top-0 left-0 z-0 rounded-sm shadow-xs;
@@ -293,7 +368,9 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item {
-    @apply focus-visible:ring-ring text-foreground-secondary relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-sm font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+    @apply focus-visible:ring-ring text-foreground-secondary relative z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-sm font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset;
+
+    height: var(--v-segmented-control-item-height);
 
     &:not([data-disabled]):hover {
       @apply text-foreground;
@@ -308,15 +385,32 @@ if (import.meta.env.DEV) {
     }
   }
 
+  &.segmented-control-item-align-start .segmented-control-item {
+    @apply justify-start;
+  }
+
+  &.segmented-control-item-align-center .segmented-control-item {
+    @apply justify-center;
+  }
+
+  &.segmented-control-item-align-end .segmented-control-item {
+    @apply justify-end;
+  }
+
   .segmented-control-item-icon {
     @apply flex shrink-0 items-center justify-center;
+  }
+
+  .segmented-control-item-icon svg {
+    inline-size: 1.15em;
+    block-size: 1.15em;
   }
 
   .segmented-control-item-badge {
     @apply flex shrink-0 items-center;
 
     .badge-indicator {
-      @apply bg-surface-fill text-foreground-secondary text-[11px] font-medium;
+      @apply bg-surface-fill/40 text-foreground-secondary text-[11px] font-medium;
     }
   }
 
@@ -328,8 +422,12 @@ if (import.meta.env.DEV) {
 }
 
 .segmented-control-xs {
+  --v-segmented-control-surface-height: calc(
+    var(--ui-control-height-xs) + 0.25rem
+  );
+  --v-segmented-control-track-padding: 0.125rem;
+
   .segmented-control-item {
-    height: var(--ui-control-height-xs);
     padding-inline: var(--ui-control-padding-x-xs);
     font-size: var(--ui-control-font-size-xs);
     line-height: var(--ui-control-line-height-xs);
@@ -337,19 +435,18 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item.is-icon-only {
-    min-inline-size: var(--ui-control-height-xs);
+    min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
-  }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-xs);
-    block-size: var(--ui-control-icon-size-xs);
   }
 }
 
 .segmented-control-md {
+  --v-segmented-control-surface-height: calc(
+    var(--ui-control-height-md) + 0.25rem
+  );
+  --v-segmented-control-track-padding: 0.25rem;
+
   .segmented-control-item {
-    height: var(--ui-control-height-md);
     padding-inline: var(--ui-control-padding-x-md);
     font-size: var(--ui-control-font-size-md);
     line-height: var(--ui-control-line-height-md);
@@ -357,19 +454,18 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item.is-icon-only {
-    min-inline-size: var(--ui-control-height-md);
+    min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
-  }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-md);
-    block-size: var(--ui-control-icon-size-md);
   }
 }
 
 .segmented-control-sm {
+  --v-segmented-control-surface-height: calc(
+    var(--ui-control-height-sm) + 0.25rem
+  );
+  --v-segmented-control-track-padding: 0.1875rem;
+
   .segmented-control-item {
-    height: var(--ui-control-height-sm);
     padding-inline: var(--ui-control-padding-x-sm);
     font-size: var(--ui-control-font-size-sm);
     line-height: var(--ui-control-line-height-sm);
@@ -377,19 +473,18 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item.is-icon-only {
-    min-inline-size: var(--ui-control-height-sm);
+    min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
-  }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-sm);
-    block-size: var(--ui-control-icon-size-sm);
   }
 }
 
 .segmented-control-lg {
+  --v-segmented-control-surface-height: calc(
+    var(--ui-control-height-lg) + 0.25rem
+  );
+  --v-segmented-control-track-padding: 0.25rem;
+
   .segmented-control-item {
-    height: var(--ui-control-height-lg);
     padding-inline: var(--ui-control-padding-x-lg);
     font-size: var(--ui-control-font-size-lg);
     line-height: var(--ui-control-line-height-lg);
@@ -397,19 +492,18 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item.is-icon-only {
-    min-inline-size: var(--ui-control-height-lg);
+    min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
-  }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-lg);
-    block-size: var(--ui-control-icon-size-lg);
   }
 }
 
 .segmented-control-xl {
+  --v-segmented-control-surface-height: calc(
+    var(--ui-control-height-xl) + 0.25rem
+  );
+  --v-segmented-control-track-padding: 0.25rem;
+
   .segmented-control-item {
-    height: var(--ui-control-height-xl);
     padding-inline: var(--ui-control-padding-x-xl);
     font-size: var(--ui-control-font-size-xl);
     line-height: var(--ui-control-line-height-xl);
@@ -417,13 +511,8 @@ if (import.meta.env.DEV) {
   }
 
   .segmented-control-item.is-icon-only {
-    min-inline-size: var(--ui-control-height-xl);
+    min-inline-size: var(--v-segmented-control-item-height);
     padding-inline: 0;
-  }
-
-  .segmented-control-item-icon svg {
-    inline-size: var(--ui-control-icon-size-xl);
-    block-size: var(--ui-control-icon-size-xl);
   }
 }
 

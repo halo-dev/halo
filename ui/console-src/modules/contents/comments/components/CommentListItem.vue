@@ -39,6 +39,7 @@ import { useI18n } from "vue-i18n";
 import EntityFieldItems from "@/components/entity-fields/EntityFieldItems.vue";
 import EntityDropdownItems from "@/components/entity/EntityDropdownItems.vue";
 import { useCommentLastReadTimeMutate } from "../composables/use-comment-last-readtime-mutate";
+import { useDelayedVisible } from "../composables/use-delayed-visible";
 import { useSubjectRef } from "../composables/use-subject-ref";
 import CollapsibleCommentContent from "./CollapsibleCommentContent.vue";
 import CommentDetailModal from "./CommentDetailModal.vue";
@@ -77,6 +78,16 @@ const pendingReplyCount = computed(
 const showReplies = ref(
   props.defaultExpandReplies && pendingReplyCount.value > 0
 );
+const replyListRef = ref<HTMLElement>();
+const repliesVisible = useDelayedVisible(replyListRef);
+const estimatedReplyListHeight = computed(() => {
+  const replyCount = Math.max(
+    props.comment.comment.status?.replyCount || 0,
+    pendingReplyCount.value
+  );
+
+  return replyCount > 0 ? `${replyCount * 96 + 32}px` : undefined;
+});
 const replyModal = ref(false);
 const detailModalVisible = ref(false);
 const editingModalVisible = ref(false);
@@ -111,21 +122,32 @@ const handleDelete = async () => {
   });
 };
 
+async function fetchReplies() {
+  return await paginate<ReplyV1alpha1ConsoleApiListRepliesRequest, ListedReply>(
+    (params) => consoleApiClient.content.reply.listReplies(params),
+    {
+      commentName: props.comment.comment.metadata.name,
+      size: 1000,
+    }
+  );
+}
+
 const handleApproveReplyInBatch = async () => {
   Dialog.warning({
     title: t("core.comment.operations.approve_applies_in_batch.title"),
     onConfirm: async () => {
       try {
-        const repliesToUpdate = replies.value?.filter((reply) => {
+        const allReplies = replies.value ?? (await fetchReplies());
+        const repliesToUpdate = allReplies.filter((reply) => {
           return !reply.reply.spec.approved;
         });
 
-        if (!repliesToUpdate?.length) {
+        if (!repliesToUpdate.length) {
           return;
         }
 
         await Promise.all(
-          repliesToUpdate?.map((reply) => {
+          repliesToUpdate.map((reply) => {
             return coreApiClient.content.reply.patchReply({
               name: reply.reply.metadata.name,
               jsonPatchInner: [
@@ -202,22 +224,14 @@ const {
     props.comment.comment.metadata.name,
     showReplies,
   ],
-  queryFn: async () => {
-    return await paginate<
-      ReplyV1alpha1ConsoleApiListRepliesRequest,
-      ListedReply
-    >((params) => consoleApiClient.content.reply.listReplies(params), {
-      commentName: props.comment.comment.metadata.name,
-      size: 1000,
-    });
-  },
+  queryFn: fetchReplies,
   refetchInterval(data) {
     const hasDeletingReplies = data?.some(
       (reply) => !!reply.reply.metadata.deletionTimestamp
     );
     return hasDeletingReplies ? 1000 : false;
   },
-  enabled: computed(() => showReplies.value),
+  enabled: computed(() => showReplies.value && repliesVisible.value),
 });
 
 const { mutate: updateCommentLastReadTimeMutate } =
@@ -460,41 +474,48 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
     </template>
 
     <template v-if="showReplies" #footer>
-      <div class="pl-8">
-        <VLoading v-if="isLoading" />
-        <Transition v-else-if="!replies?.length" appear name="fade">
-          <VEmpty
-            :message="$t('core.comment.reply_empty.message')"
-            :title="$t('core.comment.reply_empty.title')"
-          >
-            <template #actions>
-              <VSpace>
-                <HasPermission :permissions="['system:comments:manage']">
-                  <VButton color="primary" @click="replyModal = true">
-                    <template #icon>
-                      <IconAddCircle />
-                    </template>
-                    {{ $t("core.comment.reply_empty.new") }}
+      <div
+        ref="replyListRef"
+        :style="
+          repliesVisible ? undefined : { minHeight: estimatedReplyListHeight }
+        "
+      >
+        <div v-if="repliesVisible" class="pl-8">
+          <VLoading v-if="isLoading" />
+          <Transition v-else-if="!replies?.length" appear name="fade">
+            <VEmpty
+              :message="$t('core.comment.reply_empty.message')"
+              :title="$t('core.comment.reply_empty.title')"
+            >
+              <template #actions>
+                <VSpace>
+                  <HasPermission :permissions="['system:comments:manage']">
+                    <VButton color="primary" @click="replyModal = true">
+                      <template #icon>
+                        <IconAddCircle />
+                      </template>
+                      {{ $t("core.comment.reply_empty.new") }}
+                    </VButton>
+                  </HasPermission>
+                  <VButton @click="refetch()">
+                    {{ $t("core.common.buttons.refresh") }}
                   </VButton>
-                </HasPermission>
-                <VButton @click="refetch()">
-                  {{ $t("core.common.buttons.refresh") }}
-                </VButton>
-              </VSpace>
-            </template>
-          </VEmpty>
-        </Transition>
-        <Transition v-else appear name="fade">
-          <VEntityContainer>
-            <ReplyListItem
-              v-for="reply in replies"
-              :key="reply.reply.metadata.name"
-              :reply="reply"
-              :comment="comment"
-              :replies="replies"
-            ></ReplyListItem>
-          </VEntityContainer>
-        </Transition>
+                </VSpace>
+              </template>
+            </VEmpty>
+          </Transition>
+          <Transition v-else appear name="fade">
+            <VEntityContainer>
+              <ReplyListItem
+                v-for="reply in replies"
+                :key="reply.reply.metadata.name"
+                :reply="reply"
+                :comment="comment"
+                :replies="replies"
+              ></ReplyListItem>
+            </VEntityContainer>
+          </Transition>
+        </div>
       </div>
     </template>
   </VEntity>

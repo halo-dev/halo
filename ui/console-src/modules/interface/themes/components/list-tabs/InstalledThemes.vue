@@ -1,12 +1,17 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
 import { invalidateThemeQueries } from "@console/composables/use-activated-theme";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type { Theme } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
   IconAddCircle,
+  IconArrowUpLine,
+  IconDeleteBin,
   IconRefreshLine,
   Toast,
+  VActionBar,
   VButton,
   VDropdown,
   VDropdownItem,
@@ -14,6 +19,7 @@ import {
   VLoading,
   VSpace,
 } from "@halo-dev/components";
+import { utils } from "@halo-dev/ui-shared";
 import { useQueryClient } from "@tanstack/vue-query";
 import { useFuse } from "@vueuse/integrations/useFuse";
 import { computed, inject, ref, shallowRef, watch, type Ref } from "vue";
@@ -56,7 +62,28 @@ const handleOpenPreview = (theme: Theme) => {
 };
 
 // Selected themes for batch operations (like uninstall)
+const canManageThemes = computed(() =>
+  utils.permission.has(["system:themes:manage"])
+);
 const selectedThemeNames = ref<string[]>([]);
+const allThemesSelected = computed(
+  () =>
+    Boolean(results.value.length) &&
+    results.value.every((entry) =>
+      selectedThemeNames.value.includes(entry.item.metadata.name)
+    )
+);
+
+function handleToggleSelectAll() {
+  if (allThemesSelected.value) {
+    selectedThemeNames.value = [];
+    return;
+  }
+
+  selectedThemeNames.value = results.value.map(
+    (entry) => entry.item.metadata.name
+  );
+}
 const selectedThemes = computed(() => {
   return (
     themes.value?.filter((theme) =>
@@ -64,6 +91,15 @@ const selectedThemes = computed(() => {
     ) || []
   );
 });
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "theme:list:batch-operation:create",
+    items: selectedThemes,
+    selectionKey: selectedThemeNames,
+    refresh: () => invalidateThemeQueries(queryClient),
+    clearSelection: () => (selectedThemeNames.value = []),
+  });
 
 watch(
   () => themes.value,
@@ -179,37 +215,12 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
       class=":uno: bg-surface-subtle rounded-base mb-3 block w-full px-3 py-2"
     >
       <div
-        class=":uno: relative flex flex-col items-start sm:flex-row sm:items-center"
+        class=":uno: relative flex flex-col items-start sm:flex-row! sm:items-center!"
       >
-        <div class=":uno: flex w-full flex-1 items-center sm:w-auto">
-          <SearchInput
-            v-if="selectedThemeNames.length === 0"
-            v-model="keyword"
-            sync
-          />
-          <VDropdown v-else>
-            <VButton color="danger">{{
-              $t("core.common.buttons.uninstall")
-            }}</VButton>
-            <template #popper>
-              <VDropdownItem
-                type="danger"
-                @click="handleUninstallInBatch(false)"
-              >
-                {{ $t("core.common.buttons.uninstall") }}
-              </VDropdownItem>
-              <VDropdownItem
-                type="danger"
-                @click="handleUninstallInBatch(true)"
-              >
-                {{
-                  $t("core.theme.operations.uninstall_and_delete_config.button")
-                }}
-              </VDropdownItem>
-            </template>
-          </VDropdown>
+        <div class=":uno: flex w-full flex-1 items-center sm:w-auto!">
+          <SearchInput v-model="keyword" sync />
         </div>
-        <div class=":uno: mt-4 flex sm:mt-0">
+        <div class=":uno: mt-4 flex sm:mt-0!">
           <VButton
             :label="$t('core.common.buttons.refresh')"
             variant="ghost"
@@ -282,4 +293,38 @@ const handleUninstallInBatch = (deleteExtensions: boolean) => {
       @close="previewVisible = false"
     />
   </div>
+
+  <VActionBar
+    :open="canManageThemes && selectedThemeNames.length > 0"
+    :count="selectedThemeNames.length"
+    :all-selected="allThemesSelected"
+    :hide-on-modal="false"
+    teleport-to='.modal-content[data-state="open"]'
+    @toggle-select-all="handleToggleSelectAll"
+    @close="selectedThemeNames = []"
+  >
+    <VDropdown placement="top">
+      <VButton color="danger" variant="soft">
+        <template #icon>
+          <IconDeleteBin />
+        </template>
+        <span class="inline-flex items-center gap-1">
+          {{ $t("core.common.buttons.uninstall") }}
+          <IconArrowUpLine class="size-3.5 opacity-70" aria-hidden="true" />
+        </span>
+      </VButton>
+      <template #popper>
+        <VDropdownItem type="danger" @click="handleUninstallInBatch(false)">
+          {{ $t("core.common.buttons.uninstall") }}
+        </VDropdownItem>
+        <VDropdownItem type="danger" @click="handleUninstallInBatch(true)">
+          {{ $t("core.theme.operations.uninstall_and_delete_config.button") }}
+        </VDropdownItem>
+      </template>
+    </VDropdown>
+    <BatchOperationItems
+      :operations="batchOperations || []"
+      :context="batchOperationContext"
+    />
+  </VActionBar>
 </template>

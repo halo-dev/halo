@@ -1,8 +1,12 @@
 <script lang="ts" setup>
+import BatchOperationItems from "@console/components/batch-operations/BatchOperationItems.vue";
+import { useBatchOperationExtensionPoint } from "@console/composables/use-batch-operation-extension-point";
 import type { CommentStatusCounts, ListedComment } from "@halo-dev/api-client";
 import { consoleApiClient, coreApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
+  IconCheck,
+  IconDeleteBin,
   IconMessage,
   Toast,
   VButton,
@@ -16,7 +20,6 @@ import {
   VPageHeader,
   VPagination,
   VSegmentedControl,
-  type ListToolbarAction,
   type SegmentedControlOption,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
@@ -24,13 +27,20 @@ import { useQuery } from "@tanstack/vue-query";
 import { useDebounce } from "@vueuse/core";
 import { useRouteQuery } from "@vueuse/router";
 import { chunk } from "es-toolkit";
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, provide, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import UserFilterDropdown from "@/components/filter/UserFilterDropdown.vue";
 import CommentListItem from "./components/CommentListItem.vue";
 import useCommentsFetch from "./composables/use-comments-fetch";
+import {
+  commentContentProviderKey,
+  useContentProviderExtensionPoint,
+} from "./composables/use-content-provider-extension-point";
 
 const { t } = useI18n();
+
+const { data: commentContentProvider } = useContentProviderExtensionPoint();
+provide(commentContentProviderKey, commentContentProvider);
 
 const canManageComments = computed(() =>
   utils.permission.has(["system:comments:manage"])
@@ -103,9 +113,80 @@ const {
   keyword
 );
 
+const INITIAL_RENDER_BATCH_SIZE = 10;
+const RENDER_BATCH_SIZE = 20;
+
+const renderedCommentCount = ref(0);
+let renderFrame: number | undefined;
+
+function cancelPendingRender() {
+  if (renderFrame === undefined) {
+    return;
+  }
+
+  cancelAnimationFrame(renderFrame);
+  renderFrame = undefined;
+}
+
+watch(
+  () => comments.value?.items,
+  (items) => {
+    cancelPendingRender();
+
+    if (!items?.length) {
+      renderedCommentCount.value = 0;
+      return;
+    }
+
+    renderedCommentCount.value =
+      renderedCommentCount.value === 0
+        ? Math.min(INITIAL_RENDER_BATCH_SIZE, items.length)
+        : Math.min(renderedCommentCount.value, items.length);
+
+    const renderNextBatch = () => {
+      const nextCount = Math.min(
+        renderedCommentCount.value + RENDER_BATCH_SIZE,
+        items.length
+      );
+
+      if (nextCount <= renderedCommentCount.value) {
+        renderFrame = undefined;
+        return;
+      }
+
+      renderedCommentCount.value = nextCount;
+
+      if (nextCount < items.length) {
+        renderFrame = requestAnimationFrame(renderNextBatch);
+      } else {
+        renderFrame = undefined;
+      }
+    };
+
+    if (renderedCommentCount.value < items.length) {
+      renderFrame = requestAnimationFrame(renderNextBatch);
+    }
+  },
+  { immediate: true }
+);
+
+const renderedComments = computed(() => {
+  return comments.value?.items.slice(0, renderedCommentCount.value) ?? [];
+});
+
+onBeforeUnmount(cancelPendingRender);
+
 const { data: statusCounts, refetch: refetchStatusCounts } =
   useQuery<CommentStatusCounts>({
-    queryKey: ["comment-status-counts", selectedUser, debouncedKeyword],
+    // Nested under the list query key so that invalidating "core:comments"
+    // after approving, replying to or deleting a comment also refreshes the
+    // status counts.
+    queryKey: [
+      "core:comments",
+      "status-counts",
+      selectedUser,
+      debouncedKeyword,
+    ],
     queryFn: async () => {
       const { data } =
         await consoleApiClient.content.comment.getCommentStatusCounts({
@@ -159,6 +240,26 @@ function refreshList() {
 // Selection
 const selectedCommentNames = ref<string[]>([]);
 
+watch(
+  () => comments.value?.items,
+  (items) => {
+    if (!items || !selectedCommentNames.value.length) {
+      return;
+    }
+
+    const visibleNames = new Set(
+      items.map((item) => item.comment.metadata.name)
+    );
+    const next = selectedCommentNames.value.filter((name) =>
+      visibleNames.has(name)
+    );
+
+    if (next.length !== selectedCommentNames.value.length) {
+      selectedCommentNames.value = next;
+    }
+  }
+);
+
 const handleSelectAllChange = (checked: boolean) => {
   if (checked) {
     selectedCommentNames.value =
@@ -173,6 +274,21 @@ const handleSelectAllChange = (checked: boolean) => {
 const isSelection = (comment: ListedComment) => {
   return selectedCommentNames.value.includes(comment.comment.metadata.name);
 };
+
+const selectedComments = computed(() =>
+  (comments.value?.items || []).filter((comment) =>
+    selectedCommentNames.value.includes(comment.comment.metadata.name)
+  )
+);
+
+const { data: batchOperations, context: batchOperationContext } =
+  useBatchOperationExtensionPoint({
+    extensionPoint: "comment:list:batch-operation:create",
+    items: selectedComments,
+    selectionKey: selectedCommentNames,
+    refresh: refreshList,
+    clearSelection: () => (selectedCommentNames.value = []),
+  });
 
 const handleDeleteInBatch = async () => {
   Dialog.warning({
@@ -259,18 +375,6 @@ const handleApproveInBatch = async () => {
     },
   });
 };
-
-const batchActions = computed<ListToolbarAction[]>(() => [
-  {
-    label: t("core.comment.operations.approve_comment_in_batch.button"),
-    onClick: handleApproveInBatch,
-  },
-  {
-    label: t("core.common.buttons.delete"),
-    color: "danger",
-    onClick: handleDeleteInBatch,
-  },
-]);
 </script>
 <template>
   <VPageShell>
@@ -297,9 +401,10 @@ const batchActions = computed<ListToolbarAction[]>(() => [
             :selected-count="selectedCommentNames.length"
             :item-count="comments?.items.length || 0"
             :refreshing="isFetching"
-            :batch-actions="batchActions"
+            batch-actions-placement="action-bar"
             @select-all-change="handleSelectAllChange"
             @clear-filters="resetAllFilters"
+            @clear-selection="selectedCommentNames = []"
             @refresh="refreshList"
           >
             <template #search>
@@ -353,6 +458,34 @@ const batchActions = computed<ListToolbarAction[]>(() => [
                 ]"
               />
             </template>
+            <template #batchActions>
+              <VButton
+                color="primary"
+                variant="soft"
+                @click="handleApproveInBatch"
+              >
+                <template #icon>
+                  <IconCheck />
+                </template>
+                {{
+                  $t("core.comment.operations.approve_comment_in_batch.button")
+                }}
+              </VButton>
+              <VButton
+                color="danger"
+                variant="ghost"
+                @click="handleDeleteInBatch"
+              >
+                <template #icon>
+                  <IconDeleteBin />
+                </template>
+                {{ $t("core.common.buttons.delete") }}
+              </VButton>
+              <BatchOperationItems
+                :operations="batchOperations || []"
+                :context="batchOperationContext"
+              />
+            </template>
           </VListToolbar>
         </template>
         <VLoading v-if="isLoading" />
@@ -386,7 +519,7 @@ const batchActions = computed<ListToolbarAction[]>(() => [
         <Transition v-else appear name="fade">
           <VEntityContainer>
             <CommentListItem
-              v-for="comment in comments.items"
+              v-for="comment in renderedComments"
               :key="comment.comment.metadata.name"
               :comment="comment"
               :is-selected="isSelection(comment)"

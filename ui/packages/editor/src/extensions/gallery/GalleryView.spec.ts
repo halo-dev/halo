@@ -31,7 +31,12 @@ vi.mock("@halo-dev/components", () => ({
     emits: ["update:open"],
     template: '<div><slot /><slot v-if="open" name="content" /></div>',
   },
-  VButton: { template: "<button><slot /></button>" },
+  VButton: {
+    name: "VButton",
+    props: ["label"],
+    template:
+      '<button :aria-label="label"><slot name="icon" /><slot /></button>',
+  },
   VSpace: { template: "<div><slot /></div>" },
 }));
 
@@ -474,6 +479,11 @@ function mountGallery(
         NodeViewWrapper: { template: "<div><slot /></div>" },
         AttachmentSelectorModal: true,
         MingcuteDelete2Line: true,
+        VButton: {
+          props: ["label"],
+          template:
+            '<button :aria-label="label"><slot name="icon" /><slot /></button>',
+        },
       },
       directives: {
         tooltip: {},

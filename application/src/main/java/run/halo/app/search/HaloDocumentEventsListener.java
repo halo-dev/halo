@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -22,8 +23,8 @@ import run.halo.app.search.event.HaloDocumentDeleteRequestEvent;
 import run.halo.app.search.event.HaloDocumentRebuildRequestEvent;
 import run.halo.app.search.event.HaloDocumentRefreshRequestEvent;
 
-@Component
 @Slf4j
+@Component
 public class HaloDocumentEventsListener {
 
     private static final int MAX_VARIANTS = 100;
@@ -35,6 +36,8 @@ public class HaloDocumentEventsListener {
     private final ExtensionGetter extensionGetter;
 
     private final ReentrantLock indexLock = new ReentrantLock(true);
+
+    private final AtomicBoolean searchEngineUnavailable = new AtomicBoolean(false);
 
     private int bufferSize;
 
@@ -192,6 +195,18 @@ public class HaloDocumentEventsListener {
         return extensionGetter
                 .getEnabledExtension(SearchEngine.class)
                 .filter(SearchEngine::available)
-                .switchIfEmpty(Mono.error(SearchEngineUnavailableException::new));
+                .doOnNext(searchEngine -> {
+                    if (searchEngineUnavailable.compareAndSet(true, false)) {
+                        log.info("Search engine is available again, resume handling search document events.");
+                    }
+                })
+                .switchIfEmpty(Mono.fromRunnable(this::logSearchEngineUnavailable));
+    }
+
+    private void logSearchEngineUnavailable() {
+        if (searchEngineUnavailable.compareAndSet(false, true)) {
+            log.warn("Search engine is unavailable, skip handling search document events. "
+                    + "The search index may be incomplete until the search engine is available.");
+        }
     }
 }

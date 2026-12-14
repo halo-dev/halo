@@ -146,7 +146,7 @@ function handleDelete() {
         max-width="30rem"
       >
         <template #extra>
-          <VSpace class="mt-1 sm:mt-0">
+          <VSpace class="mt-1 sm:mt-0!">
             <RouterLink
               v-if="post.post.status?.inProgress"
               v-tooltip="$t('core.common.tooltips.unpublished_content_tip')"
