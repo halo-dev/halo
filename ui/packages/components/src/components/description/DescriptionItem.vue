@@ -220,7 +220,7 @@ const contentStyles = computed<CSSProperties>(() => {
   }
 
   &.description-item--divided {
-    @apply border-border border-b;
+    @apply border-border -mt-px border-t;
   }
 
   &.description-item--vertical-center {

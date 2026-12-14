@@ -63,6 +63,8 @@ const wrapperClasses = computed(() => ({
   [`description-wrapper--columns-${columns.value}`]: columns.value > 1,
   "description-wrapper--divided":
     props.divider && !props.bordered && columns.value === 1,
+  "description-wrapper--grid-divided":
+    props.divider && !props.bordered && columns.value > 1,
   "description-wrapper--bordered": props.bordered,
 }));
 </script>
@@ -109,6 +111,10 @@ const wrapperClasses = computed(() => ({
 
     &.description-wrapper--grid {
       @apply sm:grid!;
+    }
+
+    &.description-wrapper--grid-divided {
+      @apply overflow-hidden;
     }
 
     &.description-wrapper--columns-1 {
