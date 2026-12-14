@@ -1,24 +1,29 @@
 <script lang="ts" setup>
+import { ComboboxInput } from "reka-ui";
 import { nextTick, ref, watch } from "vue";
 
-defineProps<{
-  searchable: boolean;
-  ariaLabel?: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    searchable: boolean;
+    ariaLabel?: string;
+    modelValue?: string;
+  }>(),
+  {
+    ariaLabel: undefined,
+    modelValue: "",
+  }
+);
 
 const emit = defineEmits<{
   (event: "search", value: string, e?: Event): void;
   (event: "enter", value: string): void;
 }>();
 
-const inputHTMLRef = ref<HTMLInputElement | null>(null);
 const inputMirrorRef = ref<HTMLSpanElement | null>(null);
 const searchInputContainerRef = ref<HTMLSpanElement | null>(null);
-const inputValue = ref("");
-const inputMirrorValue = ref("");
 
 watch(
-  inputMirrorValue,
+  () => props.modelValue,
   () => {
     nextTick(() => {
       if (searchInputContainerRef.value && inputMirrorRef.value) {
@@ -32,38 +37,30 @@ watch(
   }
 );
 
-const handleInputSearch = (event: Event) => {
-  if (event instanceof InputEvent) {
-    const target = event.target as HTMLInputElement;
-    inputMirrorValue.value = target.value;
-  }
-  emit("search", inputValue.value, event);
+const handleSearch = (value: string) => {
+  emit("search", value);
 };
-
-defineExpose({
-  inputHTML: inputHTMLRef,
-});
 </script>
 
 <template>
   <div class="relative max-w-full cursor-text">
     <span ref="searchInputContainerRef" class="relative flex max-w-full">
-      <input
-        ref="inputHTMLRef"
-        v-model="inputValue"
+      <ComboboxInput
+        :model-value="modelValue"
         :readonly="!searchable"
         :aria-label="ariaLabel"
-        type="text"
-        autocomplete="off"
         class="m-0 h-full w-full cursor-auto !appearance-none border-none bg-transparent p-0 ps-0 pe-0 text-base outline-hidden"
-        @input="handleInputSearch"
+        :class="{
+          '!cursor-pointer': !searchable,
+        }"
+        @update:model-value="handleSearch"
       />
       <span
         ref="inputMirrorRef"
         class="invisible absolute start-0 end-auto m-0 border-none p-0 text-base whitespace-pre outline-hidden"
         aria-hidden="true"
       >
-        {{ inputMirrorValue }}
+        {{ modelValue }}
         &nbsp;
       </span>
     </span>

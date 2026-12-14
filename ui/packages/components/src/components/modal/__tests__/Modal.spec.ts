@@ -345,6 +345,46 @@ describe("Modal", () => {
 
       popper.remove();
     });
+
+    it("keeps the modal open while interacting with a teleported Reka popper", async () => {
+      const wrapper = mount(VModal, {
+        attachTo: document.body,
+        props: {
+          visible: true,
+          title: "Modal title",
+          layerClosable: true,
+        },
+      });
+
+      await nextTick();
+      await waitForPointerDownListener();
+      vi.useFakeTimers();
+
+      const popper = document.createElement("div");
+      popper.setAttribute("data-reka-popper-content-wrapper", "");
+      const item = document.createElement("div");
+      popper.appendChild(item);
+      document.body.appendChild(popper);
+
+      item.dispatchEvent(
+        new MouseEvent("pointerdown", {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+        })
+      );
+      await flushPromises();
+      vi.advanceTimersByTime(250);
+      await flushPromises();
+
+      expect(wrapper.emitted("update:visible")).toBeUndefined();
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(wrapper.get(".modal-content").classes()).not.toContain(
+        "modal-focus"
+      );
+
+      popper.remove();
+    });
   });
 
   describe("scroll container", () => {

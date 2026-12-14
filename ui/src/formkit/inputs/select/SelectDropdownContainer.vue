@@ -20,7 +20,6 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (event: "selected", value: SelectOptionType): void;
   (event: "loadMore"): void;
 }>();
 
@@ -83,9 +82,11 @@ const handleLoadMore = () => {
     </div>
     <div v-else-if="filterOptions && filterOptions.length > 0">
       <SelectOption
-        v-bind="$props"
         :options="filterOptions"
-        @selected="(option) => emit('selected', option)"
+        :selected-options="selectedOptions"
+        :multiple="multiple"
+        :max-count="maxCount"
+        :next-loading="nextLoading"
         @load-more="handleLoadMore"
       ></SelectOption>
     </div>
