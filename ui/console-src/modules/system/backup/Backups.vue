@@ -15,6 +15,9 @@ import { defineAsyncComponent, onMounted, ref, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePluginModuleStore } from "@/stores/plugin";
 import BackupCreateModal from "./components/BackupCreateModal.vue";
+import DatabaseBackupNotice from "./components/DatabaseBackupNotice.vue";
+import DatabaseBackupNoticeModal from "./components/DatabaseBackupNoticeModal.vue";
+import { useDatabaseBackupNotice } from "./composables/use-database-backup-notice";
 
 const { t } = useI18n();
 
@@ -40,6 +43,10 @@ const tabs = shallowRef<BackupTab[]>([
 const activeTab = useRouteQuery<string>("tab", tabs.value[0].id);
 
 const createModalVisible = ref(false);
+const {
+  visible: databaseNoticeVisible,
+  acknowledge: acknowledgeDatabaseNotice,
+} = useDatabaseBackupNotice();
 
 const { pluginModules } = usePluginModuleStore();
 
@@ -83,6 +90,8 @@ onMounted(async () => {
       </VPageHeader>
     </template>
 
+    <DatabaseBackupNotice class="mb-4" />
+
     <VCard flush>
       <template #header>
         <VTabbar
@@ -103,5 +112,9 @@ onMounted(async () => {
   <BackupCreateModal
     v-if="createModalVisible"
     @close="createModalVisible = false"
+  />
+  <DatabaseBackupNoticeModal
+    :visible="databaseNoticeVisible"
+    @acknowledge="acknowledgeDatabaseNotice"
   />
 </template>

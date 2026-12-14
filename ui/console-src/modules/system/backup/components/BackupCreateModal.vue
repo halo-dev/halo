@@ -3,6 +3,7 @@ import { VButton, VModal, VSpace } from "@halo-dev/components";
 import { ref } from "vue";
 import SubmitButton from "@/components/button/SubmitButton.vue";
 import { useBackup } from "../composables/use-backup";
+import DatabaseBackupNotice from "./DatabaseBackupNotice.vue";
 
 const { createBackup } = useBackup();
 
@@ -45,6 +46,7 @@ async function handleCreate() {
     <p class="text-foreground-secondary mb-4 text-sm">
       {{ $t("core.backup.operations.create.description") }}
     </p>
+    <DatabaseBackupNotice compact class="mb-4" />
     <FormKit
       id="backup-create-form"
       v-model="formState"
