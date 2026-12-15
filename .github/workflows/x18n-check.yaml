@@ -9,14 +9,7 @@ on:
       - "ui/**"
       - "x18n.config.yml"
       - ".github/workflows/x18n-check.yaml"
-  push:
-    branches:
-      - main
-      - release-*
-    paths:
-      - "ui/**"
-      - "x18n.config.yml"
-      - ".github/workflows/x18n-check.yaml"
+  workflow_dispatch:
 
 permissions:
   contents: read
