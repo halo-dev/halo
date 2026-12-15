@@ -1,10 +1,23 @@
 import { utils } from "@halo-dev/ui-shared";
 import { flushPromises, mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { defineComponent, h, reactive } from "vue";
 import { createI18n } from "vue-i18n";
 import HasPermission from "@/components/permission/HasPermission.vue";
 import CategorySelect from "../category-select/CategorySelect.vue";
+
+class ResizeObserverMock {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
 
 vi.mock("@/locales", () => ({
   i18n: { global: { t: (key: string) => key } },
@@ -35,7 +48,7 @@ const PopoverStub = defineComponent({
       default: false,
     },
   },
-  emits: ["update:open"],
+  emits: ["update:open", "open-auto-focus"],
   setup(_, { slots }) {
     return () => h("div", [slots.default?.(), slots.content?.()]);
   },
@@ -54,7 +67,8 @@ function mountCategorySelect() {
       "post-categories": "categories",
       input: "input",
       "post-categories-button": "button",
-      "dropdown-wrapper": "dropdown",
+      "dropdown-wrapper": "dropdown w-full bg-surface",
+      "dropdown-viewport": "max-h-96",
     },
     multiple: false,
     excludedNames: [],
@@ -94,6 +108,11 @@ function popoverDisabled(wrapper: ReturnType<typeof mountCategorySelect>) {
 describe("CategorySelect", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubGlobal("ResizeObserver", ResizeObserverMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("offers to create a category only with category manage permission", async () => {
@@ -131,6 +150,41 @@ describe("CategorySelect", () => {
     expect(wrapper.find("input").attributes("disabled")).toBeDefined();
     expect(wrapper.find("input").attributes("placeholder")).toBeTruthy();
     expect(popoverDisabled(wrapper)).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("renders options in the scroll area viewport with the height cap on the viewport", async () => {
+    utils.permission.setUserPermissions(["system:categories:view"]);
+
+    const wrapper = mountCategorySelect();
+    await flushPromises();
+
+    const scrollArea = wrapper.get(".v-scroll-area");
+    expect(scrollArea.classes()).toEqual(
+      expect.arrayContaining(["dropdown", "w-full", "bg-surface"])
+    );
+    expect(scrollArea.classes()).not.toContain("max-h-96");
+
+    const viewport = scrollArea.get("[data-reka-scroll-area-viewport]");
+    expect(viewport.classes()).toContain("max-h-96");
+    expect(viewport.find('[role="listbox"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("prevents the popover from moving focus into the option panel", () => {
+    utils.permission.setUserPermissions(["system:categories:view"]);
+
+    const wrapper = mountCategorySelect();
+    const event = {
+      defaultPrevented: false,
+      preventDefault() {
+        this.defaultPrevented = true;
+      },
+    };
+
+    wrapper.findComponent(PopoverStub).vm.$emit("open-auto-focus", event);
+
+    expect(event.defaultPrevented).toBe(true);
     wrapper.unmount();
   });
 });

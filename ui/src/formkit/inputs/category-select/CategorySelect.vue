@@ -9,7 +9,7 @@ import {
 import type { FormKitFrameworkContext } from "@formkit/core";
 import type { Category } from "@halo-dev/api-client";
 import { coreApiClient } from "@halo-dev/api-client";
-import { IconArrowRight, VPopover } from "@halo-dev/components";
+import { IconArrowRight, VPopover, VScrollArea } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useEventListener } from "@vueuse/core";
 import Fuse from "fuse.js";
@@ -438,6 +438,7 @@ const handleDelete = () => {
     match-trigger-width
     :offset="10"
     content-class="!p-0 overflow-hidden"
+    @open-auto-focus.prevent
   >
     <div :class="context.classes['post-categories-wrapper']" role="group">
       <!-- Keep chip interactions from toggling the popover through the trigger. -->
@@ -481,7 +482,10 @@ const handleDelete = () => {
       </div>
     </div>
     <template #content>
-      <div :class="context.classes['dropdown-wrapper']">
+      <VScrollArea
+        :class="context.classes['dropdown-wrapper']"
+        :viewport-class="context.classes['dropdown-viewport']"
+      >
         <ul
           :id="listboxId"
           :aria-multiselectable="multiple || undefined"
@@ -531,7 +535,7 @@ const handleDelete = () => {
             />
           </template>
         </ul>
-      </div>
+      </VScrollArea>
     </template>
   </VPopover>
 </template>
