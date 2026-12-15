@@ -14,10 +14,12 @@ import org.springframework.web.reactive.function.server.*;
 import org.springframework.web.server.i18n.LocaleContextResolver;
 import reactor.core.publisher.Mono;
 import run.halo.app.core.extension.content.Category;
+import run.halo.app.extension.GroupVersionKind;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.PageRequestImpl;
-import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.ReactivePresentationExtensionClient;
+import run.halo.app.extension.Ref;
 import run.halo.app.extension.router.selector.FieldSelector;
 import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.infra.SystemSetting;
@@ -48,7 +50,7 @@ public class CategoryPostRouteFactory implements RouteFactory {
     private final PostFinder postFinder;
 
     private final SystemConfigFetcher environmentFetcher;
-    private final ReactiveExtensionClient client;
+    private final ReactivePresentationExtensionClient client;
     private final ViewNameResolver viewNameResolver;
 
     private final TitleVisibilityIdentifyCalculator titleVisibilityIdentifyCalculator;
@@ -70,11 +72,13 @@ public class CategoryPostRouteFactory implements RouteFactory {
             return fetchBySlug(slug)
                     .flatMap(categoryVo -> {
                         Map<String, Object> model = new HashMap<>();
-                        model.put("name", categoryVo.getMetadata().getName());
-                        model.put(ModelConst.TEMPLATE_ID, DefaultTemplateEnum.CATEGORY.getValue());
+                        var name = categoryVo.getMetadata().getName();
+                        model.put("name", name);
                         model.put(
-                                "posts",
-                                postListByCategoryName(categoryVo.getMetadata().getName(), request));
+                                ModelConst.RESOURCE_REFERENCE,
+                                Ref.of(name, GroupVersionKind.fromExtension(Category.class)));
+                        model.put(ModelConst.TEMPLATE_ID, DefaultTemplateEnum.CATEGORY.getValue());
+                        model.put("posts", postListByCategoryName(name, request));
                         model.put("category", categoryVo);
                         model.put(
                                 Constant.META_DESCRIPTION_VARIABLE_NAME,

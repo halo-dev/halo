@@ -11,10 +11,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.*;
 import org.springframework.web.server.i18n.LocaleContextResolver;
 import reactor.core.publisher.Mono;
+import run.halo.app.core.extension.User;
 import run.halo.app.core.user.service.UserService;
+import run.halo.app.extension.GroupVersionKind;
+import run.halo.app.extension.Ref;
 import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.infra.SystemSetting;
 import run.halo.app.infra.exception.NotFoundException;
+import run.halo.app.localization.ResourcePresentationService;
 import run.halo.app.theme.DefaultTemplateEnum;
 import run.halo.app.theme.finders.PostFinder;
 import run.halo.app.theme.finders.vo.ListedPostVo;
@@ -37,6 +41,7 @@ public class AuthorPostsRouteFactory implements RouteFactory {
 
     private final PostFinder postFinder;
     private final UserService userService;
+    private final ResourcePresentationService presentation;
     private SystemConfigFetcher environmentFetcher;
 
     private final TitleVisibilityIdentifyCalculator titleVisibilityIdentifyCalculator;
@@ -70,7 +75,9 @@ public class AuthorPostsRouteFactory implements RouteFactory {
                                         "posts",
                                         posts,
                                         ModelConst.TEMPLATE_ID,
-                                        DefaultTemplateEnum.AUTHOR.getValue()));
+                                        DefaultTemplateEnum.AUTHOR.getValue(),
+                                        ModelConst.RESOURCE_REFERENCE,
+                                        Ref.of(name, GroupVersionKind.fromExtension(User.class))));
             });
         };
     }
@@ -100,6 +107,6 @@ public class AuthorPostsRouteFactory implements RouteFactory {
     }
 
     Mono<UserVo> getByName(String name) {
-        return userService.getUserOrGhost(name).map(UserVo::from);
+        return userService.getUserOrGhost(name).flatMap(presentation::present).map(UserVo::from);
     }
 }

@@ -32,7 +32,7 @@ public record SiteSettingVo(
 
         String favicon,
 
-        String language,
+        @With String language,
 
         Boolean allowRegistration,
 

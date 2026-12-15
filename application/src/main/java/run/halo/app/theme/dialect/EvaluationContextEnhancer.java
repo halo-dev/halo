@@ -50,7 +50,7 @@ public class EvaluationContextEnhancer extends AbstractTemplateBoundariesProcess
                 context.getVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME);
         if (evluationContextObject instanceof ThymeleafEvaluationContext evaluationContext) {
             evaluationContext.addPropertyAccessor(JSON_PROPERTY_ACCESSOR);
-            ReactiveReflectivePropertyAccessor.wrap(evaluationContext);
+            ReactiveReflectivePropertyAccessor.wrap(evaluationContext, context);
             ReactiveMethodResolver.wrap(evaluationContext, context);
         }
     }
@@ -61,15 +61,26 @@ public class EvaluationContextEnhancer extends AbstractTemplateBoundariesProcess
         // nothing to do
     }
 
+    private static @Nullable ContextView reactorContextView(ITemplateContext templateContext) {
+        var contextView = templateContext.getVariable(CONTEXT_VIEW_KEY);
+        if (contextView instanceof ContextView view) {
+            return view;
+        }
+        return null;
+    }
+
     /**
      * A {@link PropertyAccessor} that wraps the original {@link ReflectivePropertyAccessor} and blocks the reactive
      * value.
      */
     private static class ReactiveReflectivePropertyAccessor extends ReflectivePropertyAccessor {
         private final ReflectivePropertyAccessor delegate;
+        private final ITemplateContext templateContext;
 
-        private ReactiveReflectivePropertyAccessor(ReflectivePropertyAccessor delegate) {
+        private ReactiveReflectivePropertyAccessor(
+                ReflectivePropertyAccessor delegate, ITemplateContext templateContext) {
             this.delegate = delegate;
+            this.templateContext = templateContext;
         }
 
         @Override
@@ -93,7 +104,8 @@ public class EvaluationContextEnhancer extends AbstractTemplateBoundariesProcess
                             && Objects.nonNull(tv.getTypeDescriptor())
                             && ReactiveUtils.isReactiveType(
                                     tv.getTypeDescriptor().getType()))
-                    .map(tv -> new TypedValue(ReactiveUtils.blockReactiveValue(tv.getValue())))
+                    .map(tv -> new TypedValue(
+                            ReactiveUtils.blockReactiveValue(tv.getValue(), reactorContextView(templateContext))))
                     .orElse(typedValue);
         }
 
@@ -125,11 +137,11 @@ public class EvaluationContextEnhancer extends AbstractTemplateBoundariesProcess
             return this;
         }
 
-        static void wrap(ThymeleafEvaluationContext evaluationContext) {
+        static void wrap(ThymeleafEvaluationContext evaluationContext, ITemplateContext context) {
             var wrappedPropertyAccessors = evaluationContext.getPropertyAccessors().stream()
                     .map(propertyAccessor -> {
                         if (propertyAccessor instanceof ReflectivePropertyAccessor reflectiveAccessor) {
-                            return new ReactiveReflectivePropertyAccessor(reflectiveAccessor);
+                            return new ReactiveReflectivePropertyAccessor(reflectiveAccessor, context);
                         }
                         return propertyAccessor;
                     })
@@ -196,13 +208,8 @@ public class EvaluationContextEnhancer extends AbstractTemplateBoundariesProcess
                             && Objects.nonNull(tv.getTypeDescriptor())
                             && ReactiveUtils.isReactiveType(
                                     tv.getTypeDescriptor().getType()))
-                    .map(tv -> {
-                        var contextView =
-                                (ContextView) Optional.ofNullable(templateContext.getVariable(CONTEXT_VIEW_KEY))
-                                        .filter(ContextView.class::isInstance)
-                                        .orElse(null);
-                        return new TypedValue(ReactiveUtils.blockReactiveValue(tv.getValue(), contextView));
-                    })
+                    .map(tv -> new TypedValue(
+                            ReactiveUtils.blockReactiveValue(tv.getValue(), reactorContextView(templateContext))))
                     .orElse(typedValue);
         }
     }

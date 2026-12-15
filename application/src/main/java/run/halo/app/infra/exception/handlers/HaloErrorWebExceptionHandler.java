@@ -14,8 +14,10 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.support.WebExchangeBindException;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
+import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 import reactor.util.context.Context;
+import run.halo.app.localization.LocalizationContext;
 import run.halo.app.theme.ThemeContext;
 import run.halo.app.theme.ThemeResolver;
 import run.halo.app.theme.engine.ThemeTemplateAvailabilityProvider;
@@ -74,6 +76,16 @@ public class HaloErrorWebExceptionHandler extends DefaultErrorWebExceptionHandle
         return ServerResponse.status(getHttpStatus(errorAttributes))
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyValue(errorAttributes.get("error"));
+    }
+
+    @Override
+    public Mono<Void> handle(ServerWebExchange exchange, Throwable throwable) {
+        var result = super.handle(exchange, throwable);
+        var localization = exchange.getAttribute(LocalizationContext.EXCHANGE_ATTRIBUTE);
+        if (localization instanceof LocalizationContext localizationContext) {
+            return result.contextWrite(context -> context.put(LocalizationContext.class, localizationContext));
+        }
+        return result;
     }
 
     @Override

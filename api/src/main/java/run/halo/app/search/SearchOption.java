@@ -1,11 +1,14 @@
 package run.halo.app.search;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import java.util.Map;
 import lombok.Data;
+import run.halo.app.localization.LocalizationContext;
 
 /**
  * Search option. It is used to control search behavior.
@@ -14,6 +17,20 @@ import lombok.Data;
  */
 @Data
 public class SearchOption {
+    /**
+     * Internal BCP 47 content language populated by {@link SearchService} from the subscription's server-selected
+     * {@link LocalizationContext}. A null value searches original documents only.
+     *
+     * <p>This field is ignored during JSON deserialization and omitted from public OpenAPI schemas so public search
+     * clients specify the language exclusively through the {@code language} query parameter or language-prefixed page
+     * context.
+     *
+     * @since 2.28.0
+     */
+    @JsonIgnore
+    @Schema(hidden = true)
+    private String locale;
+
     /** Search keyword. */
     @NotBlank
     private String keyword;

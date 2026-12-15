@@ -31,10 +31,11 @@ export const ThumbnailV1alpha1PublicApiAxiosParamCreator = function (configurati
          * @param {string} uri The URI of the image
          * @param {GetThumbnailByUriSizeEnum} size The size of the thumbnail
          * @param {GetThumbnailByUriWidthEnum} [width] The width of the thumbnail, if \&#39;size\&#39; is not provided, this parameter will be used to determine the size
+         * @param {string} [language] BCP 47 content language tag.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getThumbnailByUri: async (uri: string, size: GetThumbnailByUriSizeEnum, width?: GetThumbnailByUriWidthEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getThumbnailByUri: async (uri: string, size: GetThumbnailByUriSizeEnum, width?: GetThumbnailByUriWidthEnum, language?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'uri' is not null or undefined
             assertParamExists('getThumbnailByUri', 'uri', uri)
             // verify required parameter 'size' is not null or undefined
@@ -71,6 +72,10 @@ export const ThumbnailV1alpha1PublicApiAxiosParamCreator = function (configurati
                 localVarQueryParameter['width'] = width;
             }
 
+            if (language !== undefined) {
+                localVarQueryParameter['language'] = language;
+            }
+
             localVarHeaderParameter['Accept'] = '*/*';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -96,11 +101,12 @@ export const ThumbnailV1alpha1PublicApiFp = function(configuration?: Configurati
          * @param {string} uri The URI of the image
          * @param {GetThumbnailByUriSizeEnum} size The size of the thumbnail
          * @param {GetThumbnailByUriWidthEnum} [width] The width of the thumbnail, if \&#39;size\&#39; is not provided, this parameter will be used to determine the size
+         * @param {string} [language] BCP 47 content language tag.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getThumbnailByUri(uri: string, size: GetThumbnailByUriSizeEnum, width?: GetThumbnailByUriWidthEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getThumbnailByUri(uri, size, width, options);
+        async getThumbnailByUri(uri: string, size: GetThumbnailByUriSizeEnum, width?: GetThumbnailByUriWidthEnum, language?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getThumbnailByUri(uri, size, width, language, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ThumbnailV1alpha1PublicApi.getThumbnailByUri']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -121,7 +127,7 @@ export const ThumbnailV1alpha1PublicApiFactory = function (configuration?: Confi
          * @throws {RequiredError}
          */
         getThumbnailByUri(requestParameters: ThumbnailV1alpha1PublicApiGetThumbnailByUriRequest, options?: RawAxiosRequestConfig): AxiosPromise<File> {
-            return localVarFp.getThumbnailByUri(requestParameters.uri, requestParameters.size, requestParameters.width, options).then((request) => request(axios, basePath));
+            return localVarFp.getThumbnailByUri(requestParameters.uri, requestParameters.size, requestParameters.width, requestParameters.language, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -144,6 +150,11 @@ export interface ThumbnailV1alpha1PublicApiGetThumbnailByUriRequest {
      * The width of the thumbnail, if \&#39;size\&#39; is not provided, this parameter will be used to determine the size
      */
     readonly width?: GetThumbnailByUriWidthEnum
+
+    /**
+     * BCP 47 content language tag.
+     */
+    readonly language?: string
 }
 
 /**
@@ -157,7 +168,7 @@ export class ThumbnailV1alpha1PublicApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public getThumbnailByUri(requestParameters: ThumbnailV1alpha1PublicApiGetThumbnailByUriRequest, options?: RawAxiosRequestConfig) {
-        return ThumbnailV1alpha1PublicApiFp(this.configuration).getThumbnailByUri(requestParameters.uri, requestParameters.size, requestParameters.width, options).then((request) => request(this.axios, this.basePath));
+        return ThumbnailV1alpha1PublicApiFp(this.configuration).getThumbnailByUri(requestParameters.uri, requestParameters.size, requestParameters.width, requestParameters.language, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

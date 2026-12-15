@@ -47,7 +47,11 @@ export interface HaloDocument {
      */
     'id': string;
     /**
-     * Metadata name of the corresponding extension.
+     * BCP 47 content language tag of a localized search variant, or null for an original document.
+     */
+    'locale'?: string;
+    /**
+     * Stable metadata name of the corresponding Extension, or the owner-defined stable identifier for a non-Extension  source. This value is never a translated title or URL.
      */
     'metadataName': string;
     /**
@@ -66,6 +70,10 @@ export interface HaloDocument {
      * Whether the document is recycled.
      */
     'recycled'?: boolean;
+    /**
+     * Index ID of the original document for a localized variant, or null for an original document.
+     */
+    'sourceId'?: string;
     /**
      * Document tags. The item in the list is the tag metadata name.
      */

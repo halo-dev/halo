@@ -42,7 +42,7 @@ import run.halo.app.theme.finders.vo.StatsVo;
 @RequiredArgsConstructor
 public class SinglePageConversionServiceImpl implements SinglePageConversionService {
 
-    private final ReactiveExtensionClient client;
+    private final ReactivePresentationExtensionClient client;
 
     private final SinglePageService singlePageService;
 

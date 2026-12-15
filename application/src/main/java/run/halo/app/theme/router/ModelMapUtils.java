@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import run.halo.app.core.extension.content.Post;
 import run.halo.app.core.extension.content.SinglePage;
+import run.halo.app.extension.Ref;
 import run.halo.app.extension.Scheme;
 import run.halo.app.theme.DefaultTemplateEnum;
 import run.halo.app.theme.dialect.CommentWidget;
@@ -30,6 +31,8 @@ public abstract class ModelMapUtils {
         Map<String, Object> model = new HashMap<>();
         model.put("name", postVo.getMetadata().getName());
         model.put(ModelConst.TEMPLATE_ID, DefaultTemplateEnum.POST.getValue());
+        model.put(
+                ModelConst.RESOURCE_REFERENCE, Ref.of(postVo.getMetadata().getName(), POST_SCHEME.groupVersionKind()));
         model.put("groupVersionKind", POST_SCHEME.groupVersionKind());
         model.put("plural", POST_SCHEME.plural());
         model.put("post", postVo);
@@ -49,6 +52,9 @@ public abstract class ModelMapUtils {
         model.put("groupVersionKind", SINGLE_PAGE_SCHEME.groupVersionKind());
         model.put("plural", SINGLE_PAGE_SCHEME.plural());
         model.put(ModelConst.TEMPLATE_ID, DefaultTemplateEnum.SINGLE_PAGE.getValue());
+        model.put(
+                ModelConst.RESOURCE_REFERENCE,
+                Ref.of(pageVo.getMetadata().getName(), SINGLE_PAGE_SCHEME.groupVersionKind()));
         model.put("singlePage", pageVo);
         model.put(CommentWidget.ENABLE_COMMENT_ATTRIBUTE, pageVo.getSpec().getAllowComment());
         return model;

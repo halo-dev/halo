@@ -69,10 +69,11 @@ export const SystemV1alpha1PublicApiAxiosParamCreator = function (configuration?
         },
         /**
          * Gets site stats
+         * @param {string} [language] BCP 47 content language tag.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        queryStats: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        queryStats: async (language?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/apis/api.halo.run/v1alpha1/stats/-`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -92,6 +93,10 @@ export const SystemV1alpha1PublicApiAxiosParamCreator = function (configuration?
             // authentication bearerAuth required
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (language !== undefined) {
+                localVarQueryParameter['language'] = language;
+            }
 
             localVarHeaderParameter['Accept'] = '*/*';
 
@@ -167,11 +172,12 @@ export const SystemV1alpha1PublicApiFp = function(configuration?: Configuration)
         },
         /**
          * Gets site stats
+         * @param {string} [language] BCP 47 content language tag.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async queryStats(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SiteStatsVo>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.queryStats(options);
+        async queryStats(language?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SiteStatsVo>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.queryStats(language, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['SystemV1alpha1PublicApi.queryStats']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -207,11 +213,12 @@ export const SystemV1alpha1PublicApiFactory = function (configuration?: Configur
         },
         /**
          * Gets site stats
+         * @param {SystemV1alpha1PublicApiQueryStatsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        queryStats(options?: RawAxiosRequestConfig): AxiosPromise<SiteStatsVo> {
-            return localVarFp.queryStats(options).then((request) => request(axios, basePath));
+        queryStats(requestParameters: SystemV1alpha1PublicApiQueryStatsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<SiteStatsVo> {
+            return localVarFp.queryStats(requestParameters.language, options).then((request) => request(axios, basePath));
         },
         /**
          * Setup system
@@ -224,6 +231,16 @@ export const SystemV1alpha1PublicApiFactory = function (configuration?: Configur
         },
     };
 };
+
+/**
+ * Request parameters for queryStats operation in SystemV1alpha1PublicApi.
+ */
+export interface SystemV1alpha1PublicApiQueryStatsRequest {
+    /**
+     * BCP 47 content language tag.
+     */
+    readonly language?: string
+}
 
 /**
  * Request parameters for setupSystem operation in SystemV1alpha1PublicApi.
@@ -247,11 +264,12 @@ export class SystemV1alpha1PublicApi extends BaseAPI {
 
     /**
      * Gets site stats
+     * @param {SystemV1alpha1PublicApiQueryStatsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public queryStats(options?: RawAxiosRequestConfig) {
-        return SystemV1alpha1PublicApiFp(this.configuration).queryStats(options).then((request) => request(this.axios, this.basePath));
+    public queryStats(requestParameters: SystemV1alpha1PublicApiQueryStatsRequest = {}, options?: RawAxiosRequestConfig) {
+        return SystemV1alpha1PublicApiFp(this.configuration).queryStats(requestParameters.language, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -19,10 +19,12 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import org.springframework.web.server.i18n.LocaleContextResolver;
 import reactor.core.publisher.Mono;
 import run.halo.app.core.extension.content.Tag;
+import run.halo.app.extension.GroupVersionKind;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.Ref;
 import run.halo.app.extension.router.selector.FieldSelector;
 import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.infra.SystemSetting;
@@ -80,7 +82,9 @@ public class TagPostRouteFactory implements RouteFactory {
                                             .resolveLocaleContext(request.exchange())
                                             .getLocale()))));
             Map<String, Object> model = new HashMap<>();
-            model.put("name", tagVo.getMetadata().getName());
+            var name = tagVo.getMetadata().getName();
+            model.put("name", name);
+            model.put(ModelConst.RESOURCE_REFERENCE, Ref.of(name, GroupVersionKind.fromExtension(Tag.class)));
             model.put("posts", postList);
             model.put("tag", tagVo);
             model.put(ModelConst.TEMPLATE_ID, DefaultTemplateEnum.TAG.getValue());

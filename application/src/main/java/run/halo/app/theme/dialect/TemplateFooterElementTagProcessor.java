@@ -5,6 +5,7 @@ import static org.thymeleaf.spring6.context.SpringContextUtils.getApplicationCon
 import java.time.Duration;
 import org.springframework.context.ApplicationContext;
 import org.thymeleaf.context.ITemplateContext;
+import org.thymeleaf.context.IWebContext;
 import org.thymeleaf.model.IModel;
 import org.thymeleaf.model.IProcessableElementTag;
 import org.thymeleaf.processor.element.AbstractElementTagProcessor;
@@ -15,6 +16,7 @@ import reactor.core.publisher.Flux;
 import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.infra.SystemSetting;
 import run.halo.app.infra.utils.ReactiveUtils;
+import run.halo.app.localization.LocalizationContext;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 
 /**
@@ -66,11 +68,21 @@ public class TemplateFooterElementTagProcessor extends AbstractElementTagProcess
         String globalFooterText = getGlobalFooterText(appCtx);
         modelToInsert.add(context.getModelFactory().createText(globalFooterText));
 
-        getTemplateFooterProcessors(context)
+        var processing = getTemplateFooterProcessors(context)
                 .concatMap(processor -> processor.process(
                         SecureTemplateContextWrapper.wrap(context), tag, structureHandler, modelToInsert))
-                .then()
-                .block(BLOCKING_TIMEOUT);
+                .then();
+        if (context instanceof IWebContext web) {
+            var exchange = web.getExchange();
+            if (exchange != null) {
+                var locale = exchange.getAttributeValue(LocalizationContext.EXCHANGE_ATTRIBUTE);
+                if (locale instanceof LocalizationContext localization) {
+                    processing =
+                            processing.contextWrite(current -> current.put(LocalizationContext.class, localization));
+                }
+            }
+        }
+        processing.block(BLOCKING_TIMEOUT);
         structureHandler.replaceWith(modelToInsert, false);
     }
 

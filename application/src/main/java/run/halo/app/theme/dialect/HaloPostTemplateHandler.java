@@ -8,11 +8,13 @@ import java.util.Objects;
 import java.util.Optional;
 import org.springframework.util.CollectionUtils;
 import org.thymeleaf.context.ITemplateContext;
+import org.thymeleaf.context.IWebContext;
 import org.thymeleaf.engine.AbstractTemplateHandler;
 import org.thymeleaf.model.IOpenElementTag;
 import org.thymeleaf.model.IProcessableElementTag;
 import org.thymeleaf.model.IStandaloneElementTag;
 import reactor.core.publisher.Mono;
+import run.halo.app.localization.LocalizationContext;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 
 /**
@@ -56,6 +58,16 @@ public class HaloPostTemplateHandler extends AbstractTemplateHandler {
                 tagProcessorChain = tagProcessorChain.flatMap(tag -> elementTagPostProcessor
                         .process(SecureTemplateContextWrapper.wrap(context), tag)
                         .defaultIfEmpty(tag));
+            }
+            if (context instanceof IWebContext web) {
+                var exchange = web.getExchange();
+                if (exchange != null) {
+                    var locale = exchange.getAttributeValue(LocalizationContext.EXCHANGE_ATTRIBUTE);
+                    if (locale instanceof LocalizationContext localization) {
+                        tagProcessorChain = tagProcessorChain.contextWrite(
+                                current -> current.put(LocalizationContext.class, localization));
+                    }
+                }
             }
             processedTag = Objects.requireNonNull(
                     tagProcessorChain.defaultIfEmpty(processableElementTag).block(Duration.ofMinutes(1)));

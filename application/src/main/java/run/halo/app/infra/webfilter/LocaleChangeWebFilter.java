@@ -5,7 +5,6 @@ import static run.halo.app.theme.ThemeLocaleContextResolver.LANGUAGE_COOKIE_NAME
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
-import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -23,9 +22,12 @@ import reactor.core.publisher.Mono;
 import run.halo.app.theme.ThemeLocaleContextResolver;
 import run.halo.app.theme.UserLocaleRequestAttributeWriteFilter;
 
-/** {@link UserLocaleRequestAttributeWriteFilter} is before {@link LocaleChangeWebFilter} to obtain the locale. */
+/**
+ * Writes the resolved language cookie for HTML requests after {@link UserLocaleRequestAttributeWriteFilter} and
+ * {@link AdditionalWebFilterChainProxy} (order {@code -101}) have populated request locale attributes.
+ */
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE + 1)
+@Order(-99)
 public class LocaleChangeWebFilter implements WebFilter {
 
     private final ServerWebExchangeMatcher matcher;
