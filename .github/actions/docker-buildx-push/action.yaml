@@ -47,13 +47,13 @@ runs:
           halohub/${{ inputs.image-name }}
           registry.fit2cloud.com/halo/${{ inputs.image-name }}
         tags: |
-          type=schedule,pattern=nightly-{{date 'YYYYMMDD'}},enabled=${{ github.event_name == 'schedule' }}
-          type=ref,event=branch,enabled=${{ github.event_name == 'push' }}
+          type=schedule,pattern=nightly-{{date 'YYYYMMDD' tz='Asia/Shanghai'}},enabled=${{ github.event_name == 'schedule' }}
+          type=ref,event=branch,enabled=${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
           type=ref,event=pr,enabled=${{ github.event_name == 'pull_request' }}
           type=semver,pattern={{major}}
           type=semver,pattern={{major}}.{{minor}}
           type=semver,pattern={{ version }}
-          type=sha,enabled=${{ github.event_name == 'push' }}
+          type=sha,enabled=${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
         flavor: |
           latest=false
     - name: Set up QEMU
