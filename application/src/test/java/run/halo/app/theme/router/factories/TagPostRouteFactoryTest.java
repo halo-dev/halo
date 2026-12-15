@@ -21,7 +21,7 @@ import run.halo.app.extension.GroupVersionKind;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.Metadata;
 import run.halo.app.extension.PageRequest;
-import run.halo.app.extension.ReactivePresentationExtensionClient;
+import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.extension.Ref;
 import run.halo.app.theme.finders.PostFinder;
 import run.halo.app.theme.finders.TagFinder;
@@ -38,7 +38,7 @@ import run.halo.app.theme.router.ModelConst;
 @ExtendWith(MockitoExtension.class)
 class TagPostRouteFactoryTest extends RouteFactoryTestSuite {
     @Mock
-    private ReactivePresentationExtensionClient client;
+    private ReactiveExtensionClient client;
 
     @Mock
     private TagFinder tagFinder;

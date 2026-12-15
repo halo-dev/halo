@@ -68,8 +68,6 @@ const { t } = useI18n();
 const props = withDefaults(
   defineProps<{
     title?: string;
-    compact?: boolean;
-    bodyOnly?: boolean;
     raw?: string;
     content?: string;
     cover?: string;
@@ -82,8 +80,6 @@ const props = withDefaults(
   }>(),
   {
     title: "",
-    compact: false,
-    bodyOnly: false,
     raw: "",
     content: "",
     cover: undefined,
@@ -147,17 +143,6 @@ function syncHeadingNodes(doc: Editor["state"]["doc"]) {
 const editor = shallowRef<VueEditor>();
 const editorTitleRef = ref();
 
-// debounce OnUpdate
-const debounceOnUpdate = useDebounceFn(() => {
-  if (!editor.value || editor.value.isDestroyed) {
-    return;
-  }
-  const html = editor.value.getHTML();
-  emit("update:raw", html);
-  emit("update:content", html);
-  emit("update", html);
-}, 250);
-
 const { pluginModules } = usePluginModuleStore();
 
 const showSidebar = useLocalStorage("halo:editor:show-sidebar", true);
@@ -213,9 +198,6 @@ const customExtensions = [
     addOptions() {
       return {
         getToolbarItems({ editor }: { editor: Editor }) {
-          if (props.compact) {
-            return [];
-          }
           return {
             priority: 1000,
             component: markRaw(ToolbarItem),
@@ -277,6 +259,14 @@ onMounted(async () => {
     extensionsFromPlugins.push(...extensions);
   }
 
+  // debounce OnUpdate
+  const debounceOnUpdate = useDebounceFn(() => {
+    const html = editor.value?.getHTML() + "";
+    emit("update:raw", html);
+    emit("update:content", html);
+    emit("update", html);
+  }, 250);
+
   editor.value = new VueEditor({
     content: props.raw,
     extensions: [
@@ -314,10 +304,7 @@ onMounted(async () => {
     onCreate() {
       isInitialized.value = true;
       nextTick(() => {
-        if (props.bodyOnly || !editor.value || editor.value.isDestroyed) {
-          return;
-        }
-        if (editor.value.isEmpty && !props.title && editorTitleRef.value) {
+        if (editor.value?.isEmpty && !props.title) {
           editorTitleRef.value.focus();
         } else {
           editor.value?.commands.focus();
@@ -328,7 +315,6 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
-  debounceOnUpdate.cancel();
   editor.value?.destroy();
 });
 
@@ -340,13 +326,8 @@ const handleSelectHeadingNode = (node: HeadingNode) => {
 watch(
   () => props.raw,
   () => {
-    if (!editor.value || editor.value.isDestroyed) {
-      return;
-    }
-    if (props.raw !== editor.value.getHTML()) {
-      editor.value.commands.setContent(props.raw, {
-        emitUpdate: !props.bodyOnly,
-      });
+    if (props.raw !== editor.value?.getHTML()) {
+      editor.value?.commands.setContent(props.raw);
     }
   },
   {
@@ -425,20 +406,6 @@ onCoverInputChange((files) => {
 });
 
 const expandedCover = ref(false);
-
-// Parent save actions can synchronously collect edits pending in the debounce window.
-defineExpose({
-  flush: () => {
-    if (!editor.value || editor.value.isDestroyed) {
-      return;
-    }
-    debounceOnUpdate.cancel();
-    const html = editor.value.getHTML();
-    emit("update:raw", html);
-    emit("update:content", html);
-    emit("update", html);
-  },
-});
 </script>
 
 <template>
@@ -459,7 +426,7 @@ defineExpose({
       @close="coverSelectorModalVisible = false"
     />
     <RichTextEditor v-if="editor" :editor="editor" :locale="currentLocale">
-      <template v-if="!bodyOnly" #content>
+      <template #content>
         <div class="group">
           <div
             v-if="cover || uploadProgress"
@@ -598,7 +565,7 @@ defineExpose({
           <slot name="content" />
         </div>
       </template>
-      <template v-if="showSidebar && !compact" #extra>
+      <template v-if="showSidebar" #extra>
         <VScrollArea class="bg-surface h-full border-l" content-class="p-2">
           <VTabs v-model:active-id="extraActiveId" variant="outline">
             <VTabItem

@@ -20,13 +20,13 @@ import run.halo.app.infra.utils.JacksonUtils;
  */
 @Builder
 public record SiteSettingVo(
-        @With String title,
+        String title,
 
         @With URL url,
 
         @With String version,
 
-        @With String subtitle,
+        String subtitle,
 
         String logo,
 
@@ -38,7 +38,7 @@ public record SiteSettingVo(
 
         PostSetting post,
 
-        @With SeoSetting seo,
+        SeoSetting seo,
 
         Routes routes,
 

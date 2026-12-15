@@ -369,7 +369,7 @@ public class LuceneSearchEngine implements SearchEngine, InitializingBean, Dispo
         public Document convert(HaloDocument haloDoc) {
             var doc = new Document();
             doc.add(new StringField("id", haloDoc.getId(), YES));
-            if (haloDoc.getLocale() != null) {
+            if (StringUtils.hasText(haloDoc.getLocale())) {
                 doc.add(new StringField(
                         LOCALE, Locale.forLanguageTag(haloDoc.getLocale()).toLanguageTag(), YES));
                 doc.add(new StringField("localized", "true", YES));

@@ -16,6 +16,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 import run.halo.app.extension.Ref;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 import run.halo.app.search.event.HaloDocumentAddRequestEvent;
@@ -124,8 +125,16 @@ public class HaloDocumentEventsListener {
                 .getExtensions(HaloDocumentsProvider.class)
                 .collectList()
                 .flatMapMany(providers -> Flux.fromIterable(resourceRefs)
-                        .concatMap(
-                                ref -> Flux.fromIterable(providers).concatMap(provider -> provider.fetchByRef(ref))));
+                        .concatMap(ref -> Flux.fromIterable(providers)
+                                .concatMap(provider -> Mono.defer(() -> provider.fetchByRef(ref))
+                                        .onErrorResume(error -> {
+                                            log.warn(
+                                                    "Failed to fetch search document for ref {} from provider {}",
+                                                    ref,
+                                                    provider.getType(),
+                                                    error);
+                                            return Mono.empty();
+                                        }))));
     }
 
     private Mono<Void> indexDocuments(Flux<HaloDocument> documents, SearchEngine searchEngine) {
@@ -133,7 +142,9 @@ public class HaloDocumentEventsListener {
                 .concatMap(document -> expand(document, searchEngine).collectList())
                 .buffer(this.bufferSize)
                 .map(batch -> batch.stream().flatMap(List::stream).toList())
-                .doOnNext(searchEngine::addOrUpdate)
+                .filter(batch -> !batch.isEmpty())
+                .concatMap(batch -> Mono.fromRunnable(() -> searchEngine.addOrUpdate(batch))
+                        .subscribeOn(Schedulers.boundedElastic()))
                 .then();
     }
 

@@ -127,6 +127,25 @@ class HaloDocumentEventsListenerLocalizationTest {
     }
 
     @Test
+    void refreshRequestIsolatesFailingDocumentProviders() {
+        enableEngine(true);
+        var source = document("source");
+        var ref = Ref.of("source", Post.GVK);
+        var failingProvider = mock(HaloDocumentsProvider.class);
+        when(failingProvider.getType()).thenReturn("broken.example.com");
+        when(failingProvider.fetchByRef(ref)).thenReturn(Mono.error(new IllegalStateException("Provider boom")));
+        var healthyProvider = mock(HaloDocumentsProvider.class);
+        when(healthyProvider.fetchByRef(ref)).thenReturn(Mono.just(source));
+        when(extensionGetter.getExtensions(HaloDocumentsProvider.class))
+                .thenReturn(Flux.just(failingProvider, healthyProvider));
+        variantProvider(original -> Flux.just(variant(original, "en")));
+
+        listener.onApplicationEvent(new HaloDocumentRefreshRequestEvent(this, List.of(ref), true));
+
+        assertThat(indexedDocuments()).extracting(HaloDocument::getId).containsExactly("source", "source:locale:en");
+    }
+
+    @Test
     void localizedOnlyRefreshShouldSkipLegacyEngine() {
         enableEngine(false);
         var ref = Ref.of("source", Post.GVK);

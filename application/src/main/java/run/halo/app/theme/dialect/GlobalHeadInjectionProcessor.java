@@ -81,9 +81,13 @@ public class GlobalHeadInjectionProcessor extends AbstractElementModelProcessor 
                         processor.process(SecureTemplateContextWrapper.wrap(context), modelToInsert, structureHandler))
                 .then();
         if (context instanceof IWebContext web) {
-            var locale = web.getExchange().getAttributeValue(LocalizationContext.EXCHANGE_ATTRIBUTE);
-            if (locale instanceof LocalizationContext localization) {
-                processing = processing.contextWrite(current -> current.put(LocalizationContext.class, localization));
+            var exchange = web.getExchange();
+            if (exchange != null) {
+                var locale = exchange.getAttributeValue(LocalizationContext.EXCHANGE_ATTRIBUTE);
+                if (locale instanceof LocalizationContext localization) {
+                    processing =
+                            processing.contextWrite(current -> current.put(LocalizationContext.class, localization));
+                }
             }
         }
         processing.block(BLOCKING_TIMEOUT);

@@ -43,35 +43,42 @@ public class DefaultResourcePresentationService implements ResourcePresentationS
 
     @Override
     public <T extends Extension> Mono<List<T>> presentAll(List<T> sources) {
-        if (sources.isEmpty()) {
-            return Mono.just(sources);
+        if (sources == null || sources.isEmpty()) {
+            return Mono.justOrEmpty(sources);
         }
         return publicContext()
-                .flatMap(context -> Flux.fromIterable(sources)
-                        .buffer(BATCH_SIZE)
+                .flatMap(context -> Flux.fromIterable(partition(sources))
                         .concatMap(batch -> presentExtensionBatch(batch, context))
-                        .flatMapIterable(items -> items)
-                        .collectList())
+                        .collect(ArrayList<T>::new, ArrayList::addAll)
+                        .map(list -> (List<T>) list))
                 .defaultIfEmpty(sources);
     }
 
     @Override
     public <T extends Extension> Flux<T> presentAll(Flux<T> sources) {
-        return sources.buffer(BATCH_SIZE).concatMap(this::presentAll).flatMapIterable(items -> items);
+        if (sources == null) {
+            return Flux.empty();
+        }
+        return Flux.deferContextual(view -> {
+            var context = view.<LocalizationContext>getOrEmpty(LocalizationContext.class);
+            if (context.isEmpty() || !isPublicEnabled(context.get())) {
+                return sources;
+            }
+            return sources.buffer(BATCH_SIZE).concatMap(this::presentAll).flatMapIterable(items -> items);
+        });
     }
 
     @Override
     public <T> Mono<List<T>> presentObjects(List<T> sources, Function<T, Ref> refExtractor) {
         Objects.requireNonNull(refExtractor, "Reference extractor is required");
-        if (sources.isEmpty()) {
-            return Mono.just(sources);
+        if (sources == null || sources.isEmpty()) {
+            return Mono.justOrEmpty(sources);
         }
         return publicContext()
-                .flatMap(context -> Flux.fromIterable(sources)
-                        .buffer(BATCH_SIZE)
+                .flatMap(context -> Flux.fromIterable(partition(sources))
                         .concatMap(batch -> presentObjectBatch(batch, refExtractor, context))
-                        .flatMapIterable(items -> items)
-                        .collectList())
+                        .collect(ArrayList<T>::new, ArrayList::addAll)
+                        .map(list -> (List<T>) list))
                 .defaultIfEmpty(sources);
     }
 
@@ -118,7 +125,7 @@ public class DefaultResourcePresentationService implements ResourcePresentationS
         return enabledProvider()
                 .flatMap(provider -> Mono.defer(() -> provider.localizeExtensions(batch, context))
                         .contextWrite(reactor -> reactor.delete(LocalizationContext.class)))
-                .filter(result -> validBatchSize(result, batch.size()))
+                .filter(result -> validBatchSize(result, batch))
                 .timeout(PROJECTION_TIMEOUT)
                 .defaultIfEmpty(batch)
                 .onErrorResume(error -> {
@@ -166,7 +173,7 @@ public class DefaultResourcePresentationService implements ResourcePresentationS
         return enabledProvider()
                 .flatMap(provider -> Mono.defer(() -> provider.localizeObjects(batch, refExtractor, context))
                         .contextWrite(reactor -> reactor.delete(LocalizationContext.class)))
-                .filter(result -> validBatchSize(result, batch.size()))
+                .filter(result -> validBatchSize(result, batch))
                 .timeout(PROJECTION_TIMEOUT)
                 .defaultIfEmpty(batch)
                 .onErrorResume(error -> {
@@ -193,6 +200,9 @@ public class DefaultResourcePresentationService implements ResourcePresentationS
     }
 
     private ConfigMap settingsData(ConfigMap source, ConfigMap projected) {
+        if (projected == null || (projected.getData() == null && source.getData() != null)) {
+            return source;
+        }
         if (Objects.equals(source.getData(), projected.getData())) {
             return source;
         }
@@ -205,13 +215,21 @@ public class DefaultResourcePresentationService implements ResourcePresentationS
         return mapper.convertValue(source, ConfigMap.class);
     }
 
-    private static boolean validBatchSize(List<?> result, int expected) {
-        if (result == null || result.size() != expected) {
+    private static <T> List<List<T>> partition(List<T> sources) {
+        var batches = new ArrayList<List<T>>((sources.size() + BATCH_SIZE - 1) / BATCH_SIZE);
+        for (int start = 0; start < sources.size(); start += BATCH_SIZE) {
+            batches.add(sources.subList(start, Math.min(start + BATCH_SIZE, sources.size())));
+        }
+        return batches;
+    }
+
+    private static boolean validBatchSize(List<?> result, List<?> batch) {
+        if (result == null || result.size() != batch.size()) {
             log.warn("Localization provider returned unexpected batch size; retaining source batch");
             return false;
         }
-        for (var item : result) {
-            if (item == null) {
+        for (int index = 0; index < result.size(); index++) {
+            if (result.get(index) == null && batch.get(index) != null) {
                 log.warn("Localization provider returned a null item; retaining source batch");
                 return false;
             }
@@ -219,10 +237,14 @@ public class DefaultResourcePresentationService implements ResourcePresentationS
         return true;
     }
 
+    private static boolean isPublicEnabled(LocalizationContext context) {
+        if (!context.enabled()) {
+            return false;
+        }
+        return context.scope() == LocalizationScope.PUBLIC_PAGE || context.scope() == LocalizationScope.PUBLIC_API;
+    }
+
     private static Mono<LocalizationContext> publicContext() {
-        return LocalizationContext.current()
-                .filter(LocalizationContext::enabled)
-                .filter(context -> context.scope() == LocalizationScope.PUBLIC_PAGE
-                        || context.scope() == LocalizationScope.PUBLIC_API);
+        return LocalizationContext.current().filter(DefaultResourcePresentationService::isPublicEnabled);
     }
 }

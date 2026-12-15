@@ -23,7 +23,7 @@ import run.halo.app.extension.GroupVersionKind;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.PageRequestImpl;
-import run.halo.app.extension.ReactivePresentationExtensionClient;
+import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.extension.Ref;
 import run.halo.app.extension.router.selector.FieldSelector;
 import run.halo.app.infra.SystemConfigFetcher;
@@ -51,7 +51,7 @@ import run.halo.app.theme.router.UrlContextListResult;
 @AllArgsConstructor
 public class TagPostRouteFactory implements RouteFactory {
 
-    private final ReactivePresentationExtensionClient client;
+    private final ReactiveExtensionClient client;
     private final SystemConfigFetcher environmentFetcher;
     private final TagFinder tagFinder;
     private final PostFinder postFinder;

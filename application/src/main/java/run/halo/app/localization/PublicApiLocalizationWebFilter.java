@@ -54,8 +54,11 @@ public class PublicApiLocalizationWebFilter implements WebFilter {
             return resolve(languageTag)
                     .map(Optional::of)
                     .defaultIfEmpty(Optional.empty())
-                    .flatMap(context -> context.map(value -> chain.filter(exchange)
-                                    .contextWrite(current -> current.put(LocalizationContext.class, value)))
+                    .flatMap(context -> context.map(value -> {
+                                exchange.getAttributes().put(LocalizationContext.EXCHANGE_ATTRIBUTE, value);
+                                return chain.filter(exchange)
+                                        .contextWrite(current -> current.put(LocalizationContext.class, value));
+                            })
                             .orElseGet(() -> chain.filter(exchange)));
         });
     }
@@ -65,6 +68,9 @@ public class PublicApiLocalizationWebFilter implements WebFilter {
         try {
             requested = new Locale.Builder().setLanguageTag(languageTag.trim()).build();
         } catch (IllformedLocaleException ignored) {
+            return Mono.empty();
+        }
+        if (requested.getLanguage().isEmpty()) {
             return Mono.empty();
         }
         return extensionGetter

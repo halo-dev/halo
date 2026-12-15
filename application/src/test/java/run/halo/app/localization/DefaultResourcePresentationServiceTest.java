@@ -268,6 +268,40 @@ class DefaultResourcePresentationServiceTest {
         verifyNoInteractions(provider);
     }
 
+    @Test
+    void retainsSourceSettingsWhenProviderReturnsNullData() {
+        var config = configMap("theme-settings", "欢迎");
+        var emptyConfig = new ConfigMap();
+        emptyConfig.setMetadata(new Metadata());
+        emptyConfig.getMetadata().setName("theme-settings");
+        when(provider.localizeSettings(any(), any())).thenReturn(Mono.just(emptyConfig));
+
+        var result = service.presentSettings(config)
+                .contextWrite(view -> view.put(LocalizationContext.class, english))
+                .block();
+
+        assertThat(result).isSameAs(config);
+        assertThat(result.getData()).containsEntry("notice", "欢迎");
+    }
+
+    @Test
+    void handlesNullListsAndNullElementsSafely() {
+        StepVerifier.create(service.presentAll((List<Post>) null)
+                        .contextWrite(view -> view.put(LocalizationContext.class, english)))
+                .verifyComplete();
+        StepVerifier.create(service.presentObjects(null, productRef)
+                        .contextWrite(view -> view.put(LocalizationContext.class, english)))
+                .verifyComplete();
+
+        var withNull = new ArrayList<Product>();
+        withNull.add(source);
+        withNull.add(null);
+        var result = service.presentObjects(withNull, productRef)
+                .contextWrite(view -> view.put(LocalizationContext.class, english))
+                .block();
+        assertThat(result).containsExactly(source, null);
+    }
+
     private Mono<ListResult<Product>> list(List<Product> sources, PageRequest page) {
         return service.presentObjects(sources, productRef)
                 .map(items -> new ListResult<>(page.getPageNumber(), page.getPageSize(), 999, items));

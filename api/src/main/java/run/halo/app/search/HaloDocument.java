@@ -1,5 +1,7 @@
 package run.halo.app.search;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PastOrPresent;
 import java.time.Instant;
@@ -27,6 +29,9 @@ public final class HaloDocument {
      *
      * @since 2.28.0
      */
+    @Schema(
+            description =
+                    "BCP 47 content language tag of a localized search variant, or null for an original document.")
     private String locale;
 
     /**
@@ -39,6 +44,9 @@ public final class HaloDocument {
      *
      * @since 2.28.0
      */
+    @Schema(
+            description =
+                    "Index ID of the original document for a localized variant, or null for an original document.")
     private String sourceId;
 
     /**
@@ -60,6 +68,8 @@ public final class HaloDocument {
      * @since 2.28.0
      */
     @Nullable
+    @JsonIgnore
+    @Schema(hidden = true)
     private Ref resourceRef;
 
     /** Custom metadata. Make sure the map is serializable. */

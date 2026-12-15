@@ -97,7 +97,7 @@ public class DefaultReactivePresentationExtensionClient implements ReactivePrese
     private <E extends Extension> Flux<E> present(Flux<E> sources) {
         return Flux.deferContextual(view -> {
             var context = view.<LocalizationContext>getOrEmpty(LocalizationContext.class);
-            if (context.isEmpty()) {
+            if (context.isEmpty() || !context.get().enabled()) {
                 return sources;
             }
             var scope = context.get().scope();

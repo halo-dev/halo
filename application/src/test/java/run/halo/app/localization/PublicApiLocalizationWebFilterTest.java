@@ -141,6 +141,13 @@ class PublicApiLocalizationWebFilterTest {
                 .isOk()
                 .expectBody(String.class)
                 .isEqualTo("source");
+        client.get()
+                .uri("/apis/api.content.halo.run/v1alpha1/singlepages?language=und")
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody(String.class)
+                .isEqualTo("source");
         verifyNoInteractions(extensions);
     }
 
@@ -198,6 +205,8 @@ class PublicApiLocalizationWebFilterTest {
                 .verifyComplete();
 
         assertThat(resolved).isTrue();
+        assertThat((Object) exchange.getAttribute(LocalizationContext.EXCHANGE_ATTRIBUTE))
+                .isEqualTo(context);
     }
 
     private static Mono<ServerResponse> respond(ServerRequest request) {

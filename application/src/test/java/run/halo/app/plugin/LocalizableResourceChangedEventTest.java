@@ -45,6 +45,16 @@ class LocalizableResourceChangedEventTest {
         }
     }
 
+    @Test
+    void copiesSubjectRefDefensively() {
+        var ref = Ref.of("42", new GroupVersionKind("ecommerce.halo.run", "v1alpha1", "Product"));
+        var event = new LocalizableResourceChangedEvent(ref, LocalizableResourceChangedEvent.Change.UPDATED);
+
+        ref.setName("mutated");
+
+        assertThat(event.subject().getName()).isEqualTo("42");
+    }
+
     private static PluginWrapper wrapper(PluginApplicationContext context) {
         var wrapper = mock(PluginWrapper.class);
         var plugin = mock(Plugin.class, withSettings().extraInterfaces(SpringPlugin.class));

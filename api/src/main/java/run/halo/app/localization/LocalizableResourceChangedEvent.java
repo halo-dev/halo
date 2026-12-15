@@ -42,8 +42,17 @@ public final class LocalizableResourceChangedEvent extends ApplicationEvent {
         if (subject.getName() == null || subject.getName().isBlank()) {
             throw new IllegalArgumentException("Subject name is required");
         }
-        this.subject = subject;
+        this.subject = copyRef(subject);
         this.change = Objects.requireNonNull(change, "Change type is required");
+    }
+
+    private static Ref copyRef(Ref source) {
+        var copy = new Ref();
+        copy.setGroup(source.getGroup());
+        copy.setVersion(source.getVersion());
+        copy.setKind(source.getKind());
+        copy.setName(source.getName());
+        return copy;
     }
 
     /**
