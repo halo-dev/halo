@@ -134,7 +134,7 @@ export function useMenus(selectedMenu: Ref<Menu | undefined>) {
           const newMenu = cloneDeep(menu);
           newMenu.metadata.name = "";
           newMenu.metadata.generateName = "menu-";
-          newMenu.spec.menuItems = [];
+          delete newMenu.spec.menuItems;
 
           const { data: createdMenu } = await coreApiClient.menu.createMenu({
             menu: newMenu,
@@ -149,7 +149,7 @@ export function useMenus(selectedMenu: Ref<Menu | undefined>) {
               newItem.metadata.generateName = "menu-item-";
               newItem.spec.menuName = createdMenu.metadata.name;
               newItem.spec.parent = undefined;
-              newItem.spec.children = undefined;
+              delete newItem.spec.children;
               return coreApiClient.menuItem
                 .createMenuItem({ menuItem: newItem })
                 .then((res) => {
