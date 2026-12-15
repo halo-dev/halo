@@ -51,6 +51,38 @@ class UIThemeServiceTest {
     }
 
     @Test
+    void usesLightAppearanceWhenConfigIsMissing() {
+        var defaultTheme = theme("default", "Default", true, true);
+        when(systemConfigFetcher.fetch("uiTheme", SystemSetting.UIThemeSettings.class))
+                .thenReturn(Mono.empty());
+        when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
+                .thenReturn(Flux.just(defaultTheme));
+
+        var bootstrap = service.getBootstrap("console", null).block();
+
+        assertThat(bootstrap).isNotNull();
+        assertThat(bootstrap.appearance()).isEqualTo("light");
+        assertThat(bootstrap.config().getConsole().getAppearance()).isEqualTo("light");
+        assertThat(bootstrap.config().getUc().getAppearance()).isEqualTo("light");
+    }
+
+    @Test
+    void usesLightAppearanceWhenConfigAppearanceIsBlank() {
+        var config = settings(
+                surface(" ", "default", "default", true, true), surface(null, "default", "default", true, true));
+        var defaultTheme = theme("default", "Default", true, true);
+        when(systemConfigFetcher.fetch("uiTheme", SystemSetting.UIThemeSettings.class))
+                .thenReturn(Mono.just(config));
+        when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
+                .thenReturn(Flux.just(defaultTheme));
+
+        var bootstrap = service.getBootstrap("console", null).block();
+
+        assertThat(bootstrap).isNotNull();
+        assertThat(bootstrap.appearance()).isEqualTo("light");
+    }
+
+    @Test
     void resolvesAnonymousUserWithConfiguredLightAndDarkThemes() {
         var config = settings(
                 surface("auto", "default", "catppuccin", true, true),

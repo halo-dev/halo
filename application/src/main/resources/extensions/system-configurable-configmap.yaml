@@ -28,14 +28,14 @@ data:
   uiTheme: |
     {
       "console": {
-        "appearance": "auto",
+        "appearance": "light",
         "lightTheme": "default",
         "darkTheme": "default",
         "allowUserAppearance": true,
         "allowUserTheme": true
       },
       "uc": {
-        "appearance": "auto",
+        "appearance": "light",
         "lightTheme": "default",
         "darkTheme": "default",
         "allowUserAppearance": true,

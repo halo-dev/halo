@@ -59,7 +59,7 @@ const { data: entries, isLoading: themesLoading } = useUIThemes();
 const idPrefix = `setting-ui-theme-${useId()}`;
 
 const defaultSurface: SurfaceDraft = {
-  appearance: "auto",
+  appearance: "light",
   lightTheme: "default",
   darkTheme: "default",
   allowUserAppearance: true,
