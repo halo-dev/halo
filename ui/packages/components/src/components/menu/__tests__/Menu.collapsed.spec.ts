@@ -216,4 +216,44 @@ describe("collapsed menu", () => {
 
     wrapper.unmount();
   });
+
+  it("opens and closes the collapsed flyout with ArrowRight and ArrowLeft keys", async () => {
+    const wrapper = mountCollapsedMenu(
+      () =>
+        h(VMenu, { collapsed: true }, () =>
+          h(
+            VMenuItem,
+            {
+              id: "/content",
+              title: "Content",
+            },
+            () =>
+              h(VMenuItem, {
+                id: "/content/posts",
+                title: "Posts",
+              })
+          )
+        ),
+      { attachTo: document.body }
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+    const trigger = parent.get(".menu-item");
+
+    await trigger.trigger("keydown", { key: "ArrowRight" });
+    await settle();
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+    expect(
+      document.body.querySelector(".menu-collapsed-popover")
+    ).not.toBeNull();
+
+    await trigger.trigger("keydown", { key: "ArrowLeft" });
+    await settle();
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+    expect(document.body.querySelector(".menu-collapsed-popover")).toBeNull();
+
+    wrapper.unmount();
+  });
 });

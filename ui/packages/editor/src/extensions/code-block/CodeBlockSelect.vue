@@ -205,8 +205,7 @@ const handleScrollIntoView = () => {
         <button
           class="select-input box-border grid size-full cursor-pointer items-center rounded-md px-3 text-left text-sm"
           :class="{
-            'bg-surface': isFocus,
-            'border-[1px]': isFocus,
+            'bg-surface border-ring ring-ring/30 border-[1px] ring-2': isFocus,
           }"
           aria-hidden="true"
           tabindex="-1"

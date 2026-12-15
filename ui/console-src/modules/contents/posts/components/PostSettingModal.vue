@@ -127,7 +127,15 @@ const syncAnnotations = async () => {
   return true;
 };
 
+const normalizePriority = () => {
+  if (formState.value.spec.priority == null) {
+    formState.value.spec.priority = 0;
+  }
+};
+
 const handleSave = async () => {
+  normalizePriority();
+
   if (!(await syncAnnotations())) {
     return;
   }
@@ -161,6 +169,8 @@ const handleSave = async () => {
 };
 
 const handlePublish = async () => {
+  normalizePriority();
+
   if (!(await syncAnnotations())) {
     return;
   }
@@ -476,7 +486,7 @@ const showCancelPublishButton = computed(() => {
               name="priority"
               type="number"
               number="integer"
-              validation="required"
+              @blur="normalizePriority"
             ></FormKit>
             <FormKit
               v-model="formState.spec.visible"

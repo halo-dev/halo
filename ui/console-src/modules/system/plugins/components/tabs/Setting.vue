@@ -26,6 +26,7 @@ const group = computed(() => {
   }
   return tab || injectedActiveTab.value || "basic";
 });
+const formId = computed(() => `plugin-setting-form-${group.value}`);
 const plugin = inject<Ref<Plugin | undefined>>("plugin");
 const setting = inject<Ref<Setting | undefined>>("setting", ref());
 const saving = ref(false);
@@ -49,7 +50,7 @@ const currentConfigMapGroupData = computed(() => {
   return configMapData.value?.[group.value];
 });
 
-const { markSaved } = useUnsavedChangesGuard(group);
+const { markSaved } = useUnsavedChangesGuard(formId);
 
 const formSchema = computed(() => {
   if (!setting.value) {
@@ -94,7 +95,7 @@ const handleSaveConfigMap = async (data: object) => {
     <div>
       <FormKit
         v-if="group && formSchema && currentConfigMapGroupData"
-        :id="group"
+        :id="formId"
         :key="group"
         :value="currentConfigMapGroupData"
         :name="group"
@@ -117,7 +118,7 @@ const handleSaveConfigMap = async (data: object) => {
       <VButton
         :loading="saving"
         color="primary"
-        @click="$formkit.submit(group || '')"
+        @click="$formkit.submit(formId)"
       >
         {{ $t("core.common.buttons.save") }}
       </VButton>

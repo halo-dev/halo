@@ -31,7 +31,6 @@ const modal = ref<InstanceType<typeof VModal> | null>(null);
 const formState = ref<Menu>({
   spec: {
     displayName: "",
-    menuItems: [],
   },
   apiVersion: "v1alpha1",
   kind: "Menu",

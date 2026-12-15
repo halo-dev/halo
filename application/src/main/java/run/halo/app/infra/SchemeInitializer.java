@@ -191,6 +191,12 @@ class SchemeInitializer implements SmartLifecycle {
                             .map(PostSpec::getPriority)
                             .orElse(0))
                     .nullable(false));
+            indexSpecs.add(IndexSpecs.<Post, Integer>single("spec.pinnedPriority", Integer.class)
+                    .indexFunc(post -> Optional.ofNullable(post.getSpec())
+                            .filter(spec -> Boolean.TRUE.equals(spec.getPinned()))
+                            .map(PostSpec::getPriority)
+                            .orElse(0))
+                    .nullable(false));
             indexSpecs.add(IndexSpecs.<Post, VisibleEnum>single("spec.visible", VisibleEnum.class)
                     .indexFunc(post -> Optional.ofNullable(post.getSpec())
                             .map(PostSpec::getVisible)
@@ -462,6 +468,12 @@ class SchemeInitializer implements SmartLifecycle {
 
             is.add(IndexSpecs.<SinglePage, Integer>single("spec.priority", Integer.class)
                     .indexFunc(page -> Optional.ofNullable(page.getSpec())
+                            .map(SinglePageSpec::getPriority)
+                            .orElse(0))
+                    .nullable(false));
+            is.add(IndexSpecs.<SinglePage, Integer>single("spec.pinnedPriority", Integer.class)
+                    .indexFunc(page -> Optional.ofNullable(page.getSpec())
+                            .filter(spec -> Boolean.TRUE.equals(spec.getPinned()))
                             .map(SinglePageSpec::getPriority)
                             .orElse(0))
                     .nullable(false));

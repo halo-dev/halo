@@ -1,5 +1,7 @@
 import { mount } from "@vue/test-utils";
+import { ComboboxRoot } from "reka-ui";
 import { describe, expect, it } from "vite-plus/test";
+import { h } from "vue";
 import SelectOptionItem from "../SelectOptionItem.vue";
 import SelectSelector from "../SelectSelector.vue";
 
@@ -61,18 +63,22 @@ describe("select option rendering", () => {
   });
 
   it("keeps selected display label-only", () => {
-    const wrapper = mount(SelectSelector, {
-      props: {
-        isDropdownVisible: false,
-        searchable: false,
-        selectedOptions: [
-          {
-            description: "Manage installed plugins",
-            icon: "/plugins/plugin-a/assets/icon.svg",
-            label: "Plugin A",
-            value: "plugin-a",
-          },
-        ],
+    const selectedOptions = [
+      {
+        description: "Manage installed plugins",
+        icon: "/plugins/plugin-a/assets/icon.svg",
+        label: "Plugin A",
+        value: "plugin-a",
+      },
+    ];
+    const wrapper = mount(ComboboxRoot, {
+      slots: {
+        default: () =>
+          h(SelectSelector, {
+            isDropdownVisible: false,
+            searchable: false,
+            selectedOptions,
+          }),
       },
     });
 

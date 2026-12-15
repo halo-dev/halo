@@ -2,7 +2,7 @@
 import type { FormKitSchemaDefinition } from "@formkit/core";
 import { VButton, VLoading, VModal, VSpace } from "@halo-dev/components";
 import type { DashboardWidgetDefinition } from "@halo-dev/ui-shared";
-import { onMounted, ref, toRaw, useTemplateRef } from "vue";
+import { computed, onMounted, ref, toRaw, useTemplateRef } from "vue";
 
 const props = defineProps<{
   widgetDefinition: DashboardWidgetDefinition;
@@ -38,6 +38,9 @@ const initialConfig =
   props.config || props.widgetDefinition.defaultConfig || {};
 
 const modal = useTemplateRef<InstanceType<typeof VModal> | null>("modal");
+const formId = computed(
+  () => `widget-setting-form-${props.widgetDefinition.id}`
+);
 
 function onSubmit(config: Record<string, unknown>) {
   emit("save", config);
@@ -54,7 +57,7 @@ function onSubmit(config: Record<string, unknown>) {
       <VLoading v-if="isLoading" />
       <FormKit
         v-if="formSchema"
-        :id="widgetDefinition.id"
+        :id="formId"
         :value="initialConfig"
         :name="widgetDefinition.id"
         :preserve="true"
@@ -69,7 +72,7 @@ function onSubmit(config: Record<string, unknown>) {
     </div>
     <template #footer>
       <VSpace>
-        <VButton color="primary" @click="$formkit.submit(widgetDefinition.id)">
+        <VButton color="primary" @click="$formkit.submit(formId)">
           {{ $t("core.common.buttons.save") }}
         </VButton>
         <VButton @click="modal?.close()">

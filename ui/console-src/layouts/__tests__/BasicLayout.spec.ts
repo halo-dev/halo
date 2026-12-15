@@ -83,8 +83,10 @@ it("keeps search available when the sidebar collapses to icons", async () => {
 
   expect(wrapper.find(".sidebar__search-text").exists()).toBe(true);
   expect(wrapper.findComponent(RoutesMenuStub).props("collapsed")).toBe(false);
+  expect(wrapper.get(".sidebar").attributes("id")).toBe("console-sidebar");
 
   const collapse = wrapper.get(".sidebar__collapse-button");
+  expect(collapse.attributes("aria-controls")).toBe("console-sidebar");
   (collapse.element as HTMLElement).focus();
   await collapse.trigger("click");
 

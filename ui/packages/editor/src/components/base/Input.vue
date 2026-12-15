@@ -57,7 +57,7 @@ watchEffect(() => {
       ref="inputRef"
       v-model.lazy.trim="modelValue"
       :type="type"
-      class="focus:!ring-ring bg-surface text-foreground ring-input placeholder:text-foreground-muted block size-full rounded-md px-[var(--ui-control-padding-x-lg)] text-[length:var(--ui-control-font-size-lg)] leading-[var(--ui-control-line-height-lg)] ring-1 transition-all focus:!ring-1"
+      class="focus:border-ring focus:ring-ring/30 bg-surface text-foreground border-input placeholder:text-foreground-muted block size-full rounded-md border border-solid px-[var(--ui-control-padding-x-lg)] text-[length:var(--ui-control-font-size-lg)] leading-[var(--ui-control-line-height-lg)] transition-all focus:ring-2"
       :placeholder="placeholder"
       @focus="emit('focus')"
     />

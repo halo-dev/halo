@@ -122,7 +122,7 @@ public class SinglePageConversionServiceImpl implements SinglePageConversionServ
                 .build();
 
         // rewrite sort
-        var rewroteSort = pageRequest.getSort().and(Sort.by(desc("spec.pinned"), asc("spec.priority")));
+        var rewroteSort = pageRequest.getSort().and(Sort.by(desc("spec.pinned"), asc("spec.pinnedPriority")));
 
         var rewrotePageRequest =
                 PageRequestImpl.of(pageRequest.getPageNumber(), pageRequest.getPageSize(), rewroteSort);

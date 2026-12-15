@@ -120,6 +120,9 @@ const modalTitle = computed(() => {
 const saving = ref(false);
 const settingTabs = ref<SettingTab[]>([] as SettingTab[]);
 const activeSettingTab = ref("");
+const settingFormId = computed(
+  () => `theme-preview-setting-form-${activeSettingTab.value}`
+);
 const settingsVisible = ref(false);
 
 const { data: setting } = useQuery<Setting>({
@@ -371,7 +374,7 @@ const iframeClasses = computed(() => {
               <div class="bg-surface p-3">
                 <FormKit
                   v-if="activeSettingTab && formSchema && configMapData"
-                  :id="activeSettingTab"
+                  :id="settingFormId"
                   :key="activeSettingTab"
                   :value="currentConfigMapGroupData || {}"
                   :name="activeSettingTab"
@@ -392,7 +395,7 @@ const iframeClasses = computed(() => {
                   <VButton
                     :loading="saving"
                     color="primary"
-                    @click="$formkit.submit(activeSettingTab)"
+                    @click="$formkit.submit(settingFormId)"
                   >
                     {{ $t("core.common.buttons.save") }}
                   </VButton>

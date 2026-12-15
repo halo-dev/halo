@@ -363,7 +363,6 @@ function menu(name: string, deleting = false): Menu {
   return {
     spec: {
       displayName: name,
-      menuItems: [],
     },
     apiVersion: "v1alpha1",
     kind: "Menu",
@@ -385,7 +384,6 @@ function menuItem(
       displayName: name,
       href: "#",
       menuName: "primary",
-      children: [],
       priority: 0,
       ...spec,
     },
