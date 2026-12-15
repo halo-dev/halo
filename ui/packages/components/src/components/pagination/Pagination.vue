@@ -266,7 +266,7 @@ watch([() => props.page, totalPages], clampPage);
   }
 
   .pagination__btn {
-    @apply rounded-base focus-visible:ring-ring border-input bg-surface text-foreground-muted hover:enabled:bg-surface-hover disabled:bg-surface-subtle disabled:text-foreground-subtle disabled:opacity-disabled relative inline-flex cursor-pointer items-center border py-0 font-medium outline-hidden focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-inset disabled:cursor-not-allowed;
+    @apply rounded-base focus-visible:border-ring focus-visible:ring-ring/30 border-input bg-surface text-foreground-muted hover:enabled:bg-surface-hover disabled:bg-surface-subtle disabled:text-foreground-subtle disabled:opacity-disabled relative inline-flex cursor-pointer items-center border py-0 font-medium outline-hidden focus-visible:z-10 focus-visible:ring-2 disabled:cursor-not-allowed;
 
     height: var(--ui-control-height-md);
     padding-inline: var(--ui-control-padding-x-md);
@@ -287,7 +287,7 @@ watch([() => props.page, totalPages], clampPage);
   }
 
   .pagination__select {
-    @apply rounded-base focus:border-ring focus-visible:ring-ring border-input bg-surface text-foreground disabled:bg-surface-subtle disabled:text-foreground-subtle disabled:opacity-disabled cursor-pointer border border-solid py-0 pr-10 outline-hidden focus-visible:ring-1 focus-visible:ring-inset disabled:cursor-not-allowed;
+    @apply rounded-base focus:border-ring focus:ring-ring/30 border-input bg-surface text-foreground disabled:bg-surface-subtle disabled:text-foreground-subtle disabled:opacity-disabled cursor-pointer border border-solid py-0 pr-10 outline-hidden focus:ring-2 disabled:cursor-not-allowed;
 
     height: var(--ui-control-height-md);
     padding-inline-start: var(--ui-control-padding-x-md);
