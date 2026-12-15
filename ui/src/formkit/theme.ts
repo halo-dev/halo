@@ -182,7 +182,8 @@ const theme: Record<string, Record<string, string>> = {
     "post-tags": "flex w-full flex-wrap items-center",
     "post-tag-wrapper": "inline-flex items-center p-1",
     "post-tags-button": "inline-flex h-full cursor-pointer items-center px-1",
-    "dropdown-wrapper": "max-h-96 w-full overflow-auto bg-surface",
+    "dropdown-wrapper": "w-full bg-surface",
+    "dropdown-viewport": "max-h-96",
   },
   categorySelect: {
     ...textClassification,
@@ -192,7 +193,8 @@ const theme: Record<string, Record<string, string>> = {
     "post-categories": "flex w-full flex-wrap items-center",
     "post-categories-button":
       "inline-flex h-full cursor-pointer items-center px-1",
-    "dropdown-wrapper": "max-h-96 w-full overflow-auto bg-surface",
+    "dropdown-wrapper": "w-full bg-surface",
+    "dropdown-viewport": "max-h-96",
   },
   secret: {
     inner: "w-full sm:max-w-lg",
