@@ -15,6 +15,10 @@ const derivedCss = readFileSync(
   new URL("./derived/generated.css", import.meta.url),
   "utf8"
 );
+const tokensCss = readFileSync(
+  new URL("./tokens.css", import.meta.url),
+  "utf8"
+);
 const problems = [];
 
 const tailwind = new Map();
@@ -146,19 +150,41 @@ for (const [name, value] of tailwind) {
   }
 }
 
-const surfaceStates = Object.entries(surfaceStateAlphas).map(
-  ([name, percent]) => [`--ui-color-surface-${name}`, String(percent)]
-);
+const lightTokensBlock = blockAt(tokensCss, '[data-theme="light"]');
+const darkTokensBlock = blockAt(tokensCss, '[data-theme="dark"]');
 
-for (const [token, percent] of surfaceStates) {
+for (const [name, lightPercent] of Object.entries(surfaceStateAlphas.light)) {
+  const token = `--ui-color-surface-${name}`;
+  const alphaVar = `--ui-surface-${name}-alpha`;
+  const darkPercent = surfaceStateAlphas.dark[name];
   const declaration = new RegExp(
     `${token}\\s*:\\s*color-mix\\(\\s*in oklab,\\s*` +
-      `var\\(--ui-color-mix\\)\\s*${percent}%,\\s*transparent\\s*\\)`
+      `var\\(--ui-color-mix\\)\\s*var\\(${alphaVar},\\s*${lightPercent}%\\),\\s*transparent\\s*\\)`
   );
 
   if (!declaration.test(derivedCss)) {
     problems.push(
-      `${token} must be derived from --ui-color-mix at ${percent}% in derived/generated.css`
+      `${token} must be derived from --ui-color-mix with ${alphaVar} (fallback ${lightPercent}%) in derived/generated.css`
+    );
+  }
+
+  if (
+    !new RegExp(`${alphaVar}\\s*:\\s*${lightPercent}%\\s*;`).test(
+      lightTokensBlock
+    )
+  ) {
+    problems.push(
+      `${alphaVar} must be ${lightPercent}% in light block of tokens.css`
+    );
+  }
+
+  if (
+    !new RegExp(`${alphaVar}\\s*:\\s*${darkPercent}%\\s*;`).test(
+      darkTokensBlock
+    )
+  ) {
+    problems.push(
+      `${alphaVar} must be ${darkPercent}% in dark block of tokens.css`
     );
   }
 

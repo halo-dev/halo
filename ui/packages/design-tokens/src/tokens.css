@@ -137,12 +137,18 @@
   color-scheme: light;
   --ui-strong-lightness-min: 0;
   --ui-strong-lightness-max: 0.58;
+  --ui-surface-hover-alpha: 3%;
+  --ui-surface-selected-alpha: 5%;
+  --ui-surface-pressed-alpha: 7%;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
   --ui-strong-lightness-min: 0.76;
   --ui-strong-lightness-max: 1;
+  --ui-surface-hover-alpha: 4%;
+  --ui-surface-selected-alpha: 6%;
+  --ui-surface-pressed-alpha: 8%;
 }
 
 /*

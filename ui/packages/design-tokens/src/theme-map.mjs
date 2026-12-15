@@ -27,9 +27,16 @@ const stateColor = (name) => ({
 });
 
 export const surfaceStateAlphas = {
-  hover: 6,
-  selected: 8,
-  pressed: 10,
+  light: {
+    hover: 3,
+    selected: 5,
+    pressed: 7,
+  },
+  dark: {
+    hover: 4,
+    selected: 6,
+    pressed: 8,
+  },
 };
 
 export const colors = {
@@ -76,9 +83,9 @@ export const colors = {
 };
 
 export const derivedColors = [
-  ...Object.entries(surfaceStateAlphas).map(([name, percent]) => ({
+  ...Object.entries(surfaceStateAlphas.light).map(([name, fallback]) => ({
     token: `--ui-color-surface-${name}`,
-    value: mix("mix", percent, "transparent"),
+    value: `color-mix(in oklab, ${color("mix")} var(--ui-surface-${name}-alpha, ${fallback}%), transparent)`,
   })),
   ...stateColors.flatMap((name) =>
     Object.entries(state(name)).map(([suffix, value]) => ({
