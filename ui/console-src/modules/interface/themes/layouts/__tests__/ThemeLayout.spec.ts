@@ -67,6 +67,7 @@ vi.mock("@halo-dev/api-client", async (importOriginal) => ({
         fetchThemeSetting: vi.fn(),
         listThemes: vi.fn(),
         fetchThemeJsonConfig: vi.fn(),
+        updateThemeJsonConfig: vi.fn(),
       },
     },
   },
@@ -152,7 +153,11 @@ const SettingsPage = defineComponent({
   },
 });
 
-async function setup(url = "/theme", settingsPage = SettingsPage) {
+async function setup(
+  url = "/theme",
+  settingsPage = SettingsPage,
+  attachTo?: Element
+) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -179,6 +184,7 @@ async function setup(url = "/theme", settingsPage = SettingsPage) {
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
   const wrapper = mount(RouterView, {
+    attachTo,
     global: {
       plugins: [
         router,
@@ -492,7 +498,7 @@ it("preserves the real settings form when selected theme metadata changes", asyn
     "/theme/settings/style?theme=other",
     ThemeSetting
   );
-  const form = getNode("style")!;
+  const form = getNode("theme-setting-form-style")!;
   await form.input({ title: "unsaved draft" });
   await flushPromises();
   const refreshed = structuredClone(themes);
@@ -502,7 +508,7 @@ it("preserves the real settings form when selected theme metadata changes", asyn
   } as never);
   await queryClient.invalidateQueries({ queryKey: ["installed-themes"] });
   await flushPromises();
-  expect(getNode("style") === form).toBe(true);
+  expect(getNode("theme-setting-form-style") === form).toBe(true);
   expect(wrapper.get("input").element.value).toBe("unsaved draft");
   expect(consoleApiClient.theme.theme.fetchThemeSetting).toHaveBeenCalledOnce();
   expect(
@@ -586,4 +592,51 @@ it("waits for the default active theme and retries failures without showing a fa
     .trigger("click");
   await flushPromises();
   expect(wrapper.text()).toContain("active style");
+});
+
+it("namespaces setting form ids so layout ids cannot hijack submission", async () => {
+  vi.mocked(consoleApiClient.theme.theme.fetchThemeSetting).mockResolvedValue({
+    data: {
+      spec: {
+        forms: [
+          {
+            group: "sidebar",
+            formSchema: [{ $formkit: "text", name: "title" }],
+          },
+        ],
+      },
+    },
+  } as never);
+  vi.mocked(
+    consoleApiClient.theme.theme.fetchThemeJsonConfig
+  ).mockResolvedValue({ data: {} } as never);
+  vi.mocked(
+    consoleApiClient.theme.theme.updateThemeJsonConfig
+  ).mockResolvedValue({ data: {} } as never);
+
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  cleanups.push(() => container.remove());
+
+  const { wrapper } = await setup(
+    "/theme/settings/sidebar",
+    ThemeSetting,
+    container
+  );
+  await flushPromises();
+
+  expect(wrapper.get("form").attributes("id")).toBe(
+    "theme-setting-form-sidebar"
+  );
+
+  const save = wrapper
+    .findAll("button")
+    .find((button) => button.text().includes("core.common.buttons.save"));
+  expect(save).toBeTruthy();
+  await save?.trigger("click");
+  await flushPromises();
+
+  expect(
+    consoleApiClient.theme.theme.updateThemeJsonConfig
+  ).toHaveBeenCalledTimes(1);
 });

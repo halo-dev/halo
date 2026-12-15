@@ -254,7 +254,7 @@ function handleDelete() {
       </VEntityField>
       <StatusDotField
         v-if="props.post.post.spec.deleted"
-        :tooltip="$t('core.common.status.deleting')"
+        :label="$t('core.common.status.deleting')"
         state="warning"
         animate
       />

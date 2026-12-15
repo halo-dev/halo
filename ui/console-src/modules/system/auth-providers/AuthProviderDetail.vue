@@ -67,6 +67,9 @@ const settingName = computed(() => authProvider.value?.spec.settingRef?.name);
 const settingGroup = computed(
   () => authProvider.value?.spec.settingRef?.group as string
 );
+const settingFormId = computed(() =>
+  settingGroup.value ? `auth-provider-setting-form-${settingGroup.value}` : ""
+);
 const configMapName = computed(
   () => authProvider.value?.spec.configMapRef?.name
 );
@@ -270,7 +273,7 @@ const description = computed(() => {
           <div>
             <FormKit
               v-if="settingGroup && formSchema && configMapData"
-              :id="settingGroup"
+              :id="settingFormId"
               :model-value="configMapData"
               :name="settingGroup"
               :preserve="true"
@@ -288,7 +291,7 @@ const description = computed(() => {
               <VButton
                 :loading="isSubmitting"
                 color="primary"
-                @click="$formkit.submit(settingGroup || '')"
+                @click="$formkit.submit(settingFormId)"
               >
                 {{ $t("core.common.buttons.save") }}
               </VButton>

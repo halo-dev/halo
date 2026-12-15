@@ -18,6 +18,7 @@ const queryClient = useQueryClient();
 const route = useRoute();
 
 const group = computed(() => (route.params.group as string) || "");
+const formId = computed(() => `theme-setting-form-${group.value}`);
 
 const selectedTheme = inject<Ref<Theme | undefined>>("selectedTheme");
 const setting = inject<Ref<Setting | undefined>>("setting", ref());
@@ -45,7 +46,7 @@ const currentConfigMapGroupData = computed(() => {
   return configMapData.value?.[group.value];
 });
 
-const { markSaved } = useUnsavedChangesGuard(group);
+const { markSaved } = useUnsavedChangesGuard(formId);
 
 const formSchema = computed(() => {
   if (!setting.value) {
@@ -85,7 +86,7 @@ await suspense();
   <div class="p-4">
     <FormKit
       v-if="group && formSchema && configMapData"
-      :id="group"
+      :id="formId"
       :key="group"
       :value="currentConfigMapGroupData || {}"
       :name="group"
@@ -106,7 +107,7 @@ await suspense();
       <VButton
         :loading="saving"
         color="primary"
-        @click="$formkit.submit(group || '')"
+        @click="$formkit.submit(formId)"
       >
         {{ $t("core.common.buttons.save") }}
       </VButton>

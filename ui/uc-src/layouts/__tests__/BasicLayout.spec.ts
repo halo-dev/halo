@@ -132,9 +132,11 @@ it("toggles and persists the collapsed sidebar state", async () => {
   const layout = wrapper.get(".layout");
   expect(layout.classes()).not.toContain("layout--collapsed");
   expect(wrapper.findComponent(RoutesMenuStub).props("collapsed")).toBe(false);
+  expect(wrapper.get(".sidebar").attributes("id")).toBe("uc-sidebar");
 
   const collapse = wrapper.get(".sidebar__collapse-button");
   expect(collapse.attributes("aria-expanded")).toBe("true");
+  expect(collapse.attributes("aria-controls")).toBe("uc-sidebar");
 
   (collapse.element as HTMLElement).focus();
   await collapse.trigger("click");
