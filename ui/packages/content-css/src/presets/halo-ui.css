@@ -14,14 +14,18 @@
     --halo-content-text: var(--ui-color-foreground);
     --halo-content-heading: var(--ui-color-foreground);
     --halo-content-muted: var(--ui-color-foreground-muted);
-    --halo-content-link: color-mix(
-      in oklab,
-      var(--ui-color-primary) 52%,
-      var(--ui-color-foreground)
+    --halo-content-link: oklch(
+      from var(--ui-color-primary)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
     --halo-content-link-hover: color-mix(
       in oklab,
-      var(--ui-color-primary) 40%,
+      var(--halo-content-link) 84%,
       var(--ui-color-foreground)
     );
     --halo-content-border: var(--ui-color-border);

@@ -1,33 +1,42 @@
 const color = (name) => `var(--ui-color-${name})`;
 const mix = (name, percent, base) =>
   `color-mix(in oklab, ${color(name)} ${percent}%, ${base})`;
+const strongColor = (name) =>
+  `oklch(from ${color(name)} clamp(var(--ui-strong-lightness-min, 0), l, var(--ui-strong-lightness-max, 0.58)) c h)`;
 
-const stateColors = {
-  primary: 52,
-  neutral: 60,
-  danger: 60,
-  success: 60,
-  warning: 60,
-  info: 60,
-};
+const stateColors = [
+  "primary",
+  "neutral",
+  "danger",
+  "success",
+  "warning",
+  "info",
+];
 
-const state = (name, strongPercent) => ({
+const state = (name) => ({
   soft: mix(name, 12, "transparent"),
-  strong: mix(name, strongPercent, color("foreground")),
+  strong: strongColor(name),
   hover: mix(name, 90, color("mix")),
   active: mix(name, 82, color("mix")),
 });
 
-const stateColor = (name, strongPercent) => ({
+const stateColor = (name) => ({
   DEFAULT: color(name),
   foreground: color(`${name}-foreground`),
-  ...state(name, strongPercent),
+  ...state(name),
 });
 
 export const surfaceStateAlphas = {
-  hover: 6,
-  selected: 8,
-  pressed: 10,
+  light: {
+    hover: 3,
+    selected: 5,
+    pressed: 7,
+  },
+  dark: {
+    hover: 4,
+    selected: 6,
+    pressed: 8,
+  },
 };
 
 export const colors = {
@@ -65,26 +74,21 @@ export const colors = {
     DEFAULT: color("code-background"),
     foreground: color("code-foreground"),
   },
-  ...Object.fromEntries(
-    Object.entries(stateColors).map(([name, strongPercent]) => [
-      name,
-      stateColor(name, strongPercent),
-    ])
-  ),
+  ...Object.fromEntries(stateColors.map((name) => [name, stateColor(name)])),
   link: {
-    DEFAULT: mix("primary", 52, color("foreground")),
-    hover: mix("primary", 40, color("foreground")),
+    DEFAULT: strongColor("primary"),
+    hover: `color-mix(in oklab, ${strongColor("primary")} 84%, ${color("foreground")})`,
     soft: mix("primary", 12, "transparent"),
   },
 };
 
 export const derivedColors = [
-  ...Object.entries(surfaceStateAlphas).map(([name, percent]) => ({
+  ...Object.entries(surfaceStateAlphas.light).map(([name, fallback]) => ({
     token: `--ui-color-surface-${name}`,
-    value: mix("mix", percent, "transparent"),
+    value: `color-mix(in oklab, ${color("mix")} var(--ui-surface-${name}-alpha, ${fallback}%), transparent)`,
   })),
-  ...Object.entries(stateColors).flatMap(([name, strongPercent]) =>
-    Object.entries(state(name, strongPercent)).map(([suffix, value]) => ({
+  ...stateColors.flatMap((name) =>
+    Object.entries(state(name)).map(([suffix, value]) => ({
       token: `--ui-color-${name}-${suffix}`,
       value,
     }))
@@ -92,7 +96,7 @@ export const derivedColors = [
   { token: "--ui-color-link", value: "var(--ui-color-primary-strong)" },
   {
     token: "--ui-color-link-hover",
-    value: mix("primary", 40, color("foreground")),
+    value: `color-mix(in oklab, ${strongColor("primary")} 84%, ${color("foreground")})`,
   },
   {
     token: "--ui-color-link-soft",

@@ -26,9 +26,9 @@ The shared prefix is fixed to `--ui-*`; colors all use `--ui-color-*`.
 | `bg-surface` | `--ui-color-surface` | Card, popover, and input surfaces |
 | `bg-surface-subtle` | `--ui-color-surface-subtle` | Static secondary surfaces and raised surface backgrounds |
 | `bg-surface-muted` | `--ui-color-surface-muted` | Static muted layers: icon tiles, code block headers, segmented tracks |
-| `bg-surface-hover` | `--ui-color-surface-hover` | Transient hover: `--ui-color-mix` at 6% |
-| `bg-surface-selected` | `--ui-color-surface-selected` | Persistent selected/current states: `--ui-color-mix` at 8% |
-| `bg-surface-pressed` | `--ui-color-surface-pressed` | Pressed states: `--ui-color-mix` at 10% |
+| `bg-surface-hover` | `--ui-color-surface-hover` | Transient hover: `--ui-color-mix` at 3% (light) / 4% (dark) |
+| `bg-surface-selected` | `--ui-color-surface-selected` | Persistent selected/current states: `--ui-color-mix` at 5% (light) / 6% (dark) |
+| `bg-surface-pressed` | `--ui-color-surface-pressed` | Pressed states: `--ui-color-mix` at 7% (light) / 8% (dark) |
 | `bg-surface-fill` | `--ui-color-surface-fill` | Non-interactive neutral fills: count badges, switch tracks, indicator dots |
 | `bg-surface-elevated` | `--ui-color-surface-elevated` | Modal, Dialog, Drawer, Popover and other floating surfaces |
 | `bg-overlay` | `--ui-color-overlay` | Modal backdrop |
@@ -44,7 +44,7 @@ Use `text-foreground-muted` for placeholders; do not use `text-foreground-subtle
 
 ### Neutral colors
 
-Neutral colors are derived from `--ui-neutral-hue` and `--ui-neutral-chroma`. The default is a cool neutral set (hue `264`, chroma multiplier `1`). background, surface, foreground, border, input, inverse, and the semantic `neutral` color are all computed from these two variables, so overriding them adjusts the overall warm/cool tendency:
+Neutral colors are derived from `--ui-neutral-hue` and `--ui-neutral-chroma`. The default is a crisp low-chroma cool neutral set (hue `255`, chroma multiplier `1`). background, surface, foreground, border, input, inverse, and the semantic `neutral` color are all computed from these two variables, so overriding them adjusts the overall warm/cool tendency:
 
 ```css
 [data-theme="dark"] {
@@ -64,7 +64,7 @@ Pure white, pure black, the white surface of `surface` / `surface-elevated`, ove
 | `border-input` | `--ui-color-input` | Interactive borders for inputs, buttons, and similar controls |
 | `ring-ring` | `--ui-color-ring` | Keyboard focus ring |
 
-`border` is only for visual separation and does not carry component identity. Interactive control borders use `border-input`, slightly differentiated from general dividers; keyboard focus is provided by `ring-ring`. `--ui-color-ring` follows `--ui-color-primary-strong`, so changing the primary color updates all focus rings while keeping the ring at least 3:1 against the surface across the built-in presets; themes that need higher contrast can override it separately.
+`border` is only for visual separation and does not carry component identity. Interactive control borders use `border-input`, slightly differentiated from general dividers; keyboard focus is provided by `ring-ring`. `--ui-color-ring` follows `--ui-color-primary`, so changing the primary color updates all focus rings and focused input borders consistently; themes that need higher contrast can override it separately.
 
 ### Status colors
 
@@ -318,13 +318,13 @@ Nested theme scopes also work; for example, the Storybook playground only sets `
 - Structural tokens such as `border-*` and `foreground-*` describe dividers and text; never use them as interaction-state fills.
 - Transient highlights use `surface-hover`, persistent selection uses `surface-selected`, and pointer presses use `surface-pressed`. Keep these roles separate: never express hover with `surface-muted` or a structural token.
 - `surface-muted` and `surface-subtle` describe static layers; use `surface-fill` for neutral fills such as badges, switch tracks, and indicator dots.
-- The three interaction tokens are alpha layers derived from `--ui-color-mix` at 6%, 8%, and 10%. They composite with any static surface, follow the current appearance, and are intentionally not part of the UITheme YAML or token editor; tune `surface-subtle` / `surface-muted` / `surface-fill` instead when a theme needs a different static surface palette.
+- The three interaction tokens are alpha layers derived from `--ui-color-mix` at 3% / 5% / 7% in light mode and 4% / 6% / 8% in dark mode. They composite with any static surface, follow the current appearance, and are intentionally not part of the UITheme YAML or token editor; tune `surface-subtle` / `surface-muted` / `surface-fill` instead when a theme needs a different static surface palette.
 - Open or expanded trigger buttons are persistent states and use `surface-selected`; disclosure containers such as accordion items may keep `surface-subtle` so the expanded panel stays visually stable.
 - `surface-pressed` always means pressed, never selected or current; persistent selection uses `surface-selected`.
 - Colored selection uses one alpha scale instead of ad-hoc tints: `bg-primary/10` for keyboard highlight, `bg-primary/20` for selected, and `bg-primary/30` only as a hover boost on an already selected control.
 - A selected control keeps its selected fill on hover.
 - Neutral pressed surfaces use `surface-pressed`; do not add stronger hover or pressed variants. Increase the alpha layer only if a real contrast measurement proves that the standard step is insufficient.
-- Interactive borders use `border-input`; keyboard focus uses `ring-ring` and `ring-offset-surface`; `ring-ring` defaults to `primary-strong`, and themes can override `--ui-color-ring` for higher-contrast adaptation.
+- Interactive borders use `border-input`; keyboard focus uses `ring-ring` and `ring-offset-surface`; `ring-ring` defaults to `primary`, and themes can override `--ui-color-ring` for higher-contrast adaptation.
 - Radius consistently uses `rounded-base` / `rounded-*`; do not hard-code pixel values.
 - Control sizes consistently use the five steps `xs` / `sm` / `md` / `lg` / `xl` and reference `--ui-control-*` variables; tags reference `--ui-tag-*` variables.
 - Component-internal variables are named `--v-*` and only handle component state; they are not a theme API.

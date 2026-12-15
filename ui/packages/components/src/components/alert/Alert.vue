@@ -132,10 +132,14 @@ const handleClose = () => {
 .alert-wrapper {
   --v-alert-accent: var(--ui-color-neutral);
   --v-alert-accent-soft: var(--ui-color-surface-muted);
-  --v-alert-accent-strong: color-mix(
-    in oklab,
-    var(--ui-color-neutral) 60%,
-    var(--ui-color-foreground)
+  --v-alert-accent-strong: oklch(
+    from var(--ui-color-neutral)
+      clamp(
+        var(--ui-strong-lightness-min, 0),
+        l,
+        var(--ui-strong-lightness-max, 0.58)
+      )
+      c h
   );
   --v-alert-icon-color: var(--ui-color-foreground-muted);
   --v-alert-border-color: var(--ui-color-border);
@@ -197,10 +201,14 @@ const handleClose = () => {
       var(--ui-color-primary) 12%,
       transparent
     );
-    --v-alert-accent-strong: color-mix(
-      in oklab,
-      var(--ui-color-primary) 52%,
-      var(--ui-color-foreground)
+    --v-alert-accent-strong: oklch(
+      from var(--ui-color-primary)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
@@ -211,10 +219,14 @@ const handleClose = () => {
       var(--ui-color-success) 12%,
       transparent
     );
-    --v-alert-accent-strong: color-mix(
-      in oklab,
-      var(--ui-color-success) 60%,
-      var(--ui-color-foreground)
+    --v-alert-accent-strong: oklch(
+      from var(--ui-color-success)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
@@ -225,10 +237,14 @@ const handleClose = () => {
       var(--ui-color-info) 12%,
       transparent
     );
-    --v-alert-accent-strong: color-mix(
-      in oklab,
-      var(--ui-color-info) 60%,
-      var(--ui-color-foreground)
+    --v-alert-accent-strong: oklch(
+      from var(--ui-color-info)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
@@ -239,10 +255,14 @@ const handleClose = () => {
       var(--ui-color-warning) 12%,
       transparent
     );
-    --v-alert-accent-strong: color-mix(
-      in oklab,
-      var(--ui-color-warning) 60%,
-      var(--ui-color-foreground)
+    --v-alert-accent-strong: oklch(
+      from var(--ui-color-warning)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 
@@ -253,10 +273,14 @@ const handleClose = () => {
       var(--ui-color-danger) 12%,
       transparent
     );
-    --v-alert-accent-strong: color-mix(
-      in oklab,
-      var(--ui-color-danger) 60%,
-      var(--ui-color-foreground)
+    --v-alert-accent-strong: oklch(
+      from var(--ui-color-danger)
+        clamp(
+          var(--ui-strong-lightness-min, 0),
+          l,
+          var(--ui-strong-lightness-max, 0.58)
+        )
+        c h
     );
   }
 

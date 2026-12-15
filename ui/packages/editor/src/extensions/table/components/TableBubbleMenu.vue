@@ -572,10 +572,14 @@ function colorLabel(color: (typeof backgroundColors)[number]) {
   box-shadow:
     0 0 0 2px var(--ui-color-surface-elevated),
     0 0 0 4px
-      color-mix(
-        in oklab,
-        var(--ui-color-primary) 52%,
-        var(--ui-color-foreground)
+      oklch(
+        from var(--ui-color-primary)
+          clamp(
+            var(--ui-strong-lightness-min, 0),
+            l,
+            var(--ui-strong-lightness-max, 0.58)
+          )
+          c h
       );
 }
 
