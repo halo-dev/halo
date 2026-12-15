@@ -37,12 +37,10 @@ import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import org.springframework.web.server.ServerWebInputException;
 import reactor.core.publisher.Mono;
-import run.halo.app.content.PostService;
 import run.halo.app.core.attachment.AttachmentLister;
 import run.halo.app.core.attachment.SearchRequest;
 import run.halo.app.core.endpoint.AttachmentHandler;
 import run.halo.app.core.extension.attachment.Attachment;
-import run.halo.app.core.extension.content.Post;
 import run.halo.app.core.extension.endpoint.CustomEndpoint;
 import run.halo.app.core.extension.service.AttachmentService;
 import run.halo.app.extension.GroupVersion;
@@ -50,7 +48,6 @@ import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ListResult;
 import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.infra.SystemSetting;
-import run.halo.app.infra.exception.NotFoundException;
 import run.halo.app.infra.exception.UnsatisfiedAttributeValueException;
 
 @Component
@@ -63,8 +60,6 @@ public class AttachmentUcEndpoint implements CustomEndpoint {
     private final AttachmentService attachmentService;
 
     private final AttachmentLister attachmentLister;
-
-    private final PostService postService;
 
     private final SystemConfigFetcher systemSettingFetcher;
 
@@ -260,17 +255,6 @@ public class AttachmentUcEndpoint implements CustomEndpoint {
                 labels.put(SINGLE_PAGE_NAME_LABEL, request.singlePageName());
             }
         };
-    }
-
-    private Mono<Void> checkPostOwnership(Mono<PostAttachmentRequest> postAttachmentRequest) {
-        // check the post
-        var postNotFoundError = Mono.<Post>error(() -> new NotFoundException("The post was not found or deleted."));
-        return postAttachmentRequest
-                .map(PostAttachmentRequest::postName)
-                .flatMap(postName -> getCurrentUser()
-                        .flatMap(username ->
-                                postService.getByUsername(postName, username).switchIfEmpty(postNotFoundError)))
-                .then();
     }
 
     private Mono<String> getCurrentUser() {
