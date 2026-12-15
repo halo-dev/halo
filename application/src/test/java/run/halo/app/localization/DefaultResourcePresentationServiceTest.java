@@ -18,13 +18,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.Sinks;
 import reactor.test.StepVerifier;
 import run.halo.app.core.extension.content.Post;
+import run.halo.app.core.extension.content.Tag;
 import run.halo.app.extension.ConfigMap;
 import run.halo.app.extension.Extension;
 import run.halo.app.extension.GroupVersionKind;
@@ -225,6 +229,162 @@ class DefaultResourcePresentationServiceTest {
                 .contextWrite(view -> view.put(LocalizationContext.class, english))
                 .block();
         assertThat(withNull).containsExactly(source);
+    }
+
+    @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void rejectsWrongElementTypesForExtensionsAndObjectsAndFallsBackToSource() {
+        var post = post("post-1", "源文章");
+        var wrongExtension = new Tag();
+        wrongExtension.setMetadata(new Metadata());
+        wrongExtension.getMetadata().setName("tag-1");
+        doReturn(Mono.just((List) List.of(wrongExtension))).when(provider).localizeExtensions(any(), any());
+
+        var presentedPost = service.present(post)
+                .contextWrite(view -> view.put(LocalizationContext.class, english))
+                .block();
+        assertThat(presentedPost).isSameAs(post);
+
+        doReturn(Mono.just((List) List.of("wrong-dto-type"))).when(provider).localizeObjects(any(), any(), any());
+        var presentedObject = service.presentObject(source, productRef)
+                .contextWrite(view -> view.put(LocalizationContext.class, english))
+                .block();
+        assertThat(presentedObject).isSameAs(source);
+    }
+
+    @Test
+    void slowProviderTripsCircuitSoSubsequentCallsFailFastAndRecover() {
+        var clock = new AtomicLong(1_000_000L);
+        var guarded = new DefaultResourcePresentationService(
+                extensions, mapper, Duration.ofMillis(40), Duration.ofSeconds(10), clock::get);
+        var post = post("post-1", "源文章");
+        var settings = configMap("theme-settings", "欢迎");
+        var calls = new AtomicInteger(0);
+
+        when(provider.localizeExtensions(any(), any())).thenAnswer(invocation -> {
+            calls.incrementAndGet();
+            return Mono.never();
+        });
+        when(provider.localizeSettings(any(), any())).thenAnswer(invocation -> {
+            calls.incrementAndGet();
+            return Mono.never();
+        });
+        when(provider.localizeUrl(any(), any())).thenAnswer(invocation -> {
+            calls.incrementAndGet();
+            return "/en/archives/hello";
+        });
+
+        for (int i = 0; i < 20; i++) {
+            assertThat(guarded.present(post)
+                            .contextWrite(view -> view.put(LocalizationContext.class, english))
+                            .block())
+                    .isSameAs(post);
+        }
+        assertThat(guarded.presentSettings(settings)
+                        .contextWrite(view -> view.put(LocalizationContext.class, english))
+                        .block())
+                .isSameAs(settings);
+        assertThat(guarded.presentUrl("/archives/hello")
+                        .contextWrite(view -> view.put(LocalizationContext.class, english))
+                        .block())
+                .isEqualTo("/archives/hello");
+        assertThat(calls.get()).isEqualTo(1);
+
+        // Advance past circuit open window and verify recovery on next probe.
+        clock.addAndGet(Duration.ofSeconds(11).toNanos());
+        var translated = post("post-1", "Translated");
+        doAnswer(invocation -> {
+                    calls.incrementAndGet();
+                    return Mono.just(List.of(translated));
+                })
+                .when(provider)
+                .localizeExtensions(any(), any());
+
+        assertThat(guarded.present(post)
+                        .contextWrite(view -> view.put(LocalizationContext.class, english))
+                        .block())
+                .isSameAs(translated);
+        assertThat(guarded.presentUrl("/archives/hello")
+                        .contextWrite(view -> view.put(LocalizationContext.class, english))
+                        .block())
+                .isEqualTo("/en/archives/hello");
+        assertThat(calls.get()).isEqualTo(3);
+    }
+
+    @Test
+    void consecutiveErrorsTripCircuitAndHalfOpenAllowsOnlySingleProbe() {
+        var clock = new AtomicLong(1_000_000L);
+        var guarded = new DefaultResourcePresentationService(
+                extensions, mapper, Duration.ofSeconds(2), Duration.ofSeconds(10), clock::get);
+        var post = post("post-1", "源文章");
+        var calls = new AtomicInteger(0);
+
+        when(provider.localizeExtensions(any(), any())).thenAnswer(invocation -> {
+            calls.incrementAndGet();
+            return Mono.error(new IllegalStateException("Provider down"));
+        });
+
+        for (int i = 0; i < 5; i++) {
+            assertThat(guarded.present(post)
+                            .contextWrite(view -> view.put(LocalizationContext.class, english))
+                            .block())
+                    .isSameAs(post);
+        }
+        // Opens after 3 consecutive errors; calls 4 and 5 bypass provider.
+        assertThat(calls.get()).isEqualTo(3);
+
+        // Half-open allows only one probe while in-flight; concurrent calls fall back immediately.
+        clock.addAndGet(Duration.ofSeconds(11).toNanos());
+        Sinks.One<List<Post>> probeSink = Sinks.one();
+        var translated = post("post-1", "Recovered");
+        doAnswer(invocation -> {
+                    calls.incrementAndGet();
+                    return probeSink.asMono();
+                })
+                .when(provider)
+                .localizeExtensions(any(), any());
+
+        var probeMono = guarded.present(post)
+                .contextWrite(view -> view.put(LocalizationContext.class, english))
+                .toFuture();
+        assertThat(guarded.present(post)
+                        .contextWrite(view -> view.put(LocalizationContext.class, english))
+                        .block())
+                .isSameAs(post);
+        assertThat(calls.get()).isEqualTo(4);
+
+        probeSink.tryEmitValue(List.of(translated));
+        assertThat(probeMono.join()).isSameAs(translated);
+    }
+
+    @Test
+    void cancelledHalfOpenProbeReleasesProbeSlot() {
+        var clock = new AtomicLong(1_000_000L);
+        var guarded = new DefaultResourcePresentationService(
+                extensions, mapper, Duration.ofMillis(40), Duration.ofSeconds(10), clock::get);
+        var post = post("post-1", "源文章");
+
+        when(provider.localizeExtensions(any(), any())).thenReturn(Mono.never());
+        assertThat(guarded.present(post)
+                        .contextWrite(view -> view.put(LocalizationContext.class, english))
+                        .block())
+                .isSameAs(post);
+
+        clock.addAndGet(Duration.ofSeconds(11).toNanos());
+        Sinks.One<List<Extension>> cancelledProbe = Sinks.one();
+        when(provider.localizeExtensions(any(), any())).thenReturn(cancelledProbe.asMono());
+
+        var subscription = guarded.present(post)
+                .contextWrite(view -> view.put(LocalizationContext.class, english))
+                .subscribe();
+        subscription.dispose();
+
+        var translated = post("post-1", "Recovered after cancel");
+        when(provider.localizeExtensions(any(), any())).thenReturn(Mono.just(List.of(translated)));
+        assertThat(guarded.present(post)
+                        .contextWrite(view -> view.put(LocalizationContext.class, english))
+                        .block())
+                .isSameAs(translated);
     }
 
     @Test

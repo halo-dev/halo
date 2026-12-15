@@ -25,8 +25,10 @@ public interface HaloDocumentsProvider extends ExtensionPoint {
     /**
      * Fetches a single source document by its stable {@link Ref} identity for incremental index refresh.
      *
-     * <p>Implementations that do not own the requested {@link Ref} return an empty publisher. The default returns
-     * empty, preserving compatibility with existing providers.
+     * <p>Implementations that do not own the requested {@link Ref} or cannot locate an active source document return an
+     * empty publisher. Returning empty does not delete existing index entries during a refresh; callers removing a
+     * resource from search should publish {@link run.halo.app.search.event.HaloDocumentDeleteRequestEvent}. The default
+     * returns empty, preserving compatibility with existing providers.
      *
      * @param ref stable resource identity
      * @return matching source document, or empty when not owned or unavailable

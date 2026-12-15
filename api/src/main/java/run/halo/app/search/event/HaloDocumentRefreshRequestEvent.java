@@ -13,11 +13,17 @@ import run.halo.app.plugin.SharedEvent;
  * Requests an incremental search-index refresh for specific resources identified by {@link Ref}, avoiding a full index
  * rebuild when only a subset of resources or their translations changed.
  *
+ * <p>Refresh only reindexes documents returned by {@link run.halo.app.search.HaloDocumentsProvider#fetchByRef(Ref)}.
+ * When no provider returns a document for a {@link Ref} (for example, after a resource has been deleted), existing
+ * index entries are neither modified nor removed; publish {@link HaloDocumentDeleteRequestEvent} to delete stale
+ * documents from the search index.
+ *
  * <pre>{@code
  * eventPublisher.publishEvent(new HaloDocumentRefreshRequestEvent(this, List.of(Ref.of(post)), true));
  * }</pre>
  *
  * @see run.halo.app.search.HaloDocumentsProvider#fetchByRef(Ref)
+ * @see HaloDocumentDeleteRequestEvent
  * @since 2.28.0
  */
 @SharedEvent

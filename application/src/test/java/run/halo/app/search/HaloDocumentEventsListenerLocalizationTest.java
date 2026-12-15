@@ -103,13 +103,26 @@ class HaloDocumentEventsListenerLocalizationTest {
     @Test
     void localizedOnlyRebuildShouldNotClearLegacyIndices() {
         enableEngine(false);
-        var provider = mock(HaloDocumentVariantProvider.class);
 
-        listener.onApplicationEvent(new HaloDocumentRebuildRequestEvent(provider));
         listener.onApplicationEvent(new HaloDocumentRebuildRequestEvent(this, true));
 
         verify(searchEngine, never()).deleteAll();
         verify(searchEngine, never()).addOrUpdate(any());
+    }
+
+    @Test
+    void nonLocalizedRebuildFromVariantProviderShouldStillRebuildLegacyIndices() {
+        enableEngine(false);
+        var provider = mock(HaloDocumentVariantProvider.class);
+        var docsProvider = mock(HaloDocumentsProvider.class);
+        var source = document("source");
+        when(docsProvider.fetchAll()).thenReturn(Flux.just(source));
+        when(extensionGetter.getExtensions(HaloDocumentsProvider.class)).thenReturn(Flux.just(docsProvider));
+
+        listener.onApplicationEvent(new HaloDocumentRebuildRequestEvent(provider));
+
+        verify(searchEngine).deleteAll();
+        assertThat(indexedDocuments()).containsExactly(source);
     }
 
     @Test
@@ -288,6 +301,89 @@ class HaloDocumentEventsListenerLocalizationTest {
         event.getRefs().iterator().next().setName("mutated-again");
 
         assertThat(event.getRefs()).singleElement().extracting(Ref::getName).isEqualTo("source");
+    }
+
+    @Test
+    void slowVariantProviderDuringRebuildShouldFlushAndIndexAllSourceDocuments() {
+        enableEngine(true);
+        listener.setBufferSize(200);
+        listener.setVariantResolutionTimeout(Duration.ofMillis(40));
+        listener.setBatchFlushInterval(Duration.ofMillis(30));
+        listener.setOperationTimeout(Duration.ofMillis(180));
+
+        var sources = java.util.stream.IntStream.rangeClosed(1, 8)
+                .mapToObj(i -> document("doc-" + i))
+                .toList();
+        var docsProvider = mock(HaloDocumentsProvider.class);
+        when(docsProvider.fetchAll()).thenReturn(Flux.fromIterable(sources));
+        when(extensionGetter.getExtensions(HaloDocumentsProvider.class)).thenReturn(Flux.just(docsProvider));
+
+        var variantCalls = new java.util.concurrent.atomic.AtomicInteger(0);
+        variantProvider(original -> {
+            variantCalls.incrementAndGet();
+            return Flux.never();
+        });
+
+        var indexedIds = Collections.synchronizedList(new ArrayList<String>());
+        doAnswer(invocation -> {
+                    Iterable<HaloDocument> docs = invocation.getArgument(0);
+                    for (var doc : docs) {
+                        indexedIds.add(doc.getId());
+                    }
+                    return null;
+                })
+                .when(searchEngine)
+                .addOrUpdate(any());
+
+        listener.onApplicationEvent(new HaloDocumentRebuildRequestEvent(this, true));
+
+        assertThat(indexedIds).containsExactly("doc-1", "doc-2", "doc-3", "doc-4", "doc-5", "doc-6", "doc-7", "doc-8");
+        assertThat(variantCalls.get()).isEqualTo(3);
+    }
+
+    @Test
+    void multiBatchRebuildExceedingSingleStepTimeoutShouldStillComplete() {
+        enableEngine(true);
+        listener.setBufferSize(2);
+        listener.setVariantResolutionTimeout(Duration.ofMillis(500));
+        listener.setBatchFlushInterval(Duration.ofMillis(50));
+        listener.setOperationTimeout(Duration.ofMillis(160));
+
+        var sources = java.util.stream.IntStream.rangeClosed(1, 6)
+                .mapToObj(i -> document("doc-" + i))
+                .toList();
+        var docsProvider = mock(HaloDocumentsProvider.class);
+        when(docsProvider.fetchAll()).thenReturn(Flux.fromIterable(sources));
+        when(extensionGetter.getExtensions(HaloDocumentsProvider.class)).thenReturn(Flux.just(docsProvider));
+        variantProvider(original -> Mono.delay(Duration.ofMillis(35)).thenMany(Flux.just(variant(original, "en"))));
+
+        var indexedIds = Collections.synchronizedList(new ArrayList<String>());
+        doAnswer(invocation -> {
+                    Iterable<HaloDocument> docs = invocation.getArgument(0);
+                    for (var doc : docs) {
+                        indexedIds.add(doc.getId());
+                    }
+                    return null;
+                })
+                .when(searchEngine)
+                .addOrUpdate(any());
+
+        listener.onApplicationEvent(new HaloDocumentRebuildRequestEvent(this, true));
+
+        assertThat(indexedIds)
+                .containsExactly(
+                        "doc-1",
+                        "doc-1:locale:en",
+                        "doc-2",
+                        "doc-2:locale:en",
+                        "doc-3",
+                        "doc-3:locale:en",
+                        "doc-4",
+                        "doc-4:locale:en",
+                        "doc-5",
+                        "doc-5:locale:en",
+                        "doc-6",
+                        "doc-6:locale:en");
     }
 
     private static void awaitUninterruptibly(CountDownLatch latch) {

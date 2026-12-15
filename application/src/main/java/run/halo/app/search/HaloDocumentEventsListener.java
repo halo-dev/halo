@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
@@ -33,7 +34,11 @@ public class HaloDocumentEventsListener {
 
     private static final int MAX_VARIANTS = 100;
 
+    private static final int MAX_CONSECUTIVE_VARIANT_FAILURES = 3;
+
     private static final Duration VARIANT_RESOLUTION_TIMEOUT = Duration.ofSeconds(5);
+
+    private static final Duration BATCH_FLUSH_INTERVAL = Duration.ofSeconds(5);
 
     private static final Duration INDEX_OPERATION_TIMEOUT = Duration.ofMinutes(1);
 
@@ -48,6 +53,10 @@ public class HaloDocumentEventsListener {
     private int bufferSize;
 
     private Duration operationTimeout = INDEX_OPERATION_TIMEOUT;
+
+    private Duration variantResolutionTimeout = VARIANT_RESOLUTION_TIMEOUT;
+
+    private Duration batchFlushInterval = BATCH_FLUSH_INTERVAL;
 
     public HaloDocumentEventsListener(ExtensionGetter extensionGetter) {
         this.extensionGetter = extensionGetter;
@@ -66,16 +75,34 @@ public class HaloDocumentEventsListener {
     /**
      * Only for testing.
      *
-     * @param operationTimeout timeout for a single serialized search index operation
+     * @param operationTimeout idle timeout for a single step or batch write
      */
     void setOperationTimeout(Duration operationTimeout) {
         this.operationTimeout = Objects.requireNonNull(operationTimeout);
     }
 
+    /**
+     * Only for testing.
+     *
+     * @param variantResolutionTimeout timeout for resolving variants of one source document
+     */
+    void setVariantResolutionTimeout(Duration variantResolutionTimeout) {
+        this.variantResolutionTimeout = Objects.requireNonNull(variantResolutionTimeout);
+    }
+
+    /**
+     * Only for testing.
+     *
+     * @param batchFlushInterval maximum interval before flushing buffered documents to the search engine
+     */
+    void setBatchFlushInterval(Duration batchFlushInterval) {
+        this.batchFlushInterval = Objects.requireNonNull(batchFlushInterval);
+    }
+
     @EventListener
     @Async
     void onApplicationEvent(HaloDocumentRebuildRequestEvent event) {
-        boolean localizedOnly = event.isLocalizedOnly() || event.getSource() instanceof HaloDocumentVariantProvider;
+        boolean localizedOnly = event.isLocalizedOnly();
         runSerialized(cancelled -> getSearchEngine()
                 .filter(searchEngine -> !localizedOnly || searchEngine.supportsLocalizedDocuments())
                 .flatMap(searchEngine -> writeToEngine(cancelled, searchEngine::deleteAll)
@@ -130,7 +157,6 @@ public class HaloDocumentEventsListener {
         try {
             operation
                     .apply(cancelled)
-                    .timeout(this.operationTimeout)
                     .onErrorResume(TimeoutException.class, error -> {
                         log.warn("Search index operation timed out after {}", this.operationTimeout, error);
                         return Mono.empty();
@@ -153,7 +179,8 @@ public class HaloDocumentEventsListener {
                         writeOperation.run();
                     }
                 })
-                .subscribeOn(Schedulers.boundedElastic());
+                .subscribeOn(Schedulers.boundedElastic())
+                .timeout(this.operationTimeout);
     }
 
     private Flux<HaloDocument> fetchDocumentsByRefs(Collection<Ref> resourceRefs) {
@@ -175,20 +202,28 @@ public class HaloDocumentEventsListener {
 
     private Mono<Void> indexDocuments(
             Flux<HaloDocument> documents, SearchEngine searchEngine, AtomicBoolean cancelled) {
+        var consecutiveVariantFailures = new AtomicInteger(0);
         return documents
-                .concatMap(document -> expand(document, searchEngine).collectList())
-                .buffer(this.bufferSize)
+                .concatMap(document -> expand(document, searchEngine, consecutiveVariantFailures)
+                        .collectList())
+                .bufferTimeout(this.bufferSize, this.batchFlushInterval)
                 .map(batch -> batch.stream().flatMap(List::stream).toList())
                 .filter(batch -> !batch.isEmpty())
-                .concatMap(batch -> writeToEngine(cancelled, () -> searchEngine.addOrUpdate(batch)))
+                .concatMap(batch -> writeToEngine(cancelled, () -> searchEngine.addOrUpdate(batch))
+                        .thenReturn(batch.size()))
+                .timeout(this.operationTimeout)
                 .then();
     }
 
-    private Flux<HaloDocument> expand(HaloDocument source, SearchEngine searchEngine) {
+    private Flux<HaloDocument> expand(
+            HaloDocument source, SearchEngine searchEngine, AtomicInteger consecutiveVariantFailures) {
         if (!searchEngine.supportsLocalizedDocuments()) {
             return Flux.just(source);
         }
         if (StringUtils.hasText(source.getLocale())) {
+            return Flux.just(source);
+        }
+        if (consecutiveVariantFailures.get() >= MAX_CONSECUTIVE_VARIANT_FAILURES) {
             return Flux.just(source);
         }
         return extensionGetter
@@ -196,11 +231,22 @@ public class HaloDocumentEventsListener {
                 .flatMapMany(provider -> provider.variants(source))
                 .take(MAX_VARIANTS + 1L)
                 .collectList()
-                .timeout(VARIANT_RESOLUTION_TIMEOUT)
+                .timeout(this.variantResolutionTimeout)
                 .map(variants -> expand(source, variants))
+                .doOnNext(ignored -> consecutiveVariantFailures.set(0))
                 .onErrorResume(error -> {
-                    log.warn(
-                            "Search variants unavailable for document {}; indexing source only", source.getId(), error);
+                    int failures = consecutiveVariantFailures.incrementAndGet();
+                    if (failures == MAX_CONSECUTIVE_VARIANT_FAILURES) {
+                        log.warn(
+                                "Search variants failed {} consecutive times; indexing remaining source documents only",
+                                failures,
+                                error);
+                    } else {
+                        log.warn(
+                                "Search variants unavailable for document {}; indexing source only",
+                                source.getId(),
+                                error);
+                    }
                     return Mono.just(List.of(source));
                 })
                 .flatMapMany(Flux::fromIterable);
@@ -241,6 +287,7 @@ public class HaloDocumentEventsListener {
     private Mono<SearchEngine> getSearchEngine() {
         return extensionGetter
                 .getEnabledExtension(SearchEngine.class)
+                .timeout(this.operationTimeout)
                 .filter(SearchEngine::available)
                 .doOnNext(searchEngine -> {
                     if (searchEngineUnavailable.compareAndSet(true, false)) {
