@@ -8,6 +8,7 @@ import {
   IconArrowRight,
   IconCheckboxCircle,
   VPopover,
+  VScrollArea,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useEventListener } from "@vueuse/core";
@@ -355,6 +356,7 @@ const handleDelete = () => {
     match-trigger-width
     :offset="10"
     content-class="!p-0 overflow-hidden"
+    @open-auto-focus.prevent
   >
     <div
       :class="context.classes['post-tags-wrapper']"
@@ -402,7 +404,10 @@ const handleDelete = () => {
       </div>
     </div>
     <template #content>
-      <div :class="context.classes['dropdown-wrapper']">
+      <VScrollArea
+        :class="context.classes['dropdown-wrapper']"
+        :viewport-class="context.classes['dropdown-viewport']"
+      >
         <ul
           :id="listboxId"
           :aria-multiselectable="multiple || undefined"
@@ -456,7 +461,7 @@ const handleDelete = () => {
             />
           </li>
         </ul>
-      </div>
+      </VScrollArea>
     </template>
   </VPopover>
 </template>

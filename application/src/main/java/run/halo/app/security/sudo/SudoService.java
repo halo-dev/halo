@@ -25,6 +25,7 @@ import run.halo.app.core.user.service.UserService;
 import run.halo.app.infra.exception.AccessDeniedException;
 import run.halo.app.infra.exception.RateLimitExceededException;
 import run.halo.app.infra.exception.UserNotFoundException;
+import run.halo.app.infra.properties.HaloProperties;
 
 /**
  * Session-scoped sudo confirmation.
@@ -44,16 +45,19 @@ class SudoService {
     private final List<SudoVerificationProvider> providers;
     private final UserService userService;
     private final RateLimiterRegistry rateLimiterRegistry;
+    private final HaloProperties haloProperties;
 
     private Clock clock = Clock.systemUTC();
 
     SudoService(
             List<SudoVerificationProvider> providers,
             UserService userService,
-            RateLimiterRegistry rateLimiterRegistry) {
+            RateLimiterRegistry rateLimiterRegistry,
+            HaloProperties haloProperties) {
         this.providers = providers;
         this.userService = userService;
         this.rateLimiterRegistry = rateLimiterRegistry;
+        this.haloProperties = haloProperties;
     }
 
     void setClock(Clock clock) {
@@ -114,6 +118,9 @@ class SudoService {
     }
 
     Mono<Void> requireSudo(ServerWebExchange exchange, String username) {
+        if (haloProperties.getSecurity().getSudo().isDisabled()) {
+            return Mono.empty();
+        }
         return isActive(exchange).flatMap(active -> {
             if (active) {
                 return Mono.empty();

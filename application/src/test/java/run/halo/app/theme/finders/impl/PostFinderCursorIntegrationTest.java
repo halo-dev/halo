@@ -88,13 +88,26 @@ class PostFinderCursorIntegrationTest {
     }
 
     @Test
-    void defaultSortIncludesPinnedPriorityAndName() {
+    void defaultSortIncludesPinnedPriorityAndIgnoresUnpinnedPriority() {
         post("a", p -> {});
-        post("b", p -> p.getSpec().setPriority(5));
-        post("c", p -> p.getSpec().setPinned(true));
-        assertList(Map.of(), "c", "b", "a");
-        assertNavigation("b", Map.of(), "a", "c");
-        assertNavigation("b", null, "a", "c");
+        post("b", p -> {
+            p.getSpec().setPriority(5);
+            p.getSpec().setPublishTime(TIME.minusSeconds(10));
+        });
+        post("c", p -> {
+            p.getSpec().setPinned(true);
+            p.getSpec().setPriority(1);
+        });
+        post("d", p -> {
+            p.getSpec().setPinned(true);
+            p.getSpec().setPriority(3);
+        });
+        post("e", p -> {});
+
+        assertList(Map.of(), "d", "c", "a", "e", "b");
+        assertNavigation("a", Map.of(), "e", "c");
+        assertNavigation("e", Map.of(), "b", "a");
+        assertNavigation("e", null, "b", "a");
     }
 
     @Test

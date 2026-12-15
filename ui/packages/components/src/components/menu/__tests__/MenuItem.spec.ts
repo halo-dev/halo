@@ -58,8 +58,8 @@ describe("MenuItem", () => {
     expect(item.attributes("aria-expanded")).toBe("true");
   });
 
-  it("only expands from the toggle button when manualExpand is enabled", async () => {
-    const openIds = ref<string[]>(["/content"]);
+  it("keeps a manualExpand menu collapsed on initial selection and expands from the toggle button", async () => {
+    const openIds = ref<string[]>([]);
 
     const wrapper = mount(
       defineComponent({
@@ -68,7 +68,12 @@ describe("MenuItem", () => {
             h(VMenu, { openIds: openIds.value }, () => [
               h(
                 VMenuItem,
-                { id: "/content", title: "Content", manualExpand: true },
+                {
+                  id: "/content",
+                  title: "Content",
+                  active: openIds.value.includes("/content"),
+                  manualExpand: true,
+                },
                 () => h(VMenuItem, { id: "/content/posts", title: "Posts" })
               ),
             ]);
@@ -88,9 +93,10 @@ describe("MenuItem", () => {
     await parent.get("button.menu-icon-collapse").trigger("click");
 
     expect(parent.attributes("aria-expanded")).toBe("true");
+    expect(parent.emitted("select")).toEqual([["/content"]]);
   });
 
-  it("toggles the submenu on double click when manualExpand is enabled", async () => {
+  it("toggles the submenu when clicking an already active item again with manualExpand enabled", async () => {
     const openIds = ref<string[]>(["/content"]);
 
     const wrapper = mount(
@@ -100,7 +106,12 @@ describe("MenuItem", () => {
             h(VMenu, { openIds: openIds.value }, () => [
               h(
                 VMenuItem,
-                { id: "/content", title: "Content", manualExpand: true },
+                {
+                  id: "/content",
+                  title: "Content",
+                  active: openIds.value.includes("/content"),
+                  manualExpand: true,
+                },
                 () => h(VMenuItem, { id: "/content/posts", title: "Posts" })
               ),
             ]);
@@ -109,18 +120,60 @@ describe("MenuItem", () => {
     );
 
     const parent = wrapper.findAllComponents(VMenuItem)[0];
-    const title = parent.get(".menu-item-title");
+    const item = parent.get(".menu-item");
 
-    await title.trigger("dblclick");
+    expect(parent.attributes("aria-expanded")).toBe("false");
+
+    await item.trigger("click");
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+    expect(parent.emitted("select")).toBeUndefined();
+
+    await item.trigger("click");
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+    expect(parent.emitted("select")).toBeUndefined();
+  });
+
+  it("toggles an auto-expanded active item when clicked again with manualExpand disabled", async () => {
+    const openIds = ref<string[]>(["/content"]);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: openIds.value }, () => [
+              h(
+                VMenuItem,
+                {
+                  id: "/content",
+                  title: "Content",
+                  active: openIds.value.includes("/content"),
+                },
+                () => h(VMenuItem, { id: "/content/posts", title: "Posts" })
+              ),
+            ]);
+        },
+      })
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+    const item = parent.get(".menu-item");
 
     expect(parent.attributes("aria-expanded")).toBe("true");
 
-    await title.trigger("dblclick");
+    await item.trigger("click");
 
     expect(parent.attributes("aria-expanded")).toBe("false");
+    expect(parent.emitted("select")).toBeUndefined();
+
+    await item.trigger("click");
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+    expect(parent.emitted("select")).toBeUndefined();
   });
 
-  it("collapses an auto-expanded submenu on double click when manualExpand is enabled", async () => {
+  it("navigates instead of toggling when clicking an active ancestor from a child route", async () => {
     const openIds = ref<string[]>(["/content", "/content/posts"]);
 
     const wrapper = mount(
@@ -130,7 +183,58 @@ describe("MenuItem", () => {
             h(VMenu, { openIds: openIds.value }, () => [
               h(
                 VMenuItem,
-                { id: "/content", title: "Content", manualExpand: true },
+                {
+                  id: "/content",
+                  title: "Content",
+                  active: openIds.value.includes("/content"),
+                  manualExpand: true,
+                },
+                () =>
+                  h(VMenuItem, {
+                    id: "/content/posts",
+                    title: "Posts",
+                    active: openIds.value.includes("/content/posts"),
+                  })
+              ),
+            ]);
+        },
+      })
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+    const item = parent.get(".menu-item");
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+
+    await item.trigger("click");
+
+    expect(parent.emitted("select")).toEqual([["/content"]]);
+    expect(parent.attributes("aria-expanded")).toBe("true");
+
+    openIds.value = ["/content"];
+    await nextTick();
+
+    await item.trigger("click");
+
+    expect(parent.emitted("select")).toEqual([["/content"]]);
+    expect(parent.attributes("aria-expanded")).toBe("false");
+  });
+
+  it("keeps a manually collapsed submenu closed until navigating to another child or leaving", async () => {
+    const openIds = ref<string[]>(["/content", "/content/posts"]);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: openIds.value }, () => [
+              h(
+                VMenuItem,
+                {
+                  id: "/content",
+                  title: "Content",
+                  active: openIds.value.includes("/content"),
+                },
                 () => h(VMenuItem, { id: "/content/posts", title: "Posts" })
               ),
             ]);
@@ -139,42 +243,10 @@ describe("MenuItem", () => {
     );
 
     const parent = wrapper.findAllComponents(VMenuItem)[0];
-    const title = parent.get(".menu-item-title");
 
     expect(parent.attributes("aria-expanded")).toBe("true");
 
-    await title.trigger("dblclick");
-
-    expect(parent.attributes("aria-expanded")).toBe("false");
-
-    openIds.value = ["/content"];
-    await nextTick();
-
-    expect(parent.attributes("aria-expanded")).toBe("false");
-  });
-
-  it("collapses an auto-expanded submenu on double click when manualExpand is disabled", async () => {
-    const openIds = ref<string[]>(["/content", "/content/posts"]);
-
-    const wrapper = mount(
-      defineComponent({
-        setup() {
-          return () =>
-            h(VMenu, { openIds: openIds.value }, () => [
-              h(VMenuItem, { id: "/content", title: "Content" }, () =>
-                h(VMenuItem, { id: "/content/posts", title: "Posts" })
-              ),
-            ]);
-        },
-      })
-    );
-
-    const parent = wrapper.findAllComponents(VMenuItem)[0];
-    const title = parent.get(".menu-item-title");
-
-    expect(parent.attributes("aria-expanded")).toBe("true");
-
-    await title.trigger("dblclick");
+    await parent.get("button.menu-icon-collapse").trigger("click");
 
     expect(parent.attributes("aria-expanded")).toBe("false");
 
@@ -197,7 +269,7 @@ describe("MenuItem", () => {
     expect(parent.attributes("aria-expanded")).toBe("true");
   });
 
-  it("does not toggle the parent from a child item's double click", async () => {
+  it("does not toggle the submenu on double click", async () => {
     const openIds = ref<string[]>(["/content"]);
 
     const wrapper = mount(
@@ -207,7 +279,12 @@ describe("MenuItem", () => {
             h(VMenu, { openIds: openIds.value }, () => [
               h(
                 VMenuItem,
-                { id: "/content", title: "Content", manualExpand: true },
+                {
+                  id: "/content",
+                  title: "Content",
+                  active: true,
+                  manualExpand: true,
+                },
                 () => h(VMenuItem, { id: "/content/posts", title: "Posts" })
               ),
             ]);
@@ -216,22 +293,50 @@ describe("MenuItem", () => {
     );
 
     const parent = wrapper.findAllComponents(VMenuItem)[0];
-    const child = wrapper.findAllComponents(VMenuItem)[1];
 
-    await child.get(".menu-item-title").trigger("dblclick");
+    await parent.get(".menu-item-title").trigger("dblclick");
 
     expect(parent.attributes("aria-expanded")).toBe("false");
   });
 
-  it("does not expand a closed submenu on double click when manualExpand is disabled", async () => {
-    const wrapper = mount(VMenuItem, {
-      props: { id: "/content", title: "Content" },
-      slots: { default: "<li>Child</li>" },
-    });
+  it("expands and collapses the submenu with ArrowRight and ArrowLeft keys", async () => {
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: [] }, () => [
+              h(
+                VMenuItem,
+                {
+                  id: "/content",
+                  title: "Content",
+                  manualExpand: true,
+                },
+                () => h(VMenuItem, { id: "/content/posts", title: "Posts" })
+              ),
+            ]);
+        },
+      })
+    );
 
-    await wrapper.get(".menu-item-title").trigger("dblclick");
+    const [parent, child] = wrapper.findAllComponents(VMenuItem);
+    const parentItem = parent.get(".menu-item");
 
-    expect(wrapper.attributes("aria-expanded")).toBe("false");
+    expect(parent.attributes("aria-expanded")).toBe("false");
+
+    await parentItem.trigger("keydown", { key: "ArrowRight" });
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+    expect(parent.emitted("select")).toBeUndefined();
+
+    await child.get(".menu-item").trigger("keydown", { key: "ArrowLeft" });
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+
+    await parentItem.trigger("keydown", { key: "ArrowLeft" });
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+    expect(parent.emitted("select")).toBeUndefined();
   });
 
   it("expands when the active route is a descendant even if manualExpand is enabled", async () => {

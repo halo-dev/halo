@@ -74,7 +74,6 @@ function createMenu(name: string, displayName: string, deleting = false): Menu {
     },
     spec: {
       displayName,
-      menuItems: [],
     },
   } as Menu;
 }

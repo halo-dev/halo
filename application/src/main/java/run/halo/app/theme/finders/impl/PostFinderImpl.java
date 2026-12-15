@@ -69,7 +69,7 @@ class PostFinderImpl implements PostFinder {
     static Sort defaultSort() {
         return Sort.by(
                 Sort.Order.desc("spec.pinned"),
-                Sort.Order.desc("spec.priority"),
+                Sort.Order.desc("spec.pinnedPriority"),
                 Sort.Order.desc("spec.publishTime"),
                 Sort.Order.asc("metadata.name"));
     }

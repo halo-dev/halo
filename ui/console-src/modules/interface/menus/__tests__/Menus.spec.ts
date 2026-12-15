@@ -59,7 +59,7 @@ function createMenu(name: string, displayName: string): Menu {
     apiVersion: "v1alpha1",
     kind: "Menu",
     metadata: { name },
-    spec: { displayName, menuItems: [] },
+    spec: { displayName },
   } as Menu;
 }
 
