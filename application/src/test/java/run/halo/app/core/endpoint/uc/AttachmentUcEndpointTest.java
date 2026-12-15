@@ -21,7 +21,6 @@ import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.reactive.function.BodyInserters;
 import reactor.core.publisher.Mono;
-import run.halo.app.content.PostService;
 import run.halo.app.core.attachment.AttachmentLister;
 import run.halo.app.core.attachment.AttachmentPermalinkMatchResult;
 import run.halo.app.core.attachment.AttachmentPermalinkMatcher;
@@ -43,9 +42,6 @@ class AttachmentUcEndpointTest {
     AttachmentLister attachmentLister;
 
     @Mock
-    PostService postService;
-
-    @Mock
     SystemConfigFetcher systemConfigFetcher;
 
     @Mock
@@ -60,8 +56,8 @@ class AttachmentUcEndpointTest {
     void setUp() {
         var attachmentHandler =
                 new AttachmentHandler(attachmentService, attachmentPermalinkMatcher, externalUrlSupplier);
-        var endpoint = new AttachmentUcEndpoint(
-                attachmentService, attachmentLister, postService, systemConfigFetcher, attachmentHandler);
+        var endpoint =
+                new AttachmentUcEndpoint(attachmentService, attachmentLister, systemConfigFetcher, attachmentHandler);
         webTestClient = WebTestClient.bindToRouterFunction(endpoint.endpoint())
                 .apply(springSecurity())
                 .build()
