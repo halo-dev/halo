@@ -73,7 +73,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
 
 <template>
   <div class="layout" :class="{ 'layout--collapsed': isCollapsed }">
-    <aside id="sidebar" class="sidebar">
+    <aside id="uc-sidebar" class="sidebar">
       <div class="sidebar__logo-container">
         <a
           href="/"
@@ -127,7 +127,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
                 )
               "
               :aria-expanded="!isCollapsed"
-              aria-controls="sidebar"
+              aria-controls="uc-sidebar"
               @click="handleToggleSidebar"
             >
               <RiSidebarUnfoldLine v-if="isCollapsed" />
