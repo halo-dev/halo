@@ -141,23 +141,25 @@ function sourceInput(wrapper: Wrapper) {
   return field(wrapper, "Type");
 }
 async function choose(
-  wrapper: Wrapper,
+  _wrapper: Wrapper,
   input: ReturnType<typeof sourceInput>,
   label: string
 ) {
   await input.find(".select-container").trigger("click");
   await flushPromises();
-  const option = wrapper
-    .findAll(".select-option-item")
-    .find((row) => row.text() === label);
+  const renderedOptions = Array.from(
+    document.body.querySelectorAll<HTMLElement>(".select-option-item")
+  );
+  const option = renderedOptions.find(
+    (row) => row.textContent?.trim() === label
+  );
   expect(
     option,
-    `option ${label}: ${wrapper
-      .findAll(".select-option-item")
-      .map((row) => row.text())
+    `option ${label}: ${renderedOptions
+      .map((row) => row.textContent?.trim())
       .join(", ")}`
   ).toBeDefined();
-  await option!.trigger("mousedown");
+  option!.click();
   await getNode("menuitem-form")!.settled;
   await flushPromises();
 }
@@ -178,6 +180,7 @@ describe("MenuItemEditingModal real form", () => {
         disconnect() {}
       }
     );
+    Element.prototype.scrollIntoView = vi.fn();
     vi.spyOn(Toast, "success").mockImplementation(() => "");
     api.save.mockImplementation(({ menuItem }) =>
       Promise.resolve({ data: menuItem })
