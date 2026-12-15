@@ -1,9 +1,7 @@
 <script lang="ts" setup>
-import { VLoading } from "@halo-dev/components";
-import { vScroll } from "@vueuse/components";
-import type { UseScrollReturn } from "@vueuse/core";
+import { VLoading, VScrollArea } from "@halo-dev/components";
 import { ComboboxItem } from "reka-ui";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { isFalse } from "./isFalse";
 import SelectOptionItem from "./SelectOptionItem.vue";
 import type { SelectOption } from "./types";
@@ -17,8 +15,6 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ (event: "loadMore"): void }>();
-
-const selectOptionRef = ref<HTMLElement>();
 
 const selectedValues = computed(() =>
   props.selectedOptions?.map((option) => option.value)
@@ -47,24 +43,30 @@ const isDisabled = (option: SelectOption) => {
 const isSelected = (option: SelectOption) =>
   !!selectedValues.value?.includes(option.value);
 
-const handleOptionScroll = (state: UseScrollReturn) => {
-  if (selectOptionRef.value) {
-    const scrollHeight = (selectOptionRef.value as HTMLElement).scrollHeight;
-    const clientHeight = (selectOptionRef.value as HTMLElement).clientHeight;
-    const scrollPercentage =
-      (state.y.value / (scrollHeight - clientHeight)) * 100;
-    if (scrollPercentage > 50) {
-      emit("loadMore");
-    }
+const handleOptionScroll = (event: Event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) {
+    return;
+  }
+  const scrollHeight = target.scrollHeight;
+  const clientHeight = target.clientHeight;
+  const maxScroll = scrollHeight - clientHeight;
+  if (maxScroll <= 0) {
+    return;
+  }
+  const scrollPercentage = (target.scrollTop / maxScroll) * 100;
+  if (scrollPercentage > 50) {
+    emit("loadMore");
   }
 };
 </script>
 
 <template>
-  <div
-    ref="selectOptionRef"
-    v-scroll="handleOptionScroll"
-    class="select max-h-64 overflow-y-auto p-1.5"
+  <VScrollArea
+    class="select w-full"
+    viewport-class="max-h-64"
+    content-class="p-1.5"
+    @scroll="handleOptionScroll"
   >
     <ComboboxItem
       v-for="option in options"
@@ -87,7 +89,7 @@ const handleOptionScroll = (state: UseScrollReturn) => {
     <div v-if="nextLoading">
       <VLoading></VLoading>
     </div>
-  </div>
+  </VScrollArea>
 </template>
 <style>
 .select-option-item:has(+ .select-option-item:not(.selected))
