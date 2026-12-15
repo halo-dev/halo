@@ -24,6 +24,8 @@ public class SecurityProperties {
 
     private final TwoFactorAuthOptions twoFactorAuth = new TwoFactorAuthOptions();
 
+    private final SudoOptions sudo = new SudoOptions();
+
     private final BasicAuthOptions basicAuth = new BasicAuthOptions();
 
     private final List<PasswordResetMethod> passwordResetMethods = new ArrayList<>();
@@ -39,6 +41,13 @@ public class SecurityProperties {
 
         /** Whether two-factor authentication is disabled. */
         private boolean disabled;
+    }
+
+    @Data
+    public static class SudoOptions {
+
+        /** Whether sudo confirmation for sensitive operations is disabled. */
+        private boolean disabled = true;
     }
 
     @Data
