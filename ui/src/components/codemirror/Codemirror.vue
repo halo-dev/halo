@@ -31,21 +31,24 @@ const cmView = shallowRef<EditorView>();
 const themeCompartment = new Compartment();
 const languageCompartment = new Compartment();
 
+const strongTokenColor = (name: string) =>
+  `oklch(from var(--ui-color-${name}) clamp(var(--ui-strong-lightness-min, 0), l, var(--ui-strong-lightness-max, 0.58)) c h)`;
+
 const resolveTagColor = (tagNames: string[]) => {
   if (tagNames.includes("comment") || tagNames.includes("meta")) {
     return "var(--ui-color-foreground-muted)";
   }
   if (tagNames.includes("keyword")) {
-    return "color-mix(in oklab, var(--ui-color-primary) 52%, var(--ui-color-foreground))";
+    return strongTokenColor("primary");
   }
   if (tagNames.includes("string") || tagNames.includes("deleted")) {
-    return "color-mix(in oklab, var(--ui-color-danger) 60%, var(--ui-color-foreground))";
+    return strongTokenColor("danger");
   }
   if (tagNames.includes("literal") || tagNames.includes("inserted")) {
-    return "color-mix(in oklab, var(--ui-color-success) 60%, var(--ui-color-foreground))";
+    return strongTokenColor("success");
   }
   if (tagNames.includes("regexp") || tagNames.includes("escape")) {
-    return "color-mix(in oklab, var(--ui-color-warning) 60%, var(--ui-color-foreground))";
+    return strongTokenColor("warning");
   }
   if (tagNames.includes("invalid")) {
     return "var(--ui-color-danger)";
@@ -55,15 +58,15 @@ const resolveTagColor = (tagNames: string[]) => {
     tagNames.includes("namespace") ||
     tagNames.includes("className")
   ) {
-    return "color-mix(in oklab, var(--ui-color-success) 60%, var(--ui-color-foreground))";
+    return strongTokenColor("success");
   }
   if (
     tagNames.includes("definition(variableName)") ||
     tagNames.includes("local(variableName)")
   ) {
-    return "color-mix(in oklab, var(--ui-color-primary) 52%, var(--ui-color-foreground))";
+    return strongTokenColor("primary");
   }
-  return "color-mix(in oklab, var(--ui-color-info) 60%, var(--ui-color-foreground))";
+  return strongTokenColor("info");
 };
 
 // Reuse the default highlight tags so the editor does not need an extra
@@ -160,8 +163,7 @@ const createCustomTheme = (height: string) => {
       outline: "1px solid var(--ui-color-warning)",
     },
     ".cm-searchMatch.cm-searchMatch-selected": {
-      backgroundColor:
-        "color-mix(in oklab, var(--ui-color-warning) 60%, var(--ui-color-foreground))",
+      backgroundColor: strongTokenColor("warning"),
     },
     ".cm-selectionMatch": {
       backgroundColor:

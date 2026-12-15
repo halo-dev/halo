@@ -169,10 +169,14 @@ function handleAfterClose() {
     border-radius: var(--ui-radius-md);
 
     .mobile-nav__button {
-      color: color-mix(
-        in oklab,
-        var(--ui-color-primary) 52%,
-        var(--ui-color-foreground)
+      color: oklch(
+        from var(--ui-color-primary)
+          clamp(
+            var(--ui-strong-lightness-min, 0),
+            l,
+            var(--ui-strong-lightness-max, 0.58)
+          )
+          c h
       );
     }
   }

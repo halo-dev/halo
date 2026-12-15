@@ -110,10 +110,14 @@ const emit = defineEmits<{
     0 0 0 1px
       color-mix(in oklab, var(--ui-color-foreground-inverse) 48%, transparent)
       inset;
-  color: color-mix(
-    in oklab,
-    var(--ui-color-primary) 52%,
-    var(--ui-color-foreground)
+  color: oklch(
+    from var(--ui-color-primary)
+      clamp(
+        var(--ui-strong-lightness-min, 0),
+        l,
+        var(--ui-strong-lightness-max, 0.58)
+      )
+      c h
   );
 }
 
@@ -131,10 +135,14 @@ const emit = defineEmits<{
 }
 
 .table-menu-button-check {
-  color: color-mix(
-    in oklab,
-    var(--ui-color-primary) 52%,
-    var(--ui-color-foreground)
+  color: oklch(
+    from var(--ui-color-primary)
+      clamp(
+        var(--ui-strong-lightness-min, 0),
+        l,
+        var(--ui-strong-lightness-max, 0.58)
+      )
+      c h
   );
 }
 </style>
