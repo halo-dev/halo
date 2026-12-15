@@ -19,10 +19,14 @@ describe("DatabaseBackupNotice", () => {
 
     expect(wrapper.classes()).toContain("alert-warning");
     expect(wrapper.text()).toContain(
-      "Halo's built-in backup will no longer include database data"
+      "built-in backups will not include posts, pages, comments, users, or settings"
     );
-    expect(wrapper.text()).toContain("Starting with Halo 2.29");
+    expect(wrapper.text()).toContain("still includes that content");
+    expect(wrapper.text()).toContain("copy the db directory");
     expect(wrapper.text()).toContain("mysqldump");
+    expect(wrapper.text()).toContain(
+      "Halo's built-in restore will not bring it back"
+    );
     expect(wrapper.find(".alert-close").exists()).toBe(false);
   });
 
@@ -31,15 +35,17 @@ describe("DatabaseBackupNotice", () => {
 
     expect(wrapper.find(".alert-title").exists()).toBe(false);
     expect(wrapper.text()).toContain(
-      "this backup will no longer include database data"
+      "This backup still includes posts, pages, comments, users, and settings"
     );
-    expect(wrapper.text()).not.toContain("Themes, plugins, attachments");
+    expect(wrapper.text()).toContain("new built-in backups will not");
+    expect(wrapper.text()).not.toContain("copy the db directory");
   });
 
   it("hides its own title inside the acknowledgment dialog", () => {
     const wrapper = mountNotice({ hideTitle: true });
 
     expect(wrapper.find(".alert-title").exists()).toBe(false);
+    expect(wrapper.text()).toContain("still includes that content");
     expect(wrapper.text()).toContain("Starting with Halo 2.29");
   });
 });

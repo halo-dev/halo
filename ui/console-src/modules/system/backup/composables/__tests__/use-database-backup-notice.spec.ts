@@ -43,4 +43,13 @@ describe("useDatabaseBackupNotice", () => {
 
     expect(mountNotice().visible.value).toBe(false);
   });
+
+  it("shows the notice when only an older acknowledgment is stored", () => {
+    localStorage.setItem("halo:backup:database-notice-acknowledged", "true");
+
+    expect(mountNotice().visible.value).toBe(true);
+    expect(DATABASE_BACKUP_NOTICE_ACKNOWLEDGED_KEY).toBe(
+      "halo:backup:database-notice-acknowledged:v1"
+    );
+  });
 });

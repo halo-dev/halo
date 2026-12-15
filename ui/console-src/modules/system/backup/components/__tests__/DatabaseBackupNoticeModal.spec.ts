@@ -26,10 +26,11 @@ describe("DatabaseBackupNoticeModal", () => {
     const modal = wrapper.findComponent(VModal);
     expect(modal.props("showClose")).toBe(false);
     expect(modal.props("closeOnEsc")).toBe(false);
+    expect(wrapper.text()).toContain("still includes that content");
+    expect(wrapper.text()).toContain("copy the db directory");
     expect(wrapper.text()).toContain(
-      "Halo's built-in backup will no longer include database data"
+      "Halo's built-in restore will not bring it back"
     );
-    expect(wrapper.text()).toContain("mysqldump");
     expect(wrapper.find('[aria-label="Close"]').exists()).toBe(false);
 
     const acknowledgeButton = wrapper

@@ -21,7 +21,7 @@ withDefaults(
   >
     <template #description>
       <template v-if="compact">
-        {{ $t("core.backup.notice.database.modal") }}
+        {{ $t("core.backup.notice.database.create") }}
       </template>
       <template v-else>
         <p>{{ $t("core.backup.notice.database.scope") }}</p>
