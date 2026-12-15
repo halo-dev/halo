@@ -157,7 +157,7 @@ public class Post extends AbstractExtension {
 
         /** Sorting priority. Higher values sort before lower values where priority ordering is applied. */
         @Schema(requiredMode = RequiredMode.REQUIRED, defaultValue = "0")
-        private Integer priority;
+        private Integer priority = 0;
 
         /** Excerpt configuration for the post. */
         @Schema(requiredMode = RequiredMode.REQUIRED)

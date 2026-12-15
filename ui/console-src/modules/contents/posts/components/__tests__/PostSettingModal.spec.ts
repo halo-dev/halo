@@ -171,6 +171,45 @@ describe("PostSettingModal", () => {
     expect(priorityInput.attributes("data-model-value")).toBe("5");
   });
 
+  it("fills an empty priority with 0 on blur", async () => {
+    utils.permission.setUserPermissions([]);
+
+    const post = createPost();
+    post.spec.pinned = true;
+    post.spec.priority = 5;
+
+    const wrapper = mountSettingModal(post);
+    wrapper.vm.$.setupState.formState.spec.priority = undefined;
+    await nextTick();
+
+    await wrapper.find('[data-name="priority"]').trigger("blur");
+    await nextTick();
+
+    expect(wrapper.vm.$.setupState.formState.spec.priority).toBe(0);
+    expect(
+      wrapper.find('[data-name="priority"]').attributes("data-model-value")
+    ).toBe("0");
+  });
+
+  it("defaults an empty priority to 0 before emitting save or publish", async () => {
+    utils.permission.setUserPermissions([]);
+
+    for (const [handler, event] of [
+      ["handleSave", "saved"],
+      ["handlePublish", "published"],
+    ] as const) {
+      const post = createPost();
+      post.spec.pinned = true;
+      post.spec.priority = undefined;
+
+      const wrapper = mountSettingModal(post);
+      await (wrapper.vm.$.setupState[handler] as () => Promise<void>)();
+
+      const emittedPost = wrapper.emitted(event)?.[0]?.[0] as Post;
+      expect(emittedPost.spec.priority).toBe(0);
+    }
+  });
+
   it("merges annotation form state before emitting direct publish", async () => {
     utils.permission.setUserPermissions([]);
     const handleSubmit = vi.fn();

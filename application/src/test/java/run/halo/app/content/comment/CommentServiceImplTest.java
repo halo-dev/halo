@@ -327,7 +327,8 @@ class CommentServiceImplTest {
                             "spec": {
                                 "title": "post-A",
                                 "headSnapshot": "base-snapshot",
-                                "baseSnapshot": "snapshot-A"
+                                "baseSnapshot": "snapshot-A",
+                                "priority": 0
                             },
                             "apiVersion": "content.halo.run/v1alpha1",
                             "kind": "Post",
@@ -373,7 +374,8 @@ class CommentServiceImplTest {
                             "spec": {
                                 "title": "post-A",
                                 "headSnapshot": "base-snapshot",
-                                "baseSnapshot": "snapshot-A"
+                                "baseSnapshot": "snapshot-A",
+                                "priority": 0
                             },
                             "apiVersion": "content.halo.run/v1alpha1",
                             "kind": "Post",
@@ -418,7 +420,8 @@ class CommentServiceImplTest {
                             "spec": {
                                 "title": "post-A",
                                 "headSnapshot": "base-snapshot",
-                                "baseSnapshot": "snapshot-A"
+                                "baseSnapshot": "snapshot-A",
+                                "priority": 0
                             },
                             "apiVersion": "content.halo.run/v1alpha1",
                             "kind": "Post",
