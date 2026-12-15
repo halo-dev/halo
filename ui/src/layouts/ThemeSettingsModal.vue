@@ -3,8 +3,8 @@ import type { UIThemeDescriptor } from "@halo-dev/api-client";
 import {
   IconCheck,
   VButton,
-  VLoading,
   VModal,
+  VSkeleton,
   VSpace,
 } from "@halo-dev/components";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
@@ -254,7 +254,42 @@ onBeforeUnmount(() => {
         </span>
       </div>
 
-      <VLoading v-if="loadingThemes" />
+      <div v-if="loadingThemes" class="grid gap-4 lg:grid-cols-2">
+        <div
+          v-for="column in themeColumns"
+          :key="column.kind"
+          class="bg-surface-subtle/60 border-border rounded-base border p-3"
+        >
+          <div class="mb-2.5 flex items-center gap-2">
+            <VSkeleton shape="circle" class="size-3.5" />
+            <VSkeleton width="3.5rem" height="0.75rem" class="rounded-sm" />
+            <VSkeleton
+              width="4.5rem"
+              height="0.6875rem"
+              class="ml-auto rounded-sm"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div
+              v-for="index in 4"
+              :key="index"
+              class="bg-surface border-border rounded-base overflow-hidden border"
+            >
+              <div class="aspect-[3/2]">
+                <VSkeleton class="h-full w-full rounded-none" />
+              </div>
+              <div class="flex items-center gap-1.5 px-2 pt-1.5 pb-1.5">
+                <VSkeleton width="55%" height="0.6875rem" class="rounded-sm" />
+                <VSkeleton
+                  width="1.5rem"
+                  height="0.625rem"
+                  class="ml-auto rounded-sm"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <div v-else class="grid gap-4 lg:grid-cols-2">
         <div
           v-for="column in themeColumns"
