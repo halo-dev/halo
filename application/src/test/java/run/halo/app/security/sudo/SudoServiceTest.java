@@ -39,6 +39,7 @@ import run.halo.app.extension.Metadata;
 import run.halo.app.infra.exception.AccessDeniedException;
 import run.halo.app.infra.exception.RateLimitExceededException;
 import run.halo.app.infra.exception.UserNotFoundException;
+import run.halo.app.infra.properties.HaloProperties;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -56,6 +57,8 @@ class SudoServiceTest {
     @Mock
     SudoVerificationProvider emailProvider;
 
+    HaloProperties haloProperties;
+
     SudoService sudoService;
 
     Clock clock;
@@ -66,7 +69,10 @@ class SudoServiceTest {
         when(emailProvider.method()).thenReturn("email");
         when(rateLimiterRegistry.rateLimiter(anyString(), anyString()))
                 .thenAnswer(invocation -> RateLimiter.ofDefaults(invocation.getArgument(0)));
-        sudoService = new SudoService(List.of(totpProvider, emailProvider), userService, rateLimiterRegistry);
+        haloProperties = new HaloProperties();
+        haloProperties.getSecurity().getSudo().setDisabled(false);
+        sudoService =
+                new SudoService(List.of(totpProvider, emailProvider), userService, rateLimiterRegistry, haloProperties);
         clock = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
         sudoService.setClock(clock);
     }
@@ -166,6 +172,25 @@ class SudoServiceTest {
     }
 
     @Test
+    void shouldSkipSudoWhenDisabled() {
+        haloProperties.getSecurity().getSudo().setDisabled(true);
+
+        StepVerifier.create(sudoService.requireSudo(exchange(), "alice")).verifyComplete();
+
+        verify(userService, never()).getUser(anyString());
+    }
+
+    @Test
+    void shouldSkipSudoByDefault() {
+        var defaultService = new SudoService(
+                List.of(totpProvider, emailProvider), userService, rateLimiterRegistry, new HaloProperties());
+
+        StepVerifier.create(defaultService.requireSudo(exchange(), "alice")).verifyComplete();
+
+        verify(userService, never()).getUser(anyString());
+    }
+
+    @Test
     void shouldRequireSudoWhenMethodsExistAndWindowExpired() {
         var user = user(true, false);
         when(userService.getUser("alice")).thenReturn(Mono.just(user));
@@ -211,7 +236,8 @@ class SudoServiceTest {
         var extra = mock(SudoVerificationProvider.class);
         when(extra.method()).thenReturn("phone");
         when(extra.canSendCode()).thenReturn(true);
-        sudoService = new SudoService(List.of(totpProvider, emailProvider, extra), userService, rateLimiterRegistry);
+        sudoService = new SudoService(
+                List.of(totpProvider, emailProvider, extra), userService, rateLimiterRegistry, haloProperties);
         sudoService.setClock(clock);
 
         var user = user(false, false);
