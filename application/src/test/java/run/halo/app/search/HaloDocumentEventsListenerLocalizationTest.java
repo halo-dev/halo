@@ -8,6 +8,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,6 +29,7 @@ import run.halo.app.core.extension.content.Post;
 import run.halo.app.extension.Ref;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 import run.halo.app.search.event.HaloDocumentAddRequestEvent;
+import run.halo.app.search.event.HaloDocumentDeleteRequestEvent;
 import run.halo.app.search.event.HaloDocumentRebuildRequestEvent;
 import run.halo.app.search.event.HaloDocumentRefreshRequestEvent;
 
@@ -202,6 +204,114 @@ class HaloDocumentEventsListenerLocalizationTest {
         }
 
         assertThat(timeline).containsExactly("deleteAll", "add:from-rebuild", "add:incremental");
+    }
+
+    @Test
+    void timedOutRebuildShouldNotOverwriteSubsequentDelete() throws Exception {
+        enableEngine(false);
+        listener.setBufferSize(1);
+        listener.setOperationTimeout(Duration.ofMillis(80));
+
+        var batchOneStarted = new CountDownLatch(1);
+        var releaseBatchOne = new CountDownLatch(1);
+        var timeline = Collections.synchronizedList(new ArrayList<String>());
+
+        var docsProvider = mock(HaloDocumentsProvider.class);
+        when(docsProvider.fetchAll()).thenReturn(Flux.just(document("first"), document("second")));
+        when(extensionGetter.getExtensions(HaloDocumentsProvider.class)).thenReturn(Flux.just(docsProvider));
+        doAnswer(invocation -> {
+                    timeline.add("deleteAll");
+                    return null;
+                })
+                .when(searchEngine)
+                .deleteAll();
+        doAnswer(invocation -> {
+                    Iterable<HaloDocument> docs = invocation.getArgument(0);
+                    for (var doc : docs) {
+                        timeline.add("add:" + doc.getId());
+                        if ("first".equals(doc.getId())) {
+                            batchOneStarted.countDown();
+                            awaitUninterruptibly(releaseBatchOne);
+                        }
+                    }
+                    return null;
+                })
+                .when(searchEngine)
+                .addOrUpdate(any());
+        doAnswer(invocation -> {
+                    Iterable<String> ids = invocation.getArgument(0);
+                    for (var id : ids) {
+                        timeline.add("delete:" + id);
+                    }
+                    return null;
+                })
+                .when(searchEngine)
+                .deleteDocument(any());
+
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var rebuildFuture =
+                    pool.submit(() -> listener.onApplicationEvent(new HaloDocumentRebuildRequestEvent(this)));
+            assertThat(batchOneStarted.await(5, TimeUnit.SECONDS)).isTrue();
+            Thread.sleep(120);
+
+            var deleteFuture = pool.submit(
+                    () -> listener.onApplicationEvent(new HaloDocumentDeleteRequestEvent(this, List.of("first"))));
+            Thread.sleep(50);
+            assertThat(timeline).containsExactly("deleteAll", "add:first");
+
+            releaseBatchOne.countDown();
+            rebuildFuture.get(5, TimeUnit.SECONDS);
+            deleteFuture.get(5, TimeUnit.SECONDS);
+        }
+
+        assertThat(timeline).containsExactly("deleteAll", "add:first", "delete:first");
+    }
+
+    @Test
+    void shouldExpandOriginalWithBlankLocale() {
+        enableEngine(true);
+        var source = document("source");
+        source.setLocale("  ");
+        variantProvider(original -> Flux.just(variant(original, "en")));
+
+        listener.onApplicationEvent(new HaloDocumentAddRequestEvent(this, List.of(source)));
+
+        assertThat(indexedDocuments()).extracting(HaloDocument::getId).containsExactly("source", "source:locale:en");
+    }
+
+    @Test
+    void refreshEventShouldDefensivelyCopyRefs() {
+        var ref = Ref.of("source", Post.GVK);
+        var event = new HaloDocumentRefreshRequestEvent(this, List.of(ref), true);
+
+        ref.setName("mutated");
+        event.getRefs().iterator().next().setName("mutated-again");
+
+        assertThat(event.getRefs()).singleElement().extracting(Ref::getName).isEqualTo("source");
+    }
+
+    private static void awaitUninterruptibly(CountDownLatch latch) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        boolean interrupted = false;
+        try {
+            while (true) {
+                long remaining = deadline - System.nanoTime();
+                if (remaining <= 0) {
+                    throw new AssertionError("Timed out waiting for latch");
+                }
+                try {
+                    if (latch.await(remaining, TimeUnit.NANOSECONDS)) {
+                        return;
+                    }
+                } catch (InterruptedException e) {
+                    interrupted = true;
+                }
+            }
+        } finally {
+            if (interrupted) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 
     private void enableEngine(boolean localized) {

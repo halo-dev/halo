@@ -7,13 +7,16 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
@@ -38,9 +41,13 @@ public class HaloDocumentEventsListener {
 
     private final ReentrantLock indexLock = new ReentrantLock(true);
 
+    private final Object writeMonitor = new Object();
+
     private final AtomicBoolean searchEngineUnavailable = new AtomicBoolean(false);
 
     private int bufferSize;
+
+    private Duration operationTimeout = INDEX_OPERATION_TIMEOUT;
 
     public HaloDocumentEventsListener(ExtensionGetter extensionGetter) {
         this.extensionGetter = extensionGetter;
@@ -56,19 +63,28 @@ public class HaloDocumentEventsListener {
         this.bufferSize = bufferSize;
     }
 
+    /**
+     * Only for testing.
+     *
+     * @param operationTimeout timeout for a single serialized search index operation
+     */
+    void setOperationTimeout(Duration operationTimeout) {
+        this.operationTimeout = Objects.requireNonNull(operationTimeout);
+    }
+
     @EventListener
     @Async
     void onApplicationEvent(HaloDocumentRebuildRequestEvent event) {
         boolean localizedOnly = event.isLocalizedOnly() || event.getSource() instanceof HaloDocumentVariantProvider;
-        runSerialized(() -> getSearchEngine()
+        runSerialized(cancelled -> getSearchEngine()
                 .filter(searchEngine -> !localizedOnly || searchEngine.supportsLocalizedDocuments())
-                .doOnNext(SearchEngine::deleteAll)
-                .flatMap(searchEngine -> indexDocuments(
-                        extensionGetter
-                                .getExtensions(HaloDocumentsProvider.class)
-                                .flatMap(HaloDocumentsProvider::fetchAll),
-                        searchEngine))
-                .blockOptional(INDEX_OPERATION_TIMEOUT));
+                .flatMap(searchEngine -> writeToEngine(cancelled, searchEngine::deleteAll)
+                        .then(Mono.defer(() -> indexDocuments(
+                                extensionGetter
+                                        .getExtensions(HaloDocumentsProvider.class)
+                                        .flatMap(HaloDocumentsProvider::fetchAll),
+                                searchEngine,
+                                cancelled)))));
     }
 
     @EventListener
@@ -77,35 +93,32 @@ public class HaloDocumentEventsListener {
         if (event.getRefs().isEmpty()) {
             return;
         }
-        runSerialized(() -> getSearchEngine()
+        runSerialized(cancelled -> getSearchEngine()
                 .filter(searchEngine -> !event.isLocalizedOnly() || searchEngine.supportsLocalizedDocuments())
-                .flatMap(searchEngine -> indexDocuments(fetchDocumentsByRefs(event.getRefs()), searchEngine))
-                .blockOptional(INDEX_OPERATION_TIMEOUT));
+                .flatMap(searchEngine ->
+                        indexDocuments(fetchDocumentsByRefs(event.getRefs()), searchEngine, cancelled)));
     }
 
     @EventListener
     @Async
     void onApplicationEvent(HaloDocumentAddRequestEvent event) {
-        runSerialized(() -> getSearchEngine()
-                .flatMap(searchEngine -> {
-                    if (!searchEngine.supportsLocalizedDocuments()) {
-                        return Mono.fromRunnable(() -> searchEngine.addOrUpdate(event.getDocuments()));
-                    }
-                    return indexDocuments(Flux.fromIterable(event.getDocuments()), searchEngine);
-                })
-                .blockOptional(INDEX_OPERATION_TIMEOUT));
+        runSerialized(cancelled -> getSearchEngine().flatMap(searchEngine -> {
+            if (!searchEngine.supportsLocalizedDocuments()) {
+                return writeToEngine(cancelled, () -> searchEngine.addOrUpdate(event.getDocuments()));
+            }
+            return indexDocuments(Flux.fromIterable(event.getDocuments()), searchEngine, cancelled);
+        }));
     }
 
     @EventListener
     @Async
     void onApplicationEvent(HaloDocumentDeleteRequestEvent event) {
-        runSerialized(() -> getSearchEngine()
-                .doOnNext(searchEngine -> searchEngine.deleteDocument(event.getDocIds()))
-                .then()
-                .blockOptional(INDEX_OPERATION_TIMEOUT));
+        runSerialized(cancelled -> getSearchEngine()
+                .flatMap(searchEngine ->
+                        writeToEngine(cancelled, () -> searchEngine.deleteDocument(event.getDocIds()))));
     }
 
-    private void runSerialized(Runnable task) {
+    private void runSerialized(Function<AtomicBoolean, Mono<Void>> operation) {
         try {
             indexLock.lockInterruptibly();
         } catch (InterruptedException e) {
@@ -113,11 +126,34 @@ public class HaloDocumentEventsListener {
             log.warn("Interrupted while waiting for search index lock", e);
             return;
         }
+        var cancelled = new AtomicBoolean(false);
         try {
-            task.run();
+            operation
+                    .apply(cancelled)
+                    .timeout(this.operationTimeout)
+                    .onErrorResume(TimeoutException.class, error -> {
+                        log.warn("Search index operation timed out after {}", this.operationTimeout, error);
+                        return Mono.empty();
+                    })
+                    .block();
         } finally {
+            synchronized (writeMonitor) {
+                cancelled.set(true);
+            }
             indexLock.unlock();
         }
+    }
+
+    private Mono<Void> writeToEngine(AtomicBoolean cancelled, Runnable writeOperation) {
+        return Mono.<Void>fromRunnable(() -> {
+                    synchronized (writeMonitor) {
+                        if (cancelled.get()) {
+                            return;
+                        }
+                        writeOperation.run();
+                    }
+                })
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
     private Flux<HaloDocument> fetchDocumentsByRefs(Collection<Ref> resourceRefs) {
@@ -137,14 +173,14 @@ public class HaloDocumentEventsListener {
                                         }))));
     }
 
-    private Mono<Void> indexDocuments(Flux<HaloDocument> documents, SearchEngine searchEngine) {
+    private Mono<Void> indexDocuments(
+            Flux<HaloDocument> documents, SearchEngine searchEngine, AtomicBoolean cancelled) {
         return documents
                 .concatMap(document -> expand(document, searchEngine).collectList())
                 .buffer(this.bufferSize)
                 .map(batch -> batch.stream().flatMap(List::stream).toList())
                 .filter(batch -> !batch.isEmpty())
-                .concatMap(batch -> Mono.fromRunnable(() -> searchEngine.addOrUpdate(batch))
-                        .subscribeOn(Schedulers.boundedElastic()))
+                .concatMap(batch -> writeToEngine(cancelled, () -> searchEngine.addOrUpdate(batch)))
                 .then();
     }
 
@@ -152,7 +188,7 @@ public class HaloDocumentEventsListener {
         if (!searchEngine.supportsLocalizedDocuments()) {
             return Flux.just(source);
         }
-        if (source.getLocale() != null) {
+        if (StringUtils.hasText(source.getLocale())) {
             return Flux.just(source);
         }
         return extensionGetter

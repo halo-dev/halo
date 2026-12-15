@@ -51,8 +51,10 @@ class LocalizableResourceChangedEventTest {
         var event = new LocalizableResourceChangedEvent(ref, LocalizableResourceChangedEvent.Change.UPDATED);
 
         ref.setName("mutated");
+        event.subject().setName("mutated-again");
 
         assertThat(event.subject().getName()).isEqualTo("42");
+        assertThat(((Ref) event.getSource()).getName()).isEqualTo("42");
     }
 
     private static PluginWrapper wrapper(PluginApplicationContext context) {

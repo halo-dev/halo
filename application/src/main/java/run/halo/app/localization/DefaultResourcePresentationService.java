@@ -37,8 +37,7 @@ public class DefaultResourcePresentationService implements ResourcePresentationS
 
     public DefaultResourcePresentationService(ExtensionGetter extensionGetter, ObjectMapper mapper) {
         this.extensionGetter = Objects.requireNonNull(extensionGetter);
-        this.mapper = mapper.copy()
-                .configure(com.fasterxml.jackson.databind.cfg.JsonNodeFeature.STRIP_TRAILING_BIGDECIMAL_ZEROES, false);
+        this.mapper = Objects.requireNonNull(mapper);
     }
 
     @Override

@@ -35,15 +35,20 @@ public final class LocalizableResourceChangedEvent extends ApplicationEvent {
      * @throws IllegalArgumentException if {@code subject} lacks kind or name
      */
     public LocalizableResourceChangedEvent(Ref subject, Change change) {
-        super(Objects.requireNonNull(subject, "Subject reference is required"));
-        if (subject.getKind() == null || subject.getKind().isBlank()) {
+        super(copyValidatedRef(subject));
+        this.subject = (Ref) getSource();
+        this.change = Objects.requireNonNull(change, "Change type is required");
+    }
+
+    private static Ref copyValidatedRef(Ref source) {
+        Objects.requireNonNull(source, "Subject reference is required");
+        if (source.getKind() == null || source.getKind().isBlank()) {
             throw new IllegalArgumentException("Subject kind is required");
         }
-        if (subject.getName() == null || subject.getName().isBlank()) {
+        if (source.getName() == null || source.getName().isBlank()) {
             throw new IllegalArgumentException("Subject name is required");
         }
-        this.subject = copyRef(subject);
-        this.change = Objects.requireNonNull(change, "Change type is required");
+        return copyRef(source);
     }
 
     private static Ref copyRef(Ref source) {
@@ -56,12 +61,12 @@ public final class LocalizableResourceChangedEvent extends ApplicationEvent {
     }
 
     /**
-     * Gets the stable resource identity.
+     * Gets a defensive copy of the stable resource identity.
      *
      * @return non-null resource reference
      */
     public Ref subject() {
-        return subject;
+        return copyRef(subject);
     }
 
     /**

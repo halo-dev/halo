@@ -1,6 +1,7 @@
 package run.halo.app.search.event;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -49,7 +50,7 @@ public class HaloDocumentRefreshRequestEvent extends ApplicationEvent {
         var copy = new LinkedHashSet<Ref>();
         for (var ref : refs) {
             if (ref != null) {
-                copy.add(ref);
+                copy.add(copyRef(ref));
             }
         }
         this.refs = Set.copyOf(copy);
@@ -57,12 +58,25 @@ public class HaloDocumentRefreshRequestEvent extends ApplicationEvent {
     }
 
     /**
-     * Gets the immutable set of resource identities to refresh.
+     * Gets an immutable set of defensive copies of the resource identities to refresh.
      *
      * @return resource references
      */
     public Set<Ref> getRefs() {
-        return refs;
+        var copy = new LinkedHashSet<Ref>(refs.size());
+        for (var ref : refs) {
+            copy.add(copyRef(ref));
+        }
+        return Collections.unmodifiableSet(copy);
+    }
+
+    private static Ref copyRef(Ref source) {
+        var copy = new Ref();
+        copy.setGroup(source.getGroup());
+        copy.setVersion(source.getVersion());
+        copy.setKind(source.getKind());
+        copy.setName(source.getName());
+        return copy;
     }
 
     /**
