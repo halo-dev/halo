@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers.csrf;
 
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,6 +80,25 @@ public class PostIntegrationTests {
                     assertThat(post.getStatus().getConditions().peek().getType())
                             .isEqualTo("DRAFT");
                 });
+    }
+
+    @Test
+    void draftPostWithoutPriorityDefaultsToZero() {
+        var postRequest = postDraftRequest();
+        postRequest.post().getSpec().setPriority(null);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> payload = JsonUtils.jsonToObject(JsonUtils.objectToJson(postRequest), Map.class);
+
+        webTestClient
+                .post()
+                .uri("/apis/api.console.halo.run/v1alpha1/posts")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(payload)
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody(Post.class)
+                .value(post -> assertThat(post.getSpec().getPriority()).isZero());
     }
 
     @Test
