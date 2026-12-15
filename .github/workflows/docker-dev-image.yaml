@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   build-and-push:
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
