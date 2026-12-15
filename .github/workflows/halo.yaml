@@ -143,7 +143,7 @@ jobs:
         run: ./gradlew publishToAllRegistries -Prelease=${{ github.event_name == 'release' && 'true' || 'false' }}
 
   docker-build-and-push:
-    if: always() && needs.build.result == 'success' && (github.event_name == 'push' || github.event_name == 'release')
+    if: always() && needs.build.result == 'success' && github.event_name == 'release'
     runs-on: ubuntu-latest
     needs: build
     steps:
@@ -156,7 +156,7 @@ jobs:
       - name: Docker Buildx and Push
         uses: ./.github/actions/docker-buildx-push
         with:
-          image-name: ${{ github.event_name == 'release' && 'halo' || 'halo-dev' }}
+          image-name: halo
           ghcr-token: ${{ secrets.GITHUB_TOKEN }}
           dockerhub-user: ${{ secrets.DOCKER_USERNAME }}
           dockerhub-token: ${{ secrets.DOCKER_TOKEN }}
