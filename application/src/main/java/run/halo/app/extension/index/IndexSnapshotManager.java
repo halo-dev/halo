@@ -123,10 +123,13 @@ public class IndexSnapshotManager implements ApplicationContextAware, SmartLifec
         if (parts.length != 2 || !identity(scheme).equals(parts[0])) {
             return false;
         }
+        var indices = engine.getIndicesManager().get(scheme.type());
         try (var in = Files.newInputStream(snapshotFile(scheme.type()))) {
+            if (indices instanceof DefaultIndices<?> defaultIndices) {
+                return defaultIndices.restoreSnapshot(in, parts[1]);
+            }
             var snapshot = IndexSnapshotCodec.read(in);
-            return parts[1].equals(snapshot.checkpoint())
-                    && engine.getIndicesManager().get(scheme.type()).restore(snapshot);
+            return parts[1].equals(snapshot.checkpoint()) && indices.restore(snapshot);
         } catch (RuntimeException | IOException e) {
             log.warn(
                     "Cannot restore snapshot for {}; rebuilding indices",
@@ -174,8 +177,8 @@ public class IndexSnapshotManager implements ApplicationContextAware, SmartLifec
         }
         try {
             var token = UUID.randomUUID().toString();
-            var data = engine.getIndicesManager().get(scheme.type()).dump();
-            write(scheme.type(), new IndicesSnapshot(token, data.indices()));
+            var indices = engine.getIndicesManager().get(scheme.type());
+            write(scheme.type(), indices, token);
             // Recheck global invalidation (e.g. a concurrent backup restoration) before publishing.
             if (!writes.isReusable(prefix)) {
                 return;
@@ -235,7 +238,7 @@ public class IndexSnapshotManager implements ApplicationContextAware, SmartLifec
         }
     }
 
-    private void write(Class<? extends Extension> type, IndicesSnapshot snapshot) throws IOException {
+    private void write(Class<? extends Extension> type, Indices<?> indices, String token) throws IOException {
         Files.createDirectories(directory);
         var file = snapshotFile(type);
         // A killed process can leave temporary files. Never reuse their paths or follow symlinks.
@@ -255,7 +258,12 @@ public class IndexSnapshotManager implements ApplicationContextAware, SmartLifec
         var temporary = Files.createTempFile(directory, file.getFileName() + ".", ".tmp");
         try {
             try (var out = Files.newOutputStream(temporary)) {
-                IndexSnapshotCodec.write(snapshot, out);
+                if (indices instanceof DefaultIndices<?> defaultIndices) {
+                    defaultIndices.writeSnapshot(token, out);
+                } else {
+                    var snapshot = indices.dump();
+                    IndexSnapshotCodec.write(new IndicesSnapshot(token, snapshot.indices()), out);
+                }
             }
             Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } finally {

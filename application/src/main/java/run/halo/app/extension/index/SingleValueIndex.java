@@ -24,7 +24,7 @@ import run.halo.app.extension.Extension;
  * @since 2.22.0
  */
 class SingleValueIndex<E extends Extension, K extends Comparable<K>>
-        implements ValueIndexQuery<K>, Index<E, K>, SortableIndex {
+        implements ValueIndexQuery<K>, Index<E, K>, SortableIndex, SnapshotIndex {
 
     private final ConcurrentNavigableMap<K, Set<String>> index;
 
@@ -376,23 +376,34 @@ class SingleValueIndex<E extends Extension, K extends Comparable<K>>
 
     @Override
     public IndexSnapshot dump() {
-        var entries = index.entrySet().stream()
-                .map(e -> new IndexSnapshot.Entry(List.of(IndexKeyCodec.encode(e.getKey())), List.copyOf(e.getValue())))
-                .toList();
-        return new IndexSnapshot(
-                getName(), getFingerprint(), getKeyType().getName(), entries, List.copyOf(nullKeyValues));
+        return ValueIndexSnapshots.dump(getName(), getFingerprint(), getKeyType(), index, nullKeyValues);
     }
 
     @Override
     public void restore(IndexSnapshot snapshot) {
-        for (var entry : snapshot.entries()) {
-            K key = IndexKeyCodec.decode(getKeyType(), entry.keyParts().getFirst());
-            var primaryKeys = ConcurrentHashMap.<String>newKeySet();
-            primaryKeys.addAll(entry.primaryKeys());
-            index.put(key, primaryKeys);
-            entry.primaryKeys().forEach(pk -> invertedIndex.put(pk, key));
-        }
-        nullKeyValues.addAll(snapshot.nullKeys());
+        restoreSnapshot(snapshot, new PrimaryKeyPool());
+    }
+
+    @Override
+    public void restoreSnapshot(IndexSnapshot snapshot, PrimaryKeyPool primaryKeys) {
+        ValueIndexSnapshots.restoreSnapshot(
+                snapshot, primaryKeys, getKeyType(), index, nullKeyValues, invertedIndex::put);
+    }
+
+    @Override
+    public void writeSnapshot(IndexSnapshotCodec.Writer writer) throws IOException {
+        ValueIndexSnapshots.writeSnapshot(writer, index, nullKeyValues);
+    }
+
+    @Override
+    public String snapshotKeyType() {
+        return getKeyType().getName();
+    }
+
+    @Override
+    public void restoreSnapshot(IndexSnapshotCodec.Reader reader, PrimaryKeyPool primaryKeys) {
+        ValueIndexSnapshots.restoreSnapshot(
+                reader, primaryKeys, getKeyType(), index, nullKeyValues, invertedIndex::put);
     }
 
     @Override

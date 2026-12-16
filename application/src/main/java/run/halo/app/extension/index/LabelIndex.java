@@ -20,7 +20,7 @@ import run.halo.app.extension.Extension;
  * @author johnniang
  * @since 2.22.0
  */
-class LabelIndex<E extends Extension> implements LabelIndexQuery, Index<E, String> {
+class LabelIndex<E extends Extension> implements LabelIndexQuery, Index<E, String>, SnapshotIndex {
 
     private final ConcurrentNavigableMap<LabelEntry, Set<String>> index;
 
@@ -82,17 +82,75 @@ class LabelIndex<E extends Extension> implements LabelIndexQuery, Index<E, Strin
 
     @Override
     public void restore(IndexSnapshot snapshot) {
+        restoreSnapshot(snapshot, new PrimaryKeyPool());
+    }
+
+    @Override
+    public void restoreSnapshot(IndexSnapshot snapshot, PrimaryKeyPool primaryKeys) {
+        var entriesByPrimaryKey = new HashMap<String, List<LabelEntry>>();
         for (var entry : snapshot.entries()) {
             var labelEntry =
                     new LabelEntry(entry.keyParts().get(0), entry.keyParts().get(1));
-            var primaryKeys = ConcurrentHashMap.<String>newKeySet();
-            primaryKeys.addAll(entry.primaryKeys());
-            index.put(labelEntry, primaryKeys);
-            entry.primaryKeys()
-                    .forEach(pk -> invertedIndex
-                            .computeIfAbsent(pk, k -> ConcurrentHashMap.newKeySet())
-                            .add(labelEntry));
+            var bucket = ConcurrentHashMap.<String>newKeySet();
+            for (var primaryKey : entry.primaryKeys()) {
+                var canonical = primaryKeys.canonicalize(primaryKey);
+                bucket.add(canonical);
+                entriesByPrimaryKey
+                        .computeIfAbsent(canonical, ignored -> new ArrayList<>(2))
+                        .add(labelEntry);
+            }
+            index.put(labelEntry, bucket);
         }
+        entriesByPrimaryKey.forEach((primaryKey, entries) -> invertedIndex.put(primaryKey, CompactSets.of(entries)));
+    }
+
+    @Override
+    public void writeSnapshot(IndexSnapshotCodec.Writer writer) throws IOException {
+        writer.writeInt(0);
+        writer.writeInt(index.size());
+        for (var entry : index.entrySet()) {
+            writer.writeInt(2);
+            writer.writeString(entry.getKey().labelKey());
+            writer.writeString(entry.getKey().labelValue());
+            var primaryKeys = entry.getValue();
+            writer.writeInt(primaryKeys.size());
+            for (var primaryKey : primaryKeys) {
+                writer.writeString(primaryKey);
+            }
+        }
+    }
+
+    @Override
+    public String snapshotKeyType() {
+        return "label";
+    }
+
+    @Override
+    public void restoreSnapshot(IndexSnapshotCodec.Reader reader, PrimaryKeyPool primaryKeys) {
+        var nullKeyCount = reader.readCount();
+        for (var i = 0; i < nullKeyCount; i++) {
+            reader.readString();
+        }
+        var entriesByPrimaryKey = new HashMap<String, List<LabelEntry>>();
+        var entryCount = reader.readCount();
+        for (var i = 0; i < entryCount; i++) {
+            var partCount = reader.readCount();
+            if (partCount != 2) {
+                throw new IndexSnapshotCorruptedException("Invalid key part count: " + partCount);
+            }
+            var labelEntry = new LabelEntry(reader.readString(), reader.readString());
+            var primaryKeyCount = reader.readCount();
+            var bucket = ConcurrentHashMap.<String>newKeySet();
+            for (var j = 0; j < primaryKeyCount; j++) {
+                var primaryKey = primaryKeys.canonicalize(reader.readString());
+                bucket.add(primaryKey);
+                entriesByPrimaryKey
+                        .computeIfAbsent(primaryKey, ignored -> new ArrayList<>(2))
+                        .add(labelEntry);
+            }
+            index.put(labelEntry, bucket);
+        }
+        entriesByPrimaryKey.forEach((primaryKey, entries) -> invertedIndex.put(primaryKey, CompactSets.of(entries)));
     }
 
     @Override
@@ -290,8 +348,10 @@ class LabelIndex<E extends Extension> implements LabelIndexQuery, Index<E, Strin
             return;
         }
         emptyLabelsSet.remove(primaryKey);
+        var labelEntries = new ArrayList<LabelEntry>(labels.size());
         labels.forEach((labelKey, labelValue) -> {
             var labelEntry = new LabelEntry(labelKey, labelValue);
+            labelEntries.add(labelEntry);
             index.compute(labelEntry, (key, primaryKeys) -> {
                 if (primaryKeys == null) {
                     primaryKeys = ConcurrentHashMap.newKeySet();
@@ -299,13 +359,7 @@ class LabelIndex<E extends Extension> implements LabelIndexQuery, Index<E, Strin
                 primaryKeys.add(primaryKey);
                 return primaryKeys;
             });
-            invertedIndex.compute(primaryKey, (pk, labelEntries) -> {
-                if (labelEntries == null) {
-                    labelEntries = ConcurrentHashMap.newKeySet();
-                }
-                labelEntries.add(labelEntry);
-                return labelEntries;
-            });
         });
+        invertedIndex.put(primaryKey, CompactSets.of(labelEntries));
     }
 }

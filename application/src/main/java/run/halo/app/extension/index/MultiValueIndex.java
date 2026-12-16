@@ -25,7 +25,7 @@ import run.halo.app.extension.Extension;
  */
 @Slf4j
 class MultiValueIndex<E extends Extension, K extends Comparable<K>>
-        implements ValueIndexQuery<K>, Index<E, K>, SortableIndex {
+        implements ValueIndexQuery<K>, Index<E, K>, SortableIndex, SnapshotIndex {
 
     private final ConcurrentNavigableMap<K, Set<String>> index;
 
@@ -66,26 +66,52 @@ class MultiValueIndex<E extends Extension, K extends Comparable<K>>
 
     @Override
     public IndexSnapshot dump() {
-        var entries = index.entrySet().stream()
-                .map(e -> new IndexSnapshot.Entry(List.of(IndexKeyCodec.encode(e.getKey())), List.copyOf(e.getValue())))
-                .toList();
-        return new IndexSnapshot(
-                getName(), getFingerprint(), getKeyType().getName(), entries, List.copyOf(nullKeyValues));
+        return ValueIndexSnapshots.dump(getName(), getFingerprint(), getKeyType(), index, nullKeyValues);
     }
 
     @Override
     public void restore(IndexSnapshot snapshot) {
-        for (var entry : snapshot.entries()) {
-            K key = IndexKeyCodec.decode(getKeyType(), entry.keyParts().getFirst());
-            var primaryKeys = ConcurrentHashMap.<String>newKeySet();
-            primaryKeys.addAll(entry.primaryKeys());
-            index.put(key, primaryKeys);
-            entry.primaryKeys()
-                    .forEach(pk -> invertedIndex
-                            .computeIfAbsent(pk, k -> ConcurrentHashMap.newKeySet())
-                            .add(key));
-        }
-        nullKeyValues.addAll(snapshot.nullKeys());
+        restoreSnapshot(snapshot, new PrimaryKeyPool());
+    }
+
+    @Override
+    public void restoreSnapshot(IndexSnapshot snapshot, PrimaryKeyPool primaryKeys) {
+        var keysByPrimaryKey = new HashMap<String, List<K>>();
+        ValueIndexSnapshots.restoreSnapshot(
+                snapshot,
+                primaryKeys,
+                getKeyType(),
+                index,
+                nullKeyValues,
+                (primaryKey, key) -> keysByPrimaryKey
+                        .computeIfAbsent(primaryKey, ignored -> new ArrayList<>(2))
+                        .add(key));
+        keysByPrimaryKey.forEach((primaryKey, keys) -> invertedIndex.put(primaryKey, CompactSets.of(keys)));
+    }
+
+    @Override
+    public void writeSnapshot(IndexSnapshotCodec.Writer writer) throws IOException {
+        ValueIndexSnapshots.writeSnapshot(writer, index, nullKeyValues);
+    }
+
+    @Override
+    public String snapshotKeyType() {
+        return getKeyType().getName();
+    }
+
+    @Override
+    public void restoreSnapshot(IndexSnapshotCodec.Reader reader, PrimaryKeyPool primaryKeys) {
+        var keysByPrimaryKey = new HashMap<String, List<K>>();
+        ValueIndexSnapshots.restoreSnapshot(
+                reader,
+                primaryKeys,
+                getKeyType(),
+                index,
+                nullKeyValues,
+                (primaryKey, key) -> keysByPrimaryKey
+                        .computeIfAbsent(primaryKey, ignored -> new ArrayList<>(2))
+                        .add(key));
+        keysByPrimaryKey.forEach((primaryKey, keys) -> invertedIndex.put(primaryKey, CompactSets.of(keys)));
     }
 
     @Override
@@ -336,7 +362,7 @@ class MultiValueIndex<E extends Extension, K extends Comparable<K>>
             if (Objects.equals(previousKeys, newKeys)) {
                 return;
             }
-            invertedIndex.put(primaryKey, newKeys);
+            invertedIndex.put(primaryKey, CompactSets.of(newKeys));
             // remove previous keys
             if (!CollectionUtils.isEmpty(previousKeys)) {
                 previousKeys.forEach(key -> index.computeIfPresent(key, (k, v) -> {
