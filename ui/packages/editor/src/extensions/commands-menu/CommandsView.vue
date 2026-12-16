@@ -111,7 +111,7 @@ defineExpose({
         role="option"
         :aria-selected="index === selectedIndex"
         :class="{ 'bg-surface-hover': index === selectedIndex }"
-        class="group hover:bg-surface-hover flex w-full items-center gap-3 rounded-sm p-1.5 transition-colors"
+        class="group hover:bg-surface-hover focus-visible:ring-ring flex w-full items-center gap-3 rounded-sm p-1.5 transition-colors focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
         @click="handleSelectItem(index)"
       >
         <div

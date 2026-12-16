@@ -98,7 +98,7 @@ const handleLinkBubbleButton = () => {
           : i18n.global.t('editor.extensions.link.add_link')
       "
       type="button"
-      class="text-foreground-secondary active:!bg-surface-pressed focus-visible:ring-ring inline-flex size-8 items-center justify-center rounded-md text-lg focus-visible:ring-2 focus-visible:outline-hidden"
+      class="text-foreground-secondary active:!bg-surface-pressed inline-flex size-8 items-center justify-center rounded-md text-lg"
       :class="{
         'bg-surface-selected !text-foreground': isActive?.({ editor }),
         'hover:bg-surface-hover': !isActive?.({ editor }),
