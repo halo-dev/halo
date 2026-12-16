@@ -33,7 +33,7 @@ const {
     <Transition v-else-if="!themes?.length" appear name="fade">
       <VEmpty :title="$t('core.theme.list_modal.not_installed_empty.title')">
         <template #actions>
-          <VButton :loading="isFetching" @click="refetch">
+          <VButton :loading="isFetching" @click="refetch()">
             {{ $t("core.common.buttons.refresh") }}
           </VButton>
         </template>

@@ -123,7 +123,7 @@ async function handleUpdatePosition() {
                 </template>
                 {{ $t("core.common.buttons.new") }}
               </VButton>
-              <VButton @click="handleFetchCategories">
+              <VButton @click="handleFetchCategories()">
                 {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>

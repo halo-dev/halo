@@ -167,7 +167,7 @@ function resetAllFilters() {
             >
               {{ $t("core.comment.empty.clear_filters") }}
             </VButton>
-            <VButton v-else @click="refetch">
+            <VButton v-else @click="refetch()">
               {{ $t("core.common.buttons.refresh") }}
             </VButton>
           </template>

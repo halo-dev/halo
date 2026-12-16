@@ -288,7 +288,7 @@ useQuery({
             <template #actions>
               <VButton
                 :loading="isFetchingBackupFiles"
-                @click="refetchBackupFiles"
+                @click="refetchBackupFiles()"
               >
                 {{ $t("core.common.buttons.refresh") }}
               </VButton>

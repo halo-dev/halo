@@ -287,7 +287,7 @@ watch(
               >
                 {{ $t("core.common.buttons.back") }}
               </VButton>
-              <VButton @click="refetch">
+              <VButton @click="refetch()">
                 {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>

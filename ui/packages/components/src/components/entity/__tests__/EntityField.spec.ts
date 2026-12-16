@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { defineComponent, h } from "vue";
 import { VEntityField } from "..";
 
@@ -115,8 +115,8 @@ describe("EntityField", () => {
     expect(zeroElement.style.width).toBe("0px");
   });
 
-  it("emits click and is keyboard operable when clickable", async () => {
-    const onClick = () => {};
+  it("emits the click event and is keyboard operable when clickable", async () => {
+    const onClick = vi.fn();
     const wrapper = mount(VEntityField, {
       props: { title: "Open detail" },
       attrs: { onClick },
@@ -132,6 +132,10 @@ describe("EntityField", () => {
     await title.trigger("keydown", { key: " " });
 
     expect(wrapper.emitted("click")).toHaveLength(3);
+    expect(onClick).toHaveBeenCalledTimes(3);
+    onClick.mock.calls.forEach(([event]) => {
+      expect(event).toBeInstanceOf(MouseEvent);
+    });
   });
 
   it("does not add button semantics to a routed title", () => {

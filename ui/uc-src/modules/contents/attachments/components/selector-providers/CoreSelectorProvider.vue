@@ -399,7 +399,7 @@ function onUploaded(response: UppyUploadSuccessResponse) {
             </template>
             {{ $t("core.uc_attachment.empty.actions.upload") }}
           </VButton>
-          <VButton @click="handleFetchAttachments">
+          <VButton @click="handleFetchAttachments()">
             {{ $t("core.common.buttons.refresh") }}
           </VButton>
         </template>
