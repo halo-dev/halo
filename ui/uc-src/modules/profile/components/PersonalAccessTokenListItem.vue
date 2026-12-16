@@ -9,7 +9,7 @@ import {
   VEntity,
   VEntityField,
   VStatusDot,
-  type StatusDotState,
+  type StatusDotColor,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQueryClient } from "@tanstack/vue-query";
@@ -79,12 +79,12 @@ const statusText = computed(() => {
   );
 });
 
-const statusTheme = computed<StatusDotState>(() => {
+const statusColor = computed<StatusDotColor>(() => {
   const { expiresAt } = props.token.spec || {};
   if (expiresAt && new Date(expiresAt) < new Date()) {
     return "warning";
   }
-  return props.token.spec?.revoked ? "default" : "success";
+  return props.token.spec?.revoked ? "neutral" : "success";
 });
 
 const lastUsedDescription = computed(() => {
@@ -111,7 +111,7 @@ const lastUsedDescription = computed(() => {
         <template #description>
           <VStatusDot
             :label="$t('core.common.status.deleting')"
-            state="warning"
+            color="warning"
             animate
           />
         </template>
@@ -137,7 +137,7 @@ const lastUsedDescription = computed(() => {
       </VEntityField>
       <VEntityField>
         <template #description>
-          <VStatusDot :text="statusText" :state="statusTheme" />
+          <VStatusDot :text="statusText" :color="statusColor" />
         </template>
       </VEntityField>
       <VEntityField

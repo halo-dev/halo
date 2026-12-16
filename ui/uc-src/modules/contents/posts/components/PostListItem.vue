@@ -157,7 +157,8 @@ function handleDelete() {
               }"
             >
               <VStatusDot
-                state="processing"
+                color="info"
+                animate
                 :label="$t('core.common.tooltips.unpublished_content_tip')"
               />
             </RouterLink>
@@ -255,7 +256,7 @@ function handleDelete() {
       <StatusDotField
         v-if="props.post.post.spec.deleted"
         :label="$t('core.common.status.deleting')"
-        state="warning"
+        color="warning"
         animate
       />
       <VEntityField v-if="post.post.spec.publishTime">

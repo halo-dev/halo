@@ -45,7 +45,7 @@ const { plugin } = toRefs(props);
 const selectedNames = inject<Ref<string[]>>("selectedNames", ref([]));
 
 const {
-  getStatusDotState,
+  getStatusDotColor,
   getStatusMessage,
   uninstall,
   reload,
@@ -184,7 +184,7 @@ const { data: fields } = useEntityFieldItemExtensionPoint<Plugin>(
         component: markRaw(StatusDotField),
         props: {
           label: getStatusMessage(),
-          state: getStatusDotState(),
+          color: getStatusDotColor(),
           animate: true,
         },
         hidden: shouldHideStatusDot,
@@ -195,7 +195,7 @@ const { data: fields } = useEntityFieldItemExtensionPoint<Plugin>(
         component: markRaw(StatusDotField),
         props: {
           label: t("core.common.status.deleting"),
-          state: "warning",
+          color: "warning",
           animate: true,
         },
         hidden: !props.plugin.metadata.deletionTimestamp,

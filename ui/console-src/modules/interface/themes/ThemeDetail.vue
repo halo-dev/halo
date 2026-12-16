@@ -23,7 +23,7 @@ import {
   getPageLayout,
   getPageLayoutDescriptionKey,
   getPageLayoutDiagnostic,
-  getPageLayoutDotState,
+  getPageLayoutDotColor,
   getPageLayoutLabelKey,
 } from "./utils/page-layout";
 
@@ -46,8 +46,8 @@ const pageLayoutLabelKey = computed(() =>
 const pageLayoutDescriptionKey = computed(() =>
   getPageLayoutDescriptionKey(pageLayout.value?.state)
 );
-const pageLayoutDotState = computed(() =>
-  getPageLayoutDotState(pageLayout.value?.state)
+const pageLayoutDotColor = computed(() =>
+  getPageLayoutDotColor(pageLayout.value?.state)
 );
 const pageLayoutDiagnostic = computed(() =>
   getPageLayoutDiagnostic(pageLayout.value)
@@ -129,7 +129,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
               <VStatusDot
                 v-if="getFailedMessage()"
                 :label="getFailedMessage()"
-                state="warning"
+                color="warning"
                 animate
               />
             </p>
@@ -270,7 +270,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
         <VDescriptionItem :label="$t('core.theme.detail.fields.page_layout')">
           <div v-if="pageLayout?.state" class="space-y-1">
             <div class="flex items-center gap-2">
-              <VStatusDot :state="pageLayoutDotState" />
+              <VStatusDot :color="pageLayoutDotColor" />
               <span>{{ $t(pageLayoutLabelKey) }}</span>
             </div>
             <p class="text-foreground-muted text-xs">
