@@ -16,7 +16,6 @@ import {
   type VNode,
 } from "vue";
 import { useComponentsI18n } from "../../locales";
-import { isFloatingPopperTarget } from "../dropdown/utils";
 import { modalContextKey } from "./context";
 import ModalSurface from "./ModalSurface.vue";
 
@@ -332,16 +331,8 @@ function handleOpenAutoFocus(event: Event) {
   }
 }
 
-function handlePointerDownOutside(event: PointerDownOutsideEvent) {
-  const originalEvent = event.detail.originalEvent;
-
-  event.preventDefault();
-
-  if (isFloatingPopperTarget(originalEvent.target)) {
-    return;
-  }
-
-  if (originalEvent.button !== 0 || originalEvent.ctrlKey) {
+function handleLayerPointerDown(event: MouseEvent) {
+  if (event.button !== 0 || event.ctrlKey) {
     return;
   }
 
@@ -353,10 +344,12 @@ function handlePointerDownOutside(event: PointerDownOutsideEvent) {
   void requestClose();
 }
 
+function handlePointerDownOutside(event: PointerDownOutsideEvent) {
+  event.preventDefault();
+}
+
 function handleFocusOutside(event: FocusOutsideEvent) {
-  if (isFloatingPopperTarget(event.detail.originalEvent.target)) {
-    event.preventDefault();
-  }
+  event.preventDefault();
 }
 
 function triggerLayerFeedback() {
@@ -395,6 +388,7 @@ provide(modalContextKey, {
   handleOpenChange,
   handleEscapeKeyDown,
   handleOpenAutoFocus,
+  handleLayerPointerDown,
   handlePointerDownOutside,
   handleFocusOutside,
   requestClose,

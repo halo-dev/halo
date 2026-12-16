@@ -25,6 +25,7 @@ export interface ModalContext {
   handleOpenChange: (open: boolean) => void;
   handleEscapeKeyDown: (event: KeyboardEvent) => void;
   handleOpenAutoFocus: (event: Event) => void;
+  handleLayerPointerDown: (event: MouseEvent) => void;
   handlePointerDownOutside: (event: PointerDownOutsideEvent) => void;
   handleFocusOutside: (event: FocusOutsideEvent) => void;
   requestClose: () => Promise<void>;

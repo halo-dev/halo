@@ -97,7 +97,10 @@ const hasFooterSlot = computed(() => {
       class="modal-wrapper"
       v-bind="wrapperAttrs"
     >
-      <DialogOverlay class="modal-layer" />
+      <DialogOverlay
+        class="modal-layer"
+        @pointerdown="context.handleLayerPointerDown"
+      />
       <DialogContent
         :class="['modal-content', { 'modal-focus': layerFeedback }]"
         :style="contentStyles"

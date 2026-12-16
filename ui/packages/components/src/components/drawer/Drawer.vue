@@ -687,6 +687,14 @@ function handleEscapeKeyDown(event: KeyboardEvent) {
   }
 }
 
+function handleLayerPointerDown(event: MouseEvent) {
+  if (event.button !== 0 || event.ctrlKey || !props.layerClosable) {
+    return;
+  }
+
+  void requestClose();
+}
+
 function handlePointerDownOutside(event: PointerDownOutsideEvent) {
   const originalEvent = event.detail.originalEvent;
 
@@ -695,17 +703,28 @@ function handlePointerDownOutside(event: PointerDownOutsideEvent) {
     return;
   }
 
-  if (!props.layerClosable) {
+  if (props.modal) {
     event.preventDefault();
 
-    if (props.modal && originalEvent.button === 0 && !originalEvent.ctrlKey) {
+    if (
+      !props.layerClosable &&
+      originalEvent.button === 0 &&
+      !originalEvent.ctrlKey
+    ) {
       triggerLayerFeedback();
     }
+
+    return;
+  }
+
+  if (!props.layerClosable) {
+    event.preventDefault();
   }
 }
 
 function handleFocusOutside(event: FocusOutsideEvent) {
   if (
+    props.modal ||
     isFloatingPopperTarget(event.detail.originalEvent.target) ||
     !props.layerClosable
   ) {
@@ -797,7 +816,11 @@ defineExpose({
     @update:open="handleOpenChange"
   >
     <DialogPortal :disabled="!mountToBody">
-      <DialogOverlay v-if="modal" class="drawer-overlay" />
+      <DialogOverlay
+        v-if="modal"
+        class="drawer-overlay"
+        @pointerdown="handleLayerPointerDown"
+      />
       <DialogContent
         v-bind="$attrs"
         data-halo-overlay="drawer"
