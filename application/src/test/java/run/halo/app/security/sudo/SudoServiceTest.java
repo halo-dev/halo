@@ -70,7 +70,6 @@ class SudoServiceTest {
         when(rateLimiterRegistry.rateLimiter(anyString(), anyString()))
                 .thenAnswer(invocation -> RateLimiter.ofDefaults(invocation.getArgument(0)));
         haloProperties = new HaloProperties();
-        haloProperties.getSecurity().getSudo().setDisabled(false);
         sudoService =
                 new SudoService(List.of(totpProvider, emailProvider), userService, rateLimiterRegistry, haloProperties);
         clock = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
@@ -181,13 +180,19 @@ class SudoServiceTest {
     }
 
     @Test
-    void shouldSkipSudoByDefault() {
+    void shouldRequireSudoByDefault() {
+        var user = user(true, false);
+        when(userService.getUser("alice")).thenReturn(Mono.just(user));
+        when(totpProvider.supports(user)).thenReturn(Mono.just(true));
+        when(totpProvider.canSendCode()).thenReturn(false);
+        when(emailProvider.supports(user)).thenReturn(Mono.just(false));
+
         var defaultService = new SudoService(
                 List.of(totpProvider, emailProvider), userService, rateLimiterRegistry, new HaloProperties());
 
-        StepVerifier.create(defaultService.requireSudo(exchange(), "alice")).verifyComplete();
-
-        verify(userService, never()).getUser(anyString());
+        StepVerifier.create(defaultService.requireSudo(exchange(), "alice"))
+                .expectError(SudoRequiredException.class)
+                .verify();
     }
 
     @Test
