@@ -159,6 +159,54 @@ describe("VTooltipComponent", () => {
     wrapper.unmount();
   });
 
+  it("keeps a controlled tooltip open when the parent rejects hiding", async () => {
+    const wrapper = mountTooltip({ shown: true });
+
+    await settle();
+    expect(getComponentContent()).not.toBeNull();
+
+    (wrapper.vm as unknown as { hide: () => void }).hide();
+    await settle();
+
+    expect(wrapper.emitted("update:shown")?.at(-1)).toEqual([false]);
+    expect(getComponentContent()).not.toBeNull();
+
+    wrapper.unmount();
+  });
+
+  it("stays closed when the controlled parent rejects opening", async () => {
+    const wrapper = mountTooltip({ shown: false });
+    const trigger = wrapper.get("[data-testid='trigger']");
+
+    await trigger.trigger("focus");
+    await settle();
+
+    expect(wrapper.emitted("update:shown")?.at(-1)).toEqual([true]);
+    expect(getComponentContent()).toBeNull();
+
+    wrapper.unmount();
+  });
+
+  it("hides a disabled controlled tooltip without changing shown", async () => {
+    const wrapper = mountTooltip({ shown: true });
+
+    await settle();
+    expect(getComponentContent()).not.toBeNull();
+
+    await wrapper.setProps({ disabled: true });
+    await settle();
+
+    expect(getComponentContent()).toBeNull();
+    expect(wrapper.emitted("update:shown")).toBeUndefined();
+
+    await wrapper.setProps({ disabled: false });
+    await settle();
+
+    expect(getComponentContent()).not.toBeNull();
+
+    wrapper.unmount();
+  });
+
   it("renders the arrow by default and allows hiding it", async () => {
     const wrapper = mountTooltip();
 

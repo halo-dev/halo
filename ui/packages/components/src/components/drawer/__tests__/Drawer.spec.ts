@@ -60,6 +60,8 @@ describe("Drawer", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -81,6 +83,7 @@ describe("Drawer", () => {
 
     expect(panel).not.toBeNull();
     expect(panel?.getAttribute("role")).toBe("dialog");
+    expect(panel?.getAttribute("data-halo-overlay")).toBe("drawer");
     expect(document.body.querySelector(".drawer-overlay")).not.toBeNull();
   });
 
@@ -160,6 +163,98 @@ describe("Drawer", () => {
     await vi.waitFor(() => {
       expect(getPanel()).toBeNull();
     });
+  });
+
+  it("keeps a controlled drawer open when the parent rejects closing", async () => {
+    const wrapper = mount(VDrawer, {
+      attachTo: document.body,
+      props: { visible: true, title: "Settings" },
+    });
+    await nextTick();
+
+    getPanel()?.querySelector<HTMLButtonElement>(".drawer-close")!.click();
+    await nextTick();
+
+    expect(updateVisibleEvents(wrapper)).toEqual([false]);
+    expect(wrapper.emitted("close")).toBeUndefined();
+    expect(wrapper.emitted("after-close")).toBeUndefined();
+    expect(getPanel()?.getAttribute("data-state")).toBe("open");
+
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+    await nextTick();
+
+    expect(updateVisibleEvents(wrapper)?.at(-1)).toBe(false);
+    expect(getPanel()).not.toBeNull();
+    expect(wrapper.emitted("close")).toBeUndefined();
+
+    (wrapper.vm as unknown as { close: () => void }).close();
+    await nextTick();
+
+    expect(getPanel()).not.toBeNull();
+    expect(wrapper.emitted("close")).toBeUndefined();
+    expect(wrapper.emitted("after-close")).toBeUndefined();
+  });
+
+  it("closes when a controlled parent accepts the update", async () => {
+    const wrapper = mount(VDrawer, {
+      attachTo: document.body,
+      props: { visible: true },
+    });
+    await nextTick();
+
+    getPanel()?.querySelector<HTMLButtonElement>(".drawer-close")!.click();
+    await nextTick();
+
+    expect(updateVisibleEvents(wrapper)).toEqual([false]);
+
+    await wrapper.setProps({ visible: false });
+    await nextTick();
+
+    expect(wrapper.emitted("close")).toHaveLength(1);
+    await vi.waitFor(() => {
+      expect(getPanel()).toBeNull();
+    });
+    expect(wrapper.emitted("after-close")).toHaveLength(1);
+  });
+
+  it("stays closed when the controlled parent rejects opening", async () => {
+    const wrapper = mount(VDrawer, {
+      attachTo: document.body,
+      props: { visible: false, defaultVisible: true },
+    });
+    await nextTick();
+
+    expect(getPanel()).toBeNull();
+
+    (wrapper.vm as unknown as { open: () => void }).open();
+    await nextTick();
+
+    expect(updateVisibleEvents(wrapper)).toEqual([true]);
+    expect(wrapper.emitted("open")).toBeUndefined();
+    expect(getPanel()).toBeNull();
+  });
+
+  it("emits one close request for repeated synchronous close clicks", async () => {
+    const wrapper = mount(VDrawer, {
+      attachTo: document.body,
+      props: { visible: true, title: "Settings" },
+    });
+    await nextTick();
+
+    const closeButton =
+      getPanel()!.querySelector<HTMLButtonElement>(".drawer-close")!;
+    closeButton.click();
+    closeButton.click();
+    await nextTick();
+
+    expect(updateVisibleEvents(wrapper)).toEqual([false]);
+    expect(getPanel()).not.toBeNull();
   });
 
   it("keeps the drawer open when beforeClose returns false", async () => {
@@ -287,6 +382,36 @@ describe("Drawer", () => {
     await nextTick();
 
     expect(updateVisibleEvents(wrapper)).not.toContain(false);
+  });
+
+  it("nudges the drawer and keeps it open when layerClosable is false", async () => {
+    const wrapper = mount(VDrawer, {
+      attachTo: document.body,
+      props: { defaultVisible: true, layerClosable: false },
+    });
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    vi.useFakeTimers();
+
+    document.body.dispatchEvent(
+      new MouseEvent("pointerdown", {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+      })
+    );
+    await nextTick();
+
+    const panel = getPanel();
+    expect(panel?.classList.contains("drawer-focus")).toBe(true);
+    expect(updateVisibleEvents(wrapper)).not.toContain(false);
+    expect(wrapper.emitted("close")).toBeUndefined();
+
+    vi.advanceTimersByTime(350);
+    await nextTick();
+
+    expect(panel?.classList.contains("drawer-focus")).toBe(false);
+    expect(getPanel()).not.toBeNull();
   });
 
   it("keeps the drawer open when interacting with a teleported dropdown popper", async () => {
@@ -601,6 +726,39 @@ describe("Drawer", () => {
       await vi.waitFor(() => {
         expect(getPanel()).toBeNull();
       });
+    });
+
+    it("snaps back when a controlled parent rejects a drag dismissal", async () => {
+      const wrapper = mount(VDrawer, {
+        attachTo: document.body,
+        props: {
+          visible: true,
+          placement: "bottom",
+          size: 400,
+          showHandle: true,
+        },
+      });
+      await nextTick();
+
+      const panel = getPanel()!;
+      const handle = document.querySelector<HTMLElement>(".drawer-handle")!;
+
+      dispatchPointer("pointerdown", handle, { clientX: 10, clientY: 300 });
+      dispatchPointer("pointermove", window, { clientX: 10, clientY: 700 });
+      dispatchPointer("pointerup", window, { clientX: 10, clientY: 700 });
+
+      await vi.waitFor(() => {
+        expect(wrapper.emitted("update:visible")?.at(-1)).toEqual([false]);
+      });
+      await vi.waitFor(() => {
+        expect(panel.classList.contains("drawer-panel--dismissing")).toBe(
+          false
+        );
+        expect(panel.style.getPropertyValue("--drawer-drag-y")).toBe("0px");
+      });
+
+      expect(getPanel()).not.toBeNull();
+      expect(wrapper.emitted("close")).toBeUndefined();
     });
   });
 });

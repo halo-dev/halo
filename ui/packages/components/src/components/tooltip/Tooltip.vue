@@ -106,6 +106,7 @@ const props = withDefaults(
     autoHide: true,
     handleResize: undefined,
     disposeTimeout: undefined,
+    shown: undefined,
     popperClass: undefined,
     container: undefined,
     boundary: undefined,
@@ -189,13 +190,20 @@ const emit = defineEmits<{
   (event: "hide"): void;
 }>();
 
-const isOpen = ref(props.shown ?? false);
+const internalOpen = ref(props.shown ?? false);
+const isOpen = computed(() => {
+  if (props.disabled) {
+    return false;
+  }
+
+  return props.shown !== undefined ? props.shown : internalOpen.value;
+});
 
 watch(
   () => props.shown,
   (value) => {
     if (value !== undefined) {
-      isOpen.value = value;
+      internalOpen.value = value;
     }
   }
 );
@@ -203,8 +211,8 @@ watch(
 watch(
   () => props.disabled,
   (value) => {
-    if (value) {
-      isOpen.value = false;
+    if (value && props.shown === undefined) {
+      internalOpen.value = false;
     }
   }
 );
@@ -214,7 +222,6 @@ watch(isOpen, (value, previous) => {
     return;
   }
 
-  emit("update:shown", value);
   if (value) {
     emit("show");
   } else {
@@ -222,12 +229,30 @@ watch(isOpen, (value, previous) => {
   }
 });
 
+function requestOpen(value: boolean) {
+  if (value && props.disabled) {
+    return;
+  }
+
+  if (props.shown !== undefined) {
+    emit("update:shown", value);
+    return;
+  }
+
+  if (internalOpen.value === value) {
+    return;
+  }
+
+  internalOpen.value = value;
+  emit("update:shown", value);
+}
+
 function show() {
-  isOpen.value = true;
+  requestOpen(true);
 }
 
 function hide() {
-  isOpen.value = false;
+  requestOpen(false);
 }
 
 let ignoreNextClose = false;
@@ -254,7 +279,7 @@ function onOpenChange(value: boolean) {
     return;
   }
 
-  isOpen.value = value;
+  requestOpen(value);
 }
 
 function onPointerDownOutside(event: Event) {

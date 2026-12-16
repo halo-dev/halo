@@ -1,3 +1,4 @@
+/* eslint-disable vue/one-component-per-file -- Test-local VModal hosts keep controlled state and lifecycle cases isolated. */
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { defineComponent, nextTick, ref } from "vue";
@@ -28,6 +29,9 @@ describe("Modal", () => {
       expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
         "open"
       );
+      expect(
+        wrapper.get(".modal-content").attributes("data-halo-overlay")
+      ).toBe("modal");
     });
 
     it("labels the dialog with its title", async () => {
@@ -161,10 +165,14 @@ describe("Modal", () => {
     it("closes on Escape by default", async () => {
       const wrapper = mount(VModal, {
         attachTo: document.body,
-        props: { visible: true, title: "Modal title" },
+        props: { defaultVisible: true, title: "Modal title" },
       });
 
       await nextTick();
+      await nextTick();
+      expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+        "open"
+      );
       vi.useFakeTimers();
 
       window.dispatchEvent(
@@ -179,6 +187,9 @@ describe("Modal", () => {
 
       expect(wrapper.emitted("update:visible")).toEqual([[false]]);
       expect(wrapper.emitted("close")).toHaveLength(1);
+      expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+        "closed"
+      );
     });
 
     it("keeps the modal open when before-close rejects the request", async () => {
@@ -201,6 +212,7 @@ describe("Modal", () => {
 
       expect(beforeClose).toHaveBeenCalledTimes(1);
       expect(wrapper.emitted("update:visible")).toBeUndefined();
+      expect(wrapper.emitted("close")).toBeUndefined();
       expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
         "open"
       );
@@ -211,12 +223,13 @@ describe("Modal", () => {
       const wrapper = mount(VModal, {
         attachTo: document.body,
         props: {
-          visible: true,
+          defaultVisible: true,
           title: "Modal title",
           beforeClose,
         },
       });
 
+      await nextTick();
       await nextTick();
       vi.useFakeTimers();
 
@@ -226,6 +239,7 @@ describe("Modal", () => {
 
       expect(beforeClose).toHaveBeenCalledTimes(1);
       expect(wrapper.emitted("update:visible")).toEqual([[false]]);
+      expect(wrapper.emitted("close")).toHaveLength(1);
     });
 
     it("can hide the built-in close button", async () => {
@@ -237,6 +251,255 @@ describe("Modal", () => {
       await nextTick();
 
       expect(wrapper.find('button[aria-label="Close"]').exists()).toBe(false);
+    });
+  });
+
+  describe("controlled state", () => {
+    it("opens by default when visible is omitted", async () => {
+      const wrapper = mount(VModal, {
+        attachTo: document.body,
+        props: { title: "Modal title" },
+      });
+
+      await nextTick();
+      await nextTick();
+
+      expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+        "open"
+      );
+    });
+
+    it("stays closed when defaultVisible is false", async () => {
+      const wrapper = mount(VModal, {
+        attachTo: document.body,
+        props: { defaultVisible: false },
+      });
+
+      await nextTick();
+      await nextTick();
+
+      expect(wrapper.get(".modal-wrapper").isVisible()).toBe(false);
+      expect(wrapper.find(".modal-content[data-state='open']").exists()).toBe(
+        false
+      );
+    });
+
+    it("treats visible=false as controlled even when defaultVisible is true", async () => {
+      const wrapper = mount(VModal, {
+        attachTo: document.body,
+        props: { visible: false, defaultVisible: true },
+      });
+
+      await nextTick();
+      await nextTick();
+
+      expect(wrapper.get(".modal-wrapper").isVisible()).toBe(false);
+      expect(wrapper.find(".modal-content[data-state='open']").exists()).toBe(
+        false
+      );
+    });
+
+    it("keeps a controlled modal open when the parent rejects closing", async () => {
+      const wrapper = mount(VModal, {
+        attachTo: document.body,
+        props: { visible: true, title: "Modal title" },
+      });
+
+      await nextTick();
+      await nextTick();
+      vi.useFakeTimers();
+
+      await wrapper
+        .get('.modal-content button[aria-label="Close"]')
+        .trigger("click");
+      await flushPromises();
+      await nextTick();
+
+      expect(wrapper.emitted("update:visible")?.at(-1)).toEqual([false]);
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+        "open"
+      );
+
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+      await nextTick();
+      await flushPromises();
+
+      expect(wrapper.emitted("update:visible")?.at(-1)).toEqual([false]);
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+        "open"
+      );
+
+      wrapper.vm.close();
+      await flushPromises();
+      vi.advanceTimersByTime(250);
+      await nextTick();
+
+      expect(wrapper.get(".modal-wrapper").isVisible()).toBe(true);
+      expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+        "open"
+      );
+      expect(wrapper.emitted("close")).toBeUndefined();
+    });
+
+    it("emits one close request for repeated synchronous close clicks", async () => {
+      const wrapper = mount(VModal, {
+        attachTo: document.body,
+        props: { visible: true, title: "Modal title" },
+      });
+
+      await nextTick();
+      await nextTick();
+      vi.useFakeTimers();
+
+      const closeButton = wrapper.get(
+        '.modal-content button[aria-label="Close"]'
+      );
+      (closeButton.element as HTMLButtonElement).click();
+      (closeButton.element as HTMLButtonElement).click();
+      await nextTick();
+
+      expect(wrapper.emitted("update:visible")).toHaveLength(1);
+      expect(wrapper.emitted("update:visible")).toEqual([[false]]);
+    });
+
+    it("closes when a controlled parent accepts the update", async () => {
+      const visible = ref(true);
+      const Host = defineComponent({
+        components: { VModal },
+        setup: () => ({ visible }),
+        template: `<VModal v-model:visible="visible" title="Modal title"><p>Content</p></VModal>`,
+      });
+      const wrapper = mount(Host, { attachTo: document.body });
+
+      await nextTick();
+      await nextTick();
+
+      await wrapper
+        .get('.modal-content button[aria-label="Close"]')
+        .trigger("click");
+      await nextTick();
+      await nextTick();
+
+      expect(wrapper.vm.visible).toBe(false);
+      expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+        "closed"
+      );
+    });
+
+    it("delays close until the exit animation completes when a controlled parent accepts", async () => {
+      const visible = ref(true);
+      const Host = defineComponent({
+        components: { VModal },
+        setup: () => ({ visible }),
+        template: `<VModal v-model:visible="visible" title="Modal title"><p>Content</p></VModal>`,
+      });
+      const wrapper = mount(Host, { attachTo: document.body });
+      const modal = wrapper.findComponent(VModal);
+
+      await nextTick();
+      await nextTick();
+      vi.useFakeTimers();
+
+      await wrapper
+        .get('.modal-content button[aria-label="Close"]')
+        .trigger("click");
+      await nextTick();
+      await nextTick();
+
+      expect(wrapper.vm.visible).toBe(false);
+      expect(modal.emitted("close")).toBeUndefined();
+      expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+        "closed"
+      );
+      expect(wrapper.get(".modal-wrapper").isVisible()).toBe(true);
+
+      vi.advanceTimersByTime(199);
+      await nextTick();
+
+      expect(modal.emitted("close")).toBeUndefined();
+      expect(wrapper.get(".modal-wrapper").isVisible()).toBe(true);
+
+      vi.advanceTimersByTime(1);
+      await nextTick();
+
+      expect(modal.emitted("close")).toHaveLength(1);
+      expect(wrapper.get(".modal-wrapper").isVisible()).toBe(false);
+    });
+
+    it("delays update:visible and close until the exit animation completes when uncontrolled", async () => {
+      const wrapper = mount(VModal, {
+        attachTo: document.body,
+        props: { defaultVisible: true, title: "Modal title" },
+      });
+
+      await nextTick();
+      await nextTick();
+      vi.useFakeTimers();
+
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+      await nextTick();
+      await nextTick();
+
+      expect(wrapper.emitted("update:visible")).toBeUndefined();
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+        "closed"
+      );
+      expect(wrapper.get(".modal-wrapper").isVisible()).toBe(true);
+
+      vi.advanceTimersByTime(199);
+      await nextTick();
+
+      expect(wrapper.emitted("update:visible")).toBeUndefined();
+      expect(wrapper.emitted("close")).toBeUndefined();
+
+      vi.advanceTimersByTime(1);
+      await nextTick();
+
+      expect(wrapper.emitted("update:visible")).toEqual([[false]]);
+      expect(wrapper.emitted("close")).toHaveLength(1);
+      expect(wrapper.get(".modal-wrapper").isVisible()).toBe(false);
+    });
+
+    it("unmounts content while hidden and remounts it when reopened with unmountOnHide", async () => {
+      const wrapper = mount(VModal, {
+        attachTo: document.body,
+        props: {
+          visible: false,
+          unmountOnHide: true,
+          title: "Modal title",
+        },
+        slots: { default: '<p class="modal-slot-content">Content</p>' },
+      });
+
+      await nextTick();
+      await nextTick();
+      expect(wrapper.find(".modal-content").exists()).toBe(false);
+
+      await wrapper.setProps({ visible: true });
+      await nextTick();
+      await nextTick();
+      expect(wrapper.find(".modal-content").exists()).toBe(true);
+      expect(wrapper.find(".modal-slot-content").exists()).toBe(true);
+
+      await wrapper.setProps({ visible: false });
+      await nextTick();
+      await nextTick();
+      expect(wrapper.find(".modal-content").exists()).toBe(false);
     });
   });
 
@@ -286,14 +549,18 @@ describe("Modal", () => {
       const wrapper = mount(VModal, {
         attachTo: document.body,
         props: {
-          visible: true,
+          defaultVisible: true,
           title: "Modal title",
           layerClosable: true,
         },
       });
 
       await nextTick();
+      await nextTick();
       await waitForPointerDownListener();
+      expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+        "open"
+      );
       vi.useFakeTimers();
 
       pressBackdrop();
@@ -303,6 +570,33 @@ describe("Modal", () => {
 
       expect(wrapper.emitted("update:visible")).toEqual([[false]]);
       expect(wrapper.emitted("close")).toHaveLength(1);
+    });
+
+    it("keeps a controlled modal open when the parent rejects layer dismissal", async () => {
+      const wrapper = mount(VModal, {
+        attachTo: document.body,
+        props: {
+          visible: true,
+          title: "Modal title",
+          layerClosable: true,
+        },
+      });
+
+      await nextTick();
+      await nextTick();
+      await waitForPointerDownListener();
+      vi.useFakeTimers();
+
+      pressBackdrop();
+      await flushPromises();
+      vi.advanceTimersByTime(250);
+      await nextTick();
+
+      expect(wrapper.emitted("update:visible")).toEqual([[false]]);
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(wrapper.get(".modal-content").attributes("data-state")).toBe(
+        "open"
+      );
     });
 
     it("keeps the modal open while interacting with a teleported dropdown popper", async () => {

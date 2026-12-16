@@ -12,6 +12,7 @@ import {
 import {
   computed,
   markRaw,
+  nextTick,
   onBeforeUnmount,
   ref,
   useSlots,
@@ -47,7 +48,8 @@ const props = withDefaults(defineProps<DialogProps>(), {
   closeOnEsc: true,
   layerClosable: false,
   cancelText: undefined,
-  visible: false,
+  visible: undefined,
+  defaultVisible: false,
   width: undefined,
   icon: undefined,
   onConfirm: () => {
@@ -114,29 +116,41 @@ const contentStyle = computed(() => ({
   maxWidth: `${props.width ?? sizes[props.size]}px`,
 }));
 
-const internalOpen = ref(false);
-const closed = ref(false);
+const internalOpen = ref(props.visible ?? props.defaultVisible);
+const isOpen = computed(() =>
+  props.visible !== undefined ? props.visible : internalOpen.value
+);
+const closed = ref(!isOpen.value);
 const loading = ref(false);
 const layerFeedback = ref(false);
 let unmounted = false;
+let closing = false;
 let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
 
 watch(
   () => props.visible,
   (visible) => {
-    internalOpen.value = !!visible;
-
-    if (visible) {
-      closed.value = false;
-      loading.value = false;
-    } else {
-      clearFeedbackTimer();
-      layerFeedback.value = false;
-      closed.value = true;
+    if (visible !== undefined) {
+      internalOpen.value = visible;
     }
-  },
-  { immediate: true }
+  }
 );
+
+watch(isOpen, (open, previous) => {
+  if (open) {
+    closed.value = false;
+    loading.value = false;
+    return;
+  }
+
+  clearFeedbackTimer();
+  layerFeedback.value = false;
+  closed.value = true;
+
+  if (previous !== undefined) {
+    emit("close");
+  }
+});
 
 onBeforeUnmount(() => {
   unmounted = true;
@@ -144,21 +158,28 @@ onBeforeUnmount(() => {
 });
 
 function finalizeClose() {
-  if (closed.value) {
+  if (closed.value || closing) {
     return;
   }
 
   clearFeedbackTimer();
   layerFeedback.value = false;
-  closed.value = true;
   loading.value = false;
-  internalOpen.value = false;
+
+  if (props.visible === undefined) {
+    internalOpen.value = false;
+  }
+
+  closing = true;
+  void nextTick(() => {
+    closing = false;
+  });
+
   emit("update:visible", false);
-  emit("close");
 }
 
 function handleCancel() {
-  if (loading.value || closed.value) {
+  if (loading.value || closed.value || closing) {
     return;
   }
 
@@ -167,7 +188,7 @@ function handleCancel() {
 }
 
 function handleConfirm() {
-  if (loading.value || closed.value) {
+  if (loading.value || closed.value || closing) {
     return;
   }
 
@@ -195,8 +216,9 @@ function handleConfirm() {
 
 function handleOpenChange(open: boolean) {
   if (open) {
-    closed.value = false;
-    internalOpen.value = true;
+    if (props.visible === undefined) {
+      internalOpen.value = true;
+    }
     return;
   }
 
@@ -245,11 +267,12 @@ defineExpose({
 });
 </script>
 <template>
-  <AlertDialogRoot :open="internalOpen" @update:open="handleOpenChange">
+  <AlertDialogRoot :open="isOpen" @update:open="handleOpenChange">
     <AlertDialogPortal>
       <AlertDialogOverlay class="dialog-overlay" @click="handleOverlayClick" />
       <AlertDialogContent
         v-bind="$attrs"
+        data-halo-overlay="dialog"
         :class="['dialog-content', { 'dialog-focus': layerFeedback }]"
         :style="contentStyle"
         @escape-key-down="handleEscapeKeyDown"
