@@ -658,8 +658,17 @@ function handleEscapeKeyDown(event: KeyboardEvent) {
   }
 }
 
+function handleLayerPointerDown(event: MouseEvent) {
+  if (event.button !== 0 || event.ctrlKey || !props.layerClosable) {
+    return;
+  }
+
+  void requestClose();
+}
+
 function handlePointerDownOutside(event: PointerDownOutsideEvent) {
   if (
+    props.modal ||
     isFloatingPopperTarget(event.detail.originalEvent.target) ||
     !props.layerClosable
   ) {
@@ -669,6 +678,7 @@ function handlePointerDownOutside(event: PointerDownOutsideEvent) {
 
 function handleFocusOutside(event: FocusOutsideEvent) {
   if (
+    props.modal ||
     isFloatingPopperTarget(event.detail.originalEvent.target) ||
     !props.layerClosable
   ) {
@@ -746,7 +756,11 @@ defineExpose({
     @update:open="handleOpenChange"
   >
     <DialogPortal :disabled="!mountToBody">
-      <DialogOverlay v-if="modal" class="drawer-overlay" />
+      <DialogOverlay
+        v-if="modal"
+        class="drawer-overlay"
+        @pointerdown="handleLayerPointerDown"
+      />
       <DialogContent
         v-bind="$attrs"
         :class="panelClasses"

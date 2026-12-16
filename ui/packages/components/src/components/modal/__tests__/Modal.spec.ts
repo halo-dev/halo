@@ -247,8 +247,8 @@ describe("Modal", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     }
 
-    function pressBackdrop() {
-      document.body.dispatchEvent(
+    function pressBackdrop(target: Element) {
+      target.dispatchEvent(
         new MouseEvent("pointerdown", {
           bubbles: true,
           cancelable: true,
@@ -267,7 +267,7 @@ describe("Modal", () => {
       await waitForPointerDownListener();
       vi.useFakeTimers();
 
-      pressBackdrop();
+      pressBackdrop(wrapper.get(".modal-layer").element);
       await nextTick();
 
       const content = wrapper.get(".modal-content");
@@ -296,7 +296,7 @@ describe("Modal", () => {
       await waitForPointerDownListener();
       vi.useFakeTimers();
 
-      pressBackdrop();
+      pressBackdrop(wrapper.get(".modal-layer").element);
       await flushPromises();
       vi.advanceTimersByTime(250);
       await flushPromises();
@@ -384,6 +384,80 @@ describe("Modal", () => {
       );
 
       popper.remove();
+    });
+
+    it.each([false, true])(
+      "keeps the modal open and stable while interacting with a body-level floating panel when layer-closable is %s",
+      async (layerClosable) => {
+        const wrapper = mount(VModal, {
+          attachTo: document.body,
+          props: {
+            visible: true,
+            title: "Modal title",
+            layerClosable,
+          },
+        });
+
+        await nextTick();
+        await waitForPointerDownListener();
+        vi.useFakeTimers();
+
+        const panel = document.createElement("div");
+        panel.className = "form__emoji-panel";
+        const item = document.createElement("button");
+        item.textContent = "😀";
+        panel.appendChild(item);
+        document.body.appendChild(panel);
+
+        pressBackdrop(item);
+        await flushPromises();
+        vi.advanceTimersByTime(250);
+        await flushPromises();
+
+        expect(wrapper.emitted("update:visible")).toBeUndefined();
+        expect(wrapper.emitted("close")).toBeUndefined();
+        expect(wrapper.get(".modal-content").classes()).not.toContain(
+          "modal-focus"
+        );
+
+        panel.remove();
+      }
+    );
+
+    it("only handles pointerdown on its own layer when modals are stacked", async () => {
+      const lower = mount(VModal, {
+        attachTo: document.body,
+        props: {
+          visible: true,
+          title: "Lower modal",
+          layerClosable: true,
+        },
+      });
+      const upper = mount(VModal, {
+        attachTo: document.body,
+        props: {
+          visible: true,
+          title: "Upper modal",
+          layerClosable: true,
+        },
+      });
+
+      await nextTick();
+      await waitForPointerDownListener();
+      vi.useFakeTimers();
+
+      pressBackdrop(upper.get(".modal-layer").element);
+      await flushPromises();
+      vi.advanceTimersByTime(250);
+      await flushPromises();
+
+      expect(lower.emitted("update:visible")).toBeUndefined();
+      expect(lower.emitted("close")).toBeUndefined();
+      expect(lower.get(".modal-content").classes()).not.toContain(
+        "modal-focus"
+      );
+      expect(upper.emitted("update:visible")).toEqual([[false]]);
+      expect(upper.emitted("close")).toHaveLength(1);
     });
   });
 

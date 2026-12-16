@@ -263,8 +263,37 @@ describe("Drawer", () => {
     await nextTick();
     await new Promise((resolve) => setTimeout(resolve, 0));
 
+    document.body.querySelector(".drawer-overlay")!.dispatchEvent(
+      new MouseEvent("pointerdown", {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+      })
+    );
+
+    await vi.waitFor(() => {
+      expect(updateVisibleEvents(wrapper)).toContain(false);
+    });
+  });
+
+  it("closes a non-modal drawer when clicking outside", async () => {
+    const wrapper = mount(VDrawer, {
+      attachTo: document.body,
+      props: {
+        defaultVisible: true,
+        modal: false,
+        layerClosable: true,
+      },
+    });
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
     document.body.dispatchEvent(
-      new Event("pointerdown", { bubbles: true, cancelable: true })
+      new MouseEvent("pointerdown", {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+      })
     );
 
     await vi.waitFor(() => {
@@ -280,8 +309,12 @@ describe("Drawer", () => {
     await nextTick();
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    document.body.dispatchEvent(
-      new Event("pointerdown", { bubbles: true, cancelable: true })
+    document.body.querySelector(".drawer-overlay")!.dispatchEvent(
+      new MouseEvent("pointerdown", {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+      })
     );
     await new Promise((resolve) => setTimeout(resolve, 20));
     await nextTick();
@@ -313,6 +346,36 @@ describe("Drawer", () => {
     expect(updateVisibleEvents(wrapper)).not.toContain(false);
 
     popper.remove();
+  });
+
+  it("keeps the drawer open while interacting with a body-level floating panel", async () => {
+    const wrapper = mount(VDrawer, {
+      attachTo: document.body,
+      props: { defaultVisible: true, layerClosable: true },
+    });
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const panel = document.createElement("div");
+    panel.className = "form__emoji-panel";
+    const item = document.createElement("button");
+    item.textContent = "😀";
+    panel.appendChild(item);
+    document.body.appendChild(panel);
+
+    item.dispatchEvent(
+      new MouseEvent("pointerdown", {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+      })
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+
+    expect(updateVisibleEvents(wrapper)).not.toContain(false);
+
+    panel.remove();
   });
 
   it("keeps the drawer open when interacting with a teleported Reka popper", async () => {
