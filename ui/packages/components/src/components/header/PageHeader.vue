@@ -1,6 +1,5 @@
 <script lang="ts" setup>
-import { useEventListener } from "@vueuse/core";
-import { onMounted, ref, watch } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useComponentsI18n } from "../../locales";
 import { VSkeleton } from "../skeleton";
 
@@ -49,21 +48,125 @@ const { t } = useComponentsI18n();
 const root = ref<HTMLElement | null>(null);
 const isStuck = ref(false);
 
+const SCROLLABLE_OVERFLOW_Y = new Set(["auto", "scroll", "overlay", "hidden"]);
+
+let listeningWindow: Window | null = null;
+
+function findScrollContainer(
+  element: HTMLElement,
+  view: Window
+): HTMLElement | null {
+  const doc = element.ownerDocument;
+  let ancestor = element.parentElement;
+
+  while (ancestor && ancestor !== doc.documentElement) {
+    const { overflowY } = view.getComputedStyle(ancestor);
+
+    if (SCROLLABLE_OVERFLOW_Y.has(overflowY)) {
+      if (ancestor !== doc.body || isBodyScrollContainer(doc, view)) {
+        return ancestor;
+      }
+      return null;
+    }
+
+    ancestor = ancestor.parentElement;
+  }
+
+  return null;
+}
+
+function isBodyScrollContainer(doc: Document, view: Window) {
+  if (doc.scrollingElement === doc.body || !doc.documentElement) {
+    return false;
+  }
+
+  const { overflowX, overflowY } = view.getComputedStyle(doc.documentElement);
+  return overflowX !== "visible" || overflowY !== "visible";
+}
+
+function getWindowScrollTop(view: Window, doc: Document) {
+  return (
+    view.scrollY || view.pageYOffset || doc.scrollingElement?.scrollTop || 0
+  );
+}
+
 function updateStuck() {
-  if (!props.sticky || !root.value) {
+  const element = root.value;
+  const view = element?.ownerDocument.defaultView;
+
+  if (!props.sticky || !element || !view) {
     isStuck.value = false;
     return;
   }
 
-  isStuck.value =
-    window.scrollY > 0 && root.value.getBoundingClientRect().top <= 0;
+  const container = findScrollContainer(element, view);
+
+  if (container) {
+    if (container.scrollTop <= 0) {
+      isStuck.value = false;
+      return;
+    }
+
+    isStuck.value =
+      element.getBoundingClientRect().top <=
+      container.getBoundingClientRect().top + container.clientTop;
+    return;
+  }
+
+  if (getWindowScrollTop(view, element.ownerDocument) <= 0) {
+    isStuck.value = false;
+    return;
+  }
+
+  isStuck.value = element.getBoundingClientRect().top <= 0;
 }
 
-useEventListener(window, "scroll", updateStuck, { passive: true });
-useEventListener(window, "resize", updateStuck);
+function stopTracking() {
+  if (!listeningWindow) {
+    return;
+  }
 
-watch(() => props.sticky, updateStuck);
-onMounted(updateStuck);
+  listeningWindow.removeEventListener("scroll", updateStuck, true);
+  listeningWindow.removeEventListener("resize", updateStuck);
+  listeningWindow = null;
+}
+
+function startTracking() {
+  const element = root.value;
+  const view = element?.ownerDocument.defaultView;
+
+  if (!props.sticky || !element || !view) {
+    return;
+  }
+
+  if (listeningWindow !== view) {
+    stopTracking();
+    listeningWindow = view;
+    view.addEventListener("scroll", updateStuck, {
+      capture: true,
+      passive: true,
+    });
+    view.addEventListener("resize", updateStuck, { passive: true });
+  }
+
+  updateStuck();
+}
+
+watch(
+  () => props.sticky,
+  (sticky) => {
+    if (!sticky) {
+      stopTracking();
+      isStuck.value = false;
+      return;
+    }
+
+    startTracking();
+  },
+  { flush: "post" }
+);
+onMounted(startTracking);
+onBeforeUnmount(stopTracking);
 </script>
 
 <template>
