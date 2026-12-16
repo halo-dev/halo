@@ -12,24 +12,96 @@ describe("Button", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it("should navigate when a route is provided", async () => {
+  it("should navigate and emit click once when a route is provided", async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [{ path: "/target", component: { template: "<div />" } }],
     });
     const push = vi.spyOn(router, "push");
+    const onClick = vi.fn();
     const button = mount(VButton, {
       props: { route: "/target" },
+      attrs: { onClick },
       global: { plugins: [router] },
     });
 
     await button.trigger("click");
+    expect(push).toHaveBeenCalledOnce();
     expect(push).toHaveBeenCalledWith("/target");
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onClick.mock.calls[0]?.[0]).toBeInstanceOf(MouseEvent);
   });
 
   it("should render", () => {
     expect(mount(VButton).html()).contains("button");
     expect(mount(VButton).html()).toMatchSnapshot();
+  });
+
+  it("should submit a form when nativeType is submit", async () => {
+    const onSubmit = vi.fn();
+    const wrapper = mount(
+      {
+        components: { VButton },
+        setup() {
+          return { onSubmit };
+        },
+        template: `
+          <form @submit.prevent="onSubmit">
+            <VButton native-type="submit">Submit</VButton>
+            <VButton>Cancel</VButton>
+          </form>
+        `,
+      },
+      { attachTo: document.body }
+    );
+    const submitButton = wrapper.get('button[type="submit"]');
+    const cancelButton = wrapper.get('button[type="button"]');
+
+    await submitButton.trigger("click");
+    expect(onSubmit).toHaveBeenCalledOnce();
+
+    await cancelButton.trigger("click");
+    expect(onSubmit).toHaveBeenCalledOnce();
+
+    wrapper.unmount();
+  });
+
+  it("should not submit a form while a submit button is loading", async () => {
+    const onSubmit = vi.fn();
+    const wrapper = mount(
+      {
+        components: { VButton },
+        setup() {
+          return { onSubmit };
+        },
+        template: `
+          <form @submit.prevent="onSubmit">
+            <VButton native-type="submit" loading>Submit</VButton>
+          </form>
+        `,
+      },
+      { attachTo: document.body }
+    );
+
+    await wrapper.get('button[type="submit"]').trigger("click");
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it("should pass the native MouseEvent to the click listener", () => {
+    const onClick = vi.fn();
+    const button = mount(VButton, { attrs: { onClick } });
+    const event = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    button.element.dispatchEvent(event);
+
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onClick).toHaveBeenCalledWith(event);
+    expect(button.emitted("click")).toEqual([[event]]);
   });
 
   it("should render with text", () => {
@@ -257,11 +329,50 @@ describe("Button", () => {
     expect(button.attributes("type")).toBeUndefined();
   });
 
-  it("should not navigate when a disabled anchor button is clicked", () => {
+  it("should preserve native navigation for an active anchor", () => {
     const onClick = vi.fn();
     const button = mount(VButton, {
-      props: { as: "a", href: "/console", disabled: true, onClick },
+      props: { as: "a", href: "/console" },
+      attrs: { onClick },
     });
+    let defaultPreventedByButton = true;
+    const preventNavigation = (event: MouseEvent) => {
+      defaultPreventedByButton = event.defaultPrevented;
+      event.preventDefault();
+    };
+    button.element.addEventListener("click", preventNavigation);
+    const event = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    button.element.dispatchEvent(event);
+
+    expect(defaultPreventedByButton).toBe(false);
+    expect(onClick).toHaveBeenCalledWith(event);
+    expect(button.attributes("aria-disabled")).toBeUndefined();
+    expect(button.attributes("tabindex")).toBeUndefined();
+    button.element.removeEventListener("click", preventNavigation);
+  });
+
+  it("should block clicks, bubbling and keyboard activation for a disabled anchor", () => {
+    const onClick = vi.fn();
+    const onParentClick = vi.fn();
+    const onParentKeydown = vi.fn();
+    const wrapper = mount({
+      components: { VButton },
+      setup() {
+        return { onClick, onParentClick, onParentKeydown };
+      },
+      template: `
+        <div @click="onParentClick" @keydown="onParentKeydown">
+          <VButton as="a" href="/console" disabled @click="onClick">
+            Console
+          </VButton>
+        </div>
+      `,
+    });
+    const button = wrapper.get("a");
     const event = new MouseEvent("click", {
       bubbles: true,
       cancelable: true,
@@ -271,8 +382,64 @@ describe("Button", () => {
 
     expect(event.defaultPrevented).toBe(true);
     expect(onClick).not.toHaveBeenCalled();
+    expect(onParentClick).not.toHaveBeenCalled();
     expect(button.attributes("aria-disabled")).toBe("true");
+    expect(button.attributes("tabindex")).toBe("-1");
     expect(button.attributes("disabled")).toBeUndefined();
+
+    const keydownEvent = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      cancelable: true,
+    });
+
+    button.element.dispatchEvent(keydownEvent);
+
+    expect(keydownEvent.defaultPrevented).toBe(true);
+    expect(onParentKeydown).not.toHaveBeenCalled();
+  });
+
+  it("should block clicks, bubbling and keyboard activation for a loading anchor", () => {
+    const onClick = vi.fn();
+    const onParentClick = vi.fn();
+    const onParentKeydown = vi.fn();
+    const wrapper = mount({
+      components: { VButton },
+      setup() {
+        return { onClick, onParentClick, onParentKeydown };
+      },
+      template: `
+        <div @click="onParentClick" @keydown="onParentKeydown">
+          <VButton as="a" href="/console" loading @click="onClick">
+            Console
+          </VButton>
+        </div>
+      `,
+    });
+    const button = wrapper.get("a");
+    const event = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    button.element.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onParentClick).not.toHaveBeenCalled();
+    expect(button.attributes("aria-busy")).toBe("true");
+    expect(button.classes()).toContain("btn-loading");
+
+    const keydownEvent = new KeyboardEvent("keydown", {
+      key: " ",
+      bubbles: true,
+      cancelable: true,
+    });
+
+    button.element.dispatchEvent(keydownEvent);
+
+    expect(keydownEvent.defaultPrevented).toBe(true);
+    expect(onParentKeydown).not.toHaveBeenCalled();
   });
 
   it("should work with block prop", async () => {
