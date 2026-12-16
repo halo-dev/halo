@@ -68,27 +68,33 @@ const collapsed = computed(() => menu?.collapsed.value ?? false);
 }
 
 .menu-label__button {
-  @apply rounded-base flex w-full items-center justify-between gap-2 px-2 py-2.5 text-left;
-
-  &:hover {
-    @apply bg-surface-hover;
-  }
+  @apply rounded-base flex w-full items-center justify-between gap-2 py-2.5 ps-2 pe-[calc(0.5rem+2px)] text-left;
 
   &:focus-visible {
     outline: 2px solid var(--ui-color-primary);
     outline-offset: -2px;
   }
+
+  &:hover .menu-label__text,
+  &:focus-visible .menu-label__text {
+    @apply text-foreground;
+  }
+
+  &:hover .menu-label__icon,
+  &:focus-visible .menu-label__icon {
+    opacity: 1;
+  }
 }
 
 .menu-label__text {
-  @apply truncate;
+  @apply truncate transition-colors;
 }
 
 .menu-label__icon {
-  @apply shrink-0 transition-transform;
+  @apply shrink-0 opacity-0 transition-[opacity,rotate];
 
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1.2em;
+  height: 1.2em;
 
   &.open {
     rotate: 90deg;
@@ -96,6 +102,7 @@ const collapsed = computed(() => menu?.collapsed.value ?? false);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .menu-label__text,
   .menu-label__icon {
     transition: none;
   }
