@@ -74,8 +74,9 @@ function setupState(overrides: Partial<ReturnType<typeof createState>> = {}) {
 function slotStub(name: string) {
   return defineComponent({
     name,
-    setup(_, { slots }) {
-      return () => h("div", slots.default?.());
+    inheritAttrs: false,
+    setup(_, { slots, attrs }) {
+      return () => h("div", attrs, slots.default?.());
     },
   });
 }
@@ -152,6 +153,15 @@ describe("ConsoleCommandPalette", () => {
       .find((button) => button.text() === "Clear");
     await clearButton?.trigger("click");
     expect(onClearHistory).toHaveBeenCalledTimes(1);
+  });
+
+  it("marks the dialog content as a halo overlay", () => {
+    setupState();
+    const wrapper = mountPalette();
+
+    const content = wrapper.find('[data-halo-overlay="dialog"]');
+    expect(content.exists()).toBe(true);
+    expect(content.attributes("data-testid")).toBe("command-palette");
   });
 
   it("renders grouped results and highlights the matched text", () => {

@@ -444,8 +444,8 @@ const sortDragButtonItems = (items: DragButtonType[]): DragButtonType[] => {
       </button>
 
       <VDropdown
+        v-model:shown="showMenu"
         :triggers="['click']"
-        :shown="showMenu"
         :distance="8"
         placement="right"
         @show="handleMenuShow"

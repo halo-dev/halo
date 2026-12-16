@@ -83,12 +83,14 @@ const { t } = useComponentsI18n();
 const DETACH_THRESHOLD = 4;
 const SNAP_TRANSITION_MS = 220;
 const DISMISS_TRANSITION_MS = 180;
+const LAYER_FEEDBACK_DURATION = 300;
 const VELOCITY_THRESHOLD = 0.5;
 const INSET_SPACING = 16;
 const INSET_MEDIA_QUERY = "(min-width: 640px)";
 
-const internalOpen = ref(props.defaultVisible);
+const internalOpen = ref(props.visible ?? props.defaultVisible);
 const internalSnapIndex = ref(0);
+const layerFeedback = ref(false);
 
 const viewportSize = ref(
   typeof window === "undefined" ? 0 : window.innerHeight
@@ -102,23 +104,18 @@ const usableViewportSize = computed(() =>
   Math.max(0, viewportSize.value - insetSize.value * 2)
 );
 
-const isOpen = computed<boolean>({
-  get: () => props.visible ?? internalOpen.value,
-  set: (value) => {
-    if (value === isOpen.value) {
-      return;
-    }
+const isOpen = computed(() =>
+  props.visible !== undefined ? props.visible : internalOpen.value
+);
 
-    internalOpen.value = value;
-    emit("update:visible", value);
-
-    if (value) {
-      emit("open");
-    } else {
-      emit("close");
+watch(
+  () => props.visible,
+  (visible) => {
+    if (visible !== undefined) {
+      internalOpen.value = visible;
     }
-  },
-});
+  }
+);
 
 const horizontal = computed(() => isHorizontalPlacement(props.placement));
 
@@ -188,6 +185,7 @@ const panelClasses = computed(() => [
     "drawer-panel--dragging": isDragging.value,
     "drawer-panel--snapping": isSnapping.value,
     "drawer-panel--dismissing": dragDismissing.value,
+    "drawer-focus": layerFeedback.value,
   },
   ...(props.contentClass ?? []),
 ]);
@@ -228,6 +226,7 @@ const bodyScroller = useTemplateRef<ScrollAreaInstance>("bodyScroller");
 
 let snapTimer: ReturnType<typeof setTimeout> | undefined;
 let dismissTimer: ReturnType<typeof setTimeout> | undefined;
+let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
 
 interface DragSession {
   pointerId: number;
@@ -305,6 +304,23 @@ function clearTimers() {
   }
 }
 
+function clearFeedbackTimer() {
+  if (feedbackTimer !== undefined) {
+    clearTimeout(feedbackTimer);
+    feedbackTimer = undefined;
+  }
+}
+
+function triggerLayerFeedback() {
+  clearFeedbackTimer();
+  layerFeedback.value = true;
+
+  feedbackTimer = setTimeout(() => {
+    layerFeedback.value = false;
+    feedbackTimer = undefined;
+  }, LAYER_FEEDBACK_DURATION);
+}
+
 function removeDragListeners() {
   if (typeof window === "undefined") {
     return;
@@ -326,13 +342,21 @@ function resetDrag() {
 }
 
 function setOpen(value: boolean) {
-  isOpen.value = value;
+  if (value === isOpen.value) {
+    return;
+  }
+
+  if (props.visible === undefined) {
+    internalOpen.value = value;
+  }
+
+  emit("update:visible", value);
 }
 
 let closing = false;
 
 async function requestClose(): Promise<boolean> {
-  if (closing) {
+  if (closing || !isOpen.value) {
     return false;
   }
 
@@ -342,12 +366,17 @@ async function requestClose(): Promise<boolean> {
     if (props.beforeClose) {
       const allowed = await props.beforeClose();
 
-      if (!allowed) {
+      if (!allowed || !isOpen.value) {
         return false;
       }
     }
 
     setOpen(false);
+
+    if (props.visible !== undefined) {
+      await nextTick();
+    }
+
     return true;
   } catch (error) {
     console.error("Failed to execute beforeClose: ", error);
@@ -635,9 +664,9 @@ async function dismissWithDrag(panel: HTMLElement) {
   clearTimers();
   dismissTimer = setTimeout(async () => {
     dismissTimer = undefined;
-    const closed = await requestClose();
+    await requestClose();
 
-    if (!closed) {
+    if (isOpen.value) {
       dragDismissing.value = false;
       await snapBack(panel);
     }
@@ -659,11 +688,19 @@ function handleEscapeKeyDown(event: KeyboardEvent) {
 }
 
 function handlePointerDownOutside(event: PointerDownOutsideEvent) {
-  if (
-    isFloatingPopperTarget(event.detail.originalEvent.target) ||
-    !props.layerClosable
-  ) {
+  const originalEvent = event.detail.originalEvent;
+
+  if (isFloatingPopperTarget(originalEvent.target)) {
     event.preventDefault();
+    return;
+  }
+
+  if (!props.layerClosable) {
+    event.preventDefault();
+
+    if (props.modal && originalEvent.button === 0 && !originalEvent.ctrlKey) {
+      triggerLayerFeedback();
+    }
   }
 }
 
@@ -687,12 +724,25 @@ async function handleAfterLeave() {
 
 watch(
   isOpen,
-  (value) => {
+  (value, previous) => {
     if (value) {
       dragDismissing.value = false;
       internalSnapIndex.value = defaultSnapIndex();
-    } else if (dragOffset.value === 0) {
-      dragDismissing.value = false;
+    } else {
+      clearFeedbackTimer();
+      layerFeedback.value = false;
+
+      if (dragOffset.value === 0) {
+        dragDismissing.value = false;
+      }
+    }
+
+    if (previous !== undefined && value !== previous) {
+      if (value) {
+        emit("open");
+      } else {
+        emit("close");
+      }
     }
 
     resetDrag();
@@ -723,6 +773,7 @@ onBeforeUnmount(() => {
   insetMediaQuery = undefined;
   window.removeEventListener("resize", measureViewport);
   window.visualViewport?.removeEventListener("resize", measureViewport);
+  clearFeedbackTimer();
   resetDrag();
 });
 
@@ -749,6 +800,7 @@ defineExpose({
       <DialogOverlay v-if="modal" class="drawer-overlay" />
       <DialogContent
         v-bind="$attrs"
+        data-halo-overlay="drawer"
         :class="panelClasses"
         :style="panelStyles"
         data-drawer-panel
@@ -843,11 +895,16 @@ defineExpose({
   --drawer-exit: 0px;
   max-width: 100vw;
   max-height: 100dvh;
+  transition: scale 300ms ease;
   transform: translate3d(
     var(--drawer-drag-x, 0px),
     var(--drawer-drag-y, 0px),
     0
   );
+
+  &.drawer-focus {
+    scale: 1.02;
+  }
 
   &.drawer-panel--right {
     @apply top-0 right-0 h-[100dvh];

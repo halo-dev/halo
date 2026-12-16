@@ -41,16 +41,17 @@ const emit = defineEmits<{
 }>();
 
 const popover = ref<InstanceType<typeof VPopover>>();
-const isOpen = ref(props.open ?? false);
+const internalOpen = ref(props.open ?? false);
+const isOpen = computed(() =>
+  props.open !== undefined ? props.open : internalOpen.value
+);
 
 watch(
   () => props.open,
   (value) => {
-    if (value === undefined) {
-      return;
+    if (value !== undefined) {
+      internalOpen.value = value;
     }
-
-    isOpen.value = value;
   }
 );
 
@@ -59,7 +60,10 @@ function onOpenUpdate(value: boolean) {
     return;
   }
 
-  isOpen.value = value;
+  if (props.open === undefined) {
+    internalOpen.value = value;
+  }
+
   emit("update:open", value);
 }
 

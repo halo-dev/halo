@@ -102,6 +102,7 @@ const hasFooterSlot = computed(() => {
         :class="['modal-content', { 'modal-focus': layerFeedback }]"
         :style="contentStyles"
         v-bind="contentAttrs"
+        data-halo-overlay="modal"
         @escape-key-down="context.handleEscapeKeyDown"
         @open-auto-focus="context.handleOpenAutoFocus"
         @pointer-down-outside="context.handlePointerDownOutside"

@@ -8,13 +8,20 @@ export type DialogSize = "sm" | "md" | "lg";
 export interface DialogProps {
   type?: DialogType;
   size?: DialogSize;
+  /** Controlled visibility, bindable with `v-model:visible`. */
   visible?: boolean;
+  /** Initial visibility when `visible` is omitted. Defaults to `false`. */
+  defaultVisible?: boolean;
   title?: string;
   description?: string;
   confirmType?: ButtonType;
   showCancel?: boolean;
   showClose?: boolean;
   closeOnEsc?: boolean;
+  /**
+   * Whether clicking the layer closes the dialog. When false, clicking the
+   * layer nudges the dialog instead. Defaults to `false`, unlike `VDrawer`.
+   */
   layerClosable?: boolean;
   confirmText?: string;
   cancelText?: string;

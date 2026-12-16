@@ -98,6 +98,7 @@ defineExpose({
     :placement="'right'"
     :shown="showChildren && isChildrenComponent"
     :distance="8"
+    @update:shown="showChildren = $event"
     @hide="showChildren = false"
   >
     <component :is="props.component" v-if="props.component" v-bind="props" />

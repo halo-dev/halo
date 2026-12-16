@@ -121,17 +121,30 @@ const hasPartialDraft = computed(() => {
   return (start && !end) || (!start && end);
 });
 
+function resetDraft() {
+  draft.value = cloneValue(props.modelValue);
+}
+
 function onOpenChange(open: boolean) {
   if (open && props.disabled) {
     return;
   }
 
-  if (!open) {
-    draft.value = cloneValue(props.modelValue);
+  if (!open && props.open === undefined) {
+    resetDraft();
   }
 
   emit("update:open", open);
 }
+
+watch(
+  () => props.open,
+  (open) => {
+    if (open === false) {
+      resetDraft();
+    }
+  }
+);
 
 function commit(value?: DateRangeValue) {
   if (isLocked.value) {

@@ -97,17 +97,18 @@ const parentDropdown = inject<VDropdownRootContext | null>(
 );
 const inMenu = useDropdownMenuScope();
 
-const isOpen = ref(props.shown ?? false);
+const internalOpen = ref(props.shown ?? false);
+const isOpen = computed(() =>
+  props.shown !== undefined ? props.shown : internalOpen.value
+);
 const hasOpened = ref(isOpen.value);
 
 watch(
   () => props.shown,
   (value) => {
-    if (value === undefined || value === isOpen.value) {
-      return;
+    if (value !== undefined) {
+      internalOpen.value = value;
     }
-
-    isOpen.value = value;
   }
 );
 
@@ -156,11 +157,14 @@ const sideAndAlign = computed(() => {
 const programmaticOnly = computed(() => props.triggers.length === 0);
 
 function onOpenUpdate(value: boolean) {
-  if (value === isOpen.value) {
-    return;
+  if (props.shown === undefined) {
+    if (value === internalOpen.value) {
+      return;
+    }
+
+    internalOpen.value = value;
   }
 
-  isOpen.value = value;
   emit("update:shown", value);
 }
 
@@ -331,6 +335,7 @@ defineExpose({
         back inside the viewport rather than flipping it above or below.
       -->
       <DropdownMenuSubContent
+        data-halo-overlay="dropdown"
         :class="['v-dropdown-content', 'v-popper__popper', popperClass]"
         :side-offset="distance"
         :collision-padding="8"
@@ -384,6 +389,7 @@ defineExpose({
       </DropdownMenuTrigger>
       <DropdownMenuPortal>
         <DropdownMenuContent
+          data-halo-overlay="dropdown"
           :class="['v-dropdown-content', 'v-popper__popper', popperClass]"
           :side="sideAndAlign.side"
           :align="sideAndAlign.align"

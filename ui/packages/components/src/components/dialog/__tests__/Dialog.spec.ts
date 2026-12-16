@@ -31,10 +31,11 @@ async function settle() {
 }
 
 async function mountDialog(props: Record<string, unknown> = {}) {
+  const hasVisible = Object.prototype.hasOwnProperty.call(props, "visible");
   const wrapper = mount(VDialog, {
     attachTo: document.body,
     props: {
-      visible: true,
+      ...(hasVisible ? {} : { defaultVisible: true }),
       ...props,
     },
   });
@@ -73,6 +74,7 @@ describe("Dialog", () => {
 
     expect(dialog).not.toBeNull();
     expect(dialog?.getAttribute("role")).toBe("alertdialog");
+    expect(dialog?.getAttribute("data-halo-overlay")).toBe("dialog");
 
     const labelledby = dialog?.getAttribute("aria-labelledby");
     expect(labelledby).toBeTruthy();
@@ -212,6 +214,105 @@ describe("Dialog", () => {
     expect(getAlertDialog()).not.toBeNull();
   });
 
+  describe("controlled state", () => {
+    it("stays closed when mounted without visible or defaultVisible", async () => {
+      mount(VDialog, { attachTo: document.body });
+      await settle();
+
+      expect(getAlertDialog()).toBeNull();
+    });
+
+    it("opens with defaultVisible and ignores it when visible is controlled", async () => {
+      const uncontrolled = mount(VDialog, {
+        attachTo: document.body,
+        props: { defaultVisible: true, title: "Notice" },
+      });
+      await settle();
+      expect(getAlertDialog()).not.toBeNull();
+      uncontrolled.unmount();
+
+      mount(VDialog, {
+        attachTo: document.body,
+        props: { visible: false, defaultVisible: true },
+      });
+      await settle();
+      expect(getAlertDialog()).toBeNull();
+    });
+
+    it("keeps a controlled dialog open when the parent rejects closing", async () => {
+      const onCancel = vi.fn();
+      const wrapper = await mountDialog({
+        visible: true,
+        title: "Notice",
+        onCancel,
+      });
+
+      getCancelButton()?.click();
+      getCancelButton()?.click();
+      await settle();
+
+      expect(onCancel).toHaveBeenCalledTimes(1);
+      expect(wrapper.emitted("update:visible")).toEqual([[false]]);
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(getAlertDialog()).not.toBeNull();
+
+      getAlertDialog()
+        ?.querySelector<HTMLButtonElement>("[data-dialog-close]")
+        ?.click();
+      await settle();
+
+      expect(wrapper.emitted("update:visible")?.at(-1)).toEqual([false]);
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(getAlertDialog()).not.toBeNull();
+
+      pressEscape();
+      await settle();
+
+      expect(wrapper.emitted("update:visible")?.at(-1)).toEqual([false]);
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(getAlertDialog()).not.toBeNull();
+
+      wrapper.vm.close();
+      await settle();
+
+      expect(wrapper.emitted("update:visible")?.at(-1)).toEqual([false]);
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(getAlertDialog()).not.toBeNull();
+    });
+
+    it("keeps a controlled dialog open when confirm is rejected by the parent", async () => {
+      const onConfirm = vi.fn();
+      const wrapper = await mountDialog({
+        visible: true,
+        title: "Notice",
+        onConfirm,
+      });
+
+      getConfirmButton()?.click();
+      await flushPromises();
+      await settle();
+
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+      expect(wrapper.emitted("update:visible")?.[0]).toEqual([false]);
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(getAlertDialog()).not.toBeNull();
+    });
+
+    it("closes when a controlled parent accepts the update", async () => {
+      const wrapper = await mountDialog({ visible: true, title: "Notice" });
+
+      getCancelButton()?.click();
+      await settle();
+      expect(wrapper.emitted("update:visible")?.[0]).toEqual([false]);
+
+      await wrapper.setProps({ visible: false });
+      await settle();
+
+      expect(wrapper.emitted("close")).toHaveLength(1);
+      expect(getAlertDialog()).toBeNull();
+    });
+  });
+
   describe("layer dismissal", () => {
     function getOverlay() {
       return document.querySelector<HTMLElement>(".dialog-overlay");
@@ -249,6 +350,21 @@ describe("Dialog", () => {
 
       expect(wrapper.emitted("update:visible")?.[0]).toEqual([false]);
       expect(wrapper.emitted("close")).toHaveLength(1);
+    });
+
+    it("keeps a controlled dialog open when the parent rejects layer dismissal", async () => {
+      const wrapper = await mountDialog({
+        visible: true,
+        title: "Notice",
+        layerClosable: true,
+      });
+
+      getOverlay()?.click();
+      await settle();
+
+      expect(wrapper.emitted("update:visible")?.[0]).toEqual([false]);
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect(getAlertDialog()).not.toBeNull();
     });
   });
 
