@@ -333,7 +333,7 @@ final class IndexSnapshotCodec {
             if (encoded.capacity() >= MAX_STRING_BYTES + 4) {
                 throw new IOException("Snapshot string exceeds " + MAX_STRING_BYTES + " bytes");
             }
-            var capacity = (int) Math.min((long) encoded.capacity() * 2, MAX_STRING_BYTES + 4);
+            var capacity = (int) Math.min((long) encoded.capacity() * 2, (long) MAX_STRING_BYTES + 4);
             var larger = ByteBuffer.allocate(capacity);
             encoded.flip();
             larger.put(encoded);
@@ -356,33 +356,41 @@ final class IndexSnapshotCodec {
             readInput.clear().limit(length);
             decoder.reset();
             decoded.clear();
-            while (true) {
-                var result = decoder.decode(readInput, decoded, true);
-                if (result.isUnderflow()) {
-                    break;
-                }
-                if (result.isOverflow()) {
-                    growDecoded(length);
-                } else {
-                    result.throwException();
-                }
-            }
-            while (true) {
-                var result = decoder.flush(decoded);
-                if (result.isUnderflow()) {
-                    break;
-                }
-                if (result.isOverflow()) {
-                    growDecoded(length);
-                } else {
-                    result.throwException();
-                }
-            }
+            decode(length);
+            flush(length);
             return new String(decoded.array(), 0, decoded.position());
         }
 
+        private void decode(int maxCharacters) throws IOException {
+            while (true) {
+                var result = decoder.decode(readInput, decoded, true);
+                if (result.isUnderflow()) {
+                    return;
+                }
+                if (result.isOverflow()) {
+                    growDecoded(maxCharacters);
+                } else {
+                    result.throwException();
+                }
+            }
+        }
+
+        private void flush(int maxCharacters) throws IOException {
+            while (true) {
+                var result = decoder.flush(decoded);
+                if (result.isUnderflow()) {
+                    return;
+                }
+                if (result.isOverflow()) {
+                    growDecoded(maxCharacters);
+                } else {
+                    result.throwException();
+                }
+            }
+        }
+
         private void growDecoded(int maxCharacters) {
-            var capacity = (int) Math.min((long) decoded.capacity() * 2, Math.max(maxCharacters, 1));
+            var capacity = Math.clamp((long) decoded.capacity() * 2, 1, Math.max(maxCharacters, 1));
             if (capacity <= decoded.capacity()) {
                 capacity = decoded.capacity() + 1;
             }
@@ -494,12 +502,7 @@ final class IndexSnapshotCodec {
                         return -1;
                     }
                     if (inflater.needsInput()) {
-                        var read = in.read(input);
-                        if (read == -1) {
-                            throw new EOFException("Unexpected end of GZIP stream");
-                        }
-                        inputLength = read;
-                        inflater.setInput(input, 0, read);
+                        fillInput();
                         continue;
                     }
                     var count = inflater.inflate(destination, offset, length);
@@ -511,15 +514,28 @@ final class IndexSnapshotCodec {
                         finishMember();
                         return -1;
                     }
-                    if (inflater.needsDictionary()) {
-                        throw new ZipException("Unsupported preset dictionary");
-                    }
-                    if (!inflater.needsInput()) {
-                        throw new ZipException("Unable to inflate GZIP stream");
-                    }
+                    ensureProgress();
                 }
             } catch (DataFormatException e) {
                 throw new ZipException("Invalid GZIP data: " + e.getMessage());
+            }
+        }
+
+        private void fillInput() throws IOException {
+            var read = in.read(input);
+            if (read == -1) {
+                throw new EOFException("Unexpected end of GZIP stream");
+            }
+            inputLength = read;
+            inflater.setInput(input, 0, read);
+        }
+
+        private void ensureProgress() throws ZipException {
+            if (inflater.needsDictionary()) {
+                throw new ZipException("Unsupported preset dictionary");
+            }
+            if (!inflater.needsInput()) {
+                throw new ZipException("Unable to inflate GZIP stream");
             }
         }
 

@@ -139,7 +139,7 @@ class DefaultIndices<E extends Extension> implements Indices<E> {
             if (!expectedCheckpoint.equals(reader.checkpoint()) || reader.indexCount() != indexMap.size()) {
                 return false;
             }
-            var restored = new HashSet<String>(indexMap.size() * 2);
+            var restored = HashSet.newHashSet(indexMap.size() * 2);
             for (var i = 0; i < reader.indexCount(); i++) {
                 var name = reader.readString();
                 var fingerprint = reader.readString();

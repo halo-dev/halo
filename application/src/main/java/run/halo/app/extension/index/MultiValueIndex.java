@@ -66,11 +66,7 @@ class MultiValueIndex<E extends Extension, K extends Comparable<K>>
 
     @Override
     public IndexSnapshot dump() {
-        var entries = index.entrySet().stream()
-                .map(e -> new IndexSnapshot.Entry(List.of(IndexKeyCodec.encode(e.getKey())), List.copyOf(e.getValue())))
-                .toList();
-        return new IndexSnapshot(
-                getName(), getFingerprint(), getKeyType().getName(), entries, List.copyOf(nullKeyValues));
+        return ValueIndexSnapshots.dump(getName(), getFingerprint(), getKeyType(), index, nullKeyValues);
     }
 
     @Override
@@ -81,38 +77,21 @@ class MultiValueIndex<E extends Extension, K extends Comparable<K>>
     @Override
     public void restoreSnapshot(IndexSnapshot snapshot, PrimaryKeyPool primaryKeys) {
         var keysByPrimaryKey = new HashMap<String, List<K>>();
-        for (var entry : snapshot.entries()) {
-            K key = IndexKeyCodec.decode(getKeyType(), entry.keyParts().getFirst());
-            var bucket = ConcurrentHashMap.<String>newKeySet();
-            for (var primaryKey : entry.primaryKeys()) {
-                var canonical = primaryKeys.canonicalize(primaryKey);
-                bucket.add(canonical);
-                keysByPrimaryKey
-                        .computeIfAbsent(canonical, ignored -> new ArrayList<>(2))
-                        .add(key);
-            }
-            index.put(key, bucket);
-        }
+        ValueIndexSnapshots.restoreSnapshot(
+                snapshot,
+                primaryKeys,
+                getKeyType(),
+                index,
+                nullKeyValues,
+                (primaryKey, key) -> keysByPrimaryKey
+                        .computeIfAbsent(primaryKey, ignored -> new ArrayList<>(2))
+                        .add(key));
         keysByPrimaryKey.forEach((primaryKey, keys) -> invertedIndex.put(primaryKey, CompactSets.of(keys)));
-        snapshot.nullKeys().forEach(primaryKey -> nullKeyValues.add(primaryKeys.canonicalize(primaryKey)));
     }
 
     @Override
     public void writeSnapshot(IndexSnapshotCodec.Writer writer) throws IOException {
-        writer.writeInt(nullKeyValues.size());
-        for (var primaryKey : nullKeyValues) {
-            writer.writeString(primaryKey);
-        }
-        writer.writeInt(index.size());
-        for (var entry : index.entrySet()) {
-            writer.writeInt(1);
-            writer.writeString(IndexKeyCodec.encode(entry.getKey()));
-            var primaryKeys = entry.getValue();
-            writer.writeInt(primaryKeys.size());
-            for (var primaryKey : primaryKeys) {
-                writer.writeString(primaryKey);
-            }
-        }
+        ValueIndexSnapshots.writeSnapshot(writer, index, nullKeyValues);
     }
 
     @Override
@@ -122,29 +101,16 @@ class MultiValueIndex<E extends Extension, K extends Comparable<K>>
 
     @Override
     public void restoreSnapshot(IndexSnapshotCodec.Reader reader, PrimaryKeyPool primaryKeys) {
-        var nullKeyCount = reader.readCount();
-        for (var i = 0; i < nullKeyCount; i++) {
-            nullKeyValues.add(primaryKeys.canonicalize(reader.readString()));
-        }
         var keysByPrimaryKey = new HashMap<String, List<K>>();
-        var entryCount = reader.readCount();
-        for (var i = 0; i < entryCount; i++) {
-            var partCount = reader.readCount();
-            if (partCount != 1) {
-                throw new IndexSnapshotCorruptedException("Invalid key part count: " + partCount);
-            }
-            K key = IndexKeyCodec.decode(getKeyType(), reader.readString());
-            var primaryKeyCount = reader.readCount();
-            var bucket = ConcurrentHashMap.<String>newKeySet();
-            for (var j = 0; j < primaryKeyCount; j++) {
-                var primaryKey = primaryKeys.canonicalize(reader.readString());
-                bucket.add(primaryKey);
-                keysByPrimaryKey
+        ValueIndexSnapshots.restoreSnapshot(
+                reader,
+                primaryKeys,
+                getKeyType(),
+                index,
+                nullKeyValues,
+                (primaryKey, key) -> keysByPrimaryKey
                         .computeIfAbsent(primaryKey, ignored -> new ArrayList<>(2))
-                        .add(key);
-            }
-            index.put(key, bucket);
-        }
+                        .add(key));
         keysByPrimaryKey.forEach((primaryKey, keys) -> invertedIndex.put(primaryKey, CompactSets.of(keys)));
     }
 
