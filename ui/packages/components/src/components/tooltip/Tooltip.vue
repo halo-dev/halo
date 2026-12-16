@@ -7,7 +7,8 @@ import {
   TooltipRoot,
   TooltipTrigger,
 } from "reka-ui";
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { warnDeprecatedProp } from "../../utils/deprecated";
 import type {
   TooltipDelayOptions,
   TooltipPlacement,
@@ -17,44 +18,170 @@ import { resolveDelay, resolveTheme, splitPlacement, toNumber } from "./utils";
 
 defineOptions({ name: "VTooltipComponent" });
 
-const props = defineProps<{
-  theme?: string;
-  placement?: TooltipPlacement;
-  /** Distance in pixels between the trigger and the tooltip. */
-  distance?: number | string;
-  /** Offset along the alignment axis. */
-  skidding?: number | string;
-  delay?: number | string | Partial<TooltipDelayOptions>;
-  /**
-   * Accepted for compatibility with floating-vue. Reka tooltips open on
-   * hover and focus; click-only overlays should use `VPopover`.
-   */
-  triggers?: TooltipTriggerName[];
-  showTriggers?:
-    | TooltipTriggerName[]
-    | ((triggers: TooltipTriggerName[]) => TooltipTriggerName[]);
-  hideTriggers?:
-    | TooltipTriggerName[]
-    | ((triggers: TooltipTriggerName[]) => TooltipTriggerName[]);
-  popperTriggers?: TooltipTriggerName[];
-  /**
-   * Accepted for compatibility with floating-vue. Reka keeps the content
-   * mounted through its own presence lifecycle.
-   */
-  autoHide?: boolean | ((event: Event) => boolean);
-  handleResize?: boolean;
-  instantMove?: boolean;
-  eagerMount?: boolean;
-  disposeTimeout?: number | null;
-  disabled?: boolean;
-  shown?: boolean;
-  popperClass?: string | string[] | Record<string, boolean>;
-  container?: string | HTMLElement;
-  boundary?: Element | Element[];
-  arrow?: boolean;
-  ariaId?: string;
-  strategy?: "absolute" | "fixed";
-}>();
+const props = withDefaults(
+  defineProps<{
+    theme?: string;
+    placement?: TooltipPlacement;
+    /** Distance in pixels between the trigger and the tooltip. */
+    distance?: number | string;
+    /** Offset along the alignment axis. */
+    skidding?: number | string;
+    /**
+     * Open delay in milliseconds. `hide` is accepted for floating-vue
+     * compatibility; Reka tooltips close immediately when the trigger leaves.
+     */
+    delay?: number | string | Partial<TooltipDelayOptions>;
+    /**
+     * Reka tooltips open on hover and keyboard focus. `hover` and `focus` are
+     * accepted for floating-vue compatibility, and an empty list keeps the
+     * tooltip programmatic. Click, pointer, and touch triggers are not
+     * supported and produce a development warning; use `VPopover` for
+     * interactive click-triggered overlays, or `v-tooltip` for text-only
+     * hints.
+     */
+    triggers?: TooltipTriggerName[];
+    /**
+     * @deprecated Reka Tooltip does not support configuring open and close
+     * events separately. Use `VPopover` for custom trigger events.
+     */
+    showTriggers?:
+      | TooltipTriggerName[]
+      | ((triggers: TooltipTriggerName[]) => TooltipTriggerName[]);
+    /**
+     * @deprecated Reka Tooltip does not support configuring open and close
+     * events separately. Use `VPopover` for custom trigger events.
+     */
+    hideTriggers?:
+      | TooltipTriggerName[]
+      | ((triggers: TooltipTriggerName[]) => TooltipTriggerName[]);
+    /**
+     * @deprecated Reka Tooltip does not support trigger events on the popper
+     * content. Use `theme="dropdown"` for hoverable content or `VPopover` for
+     * interactive overlays.
+     */
+    popperTriggers?: TooltipTriggerName[];
+    /**
+     * Whether pointer interactions outside the tooltip close it. The function
+     * form receives the original pointer event. Escape always closes the
+     * tooltip for accessibility.
+     */
+    autoHide?: boolean | ((event: Event) => boolean);
+    /**
+     * @deprecated Reka UI already updates the tooltip position when the
+     * reference or content resizes.
+     */
+    handleResize?: boolean;
+    /**
+     * @deprecated Reka tooltips keep their own open delay when moving between
+     * triggers.
+     */
+    instantMove?: boolean;
+    /**
+     * @deprecated Tooltip content mounts on first open.
+     */
+    eagerMount?: boolean;
+    /**
+     * @deprecated Tooltip content unmounts immediately when closed.
+     */
+    disposeTimeout?: number | null;
+    disabled?: boolean;
+    shown?: boolean;
+    popperClass?: string | string[] | Record<string, boolean>;
+    container?: string | HTMLElement;
+    boundary?: Element | Element[];
+    arrow?: boolean;
+    ariaId?: string;
+    strategy?: "absolute" | "fixed";
+  }>(),
+  {
+    theme: undefined,
+    placement: undefined,
+    distance: undefined,
+    skidding: undefined,
+    delay: undefined,
+    triggers: undefined,
+    showTriggers: undefined,
+    hideTriggers: undefined,
+    popperTriggers: undefined,
+    autoHide: true,
+    handleResize: undefined,
+    disposeTimeout: undefined,
+    popperClass: undefined,
+    container: undefined,
+    boundary: undefined,
+    arrow: true,
+    ariaId: undefined,
+    strategy: undefined,
+  }
+);
+
+if (import.meta.env.DEV) {
+  for (const trigger of props.triggers ?? []) {
+    if (trigger !== "hover" && trigger !== "focus") {
+      warnDeprecatedProp(
+        "VTooltipComponent",
+        `the "${trigger}" value in "triggers"`,
+        "Reka tooltips open on hover and focus; use VPopover for click, pointer, or touch-triggered content, or v-tooltip for text-only hints instead."
+      );
+    }
+  }
+
+  if (props.showTriggers !== undefined) {
+    warnDeprecatedProp(
+      "VTooltipComponent",
+      'the "showTriggers" prop',
+      "Use VPopover for custom trigger events instead."
+    );
+  }
+
+  if (props.hideTriggers !== undefined) {
+    warnDeprecatedProp(
+      "VTooltipComponent",
+      'the "hideTriggers" prop',
+      "Use VPopover for custom trigger events instead."
+    );
+  }
+
+  if (props.popperTriggers?.length) {
+    warnDeprecatedProp(
+      "VTooltipComponent",
+      'the "popperTriggers" prop',
+      'Use VPopover for interactive popper content or theme="dropdown" for hoverable content instead.'
+    );
+  }
+
+  if (props.handleResize !== undefined) {
+    warnDeprecatedProp(
+      "VTooltipComponent",
+      'the "handleResize" prop',
+      "Reka UI already updates the tooltip position when the reference or content resizes."
+    );
+  }
+
+  if (props.instantMove) {
+    warnDeprecatedProp(
+      "VTooltipComponent",
+      'the "instantMove" prop',
+      "Reka tooltips keep their own open delay when moving between triggers."
+    );
+  }
+
+  if (props.eagerMount) {
+    warnDeprecatedProp(
+      "VTooltipComponent",
+      'the "eagerMount" prop',
+      "Tooltip content mounts on first open."
+    );
+  }
+
+  if (props.disposeTimeout !== undefined) {
+    warnDeprecatedProp(
+      "VTooltipComponent",
+      'the "disposeTimeout" prop',
+      "Tooltip content unmounts immediately when closed."
+    );
+  }
+}
 
 const emit = defineEmits<{
   (event: "update:shown", value: boolean): void;
@@ -103,9 +230,53 @@ function hide() {
   isOpen.value = false;
 }
 
+let ignoreNextClose = false;
+let ignoreNextCloseTimer: ReturnType<typeof setTimeout> | undefined;
+
+function clearIgnoredClose() {
+  ignoreNextClose = false;
+  if (ignoreNextCloseTimer !== undefined) {
+    clearTimeout(ignoreNextCloseTimer);
+    ignoreNextCloseTimer = undefined;
+  }
+}
+
+function ignoreCloseFromOutsidePointerDown() {
+  clearIgnoredClose();
+  ignoreNextClose = true;
+
+  ignoreNextCloseTimer = setTimeout(clearIgnoredClose, 100);
+}
+
 function onOpenChange(value: boolean) {
+  if (!value && ignoreNextClose) {
+    clearIgnoredClose();
+    return;
+  }
+
   isOpen.value = value;
 }
+
+function onPointerDownOutside(event: Event) {
+  const { autoHide } = props;
+
+  if (autoHide === undefined || autoHide === true) {
+    return;
+  }
+
+  const originalEvent =
+    (event as CustomEvent<{ originalEvent?: Event }>).detail?.originalEvent ??
+    event;
+
+  if (autoHide === false || !autoHide(originalEvent)) {
+    event.preventDefault();
+    ignoreCloseFromOutsidePointerDown();
+  } else {
+    clearIgnoredClose();
+  }
+}
+
+onBeforeUnmount(clearIgnoredClose);
 
 defineExpose({ show, hide });
 
@@ -121,6 +292,13 @@ const contentClasses = computed(() => [
 ]);
 const disableHoverableContent = computed(() => theme.value !== "dropdown");
 const shouldRenderArrow = computed(() => props.arrow !== false);
+const nativeTriggersEnabled = computed(() => {
+  if (props.triggers === undefined) {
+    return true;
+  }
+
+  return props.triggers.includes("hover") || props.triggers.includes("focus");
+});
 </script>
 
 <template>
@@ -131,7 +309,7 @@ const shouldRenderArrow = computed(() => props.arrow !== false);
   >
     <TooltipRoot
       :open="isOpen"
-      :disabled="disabled"
+      :disabled="disabled || !nativeTriggersEnabled"
       @update:open="onOpenChange"
     >
       <TooltipTrigger as-child>
@@ -146,6 +324,7 @@ const shouldRenderArrow = computed(() => props.arrow !== false);
           :collision-boundary="boundary"
           :position-strategy="strategy"
           :class="contentClasses"
+          @pointer-down-outside="onPointerDownOutside"
         >
           <div :id="ariaId" class="v-popper__inner">
             <slot name="popper" />
