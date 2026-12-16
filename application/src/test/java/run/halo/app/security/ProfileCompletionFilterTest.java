@@ -13,6 +13,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -33,6 +34,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.server.savedrequest.ServerRequestCache;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.HandlerStrategies;
@@ -40,20 +43,38 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
+import run.halo.app.infra.SystemConfigFetcher;
+import run.halo.app.infra.SystemSetting;
 import run.halo.app.security.profile.ProfileCompletionFlow;
 import run.halo.app.security.profile.ProfileCompletionStep;
 
 class ProfileCompletionFilterTest {
 
     private static final String USERNAME = "alice";
+    private static final String SEARCH_PATH = "/apis/api.halo.run/v1alpha1/indices/-/search";
     private static final ProfileCompletionStep PHONE_STEP = new ProfileCompletionStep(
             URI.create("/complete-profile/phone"), URI.create("phone-not-set"), "A verified phone number is required.");
+    private static final ProfileCompletionStep EMAIL_STEP = new ProfileCompletionStep(
+            URI.create("/complete-profile"), URI.create("email-not-set"), "A verified email address is required.");
 
     private final ProfileCompletionFlow profileCompletionFlow = mock(ProfileCompletionFlow.class);
+    private final SystemConfigFetcher systemConfigFetcher = mock(SystemConfigFetcher.class);
     private final ServerRequestCache requestCache = mock(ServerRequestCache.class);
     private final WebFilterChain chain = mock(WebFilterChain.class);
-    private final ProfileCompletionFilter filter =
-            new ProfileCompletionFilter(profileCompletionFlow, requestCache, responseContext(), messageSource());
+    private final ProfileCompletionFilter filter = new ProfileCompletionFilter(
+            profileCompletionFlow, systemConfigFetcher, requestCache, responseContext(), messageSource());
+
+    @BeforeEach
+    void setUp() {
+        withPolicy(SystemSetting.IncompleteUserPolicy.blocked);
+    }
+
+    private void withPolicy(SystemSetting.IncompleteUserPolicy policy) {
+        var setting = new SystemSetting.User();
+        setting.setIncompleteUserPolicy(policy);
+        when(systemConfigFetcher.fetch(SystemSetting.User.GROUP, SystemSetting.User.class))
+                .thenReturn(Mono.just(setting));
+    }
 
     private static ReloadableResourceBundleMessageSource messageSource() {
         var messages = new ReloadableResourceBundleMessageSource();
@@ -235,10 +256,157 @@ class ProfileCompletionFilterTest {
     }
 
     @Test
+    void shouldPassWhenPolicyIsOff() {
+        withPolicy(SystemSetting.IncompleteUserPolicy.off);
+        var exchange = exchange(MockServerHttpRequest.get("/apis/api.console.halo.run/v1alpha1/users")
+                .accept(MediaType.APPLICATION_JSON));
+
+        pass(exchange, authenticatedUser());
+
+        verifyNoInteractions(profileCompletionFlow, requestCache);
+    }
+
+    @Test
+    void shouldPassReadOnlyRequestWhenPolicyIsReadOnly() {
+        withPolicy(SystemSetting.IncompleteUserPolicy.readonly);
+        var exchange = exchange(MockServerHttpRequest.get("/apis/api.console.halo.run/v1alpha1/users")
+                .accept(MediaType.APPLICATION_JSON));
+
+        pass(exchange, authenticatedUser());
+
+        verifyNoInteractions(profileCompletionFlow, requestCache);
+    }
+
+    @Test
+    void shouldRejectWriteRequestWhenPolicyIsReadOnly() {
+        withPolicy(SystemSetting.IncompleteUserPolicy.readonly);
+        var exchange = exchange(MockServerHttpRequest.post("/apis/api.console.halo.run/v1alpha1/posts")
+                .accept(MediaType.TEXT_HTML));
+        when(profileCompletionFlow.findNext(USERNAME)).thenReturn(Mono.just(EMAIL_STEP));
+
+        var body = filter.filter(exchange, chain)
+                .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authenticatedUser()))
+                .then(Mono.defer(exchange.getResponse()::getBodyAsString))
+                .block();
+
+        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(body)
+                .contains("\"type\":\"email-not-set\"")
+                .contains("\"title\":\"Profile Verification Required\"")
+                .contains("\"detail\":\"Verify your email address before performing this operation.\"");
+        verify(chain, never()).filter(any());
+        verifyNoInteractions(requestCache);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "en, Profile Verification Required, Verify your email address before performing this operation.",
+        "zh, 需要完成验证, 请先验证邮箱后再执行此操作。",
+        "es, Es necesario verificar el perfil, Verifica tu dirección de correo electrónico antes de realizar esta operación."
+    })
+    void shouldTranslateReadOnlyRequirement(String language, String title, String detail) {
+        withPolicy(SystemSetting.IncompleteUserPolicy.readonly);
+        var exchange = exchange(MockServerHttpRequest.post("/apis/api.console.halo.run/v1alpha1/posts")
+                .accept(MediaType.APPLICATION_JSON)
+                .acceptLanguageAsLocales(Locale.forLanguageTag(language)));
+        when(profileCompletionFlow.findNext(USERNAME)).thenReturn(Mono.just(EMAIL_STEP));
+
+        var body = filter.filter(exchange, chain)
+                .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authenticatedUser()))
+                .then(Mono.defer(exchange.getResponse()::getBodyAsString))
+                .block();
+
+        assertThat(body).contains("\"title\":\"" + title + "\"").contains("\"detail\":\"" + detail + "\"");
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "/apis/uc.api.halo.run/v1alpha1/users/-/send-email-verification-code",
+                "/apis/uc.api.halo.run/v1alpha1/users/-/verify-email",
+                "/apis/api.console.halo.run/v1alpha1/users/-/send-email-verification-code",
+                "/apis/api.console.halo.run/v1alpha1/users/-/verify-email"
+            })
+    void shouldPassVerificationRequestWhenPolicyIsReadOnly(String path) {
+        withPolicy(SystemSetting.IncompleteUserPolicy.readonly);
+        var exchange = exchange(MockServerHttpRequest.post(path).accept(MediaType.APPLICATION_JSON));
+
+        pass(exchange, authenticatedUser());
+
+        verifyNoInteractions(profileCompletionFlow, requestCache);
+    }
+
+    @Test
+    void shouldPassSearchRequestWhenPolicyIsReadOnly() {
+        withPolicy(SystemSetting.IncompleteUserPolicy.readonly);
+        var exchange = exchange(MockServerHttpRequest.post(SEARCH_PATH)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON));
+
+        pass(exchange, authenticatedUser());
+
+        verifyNoInteractions(profileCompletionFlow, requestCache);
+    }
+
+    @Test
+    void shouldRejectNonPostRequestToSearchPathWhenPolicyIsReadOnly() {
+        withPolicy(SystemSetting.IncompleteUserPolicy.readonly);
+        var exchange = exchange(MockServerHttpRequest.delete(SEARCH_PATH).accept(MediaType.APPLICATION_JSON));
+        when(profileCompletionFlow.findNext(USERNAME)).thenReturn(Mono.just(EMAIL_STEP));
+
+        filter.filter(exchange, chain)
+                .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authenticatedUser()))
+                .as(StepVerifier::create)
+                .verifyComplete();
+
+        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        verify(chain, never()).filter(any());
+    }
+
+    @Test
+    void shouldRejectSearchRequestWhenPolicyIsBlocked() {
+        withPolicy(SystemSetting.IncompleteUserPolicy.blocked);
+        var exchange = exchange(MockServerHttpRequest.post(SEARCH_PATH)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON));
+        when(profileCompletionFlow.findNext(USERNAME)).thenReturn(Mono.just(EMAIL_STEP));
+
+        filter.filter(exchange, chain)
+                .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authenticatedUser()))
+                .as(StepVerifier::create)
+                .verifyComplete();
+
+        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        verify(chain, never()).filter(any());
+    }
+
+    @Test
+    void shouldGateBearerTokenWhenPolicyIsBlocked() {
+        var jwt = Jwt.withTokenValue("token")
+                .header("alg", "none")
+                .claim("sub", USERNAME)
+                .build();
+        var authentication =
+                new JwtAuthenticationToken(jwt, List.of(new SimpleGrantedAuthority("ROLE_authenticated")), USERNAME);
+        var exchange = exchange(MockServerHttpRequest.get("/apis/api.console.halo.run/v1alpha1/users")
+                .accept(MediaType.APPLICATION_JSON));
+        when(profileCompletionFlow.findNext(USERNAME)).thenReturn(Mono.just(EMAIL_STEP));
+
+        filter.filter(exchange, chain)
+                .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication))
+                .as(StepVerifier::create)
+                .verifyComplete();
+
+        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        verify(chain, never()).filter(any());
+    }
+
+    @Test
     void shouldInstallFilterAfterAnonymousAuthentication() {
         var http = mock(ServerHttpSecurity.class);
 
-        new ProfileCompletionSecurityConfigurer(profileCompletionFlow, requestCache, responseContext(), messageSource())
+        new ProfileCompletionSecurityConfigurer(
+                        profileCompletionFlow, systemConfigFetcher, requestCache, responseContext(), messageSource())
                 .configure(http);
 
         verify(http)

@@ -7,12 +7,66 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashMap;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import run.halo.app.extension.ConfigMap;
 import run.halo.app.infra.SystemSetting.Comment;
 import run.halo.app.infra.SystemSetting.ExtensionPointEnabled;
 import run.halo.app.infra.utils.JsonUtils;
+import tools.jackson.databind.json.JsonMapper;
 
 class SystemSettingTest {
+
+    @Nested
+    class IncompleteUserPolicyTest {
+
+        @Test
+        void shouldDeserializeKnownPolicy() {
+            var setting =
+                    JsonMapper.shared().readValue("{\"incompleteUserPolicy\":\"readonly\"}", SystemSetting.User.class);
+
+            assertEquals(SystemSetting.IncompleteUserPolicy.readonly, setting.getIncompleteUserPolicy());
+        }
+
+        @Test
+        void shouldFallBackToOffForUnknownPolicy() {
+            var setting =
+                    JsonMapper.shared().readValue("{\"incompleteUserPolicy\":\"unknown\"}", SystemSetting.User.class);
+
+            assertEquals(SystemSetting.IncompleteUserPolicy.off, setting.getIncompleteUserPolicy());
+        }
+
+        @Test
+        void shouldNormalizeKnownPolicyIgnoringCaseAndSpaces() {
+            var setting = JsonMapper.shared()
+                    .readValue("{\"incompleteUserPolicy\":\" ReadOnly \"}", SystemSetting.User.class);
+
+            assertEquals(SystemSetting.IncompleteUserPolicy.readonly, setting.getIncompleteUserPolicy());
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"{}", "[]", "123", "true"})
+        void shouldFallBackToOffForNonTextualPolicy(String value) {
+            var setting =
+                    JsonMapper.shared().readValue("{\"incompleteUserPolicy\":" + value + "}", SystemSetting.User.class);
+
+            assertEquals(SystemSetting.IncompleteUserPolicy.off, setting.getIncompleteUserPolicy());
+        }
+
+        @Test
+        void shouldKeepPolicyNullWhenAbsent() {
+            var setting = JsonMapper.shared().readValue("{}", SystemSetting.User.class);
+
+            assertNull(setting.getIncompleteUserPolicy());
+        }
+
+        @Test
+        void shouldKeepPolicyNullWhenExplicitlyNull() {
+            var setting = JsonMapper.shared().readValue("{\"incompleteUserPolicy\":null}", SystemSetting.User.class);
+
+            assertNull(setting.getIncompleteUserPolicy());
+        }
+    }
 
     @Nested
     class ExtensionPointEnabledTest {
