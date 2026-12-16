@@ -19,6 +19,7 @@ const props = withDefaults(
      */
     modelValue?: string;
     disabled?: boolean;
+    readonly?: boolean;
     placement?: VPopoverPlacement;
     panelWidth?: string;
     panelLabel?: string;
@@ -45,6 +46,7 @@ const props = withDefaults(
     mode: "date",
     modelValue: undefined,
     disabled: false,
+    readonly: false,
     placement: "bottom-start",
     panelWidth: undefined,
     panelLabel: undefined,
@@ -86,6 +88,7 @@ const emit = defineEmits<{
 
 const shell = ref<InstanceType<typeof DropdownShell>>();
 const draft = ref<string | undefined>(props.modelValue);
+const isLocked = computed(() => props.disabled || props.readonly);
 
 watch(
   () => props.modelValue,
@@ -95,6 +98,10 @@ watch(
 );
 
 function onOpenChange(open: boolean) {
+  if (open && props.disabled) {
+    return;
+  }
+
   if (!open) {
     draft.value = props.modelValue;
   }
@@ -103,6 +110,10 @@ function onOpenChange(open: boolean) {
 }
 
 function onPanelUpdate(value?: string) {
+  if (isLocked.value) {
+    return;
+  }
+
   draft.value = value;
 
   if (props.mode !== "date") {
@@ -119,6 +130,10 @@ function onPanelUpdate(value?: string) {
 }
 
 function onConfirm() {
+  if (isLocked.value) {
+    return;
+  }
+
   emit("update:modelValue", draft.value);
 
   if (draft.value) {
@@ -129,11 +144,15 @@ function onConfirm() {
 }
 
 function onDraftClear() {
+  if (isLocked.value) {
+    return;
+  }
+
   draft.value = undefined;
 }
 
 const footerButtonClasses =
-  "rounded-base py-1 text-sm text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-base py-1 text-sm text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled";
 </script>
 
 <template>
@@ -163,6 +182,7 @@ const footerButtonClasses =
         :default-picker-value="defaultPickerValue"
         :calendar-label="calendarLabel"
         :disabled="disabled"
+        :readonly="readonly"
         @update:model-value="onPanelUpdate"
       />
       <DateTimePickerPanel
@@ -181,6 +201,7 @@ const footerButtonClasses =
         :hour-cycle="hourCycle"
         :time-label="timeLabel"
         :disabled="disabled"
+        :readonly="readonly"
         @update:model-value="onPanelUpdate"
       />
       <div
@@ -190,13 +211,15 @@ const footerButtonClasses =
         <button
           type="button"
           :class="footerButtonClasses"
+          :disabled="isLocked"
           @click="onDraftClear"
         >
           {{ clearLabelText }}
         </button>
         <button
           type="button"
-          class="bg-primary hover:bg-primary-hover focus-visible:ring-ring text-primary-foreground rounded-base px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
+          class="bg-primary hover:bg-primary-hover focus-visible:ring-ring text-primary-foreground rounded-base disabled:opacity-disabled px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed"
+          :disabled="isLocked"
           @click="onConfirm"
         >
           {{ confirmLabelText }}

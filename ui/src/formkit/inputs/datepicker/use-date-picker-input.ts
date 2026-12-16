@@ -15,6 +15,12 @@ export function useDatePickerInput(
 
   const disabled = computed(() => !!context.disabled);
 
+  const readonly = computed(() => {
+    const value = context.readonly;
+
+    return value === "" || (!!value && value !== "false");
+  });
+
   const placeholder = computed(() => context.placeholder as string | undefined);
 
   const calendarLocale = computed(
@@ -64,10 +70,18 @@ export function useDatePickerInput(
   }));
 
   function onInput(next?: string) {
+    if (disabled.value || readonly.value) {
+      return;
+    }
+
     context.node.input(next);
   }
 
   function onClear() {
+    if (disabled.value || readonly.value) {
+      return;
+    }
+
     context.node.input(undefined);
   }
 
@@ -80,6 +94,7 @@ export function useDatePickerInput(
   return {
     value,
     disabled,
+    readonly,
     placeholder,
     calendarLocale,
     weekStartsOn,

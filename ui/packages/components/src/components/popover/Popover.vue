@@ -117,11 +117,19 @@ const sideAndAlign = computed(() => {
 });
 
 function onOpenUpdate(value: boolean) {
+  if (value && props.disabled) {
+    return;
+  }
+
   isOpen.value = value;
   emit("update:open", value);
 }
 
 function show() {
+  if (props.disabled) {
+    return;
+  }
+
   onOpenUpdate(true);
 }
 

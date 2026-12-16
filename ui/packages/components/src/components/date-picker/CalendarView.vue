@@ -84,13 +84,21 @@ const dateDisabled = computed(() => {
 });
 
 function onUpdate(value: DateValue | undefined) {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   emit("update:modelValue", toCalendarDateValue(value));
 }
 
 const navButtonClasses =
   "inline-flex h-control-sm w-control-sm items-center justify-center rounded-base text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled";
-const dayClasses =
-  "inline-flex h-control-md w-control-md items-center justify-center whitespace-nowrap rounded-md text-sm font-normal text-foreground-secondary transition-colors hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[today]:font-semibold data-[outside-view]:text-foreground-subtle data-[disabled]:pointer-events-none data-[disabled]:text-foreground-subtle data-[unavailable]:text-foreground-subtle data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary";
+const dayClasses = computed(() => [
+  "inline-flex h-control-md w-control-md items-center justify-center whitespace-nowrap rounded-md text-sm font-normal text-foreground-secondary transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[today]:font-semibold data-[outside-view]:text-foreground-subtle data-[disabled]:pointer-events-none data-[disabled]:text-foreground-subtle data-[unavailable]:text-foreground-subtle data-[selected]:bg-primary data-[selected]:text-primary-foreground",
+  props.readonly
+    ? "cursor-default data-[selected]:hover:bg-primary"
+    : "hover:bg-surface-hover data-[selected]:hover:bg-primary",
+]);
 </script>
 
 <template>
@@ -130,7 +138,12 @@ const dayClasses =
       <div
         v-for="(month, monthIndex) in grid"
         :key="month.value.toString()"
-        :class="monthIndex > 0 ? 'hidden sm:block!' : ''"
+        :class="[
+          monthIndex > 0 ? 'hidden sm:block!' : '',
+          readonly && !disabled
+            ? 'rounded-base bg-surface-muted/50 -m-1 p-1'
+            : '',
+        ]"
       >
         <CalendarGrid class="w-full border-collapse">
           <CalendarGridHead>

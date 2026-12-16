@@ -32,6 +32,10 @@ const resolvedLocale = computed(() => props.locale ?? componentsLocale.value);
 const timeValue = computed(() => resolveTime(props.modelValue));
 
 function onUpdate(value?: TimeValue) {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   emit("update:modelValue", formatTimeString(value));
 }
 
@@ -41,8 +45,14 @@ const segmentClasses =
 
 <template>
   <div
-    class="focus-within:border-ring focus-within:ring-ring/30 border-input bg-surface inline-flex h-[var(--ui-control-height-md)] items-center rounded-md border px-[var(--ui-control-padding-x-md)] text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] transition-colors focus-within:ring-2"
-    :class="disabled ? 'bg-surface-subtle cursor-not-allowed opacity-60' : ''"
+    class="focus-within:border-ring focus-within:ring-ring/30 border-input inline-flex h-[var(--ui-control-height-md)] items-center rounded-md border px-[var(--ui-control-padding-x-md)] text-[length:var(--ui-control-font-size-md)] leading-[var(--ui-control-line-height-md)] transition-colors focus-within:ring-2"
+    :class="
+      disabled
+        ? 'bg-surface-subtle cursor-not-allowed opacity-60'
+        : readonly
+          ? 'bg-surface-muted/50 cursor-default'
+          : 'bg-surface'
+    "
   >
     <TimeFieldRoot
       v-slot="{ segments }"
