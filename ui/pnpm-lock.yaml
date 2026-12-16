@@ -165,9 +165,15 @@ settings:
 
 catalogs:
   default:
+    '@formkit/themes':
+      specifier: ^2.10.0
+      version: 2.10.0
     '@internationalized/date':
       specifier: 3.12.4
       version: 3.12.4
+    '@tailwindcss/forms':
+      specifier: ^0.5.11
+      version: 0.5.11
     '@tiptap/core':
       specifier: 3.35.0
       version: 3.35.0
@@ -276,6 +282,9 @@ catalogs:
     '@vitest/ui':
       specifier: 5.1.2
       version: 5.1.2
+    '@vueuse/core':
+      specifier: ^14.4.0
+      version: 14.4.0
     js-yaml:
       specifier: ^4.3.2
       version: 4.3.2
@@ -359,7 +368,7 @@ importers:
         specifier: ^2.10.0
         version: 2.10.0
       '@formkit/themes':
-        specifier: ^2.10.0
+        specifier: 'catalog:'
         version: 2.10.0
       '@formkit/utils':
         specifier: ^2.10.0
@@ -434,7 +443,7 @@ importers:
         specifier: ^14.4.0
         version: 14.4.0(vue@3.5.41)
       '@vueuse/core':
-        specifier: ^14.4.0
+        specifier: 'catalog:'
         version: 14.4.0(vue@3.5.41)
       '@vueuse/integrations':
         specifier: ^14.4.0
@@ -570,7 +579,7 @@ importers:
         specifier: ^11.2.8
         version: 11.2.8(@voidzero-dev/vite-plus-core@8.4.2000)(@vue/compiler-dom@3.5.45)(rollup@4.43.0)(supports-color@10.2.2)(typescript@6.0.3)(vue-i18n@11.4.22)(vue@3.5.41)
       '@tailwindcss/forms':
-        specifier: ^0.5.11
+        specifier: 'catalog:'
         version: 0.5.11(tailwindcss@4.3.5)
       '@tailwindcss/vite':
         specifier: ^4.3.5
@@ -732,6 +741,9 @@ importers:
       '@tanstack/vue-virtual':
         specifier: ^3.13.35
         version: 3.13.35(vue@3.5.41)
+      '@vueuse/core':
+        specifier: 'catalog:'
+        version: 14.4.0(vue@3.5.41)
       reka-ui:
         specifier: 'catalog:'
         version: 2.12.0(vue@3.5.41)
@@ -742,6 +754,9 @@ importers:
         specifier: ~5.6.1
         version: 5.6.1(@rsbuild/core@2.1.11)(@rspack/core@2.1.9)(@voidzero-dev/vite-plus-core@8.4.2000)(@vue/compiler-sfc@3.5.41)(esbuild@0.28.2)(pinia@4.0.3)(rolldown@1.2.1)(rollup@4.43.0)(vue@3.5.41)(webpack@5.99.9)
     devDependencies:
+      '@formkit/themes':
+        specifier: 'catalog:'
+        version: 2.10.0
       '@halo-dev/design-tokens':
         specifier: workspace:*
         version: link:../design-tokens
@@ -760,6 +775,9 @@ importers:
       '@storybook/vue3-vite':
         specifier: ^10.5.7
         version: 10.5.7(@voidzero-dev/vite-plus-core@8.4.2000)(esbuild@0.28.2)(rollup@4.43.0)(storybook@10.6.2)(vue@3.5.41)(webpack@5.99.9)
+      '@tailwindcss/forms':
+        specifier: 'catalog:'
+        version: 0.5.11(tailwindcss@4.3.5)
       eslint-plugin-storybook:
         specifier: 10.5.7
         version: 10.5.7(eslint@9.39.1)(storybook@10.6.2)(supports-color@10.2.2)(typescript@6.0.3)
