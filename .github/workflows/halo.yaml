@@ -29,10 +29,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Detect changed scope
+        id: changes
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4
+        with:
+          predicate-quantifier: 'some-with-excludes'
+          # A changed file outside ui/ and not Markdown requires backend checks.
+          # A changed file outside api/application/platform and not Markdown requires UI checks.
+          # Shared build/workflow files match both filters, keeping the full check for them.
+          filters: |
+            backend:
+              - '**'
+              - '!ui/**'
+              - '!**.md'
+            ui:
+              - '**'
+              - '!api/**'
+              - '!application/**'
+              - '!platform/**'
+              - '!**.md'
       - name: Setup Environment
         uses: ./.github/actions/setup-env
       - name: Check Halo
+        if: github.event_name != 'pull_request' || (steps.changes.outputs.backend == 'true' && steps.changes.outputs.ui == 'true') || (steps.changes.outputs.backend != 'true' && steps.changes.outputs.ui != 'true')
         run: ./gradlew clean check --configuration-cache --configuration-cache-problems=warn
+      - name: Check Halo (backend)
+        if: github.event_name == 'pull_request' && steps.changes.outputs.backend == 'true' && steps.changes.outputs.ui != 'true'
+        run: ./gradlew clean :check :api:check :application:check --configuration-cache --configuration-cache-problems=warn
+      - name: Check Halo (UI)
+        if: github.event_name == 'pull_request' && steps.changes.outputs.ui == 'true' && steps.changes.outputs.backend != 'true'
+        run: ./gradlew clean :check :ui:check --configuration-cache --configuration-cache-problems=warn
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v6
@@ -45,7 +72,7 @@ jobs:
             application/build/test-results/
           retention-days: 7
       - name: Upload coverage reports to Codecov
-        if: github.repository == 'halo-dev/halo'
+        if: github.repository == 'halo-dev/halo' && (github.event_name != 'pull_request' || steps.changes.outputs.backend == 'true' || steps.changes.outputs.ui != 'true')
         uses: codecov/codecov-action@v6
 
   build:
