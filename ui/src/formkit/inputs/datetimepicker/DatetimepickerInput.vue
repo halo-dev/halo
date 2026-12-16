@@ -15,6 +15,7 @@ const props = defineProps({
 const {
   value,
   disabled,
+  readonly,
   placeholder,
   calendarLocale,
   weekStartsOn,
@@ -50,6 +51,7 @@ const {
       :clear-label="$t('core.common.buttons.clear')"
       :confirm-label="$t('core.common.buttons.confirm')"
       :disabled="disabled"
+      :readonly="readonly"
       @update:model-value="onInput"
       @update:open="onOpenChange"
     >
@@ -63,6 +65,7 @@ const {
           :clearable="clearable"
           :clear-label="$t('core.common.buttons.clear')"
           :disabled="disabled"
+          :readonly="readonly"
           :open="open"
           :trigger-attrs="triggerAttrs"
           :input-class="context.classes.input"

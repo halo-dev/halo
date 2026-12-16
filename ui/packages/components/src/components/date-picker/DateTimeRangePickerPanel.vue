@@ -107,6 +107,10 @@ const calendarRange = computed<CalendarDateRange>(() => ({
 }));
 
 function emitValue() {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   emit(
     "update:modelValue",
     serializeDateTimeRange(
@@ -119,6 +123,10 @@ function emitValue() {
 }
 
 function onRangeUpdate(value: CalendarDateRange) {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   startDate.value = value.start;
   endDate.value = value.end;
 
@@ -134,7 +142,7 @@ function onRangeUpdate(value: CalendarDateRange) {
 }
 
 function onStartTimeUpdate(value?: string) {
-  if (!value) {
+  if (!value || props.disabled || props.readonly) {
     return;
   }
 
@@ -146,7 +154,7 @@ function onStartTimeUpdate(value?: string) {
 }
 
 function onEndTimeUpdate(value?: string) {
-  if (!value) {
+  if (!value || props.disabled || props.readonly) {
     return;
   }
 
@@ -158,6 +166,10 @@ function onEndTimeUpdate(value?: string) {
 }
 
 function onPreset(value: DateRangeValue) {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   const parsed = parseDateTimeRange(
     value,
     props.defaultStartTime,
@@ -176,7 +188,13 @@ function onPreset(value: DateRangeValue) {
 
 <template>
   <div class="flex">
-    <PresetList v-if="presets?.length" :presets="presets" @select="onPreset" />
+    <PresetList
+      v-if="presets?.length"
+      :presets="presets"
+      :disabled="disabled"
+      :readonly="readonly"
+      @select="onPreset"
+    />
     <div class="p-3">
       <RangeCalendarView
         :model-value="calendarRange"

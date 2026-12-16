@@ -58,6 +58,10 @@ watch(
 );
 
 function emitValue() {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   if (!selectedDate.value) {
     emit("update:modelValue", undefined);
     return;
@@ -72,12 +76,16 @@ function emitValue() {
 }
 
 function onDateUpdate(value?: CalendarDate) {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   selectedDate.value = value;
   emitValue();
 }
 
 function onTimeUpdate(value?: string) {
-  if (!value) {
+  if (!value || props.disabled || props.readonly) {
     return;
   }
 

@@ -236,6 +236,10 @@ const triggerAriaLabel = computed(() => {
 });
 
 function show() {
+  if (props.disabled) {
+    return;
+  }
+
   popover.value?.show();
 }
 
@@ -244,7 +248,7 @@ function hide() {
 }
 
 function clearSelection() {
-  if (props.modelValue === undefined) {
+  if (props.disabled || props.modelValue === undefined) {
     return;
   }
 
@@ -253,6 +257,10 @@ function clearSelection() {
 }
 
 function selectValue(value: FilterDropdownValue | undefined) {
+  if (props.disabled) {
+    return;
+  }
+
   if (value === undefined || value === props.modelValue) {
     clearSelection();
     return;
@@ -260,6 +268,38 @@ function selectValue(value: FilterDropdownValue | undefined) {
 
   emit("update:modelValue", value);
   emit("select", findOptionByValue(props.options, value));
+}
+
+function onOptionsUpdate(value: FilterDropdownValue | undefined) {
+  if (props.disabled) {
+    return;
+  }
+
+  emit("update:modelValue", value);
+}
+
+function onOptionsSelect(option: FilterDropdownOption | undefined) {
+  if (props.disabled) {
+    return;
+  }
+
+  emit("select", option);
+}
+
+function onOptionsSearch(keyword: string) {
+  if (props.disabled) {
+    return;
+  }
+
+  emit("search", keyword);
+}
+
+function onOptionsLoadMore() {
+  if (props.disabled) {
+    return;
+  }
+
+  emit("load-more");
 }
 
 let suppressEscapeKeyup = false;
@@ -303,8 +343,10 @@ onMounted(() => {
   bar?.register(barEntryId, {
     getLabel: () => props.label,
     isActive: () => props.modelValue !== undefined,
+    isDisabled: () => props.disabled,
     getSummary: () => selectedValueLabel.value,
     clear: clearSelection,
+    getCanClear: () => !props.disabled,
     getOptions: () => props.options,
     getValue: () => props.modelValue,
     getShowClearOption: () => props.showClearOption,
@@ -323,8 +365,16 @@ onMounted(() => {
         | ((props: FilterDropdownOptionSlotProps) => unknown)
         | undefined,
     select: selectValue,
-    search: (keyword) => emit("search", keyword),
-    loadMore: () => emit("load-more"),
+    search: (keyword) => {
+      if (!props.disabled) {
+        emit("search", keyword);
+      }
+    },
+    loadMore: () => {
+      if (!props.disabled) {
+        emit("load-more");
+      }
+    },
   });
 });
 
@@ -420,10 +470,10 @@ defineExpose({
           :loading="loading"
           :has-more="hasMore"
           :deselectable="deselectable"
-          @update:model-value="emit('update:modelValue', $event)"
-          @select="emit('select', $event)"
-          @search="emit('search', $event)"
-          @load-more="emit('load-more')"
+          @update:model-value="onOptionsUpdate"
+          @select="onOptionsSelect"
+          @search="onOptionsSearch"
+          @load-more="onOptionsLoadMore"
           @close="onOptionsClose"
         >
           <template v-if="slots.option" #option="optionProps">

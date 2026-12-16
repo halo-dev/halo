@@ -43,10 +43,18 @@ const emit = defineEmits<{
 const range = computed(() => parseDateRange(props.modelValue));
 
 function onUpdate(value: CalendarDateRange) {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   emit("update:modelValue", serializeDateRange(value.start, value.end));
 }
 
 function onPreset(value: DateRangeValue) {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   const parsed = parseDateRange(value);
   emit("update:modelValue", serializeDateRange(parsed.start, parsed.end));
 }
@@ -54,7 +62,13 @@ function onPreset(value: DateRangeValue) {
 
 <template>
   <div class="flex">
-    <PresetList v-if="presets?.length" :presets="presets" @select="onPreset" />
+    <PresetList
+      v-if="presets?.length"
+      :presets="presets"
+      :disabled="disabled"
+      :readonly="readonly"
+      @select="onPreset"
+    />
     <div class="p-3">
       <RangeCalendarView
         :model-value="range"

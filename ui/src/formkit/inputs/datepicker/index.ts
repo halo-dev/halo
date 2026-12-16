@@ -13,6 +13,7 @@ export const datepicker = createInput(DatepickerInput, {
     "minDate",
     "maxDate",
     "calendarLocale",
+    "readonly",
   ],
   features: [initialValue],
 });
@@ -22,6 +23,7 @@ declare module "@formkit/inputs" {
     datepicker: {
       type: "datepicker";
       value?: string;
+      readonly?: boolean;
     };
   }
 }
