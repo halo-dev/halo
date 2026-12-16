@@ -3,6 +3,7 @@ package run.halo.app.security;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -13,6 +14,8 @@ import java.net.URI;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,6 +40,7 @@ import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.server.savedrequest.ServerRequestCache;
+import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.HandlerStrategies;
 import org.springframework.web.reactive.function.server.ServerResponse;
@@ -61,11 +65,20 @@ class ProfileCompletionFilterTest {
     private final SystemConfigFetcher systemConfigFetcher = mock(SystemConfigFetcher.class);
     private final ServerRequestCache requestCache = mock(ServerRequestCache.class);
     private final WebFilterChain chain = mock(WebFilterChain.class);
-    private final ProfileCompletionFilter filter = new ProfileCompletionFilter(
-            profileCompletionFlow, systemConfigFetcher, requestCache, responseContext(), messageSource());
+    private ProfileCompletionFilter filter;
 
     @BeforeEach
     void setUp() {
+        when(profileCompletionFlow.exemptMatcher()).thenReturn(Optional.empty());
+        when(profileCompletionFlow.readOnlyAllowedPaths())
+                .thenReturn(Set.of(
+                        "/apis/uc.api.halo.run/v1alpha1/users/-/send-email-verification-code",
+                        "/apis/uc.api.halo.run/v1alpha1/users/-/verify-email",
+                        "/apis/api.console.halo.run/v1alpha1/users/-/send-email-verification-code",
+                        "/apis/api.console.halo.run/v1alpha1/users/-/verify-email"));
+        filter = new ProfileCompletionFilter(
+                profileCompletionFlow, systemConfigFetcher, requestCache, responseContext(), messageSource());
+        clearInvocations(profileCompletionFlow);
         withPolicy(SystemSetting.IncompleteUserPolicy.blocked);
     }
 
@@ -334,6 +347,30 @@ class ProfileCompletionFilterTest {
         pass(exchange, authenticatedUser());
 
         verifyNoInteractions(profileCompletionFlow, requestCache);
+    }
+
+    @Test
+    void shouldPassRequirementExemptMatcherDuringProfileCompletion() {
+        var customFlow = mock(ProfileCompletionFlow.class);
+        when(customFlow.exemptMatcher())
+                .thenReturn(Optional.of(ServerWebExchangeMatchers.pathMatchers(
+                        HttpMethod.GET, "/apis/api.halo.run/v1alpha1/custom/directory")));
+        when(customFlow.readOnlyAllowedPaths()).thenReturn(Set.of());
+        var customFilter = new ProfileCompletionFilter(
+                customFlow, systemConfigFetcher, requestCache, responseContext(), messageSource());
+        clearInvocations(customFlow);
+        var exchange = exchange(MockServerHttpRequest.get("/apis/api.halo.run/v1alpha1/custom/directory")
+                .accept(MediaType.APPLICATION_JSON));
+        when(chain.filter(exchange)).thenReturn(Mono.empty());
+
+        customFilter
+                .filter(exchange, chain)
+                .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authenticatedUser()))
+                .as(StepVerifier::create)
+                .verifyComplete();
+
+        verify(chain).filter(exchange);
+        verifyNoInteractions(customFlow, requestCache);
     }
 
     @Test
