@@ -1,9 +1,26 @@
 import type {
+  TooltipContent,
   TooltipDelayOptions,
   TooltipOptions,
   TooltipPlacement,
   TooltipTrigger,
 } from "./types";
+
+export const SHOW_EVENT_MAP: Record<TooltipTrigger, string> = {
+  hover: "mouseenter",
+  focus: "focus",
+  click: "click",
+  touch: "touchstart",
+  pointer: "pointerdown",
+};
+
+export const HIDE_EVENT_MAP: Record<TooltipTrigger, string> = {
+  hover: "mouseleave",
+  focus: "blur",
+  click: "click",
+  touch: "touchend",
+  pointer: "pointerup",
+};
 
 const PLACEMENTS: TooltipPlacement[] = [
   "auto",
@@ -147,8 +164,51 @@ export function resolveHideTriggers(
     : Array.from(new Set([...triggers, "click"]));
 }
 
-export function hasTooltipContent(content: TooltipOptions["content"]): boolean {
-  return Boolean(content);
+export interface ResolvedTriggerEvents {
+  show: string[];
+  hide: string[];
+  toggle: string[];
+}
+
+export function resolveTriggerEvents(
+  options: Pick<
+    TooltipOptions,
+    "triggers" | "showTriggers" | "hideTriggers" | "theme"
+  >
+): ResolvedTriggerEvents {
+  const showEvents = new Set<string>();
+  const hideEvents = new Set<string>();
+
+  for (const trigger of resolveShowTriggers(options)) {
+    const event = SHOW_EVENT_MAP[trigger];
+
+    if (event) {
+      showEvents.add(event);
+    }
+  }
+
+  for (const trigger of resolveHideTriggers(options)) {
+    const event = HIDE_EVENT_MAP[trigger];
+
+    if (event) {
+      hideEvents.add(event);
+    }
+  }
+
+  return {
+    show: Array.from(showEvents).filter((event) => !hideEvents.has(event)),
+    hide: Array.from(hideEvents).filter((event) => !showEvents.has(event)),
+    toggle: Array.from(showEvents).filter((event) => hideEvents.has(event)),
+  };
+}
+
+export function hasTooltipContent(content: TooltipContent): boolean {
+  return (
+    content !== null &&
+    content !== undefined &&
+    content !== false &&
+    content !== ""
+  );
 }
 
 export function triggerSignature(options: TooltipOptions): string {

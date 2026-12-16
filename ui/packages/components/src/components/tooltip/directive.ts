@@ -8,17 +8,13 @@ import {
   type DirectiveBinding,
 } from "vue";
 import TooltipDirectiveHost from "./TooltipDirectiveHost.vue";
-import type {
-  TooltipDirectiveEntry,
-  TooltipOptions,
-  TooltipTrigger,
-} from "./types";
+import type { TooltipDirectiveEntry, TooltipOptions } from "./types";
 import {
   hasTooltipContent,
   resolveDelay,
-  resolveHideTriggers,
   resolvePlacement,
-  resolveShowTriggers,
+  resolveTriggerEvents,
+  SHOW_EVENT_MAP,
   triggerSignature,
 } from "./utils";
 
@@ -40,22 +36,6 @@ type Listener = [
   listener: EventListener,
   options: AddEventListenerOptions | undefined,
 ];
-
-const SHOW_EVENT_MAP: Record<TooltipTrigger, string> = {
-  hover: "mouseenter",
-  focus: "focus",
-  click: "click",
-  touch: "touchstart",
-  pointer: "pointerdown",
-};
-
-const HIDE_EVENT_MAP: Record<TooltipTrigger, string> = {
-  hover: "mouseleave",
-  focus: "blur",
-  click: "click",
-  touch: "touchend",
-  pointer: "pointerup",
-};
 
 const entries = reactive<TooltipDirectiveEntry[]>([]);
 const eventCleanup = new Map<number, () => void>();
@@ -214,7 +194,6 @@ function bindEvents(entry: TooltipDirectiveEntry) {
 
   const element = entry.reference;
   const listeners: Listener[] = [];
-  const shownEvents = new WeakSet<Event>();
 
   const add = (
     event: string,
@@ -225,28 +204,37 @@ function bindEvents(entry: TooltipDirectiveEntry) {
     listeners.push([event, listener, options]);
   };
 
-  const onShow = (event: Event) => {
-    shownEvents.add(event);
+  const listenerOptions = (event: string) =>
+    event === SHOW_EVENT_MAP.touch ? { passive: true } : undefined;
+
+  const onShow = () => {
     scheduleShow(entry);
   };
-  const onHide = (event: Event) => {
-    if (shownEvents.has(event)) {
-      return;
-    }
 
+  const onHide = () => {
     scheduleHide(entry);
   };
 
-  for (const trigger of resolveShowTriggers(entry.options)) {
-    add(
-      SHOW_EVENT_MAP[trigger],
-      onShow,
-      trigger === "touch" ? { passive: true } : undefined
-    );
+  const onToggle = () => {
+    if (entry.shown) {
+      scheduleHide(entry);
+    } else {
+      scheduleShow(entry);
+    }
+  };
+
+  const { show, hide, toggle } = resolveTriggerEvents(entry.options);
+
+  for (const event of show) {
+    add(event, onShow, listenerOptions(event));
   }
 
-  for (const trigger of resolveHideTriggers(entry.options)) {
-    add(HIDE_EVENT_MAP[trigger], onHide);
+  for (const event of hide) {
+    add(event, onHide, listenerOptions(event));
+  }
+
+  for (const event of toggle) {
+    add(event, onToggle, listenerOptions(event));
   }
 
   add("keydown", (event) => {
