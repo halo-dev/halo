@@ -1,10 +1,11 @@
 import { VMenu, VMenuItem, VMenuLabel } from "@halo-dev/components";
 import type { MenuGroupType, MenuItemType } from "@halo-dev/ui-shared";
 import type { Component, PropType } from "vue";
-import { Fragment, computed, defineComponent } from "vue";
+import { Fragment, computed, defineComponent, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { RouteLocationMatched } from "vue-router";
 import { useRoute, useRouter } from "vue-router";
+import { useSidebarGroupCollapse } from "@/composables/use-sidebar-group-collapse";
 
 const RoutesMenu = defineComponent({
   name: "RoutesMenu",
@@ -26,10 +27,32 @@ const RoutesMenu = defineComponent({
   setup(props, { emit }) {
     const route = useRoute();
     const { push } = useRouter();
+    const menuId = useId();
+    const { isGroupCollapsed, toggleGroup, expandGroup } =
+      useSidebarGroupCollapse();
 
     const openIds = computed(() => {
       return route.matched.map((item: RouteLocationMatched) => item.path);
     });
+
+    function isItemActive(item: MenuItemType): boolean {
+      return (
+        openIds.value.includes(item.path) ||
+        (item.children?.some(isItemActive) ?? false)
+      );
+    }
+
+    watch(
+      [() => route.path, () => props.menus],
+      () => {
+        props.menus.forEach((menu) => {
+          if (menu.items?.some(isItemActive)) {
+            expandGroup(menu.id);
+          }
+        });
+      },
+      { immediate: true }
+    );
 
     async function handleSelect(id: string) {
       emit("select", id);
@@ -80,6 +103,55 @@ const RoutesMenu = defineComponent({
       });
     }
 
+    function groupContentId(index: number) {
+      return `${menuId}-group-${index}`;
+    }
+
+    function groupLabelId(index: number) {
+      return `${menuId}-group-label-${index}`;
+    }
+
+    function renderGroup(menu: MenuGroupType, index: number) {
+      const open = props.collapsed || !isGroupCollapsed(menu.id);
+      const items = menu.items?.length ? renderItems(menu.items) : undefined;
+
+      if (!menu.name) {
+        return items;
+      }
+
+      return (
+        <Fragment>
+          <VMenuLabel
+            id={groupLabelId(index)}
+            controls={groupContentId(index)}
+            collapsible={Boolean(menu.items?.length)}
+            open={open}
+            onToggle={() => toggleGroup(menu.id)}
+          >
+            {t(menu.name, menu.name)}
+          </VMenuLabel>
+          {items && (
+            <li
+              class={[
+                "menu-group-content",
+                { "menu-group-content--collapsed": !open },
+              ]}
+              role="none"
+            >
+              <ul
+                id={groupContentId(index)}
+                role="group"
+                aria-labelledby={groupLabelId(index)}
+                inert={!open ? true : undefined}
+              >
+                {items}
+              </ul>
+            </li>
+          )}
+        </Fragment>
+      );
+    }
+
     return () => (
       // @ts-ignore
       <VMenu
@@ -87,13 +159,8 @@ const RoutesMenu = defineComponent({
         ariaLabel={props.ariaLabel}
         collapsed={props.collapsed}
       >
-        {props.menus?.map((menu: MenuGroupType) => {
-          return (
-            <Fragment key={menu.id}>
-              {menu.name && <VMenuLabel>{t(menu.name, menu.name)}</VMenuLabel>}
-              {menu.items?.length && renderItems(menu.items)}
-            </Fragment>
-          );
+        {props.menus?.map((menu: MenuGroupType, index: number) => {
+          return <Fragment key={menu.id}>{renderGroup(menu, index)}</Fragment>;
         })}
       </VMenu>
     );
