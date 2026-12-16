@@ -3,6 +3,8 @@ package run.halo.app.extension.index;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.locks.ReadWriteLock;
@@ -127,6 +129,47 @@ class DefaultIndices<E extends Extension> implements Indices<E> {
         return new IndicesSnapshot(indexMap.values().stream().map(Index::dump).toList());
     }
 
+    void writeSnapshot(String checkpoint, OutputStream out) throws IOException {
+        IndexSnapshotCodec.write(out, checkpoint, indexMap.values());
+    }
+
+    boolean restoreSnapshot(InputStream in, String expectedCheckpoint) {
+        var primaryKeys = new PrimaryKeyPool();
+        try (var reader = IndexSnapshotCodec.open(in)) {
+            if (!expectedCheckpoint.equals(reader.checkpoint()) || reader.indexCount() != indexMap.size()) {
+                return false;
+            }
+            var restored = new HashSet<String>(indexMap.size() * 2);
+            for (var i = 0; i < reader.indexCount(); i++) {
+                var name = reader.readString();
+                var fingerprint = reader.readString();
+                var keyType = reader.readString();
+                var index = indexMap.get(name);
+                if (index == null
+                        || !restored.add(name)
+                        || !index.getFingerprint().equals(fingerprint)) {
+                    clearIndices();
+                    return false;
+                }
+                if (index instanceof SnapshotIndex snapshotIndex) {
+                    snapshotIndex.restoreSnapshot(reader, primaryKeys);
+                } else {
+                    index.restore(IndexSnapshotCodec.readIndex(reader, name, fingerprint, keyType));
+                }
+            }
+            reader.finish();
+            if (restored.size() != indexMap.size()) {
+                clearIndices();
+                return false;
+            }
+            return true;
+        } catch (RuntimeException e) {
+            clearIndices();
+            log.warn("Failed to restore index snapshot; rebuilding all indices", e);
+            return false;
+        }
+    }
+
     @Override
     public boolean restore(IndicesSnapshot snapshot) {
         var fingerprints = new HashMap<String, String>();
@@ -134,17 +177,27 @@ class DefaultIndices<E extends Extension> implements Indices<E> {
         if (snapshot.indices().size() != indexMap.size() || !fingerprints.equals(currentFingerprints())) {
             return false;
         }
+        var primaryKeys = new PrimaryKeyPool();
         try {
             for (var snapshotIndex : snapshot.indices()) {
-                indexMap.get(snapshotIndex.name()).restore(snapshotIndex);
+                var index = indexMap.get(snapshotIndex.name());
+                if (index instanceof SnapshotIndex snapshotIndexImpl) {
+                    snapshotIndexImpl.restoreSnapshot(snapshotIndex, primaryKeys);
+                } else {
+                    index.restore(snapshotIndex);
+                }
             }
             return true;
         } catch (RuntimeException e) {
             // A failed decode may have restored part of an index. Full rebuild must start empty.
-            indexMap.values().forEach(IOUtils::closeQuietly);
+            clearIndices();
             log.warn("Failed to restore index snapshot; rebuilding all indices", e);
             return false;
         }
+    }
+
+    private void clearIndices() {
+        indexMap.values().forEach(IOUtils::closeQuietly);
     }
 
     private Map<String, String> currentFingerprints() {

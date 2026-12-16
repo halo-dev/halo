@@ -411,7 +411,7 @@ class IndexSnapshotManagerTest {
 
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(
-            strings = {"missing", "empty", "truncated", "crc", "token", "tmp-only"})
+            strings = {"missing", "empty", "truncated", "trailing", "crc", "token", "tmp-only"})
     void damagedCacheMustRepairItselfAndRestoreOnFollowingRestart(String damage) throws Exception {
         var first = new Process();
         first.start(PluginRecord.class);
@@ -422,6 +422,13 @@ class IndexSnapshotManagerTest {
             case "missing" -> Files.delete(file);
             case "empty" -> Files.write(file, new byte[0]);
             case "truncated" -> Files.write(file, java.util.Arrays.copyOf(bytes, bytes.length / 2));
+            case "trailing" -> {
+                var withTrailing = java.util.Arrays.copyOf(bytes, bytes.length + 3);
+                withTrailing[bytes.length] = 1;
+                withTrailing[bytes.length + 1] = 2;
+                withTrailing[bytes.length + 2] = 3;
+                Files.write(file, withTrailing);
+            }
             case "crc" -> {
                 bytes[bytes.length - 1] ^= 1;
                 Files.write(file, bytes);

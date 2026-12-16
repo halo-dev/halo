@@ -24,7 +24,7 @@ import run.halo.app.extension.Extension;
  * @since 2.22.0
  */
 class SingleValueIndex<E extends Extension, K extends Comparable<K>>
-        implements ValueIndexQuery<K>, Index<E, K>, SortableIndex {
+        implements ValueIndexQuery<K>, Index<E, K>, SortableIndex, SnapshotIndex {
 
     private final ConcurrentNavigableMap<K, Set<String>> index;
 
@@ -385,14 +385,69 @@ class SingleValueIndex<E extends Extension, K extends Comparable<K>>
 
     @Override
     public void restore(IndexSnapshot snapshot) {
+        restoreSnapshot(snapshot, new PrimaryKeyPool());
+    }
+
+    @Override
+    public void restoreSnapshot(IndexSnapshot snapshot, PrimaryKeyPool primaryKeys) {
         for (var entry : snapshot.entries()) {
             K key = IndexKeyCodec.decode(getKeyType(), entry.keyParts().getFirst());
-            var primaryKeys = ConcurrentHashMap.<String>newKeySet();
-            primaryKeys.addAll(entry.primaryKeys());
-            index.put(key, primaryKeys);
-            entry.primaryKeys().forEach(pk -> invertedIndex.put(pk, key));
+            var bucket = ConcurrentHashMap.<String>newKeySet();
+            for (var primaryKey : entry.primaryKeys()) {
+                var canonical = primaryKeys.canonicalize(primaryKey);
+                bucket.add(canonical);
+                invertedIndex.put(canonical, key);
+            }
+            index.put(key, bucket);
         }
-        nullKeyValues.addAll(snapshot.nullKeys());
+        snapshot.nullKeys().forEach(primaryKey -> nullKeyValues.add(primaryKeys.canonicalize(primaryKey)));
+    }
+
+    @Override
+    public void writeSnapshot(IndexSnapshotCodec.Writer writer) throws IOException {
+        writer.writeInt(nullKeyValues.size());
+        for (var primaryKey : nullKeyValues) {
+            writer.writeString(primaryKey);
+        }
+        writer.writeInt(index.size());
+        for (var entry : index.entrySet()) {
+            writer.writeInt(1);
+            writer.writeString(IndexKeyCodec.encode(entry.getKey()));
+            var primaryKeys = entry.getValue();
+            writer.writeInt(primaryKeys.size());
+            for (var primaryKey : primaryKeys) {
+                writer.writeString(primaryKey);
+            }
+        }
+    }
+
+    @Override
+    public String snapshotKeyType() {
+        return getKeyType().getName();
+    }
+
+    @Override
+    public void restoreSnapshot(IndexSnapshotCodec.Reader reader, PrimaryKeyPool primaryKeys) {
+        var nullKeyCount = reader.readCount();
+        for (var i = 0; i < nullKeyCount; i++) {
+            nullKeyValues.add(primaryKeys.canonicalize(reader.readString()));
+        }
+        var entryCount = reader.readCount();
+        for (var i = 0; i < entryCount; i++) {
+            var partCount = reader.readCount();
+            if (partCount != 1) {
+                throw new IndexSnapshotCorruptedException("Invalid key part count: " + partCount);
+            }
+            K key = IndexKeyCodec.decode(getKeyType(), reader.readString());
+            var primaryKeyCount = reader.readCount();
+            var bucket = ConcurrentHashMap.<String>newKeySet();
+            for (var j = 0; j < primaryKeyCount; j++) {
+                var primaryKey = primaryKeys.canonicalize(reader.readString());
+                bucket.add(primaryKey);
+                invertedIndex.put(primaryKey, key);
+            }
+            index.put(key, bucket);
+        }
     }
 
     @Override
