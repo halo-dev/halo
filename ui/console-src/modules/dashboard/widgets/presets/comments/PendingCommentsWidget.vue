@@ -40,7 +40,7 @@ const { data, isLoading, isFetching, refetch } = useQuery<ListedComment[]>({
       :title="$t('core.dashboard.widgets.presets.pending_comments.empty.title')"
     >
       <template #actions>
-        <VButton :loading="isFetching" @click="refetch">
+        <VButton :loading="isFetching" @click="refetch()">
           {{ $t("core.common.buttons.refresh") }}
         </VButton>
       </template>

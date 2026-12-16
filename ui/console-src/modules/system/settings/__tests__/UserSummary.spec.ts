@@ -91,4 +91,26 @@ describe("UserSummary", () => {
 
     expect(wrapper.text()).toContain("Guest");
   });
+
+  it("falls back to not restricted for an unknown stored policy", () => {
+    const wrapper = mountSummary({ incompleteUserPolicy: "bogus" });
+
+    expect(wrapper.text()).toContain("Not restricted");
+    const [, enabled] = mocks.useNotifierConfig.mock.calls[0] as [
+      string,
+      { value: boolean },
+    ];
+    expect(enabled.value).toBe(false);
+  });
+
+  it("normalizes a known policy the way the backend does", () => {
+    const wrapper = mountSummary({ incompleteUserPolicy: " ReadOnly " });
+
+    expect(wrapper.text()).toContain("Read-only");
+    const [, enabled] = mocks.useNotifierConfig.mock.calls[0] as [
+      string,
+      { value: boolean },
+    ];
+    expect(enabled.value).toBe(true);
+  });
 });

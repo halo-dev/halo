@@ -196,6 +196,84 @@ describe("Avatar", () => {
     expect(avatar.element.style.height).toBe("24px");
   });
 
+  it("lets child avatars override AvatarGroup configuration", async () => {
+    const wrapper = mount(VAvatarGroup, {
+      props: {
+        size: "xs",
+        circle: true,
+        width: "24px",
+        height: "24px",
+      },
+      slots: {
+        default: () => [
+          h(VAvatar, { alt: "Inherited" }),
+          h(VAvatar, {
+            alt: "Custom",
+            size: "lg",
+            circle: false,
+            width: "48px",
+            height: "40px",
+          }),
+        ],
+      },
+      attachTo: document.body,
+    });
+    await settle();
+
+    const avatars = wrapper.findAll(".avatar-wrapper");
+    expect(avatars).toHaveLength(2);
+    expect(avatars[0].classes()).toEqual(
+      expect.arrayContaining(["avatar-circle", "avatar-xs"])
+    );
+    expect(avatars[0].element.style.width).toBe("24px");
+    expect(avatars[0].element.style.height).toBe("24px");
+    expect(avatars[1].classes()).toEqual(
+      expect.arrayContaining(["avatar-square", "avatar-lg"])
+    );
+    expect(avatars[1].classes()).not.toContain("avatar-xs");
+    expect(avatars[1].element.style.width).toBe("48px");
+    expect(avatars[1].element.style.height).toBe("40px");
+  });
+
+  it("keeps child configuration when AvatarGroup props are omitted", async () => {
+    const wrapper = mount(VAvatarGroup, {
+      slots: {
+        default: () =>
+          h(VAvatar, {
+            alt: "Halo",
+            size: "lg",
+            circle: true,
+            width: "48px",
+            height: "40px",
+          }),
+      },
+      attachTo: document.body,
+    });
+    await settle();
+
+    const avatar = wrapper.get(".avatar-wrapper");
+    expect(avatar.classes()).toEqual(
+      expect.arrayContaining(["avatar-circle", "avatar-lg"])
+    );
+    expect(avatar.element.style.width).toBe("48px");
+    expect(avatar.element.style.height).toBe("40px");
+  });
+
+  it("falls back to avatar defaults when neither child nor group sets them", async () => {
+    const wrapper = mount(VAvatarGroup, {
+      slots: {
+        default: () => h(VAvatar, { alt: "Halo" }),
+      },
+      attachTo: document.body,
+    });
+    await settle();
+
+    const avatar = wrapper.get(".avatar-wrapper");
+    expect(avatar.classes()).toEqual(
+      expect.arrayContaining(["avatar-square", "avatar-md"])
+    );
+  });
+
   it("resets the loading state when src changes and when it is cleared", async () => {
     const wrapper = mountAvatar({ src: "/one.png", alt: "Halo" });
     await settle();

@@ -1,7 +1,7 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`Empty > should match snapshot 1`] = `
-"<div class="empty-wrapper empty-size-md" role="status">
+"<div class="empty-wrapper empty-size-md" role="status" aria-live="polite">
   <div class="empty-image"><img src="./Empty.svg" alt=""></div>
   <div class="empty-title">Not found</div>
   <div class="empty-message">No posts found</div>

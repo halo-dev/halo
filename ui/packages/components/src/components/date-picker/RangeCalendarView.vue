@@ -100,6 +100,10 @@ const dateDisabled = computed(() => {
 });
 
 function onUpdate(value: DateRange) {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   emit("update:modelValue", {
     start: toCalendarDateValue(value.start),
     end: toCalendarDateValue(value.end),
@@ -108,8 +112,16 @@ function onUpdate(value: DateRange) {
 
 const navButtonClasses =
   "inline-flex h-control-sm w-control-sm items-center justify-center rounded-base text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled";
-const dayClasses =
-  "inline-flex h-control-md w-control-md items-center justify-center whitespace-nowrap text-sm font-normal text-foreground-secondary transition-colors hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[today]:font-semibold data-[outside-view]:text-foreground-subtle data-[disabled]:pointer-events-none data-[disabled]:text-foreground-subtle data-[unavailable]:text-foreground-subtle [&[data-highlighted]:not([data-selected])]:rounded-none [&[data-highlighted]:not([data-selected])]:bg-primary/10 [&[data-highlighted]:not([data-selected])]:text-primary-strong [&[data-highlighted]:not([data-selected])]:hover:bg-primary/10 data-[selected]:rounded-none data-[selected]:bg-primary/20 data-[selected]:text-primary-strong data-[selected]:hover:bg-primary/30 data-[selection-end]:rounded-r-md data-[selection-end]:!bg-primary data-[selection-end]:text-primary-foreground data-[selection-end]:hover:!bg-primary data-[selection-start]:rounded-l-md data-[selection-start]:!bg-primary data-[selection-start]:text-primary-foreground data-[selection-start]:hover:!bg-primary";
+const dayClasses = computed(() => {
+  const baseClasses =
+    "inline-flex h-control-md w-control-md items-center justify-center whitespace-nowrap text-sm font-normal text-foreground-secondary transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[today]:font-semibold data-[outside-view]:text-foreground-subtle data-[disabled]:pointer-events-none data-[disabled]:text-foreground-subtle data-[unavailable]:text-foreground-subtle";
+
+  if (props.readonly) {
+    return `${baseClasses} cursor-default data-[selected]:rounded-none data-[selected]:bg-primary/20 data-[selected]:text-primary-strong data-[selection-end]:rounded-r-md data-[selection-end]:!bg-primary data-[selection-end]:text-primary-foreground data-[selection-start]:rounded-l-md data-[selection-start]:!bg-primary data-[selection-start]:text-primary-foreground`;
+  }
+
+  return `${baseClasses} hover:bg-surface-hover [&[data-highlighted]:not([data-selected])]:rounded-none [&[data-highlighted]:not([data-selected])]:bg-primary/10 [&[data-highlighted]:not([data-selected])]:text-primary-strong [&[data-highlighted]:not([data-selected])]:hover:bg-primary/10 data-[selected]:rounded-none data-[selected]:bg-primary/20 data-[selected]:text-primary-strong data-[selected]:hover:bg-primary/30 data-[selection-end]:rounded-r-md data-[selection-end]:!bg-primary data-[selection-end]:text-primary-foreground data-[selection-end]:hover:!bg-primary data-[selection-start]:rounded-l-md data-[selection-start]:!bg-primary data-[selection-start]:text-primary-foreground data-[selection-start]:hover:!bg-primary`;
+});
 </script>
 
 <template>
@@ -155,7 +167,12 @@ const dayClasses =
       <div
         v-for="(month, monthIndex) in grid"
         :key="month.value.toString()"
-        :class="monthIndex > 0 ? 'hidden sm:block!' : ''"
+        :class="[
+          monthIndex > 0 ? 'hidden sm:block!' : '',
+          readonly && !disabled
+            ? 'rounded-base bg-surface-muted/50 -m-1 p-1'
+            : '',
+        ]"
       >
         <RangeCalendarGrid class="w-full border-collapse">
           <RangeCalendarGridHead>

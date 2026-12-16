@@ -162,6 +162,7 @@ export const settingSectionDefinitions: SettingSectionDefinition[] = [
     summaryFields: [
       "allowRegistration",
       "mustVerifyEmailOnRegistration",
+      "incompleteUserPolicy",
       "protectedUsernames",
       "defaultRole",
       "requiredAgreementPages",

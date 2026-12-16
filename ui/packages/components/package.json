@@ -1,7 +1,7 @@
 {
   "name": "@halo-dev/components",
   "version": "2.28.0",
-  "description": "",
+  "description": "Shared Vue 3 component library for Halo Console, User Center, and UI plugins",
   "keywords": [
     "@halo-dev/components",
     "halo",
@@ -54,15 +54,18 @@
     "@internationalized/date": "catalog:",
     "@tanstack/vue-table": "^9.3.1",
     "@tanstack/vue-virtual": "^3.13.35",
+    "@vueuse/core": "catalog:",
     "reka-ui": "catalog:"
   },
   "devDependencies": {
+    "@formkit/themes": "catalog:",
     "@halo-dev/design-tokens": "workspace:*",
     "@storybook/addon-a11y": "^10.5.7",
     "@storybook/addon-docs": "^10.5.7",
     "@storybook/addon-links": "^10.5.7",
     "@storybook/testing-library": "^0.2.2",
     "@storybook/vue3-vite": "^10.5.7",
+    "@tailwindcss/forms": "catalog:",
     "eslint-plugin-storybook": "10.5.7",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",

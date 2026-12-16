@@ -13,20 +13,20 @@ const meta: Meta<typeof VStatusDot> = {
     },
     template: `
       <VStatusDot
-        :state="args.state"
+        :color="args.color"
+        :custom-color="args.customColor"
         :text="args.text"
         :animate="args.animate"
         :size="args.size"
-        :color="args.color"
         :label="args.label"
         :title="args.title"
       />
     `,
   }),
   argTypes: {
-    state: {
+    color: {
       control: { type: "select" },
-      options: ["default", "success", "warning", "error", "info", "processing"],
+      options: ["neutral", "primary", "success", "warning", "info", "danger"],
     },
     size: {
       control: { type: "select" },
@@ -35,7 +35,7 @@ const meta: Meta<typeof VStatusDot> = {
     animate: {
       control: { type: "boolean" },
     },
-    color: {
+    customColor: {
       control: { type: "color" },
     },
     label: {
@@ -45,7 +45,7 @@ const meta: Meta<typeof VStatusDot> = {
     },
   },
   args: {
-    state: "success",
+    color: "success",
     text: "运行中",
     animate: false,
     size: "md",
@@ -57,27 +57,20 @@ type Story = StoryObj<typeof VStatusDot>;
 
 export const Default: Story = {};
 
-export const States: Story = {
+export const Colors: Story = {
   render: () => ({
     components: { VSpace, VStatusDot },
     template: `
       <VSpace direction="column" align="start" spacing="sm">
-        <VStatusDot state="success" text="已发布" />
-        <VStatusDot state="processing" text="发布中" />
-        <VStatusDot state="warning" text="等待审核" />
-        <VStatusDot state="error" text="同步失败" />
-        <VStatusDot state="info" text="已暂停" />
-        <VStatusDot state="default" text="已归档" />
+        <VStatusDot color="neutral" text="已归档" />
+        <VStatusDot color="primary" text="已启用" />
+        <VStatusDot color="success" text="已发布" />
+        <VStatusDot color="warning" text="等待审核" />
+        <VStatusDot color="info" text="同步中" animate />
+        <VStatusDot color="danger" text="同步失败" />
       </VSpace>
     `,
   }),
-};
-
-export const Processing: Story = {
-  args: {
-    state: "processing",
-    text: "发布中",
-  },
 };
 
 export const Sizes: Story = {
@@ -94,8 +87,7 @@ export const Sizes: Story = {
 
 export const CustomColor: Story = {
   args: {
-    state: "default",
-    color: "#8B5CF6",
+    customColor: "#8B5CF6",
     text: "自定义颜色",
   },
 };
@@ -105,8 +97,8 @@ export const Label: Story = {
     components: { VSpace, VStatusDot },
     template: `
       <VSpace direction="column" align="start" spacing="sm">
-        <VStatusDot state="processing" label="发布中，悬停查看提示" />
-        <VStatusDot state="warning" label="删除中，悬停查看提示" />
+        <VStatusDot color="info" animate label="发布中，悬停查看提示" />
+        <VStatusDot color="warning" animate label="删除中，悬停查看提示" />
       </VSpace>
     `,
   }),
@@ -114,7 +106,7 @@ export const Label: Story = {
 
 export const Realtime: Story = {
   args: {
-    state: "success",
+    color: "success",
     text: "实时同步中",
     animate: true,
   },

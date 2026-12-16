@@ -133,7 +133,7 @@ const { data: contentProvider } = useContentProviderExtensionPoint();
       <VEntityField v-if="!comment?.comment.spec.approved">
         <template #description>
           <VStatusDot
-            state="warning"
+            color="warning"
             animate
             :text="$t('core.comment.list.fields.pending_review')"
           />
@@ -143,7 +143,7 @@ const { data: contentProvider } = useContentProviderExtensionPoint();
         <template #description>
           <VStatusDot
             :label="$t('core.common.status.deleting')"
-            state="warning"
+            color="warning"
             animate
           />
         </template>

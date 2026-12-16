@@ -421,7 +421,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
               <VStatusDot
                 v-show="(comment?.comment?.status?.unreadReplyCount || 0) > 0"
                 :label="$t('core.comment.list.fields.has_new_replies')"
-                state="success"
+                color="success"
                 animate
               />
               <HasPermission :permissions="['system:comments:manage']">
@@ -443,7 +443,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
       <VEntityField v-if="!comment?.comment.spec.approved">
         <template #description>
           <VStatusDot
-            state="warning"
+            color="warning"
             animate
             :text="$t('core.comment.list.fields.pending_review')"
           />
@@ -453,7 +453,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
         <template #description>
           <VStatusDot
             :label="$t('core.common.status.deleting')"
-            state="warning"
+            color="warning"
             animate
           />
         </template>

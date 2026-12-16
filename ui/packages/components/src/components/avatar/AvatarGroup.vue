@@ -3,8 +3,10 @@ import { provide } from "vue";
 import { AvatarGroupContextInjectionKey, type AvatarGroupProps } from "./types";
 
 const props = withDefaults(defineProps<AvatarGroupProps>(), {
-  size: "md",
-  circle: false,
+  size: undefined,
+  circle: undefined,
+  width: undefined,
+  height: undefined,
 });
 
 provide(AvatarGroupContextInjectionKey, props);

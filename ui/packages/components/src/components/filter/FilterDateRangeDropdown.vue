@@ -32,6 +32,7 @@ const props = withDefaults(
     variant?: FilterDropdownVariant;
     presets?: DatePickerPreset<DateRangeValue>[];
     disabled?: boolean;
+    readonly?: boolean;
     placement?: VPopoverPlacement;
     panelWidth?: string;
     rangeSeparator?: string;
@@ -48,6 +49,7 @@ const props = withDefaults(
     variant: "default",
     presets: undefined,
     disabled: false,
+    readonly: false,
     placement: "bottom-start",
     panelWidth: undefined,
     rangeSeparator: " ~ ",
@@ -92,10 +94,18 @@ const displayRange = computed(() => {
 });
 
 function clear() {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   emit("update:modelValue", undefined);
 }
 
 function onUpdate(value?: DateRangeValue) {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   emit("update:modelValue", value);
 }
 
@@ -107,6 +117,7 @@ function renderPanel() {
     mode: props.mode,
     presets: props.presets,
     disabled: props.disabled,
+    readonly: props.readonly,
     confirmLabel: props.confirmLabel,
     clearLabel: props.clearLabel,
     hourCycle: props.hourCycle,
@@ -124,6 +135,7 @@ onMounted(() => {
     isDisabled: () => props.disabled,
     getSummary: () => displayRange.value,
     clear,
+    getCanClear: () => !props.disabled && !props.readonly,
     getPanelWidth: () => props.panelWidth ?? "42rem",
     renderPanel,
   });
@@ -143,6 +155,7 @@ defineExpose({
     :model-value="modelValue"
     :mode="mode"
     :disabled="disabled"
+    :readonly="readonly"
     :placement="placement"
     :panel-width="panelWidth"
     :panel-label="label"

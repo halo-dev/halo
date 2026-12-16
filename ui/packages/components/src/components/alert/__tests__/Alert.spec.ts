@@ -83,4 +83,52 @@ describe("Alert", () => {
     expect(wrapper.classes()).toContain("alert-danger");
     expect(wrapper.classes()).not.toContain("alert-success");
   });
+
+  it("announces danger and warning alerts assertively by default", () => {
+    const danger = mount(VAlert, { props: { color: "danger" } });
+    expect(danger.attributes("role")).toBe("alert");
+    expect(danger.attributes("aria-live")).toBe("assertive");
+
+    const warning = mount(VAlert, { props: { color: "warning" } });
+    expect(warning.attributes("role")).toBe("alert");
+    expect(warning.attributes("aria-live")).toBe("assertive");
+
+    const legacyError = mount(VAlert, { props: { type: "error" } });
+    expect(legacyError.attributes("role")).toBe("alert");
+    expect(legacyError.attributes("aria-live")).toBe("assertive");
+  });
+
+  it("announces other alerts politely by default", () => {
+    (["neutral", "primary", "success", "info"] as const).forEach((color) => {
+      const alert = mount(VAlert, { props: { color } });
+
+      expect(alert.attributes("role")).toBe("status");
+      expect(alert.attributes("aria-live")).toBe("polite");
+    });
+  });
+
+  it("allows overriding or disabling live region semantics", () => {
+    const status = mount(VAlert, {
+      props: { color: "danger", role: "status" },
+    });
+    expect(status.attributes("role")).toBe("status");
+    expect(status.attributes("aria-live")).toBe("polite");
+
+    const alert = mount(VAlert, {
+      props: { color: "info", role: "alert" },
+    });
+    expect(alert.attributes("role")).toBe("alert");
+    expect(alert.attributes("aria-live")).toBe("assertive");
+
+    const overrideLive = mount(VAlert, {
+      props: { color: "danger", live: "polite" },
+    });
+    expect(overrideLive.attributes("aria-live")).toBe("polite");
+
+    const silent = mount(VAlert, {
+      props: { color: "danger", role: "none", live: "off" },
+    });
+    expect(silent.attributes("role")).toBe("none");
+    expect(silent.attributes("aria-live")).toBe("off");
+  });
 });

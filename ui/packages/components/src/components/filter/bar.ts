@@ -11,6 +11,7 @@ export interface FilterBarEntry {
   isDisabled?: () => boolean;
   getSummary?: () => string | undefined;
   clear: () => void;
+  getCanClear?: () => boolean;
   getOptions?: () => FilterDropdownItem[];
   getValue?: () => FilterDropdownValue | undefined;
   getShowClearOption?: () => boolean;

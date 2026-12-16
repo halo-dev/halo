@@ -426,7 +426,7 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
                 <VStatusDot
                   v-if="node.menuItem.metadata.deletionTimestamp"
                   :label="$t('core.common.status.deleting')"
-                  state="warning"
+                  color="warning"
                   animate
                 />
                 <VDropdown v-if="utils.permission.has(['system:menus:manage'])">

@@ -97,6 +97,7 @@ class OAuth2EmailCompletionFlowIntegrationTest {
         user = user(false);
         setting = new SystemSetting.User();
         setting.setMustVerifyEmailOnRegistration(true);
+        setting.setIncompleteUserPolicy(SystemSetting.IncompleteUserPolicy.blocked);
 
         when(userService.getUser(anyString())).thenAnswer(invocation -> Mono.just(user));
         when(userService.checkEmailAlreadyVerified(anyString())).thenReturn(Mono.just(false));
@@ -222,11 +223,50 @@ class OAuth2EmailCompletionFlowIntegrationTest {
     }
 
     @Test
-    void shouldReleaseUnverifiedUserWhenVerificationSettingIsDisabled() {
+    void shouldReleaseUnverifiedUserWhenPolicyIsOff() {
         setting.setMustVerifyEmailOnRegistration(false);
+        setting.setIncompleteUserPolicy(SystemSetting.IncompleteUserPolicy.off);
         var session = establishOAuth2Session();
 
         expectUserCenter(session);
+    }
+
+    @Test
+    void shouldGateUnverifiedUserWhenPolicyIsBlockedAndRegistrationVerificationIsDisabled() {
+        setting.setMustVerifyEmailOnRegistration(false);
+        var session = establishOAuth2Session();
+
+        webClient
+                .get()
+                .uri("/uc")
+                .cookie(session.getName(), session.getValue())
+                .accept(MediaType.TEXT_HTML)
+                .exchange()
+                .expectStatus()
+                .isFound()
+                .expectHeader()
+                .location("/complete-profile");
+    }
+
+    @Test
+    void shouldAllowReadOnlyRequestsAndRejectWritesWhenPolicyIsReadOnly() {
+        setting.setIncompleteUserPolicy(SystemSetting.IncompleteUserPolicy.readonly);
+        var session = establishOAuth2Session();
+
+        expectUserCenter(session);
+
+        webClient
+                .mutateWith(csrf())
+                .post()
+                .uri("/apis/api.console.halo.run/v1alpha1/posts")
+                .cookie(session.getName(), session.getValue())
+                .accept(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus()
+                .isForbidden()
+                .expectBody()
+                .jsonPath("$.type")
+                .isEqualTo("email-not-set");
     }
 
     @Test

@@ -41,7 +41,7 @@ import { VScrollArea } from "../components/scroll-area";
 import { VSegmentedControl } from "../components/segmented-control";
 import { VSkeleton, VSkeletonText } from "../components/skeleton";
 import { VSpace } from "../components/space";
-import { VStatusDot, type StatusDotState } from "../components/status";
+import { VStatusDot, type StatusDotColor } from "../components/status";
 import { VSwitch } from "../components/switch";
 import { VTable, createTableColumnHelper } from "../components/table";
 import { VTabbar } from "../components/tabs";
@@ -258,7 +258,7 @@ interface DemoEntity {
   id: string;
   title: string;
   description: string;
-  state: StatusDotState;
+  color: StatusDotColor;
   statusText: string;
   tag: string;
   selected: boolean;
@@ -269,7 +269,7 @@ const demoEntities: DemoEntity[] = [
     id: "intro",
     title: "Halo 主题开发入门",
     description: "docs / theme-development",
-    state: "success",
+    color: "success",
     statusText: "已发布",
     tag: "置顶",
     selected: true,
@@ -278,7 +278,7 @@ const demoEntities: DemoEntity[] = [
     id: "release",
     title: "2.28 版本发布说明",
     description: "release / changelog",
-    state: "warning",
+    color: "warning",
     statusText: "待审核",
     tag: "草稿",
     selected: false,
@@ -287,7 +287,7 @@ const demoEntities: DemoEntity[] = [
     id: "migration",
     title: "插件迁移注意事项",
     description: "plugin / migration",
-    state: "default",
+    color: "neutral",
     statusText: "已归档",
     tag: "文档",
     selected: false,
@@ -1008,12 +1008,13 @@ watch([mode, themeStyle], applyRootTheme);
               </VAvatarGroup>
             </div>
             <div class="mt-5 flex flex-wrap items-center gap-4">
-              <VStatusDot state="default" text="默认" />
-              <VStatusDot state="success" text="运行中" />
-              <VStatusDot state="warning" text="待更新" />
-              <VStatusDot state="error" text="异常" />
-              <VStatusDot state="info" text="提示" />
-              <VStatusDot animate state="processing" text="处理中" />
+              <VStatusDot color="neutral" text="默认" />
+              <VStatusDot color="primary" text="主色" />
+              <VStatusDot color="success" text="运行中" />
+              <VStatusDot color="warning" text="待更新" />
+              <VStatusDot color="danger" text="异常" />
+              <VStatusDot color="info" text="提示" />
+              <VStatusDot animate color="info" text="处理中" />
             </div>
           </VCard>
 
@@ -1053,7 +1054,7 @@ watch([mode, themeStyle], applyRootTheme);
               />
               <VDescriptionItem label="运行状态">
                 <VSpace spacing="sm">
-                  <VStatusDot state="success" text="运行中" />
+                  <VStatusDot color="success" text="运行中" />
                   <span class="text-foreground-muted text-xs">
                     2 分钟前检查
                   </span>
@@ -1312,7 +1313,7 @@ watch([mode, themeStyle], applyRootTheme);
                     </VEntityField>
                   </template>
                   <template #end>
-                    <VStatusDot :state="item.state" :text="item.statusText" />
+                    <VStatusDot :color="item.color" :text="item.statusText" />
                     <span
                       class="text-foreground-muted hidden text-xs md:inline!"
                     >

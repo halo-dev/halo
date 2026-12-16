@@ -33,6 +33,7 @@ function mountDropdown(
     panelWidth?: string;
     searchDelay?: number;
     variant?: FilterDropdownVariant;
+    disabled?: boolean;
   } = {},
   options: { attachTo?: HTMLElement } = {}
 ) {
@@ -175,6 +176,27 @@ describe("FilterDropdown", () => {
     await wrapper.findAll('[role="option"]')[0].trigger("click");
     expect(wrapper.emitted("update:modelValue")?.[1]).toEqual([undefined]);
     expect(wrapper.emitted("select")?.[1]).toEqual([undefined]);
+  });
+
+  it("ignores option clicks when disabled", async () => {
+    const wrapper = mountDropdown({
+      modelValue: "alice",
+      disabled: true,
+      showClearOption: true,
+    });
+
+    expect(wrapper.get("button").attributes("disabled")).toBeDefined();
+
+    await wrapper.findAll('[role="option"]')[0].trigger("click");
+    await wrapper.findAll('[role="option"]')[1].trigger("click");
+    const options = wrapper.findComponent({ name: "FilterOptions" });
+    options.vm.$emit("search", "bo");
+    options.vm.$emit("load-more");
+
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    expect(wrapper.emitted("select")).toBeUndefined();
+    expect(wrapper.emitted("search")).toBeUndefined();
+    expect(wrapper.emitted("load-more")).toBeUndefined();
   });
 
   it("filters options locally when searchable", async () => {

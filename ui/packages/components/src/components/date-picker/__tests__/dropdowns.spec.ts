@@ -5,6 +5,10 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { VDatePickerDropdown, VDateRangePickerDropdown } from "..";
 import { VFilterBar, VFilterDateRangeDropdown } from "../../filter";
+import FilterDateRangeOptions from "../../filter/FilterDateRangeOptions.vue";
+import DateTimePickerPanel from "../DateTimePickerPanel.vue";
+import DateTimeRangePickerPanel from "../DateTimeRangePickerPanel.vue";
+import PresetList from "../PresetList.vue";
 import type { DateRangeValue } from "../types";
 
 const VPopoverStub = defineComponent({
@@ -30,6 +34,10 @@ const VPopoverStub = defineComponent({
 
 function cellSelector(value: string) {
   return `[data-reka-calendar-cell-trigger][data-value="${value}"]`;
+}
+
+function lockProps(lock: "disabled" | "readonly") {
+  return lock === "disabled" ? { disabled: true } : { readonly: true };
 }
 
 const global = {
@@ -88,17 +96,21 @@ describe("DatePickerDropdown", () => {
     expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
   });
 
-  it("disables datetime footer actions when disabled", async () => {
+  it("keeps datetime controls disabled when disabled", async () => {
     const wrapper = mount(VDatePickerDropdown, {
       props: {
         mode: "datetime",
         modelValue: "2026-11-10T09:30",
+        defaultPickerValue: "2026-11-01",
         disabled: true,
       },
       global,
     });
 
     await openDropdown(wrapper);
+
+    expect(wrapper.emitted("update:open")).toBeUndefined();
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(false);
 
     const clear = wrapper
       .findAll("button")
@@ -109,6 +121,92 @@ describe("DatePickerDropdown", () => {
 
     expect(clear?.attributes("disabled")).toBeDefined();
     expect(confirm?.attributes("disabled")).toBeDefined();
+    expect(clear?.classes()).toContain("disabled:opacity-disabled");
+    expect(confirm?.classes()).toContain("disabled:opacity-disabled");
+
+    await clear?.trigger("click");
+    await confirm?.trigger("click");
+    await wrapper.get(cellSelector("2026-11-15")).trigger("click");
+    wrapper
+      .findComponent(DateTimePickerPanel)
+      .vm.$emit("update:modelValue", "2026-11-15T09:30");
+    await nextTick();
+
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    expect(wrapper.emitted("update:open")).toBeUndefined();
+  });
+
+  it("allows opening but blocks datetime changes when readonly", async () => {
+    const wrapper = mount(VDatePickerDropdown, {
+      props: {
+        mode: "datetime",
+        modelValue: "2026-11-10T09:30",
+        defaultPickerValue: "2026-11-01",
+        readonly: true,
+      },
+      global,
+    });
+
+    await openDropdown(wrapper);
+
+    expect(wrapper.emitted("update:open")?.[0]).toEqual([true]);
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(true);
+    expect(wrapper.findComponent(DateTimePickerPanel).props("readonly")).toBe(
+      true
+    );
+
+    const clear = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Clear");
+    const confirm = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Confirm");
+
+    expect(clear?.attributes("disabled")).toBeDefined();
+    expect(confirm?.attributes("disabled")).toBeDefined();
+    expect(clear?.classes()).toContain("disabled:opacity-disabled");
+    expect(confirm?.classes()).toContain("disabled:opacity-disabled");
+
+    await clear?.trigger("click");
+    await confirm?.trigger("click");
+    await wrapper.get(cellSelector("2026-11-15")).trigger("click");
+    wrapper
+      .findComponent(DateTimePickerPanel)
+      .vm.$emit("update:modelValue", "2026-11-15T09:30");
+    await nextTick();
+
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    expect(wrapper.emitted("update:open")).toEqual([[true]]);
+  });
+
+  it("clears a datetime draft before confirming", async () => {
+    const wrapper = mount(VDatePickerDropdown, {
+      props: {
+        mode: "datetime",
+        modelValue: "2026-11-10T09:30",
+        defaultPickerValue: "2026-11-01",
+      },
+      global,
+    });
+
+    await openDropdown(wrapper);
+
+    const clear = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Clear");
+
+    expect(clear?.attributes("disabled")).toBeUndefined();
+    await clear?.trigger("click");
+
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+
+    const confirm = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Confirm");
+
+    await confirm?.trigger("click");
+
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([undefined]);
   });
 });
 
@@ -159,6 +257,9 @@ describe("DateRangePickerDropdown", () => {
     expect(confirm?.attributes("disabled")).toBeDefined();
     expect(wrapper.emitted("update:modelValue")).toBeUndefined();
 
+    await confirm?.trigger("click");
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+
     await openDropdown(wrapper);
     await wrapper.get(cellSelector("2026-11-15")).trigger("mouseenter");
     await wrapper.get(cellSelector("2026-11-15")).trigger("click");
@@ -176,14 +277,126 @@ describe("DateRangePickerDropdown", () => {
     ]);
   });
 
-  it("disables datetime range footer actions when disabled", async () => {
+  it("blocks presets, footer actions and panel updates when disabled", async () => {
     const wrapper = mount(VDateRangePickerDropdown, {
       props: {
         mode: "datetime-range",
-        disabled: true,
+        modelValue: { start: "2026-11-10T08:00", end: "2026-11-15T18:00" },
         defaultPickerValue: "2026-11-01",
-        defaultStartTime: "08:00",
-        defaultEndTime: "18:00",
+        presets: [
+          {
+            label: "This week",
+            value: { start: "2026-11-10", end: "2026-11-15" },
+          },
+        ],
+        disabled: true,
+      },
+      global,
+    });
+
+    await openDropdown(wrapper);
+
+    expect(wrapper.emitted("update:open")).toBeUndefined();
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(false);
+
+    const preset = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "This week");
+    const clear = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Clear");
+    const confirm = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Confirm");
+
+    expect(preset?.attributes("disabled")).toBeDefined();
+    expect(clear?.attributes("disabled")).toBeDefined();
+    expect(confirm?.attributes("disabled")).toBeDefined();
+    expect(clear?.classes()).toContain("disabled:opacity-disabled");
+
+    await preset?.trigger("click");
+    await clear?.trigger("click");
+    await confirm?.trigger("click");
+    await wrapper.get(cellSelector("2026-11-16")).trigger("click");
+    wrapper
+      .findComponent(PresetList)
+      .vm.$emit("select", { start: "2026-11-01", end: "2026-11-19" });
+    wrapper
+      .findComponent(DateTimeRangePickerPanel)
+      .vm.$emit("update:modelValue", {
+        start: "2026-11-01T08:00",
+        end: "2026-11-19T18:00",
+      });
+    await nextTick();
+
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    expect(wrapper.emitted("select")).toBeUndefined();
+    expect(wrapper.emitted("update:open")).toBeUndefined();
+  });
+
+  it("allows opening but blocks presets, footer actions and panel updates when readonly", async () => {
+    const wrapper = mount(VDateRangePickerDropdown, {
+      props: {
+        mode: "datetime-range",
+        modelValue: { start: "2026-11-10T08:00", end: "2026-11-15T18:00" },
+        defaultPickerValue: "2026-11-01",
+        presets: [
+          {
+            label: "This week",
+            value: { start: "2026-11-10", end: "2026-11-15" },
+          },
+        ],
+        readonly: true,
+      },
+      global,
+    });
+
+    await openDropdown(wrapper);
+
+    expect(wrapper.emitted("update:open")?.[0]).toEqual([true]);
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(true);
+    expect(
+      wrapper.findComponent(DateTimeRangePickerPanel).props("readonly")
+    ).toBe(true);
+
+    const preset = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "This week");
+    const clear = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Clear");
+    const confirm = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Confirm");
+
+    expect(preset?.attributes("disabled")).toBeDefined();
+    expect(clear?.attributes("disabled")).toBeDefined();
+    expect(confirm?.attributes("disabled")).toBeDefined();
+    expect(clear?.classes()).toContain("disabled:opacity-disabled");
+
+    await preset?.trigger("click");
+    await clear?.trigger("click");
+    await confirm?.trigger("click");
+    await wrapper.get(cellSelector("2026-11-16")).trigger("click");
+    wrapper
+      .findComponent(DateTimeRangePickerPanel)
+      .vm.$emit("update:modelValue", {
+        start: "2026-11-01T08:00",
+        end: "2026-11-19T18:00",
+      });
+    await nextTick();
+
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    expect(wrapper.emitted("select")).toBeUndefined();
+    expect(wrapper.emitted("update:open")).toEqual([[true]]);
+  });
+
+  it("clears a datetime range draft before confirming", async () => {
+    const wrapper = mount(VDateRangePickerDropdown, {
+      props: {
+        mode: "datetime-range",
+        modelValue: { start: "2026-11-10T08:00", end: "2026-11-15T18:00" },
+        defaultPickerValue: "2026-11-01",
       },
       global,
     });
@@ -193,17 +406,27 @@ describe("DateRangePickerDropdown", () => {
     const clear = wrapper
       .findAll("button")
       .find((button) => button.text() === "Clear");
+
+    await clear?.trigger("click");
+
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+
     const confirm = wrapper
       .findAll("button")
       .find((button) => button.text() === "Confirm");
 
-    expect(clear?.attributes("disabled")).toBeDefined();
-    expect(confirm?.attributes("disabled")).toBeDefined();
+    expect(confirm?.attributes("disabled")).toBeUndefined();
+    await confirm?.trigger("click");
+
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([undefined]);
   });
 });
 
 describe("FilterDateRangeDropdown", () => {
-  function mountFilter(initial?: DateRangeValue) {
+  function mountFilter(
+    initial?: DateRangeValue,
+    props: Record<string, unknown> = {}
+  ) {
     const value = ref<DateRangeValue | undefined>(initial);
 
     const Host = defineComponent({
@@ -221,6 +444,7 @@ describe("FilterDateRangeDropdown", () => {
                     value.value = next;
                   },
                   defaultPickerValue: "2026-11-01",
+                  ...props,
                 }),
               ],
             }
@@ -298,5 +522,179 @@ describe("FilterDateRangeDropdown", () => {
     await openDropdown(wrapper);
 
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("disables the trigger and blocks clearing when disabled", async () => {
+    const { wrapper, value } = mountFilter(
+      { start: "2026-11-01", end: "2026-11-19" },
+      { mode: "datetime-range", disabled: true }
+    );
+
+    const trigger = wrapper.get('button[aria-haspopup="dialog"]');
+
+    expect(trigger.attributes("disabled")).toBeDefined();
+
+    await openDropdown(wrapper);
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(false);
+
+    const reset = wrapper.get('button[aria-label="Reset filters"]');
+    expect(reset.attributes("disabled")).toBeDefined();
+    await reset.trigger("click");
+
+    const clear = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Clear");
+    const confirm = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Confirm");
+
+    expect(clear?.attributes("disabled")).toBeDefined();
+    expect(confirm?.attributes("disabled")).toBeDefined();
+
+    await clear?.trigger("click");
+    await confirm?.trigger("click");
+
+    expect(value.value).toEqual({ start: "2026-11-01", end: "2026-11-19" });
+  });
+
+  it("opens but blocks presets, calendar and clearing when readonly", async () => {
+    const { wrapper, value } = mountFilter(
+      { start: "2026-11-01", end: "2026-11-19" },
+      {
+        readonly: true,
+        presets: [
+          {
+            label: "This week",
+            value: { start: "2026-11-10", end: "2026-11-15" },
+          },
+        ],
+      }
+    );
+
+    const trigger = wrapper.get('button[aria-haspopup="dialog"]');
+
+    expect(trigger.attributes("disabled")).toBeUndefined();
+
+    await openDropdown(wrapper);
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(true);
+
+    const preset = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "This week");
+
+    expect(preset?.attributes("disabled")).toBeDefined();
+
+    await preset?.trigger("click");
+    await wrapper.get(cellSelector("2026-11-20")).trigger("click");
+
+    const reset = wrapper.get('button[aria-label="Reset filters"]');
+    expect(reset.attributes("disabled")).toBeDefined();
+    await reset.trigger("click");
+    wrapper.findComponent(VFilterDateRangeDropdown).vm.clear();
+
+    expect(value.value).toEqual({ start: "2026-11-01", end: "2026-11-19" });
+  });
+
+  it("disables datetime footer actions when readonly", async () => {
+    const { wrapper, value } = mountFilter(
+      { start: "2026-11-01T08:00", end: "2026-11-19T18:00" },
+      { mode: "datetime-range", readonly: true }
+    );
+
+    const clear = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Clear");
+    const confirm = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Confirm");
+
+    expect(clear?.attributes("disabled")).toBeDefined();
+    expect(confirm?.attributes("disabled")).toBeDefined();
+
+    await clear?.trigger("click");
+    await confirm?.trigger("click");
+
+    expect(value.value).toEqual({
+      start: "2026-11-01T08:00",
+      end: "2026-11-19T18:00",
+    });
+  });
+});
+
+describe("FilterDateRangeOptions", () => {
+  function mountOptions(props: Record<string, unknown> = {}) {
+    return mount(FilterDateRangeOptions, {
+      props: {
+        modelValue: { start: "2026-11-10T08:00", end: "2026-11-15T18:00" },
+        mode: "datetime-range",
+        ...props,
+      },
+    });
+  }
+
+  it.each(["disabled", "readonly"] as const)(
+    "disables footer actions and blocks updates when %s",
+    async (lock) => {
+      const wrapper = mountOptions(lockProps(lock));
+
+      const clear = wrapper
+        .findAll("button")
+        .find((button) => button.text() === "Clear");
+      const confirm = wrapper
+        .findAll("button")
+        .find((button) => button.text() === "Confirm");
+
+      expect(clear?.attributes("disabled")).toBeDefined();
+      expect(confirm?.attributes("disabled")).toBeDefined();
+      expect(clear?.classes()).toContain("disabled:opacity-disabled");
+      expect(confirm?.classes()).toContain("disabled:opacity-disabled");
+
+      await clear?.trigger("click");
+      await confirm?.trigger("click");
+      wrapper
+        .findComponent(DateTimeRangePickerPanel)
+        .vm.$emit("update:modelValue", {
+          start: "2026-11-01T08:00",
+          end: "2026-11-19T18:00",
+        });
+      await nextTick();
+
+      expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    }
+  );
+
+  it("clears and confirms a datetime range in normal state", async () => {
+    const wrapper = mountOptions();
+
+    const clear = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Clear");
+    const confirm = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Confirm");
+
+    expect(clear?.attributes("disabled")).toBeUndefined();
+    expect(confirm?.attributes("disabled")).toBeUndefined();
+
+    await clear?.trigger("click");
+    await confirm?.trigger("click");
+
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([undefined]);
+  });
+
+  it("keeps confirm disabled and blocks partial confirmation", async () => {
+    const wrapper = mountOptions({
+      modelValue: { start: "2026-11-10T08:00" },
+    });
+
+    const confirm = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Confirm");
+
+    expect(confirm?.attributes("disabled")).toBeDefined();
+
+    await confirm?.trigger("click");
+
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
   });
 });

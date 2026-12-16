@@ -7,6 +7,7 @@ import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.savedrequest.ServerRequestCache;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerResponse;
+import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.security.authentication.SecurityConfigurer;
 import run.halo.app.security.profile.ProfileCompletionFlow;
 
@@ -16,6 +17,8 @@ class ProfileCompletionSecurityConfigurer implements SecurityConfigurer {
 
     private final ProfileCompletionFlow profileCompletionFlow;
 
+    private final SystemConfigFetcher systemConfigFetcher;
+
     private final ServerRequestCache requestCache;
 
     private final ServerResponse.Context responseContext;
@@ -24,8 +27,8 @@ class ProfileCompletionSecurityConfigurer implements SecurityConfigurer {
 
     @Override
     public void configure(ServerHttpSecurity http) {
-        var profileCompletionFilter =
-                new ProfileCompletionFilter(profileCompletionFlow, requestCache, responseContext, messageSource);
+        var profileCompletionFilter = new ProfileCompletionFilter(
+                profileCompletionFlow, systemConfigFetcher, requestCache, responseContext, messageSource);
         http.addFilterAfter(profileCompletionFilter, SecurityWebFiltersOrder.ANONYMOUS_AUTHENTICATION);
     }
 }

@@ -25,7 +25,7 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  (event: "click"): void;
+  (event: "click", mouseEvent: MouseEvent): void;
 }>();
 
 // `click` is a declared emit, so a parent's listener is not in `attrs`.
@@ -59,7 +59,7 @@ function handleTitleKeydown(event: KeyboardEvent) {
     return;
   }
   event.preventDefault();
-  emit("click");
+  (event.currentTarget as HTMLElement | null)?.click();
 }
 </script>
 
@@ -72,7 +72,7 @@ function handleTitleKeydown(event: KeyboardEvent) {
           :class="{ 'entity-field-title-clickable': clickable }"
           :role="clickable ? 'button' : undefined"
           :tabindex="clickable ? 0 : undefined"
-          @click="emit('click')"
+          @click="emit('click', $event)"
           @keydown="handleTitleKeydown"
         >
           <RouterLink

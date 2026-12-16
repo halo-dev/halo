@@ -283,4 +283,131 @@ describe("Tag", () => {
 
     expect(tag.classes()).not.toContain("v-popper--has-tooltip");
   });
+
+  it("splits the interactive body from the close button when both are enabled", async () => {
+    const onClick = vi.fn();
+    const tag = mount(VTag, {
+      props: { closable: true, clickable: true },
+      attrs: { onClick },
+      slots: { default: "草稿" },
+    });
+
+    const root = tag.get(".tag-wrapper");
+    const trigger = tag.get(".tag-trigger");
+    const close = tag.get(".tag-close");
+
+    expect(root.attributes("role")).toBeUndefined();
+    expect(root.attributes("tabindex")).toBeUndefined();
+    expect(trigger.attributes("role")).toBe("button");
+    expect(trigger.attributes("tabindex")).toBe("0");
+    expect(trigger.text()).toBe("草稿");
+    expect(tag.find('[role="button"] .tag-close').exists()).toBe(false);
+    expect(close.element.closest('[role="button"]')).toBeNull();
+
+    await trigger.trigger("click");
+    expect(tag.emitted("click")).toHaveLength(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    await close.trigger("click");
+    expect(tag.emitted("close")).toHaveLength(1);
+    expect(tag.emitted("click")).toHaveLength(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps keyboard activation and checkable state on the split interactive body", async () => {
+    const tag = mount(VTag, {
+      props: { closable: true, checkable: true },
+      slots: { default: "草稿" },
+    });
+
+    const trigger = tag.get(".tag-trigger");
+    const close = tag.get(".tag-close");
+
+    expect(trigger.attributes("aria-pressed")).toBe("false");
+    expect(close.element.closest('[role="button"]')).toBeNull();
+
+    await trigger.trigger("keydown", { key: "Enter" });
+    expect(tag.emitted("click")).toHaveLength(1);
+    expect(tag.emitted("update:checked")).toEqual([[true]]);
+    expect(tag.emitted("change")).toEqual([[true]]);
+    expect(trigger.attributes("aria-pressed")).toBe("true");
+
+    await trigger.trigger("keydown", { key: " " });
+    expect(tag.emitted("click")).toHaveLength(2);
+    expect(tag.emitted("update:checked")).toEqual([[true], [false]]);
+    expect(trigger.attributes("aria-pressed")).toBe("false");
+
+    await close.trigger("click");
+    expect(tag.emitted("close")).toHaveLength(1);
+    expect(tag.emitted("click")).toHaveLength(2);
+    expect(tag.emitted("update:checked")).toEqual([[true], [false]]);
+  });
+
+  it("disables the split trigger and close button", async () => {
+    const tag = mount(VTag, {
+      props: {
+        closable: true,
+        clickable: true,
+        checkable: true,
+        disabled: true,
+      },
+      slots: { default: "草稿" },
+    });
+
+    const root = tag.get(".tag-wrapper");
+    const trigger = tag.get(".tag-trigger");
+    const close = tag.get(".tag-close");
+
+    expect(root.classes()).toContain("tag-disabled");
+    expect(root.attributes("aria-disabled")).toBeUndefined();
+    expect(trigger.attributes("role")).toBe("button");
+    expect(trigger.attributes("aria-disabled")).toBe("true");
+    expect(trigger.attributes("tabindex")).toBeUndefined();
+    expect(close.element.hasAttribute("disabled")).toBe(true);
+
+    await trigger.trigger("click");
+    await trigger.trigger("keydown", { key: "Enter" });
+    await close.trigger("click");
+
+    expect(tag.emitted("click")).toBeUndefined();
+    expect(tag.emitted("update:checked")).toBeUndefined();
+    expect(tag.emitted("close")).toBeUndefined();
+  });
+
+  it("keeps the tooltip directive on the split interactive body", () => {
+    const tag = mount(VTag, {
+      props: { closable: true, clickable: true, title: "完整名称" },
+      slots: { default: "草稿" },
+    });
+
+    expect(tag.get(".tag-trigger .tag-label").text()).toBe("草稿");
+    expect(tag.get(".tag-trigger").classes()).toContain(
+      "v-popper--has-tooltip"
+    );
+    expect(tag.get(".tag-wrapper").classes()).not.toContain(
+      "v-popper--has-tooltip"
+    );
+  });
+
+  it("stops close button propagation while keeping body activation bubbling", async () => {
+    const parentClick = vi.fn();
+    const wrapper = mount({
+      components: { VTag },
+      methods: { parentClick },
+      template: `
+        <div @click="parentClick">
+          <VTag closable clickable>草稿</VTag>
+        </div>
+      `,
+    });
+
+    await wrapper.find(".tag-close").trigger("click");
+    expect(parentClick).not.toHaveBeenCalled();
+
+    await wrapper.find(".tag-trigger").trigger("click");
+    expect(parentClick).toHaveBeenCalledTimes(1);
+
+    await wrapper.find(".tag-trigger").trigger("keydown", { key: "Enter" });
+    expect(parentClick).toHaveBeenCalledTimes(2);
+  });
 });

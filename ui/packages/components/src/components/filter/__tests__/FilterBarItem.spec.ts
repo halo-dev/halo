@@ -211,4 +211,41 @@ describe("FilterBarItem", () => {
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
     expect(wrapper.find("[data-filter-bar-clear]").exists()).toBe(true);
   });
+
+  it("disables the shared clear button when a custom entry cannot clear", async () => {
+    const clear = vi.fn();
+    const CustomFilter = defineComponent({
+      setup() {
+        useFilterBarEntry({
+          getLabel: () => "External",
+          isActive: () => true,
+          getCanClear: () => false,
+          clear,
+        });
+
+        return () => h("button", "External");
+      },
+    });
+    const wrapper = mount(VFilterBar, {
+      slots: {
+        default: () => h(CustomFilter),
+      },
+      global: {
+        stubs: {
+          Popover: VPopoverStub,
+        },
+      },
+    });
+
+    await nextTick();
+
+    const reset = wrapper.get("[data-filter-bar-clear] button");
+    expect(reset.attributes("disabled")).toBeDefined();
+
+    await reset.trigger("click");
+    (wrapper.vm as unknown as { clearAll: () => void }).clearAll();
+
+    expect(clear).not.toHaveBeenCalled();
+    expect(wrapper.emitted("clear")).toBeUndefined();
+  });
 });

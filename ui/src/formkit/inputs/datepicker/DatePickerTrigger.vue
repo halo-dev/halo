@@ -10,6 +10,7 @@ const props = withDefaults(
     clearLabel?: string;
     clearable?: boolean;
     disabled?: boolean;
+    readonly?: boolean;
     open?: boolean;
     triggerAttrs?: Record<string, unknown>;
     inputClass?: string;
@@ -21,6 +22,7 @@ const props = withDefaults(
     clearLabel: "Clear",
     clearable: true,
     disabled: false,
+    readonly: false,
     open: false,
     triggerAttrs: undefined,
     inputClass: undefined,
@@ -34,8 +36,16 @@ const emit = defineEmits<{
 const hasValue = computed(() => !!props.value);
 
 const canClear = computed(
-  () => hasValue.value && props.clearable && !props.disabled
+  () => hasValue.value && props.clearable && !props.disabled && !props.readonly
 );
+
+function onClear() {
+  if (!canClear.value) {
+    return;
+  }
+
+  emit("clear");
+}
 </script>
 
 <template>
@@ -45,9 +55,15 @@ const canClear = computed(
       v-bind="triggerAttrs"
       :class="[
         inputClass,
-        'text-foreground disabled:text-foreground-subtle flex h-full w-full items-center justify-between gap-2 bg-transparent pr-3 text-left text-sm transition-colors focus:outline-hidden disabled:cursor-not-allowed',
+        'text-foreground disabled:text-foreground-subtle flex h-full w-full items-center justify-between gap-2 pr-3 text-left text-sm transition-colors focus:outline-hidden disabled:cursor-not-allowed',
+        disabled
+          ? 'bg-transparent'
+          : readonly
+            ? 'bg-surface-muted/50 cursor-default'
+            : 'bg-transparent',
       ]"
       :disabled="disabled"
+      :data-readonly="readonly && !disabled ? '' : undefined"
       aria-haspopup="dialog"
       :aria-expanded="open"
     >
@@ -68,7 +84,7 @@ const canClear = computed(
       type="button"
       class="focus-visible:ring-ring rounded-base text-foreground-subtle hover:text-foreground-secondary absolute inset-y-0 right-8 my-auto flex h-4 w-4 items-center justify-center transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
       :aria-label="clearLabel"
-      @click.stop="emit('clear')"
+      @click.stop="onClear"
     >
       <IconClose />
     </button>

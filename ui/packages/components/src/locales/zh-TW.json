@@ -55,6 +55,7 @@
   "filter.active_count": "篩選，已啟用 {count} 個條件",
   "list_toolbar.select_all": "選擇全部",
   "list_toolbar.refresh": "重新整理",
+  "loading.label": "載入中",
   "drawer.label": "抽屜",
   "modal.label": "對話框",
   "page_header.actions": "頁面操作",

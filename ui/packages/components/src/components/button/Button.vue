@@ -7,9 +7,11 @@
     :aria-label="label"
     :class="classes()"
     :disabled="isNativeButton ? disabled : undefined"
-    :type="isNativeButton ? 'button' : undefined"
+    :tabindex="!isNativeButton && disabled ? -1 : undefined"
+    :type="isNativeButton ? nativeType : undefined"
     class="btn"
     @click="handleClick"
+    @keydown="handleKeydown"
   >
     <span v-if="$slots.icon || loading" aria-hidden="true" class="btn-icon">
       <svg
@@ -50,6 +52,7 @@ import { warnDeprecatedProp } from "../../utils/deprecated";
 import { vTooltip } from "../tooltip";
 import type {
   ButtonColor,
+  ButtonNativeType,
   ButtonShape,
   ButtonSize,
   ButtonType,
@@ -80,6 +83,8 @@ const props = withDefaults(
     label?: string;
     /** Element or component to render as, for example `"a"`. */
     as?: string | Component;
+    /** Native `type` attribute of the rendered `<button>`. */
+    nativeType?: ButtonNativeType;
     block?: boolean;
     disabled?: boolean;
     loading?: boolean;
@@ -96,6 +101,7 @@ const props = withDefaults(
     ghost: false,
     label: undefined,
     as: "button",
+    nativeType: "button",
     block: false,
     disabled: false,
     loading: false,
@@ -107,7 +113,7 @@ const router = inject(routerKey, undefined);
 const slots = useSlots();
 const attrs = useAttrs();
 const emit = defineEmits<{
-  (event: "click"): void;
+  (event: "click", mouseEvent: MouseEvent): void;
 }>();
 
 if (props.type !== undefined) {
@@ -143,6 +149,7 @@ if (props.color === "default" || props.type === "default") {
 }
 
 const isNativeButton = computed(() => props.as === "button");
+const isInactive = computed(() => props.disabled || props.loading);
 
 const requestedColor = computed<ButtonColor | "neutral">(
   () => props.color ?? props.type ?? "neutral"
@@ -218,14 +225,26 @@ function classes() {
 }
 
 function handleClick(event: MouseEvent) {
-  if (props.disabled || props.loading) {
+  if (isInactive.value) {
     event.preventDefault();
+    event.stopPropagation();
     return;
   }
   if (props.route && isNativeButton.value) {
     router?.push(props.route);
   }
-  emit("click");
+  emit("click", event);
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (isNativeButton.value || !isInactive.value) {
+    return;
+  }
+  if (event.key !== "Enter" && event.key !== " ") {
+    return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
 }
 </script>
 

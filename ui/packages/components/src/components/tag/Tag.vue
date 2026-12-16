@@ -200,6 +200,9 @@ const isChecked = computed(() => {
 const isInteractive = computed(() => {
   return props.clickable || props.checkable;
 });
+const usesSplitTrigger = computed(() => {
+  return props.closable && isInteractive.value;
+});
 
 const classes = computed(() => {
   const hasCustomColor = Boolean(resolvedCustomColor.value);
@@ -328,6 +331,10 @@ function handleKeydown(event: KeyboardEvent) {
     return;
   }
 
+  if (usesSplitTrigger.value && event.currentTarget === rootRef.value) {
+    return;
+  }
+
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
     rootRef.value?.click();
@@ -337,31 +344,42 @@ function handleKeydown(event: KeyboardEvent) {
 <template>
   <div
     ref="rootRef"
-    v-tooltip="tooltipContent"
-    :aria-disabled="disabled ? 'true' : undefined"
-    :aria-pressed="checkable ? isChecked : undefined"
+    v-tooltip="usesSplitTrigger ? undefined : tooltipContent"
+    :aria-disabled="!usesSplitTrigger && disabled ? 'true' : undefined"
+    :aria-pressed="!usesSplitTrigger && checkable ? isChecked : undefined"
     :class="classes"
-    :role="isInteractive ? 'button' : undefined"
+    :role="!usesSplitTrigger && isInteractive ? 'button' : undefined"
     :style="rootStyle"
-    :tabindex="isInteractive && !disabled ? 0 : undefined"
+    :tabindex="!usesSplitTrigger && isInteractive && !disabled ? 0 : undefined"
     class="tag-wrapper"
     @click="activate"
     @keydown="handleKeydown"
   >
-    <span v-if="dot" aria-hidden="true" class="tag-dot-indicator" />
-    <span
-      v-if="$slots.leftIcon"
-      aria-hidden="true"
-      class="tag-icon tag-left-icon"
+    <div
+      v-tooltip="usesSplitTrigger ? tooltipContent : undefined"
+      :aria-disabled="usesSplitTrigger && disabled ? 'true' : undefined"
+      :aria-pressed="usesSplitTrigger && checkable ? isChecked : undefined"
+      :class="{ 'tag-trigger': usesSplitTrigger }"
+      :role="usesSplitTrigger ? 'button' : undefined"
+      :tabindex="usesSplitTrigger && !disabled ? 0 : undefined"
+      class="tag-body"
+      @keydown="handleKeydown"
     >
-      <slot name="leftIcon" />
-    </span>
-    <span ref="labelRef" class="tag-content tag-label">
-      <slot />
-    </span>
-    <span v-if="$slots.rightIcon" class="tag-icon tag-right-icon">
-      <slot name="rightIcon" />
-    </span>
+      <span v-if="dot" aria-hidden="true" class="tag-dot-indicator" />
+      <span
+        v-if="$slots.leftIcon"
+        aria-hidden="true"
+        class="tag-icon tag-left-icon"
+      >
+        <slot name="leftIcon" />
+      </span>
+      <span ref="labelRef" class="tag-content tag-label">
+        <slot />
+      </span>
+      <span v-if="$slots.rightIcon" class="tag-icon tag-right-icon">
+        <slot name="rightIcon" />
+      </span>
+    </div>
     <button
       v-if="closable"
       :aria-label="t('common.close')"
@@ -494,6 +512,19 @@ function handleKeydown(event: KeyboardEvent) {
 
   &.tag-rounded {
     border-radius: 9999px;
+  }
+
+  .tag-body {
+    display: contents;
+  }
+
+  .tag-body.tag-trigger {
+    display: inline-flex;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
   }
 
   .tag-content {
@@ -864,9 +895,14 @@ function handleKeydown(event: KeyboardEvent) {
       filter: brightness(0.94);
     }
 
-    &:focus-visible {
+    &:focus-visible,
+    &:has(> .tag-body.tag-trigger:focus-visible) {
       outline: 2px solid var(--ui-color-ring);
       outline-offset: 2px;
+    }
+
+    .tag-body.tag-trigger:focus-visible {
+      outline: none;
     }
   }
 

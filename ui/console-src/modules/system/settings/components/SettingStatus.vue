@@ -26,7 +26,7 @@ const text = computed(() => {
 </script>
 
 <template>
-  <VStatusDot :state="enabled ? 'success' : 'default'">
+  <VStatusDot :color="enabled ? 'success' : 'neutral'">
     <template #text>
       <span
         class="text-sm"

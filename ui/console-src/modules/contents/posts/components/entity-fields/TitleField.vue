@@ -70,7 +70,8 @@ const commentText = computed(() => {
           class="flex items-center"
         >
           <VStatusDot
-            state="processing"
+            color="info"
+            animate
             :label="$t('core.common.tooltips.unpublished_content_tip')"
           />
         </RouterLink>

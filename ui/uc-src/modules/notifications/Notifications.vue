@@ -987,7 +987,7 @@ function handleMarkAllAsRead() {
                   <template #actions>
                     <VButton
                       :loading="isFetching && !isLoading"
-                      @click="refetch"
+                      @click="refetch()"
                     >
                       {{ $t("core.common.buttons.refresh") }}
                     </VButton>

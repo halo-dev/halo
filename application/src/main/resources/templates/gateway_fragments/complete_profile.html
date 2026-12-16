@@ -6,7 +6,7 @@
   th:object="${form}"
   method="post"
 >
-  <p th:text="${mustVerifyEmailOnRegistration} ? #{form.description.required} : #{form.description.optional}"></p>
+  <p th:text="${emailVerificationRequired} ? #{form.description.required} : #{form.description.optional}"></p>
 
   <div class="form-item">
     <label for="email" th:text="#{form.email.label}"></label>
@@ -32,7 +32,7 @@
       <label for="emailCode" th:text="#{form.emailCode.label}"></label>
       <span
         class="form-item-extra-link"
-        th:unless="${mustVerifyEmailOnRegistration}"
+        th:unless="${emailVerificationRequired}"
         th:text="#{form.emailCode.optional}"
       ></span>
     </div>
@@ -47,7 +47,7 @@
           autocapitalize="off"
           id="emailCode"
           name="emailCode"
-          th:required="${mustVerifyEmailOnRegistration}"
+          th:required="${emailVerificationRequired}"
         />
       </div>
       <button id="emailCodeSendButton" type="button" th:text="#{form.emailCode.sendButton}"></button>

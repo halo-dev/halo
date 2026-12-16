@@ -161,7 +161,7 @@ class EmailProfileCompletionEndpointTest {
         authenticatedGet().exchange().expectStatus().isOk();
 
         assertThat(renderedView.get()).isEqualTo("complete_profile");
-        assertThat(renderedModel.get()).containsEntry("mustVerifyEmailOnRegistration", true);
+        assertThat(renderedModel.get()).containsEntry("emailVerificationRequired", true);
         assertThat(renderedModel.get().get("form"))
                 .isEqualTo(new EmailProfileCompletionEndpoint.CompleteProfileForm("Initial@Example.com", null));
     }
@@ -401,6 +401,20 @@ class EmailProfileCompletionEndpointTest {
     }
 
     @Test
+    void shouldRequireCodeWhenPolicyEnforcesVerification() {
+        setting.setMustVerifyEmailOnRegistration(false);
+        setting.setIncompleteUserPolicy(SystemSetting.IncompleteUserPolicy.readonly);
+
+        submit("email=Optional%40Example.COM&emailCode=")
+                .exchange()
+                .expectStatus()
+                .isOk();
+
+        assertFieldError("emailCode", "form.error.codeRequired");
+        verify(client, never()).update(any(User.class));
+    }
+
+    @Test
     void shouldKeepServiceVerifiedEmailWhenOptionalCodeIsValid() {
         setting.setMustVerifyEmailOnRegistration(false);
         MetadataUtil.nullSafeAnnotations(user).put(User.EMAIL_TO_VERIFY, "Optional@Example.COM");
@@ -485,13 +499,18 @@ class EmailProfileCompletionEndpointTest {
 
     private void assertFieldError(String field, String code) {
         assertThat(renderedView.get()).isEqualTo("complete_profile");
-        assertThat(renderedModel.get())
-                .containsEntry("mustVerifyEmailOnRegistration", setting.isMustVerifyEmailOnRegistration());
+        assertThat(renderedModel.get()).containsEntry("emailVerificationRequired", verificationRequired());
         var bindingResult = (BindingResult) renderedModel.get().get(BindingResult.MODEL_KEY_PREFIX + "form");
         assertThat(bindingResult.getFieldError(field))
                 .isNotNull()
                 .extracting("code")
                 .isEqualTo(code);
+    }
+
+    private boolean verificationRequired() {
+        var policy = setting.getIncompleteUserPolicy();
+        return setting.isMustVerifyEmailOnRegistration()
+                || (policy != null && policy != SystemSetting.IncompleteUserPolicy.off);
     }
 
     private void assertVerifiedUserDidNotAct() {

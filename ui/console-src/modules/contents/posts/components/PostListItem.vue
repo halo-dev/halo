@@ -206,7 +206,7 @@ const { data: fields } = useEntityFieldItemExtensionPoint<ListedPost>(
       component: markRaw(StatusDotField),
       props: {
         label: t("core.common.status.deleting"),
-        state: "warning",
+        color: "warning",
         animate: true,
       },
       hidden: !props.post.post.spec.deleted,
