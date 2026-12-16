@@ -142,4 +142,31 @@ describe("Empty", () => {
     expect(attributes.src).toEqual("./empty");
     expect(attributes.alt).toEqual("Empty Status");
   });
+
+  it("announces status politely by default for backwards compatibility", () => {
+    const wrapper = mount(VEmpty, { props: { title: "Not found" } });
+
+    expect(wrapper.attributes("role")).toBe("status");
+    expect(wrapper.attributes("aria-live")).toBe("polite");
+  });
+
+  it("allows configuring or disabling live region semantics", () => {
+    const alert = mount(VEmpty, { props: { role: "alert" } });
+    expect(alert.attributes("role")).toBe("alert");
+    expect(alert.attributes("aria-live")).toBe("assertive");
+
+    const overrideLive = mount(VEmpty, { props: { live: "assertive" } });
+    expect(overrideLive.attributes("role")).toBe("status");
+    expect(overrideLive.attributes("aria-live")).toBe("assertive");
+
+    const roleNone = mount(VEmpty, { props: { role: "none" } });
+    expect(roleNone.attributes("role")).toBe("none");
+    expect(roleNone.attributes("aria-live")).toBe("off");
+
+    const silent = mount(VEmpty, {
+      props: { role: "none", live: "off" },
+    });
+    expect(silent.attributes("role")).toBe("none");
+    expect(silent.attributes("aria-live")).toBe("off");
+  });
 });
