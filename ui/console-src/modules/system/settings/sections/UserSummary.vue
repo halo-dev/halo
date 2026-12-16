@@ -15,7 +15,21 @@ import {
 } from "../composables/use-notifier";
 import type { SettingSummaryProps } from "./types";
 
-const props = defineProps<SettingSummaryProps>();
+const props = withDefaults(
+  defineProps<
+    SettingSummaryProps & {
+      /**
+       * Whether a non-off incomplete-user policy alone implies email
+       * verification. Set to false when another verification requirement is
+       * explicitly enabled.
+       */
+      emailPolicyFallback?: boolean;
+    }
+  >(),
+  {
+    emailPolicyFallback: true,
+  }
+);
 
 const { t } = useI18n();
 
@@ -36,7 +50,9 @@ const incompleteUserPolicy = computed(() => {
 });
 
 const emailVerificationEnforced = computed(
-  () => mustVerifyEmail.value || incompleteUserPolicy.value !== "off"
+  () =>
+    mustVerifyEmail.value ||
+    (props.emailPolicyFallback && incompleteUserPolicy.value !== "off")
 );
 
 const incompleteUserPolicyLabel = computed(() => {
@@ -146,6 +162,7 @@ const emailNotifierDisabled = computed(
       <SummaryItem :label="$t('core.setting.sections.user.registration')">
         <SettingStatus :enabled="allowRegistration" />
       </SummaryItem>
+      <slot name="verification" />
       <SummaryItem :label="$t('core.setting.sections.user.email_verification')">
         <SettingStatus :enabled="mustVerifyEmail" />
       </SummaryItem>

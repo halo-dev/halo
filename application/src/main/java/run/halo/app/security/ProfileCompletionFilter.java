@@ -19,6 +19,7 @@ import org.springframework.security.web.server.ServerRedirectStrategy;
 import org.springframework.security.web.server.savedrequest.ServerRequestCache;
 import org.springframework.security.web.server.util.matcher.AndServerWebExchangeMatcher;
 import org.springframework.security.web.server.util.matcher.NegatedServerWebExchangeMatcher;
+import org.springframework.security.web.server.util.matcher.OrServerWebExchangeMatcher;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import org.springframework.web.server.ServerWebExchange;
@@ -42,12 +43,6 @@ class ProfileCompletionFilter implements WebFilter {
     private static final Set<HttpMethod> READ_ONLY_METHODS =
             Set.of(HttpMethod.GET, HttpMethod.HEAD, HttpMethod.OPTIONS);
 
-    private static final Set<String> VERIFICATION_PATHS = Set.of(
-            "/apis/uc.api.halo.run/v1alpha1/users/-/send-email-verification-code",
-            "/apis/uc.api.halo.run/v1alpha1/users/-/verify-email",
-            "/apis/api.console.halo.run/v1alpha1/users/-/send-email-verification-code",
-            "/apis/api.console.halo.run/v1alpha1/users/-/verify-email");
-
     private static final Set<String> READ_ONLY_POST_PATHS = Set.of("/apis/api.halo.run/v1alpha1/indices/-/search");
 
     private final ProfileCompletionFlow profileCompletionFlow;
@@ -64,7 +59,9 @@ class ProfileCompletionFilter implements WebFilter {
 
     private final ServerRedirectStrategy redirectStrategy = new DefaultServerRedirectStrategy();
 
-    private final ServerWebExchangeMatcher exemptMatcher = createExemptMatcher();
+    private final ServerWebExchangeMatcher exemptMatcher;
+
+    private final Set<String> readOnlyAllowedPaths;
 
     private final ServerWebExchangeMatcher navigationMatcher = createNavigationMatcher();
 
@@ -79,6 +76,9 @@ class ProfileCompletionFilter implements WebFilter {
         this.requestCache = requestCache;
         this.responseContext = responseContext;
         this.messageSource = messageSource;
+        this.exemptMatcher = createExemptMatcher(profileCompletionFlow);
+        this.readOnlyAllowedPaths = Optional.ofNullable(profileCompletionFlow.readOnlyAllowedPaths())
+                .orElseGet(Set::of);
     }
 
     @Override
@@ -121,12 +121,12 @@ class ProfileCompletionFilter implements WebFilter {
                 .defaultIfEmpty(IncompleteUserPolicy.off);
     }
 
-    private static boolean isAllowedInReadOnlyMode(ServerWebExchange exchange) {
+    private boolean isAllowedInReadOnlyMode(ServerWebExchange exchange) {
         var request = exchange.getRequest();
         var method = request.getMethod();
         var path = request.getPath().pathWithinApplication().value();
         return READ_ONLY_METHODS.contains(method)
-                || VERIFICATION_PATHS.contains(path)
+                || readOnlyAllowedPaths.contains(path)
                 || (HttpMethod.POST.equals(method) && READ_ONLY_POST_PATHS.contains(path));
     }
 
@@ -165,7 +165,7 @@ class ProfileCompletionFilter implements WebFilter {
                 .anyMatch(authority -> SUPER_ROLE_AUTHORITY.equals(authority.getAuthority()));
     }
 
-    private static ServerWebExchangeMatcher createExemptMatcher() {
+    private static ServerWebExchangeMatcher createExemptMatcher(ProfileCompletionFlow profileCompletionFlow) {
         var paths = pathMatchers(
                 "/oauth2/authorization/**",
                 "/login/**",
@@ -179,7 +179,11 @@ class ProfileCompletionFilter implements WebFilter {
                 "/system/setup",
                 "/error",
                 "/favicon.ico");
-        return paths;
+        return Optional.ofNullable(profileCompletionFlow.exemptMatcher())
+                .flatMap(matcher -> matcher)
+                .map(requirementMatcher ->
+                        (ServerWebExchangeMatcher) new OrServerWebExchangeMatcher(paths, requirementMatcher))
+                .orElse(paths);
     }
 
     private static ServerWebExchangeMatcher createNavigationMatcher() {
