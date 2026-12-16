@@ -62,13 +62,12 @@ watch(fullscreen, async (value) => {
       </div>
 
       <VModal
-        v-if="fullscreen"
-        :visible="fullscreen"
+        v-model:visible="fullscreen"
         mount-to-body
+        unmount-on-hide
         fullscreen
         :title="context.label"
         :body-class="['!p-0']"
-        @close="fullscreen = false"
       >
         <template #actions>
           <VButton @click="fullscreen = false">

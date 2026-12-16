@@ -3,9 +3,12 @@ import type { DrawerPlacement, DrawerSnapPoint } from "./drag";
 export type { DrawerPlacement, DrawerSnapPoint, DrawerSnapEntry } from "./drag";
 
 export interface DrawerProps {
-  /** Controlled visibility, usually bound with `v-model:visible`. */
+  /**
+   * Controlled visibility, usually bound with `v-model:visible`. Omit it to
+   * let the drawer manage its own visibility.
+   */
   visible?: boolean;
-  /** Initial visibility when used uncontrolled. */
+  /** Initial visibility when used uncontrolled. Ignored when `visible` is passed. */
   defaultVisible?: boolean;
   /** Edge of the viewport the drawer is anchored to. */
   placement?: DrawerPlacement;
@@ -25,7 +28,11 @@ export interface DrawerProps {
    * Applies from the `sm` breakpoint; smaller screens stay edge to edge.
    */
   inset?: boolean;
-  /** Whether clicking the overlay closes the drawer. */
+  /**
+   * Whether clicking the overlay closes the drawer. Defaults to `true` for
+   * backward compatibility, unlike `VModal` and `VDialog` which default to
+   * `false`. When `false`, clicking a modal overlay nudges the drawer instead.
+   */
   layerClosable?: boolean;
   /** Whether pressing Escape closes the drawer. */
   closeOnEsc?: boolean;
@@ -60,9 +67,12 @@ export interface DrawerProps {
   defaultSnapPoint?: DrawerSnapPoint;
   /** Whether a drag can move a snap point drawer by more than one snap point. */
   snapToSequentialPoints?: boolean;
-  /** Teleport the drawer to `body`. */
+  /** Teleport the drawer to `body`. Defaults to `true`, unlike `VModal`. */
   mountToBody?: boolean;
-  /** Keep the drawer mounted after closing. */
+  /**
+   * Keep the drawer mounted after closing. Defaults to `true`, unlike
+   * `VModal`.
+   */
   unmountOnHide?: boolean;
   bodyClass?: string[];
   contentClass?: string[];

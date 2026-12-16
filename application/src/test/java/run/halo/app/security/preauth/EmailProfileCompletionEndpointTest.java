@@ -114,6 +114,9 @@ class EmailProfileCompletionEndpointTest {
         lenient()
                 .when(profileCompletionFlow.getRedirectUri(eq(USERNAME), any()))
                 .thenReturn(Mono.just(URI.create("/uc")));
+        lenient()
+                .when(profileCompletionFlow.hasEnabledRequirementExcluding(any()))
+                .thenReturn(Mono.just(false));
 
         var endpoint = new EmailProfileCompletionEndpoint(
                 userService,
@@ -412,6 +415,17 @@ class EmailProfileCompletionEndpointTest {
 
         assertFieldError("emailCode", "form.error.codeRequired");
         verify(client, never()).update(any(User.class));
+    }
+
+    @Test
+    void shouldNotRequireCodeWhenAnotherRequirementIsEnabledWithPolicy() {
+        setting.setMustVerifyEmailOnRegistration(false);
+        setting.setIncompleteUserPolicy(SystemSetting.IncompleteUserPolicy.readonly);
+        when(profileCompletionFlow.hasEnabledRequirementExcluding(any())).thenReturn(Mono.just(true));
+
+        authenticatedGet().exchange().expectStatus().isOk();
+
+        assertThat(renderedModel.get()).containsEntry("emailVerificationRequired", false);
     }
 
     @Test

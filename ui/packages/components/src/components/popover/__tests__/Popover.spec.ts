@@ -90,6 +90,11 @@ describe("Popover", () => {
     expect(
       document.body.querySelector(".v-popover-content[data-state='open']")
     ).not.toBeNull();
+    expect(
+      document.body
+        .querySelector(".v-popover-content[data-state='open']")
+        ?.getAttribute("data-halo-overlay")
+    ).toBe("popover");
 
     wrapper.unmount();
 
@@ -149,8 +154,9 @@ describe("Popover", () => {
       await settle();
     }
 
-    const wrapper = mountPopover({ open: true });
+    const wrapper = mountPopover();
 
+    await wrapper.get("button").trigger("click");
     await settle();
     expect(getContent()).not.toBeNull();
 
@@ -245,7 +251,9 @@ describe("Popover", () => {
   });
 
   it("closes when its trigger leaves the document", async () => {
-    const wrapper = mountPopover({ open: true });
+    const wrapper = mountPopover();
+
+    (wrapper.vm as unknown as { show: () => void }).show();
     await settle();
     expect(getContent()).not.toBeNull();
 
@@ -254,6 +262,48 @@ describe("Popover", () => {
     await settle();
 
     expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
+    expect(getContent()).toBeNull();
+
+    wrapper.unmount();
+  });
+
+  it("stays open when the controlled parent rejects closing", async () => {
+    const wrapper = mountPopover({ open: true });
+    await settle();
+    expect(getContent()).not.toBeNull();
+
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    await settle();
+
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
+    expect(getContent()).not.toBeNull();
+    expect(wrapper.get("button").attributes("aria-expanded")).toBe("true");
+
+    (wrapper.vm as unknown as { hide: () => void }).hide();
+    await settle();
+
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
+    expect(getContent()).not.toBeNull();
+
+    wrapper.unmount();
+  });
+
+  it("stays closed when the controlled parent rejects opening", async () => {
+    const wrapper = mountPopover({ open: false });
+
+    await wrapper.get("button").trigger("click");
+    await settle();
+
+    expect(wrapper.emitted("update:open")?.[0]).toEqual([true]);
+    expect(getContent()).toBeNull();
+    expect(wrapper.get("button").attributes("aria-expanded")).toBe("false");
+
+    (wrapper.vm as unknown as { show: () => void }).show();
+    await settle();
+
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([true]);
     expect(getContent()).toBeNull();
 
     wrapper.unmount();

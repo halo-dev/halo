@@ -4,7 +4,10 @@ import { hasStableScrollbarGutter } from "../../utils/scrollbar";
 import DialogComponent from "./Dialog.vue";
 import type { DialogProps } from "./types";
 
-export type DialogApiProps = Omit<DialogProps, "type" | "visible">;
+export type DialogApiProps = Omit<
+  DialogProps,
+  "type" | "visible" | "defaultVisible"
+>;
 
 export interface DialogInstance {
   /**
@@ -32,10 +35,6 @@ export interface DialogEntry {
 }
 
 const LEAVE_ANIMATION_MS = 200;
-
-const defaultProps: DialogProps = {
-  visible: false,
-};
 
 interface ActiveDialog {
   uniqueId?: string;
@@ -89,9 +88,9 @@ const dialog: DialogEntry = (userProps: DialogProps) => {
   };
 
   const dialogVNode = createVNode(DialogComponent, {
-    ...defaultProps,
     ...userProps,
-    visible: true,
+    visible: undefined,
+    defaultVisible: true,
     onClose: () => {
       if (leaveTimer !== undefined) {
         clearTimeout(leaveTimer);

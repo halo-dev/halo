@@ -5,7 +5,7 @@ import type { ComputedRef, InjectionKey, Ref, Slots } from "vue";
 // Teleport vnode stable around reka-ui's DialogContent unmount reads; see the
 // ModalPortal comment in Modal.vue before changing this contract.
 export interface ModalContext {
-  open: Ref<boolean>;
+  open: ComputedRef<boolean>;
   rootVisible: Ref<boolean>;
   layerFeedback: Ref<boolean>;
   slotsVersion: Ref<number>;

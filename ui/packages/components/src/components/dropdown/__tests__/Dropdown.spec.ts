@@ -195,6 +195,7 @@ describe("Dropdown", () => {
     expect(getItems()).toHaveLength(3);
     expect(getItems()[0].getAttribute("role")).toBe("menuitem");
     expect(getMenus()[0].classList).toContain("v-dropdown-content");
+    expect(getMenus()[0].getAttribute("data-halo-overlay")).toBe("dropdown");
 
     wrapper.unmount();
   }, 15_000);
@@ -743,11 +744,58 @@ describe("Dropdown", () => {
 
     await openDropdown(wrapper);
     expect(wrapper.emitted("update:shown")?.at(-1)).toEqual([true]);
+    expect(getMenus()).toHaveLength(0);
 
     (wrapper.vm as unknown as { hide: () => void }).hide();
     await settle();
 
     expect(wrapper.emitted("update:shown")?.at(-1)).toEqual([false]);
+    expect(getMenus()).toHaveLength(0);
+
+    wrapper.unmount();
+  }, 15_000);
+
+  it("keeps the menu open when the controlled parent rejects closing", async () => {
+    const { wrapper } = mountDropdown({ shown: true });
+    await settle();
+    await flushTimers();
+    expect(getMenus()).toHaveLength(1);
+
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        code: "Escape",
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+    await settle();
+
+    expect(wrapper.emitted("update:shown")?.at(-1)).toEqual([false]);
+    expect(getMenus()).toHaveLength(1);
+
+    (wrapper.vm as unknown as { hide: () => void }).hide();
+    await settle();
+
+    expect(wrapper.emitted("update:shown")?.at(-1)).toEqual([false]);
+    expect(getMenus()).toHaveLength(1);
+
+    wrapper.unmount();
+  }, 15_000);
+
+  it("stays closed when the controlled parent rejects opening", async () => {
+    const { wrapper } = mountDropdown({ shown: false });
+
+    await wrapper.get("[data-testid='trigger']").trigger("click");
+    await settle();
+
+    expect(wrapper.emitted("update:shown")?.at(-1)).toEqual([true]);
+    expect(getMenus()).toHaveLength(0);
+
+    (wrapper.vm as unknown as { show: () => void }).show();
+    await settle();
+
+    expect(wrapper.emitted("update:shown")?.at(-1)).toEqual([true]);
     expect(getMenus()).toHaveLength(0);
 
     wrapper.unmount();

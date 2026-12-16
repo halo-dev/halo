@@ -1,6 +1,14 @@
+/* eslint-disable vue/one-component-per-file -- Test-local Reka dialog hosts keep Escape host detection isolated. */
 import { enableAutoUnmount, mount } from "@vue/test-utils";
+import {
+  DialogContent,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+} from "reka-ui";
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
-import { h, nextTick } from "vue";
+import { defineComponent, h, nextTick } from "vue";
 import { setComponentsLocale } from "../../../locales";
 import { VActionBar } from "../index";
 
@@ -252,6 +260,180 @@ describe("ActionBar", () => {
     await nextTick();
 
     expect(wrapper.emitted("close")).toBeUndefined();
+  });
+
+  it("leaves Escape to a third-party Reka dialog", async () => {
+    const ThirdPartyDialog = defineComponent({
+      name: "ThirdPartyDialog",
+      setup() {
+        return () =>
+          h(
+            DialogRoot,
+            { open: true },
+            {
+              default: () =>
+                h(DialogPortal, null, {
+                  default: () => [
+                    h(DialogOverlay),
+                    h(
+                      DialogContent,
+                      { "aria-describedby": undefined },
+                      {
+                        default: () =>
+                          h(DialogTitle, null, () => "Third-party dialog"),
+                      }
+                    ),
+                  ],
+                }),
+            }
+          );
+      },
+    });
+
+    const dialog = mount(ThirdPartyDialog, { attachTo: document.body });
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(
+      document.querySelector('[role="dialog"][data-state="open"]')
+    ).not.toBeNull();
+
+    const wrapper = mount(VActionBar, {
+      attachTo: document.body,
+      props: { open: true, count: 2 },
+    });
+
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    await nextTick();
+
+    expect(wrapper.emitted("close")).toBeUndefined();
+
+    dialog.unmount();
+    await nextTick();
+
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    await nextTick();
+
+    expect(wrapper.emitted("close")).toHaveLength(1);
+  });
+
+  it("handles Escape inside a marked third-party Reka dialog host", async () => {
+    const MarkedHostDialog = defineComponent({
+      name: "MarkedHostDialog",
+      setup() {
+        return () =>
+          h(
+            DialogRoot,
+            { open: true },
+            {
+              default: () =>
+                h(DialogPortal, null, {
+                  default: () => [
+                    h(DialogOverlay),
+                    h(
+                      DialogContent,
+                      {
+                        "aria-describedby": undefined,
+                        "data-halo-overlay": "modal",
+                      },
+                      {
+                        default: () =>
+                          h(DialogTitle, null, () => "Third-party dialog"),
+                      }
+                    ),
+                  ],
+                }),
+            }
+          );
+      },
+    });
+
+    const dialog = mount(MarkedHostDialog, { attachTo: document.body });
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(
+      document.querySelector(
+        '[role="dialog"][data-state="open"][data-halo-overlay="modal"]'
+      )
+    ).not.toBeNull();
+
+    const wrapper = mount(VActionBar, {
+      attachTo: document.body,
+      props: {
+        open: true,
+        count: 2,
+        teleportTo: '[data-halo-overlay="modal"]',
+      },
+    });
+    await nextTick();
+
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+    await nextTick();
+
+    expect(wrapper.emitted("close")).toHaveLength(1);
+
+    dialog.unmount();
+  });
+
+  it("recognizes data-halo-overlay markers and legacy overlay classes", async () => {
+    const wrapper = mount(VActionBar, {
+      attachTo: document.body,
+      props: { open: true, count: 2 },
+    });
+    const overlays: Array<Record<string, string>> = [
+      { "data-halo-overlay": "dialog", "data-state": "open" },
+      { "data-halo-overlay": "drawer", "data-state": "open" },
+      { "data-halo-overlay": "popover", "data-state": "open" },
+      { "data-halo-overlay": "dropdown", "data-state": "open" },
+      { "data-halo-overlay": "sheet", "data-state": "open" },
+      { "data-halo-overlay": "modal", "data-state": "open" },
+      { class: "dialog-content", "data-state": "open" },
+      { class: "drawer-panel", "data-state": "open" },
+    ];
+
+    for (const attributes of overlays) {
+      const overlay = document.createElement("div");
+
+      for (const [name, value] of Object.entries(attributes)) {
+        if (name === "class") {
+          overlay.className = value;
+        } else {
+          overlay.setAttribute(name, value);
+        }
+      }
+
+      document.body.appendChild(overlay);
+
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+      );
+      await nextTick();
+
+      expect(wrapper.emitted("close")).toBeUndefined();
+      overlay.remove();
+    }
+
+    const closedOverlay = document.createElement("div");
+    closedOverlay.setAttribute("data-halo-overlay", "sheet");
+    closedOverlay.setAttribute("data-state", "closed");
+    document.body.appendChild(closedOverlay);
+
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    await nextTick();
+
+    expect(wrapper.emitted("close")).toHaveLength(1);
+    closedOverlay.remove();
   });
 
   it("handles Escape inside its own modal but yields to a stacked modal", async () => {

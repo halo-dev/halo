@@ -4,9 +4,9 @@ import {
   computed,
   defineComponent,
   h,
+  nextTick,
   onBeforeUnmount,
   onBeforeUpdate,
-  onMounted,
   provide,
   ref,
   Teleport,
@@ -25,24 +25,47 @@ defineOptions({
 
 const props = withDefaults(
   defineProps<{
+    /**
+     * Controlled visibility, usually bound with `v-model:visible`. Omit it to
+     * let the modal manage its own visibility.
+     */
     visible?: boolean;
+    /**
+     * Initial visibility when `visible` is omitted. Defaults to `true` for
+     * backward compatibility with modals mounted without `visible`.
+     */
+    defaultVisible?: boolean;
     title?: string;
     ariaLabel?: string;
     width?: number | string;
     height?: number | string;
     fullscreen?: boolean;
     bodyClass?: string[];
+    /**
+     * Teleport the modal to `body`. Defaults to `false` for backward
+     * compatibility; `VDrawer` defaults to `true`.
+     */
     mountToBody?: boolean;
     centered?: boolean;
+    /**
+     * Whether clicking the layer closes the modal. When false, clicking the
+     * layer nudges the modal instead. Defaults to `false`; `VDrawer` defaults
+     * to `true`.
+     */
     layerClosable?: boolean;
     closeOnEsc?: boolean;
     showClose?: boolean;
     closeLabel?: string;
     beforeClose?: () => boolean | Promise<boolean>;
+    /**
+     * Keep the content mounted after closing. Defaults to `false` for backward
+     * compatibility; `VDrawer` defaults to `true`.
+     */
     unmountOnHide?: boolean;
   }>(),
   {
     visible: undefined,
+    defaultVisible: true,
     title: undefined,
     ariaLabel: undefined,
     width: 500,
@@ -74,8 +97,12 @@ const attrs = useAttrs();
 const slots = useSlots();
 const { t } = useComponentsI18n();
 
-const internalOpen = ref(props.visible ?? false);
-const rootVisible = ref(props.visible ?? false);
+const initialOpen = props.visible ?? props.defaultVisible;
+const internalOpen = ref(initialOpen);
+const isOpen = computed(() =>
+  props.visible !== undefined ? props.visible : internalOpen.value
+);
+const rootVisible = ref(initialOpen);
 const layerFeedback = ref(false);
 const slotsVersion = ref(0);
 
@@ -87,8 +114,10 @@ onBeforeUpdate(() => {
 });
 
 let closing = false;
+let closeRequested = false;
+let unmounted = false;
+let notifyUncontrolledClose = false;
 let hideTimer: ReturnType<typeof setTimeout> | undefined;
-let closeTimer: ReturnType<typeof setTimeout> | undefined;
 let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
 
 const hasHeader = computed(() => {
@@ -168,30 +197,33 @@ watch(
   }
 );
 
-watch(internalOpen, (open) => {
+watch(isOpen, (open) => {
   clearHideTimer();
 
   if (open) {
     rootVisible.value = true;
-    clearCloseTimer();
+    notifyUncontrolledClose = false;
     return;
   }
 
   hideTimer = setTimeout(() => {
     rootVisible.value = false;
     hideTimer = undefined;
+
+    if (!unmounted) {
+      if (notifyUncontrolledClose) {
+        notifyUncontrolledClose = false;
+        emit("update:visible", false);
+      }
+
+      emit("close");
+    }
   }, CLOSE_DURATION);
 });
 
-onMounted(() => {
-  if (props.visible === undefined) {
-    internalOpen.value = true;
-  }
-});
-
 onBeforeUnmount(() => {
+  unmounted = true;
   clearHideTimer();
-  clearCloseTimer();
   clearFeedbackTimer();
 });
 
@@ -214,13 +246,6 @@ function clearHideTimer() {
   }
 }
 
-function clearCloseTimer() {
-  if (closeTimer !== undefined) {
-    clearTimeout(closeTimer);
-    closeTimer = undefined;
-  }
-}
-
 function clearFeedbackTimer() {
   if (feedbackTimer !== undefined) {
     clearTimeout(feedbackTimer);
@@ -228,18 +253,8 @@ function clearFeedbackTimer() {
   }
 }
 
-function scheduleCloseEvents() {
-  clearCloseTimer();
-
-  closeTimer = setTimeout(() => {
-    closeTimer = undefined;
-    emit("update:visible", false);
-    emit("close");
-  }, CLOSE_DURATION);
-}
-
 async function requestClose() {
-  if (closing || !internalOpen.value) {
+  if (closing || !isOpen.value) {
     return;
   }
 
@@ -249,13 +264,26 @@ async function requestClose() {
     if (props.beforeClose) {
       const allowed = await props.beforeClose();
 
-      if (!allowed || !internalOpen.value) {
+      if (!allowed || !isOpen.value) {
         return;
       }
     }
 
+    if (props.visible !== undefined) {
+      if (closeRequested) {
+        return;
+      }
+
+      closeRequested = true;
+      emit("update:visible", false);
+      void nextTick(() => {
+        closeRequested = false;
+      });
+      return;
+    }
+
+    notifyUncontrolledClose = true;
     internalOpen.value = false;
-    scheduleCloseEvents();
   } catch (error) {
     console.error("Failed to execute beforeClose: ", error);
   } finally {
@@ -269,7 +297,9 @@ function close() {
 
 function handleOpenChange(open: boolean) {
   if (open) {
-    internalOpen.value = true;
+    if (props.visible === undefined) {
+      internalOpen.value = true;
+    }
     return;
   }
 
@@ -338,7 +368,7 @@ const modalBodyClasses = computed(() => [
 ]);
 
 provide(modalContextKey, {
-  open: internalOpen,
+  open: isOpen,
   rootVisible,
   layerFeedback,
   slotsVersion,

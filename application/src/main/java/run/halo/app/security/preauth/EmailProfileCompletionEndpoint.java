@@ -42,6 +42,7 @@ import run.halo.app.infra.exception.EmailVerificationFailed;
 import run.halo.app.infra.exception.RateLimitExceededException;
 import run.halo.app.infra.exception.RequestBodyValidationException;
 import run.halo.app.infra.utils.HaloUtils;
+import run.halo.app.security.profile.EmailProfileCompletionRequirement;
 import run.halo.app.security.profile.ProfileCompletionFlow;
 
 @Component
@@ -200,13 +201,22 @@ class EmailProfileCompletionEndpoint {
                 .flatMap(username -> Mono.zip(
                                 userService.getUser(username),
                                 systemConfigFetcher.fetch(SystemSetting.User.GROUP, SystemSetting.User.class))
-                        .map(tuple -> {
-                            var setting = tuple.getT2();
-                            var policy = setting.getIncompleteUserPolicy();
-                            var verificationRequired = setting.isMustVerifyEmailOnRegistration()
-                                    || (policy != null && policy != IncompleteUserPolicy.off);
-                            return new CurrentProfile(username, tuple.getT1(), verificationRequired);
-                        }));
+                        .flatMap(tuple -> isVerificationRequired(tuple.getT2())
+                                .map(verificationRequired ->
+                                        new CurrentProfile(username, tuple.getT1(), verificationRequired))));
+    }
+
+    private Mono<Boolean> isVerificationRequired(SystemSetting.User setting) {
+        if (setting.isMustVerifyEmailOnRegistration()) {
+            return Mono.just(true);
+        }
+        var policy = setting.getIncompleteUserPolicy();
+        if (policy == null || policy == IncompleteUserPolicy.off) {
+            return Mono.just(false);
+        }
+        return profileCompletionFlow
+                .hasEnabledRequirementExcluding(EmailProfileCompletionRequirement.class)
+                .map(hasOther -> !hasOther);
     }
 
     private Mono<ServerResponse> renderForm(CurrentProfile profile, CompleteProfileForm form) {

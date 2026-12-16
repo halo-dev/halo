@@ -8,6 +8,7 @@ import { VFilterBar, VFilterDateRangeDropdown } from "../../filter";
 import FilterDateRangeOptions from "../../filter/FilterDateRangeOptions.vue";
 import DateTimePickerPanel from "../DateTimePickerPanel.vue";
 import DateTimeRangePickerPanel from "../DateTimeRangePickerPanel.vue";
+import DropdownShell from "../DropdownShell.vue";
 import PresetList from "../PresetList.vue";
 import type { DateRangeValue } from "../types";
 
@@ -207,6 +208,26 @@ describe("DatePickerDropdown", () => {
     await confirm?.trigger("click");
 
     expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([undefined]);
+  });
+
+  it("keeps the panel open when the controlled parent rejects closing", async () => {
+    const wrapper = mount(VDatePickerDropdown, {
+      props: {
+        open: true,
+        modelValue: "2026-11-10",
+        defaultPickerValue: "2026-11-01",
+      },
+      global,
+    });
+
+    await nextTick();
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(true);
+
+    await wrapper.get(cellSelector("2026-11-15")).trigger("click");
+    await nextTick();
+
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(true);
   });
 });
 
@@ -419,6 +440,31 @@ describe("DateRangePickerDropdown", () => {
     await confirm?.trigger("click");
 
     expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([undefined]);
+  });
+
+  it("keeps the panel open when the controlled parent rejects closing", async () => {
+    const wrapper = mount(VDateRangePickerDropdown, {
+      props: {
+        open: true,
+        defaultPickerValue: "2026-11-01",
+      },
+      global,
+    });
+
+    await nextTick();
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(true);
+
+    await wrapper.get(cellSelector("2026-11-10")).trigger("click");
+    await nextTick();
+    await wrapper.get(cellSelector("2026-11-15")).trigger("mouseenter");
+    await wrapper.get(cellSelector("2026-11-15")).trigger("click");
+    await nextTick();
+
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([
+      { start: "2026-11-10", end: "2026-11-15" },
+    ]);
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(true);
   });
 });
 
@@ -696,5 +742,53 @@ describe("FilterDateRangeOptions", () => {
     await confirm?.trigger("click");
 
     expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+  });
+});
+
+describe("DropdownShell", () => {
+  function mountShell(props: Record<string, unknown> = {}) {
+    return mount(DropdownShell, {
+      props,
+      global,
+      slots: {
+        default: `<button type="button" data-testid="shell-trigger">Open</button>`,
+        panel: `<div data-testid="shell-panel">Panel</div>`,
+      },
+    });
+  }
+
+  it("stays closed when the controlled parent rejects opening", async () => {
+    const wrapper = mountShell({ open: false });
+    await nextTick();
+
+    (wrapper.vm as unknown as { show: () => void }).show();
+    await nextTick();
+
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([true]);
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(false);
+  });
+
+  it("stays open when the controlled parent rejects closing", async () => {
+    const wrapper = mountShell({ open: true });
+    await nextTick();
+
+    (wrapper.vm as unknown as { hide: () => void }).hide();
+    await nextTick();
+
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(true);
+  });
+
+  it("still closes when uncontrolled", async () => {
+    const wrapper = mountShell();
+    await nextTick();
+
+    (wrapper.vm as unknown as { show: () => void }).show();
+    await nextTick();
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(true);
+
+    (wrapper.vm as unknown as { hide: () => void }).hide();
+    await nextTick();
+    expect(wrapper.findComponent(VPopoverStub).props("open")).toBe(false);
   });
 });

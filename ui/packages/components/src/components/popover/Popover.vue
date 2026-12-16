@@ -94,16 +94,17 @@ const emit = defineEmits<{
   (event: "close-auto-focus", value: Event): void;
 }>();
 
-const isOpen = ref(props.open ?? false);
+const internalOpen = ref(props.open ?? false);
+const isOpen = computed(() =>
+  props.open !== undefined ? props.open : internalOpen.value
+);
 
 watch(
   () => props.open,
   (value) => {
-    if (value === undefined || value === isOpen.value) {
-      return;
+    if (value !== undefined) {
+      internalOpen.value = value;
     }
-
-    isOpen.value = value;
   }
 );
 
@@ -121,7 +122,14 @@ function onOpenUpdate(value: boolean) {
     return;
   }
 
-  isOpen.value = value;
+  if (props.open === undefined) {
+    if (internalOpen.value === value) {
+      return;
+    }
+
+    internalOpen.value = value;
+  }
+
   emit("update:open", value);
 }
 
@@ -295,6 +303,7 @@ defineExpose({
     <PopoverPortal>
       <PopoverContent
         ref="contentRef"
+        data-halo-overlay="popover"
         :side="sideAndAlign.side"
         :align="sideAndAlign.align"
         :side-offset="offset"

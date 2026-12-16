@@ -97,17 +97,30 @@ watch(
   }
 );
 
+function resetDraft() {
+  draft.value = props.modelValue;
+}
+
 function onOpenChange(open: boolean) {
   if (open && props.disabled) {
     return;
   }
 
-  if (!open) {
-    draft.value = props.modelValue;
+  if (!open && props.open === undefined) {
+    resetDraft();
   }
 
   emit("update:open", open);
 }
+
+watch(
+  () => props.open,
+  (open) => {
+    if (open === false) {
+      resetDraft();
+    }
+  }
+);
 
 function onPanelUpdate(value?: string) {
   if (isLocked.value) {

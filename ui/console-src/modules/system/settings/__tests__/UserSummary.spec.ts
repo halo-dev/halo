@@ -25,9 +25,20 @@ vi.mock("../composables/use-notifier", () => ({
   useNotifierConfig: mocks.useNotifierConfig,
 }));
 
-function mountSummary(data: Record<string, unknown>) {
+function mountSummary(
+  data: Record<string, unknown>,
+  options?: {
+    emailPolicyFallback?: boolean;
+    slots?: Record<string, string>;
+  }
+) {
   return mount(UserSummary, {
-    props: { data, schema: [] },
+    props: {
+      data,
+      schema: [],
+      emailPolicyFallback: options?.emailPolicyFallback,
+    },
+    slots: options?.slots,
     global: {
       plugins: [createI18n({ legacy: false, locale: "en", messages })],
     },
@@ -107,6 +118,46 @@ describe("UserSummary", () => {
     const wrapper = mountSummary({ incompleteUserPolicy: " ReadOnly " });
 
     expect(wrapper.text()).toContain("Read-only");
+    const [, enabled] = mocks.useNotifierConfig.mock.calls[0] as [
+      string,
+      { value: boolean },
+    ];
+    expect(enabled.value).toBe(true);
+  });
+
+  it("skips email policy fallback when emailPolicyFallback is false and renders verification slot", () => {
+    const wrapper = mountSummary(
+      {
+        mustVerifyEmailOnRegistration: false,
+        incompleteUserPolicy: "readonly",
+      },
+      {
+        emailPolicyFallback: false,
+        slots: {
+          verification: "<div>Extra verification item</div>",
+        },
+      }
+    );
+
+    expect(wrapper.text()).toContain("Extra verification item");
+    const [, enabled] = mocks.useNotifierConfig.mock.calls[0] as [
+      string,
+      { value: boolean },
+    ];
+    expect(enabled.value).toBe(false);
+  });
+
+  it("still enforces email notifier check when email verification is explicitly enabled", () => {
+    mountSummary(
+      {
+        mustVerifyEmailOnRegistration: true,
+        incompleteUserPolicy: "readonly",
+      },
+      {
+        emailPolicyFallback: false,
+      }
+    );
+
     const [, enabled] = mocks.useNotifierConfig.mock.calls[0] as [
       string,
       { value: boolean },

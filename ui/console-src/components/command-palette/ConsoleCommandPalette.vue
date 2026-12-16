@@ -155,6 +155,7 @@ onBeforeUnmount(() => {
       <DialogContent
         class="command-palette-content border-border bg-surface-elevated fixed inset-x-0 top-4 z-[2001] mx-auto flex max-h-[min(560px,calc(100vh-2rem))] w-[calc(100vw-2rem)] max-w-[680px] flex-col overflow-hidden rounded-xl border shadow-2xl outline-hidden sm:top-[12vh]"
         aria-modal="true"
+        data-halo-overlay="dialog"
         data-testid="command-palette"
         @open-auto-focus.prevent
       >

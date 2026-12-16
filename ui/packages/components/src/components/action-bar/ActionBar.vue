@@ -32,7 +32,10 @@ const props = withDefaults(
     contained?: boolean;
     /**
      * Teleport target for the action bar. Point it at the modal content when
-     * the list lives in a modal so the controls stay in its focus scope.
+     * the list lives in a modal so the controls stay in its focus scope. When
+     * the list lives in a third-party Reka Dialog, mark that dialog's content
+     * with `data-halo-overlay="modal"` (or use `.modal-content`) so Escape can
+     * be handled by the ActionBar instead of being blocked as a nested overlay.
      */
     teleportTo?: string | HTMLElement;
     /**
@@ -144,27 +147,51 @@ function isEditableElement(target: EventTarget | null): boolean {
   return false;
 }
 
+const MODAL_SELECTOR = '.modal-content, [data-halo-overlay="modal"]';
+const OPEN_MODAL_SELECTOR =
+  '.modal-content[data-state="open"], [data-halo-overlay="modal"][data-state="open"]';
+const OPEN_OVERLAY_SELECTOR = '[data-halo-overlay][data-state="open"]';
+
+function isModalElement(element: Element) {
+  return element.matches(MODAL_SELECTOR);
+}
+
 function hasBlockingOverlay(): boolean {
   const activeElement = document.activeElement as HTMLElement | null;
 
+  // Halo overlays expose `data-halo-overlay` on their Reka content element
+  // with `data-state="open"` while visible. Any marked non-modal overlay
+  // blocks Escape; keep the legacy class, test id and Reka role selectors so
+  // existing plugin overlays continue to be recognized. Plugin dialogs hosting
+  // a contained ActionBar should mark their Reka DialogContent with
+  // `data-halo-overlay="modal"` so it is recognized as the container modal;
+  // unmarked dialogs stay blocking to avoid closing both on one Escape.
+  const openOverlays = document.querySelectorAll(OPEN_OVERLAY_SELECTOR);
+
   if (
-    document.querySelector('[role="menu"][data-state="open"]') ||
+    document.querySelector(
+      [
+        '[role="menu"][data-state="open"]',
+        '.dialog-content[data-state="open"]',
+        '.drawer-panel[data-state="open"]',
+        '[data-testid="command-palette"][data-state="open"]',
+      ].join(", ")
+    ) ||
+    Array.from(openOverlays).some((element) => !isModalElement(element)) ||
     activeElement?.closest('[aria-expanded="true"]')
   ) {
     return true;
   }
 
-  if (
-    document.querySelector('.dialog-content[data-state="open"]') ||
-    document.querySelector('.drawer-panel[data-state="open"]') ||
-    document.querySelector('[data-testid="command-palette"][data-state="open"]')
-  ) {
+  const openDialogs = document.querySelectorAll<HTMLElement>(
+    '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]'
+  );
+
+  if (Array.from(openDialogs).some((element) => !isModalElement(element))) {
     return true;
   }
 
-  const openModals = document.querySelectorAll(
-    '.modal-content[data-state="open"]'
-  );
+  const openModals = document.querySelectorAll(OPEN_MODAL_SELECTOR);
 
   if (!openModals.length) {
     return false;
@@ -175,7 +202,7 @@ function hasBlockingOverlay(): boolean {
   }
 
   if (isContained.value) {
-    const hostModal = toolbar.value?.closest(".modal-content");
+    const hostModal = toolbar.value?.closest(MODAL_SELECTOR);
     if (!hostModal) {
       return true;
     }
