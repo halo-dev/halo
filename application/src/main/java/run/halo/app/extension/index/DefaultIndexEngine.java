@@ -178,7 +178,7 @@ class DefaultIndexEngine implements IndexEngine, DisposableBean {
             Comparator<String> orderComparator = (left, right) -> {
                 var leftKey = accessor.apply(left);
                 var rightKey = accessor.apply(right);
-                return sortOrder.descending() ? compareSortKeys(rightKey, leftKey) : compareSortKeys(leftKey, rightKey);
+                return SortedCandidates.compareKeys(leftKey, rightKey, sortOrder.descending());
             };
             comparator = comparator == null ? orderComparator : comparator.thenComparing(orderComparator);
         }
@@ -186,18 +186,6 @@ class DefaultIndexEngine implements IndexEngine, DisposableBean {
             return Comparator.naturalOrder();
         }
         return comparator.thenComparing(Comparator.naturalOrder());
-    }
-
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private static int compareSortKeys(Object left, Object right) {
-        // null first by default
-        if (left == null) {
-            return right == null ? 0 : -1;
-        }
-        if (right == null) {
-            return 1;
-        }
-        return ((Comparable) left).compareTo(right);
     }
 
     /**
@@ -222,38 +210,42 @@ class DefaultIndexEngine implements IndexEngine, DisposableBean {
 
     private ListResult<String> paginate(Collection<String> result, PageRequest page, List<SortOrder> sortOrders) {
         var total = result.size();
-        int offset = (page.getPageNumber() - 1) * page.getPageSize();
-        int limit = page.getPageSize();
-        if (limit <= 0) {
+        int pageSize = page.getPageSize();
+        if (pageSize <= 0) {
             // return all results for backward compatibility
             var finalResult = sortedPrimaryKeys(result, sortOrders);
-            return new ListResult<>(page.getPageNumber(), page.getPageSize(), total, finalResult);
+            return new ListResult<>(page.getPageNumber(), pageSize, total, finalResult);
         }
+        long offset = ((long) page.getPageNumber() - 1) * pageSize;
         if (offset >= total) {
-            return new ListResult<>(page.getPageNumber(), page.getPageSize(), total, new LinkedList<>());
+            return new ListResult<>(page.getPageNumber(), pageSize, total, new LinkedList<>());
         }
-        limit = Math.min(limit, total - offset);
-        List<String> finalResult;
-        if (sortOrders.isEmpty()) {
-            var sortedResult = new ArrayList<>(result);
-            sortedResult.sort(Comparator.naturalOrder());
-            finalResult = new ArrayList<>(sortedResult.subList(offset, offset + limit));
-        } else {
-            finalResult = orderedPrimaryKeys(result, sortOrders)
-                    .skip(offset)
-                    .limit(limit)
-                    .toList();
+        int limit = (int) Math.min(pageSize, total - offset);
+        int topK = Math.toIntExact(offset + limit);
+        var sortedResult = topK(result, topK, sortOrders);
+        if (offset == 0) {
+            return new ListResult<>(page.getPageNumber(), pageSize, total, sortedResult);
         }
-        return new ListResult<>(page.getPageNumber(), page.getPageSize(), total, finalResult);
+        var start = (int) offset;
+        var finalResult = new ArrayList<>(sortedResult.subList(start, start + limit));
+        return new ListResult<>(page.getPageNumber(), pageSize, total, finalResult);
     }
 
     private static List<String> topN(Collection<String> result, List<SortOrder> sortOrders, int topN) {
-        if (sortOrders.isEmpty()) {
-            var sortedResult = new ArrayList<>(result);
-            sortedResult.sort(Comparator.naturalOrder());
-            return sortedResult.subList(0, Math.min(topN, sortedResult.size()));
+        return topK(result, Math.min(topN, result.size()), sortOrders);
+    }
+
+    private static List<String> topK(Collection<String> result, int maxResults, List<SortOrder> sortOrders) {
+        if (maxResults <= 0 || result.isEmpty()) {
+            return List.of();
         }
-        return orderedPrimaryKeys(result, sortOrders).limit(topN).toList();
+        if (sortOrders.isEmpty()) {
+            return SortedCandidates.topKNatural(result, maxResults);
+        }
+        var primaryOrder = sortOrders.getFirst();
+        var tieBreaker = buildComparator(sortOrders.subList(1, sortOrders.size()));
+        return SortedCandidates.topK(
+                result, maxResults, primaryOrder.accessor(), primaryOrder.descending(), tieBreaker);
     }
 
     private record SortOrder(Function<String, Object> accessor, boolean descending, SortableIndex index) {}
