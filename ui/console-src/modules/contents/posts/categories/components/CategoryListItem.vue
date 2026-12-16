@@ -106,7 +106,7 @@ const handleOpenCreateByParentModal = () => {
       <VStatusDot
         v-if="category.metadata.deletionTimestamp"
         :label="$t('core.common.status.deleting')"
-        state="warning"
+        color="warning"
         animate
       />
       <IconEyeOff

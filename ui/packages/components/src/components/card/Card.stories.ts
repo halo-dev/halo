@@ -27,7 +27,7 @@ const meta: Meta<typeof VCard> = {
                 <div class="text-sm font-medium text-foreground">www.halo.run</div>
                 <div class="mt-1 text-xs text-foreground-muted">主站点 · 最近发布于 12 分钟前</div>
               </div>
-              <VStatusDot state="success" text="运行中" />
+              <VStatusDot color="success" text="运行中" />
             </div>
 
             <div class="grid grid-cols-3 gap-3">
@@ -217,7 +217,7 @@ export const CustomTitle: Story = {
         <VCard>
           <template #title>
             <span class="flex items-center gap-2">
-              <VStatusDot state="success" />
+              <VStatusDot color="success" />
               www.halo.run
             </span>
           </template>
@@ -327,15 +327,20 @@ export const MetricGrid: Story = {
           label: "今日访问",
           value: "18,240",
           delta: "+12.4%",
-          state: "success",
+          color: "success",
         },
         {
           label: "待审核评论",
           value: "36",
           delta: "需要处理",
-          state: "warning",
+          color: "warning",
         },
-        { label: "同步失败", value: "2", delta: "最近 1 小时", state: "error" },
+        {
+          label: "同步失败",
+          value: "2",
+          delta: "最近 1 小时",
+          color: "danger",
+        },
       ];
 
       return { metrics };
@@ -348,7 +353,7 @@ export const MetricGrid: Story = {
               <div class="text-xs text-foreground-muted">{{ metric.label }}</div>
               <div class="mt-2 text-2xl font-semibold text-foreground">{{ metric.value }}</div>
             </div>
-            <VStatusDot :state="metric.state" />
+            <VStatusDot :color="metric.color" />
           </div>
           <div class="mt-3 text-xs text-foreground-muted">{{ metric.delta }}</div>
         </VCard>

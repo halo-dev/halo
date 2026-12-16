@@ -210,13 +210,13 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
             <VStatusDot
               v-if="getFailedMessage()"
               :label="getFailedMessage()"
-              state="warning"
+              color="warning"
               animate
             />
             <VStatusDot
               v-if="theme.metadata.deletionTimestamp"
               :label="$t('core.common.status.deleting')"
-              state="warning"
+              color="warning"
               animate
             />
           </div>

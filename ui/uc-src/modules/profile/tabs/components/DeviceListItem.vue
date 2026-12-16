@@ -53,7 +53,7 @@ const detailModal = ref(false);
     <template #start>
       <VEntityField>
         <template #description>
-          <VStatusDot :state="device.active ? 'success' : 'default'" />
+          <VStatusDot :color="device.active ? 'success' : 'neutral'" />
         </template>
       </VEntityField>
       <VEntityField>
@@ -79,7 +79,7 @@ const detailModal = ref(false);
         <template #description>
           <VStatusDot
             :label="$t('core.common.status.deleting')"
-            state="warning"
+            color="warning"
             animate
           />
         </template>

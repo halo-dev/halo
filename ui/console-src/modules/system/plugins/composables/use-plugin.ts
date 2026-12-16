@@ -106,19 +106,19 @@ export function usePluginLifeCycle(plugin?: Ref<Plugin | undefined>) {
     );
   });
 
-  const getStatusDotState = () => {
+  const getStatusDotColor = () => {
     const { phase } = plugin?.value?.status || {};
     const { enabled } = plugin?.value?.spec || {};
 
     if (enabled && phase === PluginStatusPhaseEnum.Failed) {
-      return "error";
+      return "danger";
     }
 
     if (phase === PluginStatusPhaseEnum.Disabling) {
       return "warning";
     }
 
-    return "default";
+    return "neutral";
   };
 
   const getStatusMessage = () => {
@@ -256,7 +256,7 @@ export function usePluginLifeCycle(plugin?: Ref<Plugin | undefined>) {
 
   return {
     isStarted,
-    getStatusDotState,
+    getStatusDotColor,
     getStatusMessage,
     changeStatus,
     changingStatus,

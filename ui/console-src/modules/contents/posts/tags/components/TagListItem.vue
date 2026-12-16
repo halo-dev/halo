@@ -64,7 +64,7 @@ const emit = defineEmits<{
         <template #description>
           <VStatusDot
             :label="$t('core.common.status.deleting')"
-            state="warning"
+            color="warning"
             animate
           />
         </template>

@@ -10,7 +10,7 @@ import {
   VEntityField,
   VSpace,
   VStatusDot,
-  type StatusDotState,
+  type StatusDotColor,
 } from "@halo-dev/components";
 import { utils, type OperationItem } from "@halo-dev/ui-shared";
 import { useQueryClient } from "@tanstack/vue-query";
@@ -36,7 +36,7 @@ const { backup } = toRefs(props);
 
 type Phase = {
   text: string;
-  state: StatusDotState;
+  color: StatusDotColor;
   animate: boolean;
   value: "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED";
 };
@@ -44,25 +44,25 @@ type Phase = {
 const phases: Phase[] = [
   {
     text: t("core.backup.list.phases.pending"),
-    state: "default",
+    color: "neutral",
     animate: false,
     value: "PENDING",
   },
   {
     text: t("core.backup.list.phases.running"),
-    state: "warning",
+    color: "warning",
     animate: true,
     value: "RUNNING",
   },
   {
     text: t("core.backup.list.phases.succeeded"),
-    state: "success",
+    color: "success",
     animate: false,
     value: "SUCCEEDED",
   },
   {
     text: t("core.backup.list.phases.failed"),
-    state: "error",
+    color: "danger",
     animate: false,
     value: "FAILED",
   },
@@ -153,7 +153,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Backup>(
         <template #description>
           <VStatusDot
             v-tooltip="{ content: getFailureMessage }"
-            :state="getPhase.state"
+            :color="getPhase.color"
             :text="getPhase.text"
             :animate="getPhase.animate"
           />
@@ -163,7 +163,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Backup>(
         <template #description>
           <VStatusDot
             :label="$t('core.common.status.deleting')"
-            state="warning"
+            color="warning"
             animate
           />
         </template>
