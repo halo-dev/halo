@@ -1,14 +1,12 @@
 package run.halo.app.extension.index;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 import static org.springframework.data.domain.Sort.Direction.ASC;
 import static org.springframework.data.domain.Sort.Direction.DESC;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -21,7 +19,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -29,6 +26,7 @@ import org.springframework.core.convert.ConversionService;
 import org.springframework.data.domain.Sort;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.Metadata;
+import run.halo.app.extension.PageRequest;
 import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.extension.index.query.Queries;
 
@@ -150,9 +148,10 @@ class DefaultIndexEngineTest {
         when(indices.<Instant>getIndex("metadata.creationTimestamp")).thenReturn(creationTimestampIndex);
         when(singleValueIndex.all()).thenReturn(mutableSet("a", "b", "c"));
         when(singleValueIndex.getKey("a")).thenReturn("a");
-        when(singleValueIndex.getKey("b")).thenReturn("b");
         when(singleValueIndex.getKey("c")).thenReturn("c");
-        when(creationTimestampIndex.sortedStream(anySet(), eq(true), any())).thenReturn(Stream.of("a", "c", "b"));
+        when(creationTimestampIndex.getKey("a")).thenReturn(Instant.ofEpochSecond(2));
+        when(creationTimestampIndex.getKey("b")).thenReturn(Instant.ofEpochSecond(1));
+        when(creationTimestampIndex.getKey("c")).thenReturn(Instant.ofEpochSecond(2));
 
         var options =
                 ListOptions.builder().andQuery(Queries.all("metadata.name")).build();
@@ -160,13 +159,6 @@ class DefaultIndexEngineTest {
         var result = engine.retrieve(Fake.class, options, PageRequestImpl.of(1, 3, sort));
 
         assertEquals(List.of("a", "c", "b"), result.getItems());
-        // The remaining sort orders are passed to the index as the tie breaker for equal keys.
-        var tieBreaker = ArgumentCaptor.forClass(Comparator.class);
-        verify(creationTimestampIndex).sortedStream(eq(Set.of("a", "b", "c")), eq(true), tieBreaker.capture());
-        @SuppressWarnings("unchecked")
-        var comparator = (Comparator<String>) tieBreaker.getValue();
-        assertTrue(comparator.compare("a", "b") < 0);
-        assertTrue(comparator.compare("b", "c") < 0);
     }
 
     @Test
@@ -174,9 +166,8 @@ class DefaultIndexEngineTest {
         when(indices.<String>getIndex("metadata.name")).thenReturn(singleValueIndex);
         when(indices.<Instant>getIndex("metadata.creationTimestamp")).thenReturn(creationTimestampIndex);
         when(singleValueIndex.all()).thenReturn(mutableSet("a", "b", "c", "d", "e", "f"));
-        // Equal sort keys are tie-broken by the index itself, so every page sees the same order.
-        when(creationTimestampIndex.sortedStream(anySet(), eq(false), any()))
-                .thenAnswer(invocation -> Stream.of("a", "b", "c", "d", "e", "f"));
+        // Equal sort keys are tie-broken by the primary key, so every page sees the same order.
+        when(creationTimestampIndex.getKey(anyString())).thenReturn(Instant.EPOCH);
 
         var options =
                 ListOptions.builder().andQuery(Queries.all("metadata.name")).build();
@@ -264,9 +255,7 @@ class DefaultIndexEngineTest {
                 .collect(Collectors.toSet());
         when(indices.<String>getIndex("metadata.name")).thenReturn(singleValueIndex);
         when(singleValueIndex.all()).thenReturn(allResult);
-        when(singleValueIndex.sortedStream(anySet(), eq(false), any()))
-                .thenAnswer(invocation ->
-                        invocation.<Set<String>>getArgument(0).stream().sorted());
+        when(singleValueIndex.getKey(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
 
         var options =
                 ListOptions.builder().andQuery(Queries.all("metadata.name")).build();
@@ -310,6 +299,23 @@ class DefaultIndexEngineTest {
         assertEquals("1000", result.getItems().getLast());
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    void shouldReturnAllSortedResultsWhenPageSizeIsNonPositive(int pageSize) {
+        when(indices.<String>getIndex("metadata.name")).thenReturn(singleValueIndex);
+        when(singleValueIndex.all()).thenReturn(mutableSet("1", "2", "3"));
+        when(singleValueIndex.sortedStream(anySet(), eq(true), any())).thenReturn(Stream.of("3", "2", "1"));
+        var page = mock(PageRequest.class);
+        when(page.getPageNumber()).thenReturn(2);
+        when(page.getPageSize()).thenReturn(pageSize);
+        when(page.getSort()).thenReturn(Sort.by(DESC, "metadata.name"));
+
+        var result = engine.retrieve(Fake.class, null, page);
+
+        assertEquals(3, result.getTotal());
+        assertEquals(List.of("3", "2", "1"), result.getItems());
+    }
+
     @Test
     void shouldRetrieveAllWithConditions() {
         var options =
@@ -329,8 +335,7 @@ class DefaultIndexEngineTest {
                 ListOptions.builder().andQuery(Queries.all("metadata.name")).build();
         when(indices.<String>getIndex("metadata.name")).thenReturn(singleValueIndex);
         when(singleValueIndex.all()).thenReturn(mutableSet("1", "2", "3", "4", "5"));
-        when(singleValueIndex.sortedStream(anySet(), eq(true), any())).thenReturn(Stream.of("5", "4", "3", "2", "1"));
-        when(singleValueIndex.sortedStream(anySet(), eq(false), any())).thenReturn(Stream.of("1", "2", "3", "4", "5"));
+        when(singleValueIndex.getKey(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         var result = engine.retrieveTopN(Fake.class, options, Sort.by(DESC, "metadata.name"), 3);
         assertEquals(
                 List.of("5", "4", "3"),

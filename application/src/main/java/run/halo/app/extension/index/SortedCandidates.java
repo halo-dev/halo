@@ -1,21 +1,23 @@
 package run.halo.app.extension.index;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentNavigableMap;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
 /**
- * Orders candidates by an index key without sorting an entry per candidate with a multi-column comparator.
+ * Orders candidates by an index key.
  *
- * <p>Candidates are grouped by their index key and each group is ordered by the tie breaker. Since the key is equal
- * inside a group, concatenating the groups in key order yields the same order as sorting every candidate by the key and
- * then by the tie breaker.
+ * <p>{@link #order} groups candidates by their index key and orders each group by the tie breaker for full results.
+ * {@link #topK} keeps only the requested number of leading entries in a bounded heap for paginated results.
  */
 final class SortedCandidates {
 
@@ -95,5 +97,143 @@ final class SortedCandidates {
             group.sort(tieBreaker);
             return group.stream();
         });
+    }
+
+    /**
+     * Returns the first {@code maxResults} candidates in ascending or descending order of their index key.
+     *
+     * <p>Only {@code maxResults} candidate entries are kept in memory while scanning the candidates. Candidates without
+     * a key are ordered first when ascending and last when descending.
+     *
+     * @param candidates the candidate primary keys
+     * @param maxResults the number of leading candidates to return
+     * @param keyAccessor the key of a candidate, or {@code null} when it has none
+     * @param descending whether the key is ordered descending
+     * @param tieBreaker the comparator for candidates that share the same key
+     * @return the first {@code maxResults} candidates in order
+     */
+    static List<String> topK(
+            Collection<String> candidates,
+            int maxResults,
+            Function<String, Object> keyAccessor,
+            boolean descending,
+            Comparator<String> tieBreaker) {
+        if (maxResults <= 0 || candidates.isEmpty()) {
+            return List.of();
+        }
+        if (maxResults >= candidates.size()) {
+            return sortAll(candidates, keyAccessor, descending, tieBreaker);
+        }
+        Comparator<Entry> comparator = (left, right) -> compareEntries(left, right, descending, tieBreaker);
+        // Keep a max-heap of the best maxResults entries so the worst retained entry stays at the root.
+        var heap = new PriorityQueue<Entry>(maxResults + 1, comparator.reversed());
+        for (var primaryKey : candidates) {
+            var key = keyAccessor.apply(primaryKey);
+            if (heap.size() < maxResults) {
+                heap.offer(new Entry(primaryKey, key));
+                continue;
+            }
+            var worst = heap.peek();
+            var compared = compareKeys(key, worst.key, descending);
+            if (compared == 0) {
+                compared = tieBreaker.compare(primaryKey, worst.primaryKey);
+            }
+            if (compared < 0) {
+                // Reuse the evicted entry so replacing candidates does not keep allocating on sorted input.
+                heap.poll();
+                worst.primaryKey = primaryKey;
+                worst.key = key;
+                heap.offer(worst);
+            }
+        }
+        var result = new ArrayList<String>(heap.size());
+        while (!heap.isEmpty()) {
+            result.add(heap.poll().primaryKey);
+        }
+        Collections.reverse(result);
+        return result;
+    }
+
+    /**
+     * Returns the first {@code maxResults} candidates in natural order.
+     *
+     * @param candidates the candidate primary keys
+     * @param maxResults the number of leading candidates to return
+     * @return the first {@code maxResults} candidates in natural order
+     */
+    static List<String> topKNatural(Collection<String> candidates, int maxResults) {
+        if (maxResults <= 0 || candidates.isEmpty()) {
+            return List.of();
+        }
+        if (maxResults >= candidates.size()) {
+            var sorted = new ArrayList<>(candidates);
+            sorted.sort(Comparator.naturalOrder());
+            return sorted;
+        }
+        var heap = new PriorityQueue<String>(maxResults + 1, Comparator.reverseOrder());
+        for (var candidate : candidates) {
+            if (heap.size() < maxResults) {
+                heap.offer(candidate);
+            } else if (candidate.compareTo(heap.peek()) < 0) {
+                heap.poll();
+                heap.offer(candidate);
+            }
+        }
+        var result = new ArrayList<String>(heap.size());
+        while (!heap.isEmpty()) {
+            result.add(heap.poll());
+        }
+        Collections.reverse(result);
+        return result;
+    }
+
+    private static List<String> sortAll(
+            Collection<String> candidates,
+            Function<String, Object> keyAccessor,
+            boolean descending,
+            Comparator<String> tieBreaker) {
+        var entries = new ArrayList<Entry>(candidates.size());
+        for (var primaryKey : candidates) {
+            entries.add(new Entry(primaryKey, keyAccessor.apply(primaryKey)));
+        }
+        entries.sort((left, right) -> compareEntries(left, right, descending, tieBreaker));
+        var result = new ArrayList<String>(entries.size());
+        for (var entry : entries) {
+            result.add(entry.primaryKey);
+        }
+        return result;
+    }
+
+    private static int compareEntries(Entry left, Entry right, boolean descending, Comparator<String> tieBreaker) {
+        var compared = compareKeys(left.key, right.key, descending);
+        return compared != 0 ? compared : tieBreaker.compare(left.primaryKey, right.primaryKey);
+    }
+
+    static int compareKeys(Object left, Object right, boolean descending) {
+        return descending ? compareKeys(right, left) : compareKeys(left, right);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static int compareKeys(Object left, Object right) {
+        // null first by default
+        if (left == null) {
+            return right == null ? 0 : -1;
+        }
+        if (right == null) {
+            return 1;
+        }
+        return ((Comparable) left).compareTo(right);
+    }
+
+    private static final class Entry {
+
+        private String primaryKey;
+
+        private Object key;
+
+        private Entry(String primaryKey, Object key) {
+            this.primaryKey = primaryKey;
+            this.key = key;
+        }
     }
 }
