@@ -231,8 +231,15 @@ const triggerAriaLabel = computed(() => {
   const value = selectedValueLabel.value;
 
   return value
-    ? `${props.label} ${value}。${t("filter.open")}`
-    : `${props.label}。${t("filter.open")}`;
+    ? t("filter.trigger_aria", {
+        label: props.label,
+        value,
+        action: t("filter.open"),
+      })
+    : t("filter.trigger_aria_empty", {
+        label: props.label,
+        action: t("filter.open"),
+      });
 });
 
 function show() {
