@@ -157,6 +157,10 @@ const hasActiveFilters = computed(
     !!keyword.value.trim()
 );
 
+const externalFilterCount = computed(
+  () => Number(!!selectedPolicy.value) + Number(!!selectedGroup.value)
+);
+
 function resetAllFilters() {
   selectedPolicy.value = undefined;
   selectedGroup.value = undefined;
@@ -259,7 +263,7 @@ function handleToggleUploadView() {
         <VSpace spacing="sm">
           <VFilterBar
             :clear-label="$t('core.common.buttons.reset')"
-            :has-external-filters="!!selectedPolicy || !!selectedGroup"
+            :external-filter-count="externalFilterCount"
             @clear="handleClearExternalFilters"
           >
             <VFilterDropdown

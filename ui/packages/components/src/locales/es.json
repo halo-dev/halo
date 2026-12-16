@@ -50,6 +50,8 @@
   "filter.back": "Atrás",
   "filter.clear": "Borrar",
   "filter.open": "Abrir filtro",
+  "filter.trigger_aria": "{label}: {value}. {action}",
+  "filter.trigger_aria_empty": "{label}. {action}",
   "filter.active_count": "Filtros, {count} activos",
   "list_toolbar.select_all": "Seleccionar todo",
   "list_toolbar.refresh": "Actualizar",

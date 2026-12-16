@@ -172,7 +172,7 @@ describe("FilterBarItem", () => {
     ).toBe("1");
   });
 
-  it("does not add a custom filter without a panel to the unified panel", async () => {
+  it("does not render a unified trigger for a custom filter without a panel", async () => {
     const active = ref(true);
     const clear = vi.fn();
     const CustomFilter = defineComponent({
@@ -205,13 +205,10 @@ describe("FilterBarItem", () => {
       },
     });
 
-    const dialog = await openFilterPanel(wrapper);
+    await nextTick();
 
-    expect(dialog.text()).not.toContain("External");
-    expect(dialog.text()).toContain("No results");
+    expect(wrapper.find("[data-filter-bar-trigger]").exists()).toBe(false);
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
     expect(wrapper.find("[data-filter-bar-clear]").exists()).toBe(true);
-    expect(
-      wrapper.find("[data-filter-bar-trigger] .badge-indicator").exists()
-    ).toBe(false);
   });
 });

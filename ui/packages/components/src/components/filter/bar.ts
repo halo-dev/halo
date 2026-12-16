@@ -8,6 +8,7 @@ import type {
 export interface FilterBarEntry {
   getLabel: () => string;
   isActive: () => boolean;
+  isDisabled?: () => boolean;
   getSummary?: () => string | undefined;
   clear: () => void;
   getOptions?: () => FilterDropdownItem[];

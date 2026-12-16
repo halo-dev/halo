@@ -7,6 +7,7 @@ import {
   provide,
   ref,
   shallowReactive,
+  watch,
 } from "vue";
 import {
   IconArrowLeft,
@@ -66,9 +67,15 @@ const props = withDefaults(
     /**
      * Whether filters outside the bar are active. Useful when a page has
      * filters that are not `VFilterDropdown` instances but should share the
-     * same clear button.
+     * same clear button and unified filter count. When `externalFilterCount`
+     * is not provided, an active external filter counts as one.
      */
     hasExternalFilters?: boolean;
+    /**
+     * Number of active filters outside the bar. Included in the unified
+     * filter count alongside active filters registered in the bar.
+     */
+    externalFilterCount?: number;
   }>(),
   {
     label: undefined,
@@ -78,6 +85,7 @@ const props = withDefaults(
     spacing: "sm",
     clearLabel: undefined,
     hasExternalFilters: false,
+    externalFilterCount: undefined,
   }
 );
 
@@ -102,9 +110,13 @@ const entryList = computed(() =>
   Array.from(entries.entries()).map(([id, entry]) => ({ id, entry }))
 );
 
+const resolvedExternalFilterCount = computed(() =>
+  Math.max(0, props.externalFilterCount ?? (props.hasExternalFilters ? 1 : 0))
+);
 const hasFilters = computed(
   () =>
     props.hasExternalFilters ||
+    resolvedExternalFilterCount.value > 0 ||
     entryList.value.some(({ entry }) => entry.isActive())
 );
 const panelEntryList = computed(() =>
@@ -112,8 +124,11 @@ const panelEntryList = computed(() =>
     Boolean(entry.getOptions || entry.renderPanel)
   )
 );
+const hasPanelEntries = computed(() => panelEntryList.value.length > 0);
 const activeCount = computed(
-  () => panelEntryList.value.filter(({ entry }) => entry.isActive()).length
+  () =>
+    resolvedExternalFilterCount.value +
+    panelEntryList.value.filter(({ entry }) => entry.isActive()).length
 );
 
 const isOpen = ref(false);
@@ -121,7 +136,23 @@ const activeEntryId = ref<symbol>();
 const activeEntry = computed(() =>
   activeEntryId.value ? entries.get(activeEntryId.value) : undefined
 );
+const activeEntryDisabled = computed(
+  () => activeEntry.value?.isDisabled?.() ?? false
+);
 const entryRowRefs = new Map<symbol, HTMLElement>();
+
+watch(hasPanelEntries, (hasEntries) => {
+  if (!hasEntries) {
+    isOpen.value = false;
+    activeEntryId.value = undefined;
+  }
+});
+
+watch(activeEntryDisabled, (disabled) => {
+  if (disabled) {
+    activeEntryId.value = undefined;
+  }
+});
 
 const panelTriggerClasses = computed(() =>
   getFilterTriggerClasses({
@@ -200,7 +231,7 @@ function clearAll() {
 function onPanelSelect(option: FilterDropdownOption | undefined) {
   const entry = activeEntry.value;
 
-  if (!entry?.select) {
+  if (!entry?.select || entry.isDisabled?.()) {
     return;
   }
 
@@ -310,7 +341,7 @@ defineExpose({
     </div>
 
     <VPopover
-      v-if="collapsible"
+      v-if="collapsible && hasPanelEntries"
       :open="isOpen"
       placement="bottom-end"
       :offset="4"
@@ -362,7 +393,8 @@ defineExpose({
                 :key="id"
                 :ref="(element) => setEntryRowRef(id, element)"
                 type="button"
-                class="hover:bg-surface-hover flex w-full items-center justify-between gap-3 rounded-sm px-2.5 py-2.5 text-left transition-colors"
+                :disabled="entry.isDisabled?.()"
+                class="hover:bg-surface-hover disabled:opacity-disabled flex w-full items-center justify-between gap-3 rounded-sm px-2.5 py-2.5 text-left transition-colors disabled:cursor-not-allowed"
                 @click="activeEntryId = id"
               >
                 <span
@@ -394,12 +426,6 @@ defineExpose({
                   <IconArrowRight class="h-4 w-4 shrink-0" />
                 </span>
               </button>
-              <div
-                v-if="!panelEntryList.length"
-                class="text-foreground-muted px-3 py-8 text-center text-sm"
-              >
-                {{ t("filter.empty") }}
-              </div>
             </div>
             <div class="border-border border-t p-2">
               <button

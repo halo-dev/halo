@@ -121,6 +121,7 @@ onMounted(() => {
   bar?.register(barEntryId, {
     getLabel: () => props.label,
     isActive: () => isActive.value,
+    isDisabled: () => props.disabled,
     getSummary: () => displayRange.value,
     clear,
     getPanelWidth: () => props.panelWidth ?? "42rem",

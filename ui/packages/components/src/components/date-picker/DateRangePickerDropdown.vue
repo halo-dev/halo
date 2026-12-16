@@ -157,7 +157,7 @@ function onDraftClear() {
 }
 
 const footerButtonClasses =
-  "rounded-base py-1 text-sm text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-base py-1 text-sm text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled";
 </script>
 
 <template>
@@ -222,6 +222,7 @@ const footerButtonClasses =
         <button
           type="button"
           :class="footerButtonClasses"
+          :disabled="disabled"
           @click="onDraftClear"
         >
           {{ clearLabelText }}
@@ -229,7 +230,7 @@ const footerButtonClasses =
         <button
           type="button"
           class="bg-primary hover:bg-primary-hover focus-visible:ring-ring text-primary-foreground rounded-base disabled:opacity-disabled px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed"
-          :disabled="hasPartialDraft"
+          :disabled="disabled || hasPartialDraft"
           @click="onConfirm"
         >
           {{ confirmLabelText }}

@@ -87,6 +87,29 @@ describe("DatePickerDropdown", () => {
     ]);
     expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
   });
+
+  it("disables datetime footer actions when disabled", async () => {
+    const wrapper = mount(VDatePickerDropdown, {
+      props: {
+        mode: "datetime",
+        modelValue: "2026-11-10T09:30",
+        disabled: true,
+      },
+      global,
+    });
+
+    await openDropdown(wrapper);
+
+    const clear = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Clear");
+    const confirm = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Confirm");
+
+    expect(clear?.attributes("disabled")).toBeDefined();
+    expect(confirm?.attributes("disabled")).toBeDefined();
+  });
 });
 
 describe("DateRangePickerDropdown", () => {
@@ -151,6 +174,31 @@ describe("DateRangePickerDropdown", () => {
     expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([
       { start: "2026-11-10T08:00", end: "2026-11-15T18:00" },
     ]);
+  });
+
+  it("disables datetime range footer actions when disabled", async () => {
+    const wrapper = mount(VDateRangePickerDropdown, {
+      props: {
+        mode: "datetime-range",
+        disabled: true,
+        defaultPickerValue: "2026-11-01",
+        defaultStartTime: "08:00",
+        defaultEndTime: "18:00",
+      },
+      global,
+    });
+
+    await openDropdown(wrapper);
+
+    const clear = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Clear");
+    const confirm = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Confirm");
+
+    expect(clear?.attributes("disabled")).toBeDefined();
+    expect(confirm?.attributes("disabled")).toBeDefined();
   });
 });
 
