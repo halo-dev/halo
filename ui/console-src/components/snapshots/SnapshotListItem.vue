@@ -136,7 +136,7 @@ const snapshotLabel = computed(() => {
         <VStatusDot
           v-if="snapshot.metadata.deletionTimestamp"
           :label="$t('core.common.status.deleting')"
-          state="warning"
+          color="warning"
           animate
         />
       </div>

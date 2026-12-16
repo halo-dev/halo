@@ -15,6 +15,7 @@ export const datetimepicker = createInput(DatetimepickerInput, {
     "calendarLocale",
     "defaultTime",
     "hourCycle",
+    "readonly",
   ],
   features: [initialValue],
 });
@@ -24,6 +25,7 @@ declare module "@formkit/inputs" {
     datetimepicker: {
       type: "datetimepicker";
       value?: string;
+      readonly?: boolean;
     };
   }
 }

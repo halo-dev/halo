@@ -36,7 +36,7 @@ const { data, isLoading, isFetching, refetch } = useQuery<ListedPost[]>({
       :title="$t('core.dashboard.widgets.presets.recent_published.empty.title')"
     >
       <template #actions>
-        <VButton :loading="isFetching" @click="refetch">
+        <VButton :loading="isFetching" @click="refetch()">
           {{ $t("core.common.buttons.refresh") }}
         </VButton>
       </template>

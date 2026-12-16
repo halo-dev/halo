@@ -9,6 +9,7 @@ import reactor.core.publisher.Mono;
 import run.halo.app.core.user.service.UserService;
 import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.infra.SystemSetting;
+import run.halo.app.infra.SystemSetting.IncompleteUserPolicy;
 
 @Component
 @Order(0)
@@ -26,10 +27,15 @@ class EmailProfileCompletionRequirement implements ProfileCompletionRequirement 
     public Mono<ProfileCompletionStep> evaluate(String username) {
         return systemConfigFetcher
                 .fetch(SystemSetting.User.GROUP, SystemSetting.User.class)
-                .filter(SystemSetting.User::isMustVerifyEmailOnRegistration)
+                .filter(EmailProfileCompletionRequirement::isVerificationEnforced)
                 .flatMap(setting -> userService.getUser(username))
                 .filter(user -> StringUtils.isBlank(user.getSpec().getEmail())
                         || !user.getSpec().isEmailVerified())
                 .map(user -> STEP);
+    }
+
+    private static boolean isVerificationEnforced(SystemSetting.User setting) {
+        var policy = setting.getIncompleteUserPolicy();
+        return setting.isMustVerifyEmailOnRegistration() || (policy != null && policy != IncompleteUserPolicy.off);
     }
 }

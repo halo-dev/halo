@@ -44,7 +44,7 @@ const meta: Meta<typeof VEntity> = {
           id: "migration",
           title: "插件迁移注意事项",
           description: "plugin / migration",
-          status: "default",
+          status: "neutral",
           statusText: "已归档",
           tag: "文档",
           selected: false,
@@ -78,7 +78,7 @@ const meta: Meta<typeof VEntity> = {
               </VEntityField>
             </template>
             <template #end>
-              <VStatusDot :state="post.status" :text="post.statusText" />
+              <VStatusDot :color="post.status" :text="post.statusText" />
               <span class="hidden text-xs text-foreground-subtle md:inline!">刚刚更新</span>
             </template>
             <template #dropdownItems>

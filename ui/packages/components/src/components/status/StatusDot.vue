@@ -1,16 +1,28 @@
 <script lang="ts" setup>
 import type { CSSProperties } from "vue";
 import { computed } from "vue";
+import { warnDeprecatedProp } from "../../utils/deprecated";
+import type { SemanticColor } from "../color";
 import { vTooltip } from "../tooltip";
-import type { StatusDotState } from "./types";
+import type { StatusDotColor, StatusDotSize, StatusDotState } from "./types";
 
 const props = withDefaults(
   defineProps<{
+    /**
+     * Semantic color of the dot. Takes precedence over `state`.
+     */
+    color?: StatusDotColor;
+    /**
+     * @deprecated Use `color` instead. Kept for compatibility until 2.31.
+     */
     state?: StatusDotState;
+    /**
+     * Custom CSS color for the dot. Overrides `color` and `state`.
+     */
+    customColor?: string;
     animate?: boolean;
     text?: string;
-    size?: "sm" | "md";
-    color?: string;
+    size?: StatusDotSize;
     /**
      * Text used as the accessible name, and as the tooltip content.
      *
@@ -21,31 +33,66 @@ const props = withDefaults(
     title?: string;
   }>(),
   {
-    state: "success",
+    color: undefined,
+    state: undefined,
+    customColor: undefined,
     animate: false,
     text: undefined,
     size: "md",
-    color: undefined,
     label: undefined,
     title: undefined,
   }
 );
 
+if (props.state !== undefined) {
+  warnDeprecatedProp("VStatusDot", 'the "state" prop', 'Use "color" instead.');
+}
+if (props.color === "error" || props.state === "error") {
+  warnDeprecatedProp(
+    "VStatusDot",
+    'color="error"',
+    'Use color="danger" instead.'
+  );
+}
+if (props.color === "default" || props.state === "default") {
+  warnDeprecatedProp(
+    "VStatusDot",
+    'color="default"',
+    'Use color="neutral" instead.'
+  );
+}
+
+const resolvedColor = computed<SemanticColor>(() => {
+  const color = props.color ?? props.state ?? "success";
+
+  if (color === "default") {
+    return "neutral";
+  }
+
+  if (color === "error") {
+    return "danger";
+  }
+
+  return color;
+});
+
 const classes = computed(() => {
   return [
-    `status-dot-${props.state}`,
+    props.customColor
+      ? "status-dot-custom"
+      : `status-dot-${resolvedColor.value}`,
     `status-dot-${props.size}`,
-    { "status-dot-animate": props.animate || props.state === "processing" },
+    { "status-dot-animate": props.animate },
   ];
 });
 
 const style = computed((): CSSProperties | undefined => {
-  if (!props.color) {
+  if (!props.customColor) {
     return undefined;
   }
 
   return {
-    "--status-dot-color": props.color,
+    "--status-dot-color": props.customColor,
   } as CSSProperties;
 });
 </script>
@@ -70,7 +117,7 @@ const style = computed((): CSSProperties | undefined => {
 @reference "../../styles/tailwind.css";
 
 .status-dot-wrapper {
-  --status-dot-color: var(--ui-color-foreground-secondary);
+  --status-dot-color: var(--ui-color-foreground-subtle);
 
   @apply inline-flex items-center gap-2;
 
@@ -110,8 +157,12 @@ const style = computed((): CSSProperties | undefined => {
     animation: status-dot-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
   }
 
-  &.status-dot-default {
-    --status-dot-color: var(--ui-color-foreground-secondary);
+  &.status-dot-neutral {
+    --status-dot-color: var(--ui-color-foreground-subtle);
+  }
+
+  &.status-dot-primary {
+    --status-dot-color: var(--ui-color-primary);
   }
 
   &.status-dot-success {
@@ -119,27 +170,15 @@ const style = computed((): CSSProperties | undefined => {
   }
 
   &.status-dot-warning {
-    --status-dot-color: oklch(
-      from var(--ui-color-warning)
-        clamp(
-          var(--ui-strong-lightness-min, 0),
-          l,
-          var(--ui-strong-lightness-max, 0.58)
-        )
-        c h
-    );
-  }
-
-  &.status-dot-error {
-    --status-dot-color: var(--ui-color-danger);
+    --status-dot-color: var(--ui-color-warning);
   }
 
   &.status-dot-info {
     --status-dot-color: var(--ui-color-info);
   }
 
-  &.status-dot-processing {
-    --status-dot-color: var(--ui-color-info);
+  &.status-dot-danger {
+    --status-dot-color: var(--ui-color-danger);
   }
 }
 

@@ -84,7 +84,7 @@ const content = computed(() => {
         <VStatusDot
           v-if="notification.metadata.deletionTimestamp"
           :label="$t('core.common.status.deleting')"
-          state="warning"
+          color="warning"
           animate
         />
       </button>

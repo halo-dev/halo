@@ -15,6 +15,7 @@ const props = withDefaults(
     mode?: DateRangePickerDropdownMode;
     presets?: DatePickerPreset<DateRangeValue>[];
     disabled?: boolean;
+    readonly?: boolean;
     confirmLabel?: string;
     clearLabel?: string;
     hourCycle?: 12 | 24;
@@ -27,6 +28,7 @@ const props = withDefaults(
     mode: "date-range",
     presets: undefined,
     disabled: false,
+    readonly: false,
     confirmLabel: undefined,
     clearLabel: undefined,
     hourCycle: 24,
@@ -58,6 +60,7 @@ function cloneValue(value?: DateRangeValue): DateRangeValue | undefined {
 }
 
 const draft = ref<DateRangeValue | undefined>(cloneValue(props.modelValue));
+const isLocked = computed(() => props.disabled || props.readonly);
 
 watch(
   () => props.modelValue,
@@ -73,6 +76,10 @@ const hasPartialDraft = computed(() => {
 });
 
 function onPanelUpdate(value?: DateRangeValue) {
+  if (isLocked.value) {
+    return;
+  }
+
   draft.value = value;
 
   if (props.mode === "date-range" && value?.start && value?.end) {
@@ -81,15 +88,23 @@ function onPanelUpdate(value?: DateRangeValue) {
 }
 
 function onDraftClear() {
+  if (isLocked.value) {
+    return;
+  }
+
   draft.value = undefined;
 }
 
 function onConfirm() {
+  if (isLocked.value || hasPartialDraft.value) {
+    return;
+  }
+
   emit("update:modelValue", draft.value);
 }
 
 const footerButtonClasses =
-  "rounded-base py-1 text-sm text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-base py-1 text-sm text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled";
 </script>
 
 <template>
@@ -100,6 +115,7 @@ const footerButtonClasses =
       :locale="locale"
       :presets="presets"
       :disabled="disabled"
+      :readonly="readonly"
       @update:model-value="onPanelUpdate"
     />
     <DateTimeRangePickerPanel
@@ -113,19 +129,25 @@ const footerButtonClasses =
       :start-time-label="startTimeLabelText"
       :end-time-label="endTimeLabelText"
       :disabled="disabled"
+      :readonly="readonly"
       @update:model-value="onPanelUpdate"
     />
     <div
       v-if="mode === 'datetime-range'"
       class="border-border flex items-center justify-between gap-2 border-t px-3 py-2"
     >
-      <button type="button" :class="footerButtonClasses" @click="onDraftClear">
+      <button
+        type="button"
+        :class="footerButtonClasses"
+        :disabled="isLocked"
+        @click="onDraftClear"
+      >
         {{ clearLabelText }}
       </button>
       <button
         type="button"
         class="bg-primary hover:bg-primary-hover focus-visible:ring-ring text-primary-foreground rounded-base disabled:opacity-disabled px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed"
-        :disabled="hasPartialDraft"
+        :disabled="isLocked || hasPartialDraft"
         @click="onConfirm"
       >
         {{ confirmLabelText }}

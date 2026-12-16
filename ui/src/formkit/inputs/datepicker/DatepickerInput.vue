@@ -15,6 +15,7 @@ const props = defineProps({
 const {
   value,
   disabled,
+  readonly,
   placeholder,
   calendarLocale,
   weekStartsOn,
@@ -41,6 +42,7 @@ const {
       :min-value="minValue"
       :max-value="maxValue"
       :disabled="disabled"
+      :readonly="readonly"
       :calendar-label="$t('core.formkit.datepicker.calendar_label')"
       :panel-label="$t('core.formkit.datepicker.calendar_label')"
       @update:model-value="onInput"
@@ -56,6 +58,7 @@ const {
           :clearable="clearable"
           :clear-label="$t('core.common.buttons.clear')"
           :disabled="disabled"
+          :readonly="readonly"
           :open="open"
           :trigger-attrs="triggerAttrs"
           :input-class="context.classes.input"

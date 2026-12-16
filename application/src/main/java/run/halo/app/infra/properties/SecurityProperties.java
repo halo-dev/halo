@@ -47,7 +47,7 @@ public class SecurityProperties {
     public static class SudoOptions {
 
         /** Whether sudo confirmation for sensitive operations is disabled. */
-        private boolean disabled = true;
+        private boolean disabled = false;
     }
 
     @Data

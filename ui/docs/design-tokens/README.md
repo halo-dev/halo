@@ -341,6 +341,7 @@ Starting with 2.28, `color` is the unified way to express semantic colors, while
 | `VButton` | `color`, `variant` | `type`, `circle`, `ghost` | `color` accepts `primary`, `neutral`, `success`, `warning`, `info`, `danger`; `variant` accepts `solid`, `outline`, `soft`, `ghost` |
 | `VTag` | `color`, `customColor`, `variant` | `theme`, `color` receiving a CSS color | `color` accepts the same six semantic colors as Button; `variant` accepts `solid`, `outline`, `soft` |
 | `VAlert` | `color`, `variant` | `type` | `color` accepts the same six semantic colors as Button; `variant` accepts `soft` (default) and `outline`; legacy `default` maps to `neutral`, legacy `error` maps to `danger` |
+| `VStatusDot` | `color`, `customColor` | `state` | `color` accepts the same six semantic colors as Button (defaults to `success`); legacy `default` maps to `neutral`, legacy `error` maps to `danger`; use `color="info"` with `animate` for in-progress states |
 
 New code should not use compatibility props. Existing code does not need to change immediately and remains functional until 2.31. In development mode, using legacy props or the old `default` / `secondary` / `error` color values logs one warning per component and usage in the console; production builds stay silent.
 
@@ -354,6 +355,8 @@ When `variant` is omitted on `VButton` and `VTag`, it is determined by the color
 | `VTag theme="default"` or `theme="secondary"` | `color="neutral"` / `color="neutral" variant="solid"` |
 | `VAlert type="default"` | `color="neutral"` |
 | `VAlert type="error"` | `color="danger"` |
+| `VStatusDot state="default"` | `color="neutral"` |
+| `VStatusDot state="error"` | `color="danger"` |
 
 ## Playground
 

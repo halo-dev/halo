@@ -1,13 +1,15 @@
 /* eslint-disable vue/require-default-prop -- Test stub props mirror the dropdown without defaults. */
+/* eslint-disable vue/one-component-per-file -- Test-local stub and FormKit host keep the integration isolated. */
 import { createNode } from "@formkit/core";
 import { initialValue } from "@formkit/inputs";
-import { bindings } from "@formkit/vue";
-import { mount } from "@vue/test-utils";
+import { bindings, defaultConfig, plugin as formKitPlugin } from "@formkit/vue";
+import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { defineComponent, h, reactive } from "vue";
+import { defineComponent, h, nextTick, reactive } from "vue";
 import { createI18n } from "vue-i18n";
 import { datepicker } from "../datepicker";
 import DatepickerInput from "../datepicker/DatepickerInput.vue";
+import DatePickerTrigger from "../datepicker/DatePickerTrigger.vue";
 
 const DropdownStub = defineComponent({
   name: "VDatePickerDropdown",
@@ -20,6 +22,7 @@ const DropdownStub = defineComponent({
     minValue: String,
     maxValue: String,
     disabled: Boolean,
+    readonly: Boolean,
     calendarLabel: String,
     panelLabel: String,
   },
@@ -97,6 +100,7 @@ describe("datepicker", () => {
         "maxDate",
         "weekStartsOn",
         "calendarLocale",
+        "readonly",
       ])
     );
     expect(datepicker.features).toContain(initialValue);
@@ -178,6 +182,82 @@ describe("datepicker", () => {
     await wrapper.get('button[aria-label="Clear"]').trigger("click");
 
     expect(context.node.input).toHaveBeenCalledWith(undefined);
+  });
+
+  it.each(["disabled", "readonly"] as const)(
+    "blocks writes and clearing when %s",
+    async (lock) => {
+      const { wrapper, context } = mountInput(
+        lock === "disabled" ? { disabled: true } : { readonly: true }
+      );
+      const dropdown = wrapper.findComponent(DropdownStub);
+      const trigger = wrapper.findComponent(DatePickerTrigger);
+      const triggerButton = wrapper.get('button[aria-haspopup="dialog"]');
+
+      expect(dropdown.props("disabled")).toBe(lock === "disabled");
+      expect(dropdown.props("readonly")).toBe(lock === "readonly");
+      expect(trigger.props("disabled")).toBe(lock === "disabled");
+      expect(trigger.props("readonly")).toBe(lock === "readonly");
+      expect(wrapper.find('button[aria-label="Clear"]').exists()).toBe(false);
+
+      if (lock === "disabled") {
+        expect(triggerButton.attributes("disabled")).toBeDefined();
+      } else {
+        expect(triggerButton.attributes("disabled")).toBeUndefined();
+        expect(triggerButton.classes()).toContain("bg-surface-muted/50");
+        expect(triggerButton.classes()).toContain("cursor-default");
+      }
+
+      await wrapper.get(".stub-trigger").trigger("click");
+      trigger.vm.$emit("clear");
+      await nextTick();
+
+      expect(context.node.input).not.toHaveBeenCalled();
+    }
+  );
+
+  it("forwards readonly through the FormKit input definition", async () => {
+    const wrapper = mount(
+      defineComponent({
+        template: `
+          <FormKit type="form" :actions="false">
+            <FormKit
+              type="datepicker"
+              name="publishedAt"
+              value="2026-11-19"
+              readonly
+              :clearable="true"
+            />
+          </FormKit>
+        `,
+      }),
+      {
+        global: {
+          plugins: [
+            [formKitPlugin, defaultConfig({ inputs: { datepicker } })],
+            createI18n({
+              legacy: false,
+              locale: "en",
+              messages: { en: messages },
+            }),
+          ],
+          stubs: { DatePickerDropdown: DropdownStub },
+        },
+      }
+    );
+
+    await flushPromises();
+
+    const dropdown = wrapper.findComponent(DropdownStub);
+
+    expect(dropdown.props("readonly")).toBe(true);
+    expect(wrapper.find('button[aria-label="Clear"]').exists()).toBe(false);
+
+    await wrapper.get(".stub-trigger").trigger("click");
+    await flushPromises();
+
+    expect(dropdown.props("modelValue")).toBe("2026-11-19");
+    wrapper.unmount();
   });
 
   it("hides the clear button when clearable is false", () => {

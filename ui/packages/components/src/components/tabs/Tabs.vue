@@ -1,15 +1,22 @@
 <script lang="ts" setup>
-import type { Component, ComputedRef, VNode } from "vue";
 import {
-  Fragment,
   computed,
+  onBeforeUnmount,
   onMounted,
+  onUpdated,
   provide,
+  shallowReactive,
+  shallowRef,
+  useTemplateRef,
   useId,
-  useSlots,
   watch,
 } from "vue";
 import { warnDeprecatedProp } from "../../utils/deprecated";
+import {
+  tabsContextKey,
+  type TabsContext,
+  type TabsRegistration,
+} from "./context";
 import { VTabbar } from "./index";
 import type {
   TabbarItem,
@@ -72,48 +79,92 @@ const resolvedVariant = computed<TabsVariant>(() => {
   return props.variant ?? props.type ?? "default";
 });
 
-const slots = useSlots();
+const tabsId = useId();
+const itemsWrapperRef = useTemplateRef<HTMLElement>("itemsWrapperRef");
+const registrations = shallowReactive(new Map<symbol, TabsRegistration>());
+const orderedTokens = shallowRef<symbol[]>([]);
+let orderObserver: MutationObserver | null = null;
 
-function flattenVNodes(nodes: unknown[]): VNode[] {
-  const result: VNode[] = [];
+const DOCUMENT_POSITION_DISCONNECTED = 1;
+const DOCUMENT_POSITION_PRECEDING = 2;
+const DOCUMENT_POSITION_FOLLOWING = 4;
 
-  for (const node of nodes) {
-    if (!node || typeof node !== "object") {
-      continue;
-    }
+function compareDomOrder(
+  first: TabsRegistration,
+  second: TabsRegistration
+): number {
+  const firstAnchor = first.getAnchor();
+  const secondAnchor = second.getAnchor();
 
-    const vnode = node as VNode;
-
-    if (vnode.type === Fragment) {
-      if (Array.isArray(vnode.children)) {
-        result.push(...flattenVNodes(vnode.children));
-      }
-      continue;
-    }
-
-    result.push(vnode);
+  if (!firstAnchor || !secondAnchor || firstAnchor === secondAnchor) {
+    return 0;
   }
 
-  return result;
+  const position = firstAnchor.compareDocumentPosition(secondAnchor);
+
+  if (position & DOCUMENT_POSITION_DISCONNECTED) {
+    return 0;
+  }
+
+  if (position & DOCUMENT_POSITION_FOLLOWING) {
+    return -1;
+  }
+
+  if (position & DOCUMENT_POSITION_PRECEDING) {
+    return 1;
+  }
+
+  return 0;
+}
+
+function syncOrder() {
+  const nextTokens = Array.from(registrations.values())
+    .sort(compareDomOrder)
+    .map((registration) => registration.token);
+
+  if (
+    nextTokens.length !== orderedTokens.value.length ||
+    nextTokens.some((token, index) => token !== orderedTokens.value[index])
+  ) {
+    orderedTokens.value = nextTokens;
+  }
+}
+
+function register(registration: TabsRegistration) {
+  registrations.set(registration.token, registration);
+  syncOrder();
+}
+
+function unregister(token: symbol) {
+  if (!registrations.delete(token)) {
+    return;
+  }
+
+  const nextTokens = orderedTokens.value.filter((item) => item !== token);
+  if (nextTokens.length !== orderedTokens.value.length) {
+    orderedTokens.value = nextTokens;
+  }
 }
 
 const tabItems = computed<TabbarItem[]>(() => {
-  return flattenVNodes(slots.default?.() ?? [])
-    .map((node) => node.props ?? {})
-    .map((slotProps) => ({
-      id: slotProps[props.idKey] as string | number | undefined,
-      label: slotProps[props.labelKey] as string | undefined,
-      icon: slotProps.icon as Component | undefined,
-      // A bare `disabled` attribute reaches the raw vnode props as "".
-      disabled: slotProps.disabled === true || slotProps.disabled === "",
-      badge: slotProps.badge as string | number | undefined,
-      ariaLabel: slotProps.ariaLabel as string | undefined,
-    }))
-    .filter(
-      (item) =>
-        item.id !== undefined &&
-        (item.label !== undefined || item.ariaLabel !== undefined)
-    );
+  const items: TabbarItem[] = [];
+
+  for (const token of orderedTokens.value) {
+    const registration = registrations.get(token);
+    const item = registration?.item.value;
+
+    if (
+      !item ||
+      item.id === undefined ||
+      (item.label === undefined && item.ariaLabel === undefined)
+    ) {
+      continue;
+    }
+
+    items.push(item);
+  }
+
+  return items;
 });
 
 const resolvedActiveId = computed<string | number | undefined>(() => {
@@ -130,21 +181,48 @@ const resolvedActiveId = computed<string | number | undefined>(() => {
   return items.find((item) => !item.disabled)?.id;
 });
 
-provide<ComputedRef<string | number | undefined>>("activeId", resolvedActiveId);
+provide<string>("tabsId", tabsId);
+provide<TabsContext>(tabsContextKey, {
+  activeId: resolvedActiveId,
+  tabsId,
+  idKey: computed(() => props.idKey),
+  labelKey: computed(() => props.labelKey),
+  register,
+  unregister,
+});
 
-provide<string>("tabsId", useId());
+watch(
+  resolvedActiveId,
+  (id) => {
+    if (id !== undefined && id !== props.activeId) {
+      emit("update:activeId", id);
+    }
+  },
+  { flush: "post" }
+);
 
-function syncActiveId() {
-  const id = resolvedActiveId.value;
+onMounted(() => {
+  syncOrder();
 
-  if (id !== undefined && id !== props.activeId) {
-    emit("update:activeId", id);
+  if (itemsWrapperRef.value && typeof MutationObserver !== "undefined") {
+    orderObserver = new MutationObserver(() => {
+      if (registrations.size > 1) {
+        syncOrder();
+      }
+    });
+    orderObserver.observe(itemsWrapperRef.value, {
+      childList: true,
+      subtree: true,
+    });
   }
-}
+});
 
-onMounted(syncActiveId);
+onBeforeUnmount(() => {
+  orderObserver?.disconnect();
+  orderObserver = null;
+});
 
-watch(resolvedActiveId, syncActiveId, { flush: "post" });
+onUpdated(syncOrder);
 
 const classes = computed(() => {
   return [`tabs-direction-${props.direction}`];
@@ -171,7 +249,7 @@ const handleChange = (id: string | number) => {
         @change="handleChange"
       />
     </div>
-    <div class="tabs-items-wrapper">
+    <div ref="itemsWrapperRef" class="tabs-items-wrapper">
       <slot />
     </div>
   </div>

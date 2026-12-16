@@ -198,7 +198,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Attachment>(
         <template #description>
           <VStatusDot
             :label="$t('core.common.status.deleting')"
-            state="warning"
+            color="warning"
             animate
           />
         </template>

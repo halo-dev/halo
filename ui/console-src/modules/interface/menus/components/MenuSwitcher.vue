@@ -129,7 +129,7 @@ function shouldShowPrimaryTag(menu?: Menu) {
             v-if="menu.metadata.deletionTimestamp"
             class="shrink-0"
             :label="$t('core.common.status.deleting')"
-            state="warning"
+            color="warning"
             animate
           />
           <span v-else class="text-foreground-muted text-xs whitespace-nowrap">

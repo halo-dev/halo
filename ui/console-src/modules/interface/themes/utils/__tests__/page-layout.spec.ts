@@ -4,7 +4,7 @@ import {
   getPageLayout,
   getPageLayoutDescriptionKey,
   getPageLayoutDiagnostic,
-  getPageLayoutDotState,
+  getPageLayoutDotColor,
   getPageLayoutLabelKey,
 } from "../page-layout";
 
@@ -20,10 +20,10 @@ describe("page layout helpers", () => {
   });
 
   it("maps layout states to status dot states", () => {
-    expect(getPageLayoutDotState("SUPPORTED")).toBe("success");
-    expect(getPageLayoutDotState("MISSING")).toBe("warning");
-    expect(getPageLayoutDotState("INVALID")).toBe("error");
-    expect(getPageLayoutDotState(undefined)).toBe("default");
+    expect(getPageLayoutDotColor("SUPPORTED")).toBe("success");
+    expect(getPageLayoutDotColor("MISSING")).toBe("warning");
+    expect(getPageLayoutDotColor("INVALID")).toBe("danger");
+    expect(getPageLayoutDotColor(undefined)).toBe("neutral");
   });
 
   it("reads layout status and diagnostic from theme", () => {

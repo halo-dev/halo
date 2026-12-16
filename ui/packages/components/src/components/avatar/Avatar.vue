@@ -7,16 +7,18 @@ import { AvatarGroupContextInjectionKey, type AvatarProps } from "./types";
 type AvatarLoadingStatus = "idle" | "loading" | "loaded" | "error";
 
 const props = withDefaults(defineProps<AvatarProps>(), {
-  size: "md",
-  circle: false,
+  size: undefined,
+  circle: undefined,
+  width: undefined,
+  height: undefined,
 });
 
 const groupProps = inject(AvatarGroupContextInjectionKey, undefined);
 
-const size = computed(() => groupProps?.size || props.size);
-const circle = computed(() => groupProps?.circle || props.circle);
-const width = computed(() => groupProps?.width || props.width);
-const height = computed(() => groupProps?.height || props.height);
+const size = computed(() => props.size ?? groupProps?.size ?? "md");
+const circle = computed(() => props.circle ?? groupProps?.circle ?? false);
+const width = computed(() => props.width ?? groupProps?.width);
+const height = computed(() => props.height ?? groupProps?.height);
 
 // Reka keeps the last loading status after AvatarImage unmounts. Keying the root
 // by src presence resets it so clearing src brings the fallback back.

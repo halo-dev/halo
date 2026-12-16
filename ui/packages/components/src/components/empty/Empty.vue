@@ -1,8 +1,9 @@
 <script lang="ts" setup>
+import { computed } from "vue";
 import Empty from "./Empty.svg";
-import type { EmptySize } from "./types";
+import type { EmptyLive, EmptyRole, EmptySize } from "./types";
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     title?: string;
     message?: string;
@@ -18,6 +19,16 @@ withDefaults(
      * text-only empty states such as select dropdowns.
      */
     showImage?: boolean;
+    /**
+     * ARIA role of the empty state. Defaults to `status` for backwards
+     * compatibility. Set to `none` to turn off status announcements.
+     */
+    role?: EmptyRole | (string & {});
+    /**
+     * ARIA live politeness. Defaults to `polite` for `status`, `assertive` for
+     * `alert`, and `off` for `none`. Set to `off` to disable announcements.
+     */
+    live?: EmptyLive;
   }>(),
   {
     title: undefined,
@@ -26,11 +37,34 @@ withDefaults(
     imageAlt: "",
     size: "md",
     showImage: true,
+    role: "status",
+    live: undefined,
   }
 );
+
+const resolvedLive = computed<EmptyLive>(() => {
+  if (props.live !== undefined) {
+    return props.live;
+  }
+
+  if (props.role === "alert") {
+    return "assertive";
+  }
+
+  if (props.role === "none") {
+    return "off";
+  }
+
+  return "polite";
+});
 </script>
 <template>
-  <div class="empty-wrapper" :class="`empty-size-${size}`" role="status">
+  <div
+    class="empty-wrapper"
+    :class="`empty-size-${size}`"
+    :role="role"
+    :aria-live="resolvedLive"
+  >
     <div v-if="showImage" class="empty-image">
       <slot name="image">
         <img :src="image || Empty" :alt="imageAlt" />

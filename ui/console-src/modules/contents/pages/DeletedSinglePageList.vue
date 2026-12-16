@@ -287,7 +287,7 @@ watch(
               >
                 {{ $t("core.common.buttons.back") }}
               </VButton>
-              <VButton @click="refetch">
+              <VButton @click="refetch()">
                 {{ $t("core.common.buttons.refresh") }}
               </VButton>
             </VSpace>
@@ -372,7 +372,8 @@ watch(
                 <template #description>
                   <VStatusDot
                     :label="$t('core.common.tooltips.recovering')"
-                    state="processing"
+                    color="info"
+                    animate
                   />
                 </template>
               </VEntityField>
@@ -380,7 +381,7 @@ watch(
                 <template #description>
                   <VStatusDot
                     :label="$t('core.common.status.deleting')"
-                    state="warning"
+                    color="warning"
                     animate
                   />
                 </template>

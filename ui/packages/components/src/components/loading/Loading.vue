@@ -1,8 +1,67 @@
-<script lang="ts" setup></script>
+<script lang="ts" setup>
+import { computed } from "vue";
+import { useComponentsI18n } from "../../locales";
+
+type LoadingRole = "status" | "alert" | "none" | (string & {});
+type LoadingLive = "assertive" | "polite" | "off";
+
+const props = withDefaults(
+  defineProps<{
+    /**
+     * Accessible label for the loading indicator. Defaults to the localized
+     * `loading.label` text.
+     */
+    label?: string;
+    /**
+     * ARIA role of the loading indicator. Defaults to `status`. Set to `none`
+     * when the indicator is purely decorative.
+     */
+    role?: LoadingRole;
+    /**
+     * ARIA live politeness. Defaults to `polite` for `status`, `assertive` for
+     * `alert`, and `off` for `none`.
+     */
+    live?: LoadingLive;
+  }>(),
+  {
+    label: undefined,
+    role: "status",
+    live: undefined,
+  }
+);
+
+const { t } = useComponentsI18n();
+
+const isPresentational = computed(() => {
+  return props.role === "none" || props.role === "presentation";
+});
+
+const resolvedLive = computed<LoadingLive>(() => {
+  if (props.live !== undefined) {
+    return props.live;
+  }
+
+  if (props.role === "alert") {
+    return "assertive";
+  }
+
+  if (isPresentational.value) {
+    return "off";
+  }
+
+  return "polite";
+});
+</script>
 
 <template>
-  <div class="flex items-center justify-center py-4">
+  <div
+    class="flex items-center justify-center py-4"
+    :role="role"
+    :aria-live="resolvedLive"
+    :aria-label="isPresentational ? undefined : label || t('loading.label')"
+  >
     <svg
+      aria-hidden="true"
       class="h-5 w-5 animate-spin"
       fill="none"
       viewBox="0 0 24 24"

@@ -219,6 +219,31 @@ describe("Popover", () => {
     wrapper.unmount();
   });
 
+  it("stays closed when disabled even with a wrapped trigger or show()", async () => {
+    const wrapper = mount(VPopover, {
+      props: { disabled: true },
+      slots: {
+        default: `<div><button type="button">Open</button></div>`,
+        content: `<div data-testid="popover-content">Rich content</div>`,
+      },
+      attachTo: document.body,
+    });
+
+    await wrapper.get("button").trigger("click");
+    await settle();
+
+    expect(wrapper.emitted("update:open")).toBeUndefined();
+    expect(getContent()).toBeNull();
+
+    (wrapper.vm as unknown as { show: () => void }).show();
+    await settle();
+
+    expect(wrapper.emitted("update:open")).toBeUndefined();
+    expect(getContent()).toBeNull();
+
+    wrapper.unmount();
+  });
+
   it("closes when its trigger leaves the document", async () => {
     const wrapper = mountPopover({ open: true });
     await settle();

@@ -78,7 +78,7 @@ const totpDeletionModalVisible = ref(false);
           </template>
           <template #end>
             <StatusDotField
-              :state="settings?.totpConfigured ? 'success' : 'default'"
+              :color="settings?.totpConfigured ? 'success' : 'neutral'"
               :text="
                 settings?.totpConfigured
                   ? $t(

@@ -1,5 +1,6 @@
 package run.halo.app.infra;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.NotBlank;
 import java.util.LinkedHashMap;
@@ -125,11 +126,32 @@ public class SystemSetting {
         public static final String GROUP = "user";
         boolean allowRegistration;
         boolean mustVerifyEmailOnRegistration;
+        IncompleteUserPolicy incompleteUserPolicy;
         String defaultRole;
 
         String protectedUsernames;
 
         List<String> requiredAgreementPages;
+    }
+
+    public enum IncompleteUserPolicy {
+        off,
+        readonly,
+        blocked;
+
+        @JsonCreator
+        public static IncompleteUserPolicy fromValue(Object value) {
+            if (!(value instanceof String text)) {
+                return off;
+            }
+            var normalized = text.trim().toLowerCase(Locale.ROOT);
+            for (var policy : values()) {
+                if (policy.name().equals(normalized)) {
+                    return policy;
+                }
+            }
+            return off;
+        }
     }
 
     @Data

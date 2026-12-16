@@ -11,7 +11,13 @@ import {
 import { useComponentsI18n } from "../../locales";
 import { warnDeprecatedProp } from "../../utils/deprecated";
 import type { SemanticColor } from "../color";
-import type { AlertColor, AlertType, AlertVariant } from "./types";
+import type {
+  AlertColor,
+  AlertLive,
+  AlertRole,
+  AlertType,
+  AlertVariant,
+} from "./types";
 
 const TypeIcons: Record<
   SemanticColor,
@@ -38,6 +44,16 @@ const props = withDefaults(
     /** Visual weight of the alert. */
     variant?: AlertVariant;
     closable?: boolean;
+    /**
+     * ARIA role of the alert. Defaults to `alert` for `danger` and `warning`,
+     * and `status` for other colors. Set to `none` to disable the live region.
+     */
+    role?: AlertRole | (string & {});
+    /**
+     * ARIA live politeness. Defaults to `assertive` for `alert`, `polite` for
+     * `status`, and `off` for `none`. Set to `off` to disable announcements.
+     */
+    live?: AlertLive;
   }>(),
   {
     color: undefined,
@@ -46,6 +62,8 @@ const props = withDefaults(
     description: "",
     variant: "soft",
     closable: true,
+    role: undefined,
+    live: undefined,
   }
 );
 
@@ -83,6 +101,32 @@ const resolvedColor = computed<SemanticColor>(() => {
   return color;
 });
 
+const resolvedRole = computed(() => {
+  if (props.role !== undefined) {
+    return props.role;
+  }
+
+  return resolvedColor.value === "danger" || resolvedColor.value === "warning"
+    ? "alert"
+    : "status";
+});
+
+const resolvedLive = computed<AlertLive>(() => {
+  if (props.live !== undefined) {
+    return props.live;
+  }
+
+  if (resolvedRole.value === "alert") {
+    return "assertive";
+  }
+
+  if (resolvedRole.value === "none") {
+    return "off";
+  }
+
+  return "polite";
+});
+
 const classes = computed(() => {
   return [`alert-${resolvedColor.value}`, `alert-${props.variant}`];
 });
@@ -93,7 +137,12 @@ const handleClose = () => {
 </script>
 
 <template>
-  <div :class="classes" class="alert-wrapper">
+  <div
+    :class="classes"
+    class="alert-wrapper"
+    :role="resolvedRole"
+    :aria-live="resolvedLive"
+  >
     <div aria-hidden="true" class="alert-icon">
       <slot name="icon">
         <component :is="TypeIcons[resolvedColor]" />

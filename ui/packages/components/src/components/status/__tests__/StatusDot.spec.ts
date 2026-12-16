@@ -12,29 +12,49 @@ describe("StatusDot", () => {
     expect(wrapper.html()).toMatchSnapshot();
   });
 
-  it("should default to success state and md size", () => {
+  it("should default to success color and md size", () => {
     const wrapper = mount(VStatusDot);
     expect(wrapper.classes()).toContain("status-dot-success");
     expect(wrapper.classes()).toContain("status-dot-md");
     expect(wrapper.classes()).not.toContain("status-dot-animate");
   });
 
-  it("should work with state prop", () => {
-    ["default", "success", "warning", "error", "info", "processing"].forEach(
-      (state) => {
-        const wrapper = mount(VStatusDot, { props: { state } });
-        expect(wrapper.classes()).toContain(`status-dot-${state}`);
-      }
-    );
+  it("should work with semantic color prop", () => {
+    (
+      ["neutral", "primary", "success", "warning", "info", "danger"] as const
+    ).forEach((color) => {
+      const wrapper = mount(VStatusDot, { props: { color } });
+      expect(wrapper.classes()).toContain(`status-dot-${color}`);
+    });
+  });
+
+  it("should support deprecated state prop and legacy color aliases", () => {
+    const defaultState = mount(VStatusDot, { props: { state: "default" } });
+    expect(defaultState.classes()).toContain("status-dot-neutral");
+
+    const errorState = mount(VStatusDot, { props: { state: "error" } });
+    expect(errorState.classes()).toContain("status-dot-danger");
+
+    const warningState = mount(VStatusDot, { props: { state: "warning" } });
+    expect(warningState.classes()).toContain("status-dot-warning");
+
+    const defaultColor = mount(VStatusDot, { props: { color: "default" } });
+    expect(defaultColor.classes()).toContain("status-dot-neutral");
+
+    const errorColor = mount(VStatusDot, { props: { color: "error" } });
+    expect(errorColor.classes()).toContain("status-dot-danger");
+  });
+
+  it("should prefer color over deprecated state prop", () => {
+    const wrapper = mount(VStatusDot, {
+      props: { color: "info", state: "warning" },
+    });
+    expect(wrapper.classes()).toContain("status-dot-info");
+    expect(wrapper.classes()).not.toContain("status-dot-warning");
   });
 
   it("should work with animate prop", () => {
     const wrapper = mount(VStatusDot, { props: { animate: true } });
-    expect(wrapper.classes()).toContain("status-dot-animate");
-  });
-
-  it("should animate when state is processing", () => {
-    const wrapper = mount(VStatusDot, { props: { state: "processing" } });
     expect(wrapper.classes()).toContain("status-dot-animate");
   });
 
@@ -77,8 +97,12 @@ describe("StatusDot", () => {
     expect(wrapper.attributes("title")).toBe("删除中");
   });
 
-  it("should apply custom color", () => {
-    const wrapper = mount(VStatusDot, { props: { color: "#8B5CF6" } });
+  it("should apply customColor and omit semantic color class", () => {
+    const wrapper = mount(VStatusDot, {
+      props: { color: "success", customColor: "#8B5CF6" },
+    });
+    expect(wrapper.classes()).toContain("status-dot-custom");
+    expect(wrapper.classes()).not.toContain("status-dot-success");
     expect(
       (wrapper.element as HTMLElement).style.getPropertyValue(
         "--status-dot-color"

@@ -7,6 +7,7 @@ import {
   provide,
   ref,
   shallowReactive,
+  watch,
 } from "vue";
 import {
   IconArrowLeft,
@@ -66,9 +67,15 @@ const props = withDefaults(
     /**
      * Whether filters outside the bar are active. Useful when a page has
      * filters that are not `VFilterDropdown` instances but should share the
-     * same clear button.
+     * same clear button and unified filter count. When `externalFilterCount`
+     * is not provided, an active external filter counts as one.
      */
     hasExternalFilters?: boolean;
+    /**
+     * Number of active filters outside the bar. Included in the unified
+     * filter count alongside active filters registered in the bar.
+     */
+    externalFilterCount?: number;
   }>(),
   {
     label: undefined,
@@ -78,12 +85,17 @@ const props = withDefaults(
     spacing: "sm",
     clearLabel: undefined,
     hasExternalFilters: false,
+    externalFilterCount: undefined,
   }
 );
 
 defineSlots<{
   default?: () => unknown;
-  clear?: (props: { clear: () => void; hasFilters: boolean }) => unknown;
+  clear?: (props: {
+    clear: () => void;
+    hasFilters: boolean;
+    clearDisabled: boolean;
+  }) => unknown;
 }>();
 
 const emit = defineEmits<{
@@ -102,9 +114,15 @@ const entryList = computed(() =>
   Array.from(entries.entries()).map(([id, entry]) => ({ id, entry }))
 );
 
+const resolvedExternalFilterCount = computed(() =>
+  Math.max(0, props.externalFilterCount ?? (props.hasExternalFilters ? 1 : 0))
+);
+const hasExternalActiveFilters = computed(
+  () => props.hasExternalFilters || resolvedExternalFilterCount.value > 0
+);
 const hasFilters = computed(
   () =>
-    props.hasExternalFilters ||
+    hasExternalActiveFilters.value ||
     entryList.value.some(({ entry }) => entry.isActive())
 );
 const panelEntryList = computed(() =>
@@ -112,8 +130,22 @@ const panelEntryList = computed(() =>
     Boolean(entry.getOptions || entry.renderPanel)
   )
 );
+const hasPanelEntries = computed(() => panelEntryList.value.length > 0);
 const activeCount = computed(
-  () => panelEntryList.value.filter(({ entry }) => entry.isActive()).length
+  () =>
+    resolvedExternalFilterCount.value +
+    panelEntryList.value.filter(({ entry }) => entry.isActive()).length
+);
+const hasClearableFilters = computed(() =>
+  entryList.value.some(
+    ({ entry }) => entry.isActive() && (entry.getCanClear?.() ?? true)
+  )
+);
+const clearDisabled = computed(
+  () =>
+    hasFilters.value &&
+    !hasExternalActiveFilters.value &&
+    !hasClearableFilters.value
 );
 
 const isOpen = ref(false);
@@ -121,7 +153,23 @@ const activeEntryId = ref<symbol>();
 const activeEntry = computed(() =>
   activeEntryId.value ? entries.get(activeEntryId.value) : undefined
 );
+const activeEntryDisabled = computed(
+  () => activeEntry.value?.isDisabled?.() ?? false
+);
 const entryRowRefs = new Map<symbol, HTMLElement>();
+
+watch(hasPanelEntries, (hasEntries) => {
+  if (!hasEntries) {
+    isOpen.value = false;
+    activeEntryId.value = undefined;
+  }
+});
+
+watch(activeEntryDisabled, (disabled) => {
+  if (disabled) {
+    activeEntryId.value = undefined;
+  }
+});
 
 const panelTriggerClasses = computed(() =>
   getFilterTriggerClasses({
@@ -189,10 +237,18 @@ function onOpenChange(value: boolean) {
 }
 
 function clearEntries() {
-  entries.forEach((entry) => entry.clear());
+  entries.forEach((entry) => {
+    if (entry.getCanClear?.() ?? true) {
+      entry.clear();
+    }
+  });
 }
 
 function clearAll() {
+  if (clearDisabled.value) {
+    return;
+  }
+
   clearEntries();
   emit("clear");
 }
@@ -200,11 +256,15 @@ function clearAll() {
 function onPanelSelect(option: FilterDropdownOption | undefined) {
   const entry = activeEntry.value;
 
-  if (!entry?.select) {
+  if (!entry?.select || entry.isDisabled?.()) {
     return;
   }
 
   if (option === undefined) {
+    if (!(entry.getCanClear?.() ?? true)) {
+      return;
+    }
+
     entry.clear();
   } else {
     entry.select(option.value);
@@ -213,12 +273,42 @@ function onPanelSelect(option: FilterDropdownOption | undefined) {
   returnToEntryList();
 }
 
+function onPanelClear() {
+  const entry = activeEntry.value;
+
+  if (!entry || !(entry.getCanClear?.() ?? true)) {
+    return;
+  }
+
+  entry.clear();
+}
+
+function openEntry(id: symbol, entry: FilterBarEntry) {
+  if (entry.isDisabled?.()) {
+    return;
+  }
+
+  activeEntryId.value = id;
+}
+
 function onPanelSearch(keyword: string) {
-  activeEntry.value?.search?.(keyword);
+  const entry = activeEntry.value;
+
+  if (!entry || entry.isDisabled?.()) {
+    return;
+  }
+
+  entry.search?.(keyword);
 }
 
 function onPanelLoadMore() {
-  activeEntry.value?.loadMore?.();
+  const entry = activeEntry.value;
+
+  if (!entry || entry.isDisabled?.()) {
+    return;
+  }
+
+  entry.loadMore?.();
 }
 
 function onOptionsClose(reason: "select" | "escape" | "tab") {
@@ -271,6 +361,7 @@ const activePanelComponent = computed(() => {
 defineExpose({
   hasFilters,
   activeCount,
+  clearDisabled,
   clearAll,
 });
 </script>
@@ -282,13 +373,19 @@ defineExpose({
     :style="{ gap: `${gap}px` }"
   >
     <div v-if="hasFilters" data-filter-bar-clear class="flex shrink-0">
-      <slot name="clear" :clear="clearAll" :has-filters="hasFilters">
+      <slot
+        name="clear"
+        :clear="clearAll"
+        :has-filters="hasFilters"
+        :clear-disabled="clearDisabled"
+      >
         <VButton
           :label="clearLabelText"
           variant="ghost"
           shape="circle"
           size="sm"
-          class="group"
+          :class="clearDisabled ? '' : 'group'"
+          :disabled="clearDisabled"
           @click="clearAll"
         >
           <template #icon>
@@ -310,7 +407,7 @@ defineExpose({
     </div>
 
     <VPopover
-      v-if="collapsible"
+      v-if="collapsible && hasPanelEntries"
       :open="isOpen"
       placement="bottom-end"
       :offset="4"
@@ -362,8 +459,9 @@ defineExpose({
                 :key="id"
                 :ref="(element) => setEntryRowRef(id, element)"
                 type="button"
-                class="hover:bg-surface-hover flex w-full items-center justify-between gap-3 rounded-sm px-2.5 py-2.5 text-left transition-colors"
-                @click="activeEntryId = id"
+                class="hover:enabled:bg-surface-hover disabled:opacity-disabled flex w-full items-center justify-between gap-3 rounded-sm px-2.5 py-2.5 text-left transition-colors disabled:cursor-not-allowed"
+                :disabled="entry.isDisabled?.() ?? false"
+                @click="openEntry(id, entry)"
               >
                 <span
                   class="flex min-w-0 items-center gap-1.5 text-sm"
@@ -394,12 +492,6 @@ defineExpose({
                   <IconArrowRight class="h-4 w-4 shrink-0" />
                 </span>
               </button>
-              <div
-                v-if="!panelEntryList.length"
-                class="text-foreground-muted px-3 py-8 text-center text-sm"
-              >
-                {{ t("filter.empty") }}
-              </div>
             </div>
             <div class="border-border border-t p-2">
               <button
@@ -431,8 +523,9 @@ defineExpose({
               <button
                 v-if="activeEntry.isActive()"
                 type="button"
-                class="text-foreground-muted hover:text-foreground text-xs transition-colors"
-                @click="activeEntry.clear()"
+                class="text-foreground-muted hover:enabled:text-foreground disabled:opacity-disabled text-xs transition-colors disabled:cursor-not-allowed"
+                :disabled="!(activeEntry.getCanClear?.() ?? true)"
+                @click="onPanelClear"
               >
                 {{ t("filter.clear") }}
               </button>
@@ -483,13 +576,19 @@ defineExpose({
     :style="{ gap: `${gap}px` }"
   >
     <div v-if="hasFilters" data-filter-bar-clear class="flex shrink-0">
-      <slot name="clear" :clear="clearAll" :has-filters="hasFilters">
+      <slot
+        name="clear"
+        :clear="clearAll"
+        :has-filters="hasFilters"
+        :clear-disabled="clearDisabled"
+      >
         <VButton
           :label="clearLabelText"
           variant="ghost"
           shape="circle"
           size="sm"
-          class="group"
+          :class="clearDisabled ? '' : 'group'"
+          :disabled="clearDisabled"
           @click="clearAll"
         >
           <template #icon>

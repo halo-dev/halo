@@ -139,7 +139,7 @@ function handleVerify({ password, code }: VerifyCodeRequest) {
             :disabled="isActive"
             class="mr-[3px] tabular-nums"
             size="xs"
-            @click="sendVerifyCode"
+            @click="sendVerifyCode()"
           >
             {{ sendVerifyCodeButtonText }}
           </VButton>

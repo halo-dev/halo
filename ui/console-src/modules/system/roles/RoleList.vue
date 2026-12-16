@@ -311,7 +311,7 @@ const handleDelete = async (role: Role) => {
                 <template #description>
                   <VStatusDot
                     :label="$t('core.common.status.deleting')"
-                    state="warning"
+                    color="warning"
                     animate
                   />
                 </template>

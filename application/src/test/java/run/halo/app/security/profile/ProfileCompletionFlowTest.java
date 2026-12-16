@@ -152,6 +152,28 @@ class ProfileCompletionFlowTest {
         StepVerifier.create(requirement.evaluate(USERNAME)).verifyComplete();
     }
 
+    @Test
+    void emailRequirementShouldRequireVerifiedEmailWhenPolicyEnforcesVerification() {
+        var requirement = new EmailProfileCompletionRequirement(systemConfigFetcher, userService);
+        var user = new User();
+        var setting = new SystemSetting.User();
+
+        user.getSpec().setEmail("alice@example.com");
+        user.getSpec().setEmailVerified(false);
+        setting.setMustVerifyEmailOnRegistration(false);
+        setting.setIncompleteUserPolicy(SystemSetting.IncompleteUserPolicy.readonly);
+        when(systemConfigFetcher.fetch(SystemSetting.User.GROUP, SystemSetting.User.class))
+                .thenReturn(Mono.just(setting));
+        when(userService.getUser(USERNAME)).thenReturn(Mono.just(user));
+
+        StepVerifier.create(requirement.evaluate(USERNAME))
+                .expectNext(new ProfileCompletionStep(
+                        URI.create("/complete-profile"),
+                        URI.create("email-not-set"),
+                        "A verified email address is required."))
+                .verifyComplete();
+    }
+
     private static MockServerWebExchange exchange() {
         return MockServerWebExchange.from(MockServerHttpRequest.get("/original"));
     }

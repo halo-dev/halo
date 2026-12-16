@@ -172,7 +172,7 @@ describe("FilterBarItem", () => {
     ).toBe("1");
   });
 
-  it("does not add a custom filter without a panel to the unified panel", async () => {
+  it("does not render a unified trigger for a custom filter without a panel", async () => {
     const active = ref(true);
     const clear = vi.fn();
     const CustomFilter = defineComponent({
@@ -205,13 +205,47 @@ describe("FilterBarItem", () => {
       },
     });
 
-    const dialog = await openFilterPanel(wrapper);
+    await nextTick();
 
-    expect(dialog.text()).not.toContain("External");
-    expect(dialog.text()).toContain("No results");
+    expect(wrapper.find("[data-filter-bar-trigger]").exists()).toBe(false);
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
     expect(wrapper.find("[data-filter-bar-clear]").exists()).toBe(true);
-    expect(
-      wrapper.find("[data-filter-bar-trigger] .badge-indicator").exists()
-    ).toBe(false);
+  });
+
+  it("disables the shared clear button when a custom entry cannot clear", async () => {
+    const clear = vi.fn();
+    const CustomFilter = defineComponent({
+      setup() {
+        useFilterBarEntry({
+          getLabel: () => "External",
+          isActive: () => true,
+          getCanClear: () => false,
+          clear,
+        });
+
+        return () => h("button", "External");
+      },
+    });
+    const wrapper = mount(VFilterBar, {
+      slots: {
+        default: () => h(CustomFilter),
+      },
+      global: {
+        stubs: {
+          Popover: VPopoverStub,
+        },
+      },
+    });
+
+    await nextTick();
+
+    const reset = wrapper.get("[data-filter-bar-clear] button");
+    expect(reset.attributes("disabled")).toBeDefined();
+
+    await reset.trigger("click");
+    (wrapper.vm as unknown as { clearAll: () => void }).clearAll();
+
+    expect(clear).not.toHaveBeenCalled();
+    expect(wrapper.emitted("clear")).toBeUndefined();
   });
 });

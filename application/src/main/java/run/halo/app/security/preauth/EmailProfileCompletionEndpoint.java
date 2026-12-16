@@ -36,6 +36,7 @@ import run.halo.app.extension.MetadataUtil;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.infra.SystemSetting;
+import run.halo.app.infra.SystemSetting.IncompleteUserPolicy;
 import run.halo.app.infra.exception.EmailAlreadyTakenException;
 import run.halo.app.infra.exception.EmailVerificationFailed;
 import run.halo.app.infra.exception.RateLimitExceededException;
@@ -83,7 +84,7 @@ class EmailProfileCompletionEndpoint {
                 return redirectToNextStep(request, profile.username());
             }
             var form = new CompleteProfileForm(profile.user().getSpec().getEmail(), null);
-            return renderForm(profile.setting(), form);
+            return renderForm(profile, form);
         });
     }
 
@@ -125,17 +126,13 @@ class EmailProfileCompletionEndpoint {
                 var bindingResult = validate(form, "form", validator, request.exchange());
                 if (bindingResult.hasFieldErrors(EMAIL_FIELD)) {
                     return renderFormError(
-                            profile.setting(),
-                            form,
-                            EMAIL_FIELD,
-                            "form.error.emailInvalid",
-                            "Enter a valid email address.");
+                            profile, form, EMAIL_FIELD, "form.error.emailInvalid", "Enter a valid email address.");
                 }
                 var email = normalizeEmail(form.email());
                 return userService.checkEmailAlreadyVerified(email).flatMap(emailTaken -> {
                     if (emailTaken) {
                         return renderFormError(
-                                profile.setting(),
+                                profile,
                                 form,
                                 EMAIL_FIELD,
                                 "form.error.emailTaken",
@@ -150,13 +147,9 @@ class EmailProfileCompletionEndpoint {
     private Mono<ServerResponse> verifyOrSave(
             ServerRequest request, CurrentProfile profile, CompleteProfileForm form, String email) {
         var code = form.emailCode();
-        if (profile.setting().isMustVerifyEmailOnRegistration() && StringUtils.isBlank(code)) {
+        if (profile.verificationRequired() && StringUtils.isBlank(code)) {
             return renderFormError(
-                    profile.setting(),
-                    form,
-                    EMAIL_CODE_FIELD,
-                    "form.error.codeRequired",
-                    "Enter the email verification code.");
+                    profile, form, EMAIL_CODE_FIELD, "form.error.codeRequired", "Enter the email verification code.");
         }
         if (StringUtils.isNotBlank(code)) {
             return verifyEmail(request, profile, form, email, code);
@@ -171,7 +164,7 @@ class EmailProfileCompletionEndpoint {
         var emailToVerify = MetadataUtil.nullSafeAnnotations(profile.user()).get(User.EMAIL_TO_VERIFY);
         if (!StringUtils.equalsIgnoreCase(emailToVerify, email)) {
             return renderFormError(
-                    profile.setting(),
+                    profile,
                     form,
                     EMAIL_FIELD,
                     "form.error.emailChanged",
@@ -185,7 +178,7 @@ class EmailProfileCompletionEndpoint {
                 .onErrorResume(
                         EmailVerificationFailed.class,
                         error -> renderFormError(
-                                profile.setting(),
+                                profile,
                                 form,
                                 EMAIL_CODE_FIELD,
                                 "form.error.codeInvalid",
@@ -193,7 +186,7 @@ class EmailProfileCompletionEndpoint {
                 .onErrorResume(
                         RateLimitExceededException.class,
                         error -> renderFormError(
-                                profile.setting(),
+                                profile,
                                 form,
                                 EMAIL_CODE_FIELD,
                                 "form.error.rateLimitExceeded",
@@ -207,22 +200,28 @@ class EmailProfileCompletionEndpoint {
                 .flatMap(username -> Mono.zip(
                                 userService.getUser(username),
                                 systemConfigFetcher.fetch(SystemSetting.User.GROUP, SystemSetting.User.class))
-                        .map(tuple -> new CurrentProfile(username, tuple.getT1(), tuple.getT2())));
+                        .map(tuple -> {
+                            var setting = tuple.getT2();
+                            var policy = setting.getIncompleteUserPolicy();
+                            var verificationRequired = setting.isMustVerifyEmailOnRegistration()
+                                    || (policy != null && policy != IncompleteUserPolicy.off);
+                            return new CurrentProfile(username, tuple.getT1(), verificationRequired);
+                        }));
     }
 
-    private Mono<ServerResponse> renderForm(SystemSetting.User setting, CompleteProfileForm form) {
+    private Mono<ServerResponse> renderForm(CurrentProfile profile, CompleteProfileForm form) {
         var bindingResult = new BeanPropertyBindingResult(form, "form");
         var model = bindingResult.getModel();
-        model.put("mustVerifyEmailOnRegistration", setting.isMustVerifyEmailOnRegistration());
+        model.put("emailVerificationRequired", profile.verificationRequired());
         return ServerResponse.ok().render("complete_profile", model);
     }
 
     private Mono<ServerResponse> renderFormError(
-            SystemSetting.User setting, CompleteProfileForm form, String field, String code, String defaultMessage) {
+            CurrentProfile profile, CompleteProfileForm form, String field, String code, String defaultMessage) {
         var bindingResult = new BeanPropertyBindingResult(form, "form");
         bindingResult.rejectValue(field, code, defaultMessage);
         var model = bindingResult.getModel();
-        model.put("mustVerifyEmailOnRegistration", setting.isMustVerifyEmailOnRegistration());
+        model.put("emailVerificationRequired", profile.verificationRequired());
         return ServerResponse.ok().render("complete_profile", model);
     }
 
@@ -257,5 +256,5 @@ class EmailProfileCompletionEndpoint {
 
     record CompleteProfileForm(@Email @NotBlank String email, String emailCode) {}
 
-    private record CurrentProfile(String username, User user, SystemSetting.User setting) {}
+    private record CurrentProfile(String username, User user, boolean verificationRequired) {}
 }

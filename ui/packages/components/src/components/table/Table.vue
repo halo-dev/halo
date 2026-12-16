@@ -65,8 +65,15 @@ const props = withDefaults(
      */
     columns: TableColumn<TData>[];
     /**
-     * Property name or function used as the stable row id. Falls back to the
-     * row index, which is unstable when the data is sorted or replaced.
+     * Property name or function used as the stable row id. When omitted or
+     * when a row resolves to `undefined`, `null`, or an empty string, the
+     * table falls back to the row index and warns once in development.
+     * Duplicate resolved keys are also reported in development. Selection and
+     * expansion state are keyed by the resolved id; when `rowKey` is set, that
+     * state stays attached to matching rows after sorting, filtering, or
+     * replacing data. Because the index fallback is unstable in those cases,
+     * provide a unique, stable `rowKey` when using selection, expansion, or
+     * virtualization.
      */
     rowKey?: string | ((row: TData) => string | number);
     /**
@@ -88,7 +95,8 @@ const props = withDefaults(
      */
     selectable?: boolean;
     /**
-     * Whether to render an expand control and the expanded detail row.
+     * Whether to render an expand control and the expanded detail row. When
+     * `virtualize` is also enabled, virtualization is disabled.
      */
     expandable?: boolean;
     /**
@@ -113,7 +121,10 @@ const props = withDefaults(
      */
     columnVisibility?: ColumnVisibilityState;
     /**
-     * Whether columns can be resized by dragging the header edge.
+     * Whether columns can be resized by dragging the header edge or with the
+     * keyboard. Focus a resize handle and use ArrowLeft/ArrowRight to resize
+     * by 10px (50px with Shift), or Home/End to move to the column's minimum
+     * or maximum size (End only applies when a maximum is configured).
      */
     resizable?: boolean;
     /**
@@ -142,7 +153,9 @@ const props = withDefaults(
     /**
      * Whether to virtualize the rows. Requires a height constraint on the
      * table wrapper, a uniform row height, and is intended to be used together
-     * with `sticky`. Cannot be combined with `expandable`.
+     * with `sticky`. When `expandable` is also enabled, virtualization is
+     * automatically disabled so expanded rows keep correct heights (a
+     * development warning is logged).
      */
     virtualize?: boolean | TableVirtualizeOptions;
     /**
@@ -306,16 +319,20 @@ const selectColumn: TableColumn<TData> = {
       "aria-label": props.selectAllLabel ?? t("table.select_all"),
       onClick: table.getToggleAllPageRowsSelectedHandler(),
     }),
-  cell: ({ row }) =>
-    h("input", {
+  cell: ({ row }) => {
+    const displayIndex = row.getDisplayIndex();
+    const rowIndex = displayIndex >= 0 ? displayIndex : row.index;
+
+    return h("input", {
       type: "checkbox",
       checked: row.getIsSelected(),
       disabled: !row.getCanSelect(),
       "aria-label": `${props.selectRowLabel ?? t("table.select_row")} ${
-        row.index + 1
+        rowIndex + 1
       }`,
       onClick: row.getToggleSelectedHandler(),
-    }),
+    });
+  },
 };
 
 const expandColumn: TableColumn<TData> = {
@@ -401,18 +418,113 @@ const resolvedColumns = computed<TableColumn<TData>[]>(() => {
   return result.map(withColumnSize);
 });
 
-const getRowId = computed(() => (row: TData, index: number): string => {
-  if (!props.rowKey) {
-    return String(index);
+function resolveRowKeyValue(
+  row: TData,
+  rowKey: string | ((row: TData) => string | number) | undefined
+): unknown {
+  if (!rowKey) {
+    return undefined;
   }
 
-  const value =
-    typeof props.rowKey === "function"
-      ? props.rowKey(row)
-      : (row as Record<string, unknown>)[props.rowKey];
+  return typeof rowKey === "function"
+    ? rowKey(row)
+    : (row as Record<string, unknown>)[rowKey];
+}
 
-  return value === undefined || value === null ? String(index) : String(value);
+function isEmptyRowKey(value: unknown) {
+  return value === undefined || value === null || value === "";
+}
+
+const getRowId = computed(() => {
+  const rowKey = props.rowKey;
+
+  return (row: TData, index: number): string => {
+    const value = resolveRowKeyValue(row, rowKey);
+
+    return isEmptyRowKey(value) ? String(index) : String(value);
+  };
 });
+
+if (import.meta.env.DEV) {
+  const warnedRowKeyIssues = new Set<string>();
+
+  watch(
+    () => {
+      if (props.data.length === 0) {
+        return null;
+      }
+
+      const rowKey = props.rowKey;
+      const seen = new Set<string>();
+      const duplicateIds = new Set<string>();
+      let missingCount = 0;
+
+      props.data.forEach((row, index) => {
+        const value = resolveRowKeyValue(row, rowKey);
+        const missing = isEmptyRowKey(value);
+
+        if (missing) {
+          missingCount += 1;
+        }
+
+        const id = missing ? String(index) : String(value);
+
+        if (seen.has(id)) {
+          duplicateIds.add(id);
+        } else {
+          seen.add(id);
+        }
+      });
+
+      return {
+        hasRowKey: Boolean(rowKey),
+        missingCount,
+        duplicateIds: [...duplicateIds].sort(),
+      };
+    },
+    (diagnostics) => {
+      if (!diagnostics) {
+        return;
+      }
+
+      if (!diagnostics.hasRowKey) {
+        if (!warnedRowKeyIssues.has("missing")) {
+          warnedRowKeyIssues.add("missing");
+          console.warn(
+            '[VTable] The "rowKey" prop is not set. Falling back to row indexes can cause selection and expansion state to drift after sorting, filtering, or replacing data. Provide a unique, stable "rowKey".'
+          );
+        }
+      } else if (diagnostics.missingCount > 0) {
+        if (!warnedRowKeyIssues.has("empty")) {
+          warnedRowKeyIssues.add("empty");
+          console.warn(
+            `[VTable] "rowKey" resolved to an empty value for ${diagnostics.missingCount} row(s). Falling back to row indexes can cause selection and expansion state to drift; provide a unique, stable "rowKey".`
+          );
+        }
+      }
+
+      if (diagnostics.duplicateIds.length > 0) {
+        const signature = `duplicate:${JSON.stringify(
+          diagnostics.duplicateIds
+        )}`;
+
+        if (!warnedRowKeyIssues.has(signature)) {
+          warnedRowKeyIssues.add(signature);
+          const shown = diagnostics.duplicateIds
+            .slice(0, 5)
+            .map((id) => `"${id}"`)
+            .join(", ");
+          const suffix = diagnostics.duplicateIds.length > 5 ? ", ..." : "";
+
+          console.warn(
+            `[VTable] Duplicate row keys detected: ${shown}${suffix}. Selection and expansion state require unique row keys; update "rowKey" so each row resolves to a unique value.`
+          );
+        }
+      }
+    },
+    { immediate: true }
+  );
+}
 
 const table: Table<VTableFeatures, TData> = useTable({
   features: vTableFeatures,
@@ -458,6 +570,7 @@ const table: Table<VTableFeatures, TData> = useTable({
   columnResizeMode: "onChange",
   manualSorting: computed<boolean>(() => props.manualSorting),
   getRowCanExpand: () => props.expandable,
+  autoResetExpanded: computed<boolean>(() => !props.rowKey),
   onSortingChange: (updater: Updater<SortingState>) => {
     sorting.value = functionalUpdate(updater, sorting.value);
     emit("update:sorting", sorting.value);
@@ -528,7 +641,7 @@ const sizingEnabled = computed(
 );
 
 const virtualizeOptions = computed<TableVirtualizeOptions | null>(() => {
-  if (!props.virtualize) {
+  if (!props.virtualize || props.expandable) {
     return null;
   }
 
@@ -536,6 +649,25 @@ const virtualizeOptions = computed<TableVirtualizeOptions | null>(() => {
 });
 
 const virtualizeEnabled = computed(() => virtualizeOptions.value !== null);
+
+if (import.meta.env.DEV) {
+  let warnedVirtualizeExpandable = false;
+
+  watch(
+    () => Boolean(props.virtualize) && props.expandable,
+    (conflict) => {
+      if (!conflict || warnedVirtualizeExpandable) {
+        return;
+      }
+
+      warnedVirtualizeExpandable = true;
+      console.warn(
+        "[VTable] `virtualize` cannot be combined with `expandable`. Virtualization is disabled so expanded rows render with correct heights."
+      );
+    },
+    { immediate: true }
+  );
+}
 
 const virtualizer = useVirtualizer(
   computed(() => ({
@@ -629,6 +761,143 @@ function getColumnStyle(
   }
 
   return Object.keys(style).length > 0 ? style : undefined;
+}
+
+const RESIZE_KEYBOARD_STEP = 10;
+const RESIZE_KEYBOARD_LARGE_STEP = 50;
+
+function getColumnSizeBounds(column: Column<VTableFeatures, TData>) {
+  const defaultColumnDef = table.getDefaultColumnDef();
+  const minSize = column.columnDef.minSize ?? defaultColumnDef.minSize ?? 20;
+  const maxSize =
+    column.columnDef.maxSize ??
+    defaultColumnDef.maxSize ??
+    Number.MAX_SAFE_INTEGER;
+
+  return {
+    minSize,
+    maxSize: Math.max(minSize, maxSize),
+  };
+}
+
+function isColumnMaxSizeBounded(maxSize: number) {
+  return Number.isFinite(maxSize) && maxSize < Number.MAX_SAFE_INTEGER;
+}
+
+function getLeafColumnHeaders(
+  header: Header<VTableFeatures, TData, unknown>
+): Header<VTableFeatures, TData, unknown>[] {
+  if (header.subHeaders.length === 0) {
+    return [header];
+  }
+
+  return header.subHeaders.flatMap((subHeader) =>
+    getLeafColumnHeaders(subHeader)
+  );
+}
+
+function getHeaderSizeBounds(header: Header<VTableFeatures, TData, unknown>) {
+  let minSize = 0;
+  let maxSize = 0;
+  let maxBounded = true;
+
+  for (const leafHeader of getLeafColumnHeaders(header)) {
+    const leafBounds = getColumnSizeBounds(leafHeader.column);
+
+    minSize += leafBounds.minSize;
+
+    if (isColumnMaxSizeBounded(leafBounds.maxSize)) {
+      maxSize += leafBounds.maxSize;
+    } else {
+      maxBounded = false;
+    }
+  }
+
+  return {
+    minSize,
+    maxSize: maxBounded ? maxSize : Number.MAX_SAFE_INTEGER,
+  };
+}
+
+function onResizeKeydown(
+  event: KeyboardEvent,
+  header: Header<VTableFeatures, TData, unknown>
+) {
+  if (
+    !props.resizable ||
+    !header.column.getCanResize() ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey
+  ) {
+    return;
+  }
+
+  const { minSize, maxSize } = getHeaderSizeBounds(header);
+  const currentSize = header.getSize();
+  const step = event.shiftKey
+    ? RESIZE_KEYBOARD_LARGE_STEP
+    : RESIZE_KEYBOARD_STEP;
+  let nextSize: number | undefined;
+
+  if (event.key === "ArrowLeft") {
+    nextSize = currentSize - step;
+  } else if (event.key === "ArrowRight") {
+    nextSize = currentSize + step;
+  } else if (event.key === "Home") {
+    nextSize = minSize;
+  } else if (event.key === "End") {
+    if (isColumnMaxSizeBounded(maxSize)) {
+      nextSize = maxSize;
+    }
+  } else {
+    return;
+  }
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  if (nextSize === undefined) {
+    return;
+  }
+
+  const clampedSize = Math.min(Math.max(nextSize, minSize), maxSize);
+
+  if (clampedSize === currentSize) {
+    return;
+  }
+
+  const leafHeaders = getLeafColumnHeaders(header);
+  const nextColumnSizing: ColumnSizingState = {};
+
+  if (leafHeaders.length === 1) {
+    nextColumnSizing[leafHeaders[0].column.id] = clampedSize;
+  } else if (event.key === "Home" || event.key === "End") {
+    for (const leafHeader of leafHeaders) {
+      const leafBounds = getColumnSizeBounds(leafHeader.column);
+
+      nextColumnSizing[leafHeader.column.id] =
+        event.key === "Home" ? leafBounds.minSize : leafBounds.maxSize;
+    }
+  } else {
+    const ratio = currentSize > 0 ? clampedSize / currentSize : 1;
+
+    for (const leafHeader of leafHeaders) {
+      const leafBounds = getColumnSizeBounds(leafHeader.column);
+      const leafSize = leafHeader.column.getSize();
+      const nextLeafSize =
+        currentSize > 0
+          ? Math.round(leafSize * ratio)
+          : Math.round(clampedSize / leafHeaders.length);
+
+      nextColumnSizing[leafHeader.column.id] = Math.min(
+        Math.max(nextLeafSize, leafBounds.minSize),
+        leafBounds.maxSize
+      );
+    }
+  }
+
+  table.setColumnSizing((old) => ({ ...old, ...nextColumnSizing }));
 }
 
 function getHeaderStyle(
@@ -929,9 +1198,14 @@ defineExpose({
               <div
                 v-if="resizable && header.column.getCanResize()"
                 role="separator"
+                tabindex="0"
                 aria-orientation="vertical"
                 :aria-label="headerMenuLabels.resizeColumn"
-                class="absolute top-0 right-0 z-10 h-full w-1 cursor-col-resize touch-none select-none"
+                :aria-valuenow="header.getSize()"
+                :aria-valuemin="getHeaderSizeBounds(header).minSize"
+                :aria-valuemax="getHeaderSizeBounds(header).maxSize"
+                :aria-valuetext="`${header.getSize()}px`"
+                class="focus-visible:bg-primary focus-visible:ring-ring absolute top-0 right-0 z-10 h-full w-1 cursor-col-resize touch-none select-none focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
                 :class="
                   header.column.getIsResizing()
                     ? 'bg-primary'
@@ -939,6 +1213,7 @@ defineExpose({
                 "
                 @mousedown="header.getResizeHandler()($event)"
                 @touchstart="header.getResizeHandler()($event)"
+                @keydown="onResizeKeydown($event, header)"
               />
             </th>
           </template>

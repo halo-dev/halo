@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { VFilterBar, VFilterDateRangeDropdown, VFilterDropdown } from "..";
+import { setComponentsLocale } from "../../../locales";
 
 const VPopoverStub = defineComponent({
   name: "VPopover",
@@ -111,6 +112,7 @@ function mountBar(
 
 afterEach(() => {
   vi.restoreAllMocks();
+  setComponentsLocale("en");
 });
 
 describe("FilterBar", () => {
@@ -126,8 +128,9 @@ describe("FilterBar", () => {
     expect(wrapper.text()).not.toContain("Applied:");
   });
 
-  it("keeps the unified trigger for narrow layouts only", () => {
+  it("keeps the unified trigger for narrow layouts only", async () => {
     const { wrapper } = mountBar();
+    await nextTick();
 
     expect(wrapper.get("[data-filter-bar-inline]").classes()).toContain(
       "hidden"
@@ -186,6 +189,7 @@ describe("FilterBar", () => {
 
   it("renders the unified filter panel rows", async () => {
     const { wrapper } = mountBar({ status: "published" });
+    await nextTick();
 
     await wrapper.get("[data-filter-bar-trigger]").trigger("click");
     await nextTick();
@@ -201,6 +205,7 @@ describe("FilterBar", () => {
 
   it("edits a filter from the panel without a nested popover", async () => {
     const { wrapper, status } = mountBar();
+    await nextTick();
 
     await wrapper.get("[data-filter-bar-trigger]").trigger("click");
     await nextTick();
@@ -251,6 +256,7 @@ describe("FilterBar", () => {
         },
       },
     });
+    await nextTick();
 
     await wrapper.get("[data-filter-bar-trigger]").trigger("click");
     await nextTick();
@@ -294,6 +300,7 @@ describe("FilterBar", () => {
         },
       },
     });
+    await nextTick();
 
     await wrapper.get("[data-filter-bar-trigger]").trigger("click");
     await nextTick();
@@ -335,6 +342,381 @@ describe("FilterBar", () => {
     const { wrapper } = mountBar();
 
     expect(wrapper.find("[data-filter-bar-clear]").exists()).toBe(false);
+  });
+
+  it("includes external filters in the active count and accessible label", async () => {
+    const { wrapper } = mountBar(
+      { status: "published" },
+      { hasExternalFilters: true, externalFilterCount: 2 }
+    );
+    const filterBar = wrapper.findComponent(VFilterBar);
+
+    await nextTick();
+
+    expect(
+      wrapper.get("[data-filter-bar-trigger] .badge-indicator").text()
+    ).toBe("3");
+    expect(
+      wrapper.get("[data-filter-bar-trigger]").attributes("aria-label")
+    ).toBe("Filters, 3 active");
+    expect(
+      (filterBar.vm as unknown as { activeCount: number }).activeCount
+    ).toBe(3);
+    expect(
+      (filterBar.vm as unknown as { hasFilters: boolean }).hasFilters
+    ).toBe(true);
+  });
+
+  it("counts hasExternalFilters as one when externalFilterCount is omitted", async () => {
+    const { wrapper } = mountBar(
+      { status: "published" },
+      { hasExternalFilters: true }
+    );
+
+    await nextTick();
+
+    expect(
+      wrapper.get("[data-filter-bar-trigger] .badge-indicator").text()
+    ).toBe("2");
+    expect(
+      wrapper.get("[data-filter-bar-trigger]").attributes("aria-label")
+    ).toBe("Filters, 2 active");
+  });
+
+  it("hides the unified trigger when no filter can be shown in the panel", async () => {
+    const wrapper = mount(VFilterBar, {
+      props: {
+        hasExternalFilters: true,
+        externalFilterCount: 2,
+      },
+      global: {
+        stubs: {
+          Popover: VPopoverStub,
+        },
+      },
+    });
+
+    await nextTick();
+
+    expect(wrapper.find("[data-filter-bar-trigger]").exists()).toBe(false);
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+    expect(wrapper.find("[data-filter-bar-clear]").exists()).toBe(true);
+    expect(
+      wrapper.get("[data-filter-bar-clear] button").attributes("disabled")
+    ).toBeUndefined();
+
+    await wrapper.get("[data-filter-bar-clear] button").trigger("click");
+
+    expect(wrapper.emitted("clear")).toHaveLength(1);
+  });
+
+  it("treats externalFilterCount as active filters for the clear button", async () => {
+    const wrapper = mount(VFilterBar, {
+      props: {
+        externalFilterCount: 2,
+      },
+      global: {
+        stubs: {
+          Popover: VPopoverStub,
+        },
+      },
+    });
+
+    await nextTick();
+
+    const filterBar = wrapper.findComponent(VFilterBar);
+    const clearButton = wrapper.get("[data-filter-bar-clear] button");
+
+    expect(wrapper.find("[data-filter-bar-clear]").exists()).toBe(true);
+    expect(wrapper.find("[data-filter-bar-trigger]").exists()).toBe(false);
+    expect(clearButton.attributes("disabled")).toBeUndefined();
+    expect(
+      (filterBar.vm as unknown as { activeCount: number }).activeCount
+    ).toBe(2);
+    expect(
+      (filterBar.vm as unknown as { clearDisabled: boolean }).clearDisabled
+    ).toBe(false);
+
+    await clearButton.trigger("click");
+
+    expect(wrapper.emitted("clear")).toHaveLength(1);
+  });
+
+  it.each([
+    ["en", "Status: Published. Open filter", "Visibility. Open filter"],
+    ["es", "Status: Published. Abrir filtro", "Visibility. Abrir filtro"],
+    ["zh-CN", "Status：Published，打开筛选", "Visibility，打开筛选"],
+    ["zh-TW", "Status：Published，開啟篩選", "Visibility，開啟篩選"],
+  ] as const)(
+    "formats in-bar aria labels with %s punctuation",
+    async (locale, activeLabel, inactiveLabel) => {
+      setComponentsLocale(locale);
+      const { wrapper } = mountBar({ status: "published" });
+      await nextTick();
+
+      const [statusTrigger, visibilityTrigger] = wrapper.findAll(
+        "[data-filter-bar-inline] button"
+      );
+
+      expect(statusTrigger.attributes("aria-label")).toBe(activeLabel);
+      expect(visibilityTrigger.attributes("aria-label")).toBe(inactiveLabel);
+      expect(statusTrigger.attributes("aria-label")).not.toContain("。");
+      expect(visibilityTrigger.attributes("aria-label")).not.toContain("。");
+    }
+  );
+
+  it("disables disabled filters in the unified panel", async () => {
+    const wrapper = mount(VFilterBar, {
+      slots: {
+        default: () => [
+          h(VFilterDropdown, {
+            label: "Status",
+            disabled: true,
+            options: [{ label: "Published", value: "published" }],
+          }),
+          h(VFilterDateRangeDropdown, {
+            label: "Created at",
+            disabled: true,
+          }),
+        ],
+      },
+      global: {
+        stubs: {
+          Popover: VPopoverStub,
+          DateRangePickerPanel: {
+            template: "<div data-date-range-panel>Calendar</div>",
+          },
+        },
+      },
+    });
+
+    await nextTick();
+    await wrapper.get("[data-filter-bar-trigger]").trigger("click");
+    await nextTick();
+
+    const dialog = wrapper.get('[role="dialog"]');
+    const statusRow = dialog
+      .findAll("button")
+      .find((button) => button.text().includes("Status"));
+    const dateRangeRow = dialog
+      .findAll("button")
+      .find((button) => button.text().includes("Created at"));
+
+    expect(statusRow?.attributes("disabled")).toBeDefined();
+    expect(dateRangeRow?.attributes("disabled")).toBeDefined();
+
+    (statusRow!.element as HTMLButtonElement).click();
+    (dateRangeRow!.element as HTMLButtonElement).click();
+    await nextTick();
+
+    expect(wrapper.find('[role="option"]').exists()).toBe(false);
+    expect(wrapper.find("[data-date-range-panel]").exists()).toBe(false);
+  });
+
+  it("disables reset and blocks clearing when all active filters are locked", async () => {
+    const status = ref("published");
+    const range = ref<{ start?: string; end?: string }>({
+      start: "2026-11-05",
+      end: "2026-11-19",
+    });
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(VFilterBar, null, {
+            default: () => [
+              h(VFilterDropdown, {
+                modelValue: status.value,
+                "onUpdate:modelValue": (value?: string) => {
+                  status.value = value;
+                },
+                label: "Status",
+                disabled: true,
+                options: [{ label: "Published", value: "published" }],
+              }),
+              h(VFilterDateRangeDropdown, {
+                modelValue: range.value,
+                "onUpdate:modelValue": (value?: {
+                  start?: string;
+                  end?: string;
+                }) => {
+                  range.value = value ?? {};
+                },
+                label: "Created at",
+                readonly: true,
+              }),
+            ],
+          });
+      },
+    });
+    const wrapper = mount(Host, {
+      attachTo: document.body,
+      global: {
+        stubs: {
+          Popover: VPopoverStub,
+          DateRangePickerPanel: {
+            template: "<div data-date-range-panel />",
+          },
+        },
+      },
+    });
+
+    await nextTick();
+
+    const filterBar = wrapper.findComponent(VFilterBar);
+    const reset = wrapper.get("[data-filter-bar-clear] button");
+
+    expect(reset.attributes("disabled")).toBeDefined();
+    expect(reset.classes()).not.toContain("group");
+    expect(
+      (filterBar.vm as unknown as { clearDisabled: boolean }).clearDisabled
+    ).toBe(true);
+
+    await reset.trigger("click");
+    (filterBar.vm as unknown as { clearAll: () => void }).clearAll();
+
+    expect(status.value).toBe("published");
+    expect(range.value).toEqual({
+      start: "2026-11-05",
+      end: "2026-11-19",
+    });
+    expect(filterBar.emitted("clear")).toBeUndefined();
+  });
+
+  it("clears only clearable active filters when some are locked", async () => {
+    const status = ref("published");
+    const visibility = ref("public");
+    const range = ref<{ start?: string; end?: string }>({
+      start: "2026-11-05",
+      end: "2026-11-19",
+    });
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(VFilterBar, null, {
+            default: () => [
+              h(VFilterDropdown, {
+                modelValue: status.value,
+                "onUpdate:modelValue": (value?: string) => {
+                  status.value = value;
+                },
+                label: "Status",
+                options: [{ label: "Published", value: "published" }],
+              }),
+              h(VFilterDropdown, {
+                modelValue: visibility.value,
+                "onUpdate:modelValue": (value?: string) => {
+                  visibility.value = value;
+                },
+                label: "Visibility",
+                disabled: true,
+                options: [{ label: "Public", value: "public" }],
+              }),
+              h(VFilterDateRangeDropdown, {
+                modelValue: range.value,
+                "onUpdate:modelValue": (value?: {
+                  start?: string;
+                  end?: string;
+                }) => {
+                  range.value = value ?? {};
+                },
+                label: "Created at",
+                readonly: true,
+              }),
+            ],
+          });
+      },
+    });
+    const wrapper = mount(Host, {
+      attachTo: document.body,
+      global: {
+        stubs: {
+          Popover: VPopoverStub,
+          DateRangePickerPanel: {
+            template: "<div data-date-range-panel />",
+          },
+        },
+      },
+    });
+
+    await nextTick();
+
+    const filterBar = wrapper.findComponent(VFilterBar);
+    const reset = wrapper.get("[data-filter-bar-clear] button");
+
+    expect(reset.attributes("disabled")).toBeUndefined();
+    await reset.trigger("click");
+
+    expect(status.value).toBeUndefined();
+    expect(visibility.value).toBe("public");
+    expect(range.value).toEqual({
+      start: "2026-11-05",
+      end: "2026-11-19",
+    });
+    expect(filterBar.emitted("clear")).toHaveLength(1);
+  });
+
+  it("keeps locked filters read-only in the unified panel", async () => {
+    const value = ref<{ start?: string; end?: string }>({
+      start: "2026-11-05",
+      end: "2026-11-19",
+    });
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(VFilterBar, null, {
+            default: () => [
+              h(VFilterDateRangeDropdown, {
+                label: "Created at",
+                modelValue: value.value,
+                readonly: true,
+              }),
+              h(VFilterDateRangeDropdown, {
+                label: "Updated at",
+                modelValue: value.value,
+                disabled: true,
+              }),
+            ],
+          });
+      },
+    });
+    const wrapper = mount(Host, {
+      attachTo: document.body,
+      global: {
+        stubs: {
+          Popover: VPopoverStub,
+          DateRangePickerPanel: {
+            template: "<div data-date-range-panel />",
+          },
+        },
+      },
+    });
+    await nextTick();
+
+    await wrapper.get("[data-filter-bar-trigger]").trigger("click");
+    await nextTick();
+
+    const disabledRow = wrapper
+      .findAll('[role="dialog"] button')
+      .find((button) => button.text().includes("Updated at"));
+    expect(disabledRow?.attributes("disabled")).toBeDefined();
+
+    const readonlyRow = wrapper
+      .findAll('[role="dialog"] button')
+      .find((button) => button.text().includes("Created at"));
+    await readonlyRow!.trigger("click");
+    await nextTick();
+
+    const clear = wrapper
+      .findAll('[role="dialog"] button')
+      .find((button) => button.text() === "Clear");
+    expect(clear?.attributes("disabled")).toBeDefined();
+    expect(clear?.classes()).toContain("disabled:opacity-disabled");
+
+    await clear?.trigger("click");
+    expect(value.value).toEqual({
+      start: "2026-11-05",
+      end: "2026-11-19",
+    });
   });
 
   it("keeps filters visible and wraps them in inline mode", () => {
@@ -429,6 +811,7 @@ describe("FilterBar", () => {
         },
       },
     });
+    await nextTick();
 
     await wrapper.get("[data-filter-bar-trigger]").trigger("click");
     await nextTick();

@@ -1,7 +1,8 @@
 import type { PageLayout, Theme } from "@halo-dev/api-client";
+import type { StatusDotColor } from "@halo-dev/components";
 
 export type PageLayoutState = NonNullable<PageLayout["state"]>;
-export type PageLayoutDotState = "default" | "success" | "warning" | "error";
+export type PageLayoutDotColor = StatusDotColor;
 
 export function getPageLayout(theme?: Theme): PageLayout | undefined {
   return theme?.status?.pageLayout;
@@ -33,18 +34,18 @@ export function getPageLayoutDescriptionKey(state?: PageLayoutState): string {
   }
 }
 
-export function getPageLayoutDotState(
+export function getPageLayoutDotColor(
   state?: PageLayoutState
-): PageLayoutDotState {
+): PageLayoutDotColor {
   switch (state) {
     case "SUPPORTED":
       return "success";
     case "INVALID":
-      return "error";
+      return "danger";
     case "MISSING":
       return "warning";
     default:
-      return "default";
+      return "neutral";
   }
 }
 

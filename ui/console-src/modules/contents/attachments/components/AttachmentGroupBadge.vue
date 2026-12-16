@@ -177,7 +177,7 @@ const onEditingModalClose = () => {
         <VStatusDot
           v-if="group?.metadata.deletionTimestamp"
           :label="$t('core.common.status.deleting')"
-          state="warning"
+          color="warning"
           animate
         />
       </span>

@@ -61,7 +61,7 @@ function handleRouteToNotification(notification: Notification) {
       :title="$t('core.dashboard.widgets.presets.notification.empty.title')"
     >
       <template #actions>
-        <VButton :loading="isFetching" @click="refetch">
+        <VButton :loading="isFetching" @click="refetch()">
           {{ $t("core.common.buttons.refresh") }}
         </VButton>
       </template>

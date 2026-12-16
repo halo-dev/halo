@@ -92,6 +92,7 @@ describe("Table", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("renders headers and rows with a fallback for empty values", () => {
@@ -269,6 +270,203 @@ describe("Table", () => {
     expect(wrapper.emitted("update:rowSelection")?.[0]?.[0]).toEqual({
       "row-1": true,
     });
+  });
+
+  it("warns once when rowKey is missing and preserves index fallback", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const wrapper = mountTable({
+      rowKey: undefined,
+      selectable: true,
+    });
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(String(warnSpy.mock.calls[0][0])).toContain('"rowKey"');
+
+    await wrapper.findAll("tbody input[type='checkbox']")[0].trigger("click");
+    await settle();
+
+    expect(wrapper.emitted("update:rowSelection")?.[0]?.[0]).toEqual({
+      "0": true,
+    });
+
+    await wrapper.findAll("thead th button")[0].trigger("click");
+    await settle();
+    await wrapper.setProps({ data: [rows[0], rows[1]] });
+    await settle();
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([undefined, null, ""] as const)(
+    "warns once when rowKey resolves to %j and falls back to the row index",
+    async (emptyValue) => {
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const wrapper = mountTable({
+        selectable: true,
+        rowKey: ((row: Row) =>
+          row.id === 2 ? emptyValue : `row-${row.id}`) as (
+          row: Row
+        ) => string | number,
+      });
+
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(String(warnSpy.mock.calls[0][0])).toContain("empty value");
+
+      await wrapper.findAll("tbody input[type='checkbox']")[1].trigger("click");
+      await settle();
+
+      expect(wrapper.emitted("update:rowSelection")?.[0]?.[0]).toEqual({
+        "1": true,
+      });
+
+      await wrapper.findAll("thead th button")[0].trigger("click");
+      await settle();
+
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it("warns once for duplicate row keys", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const tableWarnings = () =>
+      warnSpy.mock.calls.filter(([message]) =>
+        String(message).includes("[VTable]")
+      );
+    const duplicateRows = [
+      rows[0],
+      { ...rows[0], name: "alpha" },
+      rows[2],
+      { ...rows[2], name: "delta" },
+    ];
+    const wrapper = mountTable({ data: duplicateRows, manualSorting: true });
+
+    expect(tableWarnings()).toHaveLength(1);
+    expect(String(tableWarnings()[0][0])).toContain("Duplicate row keys");
+    expect(String(tableWarnings()[0][0])).toContain('"1", "3"');
+
+    await wrapper.setProps({ data: [...duplicateRows].reverse() });
+    await settle();
+
+    expect(tableWarnings()).toHaveLength(1);
+  });
+
+  it("keeps selection associated with stable row keys and labels rows in display order", async () => {
+    const wrapper = mountTable({ selectable: true });
+
+    await wrapper.findAll("tbody input[type='checkbox']")[0].trigger("click");
+    await settle();
+    await wrapper.findAll("thead th button")[0].trigger("click");
+    await settle();
+
+    const sortedRows = wrapper.findAll("tbody tr");
+    const sortedCheckboxes = sortedRows.map((row) =>
+      row.find("input[type='checkbox']")
+    );
+
+    expect(sortedRows.map((row) => row.findAll("td")[1].text())).toEqual([
+      "alpha",
+      "beta",
+      "gamma",
+    ]);
+    expect(
+      sortedCheckboxes.map((checkbox) => checkbox.attributes("aria-label"))
+    ).toEqual(["Select 1", "Select 2", "Select 3"]);
+    expect(
+      sortedCheckboxes.map(
+        (checkbox) => (checkbox.element as HTMLInputElement).checked
+      )
+    ).toEqual([false, true, false]);
+    expect(sortedRows[0].classes()).not.toContain("bg-surface-selected");
+    expect(sortedRows[1].classes()).toContain("bg-surface-selected");
+
+    await wrapper.setProps({ data: [rows[2], rows[0]] });
+    await settle();
+
+    const replacedRows = wrapper.findAll("tbody tr");
+    const replacedCheckboxes = replacedRows.map((row) =>
+      row.find("input[type='checkbox']")
+    );
+
+    expect(replacedRows.map((row) => row.findAll("td")[1].text())).toEqual([
+      "beta",
+      "gamma",
+    ]);
+    expect(
+      replacedCheckboxes.map((checkbox) => checkbox.attributes("aria-label"))
+    ).toEqual(["Select 1", "Select 2"]);
+    expect(
+      replacedCheckboxes.map(
+        (checkbox) => (checkbox.element as HTMLInputElement).checked
+      )
+    ).toEqual([true, false]);
+    expect(replacedRows[0].classes()).toContain("bg-surface-selected");
+  });
+
+  it("keeps expanded rows associated with stable row keys after sorting and replacing data", async () => {
+    const wrapper = mountTable(
+      { expandable: true },
+      {
+        slots: {
+          expanded: ({ row }: { row: { original: Row } }) =>
+            h("div", { class: "expanded-detail" }, row.original.name),
+        },
+      }
+    );
+
+    await wrapper
+      .findAll("tbody button[aria-label='Expand']")[2]
+      .trigger("click");
+    await settle();
+
+    expect(wrapper.find(".expanded-detail").text()).toBe("gamma");
+
+    await wrapper.findAll("thead th button")[0].trigger("click");
+    await settle();
+
+    const sortedRows = wrapper.findAll("tbody tr");
+    expect(sortedRows).toHaveLength(4);
+    expect(sortedRows[2].findAll("td")[1].text()).toBe("gamma");
+    expect(sortedRows[3].find(".expanded-detail").text()).toBe("gamma");
+
+    await wrapper.setProps({ data: [rows[2], rows[0]] });
+    await settle();
+
+    const replacedRows = wrapper.findAll("tbody tr");
+    expect(replacedRows[0].findAll("td")[1].text()).toBe("beta");
+    expect(replacedRows[1].findAll("td")[1].text()).toBe("gamma");
+    expect(replacedRows[2].find(".expanded-detail").text()).toBe("gamma");
+    expect(wrapper.emitted("update:expanded")).toHaveLength(1);
+    expect(wrapper.emitted("update:expanded")?.[0]?.[0]).toEqual({
+      "3": true,
+    });
+  });
+
+  it("resets expanded state after data replacement when rowKey is missing", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const wrapper = mountTable(
+      { expandable: true, rowKey: undefined },
+      {
+        slots: {
+          expanded: ({ row }: { row: { original: Row } }) =>
+            h("div", { class: "expanded-detail" }, row.original.name),
+        },
+      }
+    );
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+
+    await wrapper
+      .findAll("tbody button[aria-label='Expand']")[0]
+      .trigger("click");
+    await settle();
+
+    expect(wrapper.find(".expanded-detail").text()).toBe("beta");
+
+    await wrapper.setProps({ data: [rows[2], rows[1]] });
+    await settle();
+
+    expect(wrapper.find(".expanded-detail").exists()).toBe(false);
+    expect(warnSpy).toHaveBeenCalledTimes(1);
   });
 
   it("expands a row and renders the expanded slot", async () => {
@@ -515,6 +713,235 @@ describe("Table", () => {
     );
   });
 
+  it("resizes columns with the keyboard, respects min/max bounds, and keeps sort controls independent", async () => {
+    const keyboardColumns = [
+      rowColumn.accessor("name", {
+        header: "姓名",
+        enableSorting: true,
+        sortFn: "text",
+        size: 140,
+        minSize: 100,
+        maxSize: 220,
+      }),
+      rowColumn.accessor("age", {
+        header: "年龄",
+      }),
+    ];
+    const wrapper = mountTable({
+      columns: keyboardColumns,
+      resizable: true,
+      headerMenu: true,
+    });
+    const lastEmittedColumnSizing = () => {
+      const events = wrapper.emitted("update:columnSizing");
+
+      return events?.[events.length - 1]?.[0];
+    };
+
+    const nameHandle = wrapper.findAll("[role='separator']")[0];
+    expect(nameHandle.attributes("tabindex")).toBe("0");
+    expect(nameHandle.attributes("aria-orientation")).toBe("vertical");
+    expect(nameHandle.attributes("aria-label")).toBe("Resize column");
+    expect(nameHandle.attributes("aria-valuenow")).toBe("140");
+    expect(nameHandle.attributes("aria-valuemin")).toBe("100");
+    expect(nameHandle.attributes("aria-valuemax")).toBe("220");
+    expect(nameHandle.classes()).toContain("focus-visible:bg-primary");
+    expect(nameHandle.classes()).toContain("focus-visible:ring-2");
+
+    const focusableInFirstHeader = wrapper
+      .findAll("thead th")[0]
+      .findAll("button, [role='separator']");
+    expect(focusableInFirstHeader).toHaveLength(3);
+    expect(focusableInFirstHeader[0].attributes("type")).toBe("button");
+    expect(focusableInFirstHeader[1].attributes("aria-label")).toBe(
+      "Column actions"
+    );
+    expect(focusableInFirstHeader[2].attributes("role")).toBe("separator");
+
+    await nameHandle.trigger("keydown", { key: "ArrowRight" });
+    await settle();
+
+    expect(lastEmittedColumnSizing()).toEqual({ name: 150 });
+    expect(
+      wrapper.findAll("[role='separator']")[0].attributes("aria-valuenow")
+    ).toBe("150");
+    expect(nameHandle.attributes("aria-valuetext")).toBe("150px");
+    expect(wrapper.findAll("thead th")[0].attributes("style")).toContain(
+      "width: 150px"
+    );
+    expect(wrapper.emitted("update:sorting")).toBeUndefined();
+    expect(wrapper.findAll("thead th")[0].attributes("aria-sort")).toBe("none");
+
+    const emissionsBeforeModifiedArrow =
+      wrapper.emitted("update:columnSizing")?.length ?? 0;
+    await nameHandle.trigger("keydown", { key: "ArrowRight", altKey: true });
+    await settle();
+
+    expect(wrapper.emitted("update:columnSizing")?.length ?? 0).toBe(
+      emissionsBeforeModifiedArrow
+    );
+
+    await wrapper
+      .findAll("[role='separator']")[0]
+      .trigger("keydown", { key: "ArrowRight", shiftKey: true });
+    await settle();
+
+    expect(lastEmittedColumnSizing()).toEqual({ name: 200 });
+
+    await wrapper
+      .findAll("[role='separator']")[0]
+      .trigger("keydown", { key: "ArrowRight", shiftKey: true });
+    await settle();
+
+    expect(lastEmittedColumnSizing()).toEqual({ name: 220 });
+    expect(
+      wrapper.findAll("[role='separator']")[0].attributes("aria-valuenow")
+    ).toBe("220");
+
+    const emissionCountAtMax =
+      wrapper.emitted("update:columnSizing")?.length ?? 0;
+    await wrapper
+      .findAll("[role='separator']")[0]
+      .trigger("keydown", { key: "ArrowRight" });
+    await settle();
+
+    expect(wrapper.emitted("update:columnSizing")?.length ?? 0).toBe(
+      emissionCountAtMax
+    );
+
+    await wrapper
+      .findAll("[role='separator']")[0]
+      .trigger("keydown", { key: "ArrowLeft", shiftKey: true });
+    await settle();
+
+    expect(lastEmittedColumnSizing()).toEqual({ name: 170 });
+
+    await wrapper
+      .findAll("[role='separator']")[0]
+      .trigger("keydown", { key: "Home" });
+    await settle();
+
+    expect(lastEmittedColumnSizing()).toEqual({ name: 100 });
+
+    const emissionCountAtMin =
+      wrapper.emitted("update:columnSizing")?.length ?? 0;
+    await wrapper
+      .findAll("[role='separator']")[0]
+      .trigger("keydown", { key: "ArrowLeft" });
+    await settle();
+
+    expect(wrapper.emitted("update:columnSizing")?.length ?? 0).toBe(
+      emissionCountAtMin
+    );
+
+    await wrapper
+      .findAll("[role='separator']")[0]
+      .trigger("keydown", { key: "End" });
+    await settle();
+
+    expect(lastEmittedColumnSizing()).toEqual({ name: 220 });
+    expect(wrapper.findAll("tbody td")[0].attributes("style")).toContain(
+      "width: 220px"
+    );
+
+    const ageHandle = wrapper.findAll("[role='separator']")[1];
+    expect(ageHandle.attributes("aria-valuemin")).toBe("20");
+    expect(ageHandle.attributes("aria-valuemax")).toBe(
+      String(Number.MAX_SAFE_INTEGER)
+    );
+    expect(ageHandle.attributes("aria-valuetext")).toBe("150px");
+
+    const emissionCountBeforeUnboundedEnd =
+      wrapper.emitted("update:columnSizing")?.length ?? 0;
+    await ageHandle.trigger("keydown", { key: "End" });
+    await settle();
+
+    expect(wrapper.emitted("update:columnSizing")?.length ?? 0).toBe(
+      emissionCountBeforeUnboundedEnd
+    );
+
+    await wrapper.find("thead th button").trigger("click");
+    await settle();
+
+    expect(wrapper.emitted("update:sorting")?.[0]?.[0]).toEqual([
+      { id: "name", desc: false },
+    ]);
+    expect(wrapper.findAll("thead th")[0].attributes("aria-sort")).toBe(
+      "ascending"
+    );
+  });
+
+  it("resizes grouped columns from the group resize handle", async () => {
+    interface GroupedRow {
+      id: number;
+      first: string;
+      last: string;
+    }
+
+    const groupedColumn = createTableColumnHelper<GroupedRow>();
+    const groupedColumns = [
+      groupedColumn.group({
+        id: "name",
+        header: "姓名",
+        columns: [
+          groupedColumn.accessor("first", {
+            header: "名",
+            size: 100,
+            minSize: 50,
+            maxSize: 200,
+          }),
+          groupedColumn.accessor("last", {
+            header: "姓",
+            size: 100,
+            minSize: 50,
+            maxSize: 200,
+          }),
+        ],
+      }),
+    ];
+    const wrapper = mountTable({
+      data: [{ id: 1, first: "三", last: "张" }],
+      columns: groupedColumns,
+      resizable: true,
+    });
+
+    const groupHandle = wrapper.findAll("[role='separator']")[0];
+    expect(groupHandle.attributes("aria-valuenow")).toBe("200");
+    expect(groupHandle.attributes("aria-valuemin")).toBe("100");
+    expect(groupHandle.attributes("aria-valuemax")).toBe("400");
+
+    await groupHandle.trigger("keydown", { key: "ArrowRight" });
+    await settle();
+
+    expect(wrapper.emitted("update:columnSizing")?.[0]?.[0]).toEqual({
+      first: 105,
+      last: 105,
+    });
+    expect(
+      wrapper.findAll("[role='separator']")[0].attributes("aria-valuenow")
+    ).toBe("210");
+
+    await wrapper
+      .findAll("[role='separator']")[0]
+      .trigger("keydown", { key: "End" });
+    await settle();
+
+    expect(wrapper.emitted("update:columnSizing")?.[1]?.[0]).toEqual({
+      first: 200,
+      last: 200,
+    });
+
+    await wrapper
+      .findAll("[role='separator']")[0]
+      .trigger("keydown", { key: "Home" });
+    await settle();
+
+    expect(wrapper.emitted("update:columnSizing")?.[2]?.[0]).toEqual({
+      first: 50,
+      last: 50,
+    });
+  });
+
   it("pins columns and emits pinning changes", async () => {
     const wrapper = mountTable({
       pinnable: true,
@@ -614,6 +1041,63 @@ describe("Table", () => {
       const renderedRows = wrapper.findAll("tbody tr").length;
       expect(renderedRows).toBeGreaterThan(0);
       expect(renderedRows).toBeLessThan(manyRows.length);
+    } finally {
+      heightSpy.mockRestore();
+      widthSpy.mockRestore();
+    }
+  });
+
+  it("disables virtualization and warns once when combined with expandable", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const manyRows = Array.from({ length: 60 }, (_, index) => ({
+      id: index + 1,
+      name: `name-${index + 1}`,
+      age: index,
+    }));
+    const heightSpy = vi
+      .spyOn(HTMLElement.prototype, "offsetHeight", "get")
+      .mockReturnValue(400);
+    const widthSpy = vi
+      .spyOn(HTMLElement.prototype, "offsetWidth", "get")
+      .mockReturnValue(800);
+
+    try {
+      const wrapper = mountTable(
+        {
+          data: manyRows,
+          virtualize: true,
+          expandable: true,
+          sticky: true,
+        },
+        {
+          slots: {
+            expanded: ({ row }: { row: { original: Row } }) =>
+              h("div", { class: "expanded-detail" }, row.original.name),
+          },
+        }
+      );
+      await settle();
+
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(String(warnSpy.mock.calls[0][0])).toContain("virtualize");
+      expect(String(warnSpy.mock.calls[0][0])).toContain("expandable");
+      expect(wrapper.findAll("tbody tr")).toHaveLength(manyRows.length);
+      expect(wrapper.findAll("tbody tr[aria-hidden='true']")).toHaveLength(0);
+
+      await wrapper
+        .findAll("tbody button[aria-label='Expand']")[0]
+        .trigger("click");
+      await settle();
+
+      expect(wrapper.find(".expanded-detail").text()).toBe("name-1");
+      expect(wrapper.findAll("tbody tr")).toHaveLength(manyRows.length + 1);
+
+      await wrapper.setProps({ expandable: false });
+      await settle();
+      await wrapper.setProps({ expandable: true });
+      await settle();
+
+      expect(warnSpy).toHaveBeenCalledTimes(1);
     } finally {
       heightSpy.mockRestore();
       widthSpy.mockRestore();

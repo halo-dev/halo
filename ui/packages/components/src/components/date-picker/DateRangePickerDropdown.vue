@@ -17,6 +17,7 @@ const props = withDefaults(
     mode?: DateRangePickerDropdownMode;
     modelValue?: DateRangeValue;
     disabled?: boolean;
+    readonly?: boolean;
     placement?: VPopoverPlacement;
     panelWidth?: string;
     panelLabel?: string;
@@ -45,6 +46,7 @@ const props = withDefaults(
     mode: "date-range",
     modelValue: undefined,
     disabled: false,
+    readonly: false,
     placement: "bottom-start",
     panelWidth: undefined,
     panelLabel: undefined,
@@ -98,6 +100,7 @@ const emit = defineEmits<{
 }>();
 
 const shell = ref<InstanceType<typeof DropdownShell>>();
+const isLocked = computed(() => props.disabled || props.readonly);
 
 function cloneValue(value?: DateRangeValue): DateRangeValue | undefined {
   return value ? { ...value } : undefined;
@@ -119,6 +122,10 @@ const hasPartialDraft = computed(() => {
 });
 
 function onOpenChange(open: boolean) {
+  if (open && props.disabled) {
+    return;
+  }
+
   if (!open) {
     draft.value = cloneValue(props.modelValue);
   }
@@ -127,6 +134,10 @@ function onOpenChange(open: boolean) {
 }
 
 function commit(value?: DateRangeValue) {
+  if (isLocked.value) {
+    return;
+  }
+
   emit("update:modelValue", value);
 
   if (value?.start && value?.end) {
@@ -135,6 +146,10 @@ function commit(value?: DateRangeValue) {
 }
 
 function onPanelUpdate(value?: DateRangeValue) {
+  if (isLocked.value) {
+    return;
+  }
+
   draft.value = value;
 
   if (props.mode !== "date-range") {
@@ -148,16 +163,24 @@ function onPanelUpdate(value?: DateRangeValue) {
 }
 
 function onConfirm() {
+  if (isLocked.value || hasPartialDraft.value) {
+    return;
+  }
+
   commit(draft.value);
   shell.value?.hide();
 }
 
 function onDraftClear() {
+  if (isLocked.value) {
+    return;
+  }
+
   draft.value = undefined;
 }
 
 const footerButtonClasses =
-  "rounded-base py-1 text-sm text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-base py-1 text-sm text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled";
 </script>
 
 <template>
@@ -190,6 +213,7 @@ const footerButtonClasses =
         :maximum-days="maximumDays"
         :allow-non-contiguous-ranges="allowNonContiguousRanges"
         :disabled="disabled"
+        :readonly="readonly"
         @update:model-value="onPanelUpdate"
       />
       <DateTimeRangePickerPanel
@@ -213,6 +237,7 @@ const footerButtonClasses =
         :start-time-label="startTimeLabelText"
         :end-time-label="endTimeLabelText"
         :disabled="disabled"
+        :readonly="readonly"
         @update:model-value="onPanelUpdate"
       />
       <div
@@ -222,6 +247,7 @@ const footerButtonClasses =
         <button
           type="button"
           :class="footerButtonClasses"
+          :disabled="isLocked"
           @click="onDraftClear"
         >
           {{ clearLabelText }}
@@ -229,7 +255,7 @@ const footerButtonClasses =
         <button
           type="button"
           class="bg-primary hover:bg-primary-hover focus-visible:ring-ring text-primary-foreground rounded-base disabled:opacity-disabled px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed"
-          :disabled="hasPartialDraft"
+          :disabled="isLocked || hasPartialDraft"
           @click="onConfirm"
         >
           {{ confirmLabelText }}

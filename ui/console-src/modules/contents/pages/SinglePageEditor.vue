@@ -525,7 +525,7 @@ async function handleMatchAttachmentPermalinks(urls: string[]) {
             :loading="saving"
             color="neutral"
             :label="isMobile ? $t('core.common.buttons.save') : undefined"
-            @click="handleSave"
+            @click="handleSave()"
           >
             <template #icon>
               <IconSave />

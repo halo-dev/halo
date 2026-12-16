@@ -59,33 +59,30 @@ const loading = ref(false);
 let fetchId = 0;
 
 watch(
-  () =>
-    [
-      props.entry.shown,
-      props.entry.options.content,
-      props.entry.options.loadingContent,
-    ] as const,
+  () => [props.entry.shown, props.entry.options.content] as const,
   async ([shown, content]) => {
+    const requestId = ++fetchId;
+
     if (!shown) {
+      loading.value = false;
       return;
     }
 
     if (typeof content === "function") {
-      const id = ++fetchId;
       loading.value = true;
 
       try {
         const result = await content();
 
-        if (id === fetchId) {
+        if (requestId === fetchId) {
           resolvedContent.value = result ?? "";
         }
       } catch {
-        if (id === fetchId) {
+        if (requestId === fetchId) {
           resolvedContent.value = "";
         }
       } finally {
-        if (id === fetchId) {
+        if (requestId === fetchId) {
           loading.value = false;
         }
       }
@@ -94,7 +91,8 @@ watch(
     }
 
     loading.value = false;
-    resolvedContent.value = content || "";
+    resolvedContent.value =
+      typeof content === "number" ? content : content || "";
   },
   { immediate: true }
 );
@@ -151,6 +149,17 @@ onBeforeUnmount(() => {
 function onOpenChange(value: boolean) {
   emit("update:shown", value);
 }
+
+function onPointerDownOutside(event: Event) {
+  const originalEvent =
+    (event as CustomEvent<{ originalEvent?: Event }>).detail?.originalEvent ??
+    event;
+  const target = originalEvent.target;
+
+  if (target instanceof Node && props.entry.reference.contains(target)) {
+    event.preventDefault();
+  }
+}
 </script>
 
 <template>
@@ -180,6 +189,7 @@ function onOpenChange(value: boolean) {
           :collision-boundary="collisionBoundary"
           :position-strategy="positionStrategy"
           :class="contentClasses"
+          @pointer-down-outside="onPointerDownOutside"
         >
           <div :id="descriptionId" class="v-popper__inner">
             <div

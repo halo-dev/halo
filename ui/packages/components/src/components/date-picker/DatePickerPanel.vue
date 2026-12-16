@@ -29,6 +29,10 @@ const emit = defineEmits<{
 const selectedDate = computed(() => parseDateString(props.modelValue));
 
 function onUpdate(value?: CalendarDate) {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+
   emit("update:modelValue", formatDateString(value));
 }
 </script>
