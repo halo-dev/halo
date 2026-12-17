@@ -9,6 +9,7 @@ metadata:
       [ "role-template-view-posts", "role-template-manage-snapshots", "role-template-manage-tags", "role-template-manage-categories", "role-template-post-author" ]
     rbac.authorization.halo.run/module: "Posts Management"
     rbac.authorization.halo.run/display-name: "Post Manage"
+    rbac.authorization.halo.run/description: "Create, edit, publish, and delete all posts, categories, and tags"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:posts:manage"]
 rules:
@@ -39,6 +40,7 @@ metadata:
       [ "role-template-view-snapshots", "role-template-view-tags", "role-template-view-categories" ]
     rbac.authorization.halo.run/module: "Posts Management"
     rbac.authorization.halo.run/display-name: "Post View"
+    rbac.authorization.halo.run/description: "View all posts, categories, tags, and revision history"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:posts:view"]
 rules:

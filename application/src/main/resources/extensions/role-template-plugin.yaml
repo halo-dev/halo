@@ -9,6 +9,7 @@ metadata:
       [ "role-template-view-plugins" ]
     rbac.authorization.halo.run/module: "Plugins Management"
     rbac.authorization.halo.run/display-name: "Plugin Manage"
+    rbac.authorization.halo.run/description: "Install, upgrade, configure, toggle, and uninstall plugins"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:plugins:manage"]
 rules:
@@ -43,6 +44,7 @@ metadata:
   annotations:
     rbac.authorization.halo.run/module: "Plugins Management"
     rbac.authorization.halo.run/display-name: "Plugin View"
+    rbac.authorization.halo.run/description: "View installed plugins and their configurations"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:plugins:view"]
 rules:

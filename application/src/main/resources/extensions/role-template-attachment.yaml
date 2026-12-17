@@ -8,6 +8,7 @@ metadata:
     rbac.authorization.halo.run/dependencies: '[ "role-template-view-attachments" ]'
     rbac.authorization.halo.run/module: "Attachments Management"
     rbac.authorization.halo.run/display-name: "Attachment Manage"
+    rbac.authorization.halo.run/description: "Upload, edit, and delete attachments and attachment groups"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:attachments:manage"]
 rules:
@@ -45,6 +46,7 @@ metadata:
   annotations:
     rbac.authorization.halo.run/module: "Attachments Management"
     rbac.authorization.halo.run/display-name: "Attachment View"
+    rbac.authorization.halo.run/description: "View attachments, attachment groups, and storage policies"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:attachments:view"]
 rules:

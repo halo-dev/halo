@@ -9,6 +9,7 @@ metadata:
       [ "role-template-view-users" ]
     rbac.authorization.halo.run/module: "Users Management"
     rbac.authorization.halo.run/display-name: "User manage"
+    rbac.authorization.halo.run/description: "Create and update user accounts and avatars"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:users:manage"]
 rules:
@@ -28,6 +29,7 @@ metadata:
   annotations:
     rbac.authorization.halo.run/module: "Users Management"
     rbac.authorization.halo.run/display-name: "User View"
+    rbac.authorization.halo.run/description: "View user list and profile details"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:users:view"]
 rules:

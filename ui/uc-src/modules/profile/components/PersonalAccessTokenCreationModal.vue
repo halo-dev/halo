@@ -17,7 +17,7 @@ import { useClipboard } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import SubmitButton from "@/components/button/SubmitButton.vue";
-import { useRoleTemplateSelection } from "@/composables/use-role";
+import RoleTemplateSelector from "@/components/permission/RoleTemplateSelector.vue";
 import { patAnnotations, rbacAnnotations } from "@/constants/annotations";
 import { SUPER_ROLE_NAME } from "@/constants/constants";
 import { roleLabels } from "@/constants/labels";
@@ -75,8 +75,7 @@ const availableRoles = computed(() => {
   });
 });
 
-const { roleTemplateGroups, handleRoleTemplateSelect, selectedRoleTemplates } =
-  useRoleTemplateSelection(availableRoleTemplates);
+const selectedRoleTemplates = ref<Set<string>>(new Set());
 const selectedRoles = ref<string[]>([]);
 
 const { copy } = useClipboard({
@@ -206,11 +205,14 @@ function onSubmit() {
           </FormKit>
         </div>
       </div>
-      <div v-if="roleTemplateGroups.length" class="py-5">
+      <div
+        v-if="availableRoleTemplates.length || availableRoles.length"
+        class="py-5"
+      >
         <div class="border-border border-t"></div>
       </div>
       <div
-        v-if="roleTemplateGroups.length"
+        v-if="availableRoleTemplates.length || availableRoles.length"
         class="md:grid! md:grid-cols-4 md:gap-6"
       >
         <div class="md:col-span-1">
@@ -232,33 +234,39 @@ function onSubmit() {
                 "
                 :closable="false"
               />
-              <ul class="text-foreground mt-3 space-y-2 text-sm">
-                <li v-for="(role, index) in availableRoles" :key="index">
+              <ul
+                v-if="availableRoles.length"
+                class="divide-border border-border bg-surface rounded-base text-foreground mt-3 divide-y overflow-hidden border text-sm"
+              >
+                <li v-for="role in availableRoles" :key="role.metadata.name">
                   <label
-                    class="rounded-base hover:border-primary inline-flex w-full cursor-pointer flex-row items-center gap-4 border p-5"
+                    class="hover:bg-surface-hover flex cursor-pointer items-center gap-3 px-3.5 py-2.5 transition-colors"
+                    :class="{
+                      'bg-primary-soft/20 hover:bg-primary-soft/30':
+                        selectedRoles.includes(role.metadata.name),
+                    }"
                   >
                     <input
                       v-model="selectedRoles"
                       :value="role.metadata.name"
                       type="checkbox"
                       name="roles"
+                      class="shrink-0"
                     />
-                    <div class="flex flex-1 flex-col gap-y-3">
-                      <span class="text-foreground font-medium">
-                        {{
-                          $t(
-                            `core.rbac.${
-                              role.metadata.annotations?.[
-                                rbacAnnotations.DISPLAY_NAME
-                              ]
-                            }`,
+                    <span class="text-foreground font-medium">
+                      {{
+                        $t(
+                          `core.rbac.${
                             role.metadata.annotations?.[
                               rbacAnnotations.DISPLAY_NAME
-                            ] as string
-                          )
-                        }}
-                      </span>
-                    </div>
+                            ]
+                          }`,
+                          (role.metadata.annotations?.[
+                            rbacAnnotations.DISPLAY_NAME
+                          ] || role.metadata.name) as string
+                        )
+                      }}
+                    </span>
                   </label>
                 </li>
               </ul>
@@ -269,78 +277,10 @@ function onSubmit() {
                 $t('core.uc_profile.pat.creation_modal.groups.permissions')
               "
             >
-              <dl class="divide-border divide-y">
-                <div
-                  v-for="(group, groupIndex) in roleTemplateGroups"
-                  :key="group.module || groupIndex"
-                  class="bg-surface flex flex-col gap-3 py-5 first:pt-0"
-                >
-                  <dt class="text-foreground text-sm font-medium">
-                    <div>
-                      {{
-                        $t(`core.rbac.${group.module}`, group.module as string)
-                      }}
-                    </div>
-                  </dt>
-                  <dd class="text-foreground text-sm">
-                    <ul class="space-y-2">
-                      <li
-                        v-for="(roleTemplate, index) in group.roles"
-                        :key="index"
-                      >
-                        <label
-                          class="rounded-base hover:border-primary inline-flex w-full cursor-pointer flex-row items-center gap-4 border p-5"
-                        >
-                          <input
-                            v-model="selectedRoleTemplates"
-                            :value="roleTemplate.metadata.name"
-                            type="checkbox"
-                            @change="handleRoleTemplateSelect"
-                          />
-                          <div class="flex flex-1 flex-col gap-y-3">
-                            <span class="text-foreground font-medium">
-                              {{
-                                $t(
-                                  `core.rbac.${
-                                    roleTemplate.metadata.annotations?.[
-                                      rbacAnnotations.DISPLAY_NAME
-                                    ]
-                                  }`,
-                                  roleTemplate.metadata.annotations?.[
-                                    rbacAnnotations.DISPLAY_NAME
-                                  ] as string
-                                )
-                              }}
-                            </span>
-                            <span
-                              v-if="
-                                roleTemplate.metadata.annotations?.[
-                                  rbacAnnotations.DEPENDENCIES
-                                ]
-                              "
-                              class="text-foreground-subtle text-xs"
-                            >
-                              {{
-                                $t("core.role.common.text.dependent_on", {
-                                  roles: JSON.parse(
-                                    roleTemplate.metadata.annotations?.[
-                                      rbacAnnotations.DEPENDENCIES
-                                    ]
-                                  )
-                                    .map((item: string) =>
-                                      $t(`core.rbac.${item}`, item as string)
-                                    )
-                                    .join("，"),
-                                })
-                              }}
-                            </span>
-                          </div>
-                        </label>
-                      </li>
-                    </ul>
-                  </dd>
-                </div>
-              </dl>
+              <RoleTemplateSelector
+                v-model="selectedRoleTemplates"
+                :role-templates="availableRoleTemplates"
+              />
             </VTabItem>
           </VTabs>
         </div>
