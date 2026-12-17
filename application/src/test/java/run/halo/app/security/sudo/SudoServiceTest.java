@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -125,7 +126,78 @@ class SudoServiceTest {
                         .contextWrite(ReactiveSecurityContextHolder.withAuthentication(sessionAuth())))
                 .verifyComplete();
 
-        StepVerifier.create(sudoService.isActive(exchange)).expectNext(true).verifyComplete();
+        StepVerifier.create(sudoService.isActive(exchange, "alice"))
+                .expectNext(true)
+                .verifyComplete();
+        assertThat(exchange.getSession().block().getAttributes())
+                .containsEntry(SudoService.SESSION_USERNAME_ATTRIBUTE, "alice")
+                .containsEntry(
+                        SudoService.SESSION_ATTRIBUTE,
+                        clock.instant().plus(SudoService.SUDO_TTL).toEpochMilli());
+    }
+
+    @Test
+    void shouldAllowConfirmedUserWithinWindow() {
+        var user = user(true, false);
+        when(userService.getUser("alice")).thenReturn(Mono.just(user));
+        when(totpProvider.supports(user)).thenReturn(Mono.just(true));
+        when(totpProvider.verify(user, "123456")).thenReturn(Mono.empty());
+
+        var exchange = exchange();
+        StepVerifier.create(sudoService
+                        .confirm("totp", "123456", exchange)
+                        .contextWrite(ReactiveSecurityContextHolder.withAuthentication(sessionAuth())))
+                .verifyComplete();
+
+        StepVerifier.create(sudoService.requireSudo(exchange, "alice")).verifyComplete();
+        verify(userService, times(1)).getUser("alice");
+    }
+
+    @Test
+    void shouldRequireSudoForAnotherUserInSameSession() {
+        var alice = user("alice", true, false);
+        var bob = user("bob", true, false);
+        when(userService.getUser("alice")).thenReturn(Mono.just(alice));
+        when(userService.getUser("bob")).thenReturn(Mono.just(bob));
+        when(totpProvider.supports(alice)).thenReturn(Mono.just(true));
+        when(totpProvider.supports(bob)).thenReturn(Mono.just(true));
+        when(emailProvider.supports(alice)).thenReturn(Mono.just(false));
+        when(emailProvider.supports(bob)).thenReturn(Mono.just(false));
+        when(totpProvider.canSendCode()).thenReturn(false);
+        when(totpProvider.verify(alice, "123456")).thenReturn(Mono.empty());
+
+        var exchange = exchange();
+        StepVerifier.create(sudoService
+                        .confirm("totp", "123456", exchange)
+                        .contextWrite(ReactiveSecurityContextHolder.withAuthentication(sessionAuth("alice"))))
+                .verifyComplete();
+
+        StepVerifier.create(sudoService.requireSudo(exchange, "bob"))
+                .expectError(SudoRequiredException.class)
+                .verify();
+        StepVerifier.create(sudoService
+                        .status(exchange)
+                        .contextWrite(ReactiveSecurityContextHolder.withAuthentication(sessionAuth("bob"))))
+                .assertNext(status -> assertThat(status.active()).isFalse())
+                .verifyComplete();
+        StepVerifier.create(sudoService.isActive(exchange, "alice"))
+                .expectNext(true)
+                .verifyComplete();
+    }
+
+    @Test
+    void shouldNotTreatSessionWithoutUsernameAsActive() {
+        var exchange = exchange();
+        exchange.getSession()
+                .block()
+                .getAttributes()
+                .put(
+                        SudoService.SESSION_ATTRIBUTE,
+                        clock.instant().plusSeconds(60).toEpochMilli());
+
+        StepVerifier.create(sudoService.isActive(exchange, "alice"))
+                .expectNext(false)
+                .verifyComplete();
     }
 
     @Test
@@ -142,7 +214,9 @@ class SudoServiceTest {
                 .expectError(SudoVerificationFailedException.class)
                 .verify();
 
-        StepVerifier.create(sudoService.isActive(exchange)).expectNext(false).verifyComplete();
+        StepVerifier.create(sudoService.isActive(exchange, "alice"))
+                .expectNext(false)
+                .verifyComplete();
     }
 
     @Test
@@ -271,8 +345,12 @@ class SudoServiceTest {
     }
 
     private static UsernamePasswordAuthenticationToken sessionAuth() {
+        return sessionAuth("alice");
+    }
+
+    private static UsernamePasswordAuthenticationToken sessionAuth(String username) {
         return UsernamePasswordAuthenticationToken.authenticated(
-                "alice", "n/a", AuthorityUtils.createAuthorityList("ROLE_authenticated"));
+                username, "n/a", AuthorityUtils.createAuthorityList("ROLE_authenticated"));
     }
 
     private static JwtAuthenticationToken jwtAuth() {
@@ -288,14 +366,18 @@ class SudoServiceTest {
     }
 
     private static User user(boolean totp, boolean email) {
+        return user("alice", totp, email);
+    }
+
+    private static User user(String username, boolean totp, boolean email) {
         var user = new User();
         user.setMetadata(new Metadata());
-        user.getMetadata().setName("alice");
+        user.getMetadata().setName(username);
         if (totp) {
             user.getSpec().setTotpEncryptedSecret("secret");
         }
         user.getSpec().setEmailVerified(email);
-        user.getSpec().setEmail(email ? "alice@example.com" : null);
+        user.getSpec().setEmail(email ? username + "@example.com" : null);
         return user;
     }
 }

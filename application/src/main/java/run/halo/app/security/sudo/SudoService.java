@@ -38,6 +38,7 @@ import run.halo.app.infra.properties.HaloProperties;
 class SudoService {
 
     static final String SESSION_ATTRIBUTE = "halo.sudo.expiresAt";
+    static final String SESSION_USERNAME_ATTRIBUTE = "halo.sudo.username";
     static final Duration SUDO_TTL = Duration.ofMinutes(30);
     static final String SEND_CODE_RATE_LIMITER_CONFIG = "send-sudo-code";
     static final String CONFIRM_RATE_LIMITER_CONFIG = "sudo-confirm";
@@ -69,7 +70,7 @@ class SudoService {
         return requireSessionAuthentication()
                 .flatMap(auth -> Mono.zip(
                         availableMethods(auth.getName()),
-                        expiresAt(exchange).defaultIfEmpty(Instant.EPOCH),
+                        expiresAt(exchange, auth.getName()).defaultIfEmpty(Instant.EPOCH),
                         (methods, expiresAt) -> {
                             var active = expiresAt.isAfter(clock.instant());
                             return new SudoStatus(active, active ? expiresAt : null, methods);
@@ -92,7 +93,7 @@ class SudoService {
                                 CONFIRM_RATE_LIMITER_CONFIG,
                                 method,
                                 (user, provider) -> provider.verify(user, code))
-                        .then(Mono.defer(() -> activate(exchange)))
+                        .then(Mono.defer(() -> activate(exchange, auth.getName())))
                         .doOnSuccess(
                                 unused -> log.info("Sudo confirmed for user '{}' via '{}'", auth.getName(), method))
                         .doOnError(error ->
@@ -121,7 +122,7 @@ class SudoService {
         if (haloProperties.getSecurity().getSudo().isDisabled()) {
             return Mono.empty();
         }
-        return isActive(exchange).flatMap(active -> {
+        return isActive(exchange, username).flatMap(active -> {
             if (active) {
                 return Mono.empty();
             }
@@ -137,8 +138,8 @@ class SudoService {
         });
     }
 
-    Mono<Boolean> isActive(ServerWebExchange exchange) {
-        return expiresAt(exchange)
+    Mono<Boolean> isActive(ServerWebExchange exchange, String username) {
+        return expiresAt(exchange, username)
                 .map(expiresAt -> expiresAt.isAfter(clock.instant()))
                 .defaultIfEmpty(false);
     }
@@ -187,17 +188,22 @@ class SudoService {
                 .switchIfEmpty(Mono.error(() -> new ServerWebInputException("Sudo method is not available")));
     }
 
-    private Mono<Void> activate(ServerWebExchange exchange) {
+    private Mono<Void> activate(ServerWebExchange exchange, String username) {
         // Store epoch millis instead of Instant: session serialization (e.g. Redis with
         // default Jackson typing) may not round-trip Instant into the same type.
         var expiresAt = clock.instant().plus(SUDO_TTL);
         return exchange.getSession()
-                .doOnNext(session -> session.getAttributes().put(SESSION_ATTRIBUTE, expiresAt.toEpochMilli()))
+                .doOnNext(session -> {
+                    var attributes = session.getAttributes();
+                    attributes.put(SESSION_ATTRIBUTE, expiresAt.toEpochMilli());
+                    attributes.put(SESSION_USERNAME_ATTRIBUTE, username);
+                })
                 .then();
     }
 
-    private Mono<Instant> expiresAt(ServerWebExchange exchange) {
+    private Mono<Instant> expiresAt(ServerWebExchange exchange, String username) {
         return exchange.getSession()
+                .filter(session -> username.equals(session.getAttribute(SESSION_USERNAME_ATTRIBUTE)))
                 .mapNotNull(session -> session.getAttribute(SESSION_ATTRIBUTE))
                 .filter(Number.class::isInstance)
                 .cast(Number.class)

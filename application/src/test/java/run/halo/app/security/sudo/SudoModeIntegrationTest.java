@@ -2,15 +2,19 @@ package run.halo.app.security.sudo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.web.reactive.function.BodyInserters.fromFormData;
 
+import io.github.resilience4j.ratelimiter.RateLimiter;
+import io.github.resilience4j.ratelimiter.RateLimiterRegistry;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -18,9 +22,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers;
@@ -40,14 +46,33 @@ class SudoModeIntegrationTest {
     @Autowired
     WebTestClient webClient;
 
+    @Autowired
+    ApplicationContext applicationContext;
+
+    WebTestClient securedWebClient;
+
     @MockitoSpyBean
     SudoService sudoService;
+
+    @MockitoSpyBean
+    TotpSudoVerificationProvider totpProvider;
+
+    @MockitoSpyBean
+    RateLimiterRegistry rateLimiterRegistry;
 
     @Autowired
     ReactiveExtensionClient client;
 
     @Autowired
     PasswordEncoder passwordEncoder;
+
+    @BeforeEach
+    void setUp() {
+        securedWebClient = WebTestClient.bindToApplicationContext(applicationContext)
+                .apply(SecurityMockServerConfigurers.springSecurity())
+                .configureClient()
+                .build();
+    }
 
     @Test
     void shouldRejectAnonymousSudoStatus() {
@@ -263,5 +288,117 @@ class SudoModeIntegrationTest {
                 .exchange()
                 .expectStatus()
                 .isForbidden();
+    }
+
+    @Test
+    void shouldRequireSudoForAnotherUserInSameSession() {
+        var alice = createUserWithTotp("sudo-session-alice");
+        var bob = createUserWithTotp("sudo-session-bob");
+        allowSudoConfirmation();
+        doReturn(Mono.empty()).when(totpProvider).verify(any(), eq("123456"));
+        try {
+            var session = confirmSudo("sudo-session-alice");
+
+            assertSudoActive("sudo-session-alice", session, true);
+            assertSudoActive("sudo-session-bob", session, false);
+
+            securedWebClient
+                    .mutateWith(SecurityMockServerConfigurers.mockUser("sudo-session-bob"))
+                    .post()
+                    .uri("/apis/uc.api.security.halo.run/v1alpha1/personalaccesstokens")
+                    .cookie(session.getName(), session.getValue())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(Map.of())
+                    .exchange()
+                    .expectStatus()
+                    .isForbidden()
+                    .expectBody()
+                    .jsonPath("$.type")
+                    .isEqualTo(Exceptions.SUDO_REQUIRED_TYPE);
+
+            assertSudoActive("sudo-session-alice", session, true);
+        } finally {
+            deleteUser(alice);
+            deleteUser(bob);
+        }
+    }
+
+    @Test
+    void shouldInvalidateSudoAfterLogout() {
+        var user = createUserWithTotp("sudo-logout-user");
+        allowSudoConfirmation();
+        doReturn(Mono.empty()).when(totpProvider).verify(any(), eq("123456"));
+        try {
+            var session = confirmSudo("sudo-logout-user");
+            assertSudoActive("sudo-logout-user", session, true);
+
+            securedWebClient
+                    .mutateWith(SecurityMockServerConfigurers.mockUser("sudo-logout-user"))
+                    .mutateWith(SecurityMockServerConfigurers.csrf())
+                    .post()
+                    .uri("/logout")
+                    .cookie(session.getName(), session.getValue())
+                    .accept(MediaType.APPLICATION_JSON)
+                    .exchange()
+                    .expectStatus()
+                    .isNoContent();
+
+            assertSudoActive("sudo-logout-user", session, false);
+        } finally {
+            deleteUser(user);
+        }
+    }
+
+    private ResponseCookie confirmSudo(String username) {
+        var result = securedWebClient
+                .mutateWith(SecurityMockServerConfigurers.mockUser(username))
+                .post()
+                .uri("/sudo/confirm")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(fromFormData("method", "totp").with("code", "123456"))
+                .exchange()
+                .expectStatus()
+                .isNoContent()
+                .expectBody()
+                .returnResult();
+        var session = result.getResponseCookies().getFirst("SESSION");
+        assertThat(session).isNotNull();
+        return session;
+    }
+
+    private void allowSudoConfirmation() {
+        doReturn(RateLimiter.ofDefaults("sudo-confirm"))
+                .when(rateLimiterRegistry)
+                .rateLimiter(anyString(), eq("sudo-confirm"));
+    }
+
+    private void assertSudoActive(String username, ResponseCookie session, boolean active) {
+        securedWebClient
+                .mutateWith(SecurityMockServerConfigurers.mockUser(username))
+                .get()
+                .uri("/sudo")
+                .cookie(session.getName(), session.getValue())
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.active")
+                .isEqualTo(active);
+    }
+
+    private User createUserWithTotp(String username) {
+        var user = new User();
+        user.setMetadata(new Metadata());
+        user.getMetadata().setName(username);
+        user.getSpec().setDisplayName(username);
+        user.getSpec().setEmail(username + "@example.com");
+        user.getSpec().setEmailVerified(true);
+        user.getSpec().setTotpEncryptedSecret("secret");
+        return client.create(user).block();
+    }
+
+    private void deleteUser(User user) {
+        client.delete(client.get(User.class, user.getMetadata().getName()).block())
+                .block();
     }
 }
