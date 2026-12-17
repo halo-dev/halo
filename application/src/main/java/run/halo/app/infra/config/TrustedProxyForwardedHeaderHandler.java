@@ -138,17 +138,25 @@ public final class TrustedProxyForwardedHeaderHandler
 
         var host = extractTrustedValue(headers, X_FORWARDED_HOST, trustedHopsInHeader);
         if (host != null) {
-            var hostAddress = AddressUtils.parseAddress(
-                    host, ConnectionInfo.getDefaultHostPort(connectionInfo.getScheme()), true);
-            connectionInfo = connectionInfo.withHostAddress(hostAddress);
+            try {
+                var hostAddress = AddressUtils.parseAddress(
+                        host, ConnectionInfo.getDefaultHostPort(connectionInfo.getScheme()), true);
+                connectionInfo = connectionInfo.withHostAddress(hostAddress);
+            } catch (IllegalArgumentException ex) {
+                log.debug("Ignoring invalid X-Forwarded-Host '{}' from trusted proxy.", host);
+            }
         }
 
         var portValue = extractTrustedValue(headers, X_FORWARDED_PORT, trustedHopsInHeader);
         if (portValue != null) {
-            int port = parsePort(portValue);
-            var hostAddress = AddressUtils.createUnresolved(
-                    connectionInfo.getHostAddress().getHostString(), port);
-            connectionInfo = connectionInfo.withHostAddress(hostAddress, connectionInfo.getHostName(), port);
+            var port = parsePort(portValue);
+            if (port == null) {
+                log.debug("Ignoring invalid X-Forwarded-Port '{}' from trusted proxy.", portValue);
+            } else {
+                var hostAddress = AddressUtils.createUnresolved(
+                        connectionInfo.getHostAddress().getHostString(), port);
+                connectionInfo = connectionInfo.withHostAddress(hostAddress, connectionInfo.getHostName(), port);
+            }
         }
 
         return connectionInfo;
@@ -192,20 +200,20 @@ public final class TrustedProxyForwardedHeaderHandler
         return result;
     }
 
-    private static int parsePort(String portValue) {
+    private static @Nullable Integer parsePort(String portValue) {
         if (portValue.isEmpty() || portValue.length() > 5) {
-            throw new IllegalArgumentException("Failed to parse a port from " + portValue);
+            return null;
         }
         int port = 0;
         for (int i = 0; i < portValue.length(); i++) {
             char c = portValue.charAt(i);
             if (!Character.isDigit(c)) {
-                throw new IllegalArgumentException("Failed to parse a port from " + portValue);
+                return null;
             }
             port = port * 10 + (c - '0');
         }
         if (port < 1 || port > 65535) {
-            throw new IllegalArgumentException("Failed to parse a port from " + portValue);
+            return null;
         }
         return port;
     }

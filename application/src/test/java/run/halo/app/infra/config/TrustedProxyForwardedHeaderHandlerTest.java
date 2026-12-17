@@ -215,4 +215,57 @@ class TrustedProxyForwardedHeaderHandlerTest {
             server.disposeNow();
         }
     }
+
+    @Test
+    void nettyServerIgnoresInvalidForwardedHostAndPort() {
+        var matcher = new TrustedProxyMatcher(ProxyProperties.DEFAULT_TRUSTED_PROXIES);
+        var handler = new TrustedProxyForwardedHeaderHandler(matcher, null);
+        var server = HttpServer.create()
+                .host("127.0.0.1")
+                .port(0)
+                .forwarded(handler)
+                .handle((req, res) -> {
+                    String payload = req.scheme()
+                            + "|"
+                            + req.hostName()
+                            + ":"
+                            + req.hostPort()
+                            + "|"
+                            + req.remoteAddress().getAddress().getHostAddress();
+                    return res.sendString(Mono.just(payload));
+                })
+                .bindNow();
+        try {
+            String invalidHostAndPort = HttpClient.create()
+                    .headers(h -> {
+                        h.add("X-Forwarded-For", "203.0.113.10");
+                        h.add("X-Forwarded-Proto", "https");
+                        h.add("X-Forwarded-Host", "example.com:abc");
+                        h.add("X-Forwarded-Port", "99999");
+                    })
+                    .get()
+                    .uri("http://127.0.0.1:" + server.port() + "/test")
+                    .responseContent()
+                    .aggregate()
+                    .asString()
+                    .block();
+            assertThat(invalidHostAndPort).isEqualTo("https|127.0.0.1:" + server.port() + "|203.0.113.10");
+
+            String invalidPort = HttpClient.create()
+                    .headers(h -> {
+                        h.add("X-Forwarded-For", "203.0.113.11");
+                        h.add("X-Forwarded-Host", "halo.run");
+                        h.add("X-Forwarded-Port", "abc");
+                    })
+                    .get()
+                    .uri("http://127.0.0.1:" + server.port() + "/test")
+                    .responseContent()
+                    .aggregate()
+                    .asString()
+                    .block();
+            assertThat(invalidPort).isEqualTo("http|halo.run:80|203.0.113.11");
+        } finally {
+            server.disposeNow();
+        }
+    }
 }
