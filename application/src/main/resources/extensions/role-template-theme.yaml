@@ -8,6 +8,7 @@ metadata:
     rbac.authorization.halo.run/dependencies: '[ "role-template-view-themes" ]'
     rbac.authorization.halo.run/module: "Themes Management"
     rbac.authorization.halo.run/display-name: "Theme Manage"
+    rbac.authorization.halo.run/description: "Install, upgrade, activate, configure, and uninstall themes"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:themes:manage"]
 rules:
@@ -41,6 +42,7 @@ metadata:
   annotations:
     rbac.authorization.halo.run/module: "Themes Management"
     rbac.authorization.halo.run/display-name: "Theme View"
+    rbac.authorization.halo.run/description: "View installed themes and their configurations"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:themes:view"]
 rules:

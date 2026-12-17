@@ -8,6 +8,7 @@ metadata:
     rbac.authorization.halo.run/dependencies: '[ "role-template-view-menus" ]'
     rbac.authorization.halo.run/module: "Menus Management"
     rbac.authorization.halo.run/display-name: "Menu Manage"
+    rbac.authorization.halo.run/description: "Create, edit, reorder, and delete navigation menus and items"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:menus:manage"]
 rules:
@@ -34,6 +35,7 @@ metadata:
   annotations:
     rbac.authorization.halo.run/module: "Menus Management"
     rbac.authorization.halo.run/display-name: "Menu View"
+    rbac.authorization.halo.run/description: "View navigation menus and menu items"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:menus:view"]
 rules:

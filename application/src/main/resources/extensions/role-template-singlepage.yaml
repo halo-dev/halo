@@ -8,6 +8,7 @@ metadata:
     rbac.authorization.halo.run/dependencies: '[ "role-template-view-singlepages", "role-template-manage-snapshots" ]'
     rbac.authorization.halo.run/module: "SinglePages Management"
     rbac.authorization.halo.run/display-name: "SinglePage Manage"
+    rbac.authorization.halo.run/description: "Create, edit, publish, and delete custom pages"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:singlepages:manage"]
 rules:
@@ -34,6 +35,7 @@ metadata:
     rbac.authorization.halo.run/dependencies: '[ "role-template-view-snapshots" ]'
     rbac.authorization.halo.run/module: "SinglePages Management"
     rbac.authorization.halo.run/display-name: "SinglePage View"
+    rbac.authorization.halo.run/description: "View custom pages and their revision history"
     rbac.authorization.halo.run/ui-permissions: |
       ["system:singlepages:view"]
 rules:

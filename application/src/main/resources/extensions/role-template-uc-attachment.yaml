@@ -7,6 +7,7 @@ metadata:
   annotations:
     rbac.authorization.halo.run/module: "Attachments Management"
     rbac.authorization.halo.run/display-name: "UC Attachment Manage"
+    rbac.authorization.halo.run/description: "Upload and view your own attachments in User Center"
     rbac.authorization.halo.run/ui-permissions: |
       [ "uc:attachments:manage" ]
 rules:
