@@ -305,7 +305,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedReply>(
               <div class="flex items-center gap-3 text-xs">
                 <button
                   type="button"
-                  class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
+                  class="text-foreground-secondary hover:text-foreground cursor-pointer rounded-xs select-none"
                   @click="replyModal = true"
                 >
                   {{ $t("core.comment.operations.reply.button") }}

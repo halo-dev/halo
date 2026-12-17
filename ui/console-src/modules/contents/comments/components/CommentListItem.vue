@@ -377,7 +377,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
               <RouterLink
                 v-tooltip="`${subjectRefResult.label}`"
                 :to="subjectRefResult.route || $route"
-                class="text-foreground hover:text-foreground-muted inline-block max-w-md truncate text-sm font-medium"
+                class="text-foreground hover:text-foreground-muted inline-block max-w-md truncate rounded-xs text-sm font-medium"
               >
                 {{ subjectRefResult.title }}
               </RouterLink>
@@ -397,7 +397,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
             <div class="flex items-center gap-3 text-xs">
               <button
                 type="button"
-                class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
+                class="text-foreground-secondary hover:text-foreground cursor-pointer rounded-xs select-none"
                 @click="handleToggleShowReplies"
               >
                 {{
@@ -409,7 +409,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
               <button
                 v-if="pendingReplyCount > 0"
                 type="button"
-                class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
+                class="text-foreground-secondary hover:text-foreground cursor-pointer rounded-xs select-none"
                 @click="handleToggleShowReplies"
               >
                 {{
@@ -427,7 +427,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<ListedComment>(
               <HasPermission :permissions="['system:comments:manage']">
                 <button
                   type="button"
-                  class="text-foreground-secondary hover:text-foreground cursor-pointer select-none"
+                  class="text-foreground-secondary hover:text-foreground cursor-pointer rounded-xs select-none"
                   @click="replyModal = true"
                 >
                   {{ $t("core.comment.operations.reply.button") }}

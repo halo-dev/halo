@@ -183,7 +183,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
           <a
             v-if="selectedTheme?.spec.author"
             :href="selectedTheme.spec.author.website || '#'"
-            class="hover:text-foreground-secondary"
+            class="hover:text-foreground-secondary rounded-xs"
             target="_blank"
           >
             {{ selectedTheme.spec.author.name }}
@@ -204,7 +204,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
           <a
             v-if="selectedTheme?.spec.homepage"
             :href="selectedTheme.spec.homepage"
-            class="hover:text-foreground-secondary"
+            class="hover:text-foreground-secondary rounded-xs"
             target="_blank"
           >
             {{ selectedTheme.spec.homepage }}
@@ -217,7 +217,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
           <a
             v-if="selectedTheme?.spec.repo"
             :href="selectedTheme.spec.repo"
-            class="hover:text-foreground-secondary"
+            class="hover:text-foreground-secondary rounded-xs"
             target="_blank"
           >
             {{ selectedTheme.spec.repo }}
@@ -230,7 +230,7 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
           <a
             v-if="selectedTheme?.spec.issues"
             :href="selectedTheme.spec.issues"
-            class="hover:text-foreground-secondary"
+            class="hover:text-foreground-secondary rounded-xs"
             target="_blank"
           >
             {{ selectedTheme.spec.issues }}
@@ -251,7 +251,12 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
               v-for="(license, index) in selectedTheme.spec.license"
               :key="index"
             >
-              <a v-if="license.url" :href="license.url" target="_blank">
+              <a
+                v-if="license.url"
+                :href="license.url"
+                class="rounded-xs"
+                target="_blank"
+              >
                 {{ license.name }}
               </a>
               <span v-else>

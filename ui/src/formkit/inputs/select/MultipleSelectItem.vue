@@ -12,7 +12,7 @@ const emit = defineEmits<{
     <slot></slot>
     <button
       :aria-label="$t('core.common.buttons.remove')"
-      class="inline-flex items-center"
+      class="inline-flex items-center rounded-xs"
       type="button"
       @click.stop="emit('deleteSelectItem')"
     >

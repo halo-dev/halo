@@ -747,7 +747,7 @@ const expandedCover = ref(false);
                         :href="permalink"
                         :title="permalink"
                         target="_blank"
-                        class="text-foreground hover:text-primary-strong text-sm"
+                        class="text-foreground hover:text-primary-strong rounded-xs text-sm"
                       >
                         {{ permalink }}
                       </a>

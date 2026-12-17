@@ -454,7 +454,7 @@ function handlePointerDown() {
   @apply cursor-pointer outline-hidden;
 
   &:focus-visible .menu-item-title {
-    outline: 2px solid var(--ui-color-primary);
+    outline: 2px solid var(--ui-color-ring);
     outline-offset: -2px;
   }
 }
@@ -527,7 +527,7 @@ function handlePointerDown() {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ui-color-primary);
+    outline: 2px solid var(--ui-color-ring);
     outline-offset: 1px;
   }
 

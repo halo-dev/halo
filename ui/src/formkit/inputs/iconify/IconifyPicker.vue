@@ -50,7 +50,7 @@ const onSelect = (icon: IconifyValue) => {
         <template #url>
           <a
             href="https://iconify.design"
-            class="text-foreground hover:underline"
+            class="text-foreground rounded-xs hover:underline"
             rel="noopener noreferrer"
             target="_blank"
           >

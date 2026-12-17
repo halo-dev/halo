@@ -416,7 +416,7 @@ function getMenuItemRefDisplayName(node: MenuItemTreeNode) {
                     :href="node.menuItem.status?.href"
                     :title="node.menuItem.status?.href"
                     target="_blank"
-                    class="text-foreground-muted group-hover:text-foreground truncate text-xs"
+                    class="text-foreground-muted group-hover:text-foreground max-w-full self-start truncate rounded-xs text-xs"
                   >
                     {{ node.menuItem.status?.href }}
                   </a>

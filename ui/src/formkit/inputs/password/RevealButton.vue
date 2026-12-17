@@ -25,7 +25,7 @@ function handleChange() {
         ? $t('core.formkit.password.hide')
         : $t('core.formkit.password.show')
     "
-    class="group flex h-full cursor-pointer items-center px-[var(--ui-control-padding-x-md)] transition-all"
+    class="group focus-visible:ring-ring flex h-full cursor-pointer items-center px-[var(--ui-control-padding-x-md)] transition-all focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
     type="button"
     @click="handleChange"
   >

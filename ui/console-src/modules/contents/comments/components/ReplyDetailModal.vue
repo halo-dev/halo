@@ -144,9 +144,12 @@ const replyEditingModalVisible = ref(false);
               <li>{{ reply.owner.displayName }}</li>
               <li>{{ reply.owner.name }}</li>
               <li v-if="websiteOfAnonymous">
-                <a :href="websiteOfAnonymous" target="_blank">{{
-                  websiteOfAnonymous
-                }}</a>
+                <a
+                  :href="websiteOfAnonymous"
+                  target="_blank"
+                  class="rounded-xs"
+                  >{{ websiteOfAnonymous }}</a
+                >
               </li>
             </ul>
           </div>
@@ -175,7 +178,7 @@ const replyEditingModalVisible = ref(false);
             <RouterLink
               v-tooltip="`${subjectRefResult.label}`"
               :to="subjectRefResult.route || $route"
-              class="hover:text-foreground-secondary inline-block text-sm"
+              class="hover:text-foreground-secondary inline-block rounded-xs text-sm"
             >
               {{ subjectRefResult.title }}
             </RouterLink>
@@ -184,7 +187,7 @@ const replyEditingModalVisible = ref(false);
               :href="reply.permalink || subjectRefResult.externalUrl"
               target="_blank"
               :aria-label="$t('core.common.buttons.open_in_new_window')"
-              class="text-foreground-secondary hover:text-foreground"
+              class="text-foreground-secondary hover:text-foreground rounded-sm"
             >
               <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
             </a>

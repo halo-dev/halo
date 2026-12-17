@@ -314,7 +314,7 @@ const handleDownloadLogfile = () => {
               >
                 <a
                   :href="`https://github.com/halo-dev/halo/releases/tag/v${info.build.version}`"
-                  class="hover:text-foreground-secondary"
+                  class="hover:text-foreground-secondary rounded-xs"
                   target="_blank"
                 >
                   {{ info.build.version }}
@@ -328,7 +328,7 @@ const handleDownloadLogfile = () => {
               <VDescriptionItem v-if="info.git" label="Git Commit">
                 <a
                   :href="`https://github.com/halo-dev/halo/commit/${info.git.commit.id}`"
-                  class="hover:text-foreground-secondary"
+                  class="hover:text-foreground-secondary rounded-xs"
                   target="_blank"
                 >
                   {{ info.git.commit.id }}

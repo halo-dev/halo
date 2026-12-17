@@ -143,7 +143,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
       </span>
       <button
         type="button"
-        class="text-foreground-muted hover:text-foreground text-[10px] underline underline-offset-2"
+        class="text-foreground-muted hover:text-foreground rounded-xs text-[10px] underline underline-offset-2"
         @click="showAdvanced = !showAdvanced"
       >
         {{
@@ -218,7 +218,7 @@ function contrastLevel(ratio: number | undefined, minimum: number) {
       >
         <button
           type="button"
-          class="bg-surface-subtle/60 flex w-full items-center gap-2 px-3 py-2 text-left transition-colors"
+          class="bg-surface-subtle/60 focus-visible:ring-ring flex w-full items-center gap-2 px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
           @click="emit('toggle-group', group.id)"
         >
           <span class="text-foreground text-xs font-semibold">
