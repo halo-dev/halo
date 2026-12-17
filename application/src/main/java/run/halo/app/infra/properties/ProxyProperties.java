@@ -12,6 +12,7 @@ public class ProxyProperties {
      * Default trusted proxy ranges covering loopback, RFC 1918 private networks, link-local, and IPv6
      * loopback/ULA/link-local addresses (aligned with Rails/Tomcat defaults).
      */
+    @SuppressWarnings("java:S1313")
     public static final List<String> DEFAULT_TRUSTED_PROXIES = List.of(
             "127.0.0.0/8",
             "10.0.0.0/8",
@@ -35,4 +36,8 @@ public class ProxyProperties {
      * with {@code X-Real-IP} fallback is used.
      */
     private String clientIpHeader;
+
+    public void setTrustedProxies(List<String> trustedProxies) {
+        this.trustedProxies = trustedProxies == null ? new ArrayList<>() : new ArrayList<>(trustedProxies);
+    }
 }

@@ -75,7 +75,7 @@ class TrustedProxyMatcherTest {
 
     @Test
     void normalizesIpv4MappedIpv6Addresses() throws Exception {
-        byte[] mappedLoopback = new byte[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (byte) 0xff, (byte) 0xff, 127, 0, 0, 1};
+        byte[] mappedLoopback = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (byte) 0xff, (byte) 0xff, 127, 0, 0, 1};
         InetAddress rawMapped = InetAddress.getByAddress(mappedLoopback);
         InetAddress normalized = TrustedProxyMatcher.normalize(rawMapped);
 

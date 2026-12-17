@@ -60,58 +60,73 @@ public final class TrustedProxyForwardedHeaderHandler
 
     ClientIpResolution resolveClientIp(HttpHeaders headers, InetAddress peerAddress) {
         if (clientIpHeader != null) {
-            var values = collectCommaSeparatedValues(headers, clientIpHeader);
-            for (int i = values.size() - 1; i >= 0; i--) {
-                var parsed = TrustedProxyMatcher.parseIpAddress(values.get(i));
-                if (parsed != null) {
-                    return new ClientIpResolution(parsed, 0);
-                }
-            }
-            if (!values.isEmpty() && log.isDebugEnabled()) {
-                log.debug(
-                        "Ignoring invalid client IP header '{}' from trusted proxy {}; falling back to peer IP.",
-                        clientIpHeader,
-                        peerAddress.getHostAddress());
-            }
-            return new ClientIpResolution(peerAddress, 0);
+            return resolveFromExplicitHeader(headers, clientIpHeader, peerAddress);
         }
 
         var xffEntries = collectCommaSeparatedValues(headers, X_FORWARDED_FOR);
         if (!xffEntries.isEmpty()) {
-            InetAddress lastValid = null;
-            int trustedHops = 0;
-            for (int i = xffEntries.size() - 1; i >= 0; i--) {
-                var parsed = TrustedProxyMatcher.parseIpAddress(xffEntries.get(i));
-                if (parsed == null) {
-                    if (log.isDebugEnabled()) {
-                        log.debug(
-                                "Stopping X-Forwarded-For traversal at invalid token '{}' from trusted proxy {}.",
-                                xffEntries.get(i),
-                                peerAddress.getHostAddress());
-                    }
-                    break;
-                }
-                lastValid = parsed;
-                if (!trustedProxyMatcher.isTrusted(parsed)) {
-                    return new ClientIpResolution(parsed, trustedHops);
-                }
-                trustedHops++;
-            }
-            if (lastValid != null) {
-                return new ClientIpResolution(lastValid, Math.max(0, trustedHops - 1));
-            }
-            return new ClientIpResolution(peerAddress, 0);
+            return resolveFromXForwardedFor(xffEntries, peerAddress);
         }
 
         // Fallback to X-Real-IP only when X-Forwarded-For is absent and the peer is a trusted proxy.
-        var realIpValues = collectCommaSeparatedValues(headers, X_REAL_IP);
-        for (int i = realIpValues.size() - 1; i >= 0; i--) {
-            var parsed = TrustedProxyMatcher.parseIpAddress(realIpValues.get(i));
-            if (parsed != null) {
-                return new ClientIpResolution(parsed, 0);
-            }
+        var realIp = findLastValidIp(collectCommaSeparatedValues(headers, X_REAL_IP));
+        return new ClientIpResolution(realIp != null ? realIp : peerAddress, 0);
+    }
+
+    private ClientIpResolution resolveFromExplicitHeader(
+            HttpHeaders headers, String headerName, InetAddress peerAddress) {
+        var values = collectCommaSeparatedValues(headers, headerName);
+        var resolved = findLastValidIp(values);
+        if (resolved != null) {
+            return new ClientIpResolution(resolved, 0);
+        }
+        if (!values.isEmpty() && log.isDebugEnabled()) {
+            log.debug(
+                    "Ignoring invalid client IP header '{}' from trusted proxy {}; falling back to peer IP.",
+                    headerName,
+                    peerAddress.getHostAddress());
         }
         return new ClientIpResolution(peerAddress, 0);
+    }
+
+    private ClientIpResolution resolveFromXForwardedFor(List<String> xffEntries, InetAddress peerAddress) {
+        InetAddress lastValid = null;
+        int trustedHops = 0;
+        for (int i = xffEntries.size() - 1; i >= 0; i--) {
+            var parsed = TrustedProxyMatcher.parseIpAddress(xffEntries.get(i));
+            if (parsed == null) {
+                logInvalidXffToken(xffEntries.get(i), peerAddress);
+                break;
+            }
+            lastValid = parsed;
+            if (!trustedProxyMatcher.isTrusted(parsed)) {
+                return new ClientIpResolution(parsed, trustedHops);
+            }
+            trustedHops++;
+        }
+        if (lastValid != null) {
+            return new ClientIpResolution(lastValid, Math.max(0, trustedHops - 1));
+        }
+        return new ClientIpResolution(peerAddress, 0);
+    }
+
+    private void logInvalidXffToken(String token, InetAddress peerAddress) {
+        if (log.isDebugEnabled()) {
+            log.debug(
+                    "Stopping X-Forwarded-For traversal at invalid token '{}' from trusted proxy {}.",
+                    token,
+                    peerAddress.getHostAddress());
+        }
+    }
+
+    private static @Nullable InetAddress findLastValidIp(List<String> values) {
+        for (int i = values.size() - 1; i >= 0; i--) {
+            var parsed = TrustedProxyMatcher.parseIpAddress(values.get(i));
+            if (parsed != null) {
+                return parsed;
+            }
+        }
+        return null;
     }
 
     private ConnectionInfo applyForwardedHostAndScheme(

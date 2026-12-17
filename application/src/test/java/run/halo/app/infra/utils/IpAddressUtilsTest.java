@@ -57,7 +57,7 @@ class IpAddressUtilsTest {
 
     @Test
     void normalizesIpv4MappedIpv6RemoteAddress() throws Exception {
-        byte[] mapped = new byte[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (byte) 0xff, (byte) 0xff, 127, 0, 0, 1};
+        byte[] mapped = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (byte) 0xff, (byte) 0xff, 127, 0, 0, 1};
         var request = MockServerHttpRequest.get("/")
                 .remoteAddress(new InetSocketAddress(InetAddress.getByAddress(mapped), 8090))
                 .build();

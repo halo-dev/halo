@@ -81,35 +81,39 @@ public final class TrustedProxyMatcher {
             return null;
         }
 
-        String candidate = trimmed;
-        if (candidate.startsWith("[")) {
-            int closingBracket = candidate.indexOf(']');
-            if (closingBracket <= 1) {
-                return null;
-            }
-            String afterBracket = candidate.substring(closingBracket + 1);
-            if (!afterBracket.isEmpty()) {
-                if (!afterBracket.startsWith(":") || !isValidPort(afterBracket.substring(1))) {
-                    return null;
-                }
-            }
-            candidate = candidate.substring(1, closingBracket);
-        } else {
-            int firstColon = candidate.indexOf(':');
-            if (firstColon > 0 && candidate.indexOf(':', firstColon + 1) < 0) {
-                // Single colon: ipv4:port
-                String portPart = candidate.substring(firstColon + 1);
-                if (!isValidPort(portPart)) {
-                    return null;
-                }
-                candidate = candidate.substring(0, firstColon);
-            }
-        }
-
-        if (!InetAddresses.isInetAddress(candidate)) {
+        String candidate = stripBracketsAndPort(trimmed);
+        if (candidate == null || !InetAddresses.isInetAddress(candidate)) {
             return null;
         }
         return normalize(InetAddresses.forString(candidate));
+    }
+
+    private static @Nullable String stripBracketsAndPort(String value) {
+        if (value.startsWith("[")) {
+            return stripBracketedIpv6(value);
+        }
+        return stripIpv4Port(value);
+    }
+
+    private static @Nullable String stripBracketedIpv6(String value) {
+        int closingBracket = value.indexOf(']');
+        if (closingBracket <= 1) {
+            return null;
+        }
+        String afterBracket = value.substring(closingBracket + 1);
+        if (!afterBracket.isEmpty() && (!afterBracket.startsWith(":") || !isValidPort(afterBracket.substring(1)))) {
+            return null;
+        }
+        return value.substring(1, closingBracket);
+    }
+
+    private static @Nullable String stripIpv4Port(String value) {
+        int firstColon = value.indexOf(':');
+        if (firstColon <= 0 || value.indexOf(':', firstColon + 1) >= 0) {
+            return value;
+        }
+        String portPart = value.substring(firstColon + 1);
+        return isValidPort(portPart) ? value.substring(0, firstColon) : null;
     }
 
     /**
@@ -193,7 +197,15 @@ public final class TrustedProxyMatcher {
         return new CidrBlock(address.getAddress(), prefixLength);
     }
 
-    private record CidrBlock(byte[] networkBytes, int prefixLength) {
+    private static final class CidrBlock {
+
+        private final byte[] networkBytes;
+        private final int prefixLength;
+
+        private CidrBlock(byte[] networkBytes, int prefixLength) {
+            this.networkBytes = networkBytes;
+            this.prefixLength = prefixLength;
+        }
 
         boolean matches(byte[] targetBytes) {
             if (targetBytes.length != networkBytes.length) {
