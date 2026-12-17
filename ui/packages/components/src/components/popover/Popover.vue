@@ -7,6 +7,7 @@ import {
   PopoverTrigger,
 } from "reka-ui";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { provideDropdownMenuScope } from "../dropdown/scope";
 import type { VPopoverPlacement } from "./types";
 
 // The component renders a trigger and a teleported panel, so attributes belong
@@ -93,6 +94,8 @@ const emit = defineEmits<{
    */
   (event: "close-auto-focus", value: Event): void;
 }>();
+
+provideDropdownMenuScope(false);
 
 const internalOpen = ref(props.open ?? false);
 const isOpen = computed(() =>

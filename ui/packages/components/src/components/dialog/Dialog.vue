@@ -30,6 +30,7 @@ import {
 } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
 import { VButton } from "../button";
+import { provideDropdownMenuScope } from "../dropdown/scope";
 import { VScrollArea } from "../scroll-area";
 
 defineOptions({
@@ -68,6 +69,8 @@ const emit = defineEmits<{
 const slots = useSlots();
 
 const { t } = useComponentsI18n();
+
+provideDropdownMenuScope(false);
 
 const sizes = {
   sm: 400,

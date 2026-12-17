@@ -22,6 +22,7 @@ import {
 } from "vue";
 import { IconClose } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
+import { provideDropdownMenuScope } from "../dropdown/scope";
 import { isFloatingPopperTarget } from "../dropdown/utils";
 import { VScrollArea } from "../scroll-area";
 import {
@@ -79,6 +80,8 @@ const emit = defineEmits<{
 const slots = useSlots();
 
 const { t } = useComponentsI18n();
+
+provideDropdownMenuScope(false);
 
 const DETACH_THRESHOLD = 4;
 const SNAP_TRANSITION_MS = 220;
