@@ -94,6 +94,7 @@ const gap = computed(() => {
       "
       :aria-pressed="isSelected(option.value)"
       class="group/item flex cursor-pointer flex-col items-center justify-center gap-2 border-0 bg-transparent p-0"
+      :class="renderType === 'color' ? 'rounded-full' : 'rounded-lg'"
       type="button"
       @click="handleSelect(option.value)"
     >

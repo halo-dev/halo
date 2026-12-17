@@ -160,6 +160,15 @@ function handleAfterClose() {
     display: none;
   }
 
+  .mobile-nav__item {
+    border-radius: var(--ui-radius-md);
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-color-ring);
+      outline-offset: -2px;
+    }
+  }
+
   .mobile-nav__item--active {
     background-color: color-mix(
       in oklab,

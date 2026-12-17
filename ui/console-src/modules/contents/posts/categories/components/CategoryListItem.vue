@@ -96,7 +96,7 @@ const handleOpenCreateByParentModal = () => {
           :href="category.status?.permalink"
           :title="category.status?.permalink"
           target="_blank"
-          class="text-foreground-muted group-hover:text-foreground truncate text-xs"
+          class="text-foreground-muted group-hover:text-foreground max-w-full self-start truncate rounded-xs text-xs"
         >
           {{ category.status.permalink }}
         </a>

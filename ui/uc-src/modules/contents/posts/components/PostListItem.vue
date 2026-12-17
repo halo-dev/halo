@@ -150,7 +150,7 @@ function handleDelete() {
             <RouterLink
               v-if="post.post.status?.inProgress"
               v-tooltip="$t('core.common.tooltips.unpublished_content_tip')"
-              class="flex items-center"
+              class="flex items-center rounded-full"
               :to="{
                 name: 'PostEditor',
                 query: { name: post.post.metadata.name },
@@ -186,7 +186,7 @@ function handleDelete() {
                   :href="category.status?.permalink"
                   :title="category.status?.permalink"
                   target="_blank"
-                  class="hover:text-foreground cursor-pointer"
+                  class="hover:text-foreground cursor-pointer rounded-xs"
                 >
                   {{ category.spec.displayName }}
                 </a>

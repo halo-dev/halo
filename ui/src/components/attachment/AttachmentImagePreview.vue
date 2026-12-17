@@ -72,40 +72,41 @@ const sizeOptions = computed<SegmentedControlOption<string>[]>(() =>
     size="md"
   />
   <div class="mt-3">
-    <a
-      v-for="item in items"
-      :key="item.permalink"
-      class="block"
-      target="_blank"
-      :href="item.permalink"
-    >
-      <span v-if="!item.permalink" class="text-danger">
-        {{ $t("core.common.status.loading_error") }}
-      </span>
-      <UseImage
-        v-else-if="item.id === activeId"
-        v-tooltip="{
-          content: item.permalink,
-          placement: 'bottom',
-        }"
-        :src="item.permalink"
+    <template v-for="item in items" :key="item.id">
+      <a
+        v-if="item.id === activeId"
+        class="rounded-base inline-block max-w-full"
+        target="_blank"
+        :href="item.permalink"
       >
-        <template #loading>
-          <span class="text-foreground-muted">
-            {{ $t("core.common.status.loading") }}...
-          </span>
-        </template>
-        <template #error>
-          <span class="text-danger">
-            {{ $t("core.common.status.loading_error") }}
-          </span>
-        </template>
-        <template #default>
-          <Transition appear name="fade">
-            <img :src="item.permalink" class="rounded-base max-w-full" />
-          </Transition>
-        </template>
-      </UseImage>
-    </a>
+        <span v-if="!item.permalink" class="text-danger">
+          {{ $t("core.common.status.loading_error") }}
+        </span>
+        <UseImage
+          v-else
+          v-tooltip="{
+            content: item.permalink,
+            placement: 'bottom',
+          }"
+          :src="item.permalink"
+        >
+          <template #loading>
+            <span class="text-foreground-muted">
+              {{ $t("core.common.status.loading") }}...
+            </span>
+          </template>
+          <template #error>
+            <span class="text-danger">
+              {{ $t("core.common.status.loading_error") }}
+            </span>
+          </template>
+          <template #default>
+            <Transition appear name="fade">
+              <img :src="item.permalink" class="rounded-base max-w-full" />
+            </Transition>
+          </template>
+        </UseImage>
+      </a>
+    </template>
   </div>
 </template>

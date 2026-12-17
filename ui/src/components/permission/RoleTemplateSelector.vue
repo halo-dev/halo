@@ -381,7 +381,7 @@ const handleGroupToggle = (group: SelectorGroup, event: Event) => {
           v-if="keyword"
           type="button"
           :aria-label="t('core.common.buttons.clear')"
-          class="text-foreground-subtle hover:text-foreground inline-flex shrink-0 cursor-pointer items-center"
+          class="text-foreground-subtle hover:text-foreground inline-flex shrink-0 cursor-pointer items-center rounded-xs"
           @click="keyword = ''"
         >
           <IconCloseCircle aria-hidden="true" class="h-4 w-4" />
@@ -405,7 +405,7 @@ const handleGroupToggle = (group: SelectorGroup, event: Event) => {
         <button
           v-if="!isInteractionDisabled && !allChecked && totalSelectedCount > 0"
           type="button"
-          class="text-foreground-muted hover:text-foreground cursor-pointer transition-colors"
+          class="text-foreground-muted hover:text-foreground cursor-pointer rounded-xs transition-colors"
           @click="clearAll()"
         >
           {{ t("core.role.permission_selector.actions.clear") }}
@@ -414,7 +414,7 @@ const handleGroupToggle = (group: SelectorGroup, event: Event) => {
         <button
           v-if="filteredGroups.length > 1 && !normalizedKeyword"
           type="button"
-          class="text-foreground-muted hover:text-foreground cursor-pointer transition-colors"
+          class="text-foreground-muted hover:text-foreground cursor-pointer rounded-xs transition-colors"
           @click="toggleAllGroupsCollapse"
         >
           {{
@@ -483,7 +483,7 @@ const handleGroupToggle = (group: SelectorGroup, event: Event) => {
                         name: group.pluginName,
                       },
                     }"
-                    class="text-link hover:text-link-hover hover:underline"
+                    class="text-link hover:text-link-hover rounded-xs hover:underline"
                   >
                     {{ group.pluginName }}
                   </RouterLink>

@@ -88,7 +88,7 @@ const { data: contentProvider } = useContentProviderExtensionPoint();
               <RouterLink
                 v-tooltip="`${subjectRefResult.label}`"
                 :to="subjectRefResult.route || $route"
-                class="text-foreground hover:text-foreground-muted inline-block max-w-md truncate text-sm font-medium"
+                class="text-foreground hover:text-foreground-muted inline-block max-w-md truncate rounded-xs text-sm font-medium"
               >
                 {{ subjectRefResult.title }}
               </RouterLink>

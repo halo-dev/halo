@@ -19,7 +19,7 @@
   }
 }
 
-/* Project baseline: keep gray borders and pointer cursors for controls. */
+/* Project baseline: keep gray borders, pointer cursors, and themed focus rings for controls. */
 @layer base {
   *,
   ::after,
@@ -36,5 +36,17 @@
 
   :disabled {
     cursor: default;
+  }
+
+  :where(
+      a[href],
+      area[href],
+      button,
+      summary,
+      [role="button"],
+      [tabindex]:not([tabindex="-1"])
+    ):where(:not(input, select, textarea)):focus-visible {
+    outline: 2px solid var(--ui-color-ring);
+    outline-offset: 2px;
   }
 }

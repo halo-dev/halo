@@ -71,7 +71,7 @@ const collapsed = computed(() => menu?.collapsed.value ?? false);
   @apply rounded-base flex w-full items-center justify-between gap-2 py-2.5 ps-2 pe-[calc(0.5rem+2px)] text-left;
 
   &:focus-visible {
-    outline: 2px solid var(--ui-color-primary);
+    outline: 2px solid var(--ui-color-ring);
     outline-offset: -2px;
   }
 
