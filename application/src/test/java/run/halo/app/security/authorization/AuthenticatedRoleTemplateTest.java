@@ -31,7 +31,7 @@ class AuthenticatedRoleTemplateTest {
 
     @Test
     void shouldKeepUserPreferencesAccess() {
-        assertThat(allows(HttpMethod.GET, "/apis/uc.api.halo.run/v1alpha1/user-preferences/ui"))
+        assertThat(allows(HttpMethod.GET, "/apis/uc.api.halo.run/v1alpha1/user-preferences/dashboard"))
                 .isTrue();
     }
 

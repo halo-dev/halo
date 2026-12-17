@@ -1,6 +1,5 @@
 import type {
   Surface,
-  SurfacePreference,
   UIThemeBootstrap,
   UIThemeDescriptor,
 } from "@halo-dev/api-client";
@@ -14,12 +13,11 @@ import {
   it,
   vi,
 } from "vite-plus/test";
+import { UI_THEME_STORAGE_KEY } from "@/utils/ui-theme";
 import { useThemeStore } from "../theme";
 
 const apiMocks = vi.hoisted(() => ({
   getUIThemeBootstrap: vi.fn(),
-  getMyPreference: vi.fn(),
-  updateMyPreference: vi.fn(),
 }));
 
 vi.mock("@halo-dev/api-client", () => ({
@@ -27,12 +25,6 @@ vi.mock("@halo-dev/api-client", () => ({
     ui: {
       theme: {
         getUIThemeBootstrap: apiMocks.getUIThemeBootstrap,
-      },
-    },
-    user: {
-      preference: {
-        getMyPreference: apiMocks.getMyPreference,
-        updateMyPreference: apiMocks.updateMyPreference,
       },
     },
   },
@@ -51,17 +43,6 @@ function surface(overrides: Partial<Surface> = {}): Surface {
     darkTheme: "catppuccin",
     allowUserAppearance: true,
     allowUserTheme: true,
-    ...overrides,
-  };
-}
-
-function preferenceSurface(
-  overrides: Partial<SurfacePreference> = {}
-): SurfacePreference {
-  return {
-    appearance: "auto",
-    lightTheme: "default",
-    darkTheme: "catppuccin",
     ...overrides,
   };
 }
@@ -85,9 +66,27 @@ function descriptor(
   };
 }
 
+function defaultThemeVersions(
+  themes: UIThemeDescriptor[]
+): Record<string, string> {
+  const versions: Record<string, string> = {};
+  for (const theme of themes) {
+    if (theme.name && theme.userSelectable !== false) {
+      const appearance = theme.appearance ?? "both";
+      versions[theme.name] = `${appearance}:${theme.name}-v1`;
+    }
+  }
+  return versions;
+}
+
 function bootstrap(
   overrides: Partial<UIThemeBootstrap> = {}
 ): UIThemeBootstrap {
+  const defaultThemes = [
+    descriptor("default", { builtin: true }),
+    descriptor("catppuccin", { builtin: true }),
+  ];
+  const themes = overrides.themes ?? defaultThemes;
   return {
     surface: "console",
     allowUserAppearance: true,
@@ -103,21 +102,42 @@ function bootstrap(
       console: surface(),
       uc: surface(),
     },
-    preference: {},
-    themes: [
-      descriptor("default", { builtin: true }),
-      descriptor("catppuccin", { builtin: true }),
-    ],
+    themeVersions:
+      overrides.themeVersions ??
+      defaultThemeVersions(themes.length > 0 ? themes : defaultThemes),
+    themes,
     ...overrides,
   };
 }
 
-async function initialize(data = bootstrap()) {
+function writeStoredPreference(value: Record<string, unknown>) {
+  window.localStorage.setItem(UI_THEME_STORAGE_KEY, JSON.stringify(value));
+}
+
+function readStoredPreference() {
+  const raw = window.localStorage.getItem(UI_THEME_STORAGE_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
+
+async function initialize(
+  data = bootstrap(),
+  platform: "console" | "uc" = "console"
+) {
   window.__HALO_UI_THEME__ = data;
   const store = useThemeStore();
-  await store.initialize("console");
+  await store.initialize(platform);
   return store;
 }
+
+function resetPinia() {
+  if (activePinia) {
+    useThemeStore(activePinia).$dispose();
+  }
+  activePinia = createPinia();
+  setActivePinia(activePinia);
+}
+
+let activePinia: ReturnType<typeof createPinia> | undefined;
 
 beforeEach(() => {
   mediaQuery.matches = false;
@@ -129,6 +149,7 @@ beforeEach(() => {
     value: vi.fn(() => mediaQuery),
   });
 
+  window.localStorage.clear();
   document.documentElement.removeAttribute("style");
   delete document.documentElement.dataset.theme;
   delete document.documentElement.dataset.themePreset;
@@ -137,14 +158,16 @@ beforeEach(() => {
   delete window.__HALO_UI_THEME__;
 
   apiMocks.getUIThemeBootstrap.mockReset();
-  apiMocks.getMyPreference.mockReset();
-  apiMocks.getMyPreference.mockResolvedValue({ data: null });
-  apiMocks.updateMyPreference.mockReset();
-  apiMocks.updateMyPreference.mockResolvedValue(undefined);
-  setActivePinia(createPinia());
+  activePinia = createPinia();
+  setActivePinia(activePinia);
 });
 
 afterEach(() => {
+  if (activePinia) {
+    useThemeStore(activePinia).$dispose();
+    activePinia = undefined;
+  }
+  window.localStorage.clear();
   vi.useRealTimers();
   delete window.__HALO_UI_THEME__;
 });
@@ -258,6 +281,11 @@ describe("useThemeStore", () => {
   });
 
   it("keeps a fixed appearance while still allowing user themes", async () => {
+    writeStoredPreference({
+      appearance: "light",
+      lightTheme: "default",
+      darkTheme: "catppuccin",
+    });
     const store = await initialize(
       bootstrap({
         allowUserAppearance: false,
@@ -268,13 +296,6 @@ describe("useThemeStore", () => {
             allowUserAppearance: false,
           }),
           uc: surface(),
-        },
-        preference: {
-          console: preferenceSurface({
-            appearance: "light",
-            lightTheme: "default",
-            darkTheme: "catppuccin",
-          }),
         },
       })
     );
@@ -291,6 +312,11 @@ describe("useThemeStore", () => {
   });
 
   it("ignores a user theme preference when theme switching is disabled", async () => {
+    writeStoredPreference({
+      appearance: "dark",
+      lightTheme: "catppuccin",
+      darkTheme: "catppuccin",
+    });
     const store = await initialize(
       bootstrap({
         allowUserTheme: false,
@@ -301,13 +327,6 @@ describe("useThemeStore", () => {
             darkTheme: "default",
           }),
           uc: surface(),
-        },
-        preference: {
-          console: preferenceSurface({
-            appearance: "dark",
-            lightTheme: "catppuccin",
-            darkTheme: "catppuccin",
-          }),
         },
       })
     );
@@ -340,14 +359,12 @@ describe("useThemeStore", () => {
   });
 
   it("ignores a preferred theme that users cannot select", async () => {
+    writeStoredPreference({ lightTheme: "private" });
     const store = await initialize(
       bootstrap({
         config: {
           console: surface({ lightTheme: "default" }),
           uc: surface(),
-        },
-        preference: {
-          console: preferenceSurface({ lightTheme: "private" }),
         },
         themes: [
           descriptor("default", { builtin: true }),
@@ -390,14 +407,12 @@ describe("useThemeStore", () => {
   });
 
   it("falls back when a preferred theme does not support the appearance", async () => {
+    writeStoredPreference({ lightTheme: "dark-only" });
     const store = await initialize(
       bootstrap({
         config: {
           console: surface({ lightTheme: "default", darkTheme: "default" }),
           uc: surface(),
-        },
-        preference: {
-          console: preferenceSurface({ lightTheme: "dark-only" }),
         },
         themes: [
           descriptor("default", { builtin: true }),
@@ -443,150 +458,432 @@ describe("useThemeStore", () => {
     ).toBe("");
   });
 
-  it("persists appearance changes in the user preference group", async () => {
+  it("persists appearance and theme preferences locally with token cache", async () => {
     const store = await initialize();
-    vi.useFakeTimers();
 
     store.setAppearance("dark");
+    store.setAppearanceTheme("lightTheme", "catppuccin");
+
     expect(store.appearanceMode).toBe("dark");
-    expect(store.activeTheme).toBe("catppuccin");
-    expect(document.documentElement.dataset.themePreset).toBe("catppuccin");
-
-    await vi.advanceTimersByTimeAsync(300);
-    await flushPromises();
-
-    expect(apiMocks.updateMyPreference).toHaveBeenCalledWith({
-      group: "ui",
-      body: {
-        console: {
-          appearance: "dark",
+    expect(store.lightTheme).toBe("catppuccin");
+    expect(readStoredPreference()).toEqual({
+      appearance: "dark",
+      lightTheme: "catppuccin",
+      cache: {
+        light: {
+          name: "catppuccin",
+          version: "both:catppuccin-v1",
+          tokens: {
+            "--ui-radius": "6px",
+            "--ui-color-background": "catppuccin-light",
+          },
         },
       },
     });
   });
 
-  it("persists light and dark theme changes independently", async () => {
+  it("shares the unified local preference across console and uc while respecting surface policies", async () => {
+    const consoleStore = await initialize(
+      bootstrap({
+        surface: "console",
+        config: {
+          console: surface({ appearance: "light", lightTheme: "default" }),
+          uc: surface({
+            appearance: "light",
+            lightTheme: "default",
+            allowUserAppearance: true,
+            allowUserTheme: false,
+          }),
+        },
+      }),
+      "console"
+    );
+
+    consoleStore.setAppearance("dark");
+    consoleStore.setAppearanceTheme("darkTheme", "default");
+
+    // Simulate navigating to /uc in a fresh Pinia store
+    resetPinia();
+
+    const ucStore = await initialize(
+      bootstrap({
+        surface: "uc",
+        allowUserAppearance: true,
+        allowUserTheme: false,
+        appearance: "light",
+        lightTheme: "default",
+        darkTheme: "catppuccin",
+        config: {
+          console: surface({ appearance: "light", lightTheme: "default" }),
+          uc: surface({
+            appearance: "light",
+            lightTheme: "default",
+            darkTheme: "catppuccin",
+            allowUserAppearance: true,
+            allowUserTheme: false,
+          }),
+        },
+      }),
+      "uc"
+    );
+
+    // Appearance carries over from console -> uc
+    expect(ucStore.appearanceMode).toBe("dark");
+    expect(ucStore.appearance).toBe("dark");
+    // Theme respects uc's allowUserTheme = false policy
+    expect(ucStore.darkTheme).toBe("catppuccin");
+  });
+
+  it("uses cached tokens without extra fetch when version matches and refreshes when stale", async () => {
+    writeStoredPreference({
+      appearance: "light",
+      lightTheme: "catppuccin",
+      cache: {
+        light: {
+          name: "catppuccin",
+          version: "both:catppuccin-v1",
+          tokens: {
+            "--ui-color-background": "catppuccin-cached-light",
+          },
+        },
+      },
+    });
+
     const store = await initialize(
       bootstrap({
-        preference: {
-          uc: preferenceSurface({ darkTheme: "catppuccin" }),
+        themes: [],
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v1",
         },
       })
     );
-    vi.useFakeTimers();
 
-    store.setAppearanceTheme("lightTheme", "catppuccin");
+    expect(apiMocks.getUIThemeBootstrap).not.toHaveBeenCalled();
     expect(store.lightTheme).toBe("catppuccin");
-    expect(document.documentElement.dataset.themePreset).toBe("catppuccin");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("catppuccin-cached-light");
 
-    await vi.advanceTimersByTimeAsync(300);
-    await flushPromises();
+    // Now simulate server theme version change on next load
+    resetPinia();
 
-    expect(apiMocks.updateMyPreference).toHaveBeenCalledWith({
-      group: "ui",
-      body: {
-        console: {
-          lightTheme: "catppuccin",
+    const updatedCatppuccin = descriptor("catppuccin", {
+      builtin: true,
+      tokens: {
+        shared: {},
+        light: { "--ui-color-background": "catppuccin-v2-light" },
+        dark: { "--ui-color-background": "catppuccin-v2-dark" },
+      },
+    });
+    apiMocks.getUIThemeBootstrap.mockResolvedValueOnce({
+      data: bootstrap({
+        themes: [descriptor("default", { builtin: true }), updatedCatppuccin],
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v2",
         },
-      },
+      }),
     });
-  });
 
-  it("preserves another surface stored on the server when saving", async () => {
-    apiMocks.getMyPreference.mockResolvedValue({
-      data: {
-        uc: preferenceSurface({ darkTheme: "catppuccin" }),
-      },
-    });
-    const store = await initialize();
-    vi.useFakeTimers();
-
-    store.setAppearanceTheme("lightTheme", "catppuccin");
-    await vi.advanceTimersByTimeAsync(300);
-    await flushPromises();
-
-    expect(apiMocks.getMyPreference).toHaveBeenCalledWith({ group: "ui" });
-    expect(apiMocks.updateMyPreference).toHaveBeenCalledWith({
-      group: "ui",
-      body: {
-        uc: preferenceSurface({ darkTheme: "catppuccin" }),
-        console: {
-          lightTheme: "catppuccin",
+    const refreshedStore = await initialize(
+      bootstrap({
+        themes: [],
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v2",
         },
-      },
-    });
-  });
-
-  it("preserves other fields of the same surface stored on the server", async () => {
-    apiMocks.getMyPreference.mockResolvedValue({
-      data: {
-        console: preferenceSurface({ darkTheme: "catppuccin" }),
-      },
-    });
-    const store = await initialize();
-    vi.useFakeTimers();
-
-    store.setAppearanceTheme("lightTheme", "catppuccin");
-    await vi.advanceTimersByTimeAsync(300);
+      })
+    );
     await flushPromises();
 
-    expect(apiMocks.updateMyPreference).toHaveBeenCalledWith({
-      group: "ui",
-      body: {
-        console: preferenceSurface({
-          darkTheme: "catppuccin",
-          lightTheme: "catppuccin",
-        }),
+    expect(apiMocks.getUIThemeBootstrap).toHaveBeenCalledWith(
+      {
+        surface: "console",
+        includeThemes: true,
       },
-    });
+      {
+        mute: true,
+      }
+    );
+    expect(refreshedStore.lightTheme).toBe("catppuccin");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("catppuccin-v2-light");
+    expect(readStoredPreference().cache.light.version).toBe(
+      "both:catppuccin-v2"
+    );
   });
 
-  it("rolls back the local preference when saving fails", async () => {
-    apiMocks.updateMyPreference.mockRejectedValueOnce(new Error("save failed"));
-    const store = await initialize();
-
-    store.setAppearance("dark");
-    expect(store.appearanceMode).toBe("dark");
-
-    await flushPromises();
+  it("syncs preference changes from other tabs via storage events", async () => {
+    const store = await initialize(
+      bootstrap({
+        themes: [],
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v1",
+        },
+      })
+    );
 
     expect(store.appearanceMode).toBe("auto");
-    expect(store.isSaving).toBe(false);
+
+    writeStoredPreference({
+      appearance: "dark",
+      darkTheme: "default",
+      cache: {
+        dark: {
+          name: "default",
+          version: "both:default-v1",
+          tokens: {
+            "--ui-color-background": "default-dark-from-tab",
+          },
+        },
+      },
+    });
+
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: UI_THEME_STORAGE_KEY,
+        newValue: window.localStorage.getItem(UI_THEME_STORAGE_KEY),
+      })
+    );
+    await flushPromises();
+
+    expect(store.appearanceMode).toBe("dark");
+    expect(store.darkTheme).toBe("default");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("default-dark-from-tab");
   });
 
-  it("resets only the current surface preference", async () => {
-    apiMocks.getMyPreference.mockResolvedValue({
-      data: {
-        uc: preferenceSurface({ darkTheme: "catppuccin" }),
+  it("does not write back to localStorage on storage events when tabs hold different theme snapshots", async () => {
+    const store = await initialize(
+      bootstrap({
+        themes: [
+          descriptor("default", { builtin: true }),
+          descriptor("catppuccin", {
+            builtin: true,
+            tokens: {
+              shared: {},
+              light: { "--ui-color-background": "catppuccin-v1-light" },
+              dark: { "--ui-color-background": "catppuccin-v1-dark" },
+            },
+          }),
+        ],
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v1",
+        },
+      })
+    );
+
+    const updatedCatppuccin = descriptor("catppuccin", {
+      builtin: true,
+      tokens: {
+        shared: {},
+        light: { "--ui-color-background": "catppuccin-v2-light" },
+        dark: { "--ui-color-background": "catppuccin-v2-dark" },
+      },
+    });
+    apiMocks.getUIThemeBootstrap.mockResolvedValueOnce({
+      data: bootstrap({
+        themes: [descriptor("default", { builtin: true }), updatedCatppuccin],
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v2",
+        },
+      }),
+    });
+
+    writeStoredPreference({
+      appearance: "light",
+      lightTheme: "catppuccin",
+      cache: {
+        light: {
+          name: "catppuccin",
+          version: "both:catppuccin-v2",
+          tokens: {
+            "--ui-color-background": "catppuccin-v2-light",
+          },
+        },
+      },
+    });
+
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+    const removeItemSpy = vi.spyOn(Storage.prototype, "removeItem");
+
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: UI_THEME_STORAGE_KEY,
+        newValue: window.localStorage.getItem(UI_THEME_STORAGE_KEY),
+      })
+    );
+    await flushPromises();
+
+    expect(setItemSpy).not.toHaveBeenCalled();
+    expect(removeItemSpy).not.toHaveBeenCalled();
+    expect(store.lightTheme).toBe("catppuccin");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("catppuccin-v2-light");
+
+    setItemSpy.mockRestore();
+    removeItemSpy.mockRestore();
+  });
+
+  it("ignores prototype property names stored as preferred themes without throwing", async () => {
+    writeStoredPreference({
+      appearance: "light",
+      lightTheme: "constructor",
+      darkTheme: "toString",
+    });
+
+    const store = await initialize(
+      bootstrap({
+        themes: [],
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v1",
+        },
+      })
+    );
+
+    expect(store.lightTheme).toBe("default");
+    expect(store.darkTheme).toBe("catppuccin");
+    expect(document.documentElement.dataset.themePreset).toBe("default");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("default-light");
+  });
+
+  it("keeps preset and tokens in sync when applyConfig changes default themes before themes are loaded", async () => {
+    const store = await initialize(
+      bootstrap({
+        themes: [],
+        appearance: "light",
+        lightTheme: "default",
+        darkTheme: "catppuccin",
+        config: {
+          console: surface({
+            appearance: "light",
+            lightTheme: "default",
+            darkTheme: "catppuccin",
+          }),
+          uc: surface(),
+        },
+      })
+    );
+
+    let resolveRefresh!: (value: { data: UIThemeBootstrap }) => void;
+    apiMocks.getUIThemeBootstrap.mockImplementationOnce(
+      () =>
+        new Promise<{ data: UIThemeBootstrap }>((resolve) => {
+          resolveRefresh = resolve;
+        })
+    );
+
+    const nextConfig = {
+      console: surface({
+        appearance: "light",
+        lightTheme: "catppuccin",
+        darkTheme: "catppuccin",
+      }),
+      uc: surface(),
+    };
+
+    const applyPromise = store.applyConfig(nextConfig);
+
+    // Before refresh resolves, preset name must not jump ahead of old tokens
+    expect(store.lightTheme).toBe("default");
+    expect(document.documentElement.dataset.themePreset).toBe("default");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("default-light");
+
+    resolveRefresh({
+      data: bootstrap({
+        themes: [],
+        appearance: "light",
+        lightTheme: "catppuccin",
+        darkTheme: "catppuccin",
+        tokens: {
+          light: { "--ui-color-background": "catppuccin-light" },
+          dark: { "--ui-color-background": "catppuccin-dark" },
+        },
+        config: nextConfig,
+      }),
+    });
+    await applyPromise;
+
+    expect(store.lightTheme).toBe("catppuccin");
+    expect(document.documentElement.dataset.themePreset).toBe("catppuccin");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("catppuccin-light");
+
+    // If refresh fails, keep the previous consistent preset and tokens
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    apiMocks.getUIThemeBootstrap.mockRejectedValueOnce(new Error("network"));
+    await store.applyConfig({
+      console: surface({
+        appearance: "light",
+        lightTheme: "default",
+        darkTheme: "catppuccin",
+      }),
+      uc: surface(),
+    });
+
+    expect(store.lightTheme).toBe("catppuccin");
+    expect(document.documentElement.dataset.themePreset).toBe("catppuccin");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("catppuccin-light");
+    warn.mockRestore();
+  });
+
+  it("resets only allowed fields and clears storage when empty", async () => {
+    writeStoredPreference({
+      appearance: "dark",
+      lightTheme: "catppuccin",
+      cache: {
+        light: {
+          name: "catppuccin",
+          version: "both:catppuccin-v1",
+          tokens: { "--ui-color-background": "catppuccin-light" },
+        },
       },
     });
     const store = await initialize(
       bootstrap({
-        preference: {
-          console: preferenceSurface({
-            appearance: "dark",
-            lightTheme: "catppuccin",
+        allowUserAppearance: false,
+        allowUserTheme: true,
+        config: {
+          console: surface({
+            appearance: "light",
+            allowUserAppearance: false,
+            allowUserTheme: true,
           }),
-          uc: preferenceSurface({ darkTheme: "catppuccin" }),
+          uc: surface(),
         },
       })
     );
-    vi.useFakeTimers();
 
     expect(store.lightTheme).toBe("catppuccin");
     store.resetPreference();
     expect(store.lightTheme).toBe("default");
     expect(store.hasPreference).toBe(false);
+    // Appearance stays preserved for other surfaces where it is allowed
+    expect(readStoredPreference()).toEqual({ appearance: "dark" });
 
-    await vi.advanceTimersByTimeAsync(300);
-    await flushPromises();
+    // When both are allowed, reset removes storage key completely
+    resetPinia();
 
-    expect(apiMocks.updateMyPreference).toHaveBeenCalledWith({
-      group: "ui",
-      body: {
-        uc: preferenceSurface({ darkTheme: "catppuccin" }),
-      },
-    });
+    const fullStore = await initialize();
+    expect(fullStore.hasPreference).toBe(true);
+    fullStore.resetPreference();
+    expect(fullStore.hasPreference).toBe(false);
+    expect(readStoredPreference()).toBeNull();
   });
 
   it("suppresses transitions until the theme change is painted", async () => {

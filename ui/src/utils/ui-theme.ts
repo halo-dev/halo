@@ -1,10 +1,8 @@
 import type {
   Surface,
-  SurfacePreference,
   Tokens,
   UITheme,
   UIThemeDescriptor,
-  UIThemePreference,
   UIThemeSettings,
 } from "@halo-dev/api-client";
 
@@ -14,7 +12,24 @@ export type UIThemeAppearance = Appearance | "both";
 export type UISurface = "console" | "uc";
 export type UIThemeTokenMode = "shared" | "light" | "dark";
 
+export interface UIThemePreference {
+  appearance?: AppearanceMode;
+  lightTheme?: string;
+  darkTheme?: string;
+}
+
+export interface UIThemeTokenCacheEntry {
+  name: string;
+  version?: string;
+  tokens: Record<string, string>;
+}
+
+export type UIThemeTokenCache = Partial<
+  Record<Appearance, UIThemeTokenCacheEntry>
+>;
+
 export const DEFAULT_UI_THEME = "default";
+export const UI_THEME_STORAGE_KEY = "halo:ui-theme";
 
 export function isBuiltinTheme(theme: UITheme) {
   return theme.metadata.labels?.["ui.halo.run/builtin"] === "true";
@@ -47,22 +62,47 @@ export function supportsAppearance(
 export function getSurfaceSettings(
   settings: UIThemeSettings | null | undefined,
   surface: UISurface
-): Surface | undefined;
-export function getSurfaceSettings(
-  settings: UIThemePreference | null | undefined,
-  surface: UISurface
-): SurfacePreference | undefined;
-export function getSurfaceSettings(
-  settings:
-    | {
-        console?: Surface | SurfacePreference;
-        uc?: Surface | SurfacePreference;
-      }
-    | null
-    | undefined,
-  surface: UISurface
-): Surface | SurfacePreference | undefined {
+): Surface | undefined {
   return surface === "uc" ? settings?.uc : settings?.console;
+}
+
+export function getThemeVersion(
+  versions: Record<string, string> | null | undefined,
+  name: string | undefined
+): string | undefined {
+  if (
+    !versions ||
+    typeof versions !== "object" ||
+    !name ||
+    !Object.prototype.hasOwnProperty.call(versions, name)
+  ) {
+    return undefined;
+  }
+  const version = versions[name];
+  return typeof version === "string" ? version : undefined;
+}
+
+export function themeVersionSupportsAppearance(
+  version: unknown,
+  appearance: Appearance
+) {
+  if (typeof version !== "string" || version.length === 0) {
+    return false;
+  }
+  return version.startsWith("both:") || version.startsWith(`${appearance}:`);
+}
+
+export function sanitizeThemeTokens(tokens: unknown): Record<string, string> {
+  if (!tokens || typeof tokens !== "object" || Array.isArray(tokens)) {
+    return {};
+  }
+  const sanitized: Record<string, string> = {};
+  for (const [name, value] of Object.entries(tokens)) {
+    if (typeof value === "string" && isSafeToken(name, value)) {
+      sanitized[name] = value.trim();
+    }
+  }
+  return sanitized;
 }
 
 export function normalizeAppearanceMode(

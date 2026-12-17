@@ -6,11 +6,6 @@ import static org.springdoc.core.fn.builders.parameter.Builder.parameterBuilder;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.webflux.core.fn.SpringdocRouteBuilder;
-import org.springframework.security.authentication.AuthenticationTrustResolver;
-import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.ReactiveSecurityContextHolder;
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.ServerRequest;
@@ -22,12 +17,10 @@ import run.halo.app.extension.GroupVersion;
 import run.halo.app.infra.ui.UIThemeBootstrap;
 import run.halo.app.infra.ui.UIThemeService;
 
-/** Returns the theme configuration and resolved tokens for the current user. */
+/** Returns the site-level theme configuration and resolved default tokens for a UI surface. */
 @Component
 @RequiredArgsConstructor
 class UIThemeBootstrapEndpoint implements CustomEndpoint {
-
-    private final AuthenticationTrustResolver trustResolver = new AuthenticationTrustResolverImpl();
 
     private final UIThemeService uiThemeService;
 
@@ -64,17 +57,9 @@ class UIThemeBootstrapEndpoint implements CustomEndpoint {
         }
         var includeThemes =
                 request.queryParam("includeThemes").map(Boolean::parseBoolean).orElse(false);
-        return currentUsername()
-                .flatMap(username -> uiThemeService.getBootstrap(surface, username, includeThemes))
+        return uiThemeService
+                .getBootstrap(surface, includeThemes)
                 .flatMap(bootstrap -> ServerResponse.ok().bodyValue(bootstrap));
-    }
-
-    private Mono<String> currentUsername() {
-        return ReactiveSecurityContextHolder.getContext()
-                .mapNotNull(SecurityContext::getAuthentication)
-                .filter(trustResolver::isAuthenticated)
-                .map(Authentication::getName)
-                .defaultIfEmpty("");
     }
 
     @Override

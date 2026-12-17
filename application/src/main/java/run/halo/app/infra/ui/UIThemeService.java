@@ -3,10 +3,15 @@ package run.halo.app.infra.ui;
 import static run.halo.app.extension.ExtensionUtil.notDeleting;
 import static run.halo.app.plugin.PluginConst.PLUGIN_NAME_LABEL_NAME;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -18,21 +23,19 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import run.halo.app.core.extension.UITheme;
 import run.halo.app.core.extension.UIThemeOverride;
-import run.halo.app.extension.ConfigMap;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.infra.SystemSetting;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Resolves UI themes for the Console and User Center. */
+/** Resolves site-level UI themes for the Console and User Center. */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UIThemeService {
 
-    static final String PREFERENCE_GROUP = "ui";
-    static final String PREFERENCE_PREFIX = "user-preferences-";
+    static final String STORAGE_KEY = "halo:ui-theme";
     static final String DEFAULT_THEME = "default";
     static final String AUTO = "auto";
     static final String LIGHT = "light";
@@ -53,28 +56,20 @@ public class UIThemeService {
      * Builds the bootstrap payload for a UI surface.
      *
      * @param surface the UI surface, {@code console} or {@code uc}
-     * @param username the current username, or {@code null} for anonymous users
      */
-    public Mono<UIThemeBootstrap> getBootstrap(String surface, String username) {
-        return getBootstrap(surface, username, false);
+    public Mono<UIThemeBootstrap> getBootstrap(String surface) {
+        return getBootstrap(surface, false);
     }
 
     /**
      * Builds the bootstrap payload for a UI surface.
      *
      * @param surface the UI surface, {@code console} or {@code uc}
-     * @param username the current username, or {@code null} for anonymous users
      * @param includeThemes whether to include the selectable theme descriptors
      */
-    public Mono<UIThemeBootstrap> getBootstrap(String surface, String username, boolean includeThemes) {
-        return Mono.zip(getConfig(), listThemes(), listOverrides(), loadPreference(username))
-                .map(tuple -> buildBootstrap(
-                        surface,
-                        tuple.getT1(),
-                        tuple.getT2(),
-                        tuple.getT3(),
-                        tuple.getT4().orElse(null),
-                        includeThemes));
+    public Mono<UIThemeBootstrap> getBootstrap(String surface, boolean includeThemes) {
+        return Mono.zip(getConfig(), listThemes(), listOverrides())
+                .map(tuple -> buildBootstrap(surface, tuple.getT1(), tuple.getT2(), tuple.getT3(), includeThemes));
     }
 
     /** Injects the theme bootstrap and an early appearance selection into the UI HTML template. */
@@ -98,7 +93,7 @@ public class UIThemeService {
         var settings = new SystemSetting.UIThemeSettings();
         settings.setConsole(defaultSurface());
         settings.setUc(defaultSurface());
-        return buildBootstrap(surface, settings, List.of(), Map.of(), null, false);
+        return buildBootstrap(surface, settings, List.of(), Map.of(), false);
     }
 
     private Mono<SystemSetting.UIThemeSettings> getConfig() {
@@ -147,28 +142,11 @@ public class UIThemeService {
                 });
     }
 
-    private Mono<Optional<UIThemeBootstrap.UIThemePreference>> loadPreference(String username) {
-        if (StringUtils.isBlank(username)) {
-            return Mono.just(Optional.empty());
-        }
-        return client.fetch(ConfigMap.class, PREFERENCE_PREFIX + username)
-                .mapNotNull(ConfigMap::getData)
-                .mapNotNull(data -> data.get(PREFERENCE_GROUP))
-                .flatMap(json -> Mono.fromCallable(
-                        () -> Optional.ofNullable(mapper.readValue(json, UIThemeBootstrap.UIThemePreference.class))))
-                .defaultIfEmpty(Optional.empty())
-                .onErrorResume(error -> {
-                    log.warn("Failed to read UI theme preference for {}.", username, error);
-                    return Mono.just(Optional.empty());
-                });
-    }
-
     private UIThemeBootstrap buildBootstrap(
             String surface,
             SystemSetting.UIThemeSettings config,
             List<UITheme> themes,
             Map<String, UIThemeOverride> overrides,
-            UIThemeBootstrap.UIThemePreference preference,
             boolean includeThemes) {
         var byName = new LinkedHashMap<String, UITheme>();
         var effectiveTokens = new LinkedHashMap<String, UITheme.Tokens>();
@@ -186,17 +164,25 @@ public class UIThemeService {
         }
 
         var configSurface = surface(config, surface);
-        var prefSurface = preference == null ? null : preferenceSurface(preference, surface);
         var allowUserAppearance = configSurface.isAllowUserAppearance();
         var allowUserTheme = configSurface.isAllowUserTheme();
 
-        var appearance = resolveAppearance(configSurface, prefSurface, allowUserAppearance);
-        var lightTheme = resolveAppearanceTheme(configSurface, prefSurface, allowUserTheme, true, byName);
-        var darkTheme = resolveAppearanceTheme(configSurface, prefSurface, allowUserTheme, false, byName);
+        var appearance = normalizeAppearance(configSurface.getAppearance());
+        var lightTheme = resolveThemeName(configSurface.getLightTheme(), byName, DEFAULT_THEME, true);
+        var darkTheme = resolveThemeName(configSurface.getDarkTheme(), byName, DEFAULT_THEME, false);
 
         var tokens = new LinkedHashMap<String, Map<String, String>>();
         tokens.put(LIGHT, mergeTokens(effectiveTokens.get(lightTheme), LIGHT));
         tokens.put(DARK, mergeTokens(effectiveTokens.get(darkTheme), DARK));
+
+        var themeVersions = new LinkedHashMap<String, String>();
+        for (var theme : byName.values()) {
+            if (!isUserSelectable(theme)) {
+                continue;
+            }
+            var name = themeName(theme);
+            themeVersions.put(name, themeVersion(theme, effectiveTokens.get(name)));
+        }
 
         var descriptors = includeThemes
                 ? byName.values().stream()
@@ -215,7 +201,7 @@ public class UIThemeService {
                 darkTheme,
                 tokens,
                 config,
-                preference,
+                themeVersions,
                 descriptors);
     }
 
@@ -259,11 +245,6 @@ public class UIThemeService {
         return "uc".equals(surface) ? settings.getUc() : settings.getConsole();
     }
 
-    private static UIThemeBootstrap.SurfacePreference preferenceSurface(
-            UIThemeBootstrap.UIThemePreference preference, String surface) {
-        return "uc".equals(surface) ? preference.uc() : preference.console();
-    }
-
     private static String normalizeAppearance(String appearance) {
         if (LIGHT.equalsIgnoreCase(appearance)) {
             return LIGHT;
@@ -274,46 +255,11 @@ public class UIThemeService {
         return AUTO;
     }
 
-    private static String resolveAppearance(
-            SystemSetting.UIThemeSettings.Surface config,
-            UIThemeBootstrap.SurfacePreference preference,
-            boolean allowUserAppearance) {
-        if (allowUserAppearance && preference != null && StringUtils.isNotBlank(preference.appearance())) {
-            return normalizeAppearance(preference.appearance());
-        }
-        return normalizeAppearance(config.getAppearance());
-    }
-
-    private static String resolveAppearanceTheme(
-            SystemSetting.UIThemeSettings.Surface config,
-            UIThemeBootstrap.SurfacePreference preference,
-            boolean allowUserTheme,
-            boolean light,
-            Map<String, UITheme> themes) {
-        if (allowUserTheme && preference != null) {
-            var preferred = light ? preference.lightTheme() : preference.darkTheme();
-            if (StringUtils.isNotBlank(preferred)) {
-                var theme = themes.get(preferred);
-                if (theme != null && isUserSelectable(theme) && supportsAppearance(theme, light)) {
-                    return preferred;
-                }
-            }
-        }
-        var configured = light ? config.getLightTheme() : config.getDarkTheme();
-        return resolveThemeName(configured, false, themes, DEFAULT_THEME, light);
-    }
-
     private static String resolveThemeName(
-            String candidate,
-            boolean requireUserSelectable,
-            Map<String, UITheme> themes,
-            String fallback,
-            boolean light) {
+            String candidate, Map<String, UITheme> themes, String fallback, boolean light) {
         if (StringUtils.isNotBlank(candidate)) {
             var theme = themes.get(candidate);
-            if (theme != null
-                    && (!requireUserSelectable || isUserSelectable(theme))
-                    && supportsAppearance(theme, light)) {
+            if (theme != null && supportsAppearance(theme, light)) {
                 return candidate;
             }
         }
@@ -326,6 +272,43 @@ public class UIThemeService {
                 .map(UIThemeService::themeName)
                 .findFirst()
                 .orElse(fallback);
+    }
+
+    private static String themeVersion(UITheme theme, UITheme.Tokens effectiveTokens) {
+        var appearance = theme.getSpec() == null || theme.getSpec().getAppearance() == null
+                ? UITheme.Appearance.BOTH
+                : theme.getSpec().getAppearance();
+        var prefix = appearance.name().toLowerCase(Locale.ROOT);
+        try {
+            var digest = MessageDigest.getInstance("SHA-256");
+            updateDigest(digest, "appearance", prefix);
+            if (effectiveTokens != null) {
+                updateTokenDigest(digest, "shared", effectiveTokens.getShared());
+                updateTokenDigest(digest, "light", effectiveTokens.getLight());
+                updateTokenDigest(digest, "dark", effectiveTokens.getDark());
+            }
+            var hash = HexFormat.of().formatHex(digest.digest()).substring(0, 16);
+            return prefix + ":" + hash;
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 algorithm is unavailable.", e);
+        }
+    }
+
+    private static void updateTokenDigest(MessageDigest digest, String group, Map<String, String> tokens) {
+        updateDigest(digest, "group", group);
+        if (tokens == null || tokens.isEmpty()) {
+            return;
+        }
+        tokens.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> updateDigest(digest, entry.getKey(), entry.getValue()));
+    }
+
+    private static void updateDigest(MessageDigest digest, String key, String value) {
+        digest.update(key.getBytes(StandardCharsets.UTF_8));
+        digest.update((byte) 0);
+        digest.update(StringUtils.defaultString(value).getBytes(StandardCharsets.UTF_8));
+        digest.update((byte) 0);
     }
 
     private UIThemeBootstrap.UIThemeDescriptor toDescriptor(UITheme theme, boolean overridden, UITheme.Tokens tokens) {
@@ -456,19 +439,99 @@ public class UIThemeService {
         return """
                 (function () {
                   var bootstrap = window.__HALO_UI_THEME__ = %s;
+                  var stored = null;
+                  try {
+                    var raw = window.localStorage && window.localStorage.getItem("%s");
+                    if (raw) {
+                      var parsed = JSON.parse(raw);
+                      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                        stored = parsed;
+                      }
+                    }
+                  } catch (e) {}
+                  var appearanceMode = bootstrap.appearance;
+                  if (
+                    bootstrap.allowUserAppearance !== false &&
+                    stored &&
+                    (stored.appearance === "auto" || stored.appearance === "light" || stored.appearance === "dark")
+                  ) {
+                    appearanceMode = stored.appearance;
+                  }
                   var media = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
-                  var appearance = bootstrap.appearance === "auto"
+                  var appearance = appearanceMode === "auto"
                     ? (media && media.matches ? "dark" : "light")
-                    : bootstrap.appearance;
-                  var theme = appearance === "dark" ? bootstrap.darkTheme : bootstrap.lightTheme;
+                    : (appearanceMode === "dark" ? "dark" : "light");
+                  var defaultTheme = appearance === "dark" ? bootstrap.darkTheme : bootstrap.lightTheme;
+                  var theme = defaultTheme;
                   var tokens = (bootstrap.tokens && bootstrap.tokens[appearance]) || {};
+                  if (bootstrap.allowUserTheme !== false && stored) {
+                    var preferredTheme = appearance === "dark" ? stored.darkTheme : stored.lightTheme;
+                    var versions = bootstrap.themeVersions || {};
+                    var version =
+                      typeof preferredTheme === "string" &&
+                      Object.prototype.hasOwnProperty.call(versions, preferredTheme) &&
+                      typeof versions[preferredTheme] === "string"
+                        ? versions[preferredTheme]
+                        : "";
+                    if (
+                      version &&
+                      (version.indexOf("both:") === 0 || version.indexOf(appearance + ":") === 0)
+                    ) {
+                      if (preferredTheme === defaultTheme) {
+                        theme = defaultTheme;
+                      } else {
+                        var cached =
+                          stored.cache &&
+                          typeof stored.cache === "object" &&
+                          Object.prototype.hasOwnProperty.call(stored.cache, appearance)
+                            ? stored.cache[appearance]
+                            : null;
+                        if (
+                          cached &&
+                          cached.name === preferredTheme &&
+                          cached.tokens &&
+                          typeof cached.tokens === "object" &&
+                          !Array.isArray(cached.tokens)
+                        ) {
+                          theme = preferredTheme;
+                          tokens = cached.tokens;
+                        }
+                      }
+                    }
+                  }
                   var root = document.documentElement;
                   root.dataset.theme = appearance;
                   root.dataset.themePreset = theme;
                   root.dataset.uiTheme = theme;
                   root.style.colorScheme = appearance;
+                  var safeBg = "";
                   Object.keys(tokens).forEach(function (name) {
-                    root.style.setProperty(name, tokens[name]);
+                    var value = tokens[name];
+                    if (
+                      typeof name !== "string" ||
+                      typeof value !== "string" ||
+                      !/^--ui-[a-zA-Z0-9-]+$/.test(name)
+                    ) {
+                      return;
+                    }
+                    var normalized = value.trim();
+                    var lower = normalized.toLowerCase();
+                    if (
+                      normalized.length === 0 ||
+                      normalized.length > 1024 ||
+                      /[<>{}\\\\]|;|[\\x00-\\x1F\\x7F]/.test(normalized) ||
+                      lower.indexOf("url(") !== -1 ||
+                      lower.indexOf("image-set(") !== -1 ||
+                      lower.indexOf("src(") !== -1 ||
+                      lower.indexOf("expression(") !== -1 ||
+                      lower.indexOf("@import") !== -1
+                    ) {
+                      return;
+                    }
+                    root.style.setProperty(name, normalized);
+                    if (name === "--ui-color-background") {
+                      safeBg = normalized;
+                    }
                   });
                   var colorScheme = document.querySelector('meta[name="color-scheme"]');
                   if (colorScheme) {
@@ -479,8 +542,7 @@ public class UIThemeService {
                     var applyThemeColor = function () {
                       var resolved = document.body ? getComputedStyle(document.body).backgroundColor : "";
                       if (!resolved || resolved === "rgba(0, 0, 0, 0)") {
-                        var token = tokens["--ui-color-background"] || "";
-                        resolved = token.indexOf("var(") === -1 ? token : "";
+                        resolved = safeBg && safeBg.indexOf("var(") === -1 ? safeBg : "";
                       }
                       if (resolved) {
                         themeColor.setAttribute("content", resolved);
@@ -493,7 +555,7 @@ public class UIThemeService {
                     }
                   }
                 })();
-                """.formatted(json);
+                """.formatted(json, STORAGE_KEY);
     }
 
     private String toScriptJson(UIThemeBootstrap bootstrap) {

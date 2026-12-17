@@ -278,7 +278,7 @@ async function handleSave() {
       console: { ...draft.console },
       uc: { ...draft.uc },
     });
-    themeStore.applyConfig({
+    await themeStore.applyConfig({
       console: { ...draft.console },
       uc: { ...draft.uc },
     });

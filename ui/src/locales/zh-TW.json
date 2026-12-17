@@ -1593,6 +1593,5 @@
   "core.theme_settings.theme.current": "目前：{name}",
   "core.theme_settings.theme.empty": "暫無可選主題",
   "core.theme_settings.actions.reset": "恢復預設",
-  "core.theme_settings.actions.done": "完成",
-  "core.theme_settings.saving": "儲存中…"
+  "core.theme_settings.actions.done": "完成"
 }

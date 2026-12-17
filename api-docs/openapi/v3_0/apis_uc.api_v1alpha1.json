@@ -3672,21 +3672,6 @@
           }
         }
       },
-      "SurfacePreference": {
-        "type": "object",
-        "description": "The per-surface values a user may persist.",
-        "properties": {
-          "appearance": {
-            "type": "string"
-          },
-          "darkTheme": {
-            "type": "string"
-          },
-          "lightTheme": {
-            "type": "string"
-          }
-        }
-      },
       "Tag": {
         "type": "object",
         "description": "Tag extension for grouping posts by free-form labels.",
@@ -3875,7 +3860,7 @@
       },
       "UIThemeBootstrap": {
         "type": "object",
-        "description": "The theme data needed to render and switch the Console or User Center UI.\n\n \u003cp\u003e\u003ccode\u003etokens\u003c/code\u003e is resolved for both appearances so the browser can pick the right one before the application\n bundle loads. The values in \u003ccode\u003econfig\u003c/code\u003e and \u003ccode\u003epreference\u003c/code\u003e are the raw persisted surfaces; the effective\n selection has already been merged into the top-level fields.",
+        "description": "The site-level theme data needed to render and switch the Console or User Center UI.\n\n \u003cp\u003e\u003ccode\u003etokens\u003c/code\u003e is resolved for both appearances of the surface\u0027s configured default themes so the browser can\n apply them before the application bundle loads. \u003ccode\u003ethemeVersions\u003c/code\u003e lists every user-selectable theme\u0027s supported\n appearance and content fingerprint so the browser can validate locally stored user preferences and token caches.",
         "properties": {
           "allowUserAppearance": {
             "type": "boolean"
@@ -3895,11 +3880,14 @@
           "lightTheme": {
             "type": "string"
           },
-          "preference": {
-            "$ref": "#/components/schemas/UIThemePreference"
-          },
           "surface": {
             "type": "string"
+          },
+          "themeVersions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "themes": {
             "type": "array",
@@ -3956,18 +3944,6 @@
           },
           "userSelectable": {
             "type": "boolean"
-          }
-        }
-      },
-      "UIThemePreference": {
-        "type": "object",
-        "description": "The user preference stored in the `ui` group, without administrator-only fields.",
-        "properties": {
-          "console": {
-            "$ref": "#/components/schemas/SurfacePreference"
-          },
-          "uc": {
-            "$ref": "#/components/schemas/SurfacePreference"
           }
         }
       },

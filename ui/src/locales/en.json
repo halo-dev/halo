@@ -1593,6 +1593,5 @@
   "core.theme_settings.theme.current": "Current: {name}",
   "core.theme_settings.theme.empty": "No selectable themes",
   "core.theme_settings.actions.reset": "Restore defaults",
-  "core.theme_settings.actions.done": "Done",
-  "core.theme_settings.saving": "Saving…"
+  "core.theme_settings.actions.done": "Done"
 }

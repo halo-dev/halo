@@ -130,7 +130,9 @@ async function bootstrapTheme(
         allowUserTheme: options.allowUserTheme ?? true,
       },
     },
-    preference: {},
+    themeVersions: {
+      default: "both:default-v1",
+    },
     tokens: { light: {}, dark: {} },
     themes: [],
   };
@@ -182,6 +184,7 @@ async function openDropdown(
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   vi.stubGlobal("ResizeObserver", ResizeObserverMock);
   vi.stubGlobal("matchMedia", () => ({
     matches: false,
@@ -191,6 +194,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  window.localStorage.clear();
   delete window.__HALO_UI_THEME__;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
