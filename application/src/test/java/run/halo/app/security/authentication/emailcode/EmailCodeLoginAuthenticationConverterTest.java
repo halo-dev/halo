@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -47,8 +46,6 @@ class EmailCodeLoginAuthenticationConverterTest {
         formData = new LinkedMultiValueMap<>();
         lenient().when(exchange.getFormData()).thenReturn(Mono.just(formData));
         var request = mock(ServerHttpRequest.class);
-        var headers = new HttpHeaders();
-        when(request.getHeaders()).thenReturn(headers);
         when(exchange.getRequest()).thenReturn(request);
         when(rateLimiterRegistry.rateLimiter("verify-login-email-code-from-unknown", "verify-login-email-code"))
                 .thenReturn(RateLimiter.ofDefaults("verify-login-email-code"));

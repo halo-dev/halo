@@ -2,59 +2,46 @@ package run.halo.app.infra.utils;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.server.reactive.ServerHttpRequest;
-import org.springframework.util.StringUtils;
 import org.springframework.web.reactive.function.server.ServerRequest;
 
-/** Ip address utils. Code from internet. */
+/**
+ * Utility for obtaining the client IP address from an incoming reactive HTTP request.
+ *
+ * <p>Forwarded headers are validated and applied at the Reactor Netty layer according to
+ * {@code halo.proxy.trusted-proxies}, so this utility only reads {@link ServerHttpRequest#getRemoteAddress()} rather
+ * than trusting raw client-supplied IP headers.
+ */
 @Slf4j
-public class IpAddressUtils {
+public final class IpAddressUtils {
+
     public static final String UNKNOWN = "unknown";
 
-    private static final String[] IP_HEADER_NAMES = {
-        "X-Forwarded-For",
-        "X-Real-IP",
-        "Proxy-Client-IP",
-        "WL-Proxy-Client-IP",
-        "CF-Connecting-IP",
-        "HTTP_X_FORWARDED_FOR",
-        "HTTP_X_FORWARDED",
-        "HTTP_X_CLUSTER_CLIENT_IP",
-        "HTTP_CLIENT_IP",
-        "HTTP_FORWARDED_FOR",
-        "HTTP_FORWARDED",
-        "HTTP_VIA",
-        "REMOTE_ADDR",
-    };
+    private IpAddressUtils() {}
 
     /**
-     * Gets the IP address from request.
+     * Gets the client IP address from the request's resolved remote address.
      *
-     * @param request is server http request
-     * @return IP address if found, otherwise {@link #UNKNOWN}.
+     * @param request server HTTP request
+     * @return normalized IP address if available, otherwise {@link #UNKNOWN}.
      */
     public static String getClientIp(ServerHttpRequest request) {
-        for (String header : IP_HEADER_NAMES) {
-            String ipList = request.getHeaders().getFirst(header);
-            if (StringUtils.hasText(ipList) && !UNKNOWN.equalsIgnoreCase(ipList)) {
-                String[] ips = ipList.trim().split("[,;]");
-                for (String ip : ips) {
-                    if (StringUtils.hasText(ip) && !UNKNOWN.equalsIgnoreCase(ip)) {
-                        return ip;
-                    }
-                }
-            }
-        }
         var remoteAddress = request.getRemoteAddress();
-        return remoteAddress == null || remoteAddress.isUnresolved()
-                ? UNKNOWN
-                : remoteAddress.getAddress().getHostAddress();
+        if (remoteAddress == null) {
+            return UNKNOWN;
+        }
+        var address = remoteAddress.getAddress();
+        if (address != null) {
+            return TrustedProxyMatcher.normalize(address).getHostAddress();
+        }
+        var parsed = TrustedProxyMatcher.parseIpAddress(remoteAddress.getHostString());
+        return parsed != null ? parsed.getHostAddress() : UNKNOWN;
     }
 
     /**
-     * Gets the ip address from request.
+     * Gets the client IP address from the server request.
      *
-     * @param request http request
-     * @return ip address if found, otherwise {@link #UNKNOWN}.
+     * @param request server request
+     * @return normalized IP address if available, otherwise {@link #UNKNOWN}.
      */
     public static String getIpAddress(ServerRequest request) {
         try {

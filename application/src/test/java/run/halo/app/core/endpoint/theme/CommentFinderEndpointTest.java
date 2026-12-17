@@ -4,9 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+import com.google.common.net.InetAddresses;
 import io.github.resilience4j.ratelimiter.RateLimiter;
 import io.github.resilience4j.ratelimiter.RateLimiterConfig;
 import io.github.resilience4j.ratelimiter.RateLimiterRegistry;
+import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +18,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.server.reactive.ServerHttpRequestDecorator;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
 import run.halo.app.content.comment.CommentRequest;
@@ -258,10 +261,23 @@ class CommentFinderEndpointTest {
         when(rateLimiterRegistry.rateLimiter("comment-creation-from-ip-127.0.0.1", "comment-creation"))
                 .thenReturn(RateLimiter.ofDefaults("comment-creation"));
 
-        webTestClient
+        var clientWithRemoteAddress = WebTestClient.bindToRouterFunction(commentFinderEndpoint.endpoint())
+                .webFilter((exchange, chain) -> {
+                    var decoratedRequest = new ServerHttpRequestDecorator(exchange.getRequest()) {
+                        @Override
+                        public InetSocketAddress getRemoteAddress() {
+                            return new InetSocketAddress(InetAddresses.forString("127.0.0.1"), 12345);
+                        }
+                    };
+                    return chain.filter(
+                            exchange.mutate().request(decoratedRequest).build());
+                })
+                .build();
+
+        clientWithRemoteAddress
                 .post()
                 .uri("/comments/test-comment/reply")
-                .header("X-Forwarded-For", "127.0.0.1")
+                .header("X-Forwarded-For", "1.1.1.1")
                 .bodyValue(replyRequest)
                 .exchange()
                 .expectStatus()
@@ -270,7 +286,7 @@ class CommentFinderEndpointTest {
         ArgumentCaptor<Reply> captor = ArgumentCaptor.forClass(Reply.class);
         verify(replyService, times(1)).create(eq("test-comment"), captor.capture());
         Reply value = captor.getValue();
-        assertThat(value.getSpec().getIpAddress()).isNotNull();
+        assertThat(value.getSpec().getIpAddress()).isEqualTo("127.0.0.1");
         assertThat(value.getSpec().getUserAgent()).isNotNull();
         assertThat(value.getSpec().getQuoteReply()).isNull();
 
