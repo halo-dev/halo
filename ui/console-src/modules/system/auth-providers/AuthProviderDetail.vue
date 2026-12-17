@@ -237,6 +237,7 @@ const description = computed(() => {
               <a
                 v-if="authProvider?.spec.website"
                 :href="authProvider?.spec.website"
+                class="rounded-xs"
                 target="_blank"
               >
                 {{ authProvider.spec.website }}
@@ -253,6 +254,7 @@ const description = computed(() => {
               <a
                 v-if="authProvider?.spec.helpPage"
                 :href="authProvider?.spec.helpPage"
+                class="rounded-xs"
                 target="_blank"
               >
                 {{ authProvider.spec.helpPage }}

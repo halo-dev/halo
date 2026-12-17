@@ -36,7 +36,7 @@ const emit = defineEmits<{
         type="button"
         :aria-label="`${$t('core.dashboard.widgets.presets.stack.title')} ${i}`"
         :aria-current="index === i - 1 ? 'true' : undefined"
-        class="group focus-visible:ring-ring flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 focus-visible:ring-2 focus-visible:outline-hidden"
+        class="group focus-visible:ring-ring flex cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 focus-visible:ring-2 focus-visible:outline-hidden"
         @click="emit('update:index', i - 1)"
       >
         <span

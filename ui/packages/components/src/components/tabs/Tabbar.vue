@@ -648,7 +648,7 @@ useEventListener(tabbarItemsRef, "wheel", handleWheel, {
   /* The edge fade is a mask on the scroller, which would fade its focus ring
      too. Draw the ring on the wrapper so it stays whole while the list scrolls. */
   &:has(> .tabbar-items:focus-visible) {
-    outline: 2px solid var(--ui-color-primary);
+    outline: 2px solid var(--ui-color-ring);
     outline-offset: -2px;
   }
 

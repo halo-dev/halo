@@ -127,6 +127,10 @@ function handleTitleKeydown(event: KeyboardEvent) {
       &:has(:focus-visible) {
         @apply ring-ring rounded-xs ring-2 outline-hidden;
       }
+
+      a:focus-visible {
+        outline: none;
+      }
     }
   }
 

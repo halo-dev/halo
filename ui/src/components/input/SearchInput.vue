@@ -68,7 +68,7 @@ watch(
     <template v-if="modelValue" #suffix>
       <button
         :aria-label="$t('core.common.buttons.clear')"
-        class="group bg-surface hover:bg-surface-hover flex h-full cursor-pointer items-center px-2 transition-all"
+        class="group bg-surface hover:bg-surface-hover focus-visible:ring-ring flex h-full cursor-pointer items-center px-2 transition-all focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
         type="button"
         @click="handleReset"
       >

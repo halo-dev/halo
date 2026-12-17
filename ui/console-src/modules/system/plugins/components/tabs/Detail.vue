@@ -238,7 +238,7 @@ const pluginUpgradeModalVisible = ref(false);
           <a
             v-if="plugin?.spec.author"
             :href="plugin?.spec.author.website"
-            class="hover:text-foreground-secondary"
+            class="hover:text-foreground-secondary rounded-xs"
             target="_blank"
           >
             {{ plugin?.spec.author.name }}
@@ -259,7 +259,7 @@ const pluginUpgradeModalVisible = ref(false);
           <a
             v-if="plugin?.spec.homepage"
             :href="plugin?.spec.homepage"
-            class="hover:text-foreground-secondary"
+            class="hover:text-foreground-secondary rounded-xs"
             target="_blank"
           >
             {{ plugin?.spec.homepage }}
@@ -272,7 +272,7 @@ const pluginUpgradeModalVisible = ref(false);
           <a
             v-if="plugin?.spec.repo"
             :href="plugin.spec.repo"
-            class="hover:text-foreground-secondary"
+            class="hover:text-foreground-secondary rounded-xs"
             target="_blank"
           >
             {{ plugin.spec.repo }}
@@ -285,7 +285,7 @@ const pluginUpgradeModalVisible = ref(false);
           <a
             v-if="plugin?.spec.issues"
             :href="plugin.spec.issues"
-            class="hover:text-foreground-secondary"
+            class="hover:text-foreground-secondary rounded-xs"
             target="_blank"
           >
             {{ plugin.spec.issues }}
@@ -301,7 +301,12 @@ const pluginUpgradeModalVisible = ref(false);
             :class="{ 'list-disc': plugin?.spec.license.length > 1 }"
           >
             <li v-for="(license, index) in plugin.spec.license" :key="index">
-              <a v-if="license.url" :href="license.url" target="_blank">
+              <a
+                v-if="license.url"
+                :href="license.url"
+                class="rounded-xs"
+                target="_blank"
+              >
                 {{ license.name }}
               </a>
               <span v-else>

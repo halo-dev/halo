@@ -78,6 +78,7 @@ watch(() => [isLoading.value, data.value], restoreNavbarScroll, {
         <a
           href="/"
           target="_blank"
+          class="sidebar__logo-link"
           :aria-label="$t('core.sidebar.operations.visit_homepage.title')"
           :title="$t('core.sidebar.operations.visit_homepage.title')"
         >
@@ -234,6 +235,18 @@ body:has(> .action-bar:not(.action-bar--contained)) {
     padding-bottom: 1.25rem;
   }
 
+  .sidebar__logo-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ui-radius-md);
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-color-ring);
+      outline-offset: 2px;
+    }
+  }
+
   .sidebar__logo {
     cursor: pointer;
     user-select: none;
@@ -386,6 +399,8 @@ body:has(> .action-bar:not(.action-bar--contained)) {
   }
 
   .main-content__footer-link {
+    border-radius: var(--ui-radius-xs);
+
     &:hover {
       color: var(--ui-color-foreground-secondary);
     }

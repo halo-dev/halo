@@ -37,7 +37,7 @@ const meta = {
             <template #trigger="{ open }">
               <button
                 type="button"
-                class="flex h-9 w-full items-center justify-between gap-2 rounded-base border border-border-strong bg-surface px-3 text-sm text-foreground transition-colors hover:border-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
+                class="flex h-9 w-full items-center justify-between gap-2 rounded-base border border-border-strong bg-surface px-3 text-sm text-foreground transition-colors hover:border-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                 :class="open ? 'border-primary' : ''"
               >
                 <span class="truncate" :class="displayValue ? '' : 'text-foreground-subtle'">

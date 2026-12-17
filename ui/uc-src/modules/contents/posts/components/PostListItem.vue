@@ -178,7 +178,7 @@ function handleDelete() {
                   :href="category.status?.permalink"
                   :title="category.status?.permalink"
                   target="_blank"
-                  class="hover:text-foreground cursor-pointer"
+                  class="hover:text-foreground cursor-pointer rounded-xs"
                 >
                   {{ category.spec.displayName }}
                 </a>

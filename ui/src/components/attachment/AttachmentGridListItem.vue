@@ -107,7 +107,7 @@ const emit = defineEmits<{
         :class="{
           '!text-primary-strong': isSelected,
         }"
-        class="hover:text-primary mt-1 mr-1 flex h-6 w-6 items-center justify-center text-white transition-all"
+        class="hover:text-primary mt-1 mr-1 flex h-6 w-6 items-center justify-center rounded-sm text-white transition-all"
         @click.stop="emit('select')"
       >
         <IconCheckboxFill aria-hidden="true" class="h-6 w-6" />

@@ -112,7 +112,7 @@ watch(
                       ? 'true'
                       : undefined
                   "
-                  class="focus-visible:ring-ring relative flex w-full cursor-pointer flex-col gap-1.5 px-4 py-2.5 text-left focus-visible:ring-2 focus-visible:outline-hidden"
+                  class="focus-visible:ring-ring relative flex w-full cursor-pointer flex-col gap-1.5 px-4 py-2.5 text-left focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
                   :class="
                     selectedExtensionPointDefinitionName ===
                     extensionPointDefinition.metadata.name

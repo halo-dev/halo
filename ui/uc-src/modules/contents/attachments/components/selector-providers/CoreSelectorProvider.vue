@@ -425,7 +425,7 @@ function onUploaded(response: UppyUploadSuccessResponse) {
           <template #actions>
             <button
               :aria-label="$t('core.common.buttons.preview')"
-              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 items-center justify-center text-white transition-all group-focus-within:flex! group-hover:flex!"
+              class="hover:text-primary mt-1 mr-1 hidden h-6 w-6 items-center justify-center rounded-sm text-white transition-all group-focus-within:flex! group-hover:flex! focus-visible:flex!"
               type="button"
               @click.stop="handleOpenDetail(attachment)"
             >

@@ -49,7 +49,7 @@ function handleRouteToNotification(notification: Notification) {
   >
     <template #actions>
       <a
-        class="text-foreground-secondary hover:text-foreground text-sm"
+        class="text-foreground-secondary hover:text-foreground rounded-xs text-sm"
         href="/uc/notifications"
       >
         {{ $t("core.common.buttons.view_all") }}

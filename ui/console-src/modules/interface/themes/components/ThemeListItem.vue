@@ -194,7 +194,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
           <div class="inline-flex items-center gap-2">
             <button
               type="button"
-              class="text-foreground hover:text-foreground-secondary focus-visible:ring-ring relative block cursor-pointer text-left text-sm font-medium transition-all hover:underline focus-visible:ring-2 focus-visible:outline-hidden sm:text-base"
+              class="text-foreground hover:text-foreground-secondary focus-visible:ring-ring relative block cursor-pointer rounded-xs text-left text-sm font-medium transition-all hover:underline focus-visible:ring-2 focus-visible:outline-hidden sm:text-base"
               @click="emit('select', theme)"
             >
               {{ theme.spec.displayName }}
@@ -233,7 +233,7 @@ const { data: operationItems } = useOperationItemExtensionPoint<Theme>(
         <div v-if="theme.spec.author" class="inline-flex items-center gap-1.5">
           <a
             v-if="theme.spec.author.website"
-            class="text-foreground-secondary hover:text-foreground text-xs"
+            class="text-foreground-secondary hover:text-foreground rounded-xs text-xs"
             :href="theme.spec.author.website"
             target="_blank"
           >

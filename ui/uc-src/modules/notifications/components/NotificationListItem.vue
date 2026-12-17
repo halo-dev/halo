@@ -70,7 +70,7 @@ const content = computed(() => {
       </div>
       <button
         type="button"
-        class="flex min-w-0 flex-1 items-center justify-between text-left"
+        class="flex min-w-0 flex-1 items-center justify-between rounded-xs text-left"
         :aria-current="!isSelectMode && isSelected ? 'true' : undefined"
         :aria-pressed="isSelectMode ? isChecked : undefined"
         @click.stop="emit('select', notification, $event)"
@@ -106,14 +106,14 @@ const content = computed(() => {
       >
         <button
           v-if="notification.spec?.unread"
-          class="text-foreground-secondary hover:text-foreground text-sm"
+          class="text-foreground-secondary hover:text-foreground rounded-xs text-sm"
           type="button"
           @click.stop="emit('read', notification)"
         >
           {{ $t("core.uc_notification.operations.mark_as_read.button") }}
         </button>
         <button
-          class="text-danger-strong hover:text-danger text-sm"
+          class="text-danger-strong hover:text-danger rounded-xs text-sm"
           type="button"
           @click.stop="emit('delete', notification)"
         >

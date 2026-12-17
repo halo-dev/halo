@@ -81,7 +81,7 @@ const commentText = computed(() => {
               :href="category.status?.permalink"
               :title="category.status?.permalink"
               target="_blank"
-              class="hover:text-foreground cursor-pointer"
+              class="hover:text-foreground cursor-pointer rounded-xs"
             >
               {{ category.spec.displayName }}
             </a>
@@ -95,7 +95,7 @@ const commentText = computed(() => {
           </span>
           <button
             type="button"
-            class="text-foreground-muted hover:text-foreground cursor-pointer text-xs hover:underline"
+            class="text-foreground-muted hover:text-foreground cursor-pointer rounded-xs text-xs hover:underline"
             @click="commentListVisible = true"
           >
             {{ commentText }}
