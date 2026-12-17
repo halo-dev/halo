@@ -79,7 +79,7 @@ function onColorChange(color: Payload) {
           :style="{ backgroundColor: item.color }"
           :aria-label="item.name"
           :aria-pressed="modelValue === item.color"
-          class="ring-offset-surface ring-border size-5 cursor-pointer rounded-xs ring-offset-1 hover:ring-1"
+          class="ring-offset-surface ring-border focus-visible:ring-ring size-5 cursor-pointer rounded-xs ring-offset-1 hover:ring-1 focus-visible:ring-2 focus-visible:outline-hidden"
           :title="item.name"
           type="button"
           @click="handleSetColor(item.color)"

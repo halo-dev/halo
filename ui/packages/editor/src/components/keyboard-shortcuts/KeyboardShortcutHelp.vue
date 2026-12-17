@@ -205,7 +205,7 @@ onUnmounted(() => {
           </span>
           <button
             type="button"
-            class="text-foreground-subtle hover:bg-surface-hover hover:text-foreground flex size-6 items-center justify-center rounded-md transition-colors"
+            class="text-foreground-subtle hover:bg-surface-hover hover:text-foreground focus-visible:ring-ring flex size-6 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
             :aria-label="i18n.global.t('editor.shortcuts.clear_search')"
             @click="clearSearch"
           >

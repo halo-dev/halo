@@ -1,5 +1,14 @@
 @reference "./tailwind.css";
 
+.halo-rich-text-editor
+  :where(button, [role="button"], [tabindex]:not([tabindex="-1"]), a[href]):not(
+    input,
+    select,
+    textarea
+  ):focus-visible {
+  outline: 2px solid var(--ui-color-ring);
+}
+
 .halo-rich-text-editor {
   box-sizing: border-box;
   height: 100%;

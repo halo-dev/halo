@@ -114,7 +114,7 @@ const handleCopyCode = () => {
                   : 'editor.common.codeblock.collapse'
               )
             "
-            class="hover:bg-surface-hover active:!bg-surface-pressed focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
+            class="hover:bg-surface-hover active:!bg-surface-pressed flex size-8 cursor-pointer items-center justify-center rounded-sm transition-colors"
             @click.stop="collapsed = !collapsed"
           >
             <MingcuteRightSmallFill
@@ -152,7 +152,7 @@ const handleCopyCode = () => {
           "
           :aria-label="i18n.global.t('editor.common.codeblock.copy_code')"
           type="button"
-          class="focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded-sm focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
+          class="flex size-8 cursor-pointer items-center justify-center rounded-sm"
           :class="{
             'hover:bg-surface-hover active:!bg-surface-pressed': ready,
           }"

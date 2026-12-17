@@ -67,7 +67,7 @@ onBeforeUnmount(() => {
       ref="trigger"
       type="button"
       role="menuitem"
-      class="group flex w-full cursor-pointer items-center gap-3 rounded-sm p-1.5 text-left focus-visible:outline-hidden"
+      class="group focus-visible:ring-ring flex w-full cursor-pointer items-center gap-3 rounded-sm p-1.5 text-left focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
       :class="
         dropdownShown
           ? 'bg-surface-selected'
