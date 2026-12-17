@@ -242,7 +242,7 @@ The Halo host already provides a global reset; disable the UnoCSS reset so plugi
 
 ## Runtime themes
 
-Console and User Center themes are distributed as `UITheme` extension resources. The host resolves the active theme for the current user, injects its semantic variables into the HTML before the application bundle loads, and keeps the selection in the user preference group `ui`. This avoids a flash of the wrong appearance and replaces the old browser-only theme storage.
+Console and User Center themes are distributed as `UITheme` extension resources. The host resolves each surface's site-level defaults and injects their semantic variables and selectable theme fingerprints into the HTML before the application bundle loads. User appearance and theme choices are unified across Console and User Center and stored locally in the browser (`halo:ui-theme` in `localStorage`) together with a token snapshot cache, avoiding a flash of the wrong appearance while keeping preferences scoped to each device.
 
 The built-in themes live in `application/src/main/resources/extensions/uitheme-*.yaml` and are the runtime source of truth. `ui/packages/design-tokens/src/tokens.json` is the single catalog of supported variables, and `scripts/generate.mjs` generates the fallback CSS used by Storybook from the same YAML files. Run `pnpm -C ui/packages/design-tokens generate` after changing a built-in theme; the build fails if the generated CSS or catalog is out of sync.
 
@@ -270,7 +270,7 @@ spec:
 
 Administrators configure Console and User Center independently in **System settings → Console theme**. Each surface has a default appearance (`auto`, `light`, or `dark`) and separate light and dark themes. Two switches control whether users may switch the appearance and whether they may switch themes. When theme switching is disabled, perhaps to enforce a brand theme, user theme preferences are ignored. A fixed appearance set by an administrator also overrides the user's appearance preference.
 
-Users can choose the appearance and theme from the profile menu. Their selection is saved to the `ui` user-preference group, so it follows the account across browsers and devices. A theme with `spec.userSelectable: false` is available to administrators but hidden from users; if such a theme is stored in an old preference, the server falls back to the configured default.
+Users can choose the appearance and theme from the profile menu. Their selection is saved locally in browser storage (`localStorage`) so it stays synchronized between Console and User Center (including across open tabs) while allowing different devices to keep their own preferences. A theme with `spec.userSelectable: false` is available to administrators but hidden from users; if such a theme is stored locally, it is omitted from `themeVersions` and the UI falls back to the surface's configured default.
 
 Plugins provide themes by adding a `UITheme` YAML file under their `extensions/` resource directory. Halo's normal plugin extension loader stores it with the `plugin.halo.run/plugin-name` label, and the Console theme list shows the providing plugin. The editor keeps built-in and plugin theme definitions unchanged and stores customizations as a separate override; copying one creates an editable custom theme. Built-in themes carry `ui.halo.run/builtin: "true"`.
 

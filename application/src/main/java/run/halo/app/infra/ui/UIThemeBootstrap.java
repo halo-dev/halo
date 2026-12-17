@@ -1,17 +1,16 @@
 package run.halo.app.infra.ui;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 import java.util.Map;
 import run.halo.app.core.extension.UITheme;
 import run.halo.app.infra.SystemSetting;
 
 /**
- * The theme data needed to render and switch the Console or User Center UI.
+ * The site-level theme data needed to render and switch the Console or User Center UI.
  *
- * <p>{@code tokens} is resolved for both appearances so the browser can pick the right one before the application
- * bundle loads. The values in {@code config} and {@code preference} are the raw persisted surfaces; the effective
- * selection has already been merged into the top-level fields.
+ * <p>{@code tokens} is resolved for both appearances of the surface's configured default themes so the browser can
+ * apply them before the application bundle loads. {@code themeVersions} lists every user-selectable theme's supported
+ * appearance and content fingerprint so the browser can validate locally stored user preferences and token caches.
  */
 public record UIThemeBootstrap(
         String surface,
@@ -22,15 +21,8 @@ public record UIThemeBootstrap(
         String darkTheme,
         Map<String, Map<String, String>> tokens,
         SystemSetting.UIThemeSettings config,
-        UIThemePreference preference,
+        Map<String, String> themeVersions,
         List<UIThemeDescriptor> themes) {
-
-    /** The user preference stored in the `ui` group, without administrator-only fields. */
-    public record UIThemePreference(SurfacePreference console, SurfacePreference uc) {}
-
-    /** The per-surface values a user may persist. */
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record SurfacePreference(String appearance, String lightTheme, String darkTheme) {}
 
     /** A selectable theme entry exposed to the administration UI. */
     public record UIThemeDescriptor(

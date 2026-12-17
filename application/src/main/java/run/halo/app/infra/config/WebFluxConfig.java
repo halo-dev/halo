@@ -8,7 +8,6 @@ import static run.halo.app.infra.utils.FileUtils.checkDirectoryTraversal;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -29,9 +28,6 @@ import org.springframework.http.codec.HttpMessageWriter;
 import org.springframework.http.codec.ServerCodecConfigurer;
 import org.springframework.http.codec.json.JacksonJsonDecoder;
 import org.springframework.http.codec.json.JacksonJsonEncoder;
-import org.springframework.security.authentication.AuthenticationTrustResolver;
-import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.filter.reactive.ServerWebExchangeContextFilter;
 import org.springframework.web.filter.reactive.UrlHandlerFilter;
 import org.springframework.web.reactive.config.ResourceHandlerRegistration;
@@ -39,7 +35,6 @@ import org.springframework.web.reactive.config.ResourceHandlerRegistry;
 import org.springframework.web.reactive.config.WebFluxConfigurer;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
-import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import org.springframework.web.reactive.resource.EncodedResourceResolver;
 import org.springframework.web.reactive.resource.PathResourceResolver;
@@ -80,8 +75,6 @@ public class WebFluxConfig implements WebFluxConfigurer {
     private final AttachmentRootGetter attachmentRootGetter;
 
     private final ObjectProvider<UIThemeService> uiThemeServiceProvider;
-
-    private final AuthenticationTrustResolver authenticationTrustResolver = new AuthenticationTrustResolverImpl();
 
     @Bean
     WebFluxRegistrations webFluxRegistrations() {
@@ -147,8 +140,8 @@ public class WebFluxConfig implements WebFluxConfigurer {
         var ucPageHtml = readHtml(applicationContext.getResource("classpath:/ui/uc.html"));
 
         return RouterFunctions.route()
-                .GET(consolePagePredicate, request -> renderPage(request, consolePageHtml, "console"))
-                .GET(ucPagePredicate, request -> renderPage(request, ucPageHtml, "uc"))
+                .GET(consolePagePredicate, request -> renderPage(consolePageHtml, "console"))
+                .GET(ucPagePredicate, request -> renderPage(ucPageHtml, "uc"))
                 .build();
     }
 
@@ -164,15 +157,10 @@ public class WebFluxConfig implements WebFluxConfigurer {
         }
     }
 
-    private Mono<ServerResponse> renderPage(ServerRequest request, String template, String surface) {
+    private Mono<ServerResponse> renderPage(String template, String surface) {
         var uiThemeService = uiThemeServiceProvider.getObject();
-        var username = request.principal()
-                .filter(Authentication.class::isInstance)
-                .map(Authentication.class::cast)
-                .filter(authenticationTrustResolver::isAuthenticated)
-                .map(Principal::getName);
-        return username.flatMap(name -> uiThemeService.getBootstrap(surface, name))
-                .switchIfEmpty(Mono.defer(() -> uiThemeService.getBootstrap(surface, null)))
+        return uiThemeService
+                .getBootstrap(surface)
                 .onErrorResume(error -> {
                     log.warn("Failed to resolve UI theme for {}, falling back to defaults.", surface, error);
                     return Mono.just(uiThemeService.emptyBootstrap(surface));

@@ -1593,6 +1593,5 @@
   "core.theme_settings.theme.current": "Actual: {name}",
   "core.theme_settings.theme.empty": "No hay temas disponibles",
   "core.theme_settings.actions.reset": "Restaurar valores",
-  "core.theme_settings.actions.done": "Listo",
-  "core.theme_settings.saving": "Guardando…"
+  "core.theme_settings.actions.done": "Listo"
 }

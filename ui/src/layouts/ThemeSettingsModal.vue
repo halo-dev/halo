@@ -387,9 +387,6 @@ onBeforeUnmount(() => {
         >
           {{ t("core.theme_settings.actions.reset") }}
         </VButton>
-        <span v-if="themeStore.isSaving" class="text-foreground-muted text-xs">
-          {{ t("core.theme_settings.saving") }}
-        </span>
       </VSpace>
     </template>
   </VModal>

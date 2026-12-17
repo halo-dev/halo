@@ -10,7 +10,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,12 +57,13 @@ class UIThemeServiceTest {
         when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.just(defaultTheme));
 
-        var bootstrap = service.getBootstrap("console", null).block();
+        var bootstrap = service.getBootstrap("console").block();
 
         assertThat(bootstrap).isNotNull();
         assertThat(bootstrap.appearance()).isEqualTo("light");
         assertThat(bootstrap.config().getConsole().getAppearance()).isEqualTo("light");
         assertThat(bootstrap.config().getUc().getAppearance()).isEqualTo("light");
+        verify(client, never()).fetch(eq(ConfigMap.class), anyString());
     }
 
     @Test
@@ -76,17 +76,17 @@ class UIThemeServiceTest {
         when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.just(defaultTheme));
 
-        var bootstrap = service.getBootstrap("console", null).block();
+        var bootstrap = service.getBootstrap("console").block();
 
         assertThat(bootstrap).isNotNull();
         assertThat(bootstrap.appearance()).isEqualTo("light");
     }
 
     @Test
-    void resolvesAnonymousUserWithConfiguredLightAndDarkThemes() {
+    void resolvesSiteConfiguredLightAndDarkThemesPerSurface() {
         var config = settings(
                 surface("auto", "default", "catppuccin", true, true),
-                surface("auto", "default", "default", true, true));
+                surface("dark", "catppuccin", "default", false, false));
         var defaultTheme = withTokens(
                 theme("default", "Default", true, true),
                 shared("--ui-radius", "6px"),
@@ -102,154 +102,87 @@ class UIThemeServiceTest {
         when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.just(catppuccin, defaultTheme));
 
-        var bootstrap = service.getBootstrap("console", null, true).block();
+        var consoleBootstrap = service.getBootstrap("console", true).block();
+        var ucBootstrap = service.getBootstrap("uc", false).block();
 
-        assertThat(bootstrap).isNotNull();
-        assertThat(bootstrap.appearance()).isEqualTo("auto");
-        assertThat(bootstrap.lightTheme()).isEqualTo("default");
-        assertThat(bootstrap.darkTheme()).isEqualTo("catppuccin");
-        assertThat(bootstrap.allowUserAppearance()).isTrue();
-        assertThat(bootstrap.allowUserTheme()).isTrue();
-        assertThat(bootstrap.tokens().get("light"))
+        assertThat(consoleBootstrap).isNotNull();
+        assertThat(consoleBootstrap.appearance()).isEqualTo("auto");
+        assertThat(consoleBootstrap.lightTheme()).isEqualTo("default");
+        assertThat(consoleBootstrap.darkTheme()).isEqualTo("catppuccin");
+        assertThat(consoleBootstrap.allowUserAppearance()).isTrue();
+        assertThat(consoleBootstrap.allowUserTheme()).isTrue();
+        assertThat(consoleBootstrap.tokens().get("light"))
                 .containsEntry("--ui-radius", "6px")
                 .containsEntry("--ui-color-background", "light-bg");
-        assertThat(bootstrap.tokens().get("dark"))
+        assertThat(consoleBootstrap.tokens().get("dark"))
                 .containsEntry("--ui-radius", "8px")
                 .containsEntry("--ui-color-background", "mocha");
-        assertThat(bootstrap.themes())
+        assertThat(consoleBootstrap.themes())
                 .extracting(UIThemeBootstrap.UIThemeDescriptor::name)
                 .containsExactly("default", "catppuccin");
+        assertThat(consoleBootstrap.themeVersions()).containsOnlyKeys("default", "catppuccin");
+
+        assertThat(ucBootstrap).isNotNull();
+        assertThat(ucBootstrap.surface()).isEqualTo("uc");
+        assertThat(ucBootstrap.appearance()).isEqualTo("dark");
+        assertThat(ucBootstrap.lightTheme()).isEqualTo("catppuccin");
+        assertThat(ucBootstrap.darkTheme()).isEqualTo("default");
+        assertThat(ucBootstrap.allowUserAppearance()).isFalse();
+        assertThat(ucBootstrap.allowUserTheme()).isFalse();
         verify(client, never()).fetch(eq(ConfigMap.class), anyString());
     }
 
     @Test
-    void appliesUserAppearanceAndThemePreferences() {
-        var config = settings(
-                surface("auto", "default", "default", true, true), surface("auto", "default", "default", true, true));
-        var preference = settings(
-                surface("light", "catppuccin", "nebula", true, true),
-                surface("auto", "default", "default", true, true));
-        var defaultTheme = theme("default", "Default", true, true);
-        var catppuccin = withTokens(
-                theme("catppuccin", "Catppuccin", true, true),
-                shared(),
-                light("--ui-color-background", "latte"),
-                dark("--ui-color-background", "mocha"));
-        var nebula = withTokens(
-                theme("nebula", "Nebula", false, true),
-                shared(),
-                light("--ui-color-background", "nebula-light"),
-                dark("--ui-color-background", "nebula-dark"));
-        when(systemConfigFetcher.fetch("uiTheme", SystemSetting.UIThemeSettings.class))
-                .thenReturn(Mono.just(config));
-        when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
-                .thenReturn(Flux.just(defaultTheme, catppuccin, nebula));
-        when(client.fetch(ConfigMap.class, "user-preferences-alice")).thenReturn(Mono.just(preference(preference)));
-
-        var bootstrap = service.getBootstrap("console", "alice").block();
-
-        assertThat(bootstrap).isNotNull();
-        assertThat(bootstrap.appearance()).isEqualTo("light");
-        assertThat(bootstrap.lightTheme()).isEqualTo("catppuccin");
-        assertThat(bootstrap.darkTheme()).isEqualTo("nebula");
-        assertThat(bootstrap.tokens().get("light")).containsEntry("--ui-color-background", "latte");
-        assertThat(bootstrap.tokens().get("dark")).containsEntry("--ui-color-background", "nebula-dark");
-    }
-
-    @Test
-    void ignoresUserAppearanceButStillAppliesUserThemeWhenOnlyThemeIsAllowed() {
-        var config = settings(
-                surface("dark", "default", "default", false, true), surface("auto", "default", "default", true, true));
-        var preference = settings(
-                surface("light", "catppuccin", "nebula", true, true),
-                surface("auto", "default", "default", true, true));
-        var defaultTheme = theme("default", "Default", true, true);
-        var catppuccin = theme("catppuccin", "Catppuccin", true, true);
-        var nebula = theme("nebula", "Nebula", false, true);
-        when(systemConfigFetcher.fetch("uiTheme", SystemSetting.UIThemeSettings.class))
-                .thenReturn(Mono.just(config));
-        when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
-                .thenReturn(Flux.just(defaultTheme, catppuccin, nebula));
-        when(client.fetch(ConfigMap.class, "user-preferences-alice")).thenReturn(Mono.just(preference(preference)));
-
-        var bootstrap = service.getBootstrap("console", "alice").block();
-
-        assertThat(bootstrap).isNotNull();
-        assertThat(bootstrap.appearance()).isEqualTo("dark");
-        assertThat(bootstrap.lightTheme()).isEqualTo("catppuccin");
-        assertThat(bootstrap.darkTheme()).isEqualTo("nebula");
-    }
-
-    @Test
-    void ignoresUserThemeWhenThemeSwitchingIsDisabled() {
-        var config = settings(
-                surface("auto", "default", "catppuccin", true, false),
-                surface("auto", "default", "default", true, true));
-        var preference = settings(
-                surface("light", "nebula", "nebula", true, true), surface("auto", "default", "default", true, true));
-        var defaultTheme = theme("default", "Default", true, true);
-        var catppuccin = theme("catppuccin", "Catppuccin", true, true);
-        var nebula = theme("nebula", "Nebula", false, true);
-        when(systemConfigFetcher.fetch("uiTheme", SystemSetting.UIThemeSettings.class))
-                .thenReturn(Mono.just(config));
-        when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
-                .thenReturn(Flux.just(defaultTheme, catppuccin, nebula));
-        when(client.fetch(ConfigMap.class, "user-preferences-alice")).thenReturn(Mono.just(preference(preference)));
-
-        var bootstrap = service.getBootstrap("console", "alice").block();
-
-        assertThat(bootstrap).isNotNull();
-        assertThat(bootstrap.appearance()).isEqualTo("light");
-        assertThat(bootstrap.lightTheme()).isEqualTo("default");
-        assertThat(bootstrap.darkTheme()).isEqualTo("catppuccin");
-    }
-
-    @Test
-    void stripsAdministratorFieldsFromStoredPreference() {
+    void exposesThemeVersionsOnlyForUserSelectableThemesWithAppearancePrefix() {
         var config = settings(
                 surface("auto", "default", "default", true, true), surface("auto", "default", "default", true, true));
         var defaultTheme = theme("default", "Default", true, true);
-        var preference = """
-                {"console":{"appearance":"light","lightTheme":"default","darkTheme":"default",\
-                "allowUserAppearance":false,"allowUserTheme":false}}
-                """;
-        when(systemConfigFetcher.fetch("uiTheme", SystemSetting.UIThemeSettings.class))
-                .thenReturn(Mono.just(config));
-        when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
-                .thenReturn(Flux.just(defaultTheme));
-        when(client.fetch(ConfigMap.class, "user-preferences-alice")).thenReturn(Mono.just(rawPreference(preference)));
-
-        var bootstrap = service.getBootstrap("console", "alice").block();
-        var serialized = JsonMapper.shared().writeValueAsString(bootstrap.preference());
-
-        assertThat(serialized)
-                .contains("\"appearance\":\"light\"")
-                .doesNotContain("allowUserAppearance")
-                .doesNotContain("allowUserTheme");
-    }
-
-    @Test
-    void fallsBackWhenAUserPreferredThemeIsNotSelectable() {
-        var config = settings(
-                surface("auto", "default", "default", true, true), surface("auto", "default", "default", true, true));
-        var preference = settings(
-                surface("auto", "private", "private", true, true), surface("auto", "default", "default", true, true));
-        var defaultTheme = theme("default", "Default", true, true);
+        var lightOnly = withAppearance(theme("light-only", "Light only", false, true), UITheme.Appearance.LIGHT);
+        var darkOnly = withAppearance(theme("dark-only", "Dark only", false, true), UITheme.Appearance.DARK);
         var privateTheme = theme("private", "Private", false, false);
         when(systemConfigFetcher.fetch("uiTheme", SystemSetting.UIThemeSettings.class))
                 .thenReturn(Mono.just(config));
         when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
-                .thenReturn(Flux.just(defaultTheme, privateTheme));
-        when(client.fetch(ConfigMap.class, "user-preferences-alice")).thenReturn(Mono.just(preference(preference)));
+                .thenReturn(Flux.just(defaultTheme, lightOnly, darkOnly, privateTheme));
 
-        var bootstrap = service.getBootstrap("console", "alice", true).block();
+        var bootstrap = service.getBootstrap("console", true).block();
 
         assertThat(bootstrap).isNotNull();
-        assertThat(bootstrap.lightTheme()).isEqualTo("default");
-        assertThat(bootstrap.darkTheme()).isEqualTo("default");
+        assertThat(bootstrap.themeVersions()).containsOnlyKeys("default", "light-only", "dark-only");
+        assertThat(bootstrap.themeVersions().get("default")).matches("^both:[0-9a-f]{16}$");
+        assertThat(bootstrap.themeVersions().get("light-only")).matches("^light:[0-9a-f]{16}$");
+        assertThat(bootstrap.themeVersions().get("dark-only")).matches("^dark:[0-9a-f]{16}$");
         assertThat(bootstrap.themes())
                 .extracting(UIThemeBootstrap.UIThemeDescriptor::name)
-                .containsExactly("default");
+                .containsExactlyInAnyOrder("default", "light-only", "dark-only");
+    }
+
+    @Test
+    void changesThemeVersionWhenOverrideTokensChange() {
+        var config = settings(
+                surface("auto", "default", "default", true, true), surface("auto", "default", "default", true, true));
+        var defaultTheme = withTokens(
+                theme("default", "Default", true, true),
+                shared("--ui-radius", "6px"),
+                light("--ui-color-primary", "green"),
+                dark("--ui-color-primary", "mint"));
+        when(systemConfigFetcher.fetch("uiTheme", SystemSetting.UIThemeSettings.class))
+                .thenReturn(Mono.just(config));
+        when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
+                .thenReturn(Flux.just(defaultTheme));
+
+        var baseBootstrap = service.getBootstrap("console").block();
+
+        var override = override("default", shared(), light("--ui-color-primary", "violet"), dark());
+        when(client.listAll(eq(UIThemeOverride.class), any(ListOptions.class), any(Sort.class)))
+                .thenReturn(Flux.just(override));
+
+        var overriddenBootstrap = service.getBootstrap("console").block();
+
+        assertThat(baseBootstrap).isNotNull();
+        assertThat(overriddenBootstrap).isNotNull();
+        assertThat(overriddenBootstrap.themeVersions().get("default"))
+                .isNotEqualTo(baseBootstrap.themeVersions().get("default"));
     }
 
     @Test
@@ -262,10 +195,11 @@ class UIThemeServiceTest {
         when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.just(defaultTheme));
 
-        var bootstrap = service.getBootstrap("console", null).block();
+        var bootstrap = service.getBootstrap("console").block();
 
         assertThat(bootstrap).isNotNull();
         assertThat(bootstrap.themes()).isEmpty();
+        assertThat(bootstrap.themeVersions()).containsOnlyKeys("default");
         assertThat(bootstrap.lightTheme()).isEqualTo("default");
     }
 
@@ -287,7 +221,7 @@ class UIThemeServiceTest {
         when(client.listAll(eq(UIThemeOverride.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.just(override));
 
-        var bootstrap = service.getBootstrap("console", null, true).block();
+        var bootstrap = service.getBootstrap("console", true).block();
 
         assertThat(bootstrap).isNotNull();
         assertThat(bootstrap.themes()).singleElement().satisfies(theme -> {
@@ -313,7 +247,7 @@ class UIThemeServiceTest {
         when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.just(defaultTheme, pluginTheme));
 
-        var bootstrap = service.getBootstrap("console", null, true).block();
+        var bootstrap = service.getBootstrap("console", true).block();
 
         assertThat(bootstrap).isNotNull();
         assertThat(bootstrap.themes())
@@ -340,7 +274,7 @@ class UIThemeServiceTest {
         when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.just(darkOnly, defaultTheme, lightOnly));
 
-        var bootstrap = service.getBootstrap("console", null, true).block();
+        var bootstrap = service.getBootstrap("console", true).block();
 
         assertThat(bootstrap).isNotNull();
         assertThat(bootstrap.lightTheme()).isEqualTo("light-only");
@@ -363,7 +297,7 @@ class UIThemeServiceTest {
         when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.just(defaultTheme));
 
-        var bootstrap = service.getBootstrap("console", null, true).block();
+        var bootstrap = service.getBootstrap("console", true).block();
 
         assertThat(bootstrap).isNotNull();
         assertThat(bootstrap.themes())
@@ -373,11 +307,8 @@ class UIThemeServiceTest {
     }
 
     @Test
-    void fallsBackWhenConfiguredOrPreferredThemesDoNotMatchTheAppearance() {
+    void fallsBackWhenConfiguredThemesDoNotMatchTheAppearance() {
         var config = settings(
-                surface("light", "dark-only", "light-only", true, true),
-                surface("auto", "default", "default", true, true));
-        var preference = settings(
                 surface("light", "dark-only", "light-only", true, true),
                 surface("auto", "default", "default", true, true));
         var defaultTheme = theme("default", "Default", true, true);
@@ -387,9 +318,8 @@ class UIThemeServiceTest {
                 .thenReturn(Mono.just(config));
         when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.just(defaultTheme, lightOnly, darkOnly));
-        when(client.fetch(ConfigMap.class, "user-preferences-alice")).thenReturn(Mono.just(preference(preference)));
 
-        var bootstrap = service.getBootstrap("console", "alice").block();
+        var bootstrap = service.getBootstrap("console").block();
 
         assertThat(bootstrap).isNotNull();
         assertThat(bootstrap.lightTheme()).isEqualTo("default");
@@ -429,7 +359,7 @@ class UIThemeServiceTest {
         when(client.listAll(eq(UIThemeOverride.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.just(override));
 
-        var bootstrap = service.getBootstrap("console", null, true).block();
+        var bootstrap = service.getBootstrap("console", true).block();
 
         assertThat(bootstrap).isNotNull();
         assertThat(bootstrap.tokens().get("light")).containsEntry("--ui-color-background", "#0f172a");
@@ -440,7 +370,7 @@ class UIThemeServiceTest {
     }
 
     @Test
-    void escapesThemeDataBeforeEmbeddingItInHtml() {
+    void escapesThemeDataAndReadsLocalPreferenceInBootstrapHtml() {
         var config = settings(
                 surface("auto", "default", "default", true, true), surface("auto", "default", "default", true, true));
         var defaultTheme =
@@ -450,11 +380,13 @@ class UIThemeServiceTest {
         when(client.listAll(eq(UITheme.class), any(ListOptions.class), any(Sort.class)))
                 .thenReturn(Flux.just(defaultTheme));
 
-        var bootstrap = service.getBootstrap("console", null, true).block();
+        var bootstrap = service.getBootstrap("console", true).block();
         var html = service.renderIndexHtml("<html><head><!-- halo-ui-theme --></head><body></body></html>", bootstrap);
 
         assertThat(html)
                 .contains("window.__HALO_UI_THEME__")
+                .contains("window.localStorage.getItem(\"halo:ui-theme\")")
+                .contains("bootstrap.themeVersions")
                 .contains("\\u003c/script\\u003e")
                 .doesNotContain("</script><script>alert('x')</script>");
     }
@@ -536,26 +468,6 @@ class UIThemeServiceTest {
     private static UITheme withLabel(UITheme theme, String key, String value) {
         theme.getMetadata().getLabels().put(key, value);
         return theme;
-    }
-
-    private static ConfigMap preference(SystemSetting.UIThemeSettings settings) {
-        return rawPreference(JsonMapper.shared()
-                .writeValueAsString(new UIThemeBootstrap.UIThemePreference(
-                        toSurfacePreference(settings.getConsole()), toSurfacePreference(settings.getUc()))));
-    }
-
-    private static UIThemeBootstrap.SurfacePreference toSurfacePreference(
-            SystemSetting.UIThemeSettings.Surface surface) {
-        return new UIThemeBootstrap.SurfacePreference(
-                surface.getAppearance(), surface.getLightTheme(), surface.getDarkTheme());
-    }
-
-    private static ConfigMap rawPreference(String json) {
-        var configMap = new ConfigMap();
-        configMap.setMetadata(new Metadata());
-        configMap.getMetadata().setName("user-preferences-alice");
-        configMap.setData(new HashMap<>(Map.of("ui", json)));
-        return configMap;
     }
 
     private static Map<String, String> shared(String... values) {

@@ -18,13 +18,10 @@
 import type { UIThemeDescriptor } from './uitheme-descriptor';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { UIThemePreference } from './uitheme-preference';
-// May contain unused imports in some cases
-// @ts-ignore
 import type { UIThemeSettings } from './uitheme-settings';
 
 /**
- * The theme data needed to render and switch the Console or User Center UI.   <p><code>tokens</code> is resolved for both appearances so the browser can pick the right one before the application  bundle loads. The values in <code>config</code> and <code>preference</code> are the raw persisted surfaces; the effective  selection has already been merged into the top-level fields.
+ * The site-level theme data needed to render and switch the Console or User Center UI.   <p><code>tokens</code> is resolved for both appearances of the surface\'s configured default themes so the browser can  apply them before the application bundle loads. <code>themeVersions</code> lists every user-selectable theme\'s supported  appearance and content fingerprint so the browser can validate locally stored user preferences and token caches.
  */
 export interface UIThemeBootstrap {
     'allowUserAppearance'?: boolean;
@@ -33,8 +30,8 @@ export interface UIThemeBootstrap {
     'config'?: UIThemeSettings;
     'darkTheme'?: string;
     'lightTheme'?: string;
-    'preference'?: UIThemePreference;
     'surface'?: string;
+    'themeVersions'?: { [key: string]: string; };
     'themes'?: Array<UIThemeDescriptor>;
     'tokens'?: { [key: string]: { [key: string]: string; }; };
 }

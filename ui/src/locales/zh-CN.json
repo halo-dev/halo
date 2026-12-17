@@ -1593,6 +1593,5 @@
   "core.theme_settings.theme.current": "当前：{name}",
   "core.theme_settings.theme.empty": "暂无可选主题",
   "core.theme_settings.actions.reset": "恢复默认",
-  "core.theme_settings.actions.done": "完成",
-  "core.theme_settings.saving": "保存中…"
+  "core.theme_settings.actions.done": "完成"
 }
