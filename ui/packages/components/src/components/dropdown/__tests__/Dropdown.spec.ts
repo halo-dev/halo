@@ -15,11 +15,16 @@ import {
   onMounted,
   ref,
   Teleport,
+  type VNode,
   withDirectives,
   withModifiers,
 } from "vue";
+import { VActionBar } from "../../action-bar";
 import { VButton } from "../../button";
+import { VDialog } from "../../dialog";
+import { VDrawer } from "../../drawer";
 import { VModal } from "../../modal";
+import { VPopover } from "../../popover";
 import { VTooltipComponent } from "../../tooltip";
 import { vClosePopper } from "../closePopper";
 import { VDropdown, VDropdownItem } from "../index";
@@ -158,6 +163,39 @@ async function openDropdown(wrapper: ReturnType<typeof mount>) {
   await wrapper.get("[data-testid='trigger']").trigger("click");
   await settle();
   await flushTimers();
+}
+
+function createStandaloneDropdown() {
+  return h(VDropdown, null, {
+    default: () =>
+      h(
+        "button",
+        {
+          type: "button",
+          "data-testid": "inner-trigger",
+        },
+        "更多"
+      ),
+    popper: () => [
+      h(VDropdownItem, { "data-testid": "inner-item" }, () => "分组7"),
+    ],
+  });
+}
+
+function mountMenuWithOverlay(overlay: VNode) {
+  return mount(VDropdown, {
+    props: { unmountOnHide: false },
+    slots: {
+      default: () =>
+        h(
+          "button",
+          { type: "button", "data-testid": "parent-trigger" },
+          "Parent"
+        ),
+      popper: () => [overlay],
+    },
+    attachTo: document.body,
+  });
 }
 
 beforeEach(() => {
@@ -966,6 +1004,166 @@ describe("Dropdown", () => {
 
     wrapper.unmount();
   }, 20_000);
+
+  it("opens a standalone dropdown inside a modal rendered from a menu item", async () => {
+    const ModalHost = defineComponent({
+      setup() {
+        const visible = ref(false);
+
+        return () =>
+          h("div", [
+            h(
+              VDropdownItem,
+              {
+                "data-testid": "open-modal",
+                onClick: () => {
+                  visible.value = true;
+                },
+              },
+              () => "从附件库选择"
+            ),
+            visible.value
+              ? h(
+                  VModal,
+                  { title: "选择附件", mountToBody: true },
+                  {
+                    default: () =>
+                      h(VDropdown, null, {
+                        default: () =>
+                          h(
+                            "button",
+                            {
+                              type: "button",
+                              "data-testid": "inner-trigger",
+                            },
+                            "更多"
+                          ),
+                        popper: () => [
+                          h(
+                            VDropdownItem,
+                            { "data-testid": "inner-item" },
+                            () => "分组7"
+                          ),
+                        ],
+                      }),
+                  }
+                )
+              : null,
+          ]);
+      },
+    });
+
+    const wrapper = mount(VDropdown, {
+      props: { unmountOnHide: false },
+      slots: {
+        default: () =>
+          h(
+            "button",
+            { type: "button", "data-testid": "parent-trigger" },
+            "Parent"
+          ),
+        popper: () => [h(ModalHost)],
+      },
+      attachTo: document.body,
+    });
+
+    await wrapper.get("[data-testid='parent-trigger']").trigger("click");
+    await settle();
+    await flushTimers();
+
+    const openModal = document.body.querySelector<HTMLElement>(
+      "[data-testid='open-modal']"
+    );
+    expect(openModal).not.toBeNull();
+    await clickElement(openModal as HTMLElement);
+    await flushTimers();
+
+    const innerTrigger = document.body.querySelector<HTMLElement>(
+      "[data-testid='inner-trigger']"
+    );
+    expect(innerTrigger).not.toBeNull();
+    expect(innerTrigger?.getAttribute("role")).toBeNull();
+
+    await clickElement(innerTrigger as HTMLElement);
+    await flushTimers();
+
+    const innerItem = document.body.querySelector<HTMLElement>(
+      "[data-testid='inner-item']"
+    );
+    expect(innerItem).not.toBeNull();
+    expect(innerItem?.getAttribute("role")).toBe("menuitem");
+
+    wrapper.unmount();
+  }, 20_000);
+
+  it.each([
+    {
+      name: "drawer",
+      overlay: () =>
+        h(
+          VDrawer,
+          { title: "选择附件", visible: true },
+          { default: () => createStandaloneDropdown() }
+        ),
+    },
+    {
+      name: "dialog",
+      overlay: () =>
+        h(
+          VDialog,
+          { title: "选择附件", defaultVisible: true },
+          { default: () => createStandaloneDropdown() }
+        ),
+    },
+    {
+      name: "popover",
+      overlay: () =>
+        h(
+          VPopover,
+          { open: true },
+          {
+            default: () => h("button", { type: "button" }, "Open"),
+            content: () => createStandaloneDropdown(),
+          }
+        ),
+    },
+    {
+      name: "action bar",
+      overlay: () =>
+        h(
+          VActionBar,
+          { open: true },
+          { default: () => createStandaloneDropdown() }
+        ),
+    },
+  ])(
+    "opens a standalone dropdown inside a $name rendered from a menu",
+    async ({ overlay }) => {
+      const wrapper = mountMenuWithOverlay(overlay());
+
+      await wrapper.get("[data-testid='parent-trigger']").trigger("click");
+      await settle();
+      await flushTimers();
+
+      const innerTrigger = document.body.querySelector<HTMLElement>(
+        "[data-testid='inner-trigger']"
+      );
+      expect(innerTrigger).not.toBeNull();
+      expect(innerTrigger?.getAttribute("role")).toBeNull();
+
+      await clickElement(innerTrigger as HTMLElement);
+      await flushTimers();
+
+      const innerItem = document.body.querySelector<HTMLElement>(
+        "[data-testid='inner-item']"
+      );
+      expect(innerItem).not.toBeNull();
+      expect(innerItem?.getAttribute("role")).toBe("menuitem");
+
+      wrapper.unmount();
+    },
+    20_000
+  );
 
   it("exposes submenu semantics on the nested trigger", async () => {
     const wrapper = mount(VDropdown, {

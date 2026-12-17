@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, useSlots, watch } from "vue";
 import { IconClose } from "../../icons/icons";
 import { useComponentsI18n } from "../../locales";
 import { VButton } from "../button";
+import { provideDropdownMenuScope } from "../dropdown/scope";
 
 defineOptions({ name: "VActionBar" });
 
@@ -72,6 +73,8 @@ const emit = defineEmits<{
 
 const { t } = useComponentsI18n();
 const slots = useSlots();
+
+provideDropdownMenuScope(false);
 
 const visible = computed(() => props.open);
 const mounted = ref(props.open);

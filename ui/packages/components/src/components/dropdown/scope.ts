@@ -12,10 +12,14 @@ export const dropdownRootContextKey: InjectionKey<VDropdownRootContext> =
 const dropdownMenuScopeKey: InjectionKey<boolean> =
   Symbol("VDropdownMenuScope");
 
+export function provideDropdownMenuScope(inMenu = true) {
+  provide(dropdownMenuScopeKey, inMenu);
+}
+
 export const VDropdownMenuScope = defineComponent({
   name: "VDropdownMenuScope",
   setup(_, { slots }) {
-    provide(dropdownMenuScopeKey, true);
+    provideDropdownMenuScope();
 
     return () => slots.default?.();
   },

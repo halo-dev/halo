@@ -16,6 +16,7 @@ import {
   type VNode,
 } from "vue";
 import { useComponentsI18n } from "../../locales";
+import { provideDropdownMenuScope } from "../dropdown/scope";
 import { modalContextKey } from "./context";
 import ModalSurface from "./ModalSurface.vue";
 
@@ -96,6 +97,8 @@ const LAYER_FEEDBACK_DURATION = 300;
 const attrs = useAttrs();
 const slots = useSlots();
 const { t } = useComponentsI18n();
+
+provideDropdownMenuScope(false);
 
 const initialOpen = props.visible ?? props.defaultVisible;
 const internalOpen = ref(initialOpen);
