@@ -1457,6 +1457,7 @@
   "core.common.status.activated": "已启用",
   "core.common.status.not_activated": "未启用",
   "core.common.status.starting_up": "启动中",
+  "core.common.status.unpublished_changes": "有未发布修改",
   "core.common.text.none": "无",
   "core.common.text.tip": "提示",
   "core.common.text.warning": "警告",

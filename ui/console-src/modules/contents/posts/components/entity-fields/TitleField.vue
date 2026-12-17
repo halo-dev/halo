@@ -4,7 +4,6 @@ import {
   IconExternalLinkLine,
   VEntityField,
   VSpace,
-  VStatusDot,
 } from "@halo-dev/components";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -59,31 +58,14 @@ const commentText = computed(() => {
     max-width="30rem"
   >
     <template #extra>
-      <VSpace>
-        <RouterLink
-          v-if="post.post.status?.inProgress"
-          v-tooltip="$t('core.common.tooltips.unpublished_content_tip')"
-          :to="{
-            name: 'PostEditor',
-            query: { name: post.post.metadata.name },
-          }"
-          class="flex items-center"
-        >
-          <VStatusDot
-            color="info"
-            animate
-            :label="$t('core.common.tooltips.unpublished_content_tip')"
-          />
-        </RouterLink>
-        <a
-          target="_blank"
-          :href="externalUrl"
-          :aria-label="$t('core.common.buttons.open_in_new_window')"
-          class="focus-visible:ring-ring text-foreground-muted hover:text-foreground rounded-sm opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
-        >
-          <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
-        </a>
-      </VSpace>
+      <a
+        target="_blank"
+        :href="externalUrl"
+        :aria-label="$t('core.common.buttons.open_in_new_window')"
+        class="focus-visible:ring-ring text-foreground-muted hover:text-foreground rounded-sm opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
+      >
+        <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
+      </a>
     </template>
     <template #description>
       <div class="flex flex-col gap-1.5">
