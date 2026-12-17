@@ -1,6 +1,9 @@
 server:
   port: 8090
-  forward-headers-strategy: native
+  request:
+    header:
+      forwarded:
+        strategy: web-server
   compression:
     enabled: true
 spring:

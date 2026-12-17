@@ -17,7 +17,12 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.test.StepVerifier;
 import run.halo.app.infra.utils.IpAddressUtils;
 
-@SpringBootTest(webEnvironment = RANDOM_PORT, properties = "server.forward-headers-strategy=native")
+@SpringBootTest(
+        webEnvironment = RANDOM_PORT,
+        properties = {
+            "server.request.header.forwarded.strategy=",
+            "server.forward-headers-strategy=native",
+        })
 class XForwardHeaderTest {
 
     @LocalServerPort

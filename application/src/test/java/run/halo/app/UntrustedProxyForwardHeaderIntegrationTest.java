@@ -20,7 +20,7 @@ import run.halo.app.infra.utils.IpAddressUtils;
 @SpringBootTest(
         webEnvironment = RANDOM_PORT,
         properties = {
-            "server.forward-headers-strategy=native",
+            "server.request.header.forwarded.strategy=web-server",
             "halo.proxy.trusted-proxies=",
         })
 class UntrustedProxyForwardHeaderIntegrationTest {
