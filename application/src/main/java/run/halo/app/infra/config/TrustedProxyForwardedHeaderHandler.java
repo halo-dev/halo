@@ -96,7 +96,7 @@ public final class TrustedProxyForwardedHeaderHandler
             var parsed = TrustedProxyMatcher.parseIpAddress(xffEntries.get(i));
             if (parsed == null) {
                 logInvalidXffToken(xffEntries.get(i), peerAddress);
-                break;
+                return new ClientIpResolution(peerAddress, 0);
             }
             lastValid = parsed;
             if (!trustedProxyMatcher.isTrusted(parsed)) {

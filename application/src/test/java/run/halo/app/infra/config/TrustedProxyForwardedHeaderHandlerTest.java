@@ -70,7 +70,7 @@ class TrustedProxyForwardedHeaderHandlerTest {
         assertThat(handler.resolveClientIp(headersWithInvalidAfterTrusted, InetAddresses.forString("127.0.0.1"))
                         .clientIp()
                         .getHostAddress())
-                .isEqualTo("10.0.0.5");
+                .isEqualTo("127.0.0.1");
 
         var headersAllInvalid = new DefaultHttpHeaders();
         headersAllInvalid.add("X-Forwarded-For", "not-an-ip");
