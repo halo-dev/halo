@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
-import { isSafeToken, mergeThemeTokens } from "../ui-theme";
+import {
+  getThemeVersion,
+  isSafeToken,
+  mergeThemeTokens,
+  themeVersionSupportsAppearance,
+} from "../ui-theme";
 
 describe("ui theme token safety", () => {
   it("rejects non-string token values without throwing", () => {
@@ -44,5 +49,17 @@ describe("ui theme token safety", () => {
       "--ui-radius": "6px",
       "--ui-color-background": "#ffffff",
     });
+  });
+
+  it("ignores prototype keys when looking up theme versions", () => {
+    const versions = { default: "both:abc123" };
+
+    expect(getThemeVersion(versions, "default")).toBe("both:abc123");
+    expect(getThemeVersion(versions, "constructor")).toBeUndefined();
+    expect(getThemeVersion(versions, "toString")).toBeUndefined();
+    expect(getThemeVersion(versions, "__proto__")).toBeUndefined();
+    expect(
+      themeVersionSupportsAppearance(Object.prototype.constructor, "light")
+    ).toBe(false);
   });
 });

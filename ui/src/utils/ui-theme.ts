@@ -66,11 +66,27 @@ export function getSurfaceSettings(
   return surface === "uc" ? settings?.uc : settings?.console;
 }
 
+export function getThemeVersion(
+  versions: Record<string, string> | null | undefined,
+  name: string | undefined
+): string | undefined {
+  if (
+    !versions ||
+    typeof versions !== "object" ||
+    !name ||
+    !Object.prototype.hasOwnProperty.call(versions, name)
+  ) {
+    return undefined;
+  }
+  const version = versions[name];
+  return typeof version === "string" ? version : undefined;
+}
+
 export function themeVersionSupportsAppearance(
-  version: string | undefined,
+  version: unknown,
   appearance: Appearance
 ) {
-  if (!version) {
+  if (typeof version !== "string" || version.length === 0) {
     return false;
   }
   return version.startsWith("both:") || version.startsWith(`${appearance}:`);

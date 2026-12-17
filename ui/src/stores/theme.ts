@@ -12,6 +12,7 @@ import {
   DEFAULT_UI_THEME,
   findTheme,
   getSurfaceSettings,
+  getThemeVersion,
   isSafeToken,
   mergeThemeTokens,
   normalizeAppearanceMode,
@@ -305,7 +306,7 @@ export const useThemeStore = defineStore("theme", () => {
     if (themes.value.length > 0) {
       return Boolean(findTheme(themes.value, name, true, appearance));
     }
-    const version = bootstrap.value?.themeVersions?.[name];
+    const version = getThemeVersion(bootstrap.value?.themeVersions, name);
     return themeVersionSupportsAppearance(version, appearance);
   }
 
@@ -332,8 +333,21 @@ export const useThemeStore = defineStore("theme", () => {
   }
 
   function resolveTokensFor(themeName: string, appearance: Appearance) {
+    const cached = tokenCache.value[appearance];
     const descriptor = findTheme(themes.value, themeName);
     if (descriptor) {
+      const serverVersion = getThemeVersion(
+        bootstrap.value?.themeVersions,
+        themeName
+      );
+      if (
+        cached?.name === themeName &&
+        cached.version &&
+        serverVersion &&
+        cached.version !== serverVersion
+      ) {
+        return cached.tokens;
+      }
       return mergeThemeTokens(descriptor, appearance);
     }
     const defaultThemeName =
@@ -343,14 +357,14 @@ export const useThemeStore = defineStore("theme", () => {
     if (themeName === defaultThemeName) {
       return bootstrap.value?.tokens?.[appearance] ?? {};
     }
-    const cached = tokenCache.value[appearance];
     if (cached?.name === themeName) {
       return cached.tokens;
     }
     return bootstrap.value?.tokens?.[appearance] ?? {};
   }
 
-  function refreshTokenCacheFromThemes() {
+  function refreshTokenCacheFromThemes(options: { persist?: boolean } = {}) {
+    const { persist = true } = options;
     if (themes.value.length === 0) {
       return;
     }
@@ -378,7 +392,7 @@ export const useThemeStore = defineStore("theme", () => {
       }
       const entry: UIThemeTokenCacheEntry = {
         name: preferred,
-        version: bootstrap.value?.themeVersions?.[preferred],
+        version: getThemeVersion(bootstrap.value?.themeVersions, preferred),
         tokens: mergeThemeTokens(descriptor, appearance),
       };
       if (!cacheEntriesEqual(nextCache[appearance], entry)) {
@@ -388,7 +402,9 @@ export const useThemeStore = defineStore("theme", () => {
     }
     if (changed) {
       tokenCache.value = nextCache;
-      writeStoredThemeState(preference.value, tokenCache.value);
+      if (persist) {
+        writeStoredThemeState(preference.value, tokenCache.value);
+      }
     }
   }
 
@@ -404,7 +420,10 @@ export const useThemeStore = defineStore("theme", () => {
       if (!preferred) {
         continue;
       }
-      const serverVersion = bootstrap.value?.themeVersions?.[preferred];
+      const serverVersion = getThemeVersion(
+        bootstrap.value?.themeVersions,
+        preferred
+      );
       if (!themeVersionSupportsAppearance(serverVersion, appearance)) {
         continue;
       }
@@ -427,12 +446,12 @@ export const useThemeStore = defineStore("theme", () => {
     return false;
   }
 
-  async function syncStaleThemeCache() {
+  async function syncStaleThemeCache(options: { persist?: boolean } = {}) {
     if (!needsThemeCacheSync()) {
       return;
     }
     try {
-      await loadThemes(true);
+      await loadThemes(true, options);
     } catch (error) {
       console.warn("Failed to sync cached UI theme tokens.", error);
     }
@@ -463,9 +482,8 @@ export const useThemeStore = defineStore("theme", () => {
       const stored = readStoredThemeState();
       preference.value = stored.preference;
       tokenCache.value = stored.cache;
-      refreshTokenCacheFromThemes();
       resolveAndApply();
-      void syncStaleThemeCache();
+      void syncStaleThemeCache({ persist: false });
     };
     window.addEventListener("storage", storageListener);
   }
@@ -601,7 +619,10 @@ export const useThemeStore = defineStore("theme", () => {
     applyBootstrap(data, surface.value);
   }
 
-  async function loadThemes(force = false) {
+  async function loadThemes(
+    force = false,
+    options: { persist?: boolean } = {}
+  ) {
     if (!allowUserTheme.value || (themesLoaded.value && !force)) {
       return;
     }
@@ -628,7 +649,7 @@ export const useThemeStore = defineStore("theme", () => {
       }
       themes.value = data.themes ?? [];
       themesLoaded.value = true;
-      refreshTokenCacheFromThemes();
+      refreshTokenCacheFromThemes(options);
       resolveAndApply();
     })().finally(() => {
       themesLoadPromise = undefined;
@@ -664,7 +685,7 @@ export const useThemeStore = defineStore("theme", () => {
       ...tokenCache.value,
       [appearance]: {
         name: value,
-        version: bootstrap.value?.themeVersions?.[value],
+        version: getThemeVersion(bootstrap.value?.themeVersions, value),
         tokens: mergeThemeTokens(descriptor, appearance),
       },
     };
@@ -714,35 +735,40 @@ export const useThemeStore = defineStore("theme", () => {
     return resolveTokensFor(name, appearance);
   }
 
-  function applyConfig(nextConfig: UIThemeSettings) {
+  async function applyConfig(nextConfig: UIThemeSettings) {
     if (!bootstrap.value) {
       return;
     }
     const previousLight = bootstrap.value.lightTheme;
     const previousDark = bootstrap.value.darkTheme;
     const nextSurface = getSurfaceSettings(nextConfig, surface.value) ?? {};
-    bootstrap.value = {
-      ...bootstrap.value,
-      config: nextConfig,
-      appearance: normalizeAppearanceMode(nextSurface.appearance),
-      lightTheme: nextSurface.lightTheme || bootstrap.value.lightTheme,
-      darkTheme: nextSurface.darkTheme || bootstrap.value.darkTheme,
-      allowUserAppearance: nextSurface.allowUserAppearance !== false,
-      allowUserTheme: nextSurface.allowUserTheme !== false,
-    };
-    resolveAndApply();
-    if (
-      themes.value.length === 0 &&
-      (bootstrap.value.lightTheme !== previousLight ||
-        bootstrap.value.darkTheme !== previousDark)
-    ) {
-      void refresh().catch((error) => {
+    const nextLight = nextSurface.lightTheme || previousLight;
+    const nextDark = nextSurface.darkTheme || previousDark;
+    const defaultThemeChanged =
+      nextLight !== previousLight || nextDark !== previousDark;
+
+    if (themes.value.length === 0 && defaultThemeChanged) {
+      try {
+        await refresh();
+      } catch (error) {
         console.warn(
           "Failed to refresh UI theme tokens after config update.",
           error
         );
-      });
+      }
+      return;
     }
+
+    bootstrap.value = {
+      ...bootstrap.value,
+      config: nextConfig,
+      appearance: normalizeAppearanceMode(nextSurface.appearance),
+      lightTheme: nextLight,
+      darkTheme: nextDark,
+      allowUserAppearance: nextSurface.allowUserAppearance !== false,
+      allowUserTheme: nextSurface.allowUserTheme !== false,
+    };
+    resolveAndApply();
   }
 
   function clearPreview() {

@@ -467,7 +467,12 @@ public class UIThemeService {
                   if (bootstrap.allowUserTheme !== false && stored) {
                     var preferredTheme = appearance === "dark" ? stored.darkTheme : stored.lightTheme;
                     var versions = bootstrap.themeVersions || {};
-                    var version = typeof preferredTheme === "string" ? versions[preferredTheme] : "";
+                    var version =
+                      typeof preferredTheme === "string" &&
+                      Object.prototype.hasOwnProperty.call(versions, preferredTheme) &&
+                      typeof versions[preferredTheme] === "string"
+                        ? versions[preferredTheme]
+                        : "";
                     if (
                       version &&
                       (version.indexOf("both:") === 0 || version.indexOf(appearance + ":") === 0)
@@ -475,7 +480,12 @@ public class UIThemeService {
                       if (preferredTheme === defaultTheme) {
                         theme = defaultTheme;
                       } else {
-                        var cached = stored.cache && stored.cache[appearance];
+                        var cached =
+                          stored.cache &&
+                          typeof stored.cache === "object" &&
+                          Object.prototype.hasOwnProperty.call(stored.cache, appearance)
+                            ? stored.cache[appearance]
+                            : null;
                         if (
                           cached &&
                           cached.name === preferredTheme &&

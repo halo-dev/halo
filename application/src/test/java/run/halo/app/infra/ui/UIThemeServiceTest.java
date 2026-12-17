@@ -387,6 +387,8 @@ class UIThemeServiceTest {
                 .contains("window.__HALO_UI_THEME__")
                 .contains("window.localStorage.getItem(\"halo:ui-theme\")")
                 .contains("bootstrap.themeVersions")
+                .contains("Object.prototype.hasOwnProperty.call(versions, preferredTheme)")
+                .contains("typeof versions[preferredTheme] === \"string\"")
                 .contains("\\u003c/script\\u003e")
                 .doesNotContain("</script><script>alert('x')</script>");
     }
