@@ -1257,6 +1257,7 @@
   "core.common.status.activated": "Activado",
   "core.common.status.not_activated": "No activado",
   "core.common.status.starting_up": "Iniciando",
+  "core.common.status.unpublished_changes": "Cambios sin publicar",
   "core.common.text.none": "Ninguno",
   "core.common.text.tip": "Consejo",
   "core.common.text.warning": "Advertencia",

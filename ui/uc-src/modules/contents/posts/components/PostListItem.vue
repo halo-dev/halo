@@ -15,6 +15,7 @@ import {
   VEntityField,
   VSpace,
   VStatusDot,
+  VTag,
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQueryClient } from "@tanstack/vue-query";
@@ -64,6 +65,14 @@ const isPublishing = computed(() => {
     spec.publish &&
     metadata.labels?.[postLabels.PUBLISHED] !== "true" &&
     metadata.labels?.[postLabels.SCHEDULING_PUBLISH] !== "true"
+  );
+});
+
+const hasUnpublishedChanges = computed(() => {
+  return (
+    props.post.post.metadata.labels?.[postLabels.PUBLISHED] === "true" &&
+    Boolean(props.post.post.status?.inProgress) &&
+    !isPublishing.value
   );
 });
 
@@ -146,31 +155,14 @@ function handleDelete() {
         max-width="30rem"
       >
         <template #extra>
-          <VSpace class="mt-1 sm:mt-0!">
-            <RouterLink
-              v-if="post.post.status?.inProgress"
-              v-tooltip="$t('core.common.tooltips.unpublished_content_tip')"
-              class="flex items-center rounded-full"
-              :to="{
-                name: 'PostEditor',
-                query: { name: post.post.metadata.name },
-              }"
-            >
-              <VStatusDot
-                color="info"
-                animate
-                :label="$t('core.common.tooltips.unpublished_content_tip')"
-              />
-            </RouterLink>
-            <a
-              target="_blank"
-              :href="externalUrl"
-              :aria-label="$t('core.common.buttons.open_in_new_window')"
-              class="focus-visible:ring-ring text-foreground-secondary hover:text-foreground rounded-sm opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
-            >
-              <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
-            </a>
-          </VSpace>
+          <a
+            target="_blank"
+            :href="externalUrl"
+            :aria-label="$t('core.common.buttons.open_in_new_window')"
+            class="focus-visible:ring-ring text-foreground-secondary hover:text-foreground rounded-sm opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
+          >
+            <IconExternalLinkLine aria-hidden="true" class="h-3.5 w-3.5" />
+          </a>
         </template>
         <template #description>
           <div class="flex flex-col gap-1.5">
@@ -237,6 +229,30 @@ function handleDelete() {
       <VEntityField :description="publishStatus">
         <template v-if="isPublishing" #description>
           <VStatusDot :text="$t('core.common.tooltips.publishing')" animate />
+        </template>
+        <template v-else-if="hasUnpublishedChanges" #description>
+          <div class="inline-flex items-center gap-1.5">
+            <span class="entity-field-description">
+              {{ publishStatus }}
+            </span>
+            <RouterLink
+              :to="{
+                name: 'PostEditor',
+                query: { name: post.post.metadata.name },
+              }"
+              :aria-label="$t('core.common.tooltips.unpublished_content_tip')"
+              class="focus-visible:ring-ring rounded-base inline-flex transition-all hover:brightness-95 focus-visible:ring-2 focus-visible:outline-hidden"
+            >
+              <VTag
+                color="info"
+                variant="soft"
+                dot
+                :title="$t('core.common.tooltips.unpublished_content_tip')"
+              >
+                {{ $t("core.common.status.unpublished_changes") }}
+              </VTag>
+            </RouterLink>
+          </div>
         </template>
       </VEntityField>
       <VEntityField>

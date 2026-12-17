@@ -1454,6 +1454,7 @@
   "core.common.status.activated": "Activated",
   "core.common.status.not_activated": "Not activated",
   "core.common.status.starting_up": "Starting",
+  "core.common.status.unpublished_changes": "Unpublished changes",
   "core.common.text.none": "None",
   "core.common.text.tip": "Tip",
   "core.common.text.warning": "Warning",
