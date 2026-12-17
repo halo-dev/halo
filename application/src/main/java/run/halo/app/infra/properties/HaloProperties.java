@@ -13,6 +13,7 @@ import org.springframework.boot.context.properties.NestedConfigurationProperty;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 import org.springframework.validation.annotation.Validated;
+import run.halo.app.infra.utils.TrustedProxyMatcher;
 import run.halo.app.notification.NotificationProperties;
 
 /**
@@ -65,6 +66,10 @@ public class HaloProperties implements Validator {
     @NestedConfigurationProperty
     private final NotificationProperties notification = new NotificationProperties();
 
+    @Valid
+    @NestedConfigurationProperty
+    private final ProxyProperties proxy = new ProxyProperties();
+
     @Override
     public boolean supports(Class<?> clazz) {
         return HaloProperties.class.isAssignableFrom(clazz);
@@ -84,6 +89,18 @@ public class HaloProperties implements Validator {
         if (externalUrl != null && !isValidExternalUrl(externalUrl)) {
             errors.rejectValue(
                     "externalUrl", "external-url.invalid-format", "External URL must be a http or https URL.");
+        }
+        var trustedProxies = props.getProxy().getTrustedProxies();
+        if (trustedProxies != null) {
+            for (int i = 0; i < trustedProxies.size(); i++) {
+                var entry = trustedProxies.get(i);
+                if (!TrustedProxyMatcher.isValidCidr(entry)) {
+                    errors.rejectValue(
+                            "proxy.trustedProxies[" + i + "]",
+                            "proxy.trusted-proxies.invalid-cidr",
+                            "Trusted proxy must be a valid IP address or CIDR block: " + entry);
+                }
+            }
         }
     }
 

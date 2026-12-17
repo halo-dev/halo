@@ -14,7 +14,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -48,9 +47,6 @@ class LoginAuthenticationConverterTest {
         formData = new LinkedMultiValueMap<>();
         lenient().when(exchange.getFormData()).thenReturn(Mono.just(formData));
         var request = mock(ServerHttpRequest.class);
-        var headers = new HttpHeaders();
-
-        when(request.getHeaders()).thenReturn(headers);
         when(exchange.getRequest()).thenReturn(request);
         when(rateLimiterRegistry.rateLimiter("authentication-from-ip-unknown", "authentication"))
                 .thenReturn(RateLimiter.ofDefaults("authentication"));
