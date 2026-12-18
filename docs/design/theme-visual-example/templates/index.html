@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${site.title}">Theme Visual Example</title>
+    <link rel="stylesheet" th:href="@{/themes/theme-visual-example/assets/style.css}" />
+  </head>
+  <body>
+    <main class="page" th:with="visual = ${themeVisual.get()}">
+      <th:block th:each="section : ${visual.sections}">
+        <th:block
+          th:if="${section.type == 'hero'}"
+          th:insert="~{sections/hero :: hero(${section})}"
+        />
+        <th:block
+          th:if="${section.type == 'features'}"
+          th:insert="~{sections/features :: features(${section})}"
+        />
+        <th:block
+          th:if="${section.type == 'cta'}"
+          th:insert="~{sections/cta :: cta(${section})}"
+        />
+      </th:block>
+    </main>
+  </body>
+</html>
