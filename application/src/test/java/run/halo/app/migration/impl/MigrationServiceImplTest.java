@@ -325,6 +325,62 @@ class MigrationServiceImplTest {
     }
 
     @Test
+    void restoreEncryptedBackupWithManyEntriesTest() throws Exception {
+        var backupFile = createEncryptedBackup("secret", 50);
+        var workdir = tempDir.resolve("workdir-for-restoration");
+        Files.createDirectory(workdir);
+
+        var expectStore = createExtensionStore("fake-extension-store", "fake-data");
+        expectStore.setVersion(null);
+        when(haloProperties.getWorkDir()).thenReturn(workdir);
+        when(repository.deleteAll()).thenReturn(Mono.empty());
+        when(repository.saveAll(List.of(expectStore))).thenReturn(Flux.empty());
+        var tx = mock(ReactiveTransaction.class);
+        when(txManager.getReactiveTransaction(any())).thenReturn(Mono.just(tx));
+        when(txManager.commit(tx)).thenReturn(Mono.empty());
+
+        var content = DataBufferUtils.read(
+                backupFile, DefaultDataBufferFactory.sharedInstance, 2048, StandardOpenOption.READ);
+        StepVerifier.create(migrationService.restore(content, "secret")).verifyComplete();
+        assertEquals("halo", Files.readString(workdir.resolve("fake-file")));
+        for (int i = 0; i < 50; i++) {
+            assertEquals("extra-" + i, Files.readString(workdir.resolve("extra-" + i + ".txt")));
+        }
+    }
+
+    @Test
+    void restoreEncryptedBackupWithManyEntriesAndWrongPasswordTest() throws Exception {
+        var backupFile = createEncryptedBackup("secret", 50);
+        var content = DataBufferUtils.read(
+                backupFile, DefaultDataBufferFactory.sharedInstance, 2048, StandardOpenOption.READ);
+        StepVerifier.create(migrationService.restore(content, "wrong-password"))
+                .expectErrorSatisfies(e -> {
+                    assertInstanceOf(BackupMalformedException.class, e);
+                    var ex = (BackupMalformedException) e;
+                    assertEquals("problemDetail.migration.backup.invalidPassword", ex.getDetailMessageCode());
+                })
+                .verify();
+    }
+
+    @Test
+    void restoreEncryptedBackupWithManyEntriesAndTamperedCiphertextTest() throws Exception {
+        var backupFile = createEncryptedBackup("secret", 50);
+        var bytes = Files.readAllBytes(backupFile);
+        bytes[bytes.length - 1] ^= 1;
+        Files.write(backupFile, bytes);
+
+        var content = DataBufferUtils.read(
+                backupFile, DefaultDataBufferFactory.sharedInstance, 2048, StandardOpenOption.READ);
+        StepVerifier.create(migrationService.restore(content, "secret"))
+                .expectErrorSatisfies(e -> {
+                    assertInstanceOf(BackupMalformedException.class, e);
+                    var ex = (BackupMalformedException) e;
+                    assertEquals("problemDetail.migration.backup.invalidPassword", ex.getDetailMessageCode());
+                })
+                .verify();
+    }
+
+    @Test
     void cleanupBackupTest() throws IOException {
         var backupFile = tempDir.resolve("workdir").resolve("backups").resolve("backup.zip");
         Files.createDirectories(backupFile.getParent());
@@ -464,10 +520,24 @@ class MigrationServiceImplTest {
     }
 
     Path createEncryptedBackup(String password) throws Exception {
+        return createEncryptedBackup(password, 0);
+    }
+
+    Path createEncryptedBackup(String password, int extraFiles) throws Exception {
         var unpackedBackup = getClass().getClassLoader().getResource("backups/backup-for-restoration");
         assertNotNull(unpackedBackup);
+        var backupSource = tempDir.resolve("backup-source");
+        Files.createDirectories(backupSource.resolve("workdir"));
+        var unpackedPath = Path.of(unpackedBackup.toURI());
+        Files.copy(unpackedPath.resolve("extensions.data"), backupSource.resolve("extensions.data"));
+        Files.copy(
+                unpackedPath.resolve("workdir").resolve("fake-file"),
+                backupSource.resolve("workdir").resolve("fake-file"));
+        for (int i = 0; i < extraFiles; i++) {
+            Files.writeString(backupSource.resolve("workdir").resolve("extra-" + i + ".txt"), "extra-" + i);
+        }
         var plainBackup = tempDir.resolve("plain-backup.zip");
-        FileUtils.zip(Path.of(unpackedBackup.toURI()), plainBackup);
+        FileUtils.zip(backupSource, plainBackup);
         var encryptedBackup = tempDir.resolve("encrypted-backup.zip.enc");
         try (var output = BackupEncryption.encrypt(Files.newOutputStream(encryptedBackup), password)) {
             Files.copy(plainBackup, output);
