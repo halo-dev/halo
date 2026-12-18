@@ -173,6 +173,38 @@ describe("MenuItem", () => {
     expect(parent.emitted("select")).toBeUndefined();
   });
 
+  it("toggles a non-navigable parent without selecting it", async () => {
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: [] }, () => [
+              h(
+                VMenuItem,
+                { id: "/group", title: "Group", navigable: false },
+                () => h(VMenuItem, { id: "/group/a", title: "A" })
+              ),
+            ]);
+        },
+      })
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+    const item = parent.get(".menu-item");
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+
+    await item.trigger("click");
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+    expect(parent.emitted("select")).toBeUndefined();
+
+    await item.trigger("keydown", { key: "Enter" });
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+    expect(parent.emitted("select")).toBeUndefined();
+  });
+
   it("navigates instead of toggling when clicking an active ancestor from a child route", async () => {
     const openIds = ref<string[]>(["/content", "/content/posts"]);
 

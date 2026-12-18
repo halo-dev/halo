@@ -21,12 +21,14 @@ const props = withDefaults(
     title?: string;
     active?: boolean;
     manualExpand?: boolean;
+    navigable?: boolean;
   }>(),
   {
     id: "",
     title: "",
     active: false,
     manualExpand: false,
+    navigable: true,
   }
 );
 
@@ -206,6 +208,13 @@ function handleClick() {
     }
 
     collapsedWasOpenAtPointerDown = false;
+
+    if (!props.navigable) {
+      return;
+    }
+  } else if (!props.navigable && slots.default) {
+    handleExpand();
+    return;
   } else if (isDirectActive.value && slots.default) {
     handleExpand();
     return;
