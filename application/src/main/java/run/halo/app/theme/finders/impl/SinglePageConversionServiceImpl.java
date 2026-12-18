@@ -1,6 +1,5 @@
 package run.halo.app.theme.finders.impl;
 
-import static org.springframework.data.domain.Sort.Order.asc;
 import static org.springframework.data.domain.Sort.Order.desc;
 import static run.halo.app.core.extension.content.Post.VisibleEnum.PUBLIC;
 import static run.halo.app.core.extension.content.SinglePage.PUBLISHED_LABEL;
@@ -122,7 +121,7 @@ public class SinglePageConversionServiceImpl implements SinglePageConversionServ
                 .build();
 
         // rewrite sort
-        var rewroteSort = pageRequest.getSort().and(Sort.by(desc("spec.pinned"), asc("spec.pinnedPriority")));
+        var rewroteSort = pageRequest.getSort().and(Sort.by(desc("spec.pinned"), desc("spec.pinnedPriority")));
 
         var rewrotePageRequest =
                 PageRequestImpl.of(pageRequest.getPageNumber(), pageRequest.getPageSize(), rewroteSort);

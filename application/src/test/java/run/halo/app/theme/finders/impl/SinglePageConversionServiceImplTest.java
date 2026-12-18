@@ -91,7 +91,7 @@ class SinglePageConversionServiceImplTest {
         var pageRequestCaptor = ArgumentCaptor.forClass(PageRequest.class);
         verify(sourceClient).listBy(eq(SinglePage.class), any(ListOptions.class), pageRequestCaptor.capture());
         assertThat(pageRequestCaptor.getValue().getSort())
-                .isEqualTo(Sort.by(Sort.Order.desc("spec.pinned"), Sort.Order.asc("spec.pinnedPriority")));
+                .isEqualTo(Sort.by(Sort.Order.desc("spec.pinned"), Sort.Order.desc("spec.pinnedPriority")));
     }
 
     @Test
