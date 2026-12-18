@@ -3,10 +3,6 @@ import { describe, expect, it } from "vite-plus/test";
 import { VAlert } from "../index";
 
 describe("Alert", () => {
-  it("should render", () => {
-    expect(VAlert).toBeDefined();
-  });
-
   it("renders an accessible close button", async () => {
     const wrapper = mount(VAlert, { props: { title: "Hello Halo" } });
     const close = wrapper.get(".alert-close");

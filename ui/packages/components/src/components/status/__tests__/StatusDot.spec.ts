@@ -3,10 +3,6 @@ import { describe, expect, it } from "vite-plus/test";
 import { VStatusDot } from "../index";
 
 describe("StatusDot", () => {
-  it("should render", () => {
-    expect(mount(VStatusDot)).toBeDefined();
-  });
-
   it("should match snapshot", () => {
     const wrapper = mount(VStatusDot);
     expect(wrapper.html()).toMatchSnapshot();

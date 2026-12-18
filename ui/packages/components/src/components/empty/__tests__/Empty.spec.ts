@@ -5,10 +5,6 @@ import { VButton } from "../../button";
 import { VEmpty } from "../index";
 
 describe("Empty", () => {
-  it("should render", () => {
-    expect(mount(VEmpty)).toBeDefined();
-  });
-
   it("should match snapshot", () => {
     expect(
       mount(VEmpty, {

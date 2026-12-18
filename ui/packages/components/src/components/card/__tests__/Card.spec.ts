@@ -4,10 +4,6 @@ import { h } from "vue";
 import { VCard } from "../index";
 
 describe("Card", () => {
-  it("should render", () => {
-    expect(VCard).toBeDefined();
-  });
-
   it("renders the title as a third-level heading", () => {
     const wrapper = mount(VCard, {
       props: { title: "站点概览" },

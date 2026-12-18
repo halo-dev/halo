@@ -60,10 +60,6 @@ afterEach(() => {
 });
 
 describe("Dialog", () => {
-  it("should render", () => {
-    expect(mount(VDialog)).toBeDefined();
-  });
-
   it("renders an alertdialog labelled by its title and description", async () => {
     await mountDialog({
       title: "Delete post",

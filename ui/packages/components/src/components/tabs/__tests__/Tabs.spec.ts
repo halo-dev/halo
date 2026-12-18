@@ -12,10 +12,6 @@ import {
 } from "../index";
 
 describe("Tabs", () => {
-  it("should render", () => {
-    expect(VTabs).toBeDefined();
-  });
-
   it("associates each tab with its active panel", async () => {
     const wrapper = mount(VTabs, {
       props: { activeId: "basic" },
