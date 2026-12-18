@@ -192,7 +192,7 @@ class ThemeServiceImplTest {
     }
 
     private Path prepareThemeArchive(String invalidPart) throws IOException {
-        when(systemVersionSupplier.get()).thenReturn(Version.parse("2.28.0"));
+        lenient().when(systemVersionSupplier.get()).thenReturn(Version.parse("2.28.0"));
         var themeDir = Files.createDirectory(tmpDir.resolve("preset"));
         var theme = createTheme(t -> {
             t.getSpec().setSettingName("preset-setting");
@@ -208,6 +208,22 @@ class ThemeServiceImplTest {
                     : "{\"apiVersion\":\"v1alpha1\",\"kind\":\"ConfigMap\",\"metadata\":{\"name\":\"preset-config\"},\"data\":{}}";
             Files.writeString(themeDir.resolve(invalidPart + ".yaml"), resource);
             Files.writeString(themeDir.resolve(invalidPart + ".yml"), resource);
+        }
+        if ("visual".equals(invalidPart)) {
+            Files.writeString(themeDir.resolve("visual.yaml"), """
+                    apiVersion: theme.halo.run/v1alpha1
+                    kind: ThemeVisual
+                    metadata:
+                      name: other-theme
+                    spec:
+                      schemaVersion: 1
+                      templates:
+                        - name: index
+                          label: Home
+                          storage:
+                            type: theme-visual
+                            key: index
+                    """);
         }
         var archive = tmpDir.resolve("preset.zip");
         zip(themeDir, archive);
@@ -278,6 +294,15 @@ class ThemeServiceImplTest {
             var defaultThemeZipPath = prepareTheme("invalid-missing-manifest");
             StepVerifier.create(themeService.install(content(defaultThemeZipPath)))
                     .verifyError(ThemeInstallationException.class);
+        }
+
+        @Test
+        void shouldRejectInvalidVisualManifestBeforeCreatingTheme() throws IOException {
+            var archive = prepareThemeArchive("visual");
+
+            StepVerifier.create(themeService.install(content(archive))).verifyError(ThemeInstallationException.class);
+
+            verify(client, never()).create(isA(Theme.class));
         }
 
         @Test
