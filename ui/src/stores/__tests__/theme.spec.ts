@@ -615,6 +615,215 @@ describe("useThemeStore", () => {
     );
   });
 
+  it("does not apply stale cached tokens before refreshing themes", async () => {
+    writeStoredPreference({
+      appearance: "light",
+      lightTheme: "catppuccin",
+      cache: {
+        light: {
+          name: "catppuccin",
+          version: "both:catppuccin-v1",
+          tokens: {
+            "--ui-color-background": "catppuccin-stale-v1",
+          },
+        },
+      },
+    });
+
+    let resolveBootstrap!: (value: { data: UIThemeBootstrap }) => void;
+    apiMocks.getUIThemeBootstrap.mockImplementationOnce(
+      () =>
+        new Promise<{ data: UIThemeBootstrap }>((resolve) => {
+          resolveBootstrap = resolve;
+        })
+    );
+
+    const store = await initialize(
+      bootstrap({
+        themes: [],
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v2",
+        },
+      })
+    );
+
+    expect(store.lightTheme).toBe("default");
+    expect(document.documentElement.dataset.themePreset).toBe("default");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("default-light");
+
+    resolveBootstrap({
+      data: bootstrap({
+        themes: [
+          descriptor("default", { builtin: true }),
+          descriptor("catppuccin", {
+            builtin: true,
+            tokens: {
+              shared: {},
+              light: { "--ui-color-background": "catppuccin-v2-light" },
+              dark: { "--ui-color-background": "catppuccin-v2-dark" },
+            },
+          }),
+        ],
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v2",
+        },
+      }),
+    });
+    await flushPromises();
+
+    expect(store.lightTheme).toBe("catppuccin");
+    expect(document.documentElement.dataset.themePreset).toBe("catppuccin");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("catppuccin-v2-light");
+    expect(readStoredPreference().cache.light.version).toBe(
+      "both:catppuccin-v2"
+    );
+  });
+
+  it("does not apply unversioned cached tokens before refreshing themes", async () => {
+    writeStoredPreference({
+      appearance: "light",
+      lightTheme: "catppuccin",
+      cache: {
+        light: {
+          name: "catppuccin",
+          tokens: {
+            "--ui-color-background": "catppuccin-unversioned",
+          },
+        },
+      },
+    });
+
+    let resolveBootstrap!: (value: { data: UIThemeBootstrap }) => void;
+    apiMocks.getUIThemeBootstrap.mockImplementationOnce(
+      () =>
+        new Promise<{ data: UIThemeBootstrap }>((resolve) => {
+          resolveBootstrap = resolve;
+        })
+    );
+
+    const store = await initialize(
+      bootstrap({
+        themes: [],
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v1",
+        },
+      })
+    );
+
+    expect(store.lightTheme).toBe("default");
+    expect(document.documentElement.dataset.themePreset).toBe("default");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("default-light");
+
+    resolveBootstrap({
+      data: bootstrap({
+        themes: [
+          descriptor("default", { builtin: true }),
+          descriptor("catppuccin", {
+            builtin: true,
+            tokens: {
+              shared: {},
+              light: { "--ui-color-background": "catppuccin-v1-light" },
+              dark: { "--ui-color-background": "catppuccin-v1-dark" },
+            },
+          }),
+        ],
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v1",
+        },
+      }),
+    });
+    await flushPromises();
+
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("catppuccin-v1-light");
+  });
+
+  it("uses server default tokens instead of a stale default-theme cache", async () => {
+    writeStoredPreference({
+      appearance: "light",
+      lightTheme: "default",
+      cache: {
+        light: {
+          name: "default",
+          version: "both:default-v0",
+          tokens: {
+            "--ui-color-background": "default-stale",
+          },
+        },
+      },
+    });
+
+    const store = await initialize(
+      bootstrap({
+        themes: [],
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v1",
+        },
+      })
+    );
+
+    expect(store.lightTheme).toBe("default");
+    expect(apiMocks.getUIThemeBootstrap).not.toHaveBeenCalled();
+    expect(document.documentElement.dataset.themePreset).toBe("default");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("default-light");
+  });
+
+  it("uses descriptor tokens when a storage event brings a stale cache", async () => {
+    const store = await initialize(
+      bootstrap({
+        themeVersions: {
+          default: "both:default-v1",
+          catppuccin: "both:catppuccin-v2",
+        },
+      })
+    );
+
+    apiMocks.getUIThemeBootstrap.mockReturnValueOnce(
+      new Promise<{ data: UIThemeBootstrap }>(() => {})
+    );
+
+    writeStoredPreference({
+      appearance: "light",
+      lightTheme: "catppuccin",
+      cache: {
+        light: {
+          name: "catppuccin",
+          version: "both:catppuccin-v1",
+          tokens: {
+            "--ui-color-background": "catppuccin-stale-v1",
+          },
+        },
+      },
+    });
+
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: UI_THEME_STORAGE_KEY,
+        newValue: window.localStorage.getItem(UI_THEME_STORAGE_KEY),
+      })
+    );
+
+    expect(store.lightTheme).toBe("catppuccin");
+    expect(document.documentElement.dataset.themePreset).toBe("catppuccin");
+    expect(
+      document.documentElement.style.getPropertyValue("--ui-color-background")
+    ).toBe("catppuccin-light");
+  });
+
   it("syncs preference changes from other tabs via storage events", async () => {
     const store = await initialize(
       bootstrap({
