@@ -489,6 +489,7 @@ public class UIThemeService {
                         if (
                           cached &&
                           cached.name === preferredTheme &&
+                          cached.version === version &&
                           cached.tokens &&
                           typeof cached.tokens === "object" &&
                           !Array.isArray(cached.tokens)

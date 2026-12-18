@@ -307,7 +307,23 @@ export const useThemeStore = defineStore("theme", () => {
       return Boolean(findTheme(themes.value, name, true, appearance));
     }
     const version = getThemeVersion(bootstrap.value?.themeVersions, name);
-    return themeVersionSupportsAppearance(version, appearance);
+    if (!themeVersionSupportsAppearance(version, appearance)) {
+      return false;
+    }
+    const defaultThemeName =
+      appearance === "dark"
+        ? bootstrap.value?.darkTheme
+        : bootstrap.value?.lightTheme;
+    if (name === defaultThemeName) {
+      return true;
+    }
+    const cached = tokenCache.value[appearance];
+    return Boolean(
+      cached &&
+      cached.name === name &&
+      cached.version &&
+      cached.version === version
+    );
   }
 
   function resolveSurfaceTheme(kind: "lightTheme" | "darkTheme") {
@@ -336,18 +352,6 @@ export const useThemeStore = defineStore("theme", () => {
     const cached = tokenCache.value[appearance];
     const descriptor = findTheme(themes.value, themeName);
     if (descriptor) {
-      const serverVersion = getThemeVersion(
-        bootstrap.value?.themeVersions,
-        themeName
-      );
-      if (
-        cached?.name === themeName &&
-        cached.version &&
-        serverVersion &&
-        cached.version !== serverVersion
-      ) {
-        return cached.tokens;
-      }
       return mergeThemeTokens(descriptor, appearance);
     }
     const defaultThemeName =
@@ -357,7 +361,17 @@ export const useThemeStore = defineStore("theme", () => {
     if (themeName === defaultThemeName) {
       return bootstrap.value?.tokens?.[appearance] ?? {};
     }
-    if (cached?.name === themeName) {
+    const serverVersion = getThemeVersion(
+      bootstrap.value?.themeVersions,
+      themeName
+    );
+    if (
+      cached?.name === themeName &&
+      cached.version &&
+      serverVersion &&
+      cached.version === serverVersion &&
+      themeVersionSupportsAppearance(serverVersion, appearance)
+    ) {
       return cached.tokens;
     }
     return bootstrap.value?.tokens?.[appearance] ?? {};

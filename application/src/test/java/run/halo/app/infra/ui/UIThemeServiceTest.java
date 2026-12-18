@@ -10,11 +10,17 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
@@ -28,10 +34,53 @@ import run.halo.app.extension.Metadata;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.infra.SystemSetting;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
 class UIThemeServiceTest {
+
+    private static final String NODE_HARNESS = """
+            const fs = require("fs");
+            const scenario = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+            const tokens = {};
+            const dataset = {};
+            const style = {
+              colorScheme: "",
+              setProperty(name, value) {
+                tokens[name] = value;
+              },
+              getPropertyValue(name) {
+                return tokens[name] || "";
+              },
+            };
+            const document = {
+              documentElement: { dataset, style },
+              body: null,
+              querySelector() {
+                return null;
+              },
+              addEventListener() {},
+            };
+            const window = {
+              localStorage: {
+                getItem(key) {
+                  return key === "halo:ui-theme" && scenario.stored != null
+                    ? JSON.stringify(scenario.stored)
+                    : null;
+                },
+              },
+              matchMedia() {
+                return { matches: !!scenario.prefersDark };
+              },
+            };
+            new Function("window", "document", "getComputedStyle", scenario.script)(
+              window,
+              document,
+              () => ({ backgroundColor: "" })
+            );
+            console.log(JSON.stringify({ dataset, colorScheme: style.colorScheme, tokens }));
+            """;
 
     @Mock
     ReactiveExtensionClient client;
@@ -389,8 +438,189 @@ class UIThemeServiceTest {
                 .contains("bootstrap.themeVersions")
                 .contains("Object.prototype.hasOwnProperty.call(versions, preferredTheme)")
                 .contains("typeof versions[preferredTheme] === \"string\"")
+                .contains("cached.version === version")
                 .contains("\\u003c/script\\u003e")
                 .doesNotContain("</script><script>alert('x')</script>");
+    }
+
+    @Test
+    void inlineScriptAppliesCachedTokensWhenThemeVersionMatches(@TempDir Path tempDir) throws Exception {
+        var bootstrap = scriptBootstrap(
+                "default",
+                "default",
+                "server-light-v2",
+                "server-dark-v2",
+                Map.of("default", "both:default-v1", "catppuccin", "both:catppuccin-v2"));
+        var stored = storedThemeState(
+                "light", "catppuccin", null, cacheEntry("catppuccin", "both:catppuccin-v2", "cached-light-v2"), null);
+
+        var result = runBootstrapScript(bootstrap, stored, false, tempDir);
+
+        assertThat(result.get("dataset").get("theme").asString()).isEqualTo("light");
+        assertThat(result.get("dataset").get("themePreset").asString()).isEqualTo("catppuccin");
+        assertThat(token(result, "--ui-color-background")).isEqualTo("cached-light-v2");
+    }
+
+    @Test
+    void inlineScriptDiscardsCachedTokensWhenThemeVersionDiffers(@TempDir Path tempDir) throws Exception {
+        var bootstrap = scriptBootstrap(
+                "default",
+                "default",
+                "server-light-v2",
+                "server-dark-v2",
+                Map.of("default", "both:default-v1", "catppuccin", "both:catppuccin-v2"));
+        var stored = storedThemeState(
+                "light", "catppuccin", null, cacheEntry("catppuccin", "both:catppuccin-v1", "stale-v1"), null);
+
+        var result = runBootstrapScript(bootstrap, stored, false, tempDir);
+
+        assertThat(result.get("dataset").get("themePreset").asString()).isEqualTo("default");
+        assertThat(token(result, "--ui-color-background")).isEqualTo("server-light-v2");
+    }
+
+    @Test
+    void inlineScriptDiscardsCachedTokensWhenCacheHasNoVersion(@TempDir Path tempDir) throws Exception {
+        var bootstrap = scriptBootstrap(
+                "default",
+                "default",
+                "server-light-v2",
+                "server-dark-v2",
+                Map.of("default", "both:default-v1", "catppuccin", "both:catppuccin-v2"));
+        var stored = storedThemeState("light", "catppuccin", null, cacheEntry("catppuccin", null, "unversioned"), null);
+
+        var result = runBootstrapScript(bootstrap, stored, false, tempDir);
+
+        assertThat(result.get("dataset").get("themePreset").asString()).isEqualTo("default");
+        assertThat(token(result, "--ui-color-background")).isEqualTo("server-light-v2");
+    }
+
+    @Test
+    void inlineScriptKeepsDefaultThemeTokensWhenDefaultThemeCacheIsStale(@TempDir Path tempDir) throws Exception {
+        var bootstrap = scriptBootstrap(
+                "default", "default", "server-light-v2", "server-dark-v2", Map.of("default", "both:default-v1"));
+        var stored = storedThemeState(
+                "light", "default", null, cacheEntry("default", "both:default-v0", "stale-default"), null);
+
+        var result = runBootstrapScript(bootstrap, stored, false, tempDir);
+
+        assertThat(result.get("dataset").get("themePreset").asString()).isEqualTo("default");
+        assertThat(token(result, "--ui-color-background")).isEqualTo("server-light-v2");
+    }
+
+    @Test
+    void inlineScriptAppliesDarkAppearanceWithMatchingCache(@TempDir Path tempDir) throws Exception {
+        var bootstrap = scriptBootstrap(
+                "default",
+                "default",
+                "server-light-v2",
+                "server-dark-v2",
+                Map.of("default", "both:default-v1", "catppuccin", "both:catppuccin-v2"));
+        var stored = storedThemeState(
+                "dark", null, "catppuccin", null, cacheEntry("catppuccin", "both:catppuccin-v2", "cached-dark-v2"));
+
+        var result = runBootstrapScript(bootstrap, stored, false, tempDir);
+
+        assertThat(result.get("dataset").get("theme").asString()).isEqualTo("dark");
+        assertThat(result.get("dataset").get("themePreset").asString()).isEqualTo("catppuccin");
+        assertThat(result.get("colorScheme").asString()).isEqualTo("dark");
+        assertThat(token(result, "--ui-color-background")).isEqualTo("cached-dark-v2");
+    }
+
+    private static UIThemeBootstrap scriptBootstrap(
+            String lightTheme,
+            String darkTheme,
+            String lightBackground,
+            String darkBackground,
+            Map<String, String> themeVersions) {
+        return new UIThemeBootstrap(
+                "console",
+                true,
+                true,
+                "light",
+                lightTheme,
+                darkTheme,
+                Map.of(
+                        "light", Map.of("--ui-color-background", lightBackground),
+                        "dark", Map.of("--ui-color-background", darkBackground)),
+                null,
+                themeVersions,
+                List.of());
+    }
+
+    private static Map<String, Object> storedThemeState(
+            String appearance,
+            String lightTheme,
+            String darkTheme,
+            Map<String, Object> lightCache,
+            Map<String, Object> darkCache) {
+        var stored = new LinkedHashMap<String, Object>();
+        stored.put("appearance", appearance);
+        if (lightTheme != null) {
+            stored.put("lightTheme", lightTheme);
+        }
+        if (darkTheme != null) {
+            stored.put("darkTheme", darkTheme);
+        }
+        var cache = new LinkedHashMap<String, Object>();
+        if (lightCache != null) {
+            cache.put("light", lightCache);
+        }
+        if (darkCache != null) {
+            cache.put("dark", darkCache);
+        }
+        if (!cache.isEmpty()) {
+            stored.put("cache", cache);
+        }
+        return stored;
+    }
+
+    private static Map<String, Object> cacheEntry(String name, String version, String background) {
+        var entry = new LinkedHashMap<String, Object>();
+        entry.put("name", name);
+        if (version != null) {
+            entry.put("version", version);
+        }
+        entry.put("tokens", Map.of("--ui-color-background", background));
+        return entry;
+    }
+
+    private static String token(JsonNode result, String name) {
+        var value = result.get("tokens").get(name);
+        return value == null ? null : value.asString();
+    }
+
+    private JsonNode runBootstrapScript(
+            UIThemeBootstrap bootstrap, Map<String, Object> stored, boolean prefersDark, Path tempDir)
+            throws Exception {
+        var html = service.renderIndexHtml("<html><head><!-- halo-ui-theme --></head><body></body></html>", bootstrap);
+        var scriptStart = html.indexOf("<script>");
+        var scriptEnd = html.indexOf("</script>", scriptStart);
+        assertThat(scriptStart).isGreaterThanOrEqualTo(0);
+        assertThat(scriptEnd).isGreaterThan(scriptStart);
+
+        var input = new LinkedHashMap<String, Object>();
+        input.put("script", html.substring(scriptStart + "<script>".length(), scriptEnd));
+        input.put("stored", stored);
+        input.put("prefersDark", prefersDark);
+        var mapper = JsonMapper.shared();
+        var inputFile = tempDir.resolve("scenario.json");
+        Files.writeString(inputFile, mapper.writeValueAsString(input), StandardCharsets.UTF_8);
+        var harnessFile = tempDir.resolve("harness.js");
+        Files.writeString(harnessFile, NODE_HARNESS, StandardCharsets.UTF_8);
+
+        var process = new ProcessBuilder("node", harnessFile.toString(), inputFile.toString())
+                .redirectErrorStream(true)
+                .start();
+        try {
+            assertThat(process.waitFor(20, TimeUnit.SECONDS))
+                    .as("bootstrap script harness timed out")
+                    .isTrue();
+            var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            assertThat(process.exitValue()).as(output).isZero();
+            return mapper.readTree(output);
+        } finally {
+            process.destroyForcibly();
+        }
     }
 
     private static SystemSetting.UIThemeSettings settings(
