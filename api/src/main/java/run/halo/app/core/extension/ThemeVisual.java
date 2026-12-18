@@ -4,7 +4,6 @@ import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
-import java.util.Map;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -88,7 +87,7 @@ public class ThemeVisual extends AbstractExtension {
         private List<Variant> variants;
 
         /** FormKit schema nodes for section settings. */
-        private List<Map<String, Object>> fields;
+        private List<Object> fields;
 
         /** Repeatable child item definitions. */
         private List<Block> blocks;
@@ -123,10 +122,10 @@ public class ThemeVisual extends AbstractExtension {
         private Integer limit;
 
         /** Default settings maps used when adding a block instance. */
-        private List<Map<String, Object>> defaultItems;
+        private List<Object> defaultItems;
 
         /** FormKit schema nodes for block settings. */
-        private List<Map<String, Object>> fields;
+        private List<Object> fields;
     }
 
     /** Page template exposed by the visual editor. */
@@ -185,7 +184,7 @@ public class ThemeVisual extends AbstractExtension {
         private String variant;
 
         /** Section setting values. */
-        private Map<String, Object> settings;
+        private Object settings;
 
         /** Nested block instances. */
         private List<BlockInstance> blocks;
@@ -200,7 +199,7 @@ public class ThemeVisual extends AbstractExtension {
         private String type;
 
         /** Block setting values. */
-        private Map<String, Object> settings;
+        private Object settings;
     }
 
     /** Page-level section preset. */

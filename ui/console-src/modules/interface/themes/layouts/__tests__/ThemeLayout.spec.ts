@@ -69,6 +69,9 @@ vi.mock("@halo-dev/api-client", async (importOriginal) => ({
         fetchThemeJsonConfig: vi.fn(),
         updateThemeJsonConfig: vi.fn(),
       },
+      visual: {
+        fetchThemeVisual: vi.fn(),
+      },
     },
   },
 }));
@@ -135,6 +138,9 @@ beforeEach(() => {
         data: { spec: { forms: [{ group: "style", label: `${name} style` }] } },
       }) as never
   );
+  vi.mocked(consoleApiClient.theme.visual.fetchThemeVisual).mockResolvedValue({
+    data: { templates: [] },
+  } as never);
 });
 
 const SettingsPage = defineComponent({

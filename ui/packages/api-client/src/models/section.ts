@@ -39,7 +39,7 @@ export interface Section {
     /**
      * FormKit schema nodes for section settings.
      */
-    'fields'?: Array<{ [key: string]: object; }>;
+    'fields'?: Array<object>;
     /**
      * Human-readable name shown in the editor.
      */

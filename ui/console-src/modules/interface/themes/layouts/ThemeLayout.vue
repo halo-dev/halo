@@ -26,6 +26,7 @@ import ThemePreviewModal from "../components/preview/ThemePreviewModal.vue";
 import ThemeListModal from "../components/ThemeListModal.vue";
 import { useInstalledThemes } from "../composables/use-installed-themes";
 import { useThemeLifeCycle } from "../composables/use-theme";
+import { useThemeVisualDetail } from "../visual/use-theme-visual-detail";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -79,11 +80,17 @@ const selectedTheme = computed(() => {
 const selectedThemeLoading = computed(() =>
   hasThemeQuery.value ? themesLoading.value : activeThemeLoading.value
 );
+const { hasVisual, isInitialLoading: visualDetailLoading } =
+  useThemeVisualDetail(computed(() => selectedTheme.value?.metadata.name));
 const themesModal = ref(false);
 const themeListModal = ref<InstanceType<typeof ThemeListModal>>();
 const previewModal = ref(false);
 const activeTab = computed(() =>
-  route.name === "ThemeSetting" ? String(route.params.group) : initialTabs[0].id
+  route.name === "ThemeSetting"
+    ? String(route.params.group)
+    : route.name === "ThemeVisualEditor"
+      ? "visual"
+      : initialTabs[0].id
 );
 provide<Ref<string>>("activeTab", activeTab);
 provide<Ref<boolean>>("themesModal", themesModal);
@@ -121,6 +128,17 @@ const {
 
 const tabs = computed<ThemeTab[]>(() => [
   ...initialTabs,
+  ...(hasVisual.value
+    ? [
+        {
+          id: "visual",
+          label: t("core.theme.visual.title"),
+          route: {
+            name: "ThemeVisualEditor",
+          },
+        },
+      ]
+    : []),
   ...(setting.value?.spec.forms || []).map((item) => ({
     id: item.group,
     label: item.label || "",
@@ -163,6 +181,8 @@ watch(
     selectedTheme,
     tabs,
     settingLoading,
+    hasVisual,
+    visualDetailLoading,
   ],
   () => {
     if (
@@ -175,6 +195,18 @@ watch(
           tab.route.name === "ThemeSetting" &&
           tab.route.params?.group === route.params.group
       )
+    ) {
+      void router.replace({
+        name: "ThemeDetail",
+        query: route.query,
+        hash: route.hash,
+      });
+    }
+    if (
+      route.name === "ThemeVisualEditor" &&
+      selectedTheme.value &&
+      !visualDetailLoading.value &&
+      !hasVisual.value
     ) {
       void router.replace({
         name: "ThemeDetail",

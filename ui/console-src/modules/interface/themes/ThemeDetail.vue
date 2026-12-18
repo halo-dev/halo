@@ -4,6 +4,7 @@ import { consoleApiClient } from "@halo-dev/api-client";
 import {
   Dialog,
   IconMore,
+  IconPages,
   Toast,
   VAvatar,
   VButton,
@@ -18,6 +19,7 @@ import {
 import type { Ref } from "vue";
 import { computed, inject, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRoute, useRouter } from "vue-router";
 import { useThemeConfigFile, useThemeLifeCycle } from "./composables/use-theme";
 import {
   getPageLayout,
@@ -26,8 +28,11 @@ import {
   getPageLayoutDotColor,
   getPageLayoutLabelKey,
 } from "./utils/page-layout";
+import { useThemeVisualDetail } from "./visual/use-theme-visual-detail";
 
 const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
 
 const selectedTheme = inject<Ref<Theme | undefined>>("selectedTheme", ref());
 const themesModal = inject<Ref<boolean>>("themesModal");
@@ -51,6 +56,9 @@ const pageLayoutDotColor = computed(() =>
 );
 const pageLayoutDiagnostic = computed(() =>
   getPageLayoutDiagnostic(pageLayout.value)
+);
+const { hasVisual } = useThemeVisualDetail(
+  computed(() => selectedTheme?.value?.metadata.name)
 );
 
 async function handleClearCache() {
@@ -135,39 +143,57 @@ const { handleExportThemeConfiguration, openSelectImportFileDialog } =
             </p>
           </div>
         </div>
-        <VDropdown>
+        <div class="flex items-center gap-1">
           <VButton
-            v-permission="['system:themes:manage']"
-            :label="$t('core.common.buttons.more')"
+            v-if="hasVisual"
+            v-permission="['system:themes:view']"
             size="sm"
-            variant="ghost"
+            @click="
+              router.push({
+                name: 'ThemeVisualEditor',
+                query: route.query,
+              })
+            "
           >
             <template #icon>
-              <IconMore />
+              <IconPages />
             </template>
+            {{ $t("core.theme.visual.open") }}
           </VButton>
-          <template #popper>
-            <VDropdownItem @click="themesModal = true">
-              {{ $t("core.common.buttons.upgrade") }}
-            </VDropdownItem>
-            <VDropdownItem @click="handleExportThemeConfiguration">
-              {{ $t("core.theme.operations.export_configuration.button") }}
-            </VDropdownItem>
-            <VDropdownItem @click="openSelectImportFileDialog()">
-              {{ $t("core.theme.operations.import_configuration.button") }}
-            </VDropdownItem>
-            <VDropdownDivider />
-            <VDropdownItem type="danger" @click="handleReloadTheme">
-              {{ $t("core.theme.operations.reload.button") }}
-            </VDropdownItem>
-            <VDropdownItem type="danger" @click="handleClearCache">
-              {{ $t("core.theme.operations.clear_templates_cache.button") }}
-            </VDropdownItem>
-            <VDropdownItem type="danger" @click="handleResetSettingConfig">
-              {{ $t("core.common.buttons.reset") }}
-            </VDropdownItem>
-          </template>
-        </VDropdown>
+          <VDropdown>
+            <VButton
+              v-permission="['system:themes:manage']"
+              :label="$t('core.common.buttons.more')"
+              size="sm"
+              variant="ghost"
+            >
+              <template #icon>
+                <IconMore />
+              </template>
+            </VButton>
+            <template #popper>
+              <VDropdownItem @click="themesModal = true">
+                {{ $t("core.common.buttons.upgrade") }}
+              </VDropdownItem>
+              <VDropdownItem @click="handleExportThemeConfiguration">
+                {{ $t("core.theme.operations.export_configuration.button") }}
+              </VDropdownItem>
+              <VDropdownItem @click="openSelectImportFileDialog()">
+                {{ $t("core.theme.operations.import_configuration.button") }}
+              </VDropdownItem>
+              <VDropdownDivider />
+              <VDropdownItem type="danger" @click="handleReloadTheme">
+                {{ $t("core.theme.operations.reload.button") }}
+              </VDropdownItem>
+              <VDropdownItem type="danger" @click="handleClearCache">
+                {{ $t("core.theme.operations.clear_templates_cache.button") }}
+              </VDropdownItem>
+              <VDropdownItem type="danger" @click="handleResetSettingConfig">
+                {{ $t("core.common.buttons.reset") }}
+              </VDropdownItem>
+            </template>
+          </VDropdown>
+        </div>
       </div>
     </div>
     <div class="border-border border-t">
