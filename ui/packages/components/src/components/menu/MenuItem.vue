@@ -21,12 +21,14 @@ const props = withDefaults(
     title?: string;
     active?: boolean;
     manualExpand?: boolean;
+    navigable?: boolean;
   }>(),
   {
     id: "",
     title: "",
     active: false,
     manualExpand: false,
+    navigable: true,
   }
 );
 
@@ -47,9 +49,28 @@ const menu = inject(menuContextKey, undefined);
 const parentItem = inject(menuItemContextKey, {
   depth: 0,
   closeCollapsedMenu: ref<(() => void) | undefined>(undefined),
+  setChildActive: () => {},
 });
 
 const depth = parentItem.depth;
+
+const activeChildKeys = new Set<symbol>();
+
+const hasActiveChild = ref(false);
+
+function setChildActive(key: symbol, active: boolean) {
+  if (activeChildKeys.has(key) === active) {
+    return;
+  }
+
+  if (active) {
+    activeChildKeys.add(key);
+  } else {
+    activeChildKeys.delete(key);
+  }
+
+  hasActiveChild.value = activeChildKeys.size > 0;
+}
 
 const isCollapsed = computed(
   () => Boolean(menu?.collapsed.value) && depth === 0
@@ -86,6 +107,7 @@ const closeCollapsedMenu = computed<(() => void) | undefined>(() =>
 provide(menuItemContextKey, {
   depth: depth + 1,
   closeCollapsedMenu,
+  setChildActive,
 });
 
 watch(isCollapsed, () => {
@@ -114,15 +136,32 @@ watch(
   }
 );
 
-onBeforeUnmount(clearHoverTimers);
+const childActiveKey = Symbol();
 
-const activeDescendant = computed(() => {
+onBeforeUnmount(() => {
+  clearHoverTimers();
+  parentItem.setChildActive(childActiveKey, false);
+});
+
+const pathActiveDescendant = computed(() => {
   if (!props.id) {
     return false;
   }
   const prefix = `${props.id}/`;
   return (menu?.openIds.value ?? []).some((id) => id.startsWith(prefix));
 });
+
+const activeDescendant = computed(
+  () => hasActiveChild.value || pathActiveDescendant.value
+);
+
+watch(
+  () => props.active || activeDescendant.value,
+  (active) => {
+    parentItem.setChildActive(childActiveKey, active);
+  },
+  { immediate: true }
+);
 
 const autoExpanded = computed(
   () =>
@@ -169,6 +208,13 @@ function handleClick() {
     }
 
     collapsedWasOpenAtPointerDown = false;
+
+    if (!props.navigable) {
+      return;
+    }
+  } else if (!props.navigable && slots.default) {
+    handleExpand();
+    return;
   } else if (isDirectActive.value && slots.default) {
     handleExpand();
     return;

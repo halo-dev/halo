@@ -173,6 +173,38 @@ describe("MenuItem", () => {
     expect(parent.emitted("select")).toBeUndefined();
   });
 
+  it("toggles a non-navigable parent without selecting it", async () => {
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: [] }, () => [
+              h(
+                VMenuItem,
+                { id: "/group", title: "Group", navigable: false },
+                () => h(VMenuItem, { id: "/group/a", title: "A" })
+              ),
+            ]);
+        },
+      })
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+    const item = parent.get(".menu-item");
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+
+    await item.trigger("click");
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+    expect(parent.emitted("select")).toBeUndefined();
+
+    await item.trigger("keydown", { key: "Enter" });
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+    expect(parent.emitted("select")).toBeUndefined();
+  });
+
   it("navigates instead of toggling when clicking an active ancestor from a child route", async () => {
     const openIds = ref<string[]>(["/content", "/content/posts"]);
 
@@ -217,6 +249,97 @@ describe("MenuItem", () => {
     await item.trigger("click");
 
     expect(parent.emitted("select")).toEqual([["/content"]]);
+    expect(parent.attributes("aria-expanded")).toBe("false");
+  });
+
+  it("navigates instead of toggling when the active child path does not share the parent prefix", async () => {
+    const openIds = ref<string[]>(["/overview", "/logs"]);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: openIds.value }, () => [
+              h(
+                VMenuItem,
+                {
+                  id: "/overview",
+                  title: "Overview",
+                  active: openIds.value.includes("/overview"),
+                },
+                () =>
+                  h(VMenuItem, {
+                    id: "/logs",
+                    title: "Logs",
+                    active: openIds.value.includes("/logs"),
+                  })
+              ),
+            ]);
+        },
+      })
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+    const item = parent.get(".menu-item");
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+
+    await item.trigger("click");
+
+    expect(parent.emitted("select")).toEqual([["/overview"]]);
+    expect(parent.attributes("aria-expanded")).toBe("true");
+
+    openIds.value = ["/overview"];
+    await nextTick();
+
+    await item.trigger("click");
+
+    expect(parent.emitted("select")).toEqual([["/overview"]]);
+    expect(parent.attributes("aria-expanded")).toBe("false");
+  });
+
+  it("navigates instead of toggling when a nested descendant is active", async () => {
+    const openIds = ref<string[]>(["/overview", "/logs"]);
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(VMenu, { openIds: openIds.value }, () => [
+              h(
+                VMenuItem,
+                {
+                  id: "/overview",
+                  title: "Overview",
+                  active: openIds.value.includes("/overview"),
+                },
+                () =>
+                  h(VMenuItem, { id: "/settings", title: "Settings" }, () =>
+                    h(VMenuItem, {
+                      id: "/logs",
+                      title: "Logs",
+                      active: openIds.value.includes("/logs"),
+                    })
+                  )
+              ),
+            ]);
+        },
+      })
+    );
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+
+    await parent.get(".menu-item").trigger("click");
+
+    expect(parent.emitted("select")).toEqual([["/overview"]]);
+    expect(parent.attributes("aria-expanded")).toBe("true");
+
+    openIds.value = ["/overview"];
+    await nextTick();
+
+    await parent.get(".menu-item").trigger("click");
+
+    expect(parent.emitted("select")).toEqual([["/overview"]]);
     expect(parent.attributes("aria-expanded")).toBe("false");
   });
 

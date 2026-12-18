@@ -1,3 +1,4 @@
+import { VMenuItem } from "@halo-dev/components";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import {
   afterEach,
@@ -15,6 +16,7 @@ const routeState = vi.hoisted(() => ({
     path: string;
     matched: { path: string }[];
   },
+  unresolvablePaths: new Set<string>(),
 }));
 
 vi.mock("vue-router", async () => {
@@ -22,7 +24,17 @@ vi.mock("vue-router", async () => {
   routeState.route = reactive(routeState.route);
   return {
     useRoute: () => routeState.route,
-    useRouter: () => ({ push: vi.fn() }),
+    useRouter: () => ({
+      push: vi.fn(),
+      resolve: (path: string) => ({
+        matched: routeState.unresolvablePaths.has(path)
+          ? [
+              { path: "/:pathMatch(.*)*" },
+              { path: "/:pathMatch(.*)*", name: "NotFound" },
+            ]
+          : [{ path }],
+      }),
+    }),
   };
 });
 
@@ -73,6 +85,7 @@ enableAutoUnmount(afterEach);
 
 beforeEach(() => {
   localStorage.clear();
+  routeState.unresolvablePaths.clear();
   routeState.route.path = "/posts";
   routeState.route.matched = [{ path: "/posts" }];
   vi.stubGlobal("ResizeObserver", ResizeObserverMock);
@@ -151,5 +164,73 @@ describe("RoutesMenu group collapse", () => {
     const [contentLabel] = wrapper.findAll(".menu-label__button");
 
     expect(contentLabel.attributes("aria-expanded")).toBe("false");
+  });
+});
+
+describe("RoutesMenu parent navigation", () => {
+  const parentMenus = [
+    {
+      id: "shop",
+      name: "Shop",
+      priority: 0,
+      items: [
+        {
+          name: "Marketing",
+          path: "/shop/marketing",
+          children: [
+            { name: "Discounts", path: "/shop/marketing/discounts" },
+            { name: "Coupons", path: "/shop/marketing/coupons" },
+          ],
+        },
+      ],
+    },
+  ];
+
+  it("navigates to a redirected parent while a child route is active", async () => {
+    routeState.route.path = "/shop/marketing/coupons";
+    routeState.route.matched = [
+      { path: "/shop/marketing" },
+      { path: "/shop/marketing/coupons" },
+    ];
+
+    const wrapper = mount(RoutesMenu, {
+      props: {
+        menus: parentMenus,
+      },
+    });
+    await nextTick();
+
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+
+    await parent.get(".menu-item").trigger("click");
+
+    expect(wrapper.emitted("select")).toEqual([["/shop/marketing"]]);
+    expect(parent.attributes("aria-expanded")).toBe("true");
+  });
+
+  it("toggles a parent without a resolvable route without selecting it", async () => {
+    routeState.unresolvablePaths.add("/shop/marketing");
+
+    const wrapper = mount(RoutesMenu, {
+      props: {
+        menus: parentMenus,
+      },
+    });
+    const parent = wrapper.findAllComponents(VMenuItem)[0];
+    const item = parent.get(".menu-item");
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+
+    await item.trigger("click");
+
+    expect(parent.attributes("aria-expanded")).toBe("true");
+    expect(wrapper.emitted("select")).toBeUndefined();
+
+    await item.trigger("click");
+
+    expect(parent.attributes("aria-expanded")).toBe("false");
+    expect(wrapper.emitted("select")).toBeUndefined();
   });
 });

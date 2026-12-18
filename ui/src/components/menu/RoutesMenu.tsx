@@ -26,7 +26,7 @@ const RoutesMenu = defineComponent({
   emits: ["select"],
   setup(props, { emit }) {
     const route = useRoute();
-    const { push } = useRouter();
+    const { push, resolve } = useRouter();
     const menuId = useId();
     const { isGroupCollapsed, toggleGroup, expandGroup } =
       useSidebarGroupCollapse();
@@ -59,6 +59,14 @@ const RoutesMenu = defineComponent({
       await push(id);
     }
 
+    function isNavigable(path: string) {
+      const { matched } = resolve(path);
+      return (
+        matched.length > 0 &&
+        matched.every((record) => record.name !== "NotFound")
+      );
+    }
+
     function renderIcon(icon: Component | undefined) {
       if (!icon) return undefined;
 
@@ -82,6 +90,7 @@ const RoutesMenu = defineComponent({
                 onSelect={handleSelect}
                 active={openIds.value.includes(item.path)}
                 manualExpand={item.manualExpand}
+                navigable={isNavigable(item.path)}
               >
                 {renderItems(item.children)}
               </VMenuItem>

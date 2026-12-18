@@ -41,7 +41,12 @@ const meta: Meta<typeof VMenu> = {
 
           <VMenuLabel>内容管理</VMenuLabel>
 
-          <VMenuItem id="content" title="内容" @select="activeId = $event">
+          <VMenuItem
+            id="content"
+            title="内容"
+            :active="activeId === 'content' || activeId === 'posts' || activeId === 'pages'"
+            @select="activeId = $event"
+          >
             <template #icon>
               <IconBookRead />
             </template>

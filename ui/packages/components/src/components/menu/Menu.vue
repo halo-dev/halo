@@ -24,6 +24,7 @@ provide(menuContextKey, {
 provide(menuItemContextKey, {
   depth: 0,
   closeCollapsedMenu: ref<(() => void) | undefined>(undefined),
+  setChildActive: () => {},
 });
 </script>
 

@@ -11,6 +11,7 @@ export const menuContextKey: InjectionKey<MenuContext> = Symbol("v-menu");
 export interface MenuItemContext {
   depth: number;
   closeCollapsedMenu: Readonly<Ref<(() => void) | undefined>>;
+  setChildActive: (key: symbol, active: boolean) => void;
 }
 
 export const menuItemContextKey: InjectionKey<MenuItemContext> =
