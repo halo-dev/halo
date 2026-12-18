@@ -17,10 +17,6 @@ const RouterLinkStub = defineComponent({
 });
 
 describe("EntityField", () => {
-  it("should render", () => {
-    expect(mount(VEntityField)).toBeDefined();
-  });
-
   it("renders the title and description", () => {
     const wrapper = mount(VEntityField, {
       props: {

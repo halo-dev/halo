@@ -12,10 +12,6 @@ afterEach(() => {
 });
 
 describe("Modal", () => {
-  it("should render", () => {
-    expect(VModal).toBeDefined();
-  });
-
   describe("accessibility", () => {
     it("opens when initially controlled as visible", async () => {
       const wrapper = mount(VModal, {

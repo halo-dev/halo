@@ -4,10 +4,6 @@ import { defineComponent, nextTick } from "vue";
 import { VSwitch } from "../index";
 
 describe("Switch", () => {
-  it("should render", () => {
-    expect(mount(VSwitch)).toBeDefined();
-  });
-
   it("should reflect modelValue in aria-checked", async () => {
     const wrapper = mount(VSwitch);
     const button = wrapper.get("button");

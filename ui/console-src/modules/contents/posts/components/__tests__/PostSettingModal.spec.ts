@@ -135,24 +135,6 @@ describe("PostSettingModal", () => {
     setActivePinia(createPinia());
   });
 
-  it("should render", () => {
-    utils.permission.setUserPermissions([]);
-    const wrapper = mount(
-      {
-        components: {
-          PostSettingModal,
-        },
-        template: `<PostSettingModal></PostSettingModal>`,
-      },
-      {
-        global: {
-          plugins,
-        },
-      }
-    );
-    expect(wrapper).toBeDefined();
-  });
-
   it("shows the priority input only when the post is pinned", async () => {
     utils.permission.setUserPermissions([]);
 

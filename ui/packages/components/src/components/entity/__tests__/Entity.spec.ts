@@ -15,10 +15,6 @@ const VDropdownStub = defineComponent({
 });
 
 describe("Entity", () => {
-  it("should render", () => {
-    expect(mount(VEntity)).toBeDefined();
-  });
-
   it("reflects the selected state", () => {
     const selected = mount(VEntity, {
       props: { isSelected: true },
