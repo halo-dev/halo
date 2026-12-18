@@ -31,14 +31,19 @@ type PreviewMode = "select" | "interact";
 type Device = "desktop" | "tablet" | "phone";
 
 const frame = ref<HTMLIFrameElement>();
+const overlay = ref<HTMLDivElement>();
 const mode = ref<PreviewMode>("select");
 const device = ref<Device>("desktop");
 const hasMarkers = ref(false);
 const navigatedAway = ref(false);
 const loading = ref(true);
 
-let boundDocument: Document | undefined;
 let highlightedElement: HTMLElement | undefined;
+let hoveredElement: HTMLElement | undefined;
+let touchStart:
+  | { x: number; y: number; lastX: number; lastY: number; moved: boolean }
+  | undefined;
+let suppressClickUntil = 0;
 
 function templateRoute() {
   return props.template.route || "/";
@@ -89,12 +94,21 @@ function ensurePreviewStyle(doc: Document) {
       .getPropertyValue("--ui-color-primary")
       .trim() || "currentColor";
   style.textContent = `
+    .halo-visual-hovered {
+      outline: 2px dashed ${accent} !important;
+      outline-offset: -2px !important;
+    }
     .halo-visual-selected {
       outline: 3px solid ${accent} !important;
       outline-offset: -3px !important;
     }
   `;
   doc.head.appendChild(style);
+}
+
+function clearHover() {
+  hoveredElement?.classList.remove("halo-visual-hovered");
+  hoveredElement = undefined;
 }
 
 function highlightSelection(doc: Document, scroll = false) {
@@ -117,46 +131,187 @@ function highlightSelection(doc: Document, scroll = false) {
   }
 }
 
-function handlePreviewClick(event: MouseEvent) {
-  const target = event.target;
-  if (!target || (target as Node).nodeType !== 1) {
+function sectionAtPoint(doc: Document, x: number, y: number) {
+  return (
+    doc
+      .elementFromPoint(x, y)
+      ?.closest<HTMLElement>("[data-halo-section-id]") || undefined
+  );
+}
+
+function pointInFrame(event: Pick<MouseEvent, "clientX" | "clientY">) {
+  const rect = overlay.value?.getBoundingClientRect();
+  if (!rect) {
     return;
   }
-  const section = (target as Element).closest<HTMLElement>(
-    "[data-halo-section-id]"
-  );
+  return {
+    x: event.clientX - rect.left,
+    y: event.clientY - rect.top,
+  };
+}
+
+function scrollableElementAtPoint(
+  doc: Document,
+  x: number,
+  y: number,
+  deltaX: number,
+  deltaY: number
+) {
+  let element = doc.elementFromPoint(x, y);
+  while (element) {
+    const style = doc.defaultView?.getComputedStyle(element);
+    const scrollsY =
+      /(auto|scroll|overlay)/.test(style?.overflowY || "") &&
+      element.scrollHeight > element.clientHeight;
+    const scrollsX =
+      /(auto|scroll|overlay)/.test(style?.overflowX || "") &&
+      element.scrollWidth > element.clientWidth;
+    if ((deltaY !== 0 && scrollsY) || (deltaX !== 0 && scrollsX)) {
+      return element;
+    }
+    element = element.parentElement;
+  }
+  return doc.scrollingElement;
+}
+
+function scrollPreviewAtPoint(
+  doc: Document,
+  x: number,
+  y: number,
+  deltaX: number,
+  deltaY: number
+) {
+  const target = scrollableElementAtPoint(doc, x, y, deltaX, deltaY);
+  if (!target) {
+    return;
+  }
+  target.scrollBy({ left: deltaX, top: deltaY, behavior: "auto" });
+}
+
+function handleOverlayClick(event: MouseEvent) {
+  event.preventDefault();
+  event.stopPropagation();
+  if (Date.now() < suppressClickUntil) {
+    return;
+  }
+  const doc = frame.value?.contentDocument;
+  const point = pointInFrame(event);
+  if (!doc || !point) {
+    return;
+  }
+  const section = sectionAtPoint(doc, point.x, point.y);
   if (section?.dataset.haloSectionId) {
     emit("select-section", section.dataset.haloSectionId);
   }
-  event.preventDefault();
-  event.stopImmediatePropagation();
+  clearHover();
 }
 
-function handlePreviewSubmit(event: Event) {
-  event.preventDefault();
-  event.stopImmediatePropagation();
-}
-
-function bindSelection(doc: Document) {
-  if (mode.value !== "select") {
+function handleOverlayMouseMove(event: MouseEvent) {
+  const doc = frame.value?.contentDocument;
+  const point = pointInFrame(event);
+  if (!doc || !point || !hasMarkers.value) {
+    clearHover();
     return;
   }
-  doc.addEventListener("click", handlePreviewClick, true);
-  doc.addEventListener("submit", handlePreviewSubmit, true);
-}
-
-function unbindSelection() {
-  if (!boundDocument) {
+  const section = sectionAtPoint(doc, point.x, point.y);
+  if (section === hoveredElement) {
     return;
   }
-  boundDocument.removeEventListener("click", handlePreviewClick, true);
-  boundDocument.removeEventListener("submit", handlePreviewSubmit, true);
-  boundDocument = undefined;
+  clearHover();
+  if (section && section.dataset.haloSectionId !== props.selectedSectionId) {
+    section.classList.add("halo-visual-hovered");
+    hoveredElement = section;
+  }
+}
+
+function handleOverlayWheel(event: WheelEvent) {
+  const doc = frame.value?.contentDocument;
+  const point = pointInFrame(event);
+  if (!doc || !point) {
+    return;
+  }
+  const factor =
+    event.deltaMode === WheelEvent.DOM_DELTA_LINE
+      ? 16
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+        ? frame.value?.clientHeight || window.innerHeight
+        : 1;
+  scrollPreviewAtPoint(
+    doc,
+    point.x,
+    point.y,
+    event.deltaX * factor,
+    event.deltaY * factor
+  );
+  clearHover();
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function handleOverlayTouchStart(event: TouchEvent) {
+  if (event.touches.length !== 1) {
+    touchStart = undefined;
+    return;
+  }
+  const touch = event.touches[0];
+  touchStart = {
+    x: touch.clientX,
+    y: touch.clientY,
+    lastX: touch.clientX,
+    lastY: touch.clientY,
+    moved: false,
+  };
+}
+
+function handleOverlayTouchMove(event: TouchEvent) {
+  if (!touchStart || event.touches.length !== 1) {
+    return;
+  }
+  const touch = event.touches[0];
+  if (
+    !touchStart.moved &&
+    Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y) < 4
+  ) {
+    return;
+  }
+  const deltaX = touch.clientX - touchStart.lastX;
+  const deltaY = touch.clientY - touchStart.lastY;
+  touchStart.moved = true;
+  touchStart.lastX = touch.clientX;
+  touchStart.lastY = touch.clientY;
+  suppressClickUntil = Date.now() + 500;
+
+  const doc = frame.value?.contentDocument;
+  const rect = overlay.value?.getBoundingClientRect();
+  if (doc && rect) {
+    scrollPreviewAtPoint(
+      doc,
+      touchStart.x - rect.left,
+      touchStart.y - rect.top,
+      -deltaX,
+      -deltaY
+    );
+    clearHover();
+  }
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function handleOverlayTouchEnd(event: TouchEvent) {
+  if (touchStart?.moved) {
+    suppressClickUntil = Date.now() + 500;
+    event.preventDefault();
+  }
+  touchStart = undefined;
+}
+
+function handleOverlayTouchCancel() {
+  touchStart = undefined;
 }
 
 function handleLoad() {
   loading.value = false;
-  unbindSelection();
+  clearHover();
   const doc = frame.value?.contentDocument;
   if (!doc) {
     // A cross-origin navigation makes `contentDocument` inaccessible. Treat it
@@ -167,28 +322,24 @@ function handleLoad() {
   }
   ensurePreviewStyle(doc);
   hasMarkers.value = !!doc.querySelector("[data-halo-section-id]");
-  const currentPath = frame.value?.contentWindow?.location.pathname;
-  navigatedAway.value =
-    !!currentPath &&
-    currentPath !== new URL(templateRoute(), window.location.origin).pathname;
-  boundDocument = doc;
-  if (mode.value === "select") {
-    bindSelection(doc);
+  const currentUrl = frame.value?.contentWindow?.location;
+  if (currentUrl) {
+    const expectedUrl = new URL(previewUrl.value);
+    const current = new URL(currentUrl.href);
+    navigatedAway.value =
+      current.pathname !== expectedUrl.pathname ||
+      current.searchParams.get("preview-theme") !== props.themeName;
+  } else {
+    navigatedAway.value = false;
   }
   highlightSelection(doc);
 }
 
 function setMode(nextMode: PreviewMode) {
   mode.value = nextMode;
-  unbindSelection();
-  const doc = frame.value?.contentDocument;
-  if (!doc) {
-    return;
-  }
-  boundDocument = doc;
-  if (nextMode === "select") {
-    bindSelection(doc);
-  }
+  touchStart = undefined;
+  suppressClickUntil = 0;
+  clearHover();
 }
 
 function reload() {
@@ -235,7 +386,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  unbindSelection();
+  clearHover();
   highlightedElement?.classList.remove("halo-visual-selected");
 });
 </script>
@@ -369,9 +520,25 @@ onBeforeUnmount(() => {
           ref="frame"
           class="h-full w-full border-none"
           :src="previewUrl"
+          :tabindex="mode === 'select' ? -1 : 0"
           :title="$t('core.theme.visual.preview.title')"
           @load="handleLoad"
         ></iframe>
+        <div
+          v-if="mode === 'select' && !loading"
+          ref="overlay"
+          class="absolute inset-0 z-[1] cursor-pointer touch-none"
+          data-testid="visual-preview-overlay"
+          role="presentation"
+          @click="handleOverlayClick"
+          @mouseleave="clearHover"
+          @mousemove="handleOverlayMouseMove"
+          @touchcancel="handleOverlayTouchCancel"
+          @touchend="handleOverlayTouchEnd"
+          @touchmove="handleOverlayTouchMove"
+          @touchstart="handleOverlayTouchStart"
+          @wheel="handleOverlayWheel"
+        ></div>
       </div>
     </div>
   </div>
