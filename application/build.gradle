@@ -173,7 +173,7 @@ tasks.register('downloadPluginPresets', Download) {
             autoEnable: true,
         ],
         [
-            url       : 'https://github.com/halo-dev/plugin-ai-foundation/releases/download/v1.1.1/plugin-ai-foundation-1.1.1.jar',
+            url       : 'https://github.com/halo-dev/plugin-ai-foundation/releases/download/v1.4.0/plugin-ai-foundation-1.4.0.jar',
             filename  : 'plugin-ai-foundation.jar',
             autoEnable: true,
         ],
@@ -183,7 +183,7 @@ tasks.register('downloadPluginPresets', Download) {
             autoEnable: true,
         ],
         [
-            url       : 'https://github.com/halo-dev/plugin-mcp-server/releases/download/v1.3.1/plugin-mcp-server-1.3.1.jar',
+            url       : 'https://github.com/halo-dev/plugin-mcp-server/releases/download/v1.4.1/plugin-mcp-server-1.4.1.jar',
             filename  : 'plugin-mcp-server.jar',
             autoEnable: true,
         ],
