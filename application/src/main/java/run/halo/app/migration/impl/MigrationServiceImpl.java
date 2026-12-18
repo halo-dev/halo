@@ -10,6 +10,7 @@ import static run.halo.app.infra.utils.FileUtils.createTempDir;
 import static run.halo.app.infra.utils.FileUtils.deleteRecursivelyAndSilently;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.PushbackInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -304,8 +305,12 @@ class MigrationServiceImpl implements MigrationService, InitializingBean {
                             if (!StringUtils.hasLength(password)) {
                                 throw new BackupPasswordRequiredException();
                             }
-                            try (var zipInput = new ZipInputStream(BackupEncryption.decrypt(input, header, password))) {
+                            var decrypted = BackupEncryption.decrypt(input, header, password);
+                            try (var zipInput = new ZipInputStream(decrypted)) {
                                 FileUtils.unzip(zipInput, target);
+                                // ZipInputStream stops at the central directory, so drain the rest of the stream to
+                                // make BouncyCastle consume the trailing ciphertext and verify the GCM tag.
+                                decrypted.transferTo(OutputStream.nullOutputStream());
                             } catch (IOException e) {
                                 throw new BackupMalformedException(
                                         "Invalid backup password or corrupted backup file.",
