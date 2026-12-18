@@ -242,6 +242,87 @@ describe("UppyUpload", () => {
     });
   });
 
+  it("replaces metadata on queued files when the meta prop changes", async () => {
+    const wrapper = mount(UppyUpload, {
+      props: {
+        endpoint: "/upload",
+        meta: {
+          policyName: "first",
+          groupName: "group-a",
+          staleKey: "must-not-upload",
+        },
+        allowedMetaFields: [
+          "policyName",
+          "groupName",
+          "staleKey",
+          "uploadToken",
+        ],
+      },
+    });
+    const uppy = getUppy(wrapper);
+    const firstFileId = uppy.addFile({
+      name: "first.zip",
+      type: "application/zip",
+      data: new File(["first"], "first.zip"),
+    });
+    const secondFileId = uppy.addFile({
+      name: "second.zip",
+      type: "application/zip",
+      data: new File(["second"], "second.zip"),
+      meta: { relativePath: "nested/second.zip" },
+    });
+    uppy.setFileMeta(firstFileId, { name: "renamed.zip" });
+
+    await wrapper.setProps({
+      meta: {
+        policyName: "second",
+        groupName: "group-b",
+      },
+    });
+
+    expect(uppy.getState().meta).toEqual({
+      policyName: "second",
+      groupName: "group-b",
+    });
+    expect(uppy.getFile(firstFileId).meta).toEqual({
+      policyName: "second",
+      groupName: "group-b",
+      name: "renamed.zip",
+      type: "application/zip",
+    });
+    expect(uppy.getFile(secondFileId).meta).toEqual({
+      policyName: "second",
+      groupName: "group-b",
+      name: "second.zip",
+      type: "application/zip",
+      relativePath: "nested/second.zip",
+    });
+    expect(uppy.getFile(firstFileId).meta).not.toHaveProperty("staleKey");
+    expect(uppy.getFile(secondFileId).meta).not.toHaveProperty("staleKey");
+
+    await wrapper.setProps({
+      meta: {
+        policyName: "third",
+        uploadToken: "token-1",
+      },
+    });
+
+    expect(uppy.getState().meta).toEqual({
+      policyName: "third",
+      uploadToken: "token-1",
+    });
+    for (const file of uppy.getFiles()) {
+      expect(file.meta).not.toHaveProperty("groupName");
+      expect(file.meta).not.toHaveProperty("staleKey");
+      expect(file.meta.policyName).toBe("third");
+      expect(file.meta.uploadToken).toBe("token-1");
+    }
+    expect(uppy.getFile(firstFileId).meta.name).toBe("renamed.zip");
+    expect(uppy.getFile(secondFileId).meta.relativePath).toBe(
+      "nested/second.zip"
+    );
+  });
+
   it("accepts successful non-JSON responses like Uppy 3", async () => {
     const wrapper = mount(UppyUpload, {
       props: { endpoint: "/upload" },

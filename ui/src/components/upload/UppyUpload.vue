@@ -256,6 +256,31 @@ const handleUploadError = (
 uppy.on("upload-success", handleUploadSuccess);
 uppy.on("upload-error", handleUploadError);
 
+function replaceMeta(meta: Record<string, unknown> | undefined) {
+  const nextMeta = meta || {};
+  const files = Object.fromEntries(
+    uppy.getFiles().map((file) => {
+      const { name, type, relativePath } = file.meta;
+
+      return [
+        file.id,
+        {
+          ...file,
+          meta: {
+            ...nextMeta,
+            name,
+            ...(type === undefined ? {} : { type }),
+            ...(relativePath === undefined ? {} : { relativePath }),
+          },
+        },
+      ];
+    })
+  );
+
+  uppy.setOptions({ meta: nextMeta });
+  uppy.setState({ meta: nextMeta, files });
+}
+
 watch(
   [
     () => props.restrictions,
@@ -272,16 +297,13 @@ watch(
     // Dashboard, otherwise a failed file could be retried to a new target.
     uppy.cancelAll();
     uppy.setOptions({
-      meta: props.meta,
       restrictions: {
         ...defaultRestrictions,
         ...getRestrictions(),
       },
       autoProceed: props.autoProceed,
     });
-    // Uppy merges metadata by default, so replace it explicitly to avoid
-    // sending keys removed by the caller.
-    uppy.setState({ meta: props.meta || {} });
+    replaceMeta(props.meta);
     uppy.getPlugin("XHRUpload")?.setOptions({
       endpoint: props.endpoint,
       allowedMetaFields: props.allowedMetaFields,
@@ -295,10 +317,7 @@ watch(
 watch(
   () => props.meta,
   () => {
-    uppy.setOptions({
-      meta: props.meta,
-    });
-    uppy.setState({ meta: props.meta || {} });
+    replaceMeta(props.meta);
   },
   { deep: true }
 );
