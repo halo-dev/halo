@@ -605,6 +605,8 @@
   "core.theme.visual.announcements.section_shown": "Se mostró {label}.",
   "core.theme.visual.announcements.block_added": "Se añadió {label}.",
   "core.theme.visual.announcements.block_deleted": "Elemento eliminado.",
+  "core.theme.visual.announcements.section_reordered": "Se movió la sección.",
+  "core.theme.visual.announcements.block_reordered": "Se movió el elemento.",
   "core.theme.visual.announcements.preset_applied": "Se aplicó el preajuste {label}.",
   "core.theme.visual.announcements.saved": "Cambios guardados.",
   "core.theme.visual.announcements.reloaded": "Versión guardada recargada.",
