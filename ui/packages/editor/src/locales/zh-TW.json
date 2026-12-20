@@ -144,7 +144,7 @@
   "editor.extensions.gallery.layout.square": "正方形",
   "editor.extensions.gallery.gap": "間距",
   "editor.extensions.upload.error": "上傳失敗",
-  "editor.extensions.upload.click_retry": "點擊重試",
+  "editor.extensions.upload.click_retry": "點選重試",
   "editor.extensions.upload.loading": "上傳中",
   "editor.extensions.upload.attachment.title": "附件庫",
   "editor.extensions.upload.permalink.title": "輸入連結",
@@ -152,7 +152,7 @@
   "editor.extensions.upload.operations.remove.button": "刪除",
   "editor.extensions.upload.operations.replace.button": "取代",
   "editor.extensions.upload.operations.transfer.button": "轉存",
-  "editor.extensions.upload.operations.transfer.tooltip": "偵測到此資源為外部資源，點擊此按鈕可轉存至附件庫",
+  "editor.extensions.upload.operations.transfer.tooltip": "偵測到此資源為外部資源，點選此按鈕可轉存至附件庫",
   "editor.extensions.upload.operations.transfer_in_batch.description": "偵測到 {count} 個外部資源，可轉存至附件庫。",
   "editor.extensions.font_size.title": "字型大小",
   "editor.components.color_picker.more_color": "更多顏色",
@@ -247,8 +247,8 @@
   "editor.shortcuts.commands.task_list": "切換工作清單",
   "editor.shortcuts.commands.increase_font_size": "放大字型",
   "editor.shortcuts.commands.decrease_font_size": "縮小字型",
-  "editor.shortcuts.commands.increase_line_height": "增大行高",
-  "editor.shortcuts.commands.decrease_line_height": "減小行高",
+  "editor.shortcuts.commands.increase_line_height": "增加行高",
+  "editor.shortcuts.commands.decrease_line_height": "減少行高",
   "editor.shortcuts.commands.indent": "增加縮排",
   "editor.shortcuts.commands.outdent": "減少縮排"
 }
