@@ -5,6 +5,7 @@ import {
 
 export * from "@tiptap/vue-3";
 
+// Work around https://github.com/halo-dev/halo/issues/10973.
 // Tiptap creates a contentDOM for every non-leaf Vue NodeView, even when the
 // component does not render NodeViewContent. If a modal (e.g. via Reka UI's
 // aria-hidden handling) causes ProseMirror to re-parse the DOM, a detached
