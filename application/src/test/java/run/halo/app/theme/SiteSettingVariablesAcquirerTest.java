@@ -69,6 +69,8 @@ class SiteSettingVariablesAcquirerTest {
                     var site = (SiteSettingVo) result.get("site");
                     assertThat(site.title()).isEqualTo("源站点");
                     assertThat(site.subtitle()).isEqualTo("源副标题");
+                    assertThat(site.logo()).isEqualTo("/logo.png");
+                    assertThat(site.darkLogo()).isEqualTo("/dark-logo.png");
                     assertThat(site.language()).isEqualTo("zh-CN");
                     assertThat(site.url()).isEqualTo(url);
                     assertThat(site.version()).isEqualTo("0.0.0-alpha.1");
@@ -123,7 +125,8 @@ class SiteSettingVariablesAcquirerTest {
     private static Map<String, String> sourceData() {
         return Map.of(
                 "basic",
-                "{\"title\":\"源站点\",\"subtitle\":\"源副标题\",\"language\":\"zh-CN\"}",
+                "{\"title\":\"源站点\",\"subtitle\":\"源副标题\",\"logo\":\"/logo.png\","
+                        + "\"darkLogo\":\"/dark-logo.png\",\"language\":\"zh-CN\"}",
                 "seo",
                 "{\"blockSpiders\":true,\"keywords\":\"原关键词\",\"description\":\"原描述\"}",
                 "post",

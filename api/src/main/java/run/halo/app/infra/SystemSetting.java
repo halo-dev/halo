@@ -111,6 +111,7 @@ public class SystemSetting {
         String title;
         String subtitle;
         String logo;
+        String darkLogo;
         String favicon;
         String language;
         String externalUrl;
