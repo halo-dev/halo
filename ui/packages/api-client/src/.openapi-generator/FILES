@@ -76,6 +76,7 @@ api/tag-v1alpha1-public-api.ts
 api/theme-v1alpha1-api.ts
 api/theme-v1alpha1-console-api.ts
 api/theme-visual-v1alpha1-api.ts
+api/theme-visual-v1alpha1-console-api.ts
 api/thumbnail-v1alpha1-public-api.ts
 api/two-factor-auth-v1alpha1-uc-api.ts
 api/ui-plugin-v1alpha1-console-api.ts
@@ -293,6 +294,7 @@ models/role-binding.ts
 models/role-list.ts
 models/role-ref.ts
 models/role.ts
+models/save-theme-visual-document-request.ts
 models/search-option.ts
 models/search-result.ts
 models/secret-list.ts
@@ -338,6 +340,8 @@ models/test-operation.ts
 models/theme-list.ts
 models/theme-spec.ts
 models/theme-status.ts
+models/theme-visual-detail.ts
+models/theme-visual-document-view.ts
 models/theme-visual-list.ts
 models/theme-visual-spec.ts
 models/theme-visual.ts

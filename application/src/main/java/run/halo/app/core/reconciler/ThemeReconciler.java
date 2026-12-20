@@ -37,6 +37,7 @@ import run.halo.app.extension.Extension;
 import run.halo.app.extension.ExtensionClient;
 import run.halo.app.extension.GroupVersionKind;
 import run.halo.app.extension.ListOptions;
+import run.halo.app.extension.Metadata;
 import run.halo.app.extension.Unstructured;
 import run.halo.app.extension.controller.Controller;
 import run.halo.app.extension.controller.ControllerBuilder;
@@ -56,6 +57,7 @@ import run.halo.app.theme.ThemeScreenshots;
 import run.halo.app.theme.ThemeUiResources;
 import run.halo.app.theme.service.ThemeUtils;
 import run.halo.app.theme.visual.ThemeVisualLoader;
+import run.halo.app.theme.visual.ThemeVisualStorage;
 
 /**
  * Reconciler for theme.
@@ -123,7 +125,8 @@ class ThemeReconciler implements Reconciler<Request> {
         var themeName = theme.getMetadata().getName();
         var currentThemeRoot = this.themeRoot.get().resolve(themeName);
         var extensions = ThemeUtils.loadThemeResources(currentThemeRoot);
-        ThemeVisualLoader.validateAll(extensions, themeName);
+        var visualManifests = ThemeVisualLoader.validateAll(extensions, themeName);
+        ensureThemeVisualConfigMap(themeName, visualManifests);
         deleteStaleThemeVisuals(themeName, extensions);
         extensions.stream()
                 .filter(e -> ExtensionWhitelist.of(theme).isAllowed(e))
@@ -149,6 +152,47 @@ class ThemeReconciler implements Reconciler<Request> {
                                         client.create(e);
                                     });
                 });
+    }
+
+    private void ensureThemeVisualConfigMap(String themeName, List<ThemeVisual> visualManifests) {
+        if (visualManifests.stream().noneMatch(ThemeVisualStorage::usesThemeVisualStorage)) {
+            return;
+        }
+        var configMapName = ThemeVisualStorage.configMapName(themeName);
+        client.fetch(ConfigMap.class, configMapName)
+                .ifPresentOrElse(
+                        configMap -> {
+                            if (!ThemeVisualStorage.isManagedByHalo(configMap, themeName)) {
+                                throw new IllegalStateException("Refusing to take over visual ConfigMap "
+                                        + configMapName
+                                        + " because it is not managed by Halo for theme "
+                                        + themeName
+                                        + ".");
+                            }
+                            var labels = configMap.getMetadata().getLabels() == null
+                                    ? new HashMap<String, String>()
+                                    : new HashMap<>(configMap.getMetadata().getLabels());
+                            var changed = labels.put(Theme.THEME_NAME_LABEL, themeName) == null;
+                            configMap.getMetadata().setLabels(labels);
+                            if (changed) {
+                                client.update(configMap);
+                            }
+                        },
+                        () -> {
+                            var configMap = new ConfigMap();
+                            configMap.setMetadata(new Metadata());
+                            configMap.getMetadata().setName(configMapName);
+                            configMap
+                                    .getMetadata()
+                                    .setLabels(Map.of(
+                                            Theme.THEME_NAME_LABEL,
+                                            themeName,
+                                            ThemeVisualStorage.MANAGED_BY_LABEL,
+                                            ThemeVisualStorage.MANAGED_BY_HALO));
+                            configMap.setData(new HashMap<>());
+                            client.create(configMap);
+                            log.info("Created visual ConfigMap {} for theme {}", configMapName, themeName);
+                        });
     }
 
     private static void populateThemeNameLabel(Unstructured unstructured, String themeName) {
