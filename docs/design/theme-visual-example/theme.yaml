@@ -1,0 +1,11 @@
+apiVersion: theme.halo.run/v1alpha1
+kind: Theme
+metadata:
+  name: theme-visual-example
+spec:
+  displayName: Theme Visual Example
+  author:
+    name: Halo
+  description: Minimal theme demonstrating the visual configuration rendering contract.
+  version: 1.0.0
+  require: 2.28.0

@@ -197,7 +197,7 @@ public class ThemeVisualDocumentValidator {
         }
 
         var variant = validateVariant(sectionNode.get("variant"), path + ".variant", definition);
-        var effectiveSettings = mergeDefaults(definition.getFields(), settings);
+        var effectiveSettings = resolveSettings(definition.getFields(), settings);
         validateFields(definition.getFields(), effectiveSettings, variant, path + ".settings");
         validateBlocks(blocks, path + ".blocks", definition, variant, blockIds);
     }
@@ -247,7 +247,7 @@ public class ThemeVisualDocumentValidator {
             }
             validateFields(
                     definition.getFields(),
-                    mergeDefaults(definition.getFields(), settings),
+                    resolveSettings(definition.getFields(), settings),
                     variant,
                     blockPath + ".settings");
         }
@@ -272,8 +272,17 @@ public class ThemeVisualDocumentValidator {
         return variant;
     }
 
-    private static ObjectNode mergeDefaults(@Nullable List<Map<String, Object>> fields, ObjectNode settings) {
-        var effective = settings.deepCopy();
+    /**
+     * Merge manifest field defaults into a settings object.
+     *
+     * @param fields manifest fields
+     * @param settings stored settings, may be null
+     * @return effective settings
+     */
+    public static ObjectNode resolveSettings(@Nullable List<Map<String, Object>> fields, @Nullable JsonNode settings) {
+        var effective = settings instanceof ObjectNode objectNode
+                ? objectNode.deepCopy()
+                : JacksonUtils.MAPPER.createObjectNode();
         if (fields == null) {
             return effective;
         }
