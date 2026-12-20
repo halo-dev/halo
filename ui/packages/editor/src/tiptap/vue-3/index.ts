@@ -5,6 +5,12 @@ import {
 
 export * from "@tiptap/vue-3";
 
+// Tiptap creates a contentDOM for every non-leaf Vue NodeView, even when the
+// component does not render NodeViewContent. If a modal (e.g. via Reka UI's
+// aria-hidden handling) causes ProseMirror to re-parse the DOM, a detached
+// contentDOM is treated as lost content and clears the node. Hide that detached
+// contentDOM from ProseMirror while preserving NodeViews that render
+// NodeViewContent.
 export const VueNodeViewRenderer: typeof TiptapVueNodeViewRenderer = (
   component,
   options
@@ -18,6 +24,9 @@ export const VueNodeViewRenderer: typeof TiptapVueNodeViewRenderer = (
       !view.dom ||
       !view.contentDOM ||
       view.dom.contains(view.contentDOM) ||
+      // NodeViewContent mounts asynchronously, but its marker exists during the
+      // initial render. Without this check, built-in NodeViews would be wrapped
+      // before their contentDOM is attached.
       view.dom.querySelector("[data-node-view-content]")
     ) {
       return view;
