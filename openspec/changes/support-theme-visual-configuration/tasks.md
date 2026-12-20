@@ -47,9 +47,9 @@
 - [x] 5.2 Label the preview as the saved version and show a dirty notice when unsaved edits exist.
 - [ ] 5.3 Keep preview permission checks aligned with theme preview permissions and disable preview when the site disables theme preview.
 - [x] 5.4 Define and document the `data-halo-section-id` / `data-halo-section-type` marker contract for theme-rendered sections.
-- [ ] 5.5 Implement select mode with a transparent overlay, coordinate mapping, section lookup, scroll forwarding, and navigation/form blocking.
+- [x] 5.5 Implement select mode with a transparent overlay, coordinate mapping, section lookup, scroll forwarding, and navigation/form blocking.
 - [x] 5.6 Implement interact mode, including detection of preview navigation and a way back to the current preview.
-- [ ] 5.7 Handle themes without markers: disable preview selection, keep the section list usable, and explain why selection is unavailable.
+- [x] 5.7 Handle themes without markers: disable preview selection, keep the section list usable, and explain why selection is unavailable.
 - [x] 5.8 Document the same-origin preview trust boundary and the long-term separate-origin/sandbox plan.
 - [ ] 5.9 Define the versioned `postMessage` preview protocol, including session, generation, origin, and message validation, for a later phase.
 
