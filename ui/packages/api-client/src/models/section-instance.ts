@@ -28,7 +28,7 @@ export interface SectionInstance {
     /**
      * Section setting values.
      */
-    'settings'?: { [key: string]: object; };
+    'settings'?: object;
     /**
      * Section type from the manifest.
      */

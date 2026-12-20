@@ -87,6 +87,8 @@ class ThemeVisualFinderImplTest {
                             .containsEntry("title", "Default title")
                             .containsEntry("description", "Stored description")
                             .containsEntry("extra", "kept");
+                    assertThat(section.getSettings()).containsKey("subtitle");
+                    assertThat(section.getSettings().get("subtitle")).isNull();
                     assertThat(section.getBlocks()).hasSize(1);
                     assertThat(section.getBlocks().getFirst().getSettings())
                             .containsEntry("caption", "Default caption");
@@ -151,7 +153,10 @@ class ThemeVisualFinderImplTest {
         split.setValue("split");
         split.setLabel("Split");
         hero.setVariants(List.of(split));
-        hero.setFields(List.of(field("title", "Default title"), field("description", "Default description")));
+        hero.setFields(List.of(
+                field("title", "Default title"),
+                field("description", "Default description"),
+                Map.of("$formkit", "text", "name", "subtitle")));
         var slide = new ThemeVisual.Block();
         slide.setType("slide");
         slide.setLabel("Slide");

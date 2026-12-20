@@ -4596,20 +4596,14 @@
             "type": "array",
             "description": "Default settings maps used when adding a block instance.",
             "items": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "object"
-              }
+              "type": "object"
             }
           },
           "fields": {
             "type": "array",
             "description": "FormKit schema nodes for block settings.",
             "items": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "object"
-              }
+              "type": "object"
             }
           },
           "label": {
@@ -4639,9 +4633,6 @@
         "properties": {
           "settings": {
             "type": "object",
-            "additionalProperties": {
-              "type": "object"
-            },
             "description": "Block setting values."
           },
           "type": {
@@ -7440,10 +7431,7 @@
             "type": "array",
             "description": "FormKit schema nodes for section settings.",
             "items": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "object"
-              }
+              "type": "object"
             }
           },
           "label": {
@@ -7491,9 +7479,6 @@
           },
           "settings": {
             "type": "object",
-            "additionalProperties": {
-              "type": "object"
-            },
             "description": "Section setting values."
           },
           "type": {

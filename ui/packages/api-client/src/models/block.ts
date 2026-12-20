@@ -21,11 +21,11 @@ export interface Block {
     /**
      * Default settings maps used when adding a block instance.
      */
-    'defaultItems'?: Array<{ [key: string]: object; }>;
+    'defaultItems'?: Array<object>;
     /**
      * FormKit schema nodes for block settings.
      */
-    'fields'?: Array<{ [key: string]: object; }>;
+    'fields'?: Array<object>;
     /**
      * Human-readable name shown in the editor.
      */

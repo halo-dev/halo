@@ -27,6 +27,15 @@ export default definePlugin({
           component: () => import("./ThemeDetail.vue"),
         },
         {
+          path: "visual",
+          name: "ThemeVisualEditor",
+          component: () => import("./visual/ThemeVisualEditor.vue"),
+          meta: {
+            title: /* @x18n-key */ "core.theme.visual.title",
+            permissions: ["system:themes:view"],
+          },
+        },
+        {
           path: "settings/:group",
           name: "ThemeSetting",
           component: () => import("./ThemeSetting.vue"),

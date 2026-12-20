@@ -21,7 +21,7 @@ export interface BlockInstance {
     /**
      * Block setting values.
      */
-    'settings'?: { [key: string]: object; };
+    'settings'?: object;
     /**
      * Block type from the owning section definition.
      */

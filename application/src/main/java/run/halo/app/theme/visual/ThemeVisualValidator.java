@@ -255,8 +255,7 @@ public class ThemeVisualValidator {
         }
     }
 
-    private static void validateDefaultItems(
-            @Nullable List<Map<String, Object>> defaultItems, @Nullable Integer limit, String path) {
+    private static void validateDefaultItems(@Nullable List<?> defaultItems, @Nullable Integer limit, String path) {
         var items = safeList(defaultItems);
         if (limit != null && items.size() > limit) {
             fail(path, "contains more items than the block limit " + limit);
@@ -266,14 +265,17 @@ public class ThemeVisualValidator {
             if (item == null) {
                 fail(path + "[" + i + "]", "must not be null");
             }
-            if (item.containsKey("id")) {
+            if (!(item instanceof Map<?, ?> itemMap)) {
+                fail(path + "[" + i + "]", "must be an object");
+                continue;
+            }
+            if (itemMap.containsKey("id")) {
                 fail(path + "[" + i + "].id", "must not be declared in defaultItems");
             }
         }
     }
 
-    private static void validateFields(
-            @Nullable List<Map<String, Object>> fields, String path, Set<String> sectionVariantValues) {
+    private static void validateFields(@Nullable List<?> fields, String path, Set<String> sectionVariantValues) {
         var fieldNames = new HashSet<String>();
         var list = safeList(fields);
         for (var i = 0; i < list.size(); i++) {
@@ -282,12 +284,16 @@ public class ThemeVisualValidator {
             if (field == null) {
                 fail(fieldPath, "must not be null");
             }
-            validateField(field, fieldPath, fieldNames, sectionVariantValues);
+            if (!(field instanceof Map<?, ?> fieldMap)) {
+                fail(fieldPath, "must be an object");
+                continue;
+            }
+            validateField(fieldMap, fieldPath, fieldNames, sectionVariantValues);
         }
     }
 
     private static void validateField(
-            Map<String, Object> field, String path, Set<String> fieldNames, Set<String> sectionVariantValues) {
+            Map<?, ?> field, String path, Set<String> fieldNames, Set<String> sectionVariantValues) {
         if (field.containsKey("$el")) {
             fail(path + ".$el", "is not supported");
         }
@@ -312,8 +318,7 @@ public class ThemeVisualValidator {
         validateFieldMetadata(field, path, sectionVariantValues);
     }
 
-    private static void validateFieldMetadata(
-            Map<String, Object> field, String path, Set<String> sectionVariantValues) {
+    private static void validateFieldMetadata(Map<?, ?> field, String path, Set<String> sectionVariantValues) {
         if (field.containsKey("group")) {
             requireText(field.get("group"), path + ".group", MUST_NOT_BE_BLANK);
         }

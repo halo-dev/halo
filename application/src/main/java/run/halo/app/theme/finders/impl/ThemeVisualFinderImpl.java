@@ -197,7 +197,7 @@ public class ThemeVisualFinderImpl implements ThemeVisualFinder {
         return List.copyOf(blocks);
     }
 
-    private static Map<String, Object> resolveSettings(List<Map<String, Object>> fields, JsonNode settingsNode) {
+    private static Map<String, Object> resolveSettings(List<?> fields, JsonNode settingsNode) {
         var effective = ThemeVisualDocumentValidator.resolveSettings(
                 fields, settingsNode != null && settingsNode.isObject() ? settingsNode : null);
         if (effective.isEmpty()) {
