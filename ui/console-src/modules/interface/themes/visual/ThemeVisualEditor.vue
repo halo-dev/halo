@@ -68,6 +68,8 @@ const {
   addBlock,
   deleteBlock,
   moveBlock,
+  reorderSections,
+  reorderBlocks,
   selectSection,
   selectBlock,
   setSectionVariant,
@@ -333,6 +335,31 @@ function handleMoveBlock(blockId: string, offset: number) {
     blockId,
     offset
   );
+}
+
+function handleReorderSection(sectionId: string, targetIndex: number) {
+  if (!activeTemplate.value) {
+    return;
+  }
+  if (reorderSections(activeTemplate.value.name, sectionId, targetIndex)) {
+    announce(t("core.theme.visual.announcements.section_reordered"));
+  }
+}
+
+function handleReorderBlock(blockId: string, targetIndex: number) {
+  if (!activeTemplate.value || !selectedSection.value) {
+    return;
+  }
+  if (
+    reorderBlocks(
+      activeTemplate.value.name,
+      selectedSection.value.id,
+      blockId,
+      targetIndex
+    )
+  ) {
+    announce(t("core.theme.visual.announcements.block_reordered"));
+  }
 }
 
 function handleUpdateBlockSettings(blockId: string, settings: VisualSettings) {
@@ -772,6 +799,7 @@ onBeforeUnmount(() => {
           @add="addSectionVisible = true"
           @move="handleMoveSection"
           @presets="presetVisible = true"
+          @reorder="handleReorderSection"
           @select="handleSelectSection"
         />
       </aside>
@@ -810,6 +838,7 @@ onBeforeUnmount(() => {
           @delete-block="handleDeleteBlock"
           @delete-section="handleDeleteSection"
           @move-block="handleMoveBlock"
+          @reorder-block="handleReorderBlock"
           @move-section="
             selectedSection && handleMoveSection(selectedSection.id, $event)
           "

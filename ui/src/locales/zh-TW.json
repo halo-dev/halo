@@ -656,6 +656,8 @@
   "core.theme.visual.announcements.section_shown": "已顯示{label}。",
   "core.theme.visual.announcements.block_added": "已新增{label}。",
   "core.theme.visual.announcements.block_deleted": "已刪除內容項目。",
+  "core.theme.visual.announcements.section_reordered": "已移動模組。",
+  "core.theme.visual.announcements.block_reordered": "已移動內容項目。",
   "core.theme.visual.announcements.preset_applied": "已套用預設{label}。",
   "core.theme.visual.announcements.saved": "變更已儲存。",
   "core.theme.visual.announcements.reloaded": "已重新載入已儲存版本。",
