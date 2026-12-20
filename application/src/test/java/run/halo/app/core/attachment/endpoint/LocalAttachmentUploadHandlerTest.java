@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.Mockito.*;
 
+import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -28,6 +30,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DefaultDataBufferFactory;
 import org.springframework.http.MediaType;
+import org.springframework.util.ResourceUtils;
 import org.springframework.web.server.ServerWebInputException;
 import reactor.core.publisher.Flux;
 import reactor.test.StepVerifier;
@@ -205,6 +208,31 @@ class LocalAttachmentUploadHandlerTest {
                     assertNotNull(attachment.getStatus().getThumbnails());
                 })
                 .verifyComplete();
+    }
+
+    @Test
+    void shouldWriteFullContentAfterFileTypeValidation() throws IOException {
+        attachmentProperties.getThumbnail().setDisabled(true);
+        var file = ResourceUtils.getFile("classpath:file-type-detect/test.png");
+        var bytes = Files.readAllBytes(file.toPath());
+        var dataBuffer = new DefaultDataBufferFactory().wrap(bytes);
+
+        var policy = createPolicy("local");
+        var configMap = new ConfigMap();
+        configMap.setData(Map.of("default", """
+            {
+              "allowedFileTypes": ["IMAGE"]
+            }
+            """));
+        var uploadOption = UploadOption.from("halo.png", Flux.just(dataBuffer), MediaType.IMAGE_PNG, policy, configMap);
+
+        when(attachmentRootGetter.get()).thenReturn(attachmentRoot);
+        var attachment = uploadHandler.upload(uploadOption).block();
+
+        assertNotNull(attachment);
+        assertEquals((long) bytes.length, attachment.getSpec().getSize());
+        var relativePath = attachment.getMetadata().getAnnotations().get(Constant.LOCAL_REL_PATH_ANNO_KEY);
+        assertArrayEquals(bytes, Files.readAllBytes(attachmentRoot.resolve(relativePath)));
     }
 
     @ParameterizedTest
