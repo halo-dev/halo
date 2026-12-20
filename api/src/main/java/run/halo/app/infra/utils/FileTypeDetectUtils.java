@@ -47,8 +47,13 @@ public class FileTypeDetectUtils {
     private static String doDetectMimeType(InputStream inputStream, Metadata metadata) throws IOException {
         Assert.notNull(inputStream, "The inputStream must not be null");
         try (var stream = (!inputStream.markSupported() ? new BufferedInputStream(inputStream) : inputStream)) {
-            return detector.detect(TikaInputStream.get(stream), metadata, new ParseContext())
-                    .toString();
+            stream.mark(MimeTypes.getDefaultMimeTypes().getMinLength());
+            try {
+                return detector.detect(TikaInputStream.get(stream), metadata, new ParseContext())
+                        .toString();
+            } finally {
+                stream.reset();
+            }
         }
     }
 

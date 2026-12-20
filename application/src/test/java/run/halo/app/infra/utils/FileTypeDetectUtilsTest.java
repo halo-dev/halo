@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import org.apache.tika.mime.MimeTypeException;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.buffer.DefaultDataBufferFactory;
 import org.springframework.util.ResourceUtils;
 
 /**
@@ -76,6 +77,18 @@ class FileTypeDetectUtilsTest {
         stream = getFileInputStream("classpath:file-type-detect/test.png");
         mimeType = FileTypeDetectUtils.detectMimeType(stream, "test.png");
         assertThat(mimeType).isEqualTo("image/png");
+    }
+
+    @Test
+    void shouldKeepDataBufferReadPositionWhenDetectMimeType() throws IOException {
+        var file = ResourceUtils.getFile("classpath:file-type-detect/test.png");
+        var dataBuffer = new DefaultDataBufferFactory().wrap(Files.readAllBytes(file.toPath()));
+
+        var mimeType = FileTypeDetectUtils.detectMimeType(dataBuffer.asInputStream(), "test.png");
+
+        assertThat(mimeType).isEqualTo("image/png");
+        assertThat(dataBuffer.readPosition()).isZero();
+        assertThat(dataBuffer.readableByteCount()).isEqualTo((int) file.length());
     }
 
     private static InputStream getFileInputStream(String location) throws IOException {
