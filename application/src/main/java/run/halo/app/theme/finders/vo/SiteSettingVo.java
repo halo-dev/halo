@@ -30,6 +30,8 @@ public record SiteSettingVo(
 
         String logo,
 
+        String darkLogo,
+
         String favicon,
 
         @With String language,
@@ -68,6 +70,7 @@ public record SiteSettingVo(
                 .title(basicSetting.getTitle())
                 .subtitle(basicSetting.getSubtitle())
                 .logo(basicSetting.getLogo())
+                .darkLogo(StringUtils.defaultIfBlank(basicSetting.getDarkLogo(), basicSetting.getLogo()))
                 .favicon(basicSetting.getFavicon())
                 .allowRegistration(userSetting.isAllowRegistration())
                 .language(basicSetting

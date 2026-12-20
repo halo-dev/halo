@@ -143,7 +143,8 @@ class DefaultSystemConfigFetcherTest {
                 {
                   "title": "My Blog",
                   "subtitle": "My Subtitle",
-                  "logo": "logo.png"
+                  "logo": "logo.png",
+                  "darkLogo": "dark-logo.png"
                 }"""));
         systemConfigFetcher.getConfigMapCache().set(configMap.getData());
 
@@ -158,6 +159,7 @@ class DefaultSystemConfigFetcherTest {
                     assertThat(basic.getTitle()).isEqualTo("My Blog");
                     assertThat(basic.getSubtitle()).isEqualTo("My Subtitle");
                     assertThat(basic.getLogo()).isEqualTo("logo.png");
+                    assertThat(basic.getDarkLogo()).isEqualTo("dark-logo.png");
                 })
                 .verifyComplete();
     }

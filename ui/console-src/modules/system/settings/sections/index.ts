@@ -68,7 +68,14 @@ export const settingSectionDefinitions: SettingSectionDefinition[] = [
     category: "site",
     priority: 10,
     summary: markRaw(BasicSummary),
-    summaryFields: ["title", "subtitle", "logo", "favicon", "language"],
+    summaryFields: [
+      "title",
+      "subtitle",
+      "logo",
+      "darkLogo",
+      "favicon",
+      "language",
+    ],
   },
   {
     id: "seo",

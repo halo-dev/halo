@@ -15,11 +15,18 @@ spec:
           label: "站点副标题"
           name: subtitle
         - $formkit: attachment
-          label: Logo
+          label: "浅色主题 Logo"
           name: logo
           width: "4rem"
           accepts:
             - "image/*"
+        - $formkit: attachment
+          label: "深色主题 Logo"
+          name: darkLogo
+          width: "4rem"
+          accepts:
+            - "image/*"
+          help: "留空时沿用浅色主题 Logo"
         - $formkit: attachment
           label: Favicon
           name: favicon

@@ -29,18 +29,32 @@ const language = computed(() => {
 <template>
   <dl class="divide-border divide-y">
     <div class="flex items-center gap-3 px-4 py-3.5">
-      <div
-        class="bg-surface-subtle ring-border rounded-base flex size-[42px] flex-none items-center justify-center overflow-hidden ring-1"
-      >
-        <img
-          v-if="text('logo')"
-          :src="text('logo')"
-          alt=""
-          class="size-full object-contain"
-        />
-        <span v-else class="text-foreground-muted text-lg font-semibold">
-          {{ text("title").slice(0, 1).toUpperCase() }}
-        </span>
+      <div class="flex flex-none items-center gap-1.5">
+        <div
+          data-theme="light"
+          class="bg-surface-subtle ring-border rounded-base flex size-[42px] items-center justify-center overflow-hidden ring-1"
+        >
+          <img
+            v-if="text('logo')"
+            :src="text('logo')"
+            alt=""
+            class="size-full object-contain"
+          />
+          <span v-else class="text-foreground-muted text-lg font-semibold">
+            {{ text("title").slice(0, 1).toUpperCase() }}
+          </span>
+        </div>
+        <div
+          v-if="text('darkLogo')"
+          data-theme="dark"
+          class="bg-surface ring-border rounded-base flex size-[42px] items-center justify-center overflow-hidden ring-1"
+        >
+          <img
+            :src="text('darkLogo')"
+            alt=""
+            class="size-full object-contain"
+          />
+        </div>
       </div>
       <div class="min-w-0">
         <div class="text-foreground truncate text-[15px] font-semibold">
