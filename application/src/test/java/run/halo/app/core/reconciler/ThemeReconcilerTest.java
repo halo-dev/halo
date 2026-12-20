@@ -5,6 +5,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -44,6 +45,7 @@ import run.halo.app.core.extension.AnnotationSetting;
 import run.halo.app.core.extension.Setting;
 import run.halo.app.core.extension.Theme;
 import run.halo.app.core.extension.ThemeVisual;
+import run.halo.app.core.extension.content.Snapshot;
 import run.halo.app.extension.ConfigMap;
 import run.halo.app.extension.Extension;
 import run.halo.app.extension.ExtensionClient;
@@ -150,6 +152,8 @@ class ThemeReconcilerTest {
 
         verify(extensionClient, times(2)).listAll(eq(AnnotationSetting.class), any(), any());
         verify(extensionClient).delete(visual);
+        verify(extensionClient, never()).delete(any(ConfigMap.class));
+        verify(extensionClient, never()).delete(any(Snapshot.class));
 
         assertThat(Files.exists(testWorkDir)).isTrue();
         assertThat(Files.exists(defaultThemePath)).isFalse();
