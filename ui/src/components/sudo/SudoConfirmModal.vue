@@ -229,7 +229,8 @@ function onSendCode() {
                 v-show="currentMethod?.canSendCode"
                 :loading="isSending"
                 :disabled="isActive"
-                class="rounded-none border-y-0 border-r-0 border-l tabular-nums"
+                class="mr-[3px] tabular-nums"
+                size="xs"
                 @click="onSendCode"
               >
                 {{ sendButtonText }}
