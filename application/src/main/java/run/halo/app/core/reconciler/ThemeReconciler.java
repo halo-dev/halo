@@ -30,6 +30,7 @@ import reactor.core.Exceptions;
 import run.halo.app.core.extension.AnnotationSetting;
 import run.halo.app.core.extension.Setting;
 import run.halo.app.core.extension.Theme;
+import run.halo.app.core.extension.ThemeVisual;
 import run.halo.app.core.extension.notification.NotificationTemplate;
 import run.halo.app.extension.ConfigMap;
 import run.halo.app.extension.Extension;
@@ -54,6 +55,7 @@ import run.halo.app.theme.ThemeLayoutCompatibilityChecker;
 import run.halo.app.theme.ThemeScreenshots;
 import run.halo.app.theme.ThemeUiResources;
 import run.halo.app.theme.service.ThemeUtils;
+import run.halo.app.theme.visual.ThemeVisualLoader;
 
 /**
  * Reconciler for theme.
@@ -121,6 +123,8 @@ class ThemeReconciler implements Reconciler<Request> {
         var themeName = theme.getMetadata().getName();
         var currentThemeRoot = this.themeRoot.get().resolve(themeName);
         var extensions = ThemeUtils.loadThemeResources(currentThemeRoot);
+        ThemeVisualLoader.validateAll(extensions, themeName);
+        deleteStaleThemeVisuals(themeName, extensions);
         extensions.stream()
                 .filter(e -> ExtensionWhitelist.of(theme).isAllowed(e))
                 .forEach(e -> {
@@ -231,6 +235,7 @@ class ThemeReconciler implements Reconciler<Request> {
 
     private void reconcileThemeDeletion(Theme theme) {
         templateEngineManager.clearCache(theme.getMetadata().getName()).block(BLOCKING_TIMEOUT);
+        deleteThemeVisuals(theme.getMetadata().getName());
         // delete theme setting form
         var settingName = theme.getSpec().getSettingName();
         if (StringUtils.isNotBlank(settingName)) {
@@ -249,6 +254,30 @@ class ThemeReconciler implements Reconciler<Request> {
         // delete annotation setting
         deleteAnnotationSettings(theme.getMetadata().getName());
         deleteThemeFiles(theme);
+    }
+
+    private void deleteThemeVisuals(String themeName) {
+        listThemeVisuals(themeName).forEach(client::delete);
+    }
+
+    private void deleteStaleThemeVisuals(String themeName, List<Unstructured> extensions) {
+        var currentVisualNames = extensions.stream()
+                .filter(extension -> ThemeVisual.KIND.equals(extension.getKind()))
+                .map(extension -> extension.getMetadata().getName())
+                .toList();
+        listThemeVisuals(themeName).stream()
+                .filter(visual ->
+                        !currentVisualNames.contains(visual.getMetadata().getName()))
+                .forEach(client::delete);
+    }
+
+    private List<ThemeVisual> listThemeVisuals(String themeName) {
+        var listOptions = ListOptions.builder()
+                .labelSelector()
+                .eq(Theme.THEME_NAME_LABEL, themeName)
+                .end()
+                .build();
+        return client.listAll(ThemeVisual.class, listOptions, Sort.unsorted());
     }
 
     private void deleteAnnotationSettings(String themeName) {
@@ -309,6 +338,7 @@ class ThemeReconciler implements Reconciler<Request> {
             var rules = new HashSet<AllowedExtension>();
             rules.add(AllowedExtension.of(AnnotationSetting.class));
             rules.add(AllowedExtension.of(NotificationTemplate.class));
+            rules.add(AllowedExtension.of(ThemeVisual.class));
 
             var configMapName = theme.getSpec().getConfigMapName();
             if (StringUtils.isNotBlank(configMapName)) {

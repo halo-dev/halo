@@ -43,9 +43,12 @@ import reactor.core.publisher.Mono;
 import run.halo.app.core.extension.AnnotationSetting;
 import run.halo.app.core.extension.Setting;
 import run.halo.app.core.extension.Theme;
+import run.halo.app.core.extension.ThemeVisual;
 import run.halo.app.extension.ConfigMap;
 import run.halo.app.extension.ExtensionClient;
+import run.halo.app.extension.GroupVersionKind;
 import run.halo.app.extension.Metadata;
+import run.halo.app.extension.Unstructured;
 import run.halo.app.extension.controller.Reconciler;
 import run.halo.app.extension.controller.RequeueException;
 import run.halo.app.infra.SystemVersionSupplier;
@@ -100,6 +103,9 @@ class ThemeReconcilerTest {
         defaultTheme = ResourceUtils.getFile("classpath:themes/default");
         lenient().when(systemVersionSupplier.get()).thenReturn(Version.parse("0.0.0"));
         lenient().when(templateEngineManager.clearCache(any())).thenReturn(Mono.empty());
+        lenient()
+                .when(extensionClient.listAll(eq(ThemeVisual.class), any(), any()))
+                .thenReturn(List.of());
     }
 
     @Test
@@ -131,6 +137,10 @@ class ThemeReconcilerTest {
 
         when(extensionClient.fetch(eq(Theme.class), eq(metadata.getName()))).thenReturn(Optional.of(theme));
         when(extensionClient.fetch(Setting.class, themeSpec.getSettingName())).thenReturn(Optional.empty());
+        var visual = new ThemeVisual();
+        visual.setMetadata(new Metadata());
+        visual.getMetadata().setName("theme-test");
+        when(extensionClient.listAll(eq(ThemeVisual.class), any(), any())).thenReturn(List.of(visual));
 
         themeReconciler.reconcile(new Reconciler.Request(metadata.getName()));
 
@@ -138,6 +148,7 @@ class ThemeReconcilerTest {
         verify(extensionClient, times(2)).fetch(eq(Setting.class), eq(themeSpec.getSettingName()));
 
         verify(extensionClient, times(2)).listAll(eq(AnnotationSetting.class), any(), any());
+        verify(extensionClient).delete(visual);
 
         assertThat(Files.exists(testWorkDir)).isTrue();
         assertThat(Files.exists(defaultThemePath)).isFalse();
@@ -413,6 +424,65 @@ class ThemeReconcilerTest {
         verify(extensionClient).update(themeUpdateCaptor.capture());
         assertThat(themeUpdateCaptor.getValue().getStatus().getEntry()).isNull();
         assertThat(themeUpdateCaptor.getValue().getStatus().getStylesheet()).isNull();
+    }
+
+    @Test
+    void shouldCreateThemeVisualWithThemeLabel() throws IOException {
+        when(systemVersionSupplier.get()).thenReturn(Version.parse("2.3.0"));
+        var testWorkDir = tempDirectory.resolve("reconcile-theme-visual");
+        var themePath = testWorkDir.resolve("theme-test");
+        Files.createDirectories(themePath);
+        Files.writeString(themePath.resolve("visual.yaml"), """
+                apiVersion: theme.halo.run/v1alpha1
+                kind: ThemeVisual
+                metadata:
+                  name: theme-test
+                spec:
+                  schemaVersion: 1
+                  templates:
+                    - name: index
+                      label: Home
+                      storage:
+                        type: theme-visual
+                        key: index
+                """);
+        when(themeRoot.get()).thenReturn(testWorkDir);
+        var theme = fakeTheme();
+        theme.setStatus(null);
+        theme.getSpec().setSettingName(null);
+        theme.getSpec().setRequires(">=2.3.0");
+        when(extensionClient.fetch(Theme.class, "theme-test")).thenReturn(Optional.of(theme));
+        when(extensionClient.fetch(any(GroupVersionKind.class), eq("theme-test")))
+                .thenReturn(Optional.empty());
+
+        themeReconciler.reconcile(new Reconciler.Request(theme.getMetadata().getName()));
+
+        var visualCaptor = ArgumentCaptor.forClass(Unstructured.class);
+        verify(extensionClient).create(visualCaptor.capture());
+        var createdVisual = visualCaptor.getValue();
+        assertThat(createdVisual.getKind()).isEqualTo(ThemeVisual.KIND);
+        assertThat(createdVisual.getMetadata().getLabels()).containsEntry(Theme.THEME_NAME_LABEL, "theme-test");
+    }
+
+    @Test
+    void shouldDeleteStaleThemeVisualWhenManifestIsRemoved() throws IOException {
+        when(systemVersionSupplier.get()).thenReturn(Version.parse("2.3.0"));
+        var testWorkDir = tempDirectory.resolve("reconcile-stale-theme-visual");
+        Files.createDirectories(testWorkDir.resolve("theme-test"));
+        when(themeRoot.get()).thenReturn(testWorkDir);
+        var theme = fakeTheme();
+        theme.setStatus(null);
+        theme.getSpec().setSettingName(null);
+        theme.getSpec().setRequires(">=2.3.0");
+        when(extensionClient.fetch(Theme.class, "theme-test")).thenReturn(Optional.of(theme));
+        var visual = new ThemeVisual();
+        visual.setMetadata(new Metadata());
+        visual.getMetadata().setName("theme-test");
+        when(extensionClient.listAll(eq(ThemeVisual.class), any(), any())).thenReturn(List.of(visual));
+
+        themeReconciler.reconcile(new Reconciler.Request(theme.getMetadata().getName()));
+
+        verify(extensionClient).delete(visual);
     }
 
     @Test
