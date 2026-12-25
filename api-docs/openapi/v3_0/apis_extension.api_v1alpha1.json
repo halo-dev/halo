@@ -9022,6 +9022,243 @@
           "ThemeV1alpha1"
         ]
       }
+    },
+    "/apis/theme.halo.run/v1alpha1/themevisuals": {
+      "get": {
+        "description": "List ThemeVisual",
+        "operationId": "listThemeVisual",
+        "parameters": [
+          {
+            "description": "Page number. Default is 0.",
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Size number. Default is 0.",
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "Label selector. e.g.: hidden!\u003dtrue",
+            "in": "query",
+            "name": "labelSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Field selector. e.g.: metadata.name\u003d\u003dhalo",
+            "in": "query",
+            "name": "fieldSelector",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeVisualList"
+                }
+              }
+            },
+            "description": "Response themevisuals"
+          }
+        },
+        "tags": [
+          "ThemeVisualV1alpha1"
+        ]
+      },
+      "post": {
+        "description": "Create ThemeVisual",
+        "operationId": "createThemeVisual",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/ThemeVisual"
+              }
+            }
+          },
+          "description": "Fresh themevisual"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeVisual"
+                }
+              }
+            },
+            "description": "Response themevisuals created just now"
+          }
+        },
+        "tags": [
+          "ThemeVisualV1alpha1"
+        ]
+      }
+    },
+    "/apis/theme.halo.run/v1alpha1/themevisuals/{name}": {
+      "delete": {
+        "description": "Delete ThemeVisual",
+        "operationId": "deleteThemeVisual",
+        "parameters": [
+          {
+            "description": "Name of themevisual",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response themevisual deleted just now"
+          }
+        },
+        "tags": [
+          "ThemeVisualV1alpha1"
+        ]
+      },
+      "get": {
+        "description": "Get ThemeVisual",
+        "operationId": "getThemeVisual",
+        "parameters": [
+          {
+            "description": "Name of themevisual",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeVisual"
+                }
+              }
+            },
+            "description": "Response single themevisual"
+          }
+        },
+        "tags": [
+          "ThemeVisualV1alpha1"
+        ]
+      },
+      "patch": {
+        "description": "Patch ThemeVisual",
+        "operationId": "patchThemeVisual",
+        "parameters": [
+          {
+            "description": "Name of themevisual",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeVisual"
+                }
+              }
+            },
+            "description": "Response themevisual patched just now"
+          }
+        },
+        "tags": [
+          "ThemeVisualV1alpha1"
+        ]
+      },
+      "put": {
+        "description": "Update ThemeVisual",
+        "operationId": "updateThemeVisual",
+        "parameters": [
+          {
+            "description": "Name of themevisual",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/ThemeVisual"
+              }
+            }
+          },
+          "description": "Updated themevisual"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeVisual"
+                }
+              }
+            },
+            "description": "Response themevisuals updated just now"
+          }
+        },
+        "tags": [
+          "ThemeVisualV1alpha1"
+        ]
+      }
     }
   },
   "components": {
@@ -9607,6 +9844,72 @@
             "description": "Time when backup execution started."
           }
         }
+      },
+      "Block": {
+        "type": "object",
+        "description": "Repeatable block definition nested inside a section.",
+        "properties": {
+          "defaultItems": {
+            "type": "array",
+            "description": "Default settings maps used when adding a block instance.",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
+            }
+          },
+          "fields": {
+            "type": "array",
+            "description": "FormKit schema nodes for block settings.",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable name shown in the editor.",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Maximum number of block instances allowed on one section."
+          },
+          "type": {
+            "type": "string",
+            "description": "Stable block type referenced by documents.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "label",
+          "type"
+        ]
+      },
+      "BlockInstance": {
+        "type": "object",
+        "description": "Block instance template used by defaults and presets.",
+        "properties": {
+          "settings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            },
+            "description": "Block setting values."
+          },
+          "type": {
+            "type": "string",
+            "description": "Block type from the owning section definition.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type"
+        ]
       },
       "Category": {
         "type": "object",
@@ -12570,6 +12873,37 @@
           }
         }
       },
+      "Preset": {
+        "type": "object",
+        "description": "Page-level section preset.",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Optional preset description."
+          },
+          "id": {
+            "type": "string",
+            "description": "Stable preset identifier, unique within the template.",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable preset label.",
+            "minLength": 1
+          },
+          "sections": {
+            "type": "array",
+            "description": "Sections that replace the current page sections.",
+            "items": {
+              "$ref": "#/components/schemas/SectionInstance"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ]
+      },
       "Reason": {
         "type": "object",
         "description": "Reason extension that represents one notification event instance of a {@link ReasonType ReasonType}.\n\n \u003cp\u003eIt can be understood as an event that triggers a notification.",
@@ -13639,6 +13973,99 @@
           "totalPages"
         ]
       },
+      "Section": {
+        "type": "object",
+        "description": "Reusable section definition.",
+        "properties": {
+          "blocks": {
+            "type": "array",
+            "description": "Repeatable child item definitions.",
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            }
+          },
+          "defaultVariant": {
+            "type": "string",
+            "description": "Variant selected for new section instances."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional description shown in the section picker."
+          },
+          "fields": {
+            "type": "array",
+            "description": "FormKit schema nodes for section settings.",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable name shown in the editor.",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Maximum number of section instances allowed on one page."
+          },
+          "template": {
+            "type": "string",
+            "description": "Theme-relative section template path."
+          },
+          "type": {
+            "type": "string",
+            "description": "Stable section type referenced by documents and templates.",
+            "minLength": 1
+          },
+          "variants": {
+            "type": "array",
+            "description": "Variants supported by this section.",
+            "items": {
+              "$ref": "#/components/schemas/Variant"
+            }
+          }
+        },
+        "required": [
+          "label",
+          "type"
+        ]
+      },
+      "SectionInstance": {
+        "type": "object",
+        "description": "Section instance template used by defaults and presets.",
+        "properties": {
+          "blocks": {
+            "type": "array",
+            "description": "Nested block instances.",
+            "items": {
+              "$ref": "#/components/schemas/BlockInstance"
+            }
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            },
+            "description": "Section setting values."
+          },
+          "type": {
+            "type": "string",
+            "description": "Section type from the manifest.",
+            "minLength": 1
+          },
+          "variant": {
+            "type": "string",
+            "description": "Optional section variant."
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
       "Setting": {
         "type": "object",
         "description": "Setting extension that describes one or more configuration forms and their schema.",
@@ -14168,6 +14595,24 @@
           "totalPages"
         ]
       },
+      "Storage": {
+        "type": "object",
+        "description": "Visual document storage declaration.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "ConfigMap key for \u003ccode\u003etheme-visual\u003c/code\u003e storage."
+          },
+          "type": {
+            "type": "string",
+            "description": "Storage type: \u003ccode\u003etheme-visual\u003c/code\u003e or \u003ccode\u003esingle-page\u003c/code\u003e.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
       "Subject": {
         "type": "object",
         "description": "Subject that receives permissions from a RoleBinding.",
@@ -14451,6 +14896,59 @@
           }
         }
       },
+      "Template": {
+        "type": "object",
+        "description": "Page template exposed by the visual editor.",
+        "properties": {
+          "allowSectionVisibility": {
+            "type": "boolean",
+            "description": "Whether the editor allows hiding sections."
+          },
+          "defaultSections": {
+            "type": "array",
+            "description": "Sections used when creating a new document.",
+            "items": {
+              "$ref": "#/components/schemas/SectionInstance"
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable page name.",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Halo template name, such as \u003ccode\u003eindex\u003c/code\u003e.",
+            "minLength": 1
+          },
+          "presets": {
+            "type": "array",
+            "description": "Page-level presets.",
+            "items": {
+              "$ref": "#/components/schemas/Preset"
+            }
+          },
+          "route": {
+            "type": "string",
+            "description": "Optional public route for singleton pages, such as \u003ccode\u003e/\u003c/code\u003e."
+          },
+          "sections": {
+            "type": "array",
+            "description": "Section types allowed on this page; null means all declared sections.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "storage": {
+            "$ref": "#/components/schemas/Storage"
+          }
+        },
+        "required": [
+          "label",
+          "name",
+          "storage"
+        ]
+      },
       "TemplateContent": {
         "type": "object",
         "description": "Notification template content.",
@@ -14726,6 +15224,118 @@
           }
         }
       },
+      "ThemeVisual": {
+        "type": "object",
+        "description": "Theme visual configuration manifest.\n\n \u003cp\u003eA theme may ship one \u003ccode\u003evisual.yaml\u003c/code\u003e file. The manifest declares the pages, sections, blocks, FormKit fields,\n variants, and presets that the Console visual editor can use. It does not contain user document data.",
+        "properties": {
+          "apiVersion": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/ThemeVisualSpec"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata",
+          "spec"
+        ]
+      },
+      "ThemeVisualList": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the first page."
+          },
+          "hasNext": {
+            "type": "boolean",
+            "description": "Indicates whether current page has next page."
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "description": "Indicates whether current page has previous page."
+          },
+          "items": {
+            "type": "array",
+            "description": "A chunk of items.",
+            "items": {
+              "$ref": "#/components/schemas/ThemeVisual"
+            }
+          },
+          "last": {
+            "type": "boolean",
+            "description": "Indicates whether current page is the last page."
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page number, starts from 1. If not set or equal to 0, it means no pagination."
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Size of each page. If not set or equal to 0, it means no pagination."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total elements."
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Indicates total pages."
+          }
+        },
+        "required": [
+          "first",
+          "hasNext",
+          "hasPrevious",
+          "items",
+          "last",
+          "page",
+          "size",
+          "total",
+          "totalPages"
+        ]
+      },
+      "ThemeVisualSpec": {
+        "type": "object",
+        "description": "Declared visual pages, reusable sections, blocks, fields, variants, and presets.",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "format": "int32",
+            "default": 1,
+            "description": "Manifest schema version understood by the running Core."
+          },
+          "sections": {
+            "type": "array",
+            "description": "Reusable section definitions keyed by their stable type.",
+            "items": {
+              "$ref": "#/components/schemas/Section"
+            }
+          },
+          "templates": {
+            "type": "array",
+            "description": "Page templates exposed by the visual editor.",
+            "items": {
+              "$ref": "#/components/schemas/Template"
+            }
+          }
+        },
+        "required": [
+          "schemaVersion"
+        ]
+      },
       "User": {
         "type": "object",
         "description": "User extension that stores profile, authentication, and account state for a Halo user.",
@@ -14991,6 +15601,26 @@
             "description": "Public permalink of the user\u0027s profile or author page."
           }
         }
+      },
+      "Variant": {
+        "type": "object",
+        "description": "Section variant declaration.",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Human-readable variant label.",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "description": "Stable variant value stored in documents.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ]
       }
     },
     "securitySchemes": {
