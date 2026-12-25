@@ -5,7 +5,10 @@ import static org.springframework.security.web.server.util.matcher.ServerWebExch
 import java.net.URI;
 import java.util.Collections;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.server.RequestPath;
@@ -34,6 +37,10 @@ public class HaloServerRequestCache extends WebSessionServerRequestCache {
 
     private static final String REDIRECT_URI_QUERY = "redirect_uri";
 
+    private static final int MAX_DECODE_ROUNDS = 8;
+
+    private static final Pattern SCHEME_PREFIX = Pattern.compile("^[A-Za-z][A-Za-z0-9+.\\-]*:");
+
     private final String sessionAttrName = DEFAULT_SAVED_REQUEST_ATTR;
 
     public HaloServerRequestCache() {
@@ -45,16 +52,18 @@ public class HaloServerRequestCache extends WebSessionServerRequestCache {
     public Mono<Void> saveRequest(ServerWebExchange exchange) {
         var redirectUriQuery = exchange.getRequest().getQueryParams().getFirst(REDIRECT_URI_QUERY);
         if (StringUtils.isNotBlank(redirectUriQuery)) {
-            // the query value is decoded, so we don't need to decode it again
-            var redirectUri = URI.create(redirectUriQuery);
-            return saveRedirectUri(exchange, redirectUri);
+            var redirectUri = resolveRedirectUri(exchange.getRequest(), redirectUriQuery);
+            if (redirectUri.isPresent()) {
+                return saveRedirectUri(exchange, redirectUri.get());
+            }
         }
         return super.saveRequest(exchange);
     }
 
     @Override
     public Mono<URI> getRedirectUri(ServerWebExchange exchange) {
-        return super.getRedirectUri(exchange);
+        return super.getRedirectUri(exchange)
+                .flatMap(uri -> Mono.justOrEmpty(resolveRedirectUri(exchange.getRequest(), uri.toString())));
     }
 
     @Override
@@ -79,24 +88,177 @@ public class HaloServerRequestCache extends WebSessionServerRequestCache {
     }
 
     private Mono<Void> saveRedirectUri(ServerWebExchange exchange, URI redirectUri) {
-        var redirectUriInApplication = uriInApplication(exchange.getRequest(), redirectUri);
         return exchange.getSession()
                 .map(WebSession::getAttributes)
-                .doOnNext(attributes -> attributes.put(this.sessionAttrName, redirectUriInApplication))
+                .doOnNext(attributes -> attributes.put(this.sessionAttrName, redirectUri.toString()))
                 .then();
     }
 
+    static Optional<URI> resolveRedirectUri(ServerHttpRequest request, @Nullable String redirectUri) {
+        if (StringUtils.isBlank(redirectUri)) {
+            return Optional.empty();
+        }
+        try {
+            var normalized = uriInApplication(request, URI.create(redirectUri));
+            return normalized == null ? Optional.empty() : Optional.of(URI.create(normalized));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+
+    @Nullable
     public static String uriInApplication(ServerHttpRequest request, URI uri) {
         return uriInApplication(request, uri, true);
     }
 
+    @Nullable
     public static String uriInApplication(ServerHttpRequest request, URI uri, boolean appendFragment) {
-        var path = RequestPath.parse(uri, request.getPath().contextPath().value());
+        if (!isSafeInputUri(request, uri)) {
+            return null;
+        }
+        var rawPath = rawPath(uri);
+        if (!isSafePath(rawPath)) {
+            return null;
+        }
+        String pathWithinApplication;
+        try {
+            var contextPath = effectiveContextPath(request, rawPath);
+            pathWithinApplication =
+                    RequestPath.parse(uri, contextPath).pathWithinApplication().value();
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+        if (!isSafePath(pathWithinApplication)) {
+            return null;
+        }
         var query = uri.getRawQuery();
-        var fragment = uri.getRawFragment();
-        return path.pathWithinApplication().value()
-                + (query == null ? "" : "?" + query)
-                + (fragment == null || !appendFragment ? "" : "#" + fragment);
+        var fragment = appendFragment ? uri.getRawFragment() : null;
+        var target =
+                pathWithinApplication + (query == null ? "" : "?" + query) + (fragment == null ? "" : "#" + fragment);
+        if (target.isEmpty() || !isSafeRelativeTarget(target)) {
+            return null;
+        }
+        return target;
+    }
+
+    private static boolean isSafeInputUri(ServerHttpRequest request, URI uri) {
+        if (uri.getRawUserInfo() != null) {
+            return false;
+        }
+        var scheme = uri.getScheme();
+        if (scheme == null) {
+            return uri.getRawAuthority() == null;
+        }
+        if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
+            return false;
+        }
+        if (uri.isOpaque() || StringUtils.isBlank(uri.getRawAuthority()) || uri.getHost() == null) {
+            return false;
+        }
+        var requestUri = request.getURI();
+        var requestHost = requestUri.getHost();
+        if (requestHost == null || !requestHost.equalsIgnoreCase(uri.getHost())) {
+            return false;
+        }
+        return isCompatiblePort(requestUri.getScheme(), requestUri.getPort(), scheme, uri.getPort());
+    }
+
+    private static boolean isCompatiblePort(
+            @Nullable String requestScheme, int requestPort, String uriScheme, int uriPort) {
+        if (requestPort >= 0 && uriPort >= 0) {
+            return requestPort == uriPort;
+        }
+        if (requestPort < 0 && uriPort < 0) {
+            return true;
+        }
+        var explicitPort = requestPort >= 0 ? requestPort : uriPort;
+        var scheme = requestPort >= 0 ? requestScheme : uriScheme;
+        var defaultPort = "https".equalsIgnoreCase(scheme) ? 443 : 80;
+        return explicitPort == defaultPort;
+    }
+
+    private static String effectiveContextPath(ServerHttpRequest request, String rawPath) {
+        var contextPath = request.getPath().contextPath().value();
+        if (StringUtils.isBlank(contextPath)) {
+            return "";
+        }
+        if (rawPath.equals(contextPath)
+                || (rawPath.startsWith(contextPath) && rawPath.charAt(contextPath.length()) == '/')) {
+            return contextPath;
+        }
+        return "";
+    }
+
+    private static String rawPath(URI uri) {
+        if (uri.getScheme() != null) {
+            var path = uri.getRawPath();
+            return path == null ? "" : path;
+        }
+        var schemeSpecificPart = uri.getRawSchemeSpecificPart();
+        var queryIndex = schemeSpecificPart.indexOf('?');
+        return queryIndex < 0 ? schemeSpecificPart : schemeSpecificPart.substring(0, queryIndex);
+    }
+
+    private static boolean isSafeRelativeTarget(String target) {
+        try {
+            var targetUri = URI.create(target);
+            return !targetUri.isAbsolute()
+                    && targetUri.getRawAuthority() == null
+                    && targetUri.getRawUserInfo() == null
+                    && targetUri.getRawPath() != null
+                    && isSafePath(targetUri.getRawPath());
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private static boolean isSafePath(String path) {
+        var value = path;
+        for (var i = 0; i < MAX_DECODE_ROUNDS; i++) {
+            if (!isSafePathPrefix(value)) {
+                return false;
+            }
+            var decoded = decodePercentEscapes(value);
+            if (decoded.equals(value)) {
+                return true;
+            }
+            value = decoded;
+        }
+        return isSafePathPrefix(value);
+    }
+
+    private static boolean isSafePathPrefix(String value) {
+        var candidate = value.replace("\t", "").replace("\n", "").replace("\r", "");
+        var start = 0;
+        while (start < candidate.length() && candidate.charAt(start) <= 0x20) {
+            start++;
+        }
+        candidate = candidate.substring(start);
+        return !candidate.startsWith("//")
+                && candidate.indexOf('\\') < 0
+                && !SCHEME_PREFIX.matcher(candidate).find();
+    }
+
+    private static String decodePercentEscapes(String value) {
+        var decoded = new StringBuilder(value.length());
+        for (var i = 0; i < value.length(); i++) {
+            var current = value.charAt(i);
+            if (current == '%'
+                    && i + 2 < value.length()
+                    && isAsciiHexDigit(value.charAt(i + 1))
+                    && isAsciiHexDigit(value.charAt(i + 2))) {
+                decoded.append((char)
+                        (Character.digit(value.charAt(i + 1), 16) * 16 + Character.digit(value.charAt(i + 2), 16)));
+                i += 2;
+            } else {
+                decoded.append(current);
+            }
+        }
+        return decoded.toString();
+    }
+
+    private static boolean isAsciiHexDigit(char c) {
+        return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
     }
 
     private static ServerWebExchangeMatcher createDefaultRequestMatcher() {
