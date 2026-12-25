@@ -2,6 +2,7 @@ package run.halo.app.theme.router;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -26,6 +27,7 @@ import reactor.core.publisher.Mono;
 import run.halo.app.content.PostService;
 import run.halo.app.core.extension.content.Post;
 import run.halo.app.core.extension.content.SinglePage;
+import run.halo.app.core.extension.content.Snapshot;
 import run.halo.app.core.user.service.RoleService;
 import run.halo.app.extension.Metadata;
 import run.halo.app.extension.ReactiveExtensionClient;
@@ -100,6 +102,7 @@ class PreviewRouterFunctionTest {
         post.getSpec().setHeadSnapshot("snapshot1");
         post.getSpec().setBaseSnapshot("snapshot2");
         post.getSpec().setTemplate("postTemplate");
+        post.getStatusOrDefault().setContributors(List.of("testuser", "fake-user"));
         when(client.fetch(eq(Post.class), eq("post1"))).thenReturn(Mono.just(post));
 
         PostVo postVo = PostVo.from(post);
@@ -163,6 +166,30 @@ class PreviewRouterFunctionTest {
     }
 
     @Test
+    @WithMockUser(username = "other-user")
+    void previewPostShouldNotReadContentWhenUserCannotPreview() {
+        Post post = new Post();
+        post.setMetadata(new Metadata());
+        post.getMetadata().setName("post1");
+        post.setSpec(new Post.PostSpec());
+        post.getSpec().setHeadSnapshot("snapshot1");
+        post.getSpec().setBaseSnapshot("snapshot2");
+        post.getStatusOrDefault().setContributors(List.of("testuser"));
+        when(client.fetch(Post.class, "post1")).thenReturn(Mono.just(post));
+        when(roleService.contains(any(), any())).thenReturn(Mono.just(false));
+
+        webTestClient
+                .get()
+                .uri("/preview/posts/post1?snapshotName=snapshot1")
+                .exchange()
+                .expectStatus()
+                .isNotFound();
+
+        verify(postPublicQueryService, never()).convertToVo(any(), any());
+        verify(client, never()).fetch(eq(Snapshot.class), any());
+    }
+
+    @Test
     @WithMockUser(username = "testuser")
     public void previewSinglePage() {
         when(viewResolver.resolveViewName(any(), any())).thenReturn(Mono.just(new EmptyView() {
@@ -179,6 +206,7 @@ class PreviewRouterFunctionTest {
         singlePage.getSpec().setOwner("testuser");
         singlePage.getSpec().setHeadSnapshot("snapshot1");
         singlePage.getSpec().setTemplate("pageTemplate");
+        singlePage.getStatusOrDefault().setContributors(List.of("testuser", "fake-user"));
         when(client.fetch(SinglePage.class, "page1")).thenReturn(Mono.just(singlePage));
 
         SinglePageVo singlePageVo = SinglePageVo.from(singlePage);
@@ -247,6 +275,30 @@ class PreviewRouterFunctionTest {
                 .exchange()
                 .expectStatus()
                 .isEqualTo(404);
+    }
+
+    @Test
+    @WithMockUser(username = "other-user")
+    void previewSinglePageShouldNotReadContentWhenUserCannotPreview() {
+        SinglePage singlePage = new SinglePage();
+        singlePage.setMetadata(new Metadata());
+        singlePage.getMetadata().setName("page1");
+        singlePage.setSpec(new SinglePage.SinglePageSpec());
+        singlePage.getSpec().setHeadSnapshot("snapshot1");
+        singlePage.getSpec().setBaseSnapshot("snapshot2");
+        singlePage.getStatusOrDefault().setContributors(List.of("testuser"));
+        when(client.fetch(SinglePage.class, "page1")).thenReturn(Mono.just(singlePage));
+        when(roleService.contains(any(), any())).thenReturn(Mono.just(false));
+
+        webTestClient
+                .get()
+                .uri("/preview/singlepages/page1?snapshotName=snapshot1")
+                .exchange()
+                .expectStatus()
+                .isNotFound();
+
+        verify(singlePageConversionService, never()).convertToVo(any(), any());
+        verify(client, never()).fetch(eq(Snapshot.class), any());
     }
 
     List<ContributorVo> contributorVos() {

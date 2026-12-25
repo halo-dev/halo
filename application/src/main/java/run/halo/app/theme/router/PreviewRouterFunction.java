@@ -4,6 +4,7 @@ import java.security.Principal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -11,7 +12,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.stereotype.Component;
-import org.springframework.util.Assert;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerRequest;
@@ -30,7 +30,6 @@ import run.halo.app.theme.ViewNameResolver;
 import run.halo.app.theme.dialect.HaloTrackerProcessor;
 import run.halo.app.theme.finders.PostPublicQueryService;
 import run.halo.app.theme.finders.SinglePageConversionService;
-import run.halo.app.theme.finders.vo.ContributorVo;
 import run.halo.app.theme.finders.vo.PostVo;
 
 /**
@@ -72,19 +71,15 @@ public class PreviewRouterFunction {
         final var name = request.pathVariable("name");
         return currentAuthenticatedUserName()
                 .flatMap(principal -> client.fetch(Post.class, name))
-                .flatMap(post -> {
-                    String snapshotName = request.queryParam(SNAPSHOT_NAME_PARAM)
-                            .orElse(post.getSpec().getHeadSnapshot());
-                    return convertToPostVo(post, snapshotName);
-                })
-                .flatMap(post -> canPreview(post.getContributors(), POST_VIEW_ROLE_NAME)
-                        .doOnNext(canPreview -> {
+                .flatMap(post -> canPreview(post.getStatusOrDefault().getContributors(), POST_VIEW_ROLE_NAME)
+                        .flatMap(canPreview -> {
                             if (!canPreview) {
-                                throw new NotFoundException("Post not found.");
+                                return Mono.error(new NotFoundException("Post not found."));
                             }
-                        })
-                        .thenReturn(post))
-                // Check permissions before throwing this exception
+                            String snapshotName = request.queryParam(SNAPSHOT_NAME_PARAM)
+                                    .orElse(post.getSpec().getHeadSnapshot());
+                            return convertToPostVo(post, snapshotName);
+                        }))
                 .switchIfEmpty(Mono.error(() -> new NotFoundException("Post not found.")))
                 .flatMap(postVo -> {
                     Map<String, Object> model = ModelMapUtils.postModel(postVo);
@@ -121,11 +116,17 @@ public class PreviewRouterFunction {
         final var name = request.pathVariable("name");
         return currentAuthenticatedUserName()
                 .flatMap(principal -> client.fetch(SinglePage.class, name))
-                .flatMap(singlePage -> {
-                    String snapshotName = request.queryParam(SNAPSHOT_NAME_PARAM)
-                            .orElse(singlePage.getSpec().getHeadSnapshot());
-                    return singlePageConversionService.convertToVo(singlePage, snapshotName);
-                })
+                .flatMap(singlePage -> canPreview(
+                                singlePage.getStatusOrDefault().getContributors(), SINGLE_PAGE_VIEW_ROLE_NAME)
+                        .flatMap(canPreview -> {
+                            if (!canPreview) {
+                                return Mono.error(new NotFoundException("Single page not found."));
+                            }
+                            String snapshotName = request.queryParam(SNAPSHOT_NAME_PARAM)
+                                    .orElse(singlePage.getSpec().getHeadSnapshot());
+                            return singlePageConversionService.convertToVo(singlePage, snapshotName);
+                        }))
+                .switchIfEmpty(Mono.error(() -> new NotFoundException("Single page not found.")))
                 .doOnNext(pageVo -> {
                     // fake some attributes only for preview when they are not published
                     SinglePage.SinglePageSpec spec = pageVo.getSpec();
@@ -144,15 +145,6 @@ public class PreviewRouterFunction {
                         status.setLastModifyTime(Instant.now());
                     }
                 })
-                .flatMap(singlePageVo -> canPreview(singlePageVo.getContributors(), SINGLE_PAGE_VIEW_ROLE_NAME)
-                        .doOnNext(canPreview -> {
-                            if (!canPreview) {
-                                throw new NotFoundException("Single page not found.");
-                            }
-                        })
-                        .thenReturn(singlePageVo))
-                // Check permissions before throwing this exception
-                .switchIfEmpty(Mono.error(() -> new NotFoundException("Single page not found.")))
                 .flatMap(singlePageVo -> {
                     Map<String, Object> model = ModelMapUtils.singlePageModel(singlePageVo);
                     // Mark as preview mode for downstream view processing
@@ -164,10 +156,10 @@ public class PreviewRouterFunction {
                 });
     }
 
-    private Mono<Boolean> canPreview(List<ContributorVo> contributors, String viewRoleName) {
-        Assert.notNull(contributors, "The contributors must not be null");
-        Set<String> contributorNames =
-                contributors.stream().map(ContributorVo::getName).collect(Collectors.toSet());
+    private Mono<Boolean> canPreview(List<String> contributors, String viewRoleName) {
+        Set<String> contributorNames = contributors == null
+                ? Set.of()
+                : contributors.stream().filter(Objects::nonNull).collect(Collectors.toSet());
         return ReactiveSecurityContextHolder.getContext()
                 .map(SecurityContext::getAuthentication)
                 .filter(authentication -> !AnonymousUserConst.isAnonymousUser(authentication.getName()))

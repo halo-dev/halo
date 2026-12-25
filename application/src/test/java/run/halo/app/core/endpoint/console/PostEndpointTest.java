@@ -18,6 +18,7 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
 import run.halo.app.content.ContentUpdateParam;
+import run.halo.app.content.ContentWrapper;
 import run.halo.app.content.PostQuery;
 import run.halo.app.content.PostRequest;
 import run.halo.app.content.PostService;
@@ -27,6 +28,7 @@ import run.halo.app.core.extension.content.Post;
 import run.halo.app.core.extension.content.Post.PostSpec;
 import run.halo.app.extension.Metadata;
 import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.Ref;
 
 /**
  * Tests for @{@link PostEndpoint}.
@@ -116,6 +118,54 @@ class PostEndpointTest {
         verify(postService).getStatusCounts(queryCaptor.capture());
         assertThat(queryCaptor.getValue().getLabelSelector()).containsExactly("content.halo.run/deleted=false");
         assertThat(queryCaptor.getValue().getKeyword()).isEqualTo("halo");
+    }
+
+    @Test
+    void fetchContent() {
+        var post = TestPost.postV1();
+        post.getSpec().setBaseSnapshot("snap-base");
+        when(client.fetch(eq(Post.class), eq("post-A"))).thenReturn(Mono.just(post));
+        when(postService.getContent(eq("snap-A"), eq("snap-base"), eq(Ref.of(post))))
+                .thenReturn(Mono.just(ContentWrapper.builder()
+                        .snapshotName("snap-A")
+                        .raw("<p>raw</p>")
+                        .content("<p>hello</p>")
+                        .rawType("HTML")
+                        .build()));
+
+        webTestClient
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/posts/post-A/content")
+                        .queryParam("snapshotName", "snap-A")
+                        .build())
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.snapshotName")
+                .isEqualTo("snap-A")
+                .jsonPath("$.content")
+                .isEqualTo("<p>hello</p>");
+    }
+
+    @Test
+    void fetchContentReturnsNotFoundWhenContentIsEmpty() {
+        var post = TestPost.postV1();
+        post.getSpec().setBaseSnapshot("snap-base");
+        when(client.fetch(eq(Post.class), eq("post-A"))).thenReturn(Mono.just(post));
+        when(postService.getContent(eq("other-snap"), eq("snap-base"), eq(Ref.of(post))))
+                .thenReturn(Mono.empty());
+
+        webTestClient
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/posts/post-A/content")
+                        .queryParam("snapshotName", "other-snap")
+                        .build())
+                .exchange()
+                .expectStatus()
+                .isNotFound();
     }
 
     @Test

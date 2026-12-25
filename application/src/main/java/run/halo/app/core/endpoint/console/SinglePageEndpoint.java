@@ -29,6 +29,8 @@ import run.halo.app.core.extension.endpoint.CustomEndpoint;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.MetadataUtil;
 import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.Ref;
+import run.halo.app.infra.exception.NotFoundException;
 
 /**
  * Console endpoint for managing {@link SinglePage} content and snapshots.
@@ -268,9 +270,10 @@ public class SinglePageEndpoint implements CustomEndpoint {
         return client.fetch(SinglePage.class, request.pathVariable("name"))
                 .flatMap(page -> {
                     var baseSnapshot = page.getSpec().getBaseSnapshot();
-                    return singlePageService.getContent(snapshotName, baseSnapshot);
+                    return singlePageService.getContent(snapshotName, baseSnapshot, Ref.of(page));
                 })
-                .flatMap(content -> ServerResponse.ok().bodyValue(content));
+                .flatMap(content -> ServerResponse.ok().bodyValue(content))
+                .switchIfEmpty(Mono.error(() -> new NotFoundException("Single page content not found.")));
     }
 
     private Mono<ServerResponse> listSnapshots(ServerRequest request) {

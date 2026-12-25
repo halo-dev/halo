@@ -70,7 +70,7 @@ class PostPublicQueryServiceImplTest {
     private Mono<run.halo.app.theme.finders.vo.ContentVo> readContent(Post source, ContentWrapper content) {
         when(sourceClient.get(Post.class, source.getMetadata().getName())).thenReturn(Mono.just(source));
         when(predicateResolver.getPredicate()).thenReturn(Mono.just(post -> true));
-        when(posts.getContent(any(), any())).thenReturn(Mono.just(content));
+        when(posts.getContent(any(), any(), any())).thenReturn(Mono.just(content));
         return postPublicQueryService.getContent(source.getMetadata().getName());
     }
 
@@ -100,6 +100,8 @@ class PostPublicQueryServiceImplTest {
         var metadata = new Metadata();
         metadata.setName("content-name");
         source.setMetadata(metadata);
+        source.setKind(Post.KIND);
+        source.setApiVersion(TestPost.getApiVersion(Post.class));
         source.setSpec(new Post.PostSpec());
         source.getSpec().setTitle("原题");
         var projected = new Post();

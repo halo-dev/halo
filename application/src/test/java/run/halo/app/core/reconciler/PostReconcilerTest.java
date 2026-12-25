@@ -29,6 +29,7 @@ import run.halo.app.core.extension.content.Snapshot;
 import run.halo.app.core.extension.notification.Subscription;
 import run.halo.app.event.post.PostPublishedEvent;
 import run.halo.app.extension.ExtensionClient;
+import run.halo.app.extension.Ref;
 import run.halo.app.extension.controller.Reconciler;
 import run.halo.app.notification.NotificationCenter;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
@@ -77,7 +78,8 @@ class PostReconcilerTest {
         when(client.fetch(eq(Post.class), eq(name))).thenReturn(Optional.of(post));
         when(postService.getContent(
                         eq(post.getSpec().getReleaseSnapshot()),
-                        eq(post.getSpec().getBaseSnapshot())))
+                        eq(post.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(post))))
                 .thenReturn(Mono.empty());
 
         Snapshot snapshotV1 = TestPost.snapshotV1();
@@ -99,6 +101,32 @@ class PostReconcilerTest {
     }
 
     @Test
+    void shouldInvalidateExcerptCacheWhenContentUnavailable() {
+        String name = "post-A";
+        Post post = TestPost.postV1();
+        post.getSpec().setPublish(false);
+        post.getSpec().setHeadSnapshot("post-A-head-snapshot");
+        post.getMetadata().setAnnotations(new HashMap<>());
+        post.getMetadata().getAnnotations().put(Constant.CONTENT_CHECKSUM_ANNO, "stale-checksum:true");
+        post.getStatusOrDefault().setExcerpt("cached-excerpt");
+        when(client.fetch(eq(Post.class), eq(name))).thenReturn(Optional.of(post));
+        when(postService.getContent(
+                        eq(post.getSpec().getReleaseSnapshot()),
+                        eq(post.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(post))))
+                .thenReturn(Mono.empty());
+        when(client.listAll(eq(Snapshot.class), any(), any())).thenReturn(List.of());
+
+        ArgumentCaptor<Post> captor = ArgumentCaptor.forClass(Post.class);
+        postReconciler.reconcile(new Reconciler.Request(name));
+
+        verify(client).update(captor.capture());
+        Post value = captor.getValue();
+        assertThat(value.getStatus().getExcerpt()).isEmpty();
+        assertThat(value.getMetadata().getAnnotations()).doesNotContainKey(Constant.CONTENT_CHECKSUM_ANNO);
+    }
+
+    @Test
     void shouldIncludeOwnerInContributorsEvenIfOwnerNeverEditedContent() {
         // https://github.com/halo-dev/halo/issues/8284
         String name = "post-A";
@@ -109,7 +137,8 @@ class PostReconcilerTest {
         when(client.fetch(eq(Post.class), eq(name))).thenReturn(Optional.of(post));
         when(postService.getContent(
                         eq(post.getSpec().getReleaseSnapshot()),
-                        eq(post.getSpec().getBaseSnapshot())))
+                        eq(post.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(post))))
                 .thenReturn(Mono.empty());
 
         Snapshot snapshotV1 = TestPost.snapshotV1();
@@ -137,7 +166,8 @@ class PostReconcilerTest {
         when(client.fetch(eq(Post.class), eq(name))).thenReturn(Optional.of(post));
         when(postService.getContent(
                         eq(post.getSpec().getReleaseSnapshot()),
-                        eq(post.getSpec().getBaseSnapshot())))
+                        eq(post.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(post))))
                 .thenReturn(Mono.empty());
 
         Snapshot snapshotV1 = TestPost.snapshotV1();
@@ -165,7 +195,8 @@ class PostReconcilerTest {
         when(client.fetch(eq(Post.class), eq(name))).thenReturn(Optional.of(post));
         when(postService.getContent(
                         eq(post.getSpec().getReleaseSnapshot()),
-                        eq(post.getSpec().getBaseSnapshot())))
+                        eq(post.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(post))))
                 .thenReturn(Mono.just(ContentWrapper.builder()
                         .snapshotName(post.getSpec().getHeadSnapshot())
                         .raw(null)
@@ -201,7 +232,8 @@ class PostReconcilerTest {
         when(client.fetch(eq(Post.class), eq(name))).thenReturn(Optional.of(post));
         when(postService.getContent(
                         eq(post.getSpec().getReleaseSnapshot()),
-                        eq(post.getSpec().getBaseSnapshot())))
+                        eq(post.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(post))))
                 .thenReturn(Mono.just(ContentWrapper.builder()
                         .snapshotName(post.getSpec().getHeadSnapshot())
                         .raw("hello world")
@@ -257,7 +289,8 @@ class PostReconcilerTest {
         when(client.fetch(eq(Post.class), eq(name))).thenReturn(Optional.of(post));
         when(postService.getContent(
                         eq(post.getSpec().getReleaseSnapshot()),
-                        eq(post.getSpec().getBaseSnapshot())))
+                        eq(post.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(post))))
                 .thenReturn(Mono.just(ContentWrapper.builder()
                         .snapshotName(post.getSpec().getHeadSnapshot())
                         .raw(prefix + "📘remaining")
@@ -299,7 +332,8 @@ class PostReconcilerTest {
         when(client.fetch(eq(Post.class), eq(name))).thenReturn(Optional.of(post));
         when(postService.getContent(
                         eq(post.getSpec().getReleaseSnapshot()),
-                        eq(post.getSpec().getBaseSnapshot())))
+                        eq(post.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(post))))
                 .thenReturn(Mono.just(ContentWrapper.builder()
                         .snapshotName(post.getSpec().getHeadSnapshot())
                         .raw("hello world")
@@ -342,7 +376,8 @@ class PostReconcilerTest {
             when(client.fetch(eq(Post.class), eq(name))).thenReturn(Optional.of(post));
             when(postService.getContent(
                             eq(post.getSpec().getReleaseSnapshot()),
-                            eq(post.getSpec().getBaseSnapshot())))
+                            eq(post.getSpec().getBaseSnapshot()),
+                            eq(Ref.of(post))))
                     .thenReturn(Mono.just(ContentWrapper.builder()
                             .snapshotName(post.getSpec().getHeadSnapshot())
                             .raw("hello world")
@@ -378,7 +413,8 @@ class PostReconcilerTest {
             when(client.fetch(eq(Post.class), eq(name))).thenReturn(Optional.of(post));
             when(postService.getContent(
                             eq(post.getSpec().getReleaseSnapshot()),
-                            eq(post.getSpec().getBaseSnapshot())))
+                            eq(post.getSpec().getBaseSnapshot()),
+                            eq(Ref.of(post))))
                     .thenReturn(Mono.just(ContentWrapper.builder()
                             .snapshotName(post.getSpec().getHeadSnapshot())
                             .raw("hello world")

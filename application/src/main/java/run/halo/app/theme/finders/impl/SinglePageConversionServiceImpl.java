@@ -88,7 +88,7 @@ public class SinglePageConversionServiceImpl implements SinglePageConversionServ
                     String releaseSnapshot = singlePage.getSpec().getReleaseSnapshot();
                     String baseSnapshot = singlePage.getSpec().getBaseSnapshot();
                     return singlePageService
-                            .getContent(releaseSnapshot, baseSnapshot)
+                            .getContent(releaseSnapshot, baseSnapshot, Ref.of(singlePage))
                             .flatMap(wrapper -> extendPageContent(singlePage, wrapper));
                 })
                 .map(wrapper -> ContentVo.builder()
@@ -148,10 +148,10 @@ public class SinglePageConversionServiceImpl implements SinglePageConversionServ
                 .flatMap(page -> {
                     String baseSnapshot = page.getSpec().getBaseSnapshot();
                     return singlePageService
-                            .getContent(snapshotName, baseSnapshot)
+                            .getContent(snapshotName, baseSnapshot, Ref.of(singlePage))
                             .flatMap(wrapper -> extendPageContent(singlePage, wrapper))
                             .doOnNext(page::setContent)
-                            .thenReturn(page);
+                            .map(content -> page);
                 })
                 .flatMap(page -> contributorFinder
                         .getContributor(page.getSpec().getOwner())
