@@ -3,6 +3,7 @@ package run.halo.app.theme.dialect;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.HtmlUtils;
 import org.thymeleaf.context.ITemplateContext;
 import org.thymeleaf.model.IModel;
 import org.thymeleaf.model.IModelFactory;
@@ -66,6 +67,10 @@ public class HaloTrackerProcessor implements TemplateHeadProcessor {
         String jsSrc = PathUtils.combinePath(externalUrl, "/halo-tracker.js");
         return """
             <script async defer src="%s" data-group="%s" data-plural="%s" data-name="%s"></script>
-            """.formatted(jsSrc, group, plural, name);
+            """.formatted(
+                        HtmlUtils.htmlEscape(jsSrc),
+                        HtmlUtils.htmlEscape(group),
+                        HtmlUtils.htmlEscape(plural),
+                        HtmlUtils.htmlEscape(name));
     }
 }
