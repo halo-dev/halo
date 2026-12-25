@@ -3,6 +3,7 @@ package run.halo.app.theme.finders.vo;
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.HashMap;
 import lombok.Builder;
 import lombok.ToString;
 import lombok.Value;
@@ -42,6 +43,14 @@ public class ContributorVo implements ExtensionVoOperator {
      * @return contributor value object
      */
     public static ContributorVo from(User user) {
+        var sourceMetadata = user.getMetadata();
+        var metadata = new Metadata();
+        metadata.setName(sourceMetadata.getName());
+        metadata.setCreationTimestamp(sourceMetadata.getCreationTimestamp());
+        if (sourceMetadata.getLabels() != null) {
+            metadata.setLabels(new HashMap<>(sourceMetadata.getLabels()));
+        }
+
         User.UserStatus status = user.getStatus();
         String permalink = (status == null ? "" : status.getPermalink());
         return builder()
@@ -50,7 +59,7 @@ public class ContributorVo implements ExtensionVoOperator {
                 .avatar(user.getSpec().getAvatar())
                 .bio(user.getSpec().getBio())
                 .permalink(permalink)
-                .metadata(user.getMetadata())
+                .metadata(metadata)
                 .build();
     }
 
