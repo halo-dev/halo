@@ -21,6 +21,7 @@ import run.halo.app.core.user.service.RoleService;
 import run.halo.app.core.user.service.UserService;
 import run.halo.app.extension.Metadata;
 import run.halo.app.infra.exception.UserNotFoundException;
+import run.halo.app.security.authentication.login.HaloUser;
 
 @ExtendWith(MockitoExtension.class)
 class DefaultUserDetailServiceTest {
@@ -46,7 +47,39 @@ class DefaultUserDetailServiceTest {
 
         StepVerifier.create(userDetailsMono)
                 .expectSubscription()
-                .assertNext(userDetails -> assertEquals("new-fake-password", userDetails.getPassword()))
+                .assertNext(userDetails -> {
+                    assertEquals("new-fake-password", userDetails.getPassword());
+                    assertFalse(userDetails instanceof HaloUserDetails);
+                })
+                .verifyComplete();
+
+        verify(userService, times(1)).updatePassword(eq("faker"), eq("new-fake-password"));
+    }
+
+    @Test
+    void shouldPreserveTwoFactorDetailsWhenUpdatingPassword() {
+        var fakeUserDetails = User.withUsername("faker")
+                .password("old-fake-password")
+                .roles("fake-role")
+                .build();
+        var fakeHaloUser = new HaloUser.Builder(fakeUserDetails)
+                .twoFactorAuthEnabled(true)
+                .totpEncryptedSecret("fake-totp-secret")
+                .build();
+
+        when(userService.updatePassword("faker", "new-fake-password"))
+                .thenReturn(Mono.just(new run.halo.app.core.extension.User()));
+
+        StepVerifier.create(userDetailService.updatePassword(fakeHaloUser, "new-fake-password"))
+                .assertNext(userDetails -> {
+                    assertInstanceOf(HaloUserDetails.class, userDetails);
+                    var haloUserDetails = (HaloUserDetails) userDetails;
+                    assertEquals("faker", userDetails.getUsername());
+                    assertEquals("new-fake-password", userDetails.getPassword());
+                    assertTrue(haloUserDetails.isTwoFactorAuthEnabled());
+                    assertEquals("fake-totp-secret", haloUserDetails.getTotpEncryptedSecret());
+                    assertEquals(Set.of("ROLE_fake-role"), authorityListToSet(userDetails.getAuthorities()));
+                })
                 .verifyComplete();
 
         verify(userService, times(1)).updatePassword(eq("faker"), eq("new-fake-password"));
