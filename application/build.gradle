@@ -143,17 +143,17 @@ tasks.named('jacocoTestReport', JacocoReport) {
 tasks.register('downloadPluginPresets', Download) {
     def presetPlugins = [
         [
-            url       : 'https://github.com/halo-dev/plugin-comment-widget/releases/download/v3.3.2/plugin-comment-widget-3.3.2.jar',
+            url       : 'https://github.com/halo-dev/plugin-comment-widget/releases/download/v3.6.0/plugin-comment-widget-3.6.0.jar',
             filename  : 'plugin-comment-widget.jar',
             autoEnable: true,
         ],
         [
-            url       : 'https://github.com/halo-dev/plugin-search-widget/releases/download/v1.7.1/plugin-search-widget-1.7.1.jar',
+            url       : 'https://github.com/halo-dev/plugin-search-widget/releases/download/v1.8.0/plugin-search-widget-1.8.0.jar',
             filename  : 'plugin-search-widget.jar',
             autoEnable: true,
         ],
         [
-            url       : 'https://github.com/halo-dev/plugin-sitemap/releases/download/v1.3.0/plugin-sitemap-1.3.0.jar',
+            url       : 'https://github.com/halo-dev/plugin-sitemap/releases/download/v1.4.0/plugin-sitemap-1.4.0.jar',
             filename  : 'plugin-sitemap.jar',
             autoEnable: true,
         ],
@@ -163,41 +163,39 @@ tasks.register('downloadPluginPresets', Download) {
             autoEnable: true,
         ],
         [
-            url       : 'https://github.com/halo-sigs/plugin-shiki/releases/download/v1.5.1/plugin-shiki-1.5.1.jar',
+            url       : 'https://github.com/halo-sigs/plugin-shiki/releases/download/v1.5.2/plugin-shiki-1.5.2.jar',
             filename  : 'plugin-shiki.jar',
             autoEnable: true,
         ],
         [
-            url       : 'https://github.com/halo-sigs/plugin-editor-hyperlink-card/releases/download/v1.9.2/plugin-editor-hyperlink-card-1.9.2.jar',
+            url       : 'https://github.com/halo-sigs/plugin-editor-hyperlink-card/releases/download/v1.10.0/plugin-editor-hyperlink-card-1.10.0.jar',
             filename  : 'plugin-editor-hyperlink-card.jar',
             autoEnable: true,
         ],
         [
-            url       : 'https://github.com/halo-dev/plugin-ai-foundation/releases/download/v1.4.0/plugin-ai-foundation-1.4.0.jar',
+            url       : 'https://github.com/halo-dev/plugin-ai-foundation/releases/download/v1.5.0/plugin-ai-foundation-1.5.0.jar',
             filename  : 'plugin-ai-foundation.jar',
             autoEnable: true,
         ],
         [
-            url       : 'https://github.com/halo-dev/plugin-ai-page-builder/releases/download/v1.1.0/plugin-ai-page-builder-1.1.0.jar',
+            url       : 'https://github.com/halo-dev/plugin-ai-page-builder/releases/download/v1.3.0/plugin-ai-page-builder-1.3.0.jar',
             filename  : 'plugin-ai-page-builder.jar',
             autoEnable: true,
         ],
         [
-            url       : 'https://github.com/halo-dev/plugin-mcp-server/releases/download/v1.4.1/plugin-mcp-server-1.4.1.jar',
+            url       : 'https://github.com/halo-dev/plugin-mcp-server/releases/download/v1.6.0/plugin-mcp-server-1.6.0.jar',
             filename  : 'plugin-mcp-server.jar',
             autoEnable: true,
         ],
 
         // Currently, plugin-app-store is not open source, so we need to download it from the official website.
-        // Please see https://github.com/halo-dev/plugin-app-store/issues/55
-        // https://www.halo.run/store/apps/app-VYJbF/releases/app-release-qafgml3o
         [
-            url       : 'https://www.halo.run/store/apps/app-VYJbF/releases/download/app-release-dtqssqka/assets/app-release-dtqssqka-sxbvffrr',
+            url       : 'https://www.halo.run/store/apps/app-VYJbF/releases/download/app-release-zqbg1z6b/assets/app-release-zqbg1z6b-n3xrddao',
             filename  : 'appstore.jar',
             autoEnable: true,
         ],
         [
-            url       : 'https://www.halo.run/store/apps/app-HTyhC/releases/download/app-release-mgrlu3sr/assets/app-release-mgrlu3sr-iusunn7a',
+            url       : 'https://github.com/halo-sigs/plugin-bytemd/releases/download/v1.11.0/plugin-bytemd-1.11.0.jar',
             filename  : 'plugin-bytemd.jar',
             autoEnable: true,
         ],
