@@ -8,6 +8,7 @@ import static org.springdoc.core.fn.builders.requestbody.Builder.requestBodyBuil
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Duration;
+import java.util.Objects;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.fn.builders.schema.Builder;
@@ -313,8 +314,18 @@ public class SinglePageEndpoint implements CustomEndpoint {
     }
 
     Mono<ServerResponse> updateSinglePage(ServerRequest request) {
+        String name = request.pathVariable("name");
         return request.bodyToMono(SinglePageRequest.class)
-                .flatMap(singlePageService::update)
+                .flatMap(pageRequest -> {
+                    var page = pageRequest.page();
+                    if (page == null
+                            || page.getMetadata() == null
+                            || !Objects.equals(name, page.getMetadata().getName())) {
+                        return Mono.error(new ServerWebInputException(
+                                "The metadata.name in the request body must match the path name."));
+                    }
+                    return singlePageService.update(pageRequest);
+                })
                 .flatMap(page -> ServerResponse.ok().bodyValue(page));
     }
 
