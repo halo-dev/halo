@@ -21,6 +21,7 @@ import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.content.ContentWrapper;
 import run.halo.app.content.SinglePageService;
+import run.halo.app.content.TestPost;
 import run.halo.app.core.extension.content.Post;
 import run.halo.app.core.extension.content.SinglePage;
 import run.halo.app.extension.ListOptions;
@@ -29,6 +30,7 @@ import run.halo.app.extension.Metadata;
 import run.halo.app.extension.PageRequest;
 import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.Ref;
 import run.halo.app.localization.LocalizationContext;
 import run.halo.app.localization.LocalizationScope;
 import run.halo.app.localization.PresentationTestSupport;
@@ -69,11 +71,15 @@ class SinglePageConversionServiceImplTest {
         if (source.getSpec() == null) {
             source.setSpec(new SinglePage.SinglePageSpec());
         }
+        if (source.getKind() == null) {
+            source.setKind(SinglePage.KIND);
+            source.setApiVersion(TestPost.getApiVersion(SinglePage.class));
+        }
         source.getSpec().setVisible(run.halo.app.core.extension.content.Post.VisibleEnum.PUBLIC);
         source.getSpec().setDeleted(false);
         source.getMetadata().setLabels(Map.of(SinglePage.PUBLISHED_LABEL, "true"));
         when(sourceClient.get(SinglePage.class, source.getMetadata().getName())).thenReturn(Mono.just(source));
-        when(pages.getContent(any(), any())).thenReturn(Mono.just(content));
+        when(pages.getContent(any(), any(), any())).thenReturn(Mono.just(content));
         return pageConversionService.getContent(source.getMetadata().getName());
     }
 
@@ -120,6 +126,8 @@ class SinglePageConversionServiceImplTest {
         var source = new SinglePage();
         source.setMetadata(new Metadata());
         source.getMetadata().setName("private");
+        source.setKind(SinglePage.KIND);
+        source.setApiVersion(TestPost.getApiVersion(SinglePage.class));
         source.setSpec(new SinglePage.SinglePageSpec());
         source.getSpec().setVisible(Post.VisibleEnum.PRIVATE);
         source.getSpec().setTitle("原题");
@@ -131,7 +139,7 @@ class SinglePageConversionServiceImplTest {
                 .rawType("markdown")
                 .build();
         when(sourceClient.get(SinglePage.class, "private")).thenReturn(Mono.just(source));
-        when(pages.getContent("released", "base")).thenReturn(Mono.just(wrapper));
+        when(pages.getContent("released", "base", Ref.of(source))).thenReturn(Mono.just(wrapper));
         when(extensionGetter.getEnabledExtensions(ReactiveSinglePageContentHandler.class))
                 .thenReturn(Flux.empty());
         pageConversionService
@@ -143,7 +151,7 @@ class SinglePageConversionServiceImplTest {
                 })
                 .verifyComplete();
 
-        verify(pages).getContent("released", "base");
+        verify(pages).getContent("released", "base", Ref.of(source));
         assertThat(source.getSpec().getTitle()).isEqualTo("原题");
         assertThat(wrapper.getRaw()).isEqualTo("原文");
     }

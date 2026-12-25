@@ -22,6 +22,7 @@ import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.PageRequest;
 import run.halo.app.extension.ReactivePresentationExtensionClient;
+import run.halo.app.extension.Ref;
 import run.halo.app.plugin.extensionpoint.ExtensionGetter;
 import run.halo.app.theme.ReactivePostContentHandler;
 import run.halo.app.theme.finders.CategoryFinder;
@@ -211,10 +212,10 @@ public class PostPublicQueryServiceImpl implements PostPublicQueryService {
         return convertToListedVo(post)
                 .map(PostVo::from)
                 .flatMap(postVo -> postService
-                        .getContent(snapshotName, baseSnapshotName)
+                        .getContent(snapshotName, baseSnapshotName, Ref.of(post))
                         .flatMap(wrapper -> extendPostContent(post, wrapper))
                         .doOnNext(postVo::setContent)
-                        .thenReturn(postVo));
+                        .map(content -> postVo));
     }
 
     @Override
@@ -226,7 +227,7 @@ public class PostPublicQueryServiceImpl implements PostPublicQueryService {
                     String releaseSnapshot = post.getSpec().getReleaseSnapshot();
                     String baseSnapshot = post.getSpec().getBaseSnapshot();
                     return postService
-                            .getContent(releaseSnapshot, baseSnapshot)
+                            .getContent(releaseSnapshot, baseSnapshot, Ref.of(post))
                             .flatMap(wrapper -> extendPostContent(post, wrapper));
                 });
     }

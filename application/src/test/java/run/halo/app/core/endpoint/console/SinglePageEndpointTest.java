@@ -15,12 +15,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
+import run.halo.app.content.ContentWrapper;
 import run.halo.app.content.SinglePageQuery;
 import run.halo.app.content.SinglePageService;
 import run.halo.app.content.SinglePageStatusCounts;
+import run.halo.app.content.TestPost;
 import run.halo.app.core.extension.content.SinglePage;
 import run.halo.app.extension.Metadata;
 import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.Ref;
 
 /**
  * Tests for @{@link SinglePageEndpoint}.
@@ -84,6 +87,54 @@ class SinglePageEndpointTest {
     }
 
     @Test
+    void fetchContent() {
+        var page = pageWithName("page-1");
+        page.getSpec().setBaseSnapshot("snap-base");
+        when(client.fetch(eq(SinglePage.class), eq("page-1"))).thenReturn(Mono.just(page));
+        when(singlePageService.getContent(eq("snap-A"), eq("snap-base"), eq(Ref.of(page))))
+                .thenReturn(Mono.just(ContentWrapper.builder()
+                        .snapshotName("snap-A")
+                        .raw("<p>raw</p>")
+                        .content("<p>hello page</p>")
+                        .rawType("HTML")
+                        .build()));
+
+        webTestClient
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/singlepages/page-1/content")
+                        .queryParam("snapshotName", "snap-A")
+                        .build())
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody()
+                .jsonPath("$.snapshotName")
+                .isEqualTo("snap-A")
+                .jsonPath("$.content")
+                .isEqualTo("<p>hello page</p>");
+    }
+
+    @Test
+    void fetchContentReturnsNotFoundWhenContentIsEmpty() {
+        var page = pageWithName("page-1");
+        page.getSpec().setBaseSnapshot("snap-base");
+        when(client.fetch(eq(SinglePage.class), eq("page-1"))).thenReturn(Mono.just(page));
+        when(singlePageService.getContent(eq("other-snap"), eq("snap-base"), eq(Ref.of(page))))
+                .thenReturn(Mono.empty());
+
+        webTestClient
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/singlepages/page-1/content")
+                        .queryParam("snapshotName", "other-snap")
+                        .build())
+                .exchange()
+                .expectStatus()
+                .isNotFound();
+    }
+
+    @Test
     void publishRetryOnOptimisticLockingFailure() {
         var page = new SinglePage();
         page.setMetadata(new Metadata());
@@ -130,5 +181,15 @@ class SinglePageEndpointTest {
         // Verify WebClient retry behavior
         verify(client, times(1)).get(eq(SinglePage.class), eq("page-1"));
         verify(client, times(1)).update(any(SinglePage.class));
+    }
+
+    SinglePage pageWithName(String name) {
+        var page = new SinglePage();
+        page.setKind(SinglePage.KIND);
+        page.setApiVersion(TestPost.getApiVersion(SinglePage.class));
+        page.setMetadata(new Metadata());
+        page.getMetadata().setName(name);
+        page.setSpec(new SinglePage.SinglePageSpec());
+        return page;
     }
 }
