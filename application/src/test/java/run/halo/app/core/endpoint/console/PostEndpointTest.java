@@ -85,6 +85,43 @@ class PostEndpointTest {
                 .isOk()
                 .expectBody(Post.class)
                 .value(post -> assertThat(post).isEqualTo(TestPost.postV1()));
+
+        var requestCaptor = ArgumentCaptor.forClass(PostRequest.class);
+        verify(postService).updatePost(requestCaptor.capture());
+        assertThat(requestCaptor.getValue().contentRequest().subjectRef().getName())
+                .isEqualTo("post-A");
+    }
+
+    @Test
+    void shouldRejectUpdatePostWhenBodyNameDoesNotMatchPath() {
+        var post = TestPost.postV1();
+        post.getMetadata().setName("post-B");
+
+        webTestClient
+                .put()
+                .uri("/posts/post-A")
+                .bodyValue(postRequest(post))
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        verifyNoInteractions(postService);
+    }
+
+    @Test
+    void shouldRejectUpdatePostWhenBodyNameIsMissing() {
+        var post = TestPost.postV1();
+        post.getMetadata().setName(null);
+
+        webTestClient
+                .put()
+                .uri("/posts/post-A")
+                .bodyValue(postRequest(post))
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+
+        verifyNoInteractions(postService);
     }
 
     @Test
