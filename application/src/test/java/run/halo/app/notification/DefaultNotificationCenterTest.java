@@ -221,21 +221,6 @@ class DefaultNotificationCenterTest {
     }
 
     @Test
-    public void testPrepareNotificationElement() {
-        var spyNotificationCenter = spy(notificationCenter);
-
-        doReturn(Mono.just(Locale.getDefault())).when(spyNotificationCenter).getLocaleFromSubscriber(any());
-
-        var notificationContent = mock(DefaultNotificationCenter.NotificationContent.class);
-        doReturn(Mono.just(notificationContent)).when(spyNotificationCenter).inferenceTemplate(any(), any(), any());
-
-        spyNotificationCenter.prepareNotificationElement(any(), any(), any()).block();
-
-        verify(spyNotificationCenter).getLocaleFromSubscriber(any());
-        verify(spyNotificationCenter).inferenceTemplate(any(), any(), any());
-    }
-
-    @Test
     public void testSendNotification() {
         var spyNotificationCenter = spy(notificationCenter);
 

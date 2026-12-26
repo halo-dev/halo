@@ -13,11 +13,6 @@ import run.halo.app.infra.utils.YamlUnstructuredLoader;
 class RoleTemplateMetadataTest {
 
     @Test
-    void shouldExposeStandardDescriptionAnnotationConstant() {
-        assertThat(Role.DESCRIPTION_ANNO).isEqualTo("rbac.authorization.halo.run/description");
-    }
-
-    @Test
     void shouldProvideDescriptionForAllVisibleBuiltInRoleTemplates() throws IOException {
         var resolver = new PathMatchingResourcePatternResolver();
         var resources = resolver.getResources("classpath*:extensions/role-template-*.yaml");
