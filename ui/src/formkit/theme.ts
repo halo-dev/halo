@@ -65,7 +65,7 @@ const theme: Record<string, Record<string, string>> = {
   checkbox: {
     ...boxClassification,
     fieldset: `${boxClassification.fieldset} formkit-checkbox-fieldset`,
-    help: "group-[.formkit-checkbox-fieldset]:px-2",
+    help: "group-[.formkit-checkbox-fieldset]:px-2 group-[.formkit-checkbox-fieldset]:mb-2",
     options: "px-2",
     wrapper: "flex items-center cursor-pointer",
   },
