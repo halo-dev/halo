@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Properties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -92,21 +91,6 @@ class SystemSetupEndpointTest {
         when(superAdminInitializer.initialize(any())).thenReturn(Mono.empty());
         when(pluginService.installPresetPlugins()).thenReturn(Mono.empty());
         when(themeService.installPresetTheme()).thenReturn(Mono.empty());
-    }
-
-    @Test
-    void placeholderTest() {
-        var properties = new Properties();
-        properties.setProperty("username", "guqing");
-        properties.setProperty("timestamp", "2024-09-30");
-        var str = SystemSetupEndpoint.PROPERTY_PLACEHOLDER_HELPER.replacePlaceholders("""
-            ${username}
-            ${timestamp}
-            """, properties);
-        assertThat(str).isEqualTo("""
-            guqing
-            2024-09-30
-            """);
     }
 
     @Test

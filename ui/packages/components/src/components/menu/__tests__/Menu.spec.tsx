@@ -6,8 +6,6 @@ import { VMenu, VMenuItem } from "../index";
 
 describe("Menu", () => {
   it("should render", () => {
-    expect(VMenu).toBeDefined();
-    expect(VMenuItem).toBeDefined();
     expect(mount(VMenu).html()).toMatchSnapshot();
     expect(
       mount(VMenuItem, { global: { stubs: { Transition: false } } }).html()

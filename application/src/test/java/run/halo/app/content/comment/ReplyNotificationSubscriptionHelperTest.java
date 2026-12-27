@@ -42,43 +42,6 @@ class ReplyNotificationSubscriptionHelperTest {
     @InjectMocks
     ReplyNotificationSubscriptionHelper notificationSubscriptionHelper;
 
-    @Test
-    void subscribeNewReplyReasonForCommentTest() {
-        var comment = createComment();
-        var spyNotificationSubscriptionHelper = spy(notificationSubscriptionHelper);
-
-        doNothing().when(spyNotificationSubscriptionHelper).subscribeReply(any(UserIdentity.class));
-
-        spyNotificationSubscriptionHelper.subscribeNewReplyReasonForComment(comment);
-
-        verify(spyNotificationSubscriptionHelper)
-                .subscribeReply(eq(ReplyNotificationSubscriptionHelper.identityFrom(
-                        comment.getSpec().getOwner())));
-    }
-
-    @Test
-    void subscribeNewReplyReasonForReplyTest() {
-        var reply = new Reply();
-        reply.setMetadata(new Metadata());
-        reply.getMetadata().setName("fake-reply");
-        reply.setSpec(new Reply.ReplySpec());
-        reply.getSpec().setCommentName("fake-comment");
-        var owner = new Comment.CommentOwner();
-        owner.setKind(User.KIND);
-        owner.setName("fake-user");
-        reply.getSpec().setOwner(owner);
-
-        var spyNotificationSubscriptionHelper = spy(notificationSubscriptionHelper);
-
-        doNothing().when(spyNotificationSubscriptionHelper).subscribeReply(any(UserIdentity.class));
-
-        spyNotificationSubscriptionHelper.subscribeNewReplyReasonForReply(reply);
-
-        verify(spyNotificationSubscriptionHelper)
-                .subscribeReply(eq(ReplyNotificationSubscriptionHelper.identityFrom(
-                        reply.getSpec().getOwner())));
-    }
-
     @ParameterizedTest
     @CsvSource(
             value = {

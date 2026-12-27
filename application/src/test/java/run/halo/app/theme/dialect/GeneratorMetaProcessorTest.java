@@ -53,7 +53,6 @@ class GeneratorMetaProcessorTest {
                 .expectStatus()
                 .isOk()
                 .expectBody()
-                .consumeWith(System.out::println)
                 .xpath("/html/head/meta[@name=\"generator\"][starts-with(@content, \"Halo \")]")
                 .exists();
     }

@@ -454,20 +454,21 @@ describe("Button", () => {
   });
 
   it("should work with disabled prop", async () => {
-    const onClick = vi.fn(() => 1);
+    const onClick = vi.fn();
 
     // default: false
     const button = mount(VButton, {
-      emits: { click: onClick() },
+      attrs: { onClick },
     });
 
     await button.trigger("click");
-    expect(onClick).toHaveBeenCalled();
+    expect(onClick).toHaveBeenCalledOnce();
 
     onClick.mockReset();
     await button.setProps({ disabled: true });
     await button.trigger("click");
 
+    expect(button.attributes("disabled")).toBeDefined();
     expect(button.html()).toMatchSnapshot();
     expect(onClick).not.toHaveBeenCalled();
   });
