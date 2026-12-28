@@ -127,7 +127,7 @@ const theme: Record<string, Record<string, string>> = {
     help: "px-2 mb-2",
     inner: "flex flex-col gap-4",
     items: "flex flex-col w-full gap-2 rounded-base",
-    item: "border border-border rounded-base grid grid-cols-12 focus-within:border-ring transition-all overflow-visible focus-within:shadow-xs",
+    item: "border border-border rounded-base grid grid-cols-12 focus-within:border-ring transition-all overflow-hidden focus-within:shadow-xs",
     content: "formkit-stack flex-1 p-2 col-span-11 divide-y divide-border",
     controls:
       "flex flex-col items-center justify-center gap-1.5 py-2 bg-surface-muted col-span-1 flex items-center justify-center",
