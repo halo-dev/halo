@@ -1329,6 +1329,7 @@
   "core.formkit.secret.form.fields.string_data": "Secret Data",
   "core.formkit.secret.no_permission": "You don't have permission to view secrets",
   "core.formkit.secret.no_selected": "No secret selected, you can create a new one or select an existing one",
+  "core.formkit.secret.not_found": "The selected secret does not exist or has been deleted",
   "core.formkit.secret.missing_keys": "The selected secret is missing the following fields: {keys}",
   "core.formkit.secret.includes_keys": "Includes fields: {keys}",
   "core.formkit.secret.no_fields": "No fields",
