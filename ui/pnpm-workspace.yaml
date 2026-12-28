@@ -45,7 +45,7 @@ catalog:
   "@vitest/ui": 5.1.2
   "@vueuse/core": "^14.4.0"
   js-yaml: "^4.3.2"
-  reka-ui: "2.12.0"
+  reka-ui: "2.13.1"
   vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
   vite-plus: 1.10.0
   vitest: 5.1.2
@@ -143,3 +143,4 @@ minimumReleaseAgeExclude:
   - "@yuku-toolchain/win32-arm64@0.30.1"
   - "@yuku-toolchain/win32-x64@0.30.1"
   - yuku@0.30.1
+  - reka-ui@2.13.1
