@@ -1,6 +1,6 @@
 package run.halo.app.security;
 
-import static run.halo.app.security.HaloServerRequestCache.uriInApplication;
+import static run.halo.app.security.HaloServerRequestCache.resolveRedirectUri;
 
 import java.net.URI;
 import lombok.extern.slf4j.Slf4j;
@@ -36,10 +36,10 @@ public class HaloRedirectAuthenticationSuccessHandler implements ServerAuthentic
         if (redirectUriQuery == null || redirectUriQuery.isBlank()) {
             return redirectStrategy.sendRedirect(webFilterExchange.getExchange(), location);
         }
-        var redirectUri = uriInApplication(request, URI.create(redirectUriQuery));
+        var redirectUri = resolveRedirectUri(request, redirectUriQuery).orElse(location);
         if (log.isDebugEnabled()) {
             log.debug("Redirecting to: {} after switching to {}", redirectUri, authentication.getName());
         }
-        return redirectStrategy.sendRedirect(webFilterExchange.getExchange(), URI.create(redirectUri));
+        return redirectStrategy.sendRedirect(webFilterExchange.getExchange(), redirectUri);
     }
 }
