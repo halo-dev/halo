@@ -74,7 +74,7 @@ class ConsoleUserEndpoint implements CustomEndpoint {
                 .enable(request.pathVariable("username"))
                 .switchIfEmpty(Mono.error(
                         () -> new UnsatisfiedAttributeValueException("problemDetail.user.notFoundOrEnabled")))
-                .flatMap(user -> ServerResponse.ok().bodyValue(user));
+                .flatMap(user -> ServerResponse.ok().bodyValue(UserEndpoint.redactUserSecrets(user)));
     }
 
     private Mono<ServerResponse> handleDisableUser(ServerRequest request) {
@@ -90,7 +90,7 @@ class ConsoleUserEndpoint implements CustomEndpoint {
                 .then(Mono.defer(() -> userService.disable(username)))
                 .switchIfEmpty(Mono.error(
                         () -> new UnsatisfiedAttributeValueException("problemDetail.user.notFoundOrDisabled")))
-                .flatMap(user -> ServerResponse.ok().bodyValue(user));
+                .flatMap(user -> ServerResponse.ok().bodyValue(UserEndpoint.redactUserSecrets(user)));
     }
 
     @Override
