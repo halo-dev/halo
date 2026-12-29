@@ -98,7 +98,7 @@ const handleCopyCode = () => {
   >
     <div
       contenteditable="false"
-      class="border-border bg-surface-muted flex items-center justify-between border-b py-1"
+      class="border-border bg-surface-muted text-foreground flex items-center justify-between border-b py-1"
     >
       <div
         class="flex flex-1 items-center pl-3"

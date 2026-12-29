@@ -87,6 +87,11 @@
 
       .code-node {
         background-color: var(--ui-color-code-background);
+        background-image: linear-gradient(
+          to bottom,
+          var(--ui-color-surface-muted) var(--ui-radius),
+          transparent var(--ui-radius)
+        );
         color: var(--ui-color-code-foreground);
       }
 
