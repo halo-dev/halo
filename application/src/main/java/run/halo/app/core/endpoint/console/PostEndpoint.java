@@ -345,8 +345,18 @@ public class PostEndpoint implements CustomEndpoint {
     }
 
     Mono<ServerResponse> updatePost(ServerRequest request) {
+        String name = request.pathVariable("name");
         return request.bodyToMono(PostRequest.class)
-                .flatMap(postService::updatePost)
+                .flatMap(postRequest -> {
+                    var post = postRequest.post();
+                    if (post == null
+                            || post.getMetadata() == null
+                            || !Objects.equals(name, post.getMetadata().getName())) {
+                        return Mono.error(new ServerWebInputException(
+                                "The metadata.name in the request body must match the path name."));
+                    }
+                    return postService.updatePost(postRequest);
+                })
                 .flatMap(post -> ServerResponse.ok().bodyValue(post));
     }
 
