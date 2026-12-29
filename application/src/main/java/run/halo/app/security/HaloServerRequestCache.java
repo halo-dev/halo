@@ -39,6 +39,8 @@ public class HaloServerRequestCache extends WebSessionServerRequestCache {
 
     private static final int MAX_DECODE_ROUNDS = 8;
 
+    private static final Pattern PERCENT_ESCAPE = Pattern.compile("%([0-9A-Fa-f]{2})");
+
     private static final Pattern SCHEME_PREFIX = Pattern.compile("^[A-Za-z][A-Za-z0-9+.\\-]*:");
 
     private final String sessionAttrName = DEFAULT_SAVED_REQUEST_ATTR;
@@ -240,25 +242,15 @@ public class HaloServerRequestCache extends WebSessionServerRequestCache {
     }
 
     private static String decodePercentEscapes(String value) {
+        var matcher = PERCENT_ESCAPE.matcher(value);
         var decoded = new StringBuilder(value.length());
-        for (var i = 0; i < value.length(); i++) {
-            var current = value.charAt(i);
-            if (current == '%'
-                    && i + 2 < value.length()
-                    && isAsciiHexDigit(value.charAt(i + 1))
-                    && isAsciiHexDigit(value.charAt(i + 2))) {
-                decoded.append((char)
-                        (Character.digit(value.charAt(i + 1), 16) * 16 + Character.digit(value.charAt(i + 2), 16)));
-                i += 2;
-            } else {
-                decoded.append(current);
-            }
+        var lastEnd = 0;
+        while (matcher.find()) {
+            decoded.append(value, lastEnd, matcher.start());
+            decoded.append((char) Integer.parseInt(matcher.group(1), 16));
+            lastEnd = matcher.end();
         }
-        return decoded.toString();
-    }
-
-    private static boolean isAsciiHexDigit(char c) {
-        return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+        return decoded.append(value, lastEnd, value.length()).toString();
     }
 
     private static ServerWebExchangeMatcher createDefaultRequestMatcher() {

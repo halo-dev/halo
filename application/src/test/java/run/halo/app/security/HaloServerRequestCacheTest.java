@@ -65,7 +65,8 @@ class HaloServerRequestCacheTest {
     @CsvSource({
         "/halo, /halo",
         "/halo?q=v#fragment, /halo?q=v#fragment",
-        "/console/posts?page=2#section, /console/posts?page=2#section"
+        "/console/posts?page=2#section, /console/posts?page=2#section",
+        "/docs/100%2525.png, /docs/100%2525.png"
     })
     void shouldSaveSafeRedirectUri(String redirectUri, String expected) {
         var mockExchange =
