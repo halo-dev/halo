@@ -70,7 +70,7 @@ function handleRevokeOtherDevices() {
       <VEntityContainer>
         <DeviceListItem
           v-for="device in data"
-          :key="device?.device.spec.sessionId"
+          :key="device.device.metadata.name"
           :device="device"
         />
       </VEntityContainer>

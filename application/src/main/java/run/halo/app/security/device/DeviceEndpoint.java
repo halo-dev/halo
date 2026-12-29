@@ -32,6 +32,7 @@ import run.halo.app.extension.GroupVersion;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.extension.router.selector.FieldSelector;
+import run.halo.app.infra.utils.JacksonUtils;
 
 /**
  * Device endpoint for user profile,every user can only manage their own devices.
@@ -89,13 +90,18 @@ public class DeviceEndpoint implements CustomEndpoint {
                             .map(device -> {
                                 var sessionId = device.getSpec().getSessionId();
                                 var session = context.sessionMap().get(sessionId);
+                                var currentDevice = context.sessionId().equals(sessionId);
+                                var active = session != null && !session.isExpired();
+                                var lastAccessedTime = session == null ? null : session.getLastAccessedTime();
+                                var responseDevice = JacksonUtils.deepCopy(device);
+                                responseDevice.getSpec().setSessionId(null);
                                 if (session != null) {
-                                    device.getSpec().setLastAccessedTime(session.getLastAccessedTime());
+                                    responseDevice.getSpec().setLastAccessedTime(lastAccessedTime);
                                 }
                                 return new DeviceDto()
-                                        .setDevice(device)
-                                        .setCurrentDevice(context.sessionId().equals(sessionId))
-                                        .setActive(session != null && !session.isExpired());
+                                        .setDevice(responseDevice)
+                                        .setCurrentDevice(currentDevice)
+                                        .setActive(active);
                             })
                             .sort(deviceDtoComparator());
                 })
