@@ -178,12 +178,12 @@ tasks.register('downloadPluginPresets', Download) {
             autoEnable: true,
         ],
         [
-            url       : 'https://github.com/halo-dev/plugin-ai-page-builder/releases/download/v1.3.0/plugin-ai-page-builder-1.3.0.jar',
+            url       : 'https://github.com/halo-dev/plugin-ai-page-builder/releases/download/v1.4.0/plugin-ai-page-builder-1.4.0.jar',
             filename  : 'plugin-ai-page-builder.jar',
             autoEnable: true,
         ],
         [
-            url       : 'https://github.com/halo-dev/plugin-mcp-server/releases/download/v1.6.0/plugin-mcp-server-1.6.0.jar',
+            url       : 'https://github.com/halo-dev/plugin-mcp-server/releases/download/v1.7.0/plugin-mcp-server-1.7.0.jar',
             filename  : 'plugin-mcp-server.jar',
             autoEnable: true,
         ],
