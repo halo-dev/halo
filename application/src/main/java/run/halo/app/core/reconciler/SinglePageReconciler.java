@@ -374,9 +374,11 @@ public class SinglePageReconciler implements Reconciler<Reconciler.Request> {
         Optional<ContentWrapper> contentWrapper = singlePageService
                 .getContent(
                         singlePage.getSpec().getReleaseSnapshot(),
-                        singlePage.getSpec().getBaseSnapshot())
+                        singlePage.getSpec().getBaseSnapshot(),
+                        Ref.of(singlePage))
                 .blockOptional(BLOCKING_TIMEOUT);
         if (contentWrapper.isEmpty()) {
+            MetadataUtil.nullSafeAnnotations(singlePage).remove(Constant.CONTENT_CHECKSUM_ANNO);
             return StringUtils.EMPTY;
         }
         var content = contentWrapper.get();

@@ -30,6 +30,7 @@ import run.halo.app.core.extension.content.Snapshot;
 import run.halo.app.core.extension.notification.Subscription;
 import run.halo.app.extension.ExtensionClient;
 import run.halo.app.extension.Metadata;
+import run.halo.app.extension.Ref;
 import run.halo.app.extension.controller.Reconciler;
 import run.halo.app.infra.ExternalUrlSupplier;
 import run.halo.app.notification.NotificationCenter;
@@ -81,7 +82,8 @@ class SinglePageReconcilerTest {
         when(client.fetch(eq(SinglePage.class), eq(name))).thenReturn(Optional.of(page));
         when(singlePageService.getContent(
                         eq(page.getSpec().getReleaseSnapshot()),
-                        eq(page.getSpec().getBaseSnapshot())))
+                        eq(page.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(page))))
                 .thenReturn(Mono.just(ContentWrapper.builder()
                         .snapshotName(page.getSpec().getHeadSnapshot())
                         .raw("hello world")
@@ -109,6 +111,33 @@ class SinglePageReconcilerTest {
     }
 
     @Test
+    void shouldInvalidateExcerptCacheWhenContentUnavailable() {
+        String name = "page-A";
+        SinglePage page = pageV1();
+        page.getSpec().setHeadSnapshot("page-A-head-snapshot");
+        page.getSpec().setReleaseSnapshot(page.getSpec().getHeadSnapshot());
+        page.getMetadata().setAnnotations(new HashMap<>());
+        page.getMetadata().getAnnotations().put(Constant.CONTENT_CHECKSUM_ANNO, "stale-checksum:true");
+        page.getStatusOrDefault().setExcerpt("cached-excerpt");
+        when(client.fetch(eq(SinglePage.class), eq(name))).thenReturn(Optional.of(page));
+        when(singlePageService.getContent(
+                        eq(page.getSpec().getReleaseSnapshot()),
+                        eq(page.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(page))))
+                .thenReturn(Mono.empty());
+        when(client.listAll(eq(Snapshot.class), any(), any())).thenReturn(List.of());
+        when(externalUrlSupplier.get()).thenReturn(URI.create(""));
+
+        ArgumentCaptor<SinglePage> captor = ArgumentCaptor.forClass(SinglePage.class);
+        singlePageReconciler.reconcile(new Reconciler.Request(name));
+
+        verify(client, atLeastOnce()).update(captor.capture());
+        SinglePage value = captor.getValue();
+        assertThat(value.getStatus().getExcerpt()).isEmpty();
+        assertThat(value.getMetadata().getAnnotations()).doesNotContainKey(Constant.CONTENT_CHECKSUM_ANNO);
+    }
+
+    @Test
     void shouldIncludeOwnerInContributorsEvenIfOwnerNeverEditedContent() {
         // https://github.com/halo-dev/halo/issues/8284
         String name = "page-A";
@@ -119,7 +148,8 @@ class SinglePageReconcilerTest {
         when(client.fetch(eq(SinglePage.class), eq(name))).thenReturn(Optional.of(page));
         when(singlePageService.getContent(
                         eq(page.getSpec().getReleaseSnapshot()),
-                        eq(page.getSpec().getBaseSnapshot())))
+                        eq(page.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(page))))
                 .thenReturn(Mono.just(ContentWrapper.builder()
                         .snapshotName(page.getSpec().getHeadSnapshot())
                         .raw("hello world")
@@ -155,7 +185,8 @@ class SinglePageReconcilerTest {
         when(client.fetch(eq(SinglePage.class), eq(name))).thenReturn(Optional.of(page));
         when(singlePageService.getContent(
                         eq(page.getSpec().getReleaseSnapshot()),
-                        eq(page.getSpec().getBaseSnapshot())))
+                        eq(page.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(page))))
                 .thenReturn(Mono.just(ContentWrapper.builder()
                         .snapshotName(page.getSpec().getHeadSnapshot())
                         .raw("hello world")
@@ -207,7 +238,8 @@ class SinglePageReconcilerTest {
         when(client.fetch(eq(SinglePage.class), eq(name))).thenReturn(Optional.of(page));
         when(singlePageService.getContent(
                         eq(page.getSpec().getReleaseSnapshot()),
-                        eq(page.getSpec().getBaseSnapshot())))
+                        eq(page.getSpec().getBaseSnapshot()),
+                        eq(Ref.of(page))))
                 .thenReturn(Mono.just(ContentWrapper.builder()
                         .snapshotName(page.getSpec().getHeadSnapshot())
                         .raw("hello world")
@@ -281,7 +313,8 @@ class SinglePageReconcilerTest {
             when(client.fetch(eq(SinglePage.class), eq(name))).thenReturn(Optional.of(page));
             when(singlePageService.getContent(
                             eq(page.getSpec().getReleaseSnapshot()),
-                            eq(page.getSpec().getBaseSnapshot())))
+                            eq(page.getSpec().getBaseSnapshot()),
+                            eq(Ref.of(page))))
                     .thenReturn(Mono.just(ContentWrapper.builder()
                             .snapshotName(page.getSpec().getHeadSnapshot())
                             .raw("hello world")
@@ -317,7 +350,8 @@ class SinglePageReconcilerTest {
             when(client.fetch(eq(SinglePage.class), eq(name))).thenReturn(Optional.of(page));
             when(singlePageService.getContent(
                             eq(page.getSpec().getReleaseSnapshot()),
-                            eq(page.getSpec().getBaseSnapshot())))
+                            eq(page.getSpec().getBaseSnapshot()),
+                            eq(Ref.of(page))))
                     .thenReturn(Mono.just(ContentWrapper.builder()
                             .snapshotName(page.getSpec().getHeadSnapshot())
                             .raw("hello world")

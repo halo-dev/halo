@@ -369,9 +369,10 @@ public class PostReconciler implements Reconciler<Reconciler.Request> {
 
     private String getExcerpt(Post post) {
         Optional<ContentWrapper> contentWrapper = postService
-                .getContent(post.getSpec().getReleaseSnapshot(), post.getSpec().getBaseSnapshot())
+                .getContent(post.getSpec().getReleaseSnapshot(), post.getSpec().getBaseSnapshot(), Ref.of(post))
                 .blockOptional(BLOCKING_TIMEOUT);
         if (contentWrapper.isEmpty()) {
+            MetadataUtil.nullSafeAnnotations(post).remove(Constant.CONTENT_CHECKSUM_ANNO);
             return StringUtils.EMPTY;
         }
         var content = contentWrapper.get();

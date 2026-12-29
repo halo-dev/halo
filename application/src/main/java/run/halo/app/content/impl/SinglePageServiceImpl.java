@@ -60,7 +60,7 @@ public class SinglePageServiceImpl extends AbstractContentService implements Sin
     public Mono<ContentWrapper> getHeadContent(String singlePageName) {
         return client.get(SinglePage.class, singlePageName).flatMap(singlePage -> {
             String headSnapshot = singlePage.getSpec().getHeadSnapshot();
-            return getContent(headSnapshot, singlePage.getSpec().getBaseSnapshot());
+            return getContent(headSnapshot, singlePage.getSpec().getBaseSnapshot(), Ref.of(singlePage));
         });
     }
 
@@ -68,7 +68,7 @@ public class SinglePageServiceImpl extends AbstractContentService implements Sin
     public Mono<ContentWrapper> getReleaseContent(String singlePageName) {
         return client.get(SinglePage.class, singlePageName).flatMap(singlePage -> {
             String releaseSnapshot = singlePage.getSpec().getReleaseSnapshot();
-            return getContent(releaseSnapshot, singlePage.getSpec().getBaseSnapshot());
+            return getContent(releaseSnapshot, singlePage.getSpec().getBaseSnapshot(), Ref.of(singlePage));
         });
     }
 
@@ -187,7 +187,7 @@ public class SinglePageServiceImpl extends AbstractContentService implements Sin
                 })
                 .flatMap(page -> {
                     var baseSnapshot = page.getSpec().getBaseSnapshot();
-                    return getContent(snapshotName, baseSnapshot)
+                    return getContent(snapshotName, baseSnapshot, Ref.of(page))
                             .map(content -> ContentRequest.builder()
                                     .subjectRef(Ref.of(page))
                                     .headSnapshotName(page.getSpec().getHeadSnapshot())

@@ -33,6 +33,8 @@ import run.halo.app.core.extension.endpoint.CustomEndpoint;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.MetadataUtil;
 import run.halo.app.extension.ReactiveExtensionClient;
+import run.halo.app.extension.Ref;
+import run.halo.app.infra.exception.NotFoundException;
 
 /**
  * Console endpoint for managing posts and their content snapshots.
@@ -300,9 +302,10 @@ public class PostEndpoint implements CustomEndpoint {
         return client.fetch(Post.class, name)
                 .flatMap(post -> {
                     var baseSnapshot = post.getSpec().getBaseSnapshot();
-                    return postService.getContent(snapshotName, baseSnapshot);
+                    return postService.getContent(snapshotName, baseSnapshot, Ref.of(post));
                 })
-                .flatMap(content -> ServerResponse.ok().bodyValue(content));
+                .flatMap(content -> ServerResponse.ok().bodyValue(content))
+                .switchIfEmpty(Mono.error(() -> new NotFoundException("Post content not found.")));
     }
 
     private Mono<ServerResponse> listSnapshots(ServerRequest request) {

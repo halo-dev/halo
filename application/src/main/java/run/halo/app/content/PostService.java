@@ -6,6 +6,7 @@ import reactor.core.publisher.Mono;
 import run.halo.app.core.extension.content.Category;
 import run.halo.app.core.extension.content.Post;
 import run.halo.app.extension.ListResult;
+import run.halo.app.extension.Ref;
 
 /**
  * Service for {@link Post}.
@@ -34,6 +35,8 @@ public interface PostService {
     Mono<ContentWrapper> getReleaseContent(Post post);
 
     Mono<ContentWrapper> getContent(String snapshotName, String baseSnapshotName);
+
+    Mono<ContentWrapper> getContent(String snapshotName, String baseSnapshotName, Ref subjectRef);
 
     Flux<ListedSnapshotDto> listSnapshots(String name);
 

@@ -376,7 +376,7 @@ public class PostServiceImpl extends AbstractContentService implements PostServi
     @Override
     public Mono<ContentWrapper> getHeadContent(Post post) {
         var headSnapshot = post.getSpec().getHeadSnapshot();
-        return getContent(headSnapshot, post.getSpec().getBaseSnapshot());
+        return getContent(headSnapshot, post.getSpec().getBaseSnapshot(), Ref.of(post));
     }
 
     @Override
@@ -387,7 +387,7 @@ public class PostServiceImpl extends AbstractContentService implements PostServi
     @Override
     public Mono<ContentWrapper> getReleaseContent(Post post) {
         var releaseSnapshot = post.getSpec().getReleaseSnapshot();
-        return getContent(releaseSnapshot, post.getSpec().getBaseSnapshot());
+        return getContent(releaseSnapshot, post.getSpec().getBaseSnapshot(), Ref.of(post));
     }
 
     @Override
@@ -430,7 +430,7 @@ public class PostServiceImpl extends AbstractContentService implements PostServi
                 })
                 .flatMap(post -> {
                     var baseSnapshot = post.getSpec().getBaseSnapshot();
-                    return getContent(snapshotName, baseSnapshot)
+                    return getContent(snapshotName, baseSnapshot, Ref.of(post))
                             .map(content -> ContentRequest.builder()
                                     .subjectRef(Ref.of(post))
                                     .headSnapshotName(post.getSpec().getHeadSnapshot())

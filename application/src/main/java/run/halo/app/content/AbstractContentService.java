@@ -3,6 +3,7 @@ package run.halo.app.content;
 import java.security.Principal;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,11 +38,22 @@ public abstract class AbstractContentService {
     private final ReactiveExtensionClient client;
 
     public Mono<ContentWrapper> getContent(String snapshotName, String baseSnapshotName) {
+        return getContentInternal(snapshotName, baseSnapshotName, null);
+    }
+
+    public Mono<ContentWrapper> getContent(String snapshotName, String baseSnapshotName, Ref subjectRef) {
+        Assert.notNull(subjectRef, "The subjectRef must not be null.");
+        return getContentInternal(snapshotName, baseSnapshotName, subjectRef);
+    }
+
+    private Mono<ContentWrapper> getContentInternal(
+            String snapshotName, String baseSnapshotName, @Nullable Ref subjectRef) {
         if (StringUtils.isBlank(snapshotName) || StringUtils.isBlank(baseSnapshotName)) {
             return Mono.empty();
         }
         // TODO: refactor this method to use client.get instead of fetch but please be careful
         return client.fetch(Snapshot.class, baseSnapshotName)
+                .filter(baseSnapshot -> subjectRef == null || belongsTo(baseSnapshot, subjectRef))
                 .doOnNext(this::checkBaseSnapshot)
                 .flatMap(baseSnapshot -> {
                     if (StringUtils.equals(snapshotName, baseSnapshotName)) {
@@ -49,6 +61,7 @@ public abstract class AbstractContentService {
                         return Mono.just(contentWrapper);
                     }
                     return client.fetch(Snapshot.class, snapshotName)
+                            .filter(snapshot -> subjectRef == null || belongsTo(snapshot, subjectRef))
                             .map(snapshot -> ContentWrapper.patchSnapshot(snapshot, baseSnapshot));
                 })
                 .switchIfEmpty(Mono.defer(() -> {
@@ -58,6 +71,17 @@ public abstract class AbstractContentService {
                             baseSnapshotName);
                     return Mono.empty();
                 }));
+    }
+
+    private static boolean belongsTo(Snapshot snapshot, Ref subjectRef) {
+        var spec = snapshot.getSpec();
+        if (spec == null || spec.getSubjectRef() == null) {
+            return false;
+        }
+        var snapshotSubjectRef = spec.getSubjectRef();
+        return Objects.equals(snapshotSubjectRef.getGroup(), subjectRef.getGroup())
+                && Objects.equals(snapshotSubjectRef.getKind(), subjectRef.getKind())
+                && Objects.equals(snapshotSubjectRef.getName(), subjectRef.getName());
     }
 
     protected void checkBaseSnapshot(Snapshot snapshot) {

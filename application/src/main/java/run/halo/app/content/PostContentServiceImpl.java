@@ -26,7 +26,7 @@ public class PostContentServiceImpl extends AbstractContentService implements Po
     public Mono<ContentWrapper> getHeadContent(String postName) {
         return client.get(Post.class, postName).flatMap(post -> {
             var headSnapshot = post.getSpec().getHeadSnapshot();
-            return super.getContent(headSnapshot, post.getSpec().getBaseSnapshot());
+            return super.getContent(headSnapshot, post.getSpec().getBaseSnapshot(), Ref.of(post));
         });
     }
 
@@ -34,7 +34,7 @@ public class PostContentServiceImpl extends AbstractContentService implements Po
     public Mono<ContentWrapper> getReleaseContent(String postName) {
         return client.get(Post.class, postName).flatMap(post -> {
             var releaseSnapshot = post.getSpec().getReleaseSnapshot();
-            return super.getContent(releaseSnapshot, post.getSpec().getBaseSnapshot());
+            return super.getContent(releaseSnapshot, post.getSpec().getBaseSnapshot(), Ref.of(post));
         });
     }
 
@@ -42,7 +42,7 @@ public class PostContentServiceImpl extends AbstractContentService implements Po
     public Mono<ContentWrapper> getSpecifiedContent(String postName, String snapshotName) {
         return client.get(Post.class, postName).flatMap(post -> {
             var baseSnapshot = post.getSpec().getBaseSnapshot();
-            return super.getContent(snapshotName, baseSnapshot);
+            return super.getContent(snapshotName, baseSnapshot, Ref.of(post));
         });
     }
 
