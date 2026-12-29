@@ -12,7 +12,6 @@ import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
 import org.springframework.security.web.server.authentication.AuthenticationWebFilter;
 import org.springframework.security.web.server.context.ServerSecurityContextRepository;
-import org.springframework.security.web.server.savedrequest.ServerRequestCache;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerResponse;
@@ -54,8 +53,6 @@ public class EmailCodeSecurityConfigurer implements SecurityConfigurer {
 
     private final RateLimiterRegistry rateLimiterRegistry;
 
-    private final ServerRequestCache serverRequestCache;
-
     public EmailCodeSecurityConfigurer(
             ObservationRegistry observationRegistry,
             ReactiveUserDetailsService userDetailsService,
@@ -65,8 +62,7 @@ public class EmailCodeSecurityConfigurer implements SecurityConfigurer {
             MessageSource messageSource,
             LoginHandlerEnhancer loginHandlerEnhancer,
             LoginParameterRequestCache parameterRequestCache,
-            RateLimiterRegistry rateLimiterRegistry,
-            ServerRequestCache serverRequestCache) {
+            RateLimiterRegistry rateLimiterRegistry) {
         this.observationRegistry = observationRegistry;
         this.userDetailsService = userDetailsService;
         this.emailCodeService = emailCodeService;
@@ -76,7 +72,6 @@ public class EmailCodeSecurityConfigurer implements SecurityConfigurer {
         this.loginHandlerEnhancer = loginHandlerEnhancer;
         this.parameterRequestCache = parameterRequestCache;
         this.rateLimiterRegistry = rateLimiterRegistry;
-        this.serverRequestCache = serverRequestCache;
     }
 
     @Override
@@ -86,7 +81,7 @@ public class EmailCodeSecurityConfigurer implements SecurityConfigurer {
         var requiresMatcher = ServerWebExchangeMatchers.pathMatchers(HttpMethod.POST, "/login/email-code");
         filter.setRequiresAuthenticationMatcher(requiresMatcher);
         filter.setAuthenticationSuccessHandler(
-                new LoginSuccessHandler(context, loginHandlerEnhancer, parameterRequestCache, serverRequestCache));
+                new LoginSuccessHandler(context, loginHandlerEnhancer, parameterRequestCache));
         filter.setAuthenticationFailureHandler(
                 new LoginFailureHandler("email-code", context, messageSource, loginHandlerEnhancer));
         filter.setServerAuthenticationConverter(authConverter);

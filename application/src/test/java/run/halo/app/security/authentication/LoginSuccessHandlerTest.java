@@ -17,7 +17,6 @@ import org.springframework.security.web.server.WebFilterExchange;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
-import run.halo.app.security.HaloServerRequestCache;
 import run.halo.app.security.LoginHandlerEnhancer;
 import run.halo.app.security.LoginParameterRequestCache;
 
@@ -71,10 +70,7 @@ class LoginSuccessHandlerTest {
 
     private LoginSuccessHandler handler() {
         return new LoginSuccessHandler(
-                mock(ServerResponse.Context.class),
-                LOGIN_HANDLER_ENHANCER,
-                mock(LoginParameterRequestCache.class),
-                new HaloServerRequestCache());
+                mock(ServerResponse.Context.class), LOGIN_HANDLER_ENHANCER, mock(LoginParameterRequestCache.class));
     }
 
     private MockServerWebExchange exchangeWithSavedRequest(String savedRequest) {

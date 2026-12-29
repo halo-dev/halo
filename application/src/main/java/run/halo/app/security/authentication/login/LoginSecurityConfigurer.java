@@ -16,7 +16,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.server.WebFilterExchange;
 import org.springframework.security.web.server.authentication.AuthenticationWebFilter;
 import org.springframework.security.web.server.context.ServerSecurityContextRepository;
-import org.springframework.security.web.server.savedrequest.ServerRequestCache;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerResponse;
@@ -63,8 +62,6 @@ public class LoginSecurityConfigurer implements SecurityConfigurer {
 
     private final LoginParameterRequestCache parameterRequestCache;
 
-    private final ServerRequestCache serverRequestCache;
-
     public LoginSecurityConfigurer(
             ObservationRegistry observationRegistry,
             ReactiveUserDetailsService userDetailsService,
@@ -78,8 +75,7 @@ public class LoginSecurityConfigurer implements SecurityConfigurer {
             MessageSource messageSource,
             RateLimiterRegistry rateLimiterRegistry,
             LoginHandlerEnhancer loginHandlerEnhancer,
-            LoginParameterRequestCache parameterRequestCache,
-            ServerRequestCache serverRequestCache) {
+            LoginParameterRequestCache parameterRequestCache) {
         this.observationRegistry = observationRegistry;
         this.userDetailsService = userDetailsService;
         this.passwordService = passwordService;
@@ -93,7 +89,6 @@ public class LoginSecurityConfigurer implements SecurityConfigurer {
         this.rateLimiterRegistry = rateLimiterRegistry;
         this.loginHandlerEnhancer = loginHandlerEnhancer;
         this.parameterRequestCache = parameterRequestCache;
-        this.serverRequestCache = serverRequestCache;
     }
 
     @Override
@@ -115,7 +110,7 @@ public class LoginSecurityConfigurer implements SecurityConfigurer {
         authConverter.setPasswordParameter(SecurityConstant.PASSWORD_PARAMETER_NAME);
         filter.setRequiresAuthenticationMatcher(requiresMatcher);
         filter.setAuthenticationSuccessHandler(
-                new LoginSuccessHandler(context, loginHandlerEnhancer, parameterRequestCache, serverRequestCache));
+                new LoginSuccessHandler(context, loginHandlerEnhancer, parameterRequestCache));
         filter.setAuthenticationFailureHandler(
                 new LoginFailureHandler("local", context, messageSource, loginHandlerEnhancer));
         filter.setServerAuthenticationConverter(authConverter);

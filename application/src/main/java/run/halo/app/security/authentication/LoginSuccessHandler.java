@@ -10,10 +10,10 @@ import org.springframework.security.web.server.ServerRedirectStrategy;
 import org.springframework.security.web.server.WebFilterExchange;
 import org.springframework.security.web.server.authentication.RedirectServerAuthenticationSuccessHandler;
 import org.springframework.security.web.server.authentication.ServerAuthenticationSuccessHandler;
-import org.springframework.security.web.server.savedrequest.ServerRequestCache;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
+import run.halo.app.security.HaloServerRequestCache;
 import run.halo.app.security.LoginHandlerEnhancer;
 import run.halo.app.security.LoginParameterRequestCache;
 import run.halo.app.security.authentication.twofactor.TwoFactorAuthentication;
@@ -42,13 +42,12 @@ public class LoginSuccessHandler implements ServerAuthenticationSuccessHandler {
     public LoginSuccessHandler(
             ServerResponse.Context context,
             LoginHandlerEnhancer loginHandlerEnhancer,
-            LoginParameterRequestCache parameterRequestCache,
-            ServerRequestCache serverRequestCache) {
+            LoginParameterRequestCache parameterRequestCache) {
         this.context = context;
         this.loginHandlerEnhancer = loginHandlerEnhancer;
         this.parameterRequestCache = parameterRequestCache;
         var successHandler = new RedirectServerAuthenticationSuccessHandler("/uc");
-        successHandler.setRequestCache(serverRequestCache);
+        successHandler.setRequestCache(new HaloServerRequestCache());
         this.defaultSuccessHandler = successHandler;
     }
 
