@@ -10,6 +10,7 @@ import org.springframework.security.web.server.ServerRedirectStrategy;
 import org.springframework.security.web.server.WebFilterExchange;
 import org.springframework.security.web.server.authentication.RedirectServerAuthenticationSuccessHandler;
 import org.springframework.security.web.server.authentication.ServerAuthenticationSuccessHandler;
+import org.springframework.security.web.server.savedrequest.ServerRequestCache;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
@@ -36,16 +37,19 @@ public class LoginSuccessHandler implements ServerAuthenticationSuccessHandler {
 
     private final ServerRedirectStrategy redirectStrategy = new DefaultServerRedirectStrategy();
 
-    private final ServerAuthenticationSuccessHandler defaultSuccessHandler =
-            new RedirectServerAuthenticationSuccessHandler("/uc");
+    private final ServerAuthenticationSuccessHandler defaultSuccessHandler;
 
     public LoginSuccessHandler(
             ServerResponse.Context context,
             LoginHandlerEnhancer loginHandlerEnhancer,
-            LoginParameterRequestCache parameterRequestCache) {
+            LoginParameterRequestCache parameterRequestCache,
+            ServerRequestCache serverRequestCache) {
         this.context = context;
         this.loginHandlerEnhancer = loginHandlerEnhancer;
         this.parameterRequestCache = parameterRequestCache;
+        var successHandler = new RedirectServerAuthenticationSuccessHandler("/uc");
+        successHandler.setRequestCache(serverRequestCache);
+        this.defaultSuccessHandler = successHandler;
     }
 
     @Override

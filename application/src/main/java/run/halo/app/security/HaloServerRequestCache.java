@@ -65,6 +65,7 @@ public class HaloServerRequestCache extends WebSessionServerRequestCache {
     @Override
     public Mono<URI> getRedirectUri(ServerWebExchange exchange) {
         return super.getRedirectUri(exchange)
+                .onErrorResume(IllegalArgumentException.class, ignored -> Mono.empty())
                 .flatMap(uri -> Mono.justOrEmpty(resolveRedirectUri(exchange.getRequest(), uri.toString())));
     }
 
