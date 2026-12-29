@@ -69,6 +69,14 @@ public class DefaultUserDetailService implements ReactiveUserDetailsService, Rea
     }
 
     private UserDetails withNewPassword(UserDetails userDetails, String newPassword) {
-        return User.withUserDetails(userDetails).password(newPassword).build();
+        var updatedUserDetails =
+                User.withUserDetails(userDetails).password(newPassword).build();
+        if (userDetails instanceof HaloUserDetails haloUserDetails) {
+            return new HaloUser.Builder(updatedUserDetails)
+                    .twoFactorAuthEnabled(haloUserDetails.isTwoFactorAuthEnabled())
+                    .totpEncryptedSecret(haloUserDetails.getTotpEncryptedSecret())
+                    .build();
+        }
+        return updatedUserDetails;
     }
 }

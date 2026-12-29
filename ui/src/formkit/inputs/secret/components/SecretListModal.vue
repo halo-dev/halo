@@ -8,7 +8,7 @@ import {
   VModal,
   VSpace,
 } from "@halo-dev/components";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useSecretsFetch } from "../composables/use-secrets-fetch";
 import type { RequiredKey } from "../types";
 import SecretCreationModal from "./SecretCreationModal.vue";
@@ -32,6 +32,14 @@ const { data, isLoading } = useSecretsFetch();
 const creationModalVisible = ref(false);
 
 const selectedSecretName = ref(props.selectedSecretName);
+
+const canConfirm = computed(() => {
+  return (
+    data.value?.some(
+      (secret) => secret.metadata.name === selectedSecretName.value
+    ) ?? false
+  );
+});
 
 function handleSelect() {
   emit("select", selectedSecretName.value);
@@ -99,11 +107,7 @@ function handleSelect() {
     </VEntityContainer>
     <template #footer>
       <VSpace>
-        <VButton
-          color="primary"
-          :disabled="!selectedSecretName"
-          @click="handleSelect"
-        >
+        <VButton color="primary" :disabled="!canConfirm" @click="handleSelect">
           {{ $t("core.common.buttons.confirm") }}
         </VButton>
         <VButton @click="modal?.close()">

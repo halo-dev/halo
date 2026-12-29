@@ -844,7 +844,7 @@ public class UserEndpoint implements CustomEndpoint {
                 redactUserSecrets(user), detailedUser.roles(), detailedUser.impersonator(), passwordSet);
     }
 
-    private static User redactUserSecrets(User user) {
+    static User redactUserSecrets(User user) {
         // Redact a copy so that the response never mutates the extension handed out by the client.
         var redacted = JSON_MAPPER.convertValue(user, User.class);
         redacted.getSpec().setPassword(null);

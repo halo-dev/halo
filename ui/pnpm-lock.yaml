@@ -289,8 +289,8 @@ catalogs:
       specifier: ^4.3.2
       version: 4.3.2
     reka-ui:
-      specifier: 2.12.0
-      version: 2.12.0
+      specifier: 2.13.1
+      version: 2.13.1
     vite:
       specifier: npm:@voidzero-dev/vite-plus-core@8.4.2000
       version: 8.4.2000
@@ -510,7 +510,7 @@ importers:
         version: 1.5.4
       reka-ui:
         specifier: 'catalog:'
-        version: 2.12.0(vue@3.5.41)
+        version: 2.13.1(vue@3.5.41)
       sanitize-html:
         specifier: ^2.18.2
         version: 2.18.2
@@ -746,7 +746,7 @@ importers:
         version: 14.4.0(vue@3.5.41)
       reka-ui:
         specifier: 'catalog:'
-        version: 2.12.0(vue@3.5.41)
+        version: 2.13.1(vue@3.5.41)
       vue:
         specifier: ^3.5.x
         version: 3.5.41(typescript@6.0.3)
@@ -7143,10 +7143,17 @@ packages:
     resolution: {integrity: sha512-NZQZdC5wOE/H3UT28fVGL+ikOZcEzfMGk/c3iN9UGxzWHMa1op7274oyiUVrAG4B2EuFhus8SvkaYnhvW92p9Q==}
     hasBin: true
 
-  reka-ui@2.12.0:
-    resolution: {integrity: sha512-MRH1Pn913Ddh/3z9AklI5AykWAkeCCkNcBBDRomCF6jW4liVlXUWwXLFYi8IgXWt7OAPO1wmOBMEvuO2Rgp9cw==}
+  reka-ui@2.13.1:
+    resolution: {integrity: sha512-jxo7iKQEtTOEkEubRCZBD/Zq/gXbkyJ7ttZPKeVc5fpCYoSWfcbvvmuHz0nogrCHwKgH6XDvF5nEleioXh8XCw==}
     peerDependencies:
+      '@nuxt/kit': '>=3.0.0'
+      '@nuxt/schema': '>=3.0.0'
       vue: '>= 3.5.22'
+    peerDependenciesMeta:
+      '@nuxt/kit':
+        optional: true
+      '@nuxt/schema':
+        optional: true
 
   relateurl@0.2.7:
     resolution: {integrity: sha512-G08Dxvm4iDN3MLM0EsP62EDV9IuhXPR6blNz6Utcp7zyV3tr4HVNINt6MpaRWbxoOHT3Q7YN2P+jaHX8vUbgog==}
@@ -14493,7 +14500,7 @@ snapshots:
     dependencies:
       jsesc: 3.1.0
 
-  reka-ui@2.12.0(vue@3.5.41):
+  reka-ui@2.13.1(vue@3.5.41):
     dependencies:
       '@floating-ui/vue': 2.0.1(vue@3.5.41)
       '@internationalized/date': 3.12.4

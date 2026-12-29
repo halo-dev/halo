@@ -1499,6 +1499,7 @@
   "core.page_snapshots.title": "Historial de instantáneas de la página",
   "core.formkit.secret.no_permission": "No tienes permiso para ver secretos",
   "core.formkit.secret.no_selected": "No has seleccionado ningún secreto, puedes crear uno nuevo o seleccionar uno existente",
+  "core.formkit.secret.not_found": "El secreto seleccionado no existe o ha sido eliminado",
   "core.formkit.secret.missing_keys": "El secreto seleccionado falta los siguientes campos: {keys}",
   "core.formkit.secret.includes_keys": "Incluye campos: {keys}",
   "core.formkit.secret.no_fields": "No hay campos",
