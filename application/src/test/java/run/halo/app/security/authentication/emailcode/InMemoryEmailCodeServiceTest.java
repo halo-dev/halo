@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -159,6 +160,7 @@ class InMemoryEmailCodeServiceTest {
         emailCodeService
                 .sendLoginCodeNotification("johnniang", "test@example.com")
                 .block();
+        var code = captureEmittedCode(1);
 
         // exhaust all attempts
         for (int i = 0; i < InMemoryEmailCodeService.MAX_ATTEMPTS; i++) {
@@ -168,8 +170,114 @@ class InMemoryEmailCodeServiceTest {
         }
 
         // now even the correct code should fail (blacklisted)
-        StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", "any-code"))
-                .expectError(BadCredentialsException.class)
+        StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", code))
+                .expectErrorMessage("Too many attempts. Please try again later.")
+                .verify();
+    }
+
+    @Test
+    void shouldNotResetAttemptsWhenCodeIsResent() {
+        stubNotifications();
+        emailCodeService
+                .sendLoginCodeNotification("johnniang", "test@example.com")
+                .block();
+        for (int i = 0; i < InMemoryEmailCodeService.MAX_ATTEMPTS - 1; i++) {
+            StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", "wrong-" + i))
+                    .expectError(BadCredentialsException.class)
+                    .verify();
+        }
+
+        emailCodeService
+                .sendLoginCodeNotification("johnniang", "test@example.com")
+                .block();
+        var newCode = captureEmittedCode(2);
+
+        StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", "wrong-again"))
+                .expectErrorMessage("Too many attempts. Please try again later.")
+                .verify();
+        StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", newCode))
+                .expectErrorMessage("Too many attempts. Please try again later.")
+                .verify();
+    }
+
+    @Test
+    void shouldNotResetAttemptsWhenExpiredCodeIsResent() {
+        stubNotifications();
+        emailCodeService
+                .sendLoginCodeNotification("johnniang", "test@example.com")
+                .block();
+        for (int i = 0; i < InMemoryEmailCodeService.MAX_ATTEMPTS - 1; i++) {
+            StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", "wrong-" + i))
+                    .expectError(BadCredentialsException.class)
+                    .verify();
+        }
+
+        var expiredAt =
+                baseClock.instant().plus(InMemoryEmailCodeService.CODE_TTL).plusSeconds(1);
+        emailCodeService.setClock(Clock.fixed(expiredAt, ZoneOffset.UTC));
+        StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", "wrong-after-expiry"))
+                .expectErrorMessage("Invalid or expired verification code.")
+                .verify();
+
+        emailCodeService
+                .sendLoginCodeNotification("johnniang", "test@example.com")
+                .block();
+        var newCode = captureEmittedCode(2);
+
+        StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", "wrong-again"))
+                .expectErrorMessage("Too many attempts. Please try again later.")
+                .verify();
+        StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", newCode))
+                .expectErrorMessage("Too many attempts. Please try again later.")
+                .verify();
+    }
+
+    @Test
+    void shouldSkipSendingCodeWhileBlacklisted() {
+        stubNotifications();
+        emailCodeService
+                .sendLoginCodeNotification("johnniang", "test@example.com")
+                .block();
+        for (int i = 0; i < InMemoryEmailCodeService.MAX_ATTEMPTS; i++) {
+            StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", "wrong-" + i))
+                    .expectError(BadCredentialsException.class)
+                    .verify();
+        }
+
+        emailCodeService
+                .sendLoginCodeNotification("johnniang", "test@example.com")
+                .block();
+
+        captureEmittedCode(1);
+    }
+
+    @Test
+    void shouldResetAttemptsAfterBlacklistExpires() {
+        stubNotifications();
+        var user = createUser("johnniang", "test@example.com", true);
+        when(userService.listByEmail("test@example.com")).thenReturn(Flux.just(user));
+        emailCodeService
+                .sendLoginCodeNotification("johnniang", "test@example.com")
+                .block();
+        for (int i = 0; i < InMemoryEmailCodeService.MAX_ATTEMPTS; i++) {
+            StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", "wrong-" + i))
+                    .expectError(BadCredentialsException.class)
+                    .verify();
+        }
+
+        var afterBlacklist =
+                baseClock.instant().plus(InMemoryEmailCodeService.BLACKLIST_TTL).plusSeconds(1);
+        emailCodeService.setClock(Clock.fixed(afterBlacklist, ZoneOffset.UTC));
+        emailCodeService
+                .sendLoginCodeNotification("johnniang", "test@example.com")
+                .block();
+        var newCode = captureEmittedCode(2);
+
+        StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", newCode))
+                .expectNext(user)
+                .verifyComplete();
+        StepVerifier.create(emailCodeService.verifyLoginCode("test@example.com", "wrong-after-success"))
+                .expectErrorMessage("Invalid or expired verification code.")
                 .verify();
     }
 
@@ -197,6 +305,16 @@ class InMemoryEmailCodeServiceTest {
     private void stubNotifications() {
         when(notificationCenter.subscribe(any(), any())).thenReturn(Mono.empty());
         when(reasonEmitter.emit(anyString(), any(Consumer.class))).thenReturn(Mono.empty());
+    }
+
+    @SuppressWarnings("unchecked")
+    private String captureEmittedCode(int invocationCount) {
+        var captor = ArgumentCaptor.forClass(Consumer.class);
+        verify(reasonEmitter, times(invocationCount))
+                .emit(eq(InMemoryEmailCodeService.LOGIN_EMAIL_CODE_REASON_TYPE), captor.capture());
+        var builder = ReasonPayload.builder();
+        captor.getAllValues().get(invocationCount - 1).accept(builder);
+        return builder.build().getAttributes().get("code").toString();
     }
 
     private User createUser(String name, String email, boolean emailVerified) {

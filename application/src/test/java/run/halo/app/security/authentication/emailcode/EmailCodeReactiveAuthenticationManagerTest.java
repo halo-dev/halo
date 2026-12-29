@@ -2,15 +2,19 @@ package run.halo.app.security.authentication.emailcode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AccountExpiredException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -20,10 +24,12 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.core.extension.User.UserSpec;
 import run.halo.app.extension.Metadata;
+import run.halo.app.security.AuthProviderService;
 
 /**
  * Tests for {@link EmailCodeReactiveAuthenticationManager}.
@@ -40,8 +46,18 @@ class EmailCodeReactiveAuthenticationManagerTest {
     @Mock
     ReactiveUserDetailsService userDetailsService;
 
+    @Mock
+    AuthProviderService authProviderService;
+
     @InjectMocks
     EmailCodeReactiveAuthenticationManager manager;
+
+    @BeforeEach
+    void setUp() {
+        lenient()
+                .when(authProviderService.isEnabled(EmailCodeService.AUTH_PROVIDER_NAME))
+                .thenReturn(Mono.just(true));
+    }
 
     // ── Happy path ──────────────────────────────────────────────────
 
@@ -63,6 +79,17 @@ class EmailCodeReactiveAuthenticationManagerTest {
                     assertThat(auth.getName()).isEqualTo("johnniang");
                 })
                 .verifyComplete();
+    }
+
+    @Test
+    void shouldFailWhenProviderDisabled() {
+        when(authProviderService.isEnabled(EmailCodeService.AUTH_PROVIDER_NAME)).thenReturn(Mono.just(false));
+
+        StepVerifier.create(authenticate("test@example.com", "123456"))
+                .expectErrorMatches(error -> error instanceof ResponseStatusException statusException
+                        && statusException.getStatusCode() == HttpStatus.NOT_FOUND)
+                .verify();
+        verifyNoInteractions(emailCodeService);
     }
 
     // ── Invalid code ────────────────────────────────────────────────

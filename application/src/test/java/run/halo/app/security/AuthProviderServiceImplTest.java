@@ -192,6 +192,37 @@ class AuthProviderServiceImplTest {
                 .verifyComplete();
     }
 
+    @Test
+    void isEnabledShouldReadProviderState() {
+        var configMap = new ConfigMap();
+        configMap.setData(new HashMap<>());
+        configMap.getData().put(SystemSetting.AuthProvider.GROUP, """
+            {
+                "states": [
+                    {
+                        "name": "email-code",
+                        "enabled": true
+                    },
+                    {
+                        "name": "github",
+                        "enabled": false
+                    }
+                ]
+            }
+            """);
+        when(systemConfigFetcher.getConfigMap()).thenReturn(Mono.just(configMap));
+
+        StepVerifier.create(authProviderService.isEnabled("email-code"))
+                .expectNext(true)
+                .verifyComplete();
+        StepVerifier.create(authProviderService.isEnabled("github"))
+                .expectNext(false)
+                .verifyComplete();
+        StepVerifier.create(authProviderService.isEnabled("missing"))
+                .expectNext(false)
+                .verifyComplete();
+    }
+
     AuthProvider createAuthProvider(String name) {
         AuthProvider authProvider = new AuthProvider();
         authProvider.setMetadata(new Metadata());

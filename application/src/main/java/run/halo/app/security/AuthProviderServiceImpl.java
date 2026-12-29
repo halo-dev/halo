@@ -108,6 +108,16 @@ public class AuthProviderServiceImpl implements AuthProviderService {
         });
     }
 
+    @Override
+    public Mono<Boolean> isEnabled(String name) {
+        return getSystemConfigMap()
+                .map(AuthProviderServiceImpl::getAuthProviderConfig)
+                .map(SystemSetting.AuthProvider::getStates)
+                .defaultIfEmpty(List.of())
+                .map(states ->
+                        states.stream().anyMatch(state -> Objects.equals(state.getName(), name) && state.isEnabled()));
+    }
+
     @Data
     @Accessors(chain = true)
     static class AuthProviderWithPriority implements Comparable<AuthProviderWithPriority> {

@@ -14,16 +14,19 @@ import lombok.Data;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.Validator;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 import run.halo.app.infra.exception.RateLimitExceededException;
 import run.halo.app.infra.exception.RequestBodyValidationException;
 import run.halo.app.infra.utils.HaloUtils;
 import run.halo.app.infra.utils.IpAddressUtils;
+import run.halo.app.security.AuthProviderService;
 import run.halo.app.security.authentication.emailcode.EmailCodeService;
 
 /**
@@ -36,12 +39,17 @@ import run.halo.app.security.authentication.emailcode.EmailCodeService;
 class PreAuthEmailCodeLoginEndpoint {
 
     private final EmailCodeService emailCodeService;
+    private final AuthProviderService authProviderService;
     private final RateLimiterRegistry rateLimiterRegistry;
     private final Validator validator;
 
     PreAuthEmailCodeLoginEndpoint(
-            EmailCodeService emailCodeService, RateLimiterRegistry rateLimiterRegistry, Validator validator) {
+            EmailCodeService emailCodeService,
+            AuthProviderService authProviderService,
+            RateLimiterRegistry rateLimiterRegistry,
+            Validator validator) {
         this.emailCodeService = emailCodeService;
+        this.authProviderService = authProviderService;
         this.rateLimiterRegistry = rateLimiterRegistry;
         this.validator = validator;
     }
@@ -62,8 +70,13 @@ class PreAuthEmailCodeLoginEndpoint {
                                                 return Mono.error(new RequestBodyValidationException(bindingResult));
                                             }
                                             var email = body.getEmail();
-                                            return emailCodeService
-                                                    .sendLoginCode(email)
+                                            return authProviderService
+                                                    .isEnabled(EmailCodeService.AUTH_PROVIDER_NAME)
+                                                    .filter(Boolean::booleanValue)
+                                                    .switchIfEmpty(Mono.error(() -> new ResponseStatusException(
+                                                            HttpStatus.NOT_FOUND,
+                                                            "Email code authentication provider is not enabled.")))
+                                                    .flatMap(enabled -> emailCodeService.sendLoginCode(email))
                                                     .transformDeferred(rateLimiterForSendingCode(
                                                             IpAddressUtils.getClientIp(request.exchange()
                                                                     .getRequest())))

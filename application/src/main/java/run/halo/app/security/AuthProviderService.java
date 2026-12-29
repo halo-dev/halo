@@ -21,4 +21,7 @@ public interface AuthProviderService {
 
     /** Return a list of enabled AuthProviders sorted by priority. */
     Flux<AuthProvider> getEnabledProviders();
+
+    /** Return whether the named authentication provider is enabled. */
+    Mono<Boolean> isEnabled(String name);
 }

@@ -15,6 +15,7 @@ import org.springframework.security.web.server.context.ServerSecurityContextRepo
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerResponse;
+import run.halo.app.security.AuthProviderService;
 import run.halo.app.security.LoginHandlerEnhancer;
 import run.halo.app.security.LoginParameterRequestCache;
 import run.halo.app.security.authentication.LoginFailureHandler;
@@ -41,6 +42,8 @@ public class EmailCodeSecurityConfigurer implements SecurityConfigurer {
 
     private final EmailCodeService emailCodeService;
 
+    private final AuthProviderService authProviderService;
+
     private final ServerSecurityContextRepository securityContextRepository;
 
     private final ServerResponse.Context context;
@@ -57,6 +60,7 @@ public class EmailCodeSecurityConfigurer implements SecurityConfigurer {
             ObservationRegistry observationRegistry,
             ReactiveUserDetailsService userDetailsService,
             EmailCodeService emailCodeService,
+            AuthProviderService authProviderService,
             ServerSecurityContextRepository securityContextRepository,
             ServerResponse.Context context,
             MessageSource messageSource,
@@ -66,6 +70,7 @@ public class EmailCodeSecurityConfigurer implements SecurityConfigurer {
         this.observationRegistry = observationRegistry;
         this.userDetailsService = userDetailsService;
         this.emailCodeService = emailCodeService;
+        this.authProviderService = authProviderService;
         this.securityContextRepository = securityContextRepository;
         this.context = context;
         this.messageSource = messageSource;
@@ -91,7 +96,8 @@ public class EmailCodeSecurityConfigurer implements SecurityConfigurer {
     }
 
     ReactiveAuthenticationManager authenticationManager() {
-        var manager = new EmailCodeReactiveAuthenticationManager(emailCodeService, userDetailsService);
+        var manager =
+                new EmailCodeReactiveAuthenticationManager(emailCodeService, userDetailsService, authProviderService);
         return new ObservationReactiveAuthenticationManager(observationRegistry, manager);
     }
 }

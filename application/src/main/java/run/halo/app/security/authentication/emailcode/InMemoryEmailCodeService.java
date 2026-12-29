@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
@@ -26,9 +27,9 @@ import run.halo.app.notification.UserIdentity;
  * In-memory implementation of {@link EmailCodeService} that manages login verification codes in a
  * {@link ConcurrentHashMap} and sends them through the notification system.
  *
- * <p>Code entries are stored with manual TTL enforcement (5 min), attempt tracking (max 3), and per-email blacklisting
- * (1 h). All read-modify-write operations use CAS-based retry loops to avoid thread blocking, making this
- * implementation safe for reactive (WebFlux) event-loop threads.
+ * <p>Code entries are stored with manual TTL enforcement (5 min) and per-email attempt tracking (max 3 attempts and a 1
+ * h lock across codes). All read-modify-write operations use CAS-based retry loops to avoid thread blocking, making
+ * this implementation safe for reactive (WebFlux) event-loop threads.
  *
  * <p>Code generation uses {@link RandomStringUtils#secure()} (SecureRandom via /dev/urandom) and is offloaded to
  * {@link Schedulers#boundedElastic()} to prevent any possibility of blocking the event loop.
@@ -47,7 +48,6 @@ public class InMemoryEmailCodeService implements EmailCodeService {
     public static final String LOGIN_EMAIL_CODE_REASON_TYPE = "login-email-code";
 
     private final ConcurrentHashMap<String, LoginCodeEntry> codeStore = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, Instant> blacklistStore = new ConcurrentHashMap<>();
 
     private Clock clock = Clock.systemUTC();
 
@@ -95,8 +95,7 @@ public class InMemoryEmailCodeService implements EmailCodeService {
                         .filter(user -> user.getSpec().isEmailVerified())
                         .next()
                         .switchIfEmpty(
-                                Mono.error(() -> new BadCredentialsException("Invalid email or user not found.")))
-                        .doOnSuccess(user -> blacklistStore.remove(key));
+                                Mono.error(() -> new BadCredentialsException("Invalid email or user not found.")));
             case WRONG_CODE -> Mono.error(new BadCredentialsException("Invalid verification code."));
             case EXPIRED -> Mono.error(new BadCredentialsException("Invalid or expired verification code."));
             case BLACKLISTED -> Mono.error(new BadCredentialsException("Too many attempts. Please try again later."));
@@ -114,9 +113,10 @@ public class InMemoryEmailCodeService implements EmailCodeService {
         var key = email.toLowerCase();
         return Mono.fromCallable(() -> {
                     var code = RandomStringUtils.secure().nextNumeric(CODE_LENGTH);
+                    if (!storeLoginCode(key, code, clock.instant())) {
+                        return null;
+                    }
                     log.debug("Generated login code for email '{}'", email);
-                    var entry = new LoginCodeEntry(code, 0, clock.instant());
-                    codeStore.put(key, entry);
                     return code;
                 })
                 .subscribeOn(Schedulers.boundedElastic())
@@ -157,41 +157,60 @@ public class InMemoryEmailCodeService implements EmailCodeService {
         return interestReason;
     }
 
+    private boolean storeLoginCode(String key, String code, Instant now) {
+        for (int retries = 0; retries < 10; retries++) {
+            var current = codeStore.get(key);
+            if (current != null && current.isBlacklisted(now)) {
+                return false;
+            }
+            var attempts = current == null || current.blockedUntil() != null ? 0 : current.attempts();
+            var updated = new LoginCodeEntry(code, attempts, now, null);
+            if (current == null) {
+                if (codeStore.putIfAbsent(key, updated) == null) {
+                    return true;
+                }
+            } else if (codeStore.replace(key, current, updated)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Atomically verifies the submitted code using a CAS retry loop. All operations are on {@link ConcurrentHashMap}
      * which uses per-bin locking at most — no blocking on Caffeine internal locks.
      */
     private VerifyCodeResult verifyCodeAtomically(String key, String submittedCode) {
-        // Check blacklist first
-        var blacklistedAt = blacklistStore.get(key);
-        if (blacklistedAt != null && blacklistedAt.plus(BLACKLIST_TTL).isAfter(clock.instant())) {
-            return new VerifyCodeResult(VerifyOutcome.BLACKLISTED);
-        }
-
         // CAS loop for atomic read-modify-write
         for (int retries = 0; retries < 10; retries++) {
+            var now = clock.instant();
             var current = codeStore.get(key);
 
-            if (current == null || current.isExpired(clock)) {
-                codeStore.remove(key, current);
+            if (current == null) {
                 return new VerifyCodeResult(VerifyOutcome.EXPIRED);
             }
 
-            if (current.isBlacklisted()) {
-                codeStore.remove(key, current);
-                blacklistStore.put(key, clock.instant());
+            if (current.isBlacklisted(now)) {
                 return new VerifyCodeResult(VerifyOutcome.BLACKLISTED);
             }
 
+            if (current.blockedUntil() != null) {
+                var reset = new LoginCodeEntry(current.code(), 0, current.createdAt(), null);
+                if (!codeStore.replace(key, current, reset)) {
+                    continue;
+                }
+                current = reset;
+            }
+
+            if (current.isExpired(now)) {
+                return new VerifyCodeResult(VerifyOutcome.EXPIRED);
+            }
+
             if (!current.code().equals(submittedCode)) {
-                var updated = current.withIncrementedAttempts();
+                var updated = current.withIncrementedAttempts(now);
                 if (codeStore.replace(key, current, updated)) {
-                    if (updated.isBlacklisted()) {
-                        blacklistStore.put(key, clock.instant());
-                        codeStore.remove(key, updated);
-                        return new VerifyCodeResult(VerifyOutcome.BLACKLISTED);
-                    }
-                    return new VerifyCodeResult(VerifyOutcome.WRONG_CODE);
+                    return new VerifyCodeResult(
+                            updated.isBlacklisted(now) ? VerifyOutcome.BLACKLISTED : VerifyOutcome.WRONG_CODE);
                 }
                 continue;
             }
@@ -218,18 +237,24 @@ public class InMemoryEmailCodeService implements EmailCodeService {
     record VerifyCodeResult(VerifyOutcome outcome) {}
 
     /** Immutable entry representing a generated login code and its verification state. */
-    record LoginCodeEntry(String code, int attempts, Instant createdAt) {
+    record LoginCodeEntry(
+            String code,
+            int attempts,
+            Instant createdAt,
+            @Nullable Instant blockedUntil) {
 
-        boolean isExpired(Clock clock) {
-            return createdAt.plus(CODE_TTL).isBefore(clock.instant());
+        boolean isExpired(Instant now) {
+            return createdAt.plus(CODE_TTL).isBefore(now);
         }
 
-        boolean isBlacklisted() {
-            return attempts >= MAX_ATTEMPTS;
+        boolean isBlacklisted(Instant now) {
+            return blockedUntil != null && blockedUntil.isAfter(now);
         }
 
-        LoginCodeEntry withIncrementedAttempts() {
-            return new LoginCodeEntry(code, attempts + 1, createdAt);
+        LoginCodeEntry withIncrementedAttempts(Instant now) {
+            var updatedAttempts = attempts + 1;
+            var updatedBlockedUntil = updatedAttempts >= MAX_ATTEMPTS ? now.plus(BLACKLIST_TTL) : null;
+            return new LoginCodeEntry(code, updatedAttempts, createdAt, updatedBlockedUntil);
         }
     }
 }

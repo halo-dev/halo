@@ -38,6 +38,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import reactor.core.publisher.Mono;
+import run.halo.app.core.extension.AuthProvider;
 import run.halo.app.core.extension.User;
 import run.halo.app.core.extension.notification.Reason;
 import run.halo.app.core.extension.notification.Subscription;
@@ -47,6 +48,7 @@ import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.extension.controller.DefaultControllerManager;
 import run.halo.app.infra.SystemConfigFetcher;
 import run.halo.app.infra.SystemState;
+import run.halo.app.security.AuthProviderService;
 import run.halo.app.security.SuperAdminInitializer;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -103,6 +105,9 @@ class TransientEmailSubscriptionEndToEndIntegrationTest {
     SystemConfigFetcher systemConfig;
 
     @Autowired
+    AuthProviderService authProviderService;
+
+    @Autowired
     DefaultControllerManager controllers;
 
     LocalSmtpServer smtp;
@@ -133,6 +138,9 @@ class TransientEmailSubscriptionEndToEndIntegrationTest {
                 .put("displayName", "Halo E2E");
         notifierConfig.saveSenderConfig("default-email-notifier", config).block();
         SystemState.upsetSystemState(client, state -> state.setIsSetup(true)).block();
+        until(() ->
+                client.fetch(AuthProvider.class, "email-code").blockOptional().isPresent());
+        authProviderService.enable("email-code").block();
         Mono.defer(() -> client.get(ConfigMap.class, "system").flatMap(configMap -> {
                     var data = new HashMap<>(configMap.getData());
                     data.put("basic", "{\"title\":\"Halo E2E\"}");

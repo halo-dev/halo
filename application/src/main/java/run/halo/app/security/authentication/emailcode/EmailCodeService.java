@@ -11,6 +11,8 @@ import run.halo.app.core.extension.User;
  */
 public interface EmailCodeService {
 
+    String AUTH_PROVIDER_NAME = "email-code";
+
     /**
      * Generates and sends a login verification code to the given verified email address.
      *
