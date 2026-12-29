@@ -63,7 +63,7 @@ describe("CodeBlockViewRenderer", () => {
     expect(updateAttributes).toHaveBeenCalledWith({ language: null });
   });
 
-  it("gives the code block toolbars accessible names", () => {
+  it("renders an accessible, theme-aware code block toolbar", () => {
     const wrapper = shallowMount(CodeBlockViewRenderer, {
       props: {
         node: {
@@ -109,6 +109,9 @@ describe("CodeBlockViewRenderer", () => {
 
     expect(labels).toContain("Collapse code block");
     expect(labels).toContain("Copy code");
+    expect(wrapper.get('[contenteditable="false"]').classes()).toEqual(
+      expect.arrayContaining(["bg-surface-muted", "text-foreground"])
+    );
     wrapper.unmount();
   });
 });
