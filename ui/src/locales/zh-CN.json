@@ -1502,6 +1502,7 @@
   "core.page_snapshots.title": "页面版本历史",
   "core.formkit.secret.no_permission": "无权限查看密钥",
   "core.formkit.secret.no_selected": "当前没有选择密钥，你可以新建或者选择一个已有的密钥",
+  "core.formkit.secret.not_found": "所选密钥不存在或已被删除",
   "core.formkit.secret.missing_keys": "所选密钥还缺少字段：{keys}",
   "core.formkit.secret.includes_keys": "包含字段：{keys}",
   "core.formkit.secret.no_fields": "没有字段",

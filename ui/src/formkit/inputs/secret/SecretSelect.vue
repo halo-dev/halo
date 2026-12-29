@@ -10,6 +10,7 @@ import {
 } from "@halo-dev/components";
 import { utils } from "@halo-dev/ui-shared";
 import { useQuery } from "@tanstack/vue-query";
+import { isAxiosError } from "axios";
 import { computed, ref, type PropType } from "vue";
 import { useI18n } from "vue-i18n";
 import MingcuteFileSecurityLine from "~icons/mingcute/file-security-line";
@@ -39,7 +40,7 @@ const requiredKeys = computed(
 
 const hasPermission = utils.permission.has(["*"]);
 
-const { data, isLoading, refetch } = useQuery({
+const { data, isLoading, isError, refetch } = useQuery({
   queryKey: ["core:formkit:inputs:secret", currentValue, hasPermission],
   queryFn: async () => {
     if (!currentValue.value || !hasPermission) {
@@ -52,6 +53,12 @@ const { data, isLoading, refetch } = useQuery({
 
     return data;
   },
+  retry: (failureCount, error) => {
+    if (isAxiosError(error) && error.response?.status === 404) {
+      return false;
+    }
+    return failureCount < 3;
+  },
 });
 
 const title = computed(() => {
@@ -59,7 +66,7 @@ const title = computed(() => {
     return t("core.common.status.loading");
   }
 
-  if (!data.value) {
+  if (isError.value || !data.value) {
     return;
   }
 
@@ -80,6 +87,10 @@ const description = computed(() => {
 
   if (!hasPermission) {
     return t("core.formkit.secret.no_permission");
+  }
+
+  if (isError.value) {
+    return t("core.formkit.secret.not_found");
   }
 
   if (!data.value) {
@@ -159,7 +170,7 @@ const missingKeys = computed(() => {
     </div>
     <div v-if="hasPermission" class="flex items-center gap-1">
       <VButton
-        v-if="data"
+        v-if="currentValue"
         :label="$t('core.common.buttons.clear')"
         variant="ghost"
         size="xs"
@@ -168,7 +179,7 @@ const missingKeys = computed(() => {
         <template #icon><IconClose /></template>
       </VButton>
       <VButton
-        v-if="data"
+        v-if="data && !isError"
         :label="$t('core.formkit.secret.edit_modal.title')"
         variant="ghost"
         size="xs"
@@ -197,7 +208,7 @@ const missingKeys = computed(() => {
   </div>
 
   <div
-    v-if="currentValue && missingKeys.length > 0"
+    v-if="currentValue && data && !isError && missingKeys.length > 0"
     class="text-danger-strong my-2 flex items-center gap-1 text-xs"
   >
     <IconInformation />

@@ -1500,6 +1500,7 @@
   "core.page_snapshots.title": "頁面版本歷史",
   "core.formkit.secret.no_permission": "無權限查看金鑰",
   "core.formkit.secret.no_selected": "目前未選擇金鑰，你可以新增或選擇現有的金鑰。",
+  "core.formkit.secret.not_found": "所選金鑰不存在或已被刪除",
   "core.formkit.secret.missing_keys": "所選金鑰還缺少欄位：{keys}",
   "core.formkit.secret.includes_keys": "包含欄位：{keys}",
   "core.formkit.secret.no_fields": "沒有欄位",
