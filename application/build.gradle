@@ -190,7 +190,7 @@ tasks.register('downloadPluginPresets', Download) {
 
         // Currently, plugin-app-store is not open source, so we need to download it from the official website.
         [
-            url       : 'https://www.halo.run/store/apps/app-VYJbF/releases/download/app-release-zqbg1z6b/assets/app-release-zqbg1z6b-n3xrddao',
+            url       : 'https://www.halo.run/store/apps/app-VYJbF/releases/download/app-release-mk7woqum/assets/app-release-mk7woqum-qu4r6jvx',
             filename  : 'appstore.jar',
             autoEnable: true,
         ],
