@@ -992,16 +992,25 @@ Console 通过 adapter 把文档序列化为 JSON raw content，把渲染后的 
 
 ### 11.5 Finder
 
-新增 `themeVisual` Finder，供主题模板读取：
+新增 `themeVisual` Finder，供主题模板读取。v1 默认解析当前主题的首页模板 `index`，也可以显式传入模板名：
 
 ```text
-themeVisual.template
-themeVisual.sections[]
-  type
-  variant
-  settings      # 已与 manifest 默认值合并后的有效值
-  blocks[]
+themeVisual.get()          # 首页文档
+themeVisual.get('index')   # 指定模板
+themeVisual.template       # 当前解析的模板名
+themeVisual.sections       # 首页可见 section 列表
+
+section.id
+section.type
+section.variant            # 已解析的默认变体
+section.settings           # 已与 manifest 默认值合并后的有效值
+section.blocks[]
+  block.id
+  block.type
+  block.settings
 ```
+
+实现位于 `ThemeVisualFinderImpl`，读取当前激活主题的 `ThemeVisual` 和 `theme-visual-<theme-name>` ConfigMap。文档不存在时使用模板的 `defaultSections`；ConfigMap 尚未就绪时同样从默认值开始，不要求主题处理空数据。
 
 约定：
 
@@ -1009,8 +1018,35 @@ themeVisual.sections[]
 - `themeVisual.sections` 只返回未隐藏的 section，按文档顺序排列；编辑器通过文档 API 读取完整列表；
 - `variant` 返回解析后的默认变体；
 - `settings` 返回有效值，主题不需要自己补默认值；
+- 未知 section 和未知 block 不返回，前台和预览不会渲染它们；原始数据仍保留在文档中，由编辑器处理；
 - 每个 section 根元素必须输出 `data-halo-section-id` 和 `data-halo-section-type`，否则预览选择不可用；
 - v1 由主题模板自行渲染；v1.1 可以额外提供 `themeVisual.html` 或每个 section 的 `html`。
+
+主题模板的最小用法：
+
+```html
+<main th:with="visual = ${themeVisual.get()}">
+  <th:block th:each="section : ${visual.sections}">
+    <th:block
+      th:if="${section.type == 'hero'}"
+      th:insert="~{sections/hero :: hero(${section})}"
+    />
+  </th:block>
+</main>
+```
+
+section 片段必须把标记输出在根元素上：
+
+```html
+<section
+  th:fragment="hero(section)"
+  th:attr="data-halo-section-id=${section.id},data-halo-section-type=${section.type}"
+>
+  <h1 th:text="${section.settings.title}">Title</h1>
+</section>
+```
+
+完整可运行示例见 `docs/design/theme-visual-example`，包含三个 section、一个 block、一个 preset 和对应的 Thymeleaf 模板。
 
 ### 11.6 权限
 

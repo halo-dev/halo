@@ -1,0 +1,22 @@
+<section
+  class="section features"
+  th:fragment="features(section)"
+  th:attr="data-halo-section-id=${section.id},data-halo-section-type=${section.type}"
+>
+  <h2 th:text="${section.settings.title}">Title</h2>
+  <p class="lead" th:text="${section.settings.description}">Description</p>
+  <div class="feature-grid" th:style="|--columns:${section.settings.columns}|">
+    <article>
+      <h3>Visible structure</h3>
+      <p>The page list and section order are explicit in the document.</p>
+    </article>
+    <article>
+      <h3>Effective settings</h3>
+      <p>The Finder merges manifest defaults before the theme renders a section.</p>
+    </article>
+    <article>
+      <h3>Stable markers</h3>
+      <p>Every section root exposes its ID and type for preview selection.</p>
+    </article>
+  </div>
+</section>

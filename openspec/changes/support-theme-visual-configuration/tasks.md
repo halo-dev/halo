@@ -55,8 +55,8 @@
 
 ## 6. Theme Rendering Contract
 
-- [ ] 6.1 Add a `themeVisual` Finder that returns the current template, visible sections, resolved variants, effective settings, and blocks for the active theme.
-- [ ] 6.2 Document the theme-side Thymeleaf rendering contract, section markers, and a minimal example theme.
+- [x] 6.1 Add a `themeVisual` Finder that returns the current template, visible sections, resolved variants, effective settings, and blocks for the active theme.
+- [x] 6.2 Document the theme-side Thymeleaf rendering contract, section markers, and a minimal example theme.
 - [ ] 6.3 Add a Core section renderer that resolves safe section template paths and renders fragments with the theme context.
 - [ ] 6.4 Expose rendered section HTML for the homepage and generate rendered HTML for visual SinglePages.
 - [ ] 6.5 Add caching keyed by theme version and document revision, with cache invalidation on theme reload and save.

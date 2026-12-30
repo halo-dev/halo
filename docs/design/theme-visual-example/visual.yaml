@@ -1,0 +1,158 @@
+apiVersion: theme.halo.run/v1alpha1
+kind: ThemeVisual
+metadata:
+  name: theme-visual-example
+spec:
+  schemaVersion: 1
+  sections:
+    - type: hero
+      label: Hero
+      description: Landing banner with repeatable slides.
+      template: sections/hero
+      defaultVariant: split
+      variants:
+        - value: split
+          label: Split
+        - value: cover
+          label: Cover
+      fields:
+        - $formkit: text
+          name: eyebrow
+          label: Eyebrow
+          group: Content
+        - $formkit: text
+          name: title
+          label: Title
+          value: Build a clear homepage
+          validation: required
+          group: Content
+        - $formkit: textarea
+          name: description
+          label: Description
+          value: Describe the page with the visual editor, then render it with the theme.
+          group: Content
+        - $formkit: attachment
+          name: image
+          label: Image
+          group: Media
+        - $formkit: select
+          name: imagePosition
+          label: Image position
+          value: right
+          options:
+            - label: Left
+              value: left
+            - label: Right
+              value: right
+          group: Layout
+      blocks:
+        - type: slide
+          label: Slide
+          limit: 5
+          fields:
+            - $formkit: text
+              name: title
+              label: Title
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: Description
+    - type: features
+      label: Features
+      description: A three-column feature summary.
+      template: sections/features
+      fields:
+        - $formkit: text
+          name: title
+          label: Title
+          value: Everything in one page
+          group: Content
+        - $formkit: textarea
+          name: description
+          label: Description
+          value: Sections keep the page structure explicit while content stays editable.
+          group: Content
+        - $formkit: number
+          name: columns
+          label: Columns
+          value: 3
+          validation: between:1,3
+          group: Layout
+    - type: cta
+      label: Call to action
+      description: Closing action with a safe link.
+      template: sections/cta
+      fields:
+        - $formkit: text
+          name: title
+          label: Title
+          value: Ready to publish?
+          validation: required
+          group: Content
+        - $formkit: textarea
+          name: description
+          label: Description
+          group: Content
+        - $formkit: text
+          name: buttonLabel
+          label: Button label
+          value: Read more
+          group: Action
+        - $formkit: url
+          name: buttonUrl
+          label: Button URL
+          value: /
+          group: Action
+  templates:
+    - name: index
+      label: Homepage
+      route: /
+      storage:
+        type: theme-visual
+        key: index
+      sections:
+        - hero
+        - features
+        - cta
+      defaultSections:
+        - type: hero
+          settings:
+            eyebrow: Theme visual configuration
+            title: Build a clear homepage
+            description: Sections, settings, and blocks are stored as data and rendered by the theme.
+            imagePosition: right
+          blocks:
+            - type: slide
+              settings:
+                title: Edit without guessing
+                description: The page structure is visible while content is edited.
+        - type: features
+          settings:
+            title: A small, explicit contract
+            description: The theme owns the HTML and CSS, while Halo owns the document and validation.
+            columns: 3
+        - type: cta
+          settings:
+            title: Start with the example theme
+            description: Copy this directory and replace the section templates.
+            buttonLabel: View the design document
+            buttonUrl: https://github.com/halo-dev/halo/blob/main/docs/design/theme-visual-config.md
+      presets:
+        - id: complete
+          label: Complete homepage
+          description: Restore the hero, features, and call-to-action sections.
+          sections:
+            - type: hero
+              settings:
+                title: Build a clear homepage
+                description: Sections, settings, and blocks are stored as data and rendered by the theme.
+                imagePosition: right
+            - type: features
+              settings:
+                title: A small, explicit contract
+                columns: 3
+            - type: cta
+              settings:
+                title: Ready to publish?
+                buttonLabel: Read more
+                buttonUrl: /

@@ -1,0 +1,16 @@
+<section
+  class="section cta"
+  th:fragment="cta(section)"
+  th:attr="data-halo-section-id=${section.id},data-halo-section-type=${section.type}"
+>
+  <h2 th:text="${section.settings.title}">Title</h2>
+  <p class="lead" th:text="${section.settings.description}">Description</p>
+  <a
+    class="button"
+    th:if="${section.settings.buttonLabel}"
+    th:href="${section.settings.buttonUrl ?: '/'}"
+    th:text="${section.settings.buttonLabel}"
+  >
+    Read more
+  </a>
+</section>
