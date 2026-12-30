@@ -87,6 +87,7 @@ export * from './api/tag-v1alpha1-console-api';
 export * from './api/tag-v1alpha1-public-api';
 export * from './api/theme-v1alpha1-api';
 export * from './api/theme-v1alpha1-console-api';
+export * from './api/theme-visual-v1alpha1-api';
 export * from './api/thumbnail-v1alpha1-public-api';
 export * from './api/two-factor-auth-v1alpha1-uc-api';
 export * from './api/uitheme-override-v1alpha1-api';

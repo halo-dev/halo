@@ -75,6 +75,7 @@ api/tag-v1alpha1-console-api.ts
 api/tag-v1alpha1-public-api.ts
 api/theme-v1alpha1-api.ts
 api/theme-v1alpha1-console-api.ts
+api/theme-visual-v1alpha1-api.ts
 api/thumbnail-v1alpha1-public-api.ts
 api/two-factor-auth-v1alpha1-uc-api.ts
 api/ui-plugin-v1alpha1-console-api.ts
@@ -112,6 +113,8 @@ models/backup-list.ts
 models/backup-spec.ts
 models/backup-status.ts
 models/backup.ts
+models/block-instance.ts
+models/block.ts
 models/category-list.ts
 models/category-position-request.ts
 models/category-spec.ts
@@ -252,6 +255,7 @@ models/post-status-counts.ts
 models/post-status.ts
 models/post-vo.ts
 models/post.ts
+models/preset.ts
 models/reason-attributes.ts
 models/reason-list.ts
 models/reason-property.ts
@@ -293,6 +297,8 @@ models/search-option.ts
 models/search-result.ts
 models/secret-list.ts
 models/secret.ts
+models/section-instance.ts
+models/section.ts
 models/setting-form.ts
 models/setting-list.ts
 models/setting-ref.ts
@@ -312,6 +318,7 @@ models/snapshot-list.ts
 models/snapshot.ts
 models/stats-vo.ts
 models/stats.ts
+models/storage.ts
 models/subject.ts
 models/subscription-list.ts
 models/subscription-spec.ts
@@ -326,10 +333,14 @@ models/tag-vo.ts
 models/tag.ts
 models/template-content.ts
 models/template-descriptor.ts
+models/template.ts
 models/test-operation.ts
 models/theme-list.ts
 models/theme-spec.ts
 models/theme-status.ts
+models/theme-visual-list.ts
+models/theme-visual-spec.ts
+models/theme-visual.ts
 models/theme.ts
 models/tokens.ts
 models/totp-auth-link-response.ts
@@ -363,5 +374,6 @@ models/user-permission.ts
 models/user-spec.ts
 models/user-status.ts
 models/user.ts
+models/variant.ts
 models/verify-code-request.ts
 models/vote-request.ts
