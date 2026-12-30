@@ -86,6 +86,11 @@ public class ThemeVisualValidator {
 
         var sections = validateSections(spec.getSections());
         validateTemplates(spec.getTemplates(), sections);
+        if (ThemeVisualStorage.usesThemeVisualStorage(visual) && !ThemeVisualStorage.isValidConfigMapName(themeName)) {
+            fail(
+                    "spec.templates[].storage",
+                    "cannot derive a valid visual ConfigMap name from theme name '" + themeName + "'");
+        }
     }
 
     private static Map<String, ThemeVisual.Section> validateSections(@Nullable List<ThemeVisual.Section> sections) {

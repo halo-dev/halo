@@ -45,6 +45,7 @@ import run.halo.app.core.extension.Setting;
 import run.halo.app.core.extension.Theme;
 import run.halo.app.core.extension.ThemeVisual;
 import run.halo.app.extension.ConfigMap;
+import run.halo.app.extension.Extension;
 import run.halo.app.extension.ExtensionClient;
 import run.halo.app.extension.GroupVersionKind;
 import run.halo.app.extension.Metadata;
@@ -454,14 +455,30 @@ class ThemeReconcilerTest {
         when(extensionClient.fetch(Theme.class, "theme-test")).thenReturn(Optional.of(theme));
         when(extensionClient.fetch(any(GroupVersionKind.class), eq("theme-test")))
                 .thenReturn(Optional.empty());
+        when(extensionClient.fetch(ConfigMap.class, "theme-visual-theme-test")).thenReturn(Optional.empty());
 
         themeReconciler.reconcile(new Reconciler.Request(theme.getMetadata().getName()));
 
-        var visualCaptor = ArgumentCaptor.forClass(Unstructured.class);
-        verify(extensionClient).create(visualCaptor.capture());
-        var createdVisual = visualCaptor.getValue();
+        var createdCaptor = ArgumentCaptor.forClass(Extension.class);
+        verify(extensionClient, times(2)).create(createdCaptor.capture());
+        var createdVisual = createdCaptor.getAllValues().stream()
+                .filter(Unstructured.class::isInstance)
+                .map(Unstructured.class::cast)
+                .findFirst()
+                .orElseThrow();
         assertThat(createdVisual.getKind()).isEqualTo(ThemeVisual.KIND);
         assertThat(createdVisual.getMetadata().getLabels()).containsEntry(Theme.THEME_NAME_LABEL, "theme-test");
+
+        var visualConfigMap = createdCaptor.getAllValues().stream()
+                .filter(ConfigMap.class::isInstance)
+                .map(ConfigMap.class::cast)
+                .findFirst()
+                .orElseThrow();
+        assertThat(visualConfigMap.getMetadata().getName()).isEqualTo("theme-visual-theme-test");
+        assertThat(visualConfigMap.getMetadata().getLabels())
+                .containsEntry(Theme.THEME_NAME_LABEL, "theme-test")
+                .containsEntry("app.kubernetes.io/managed-by", "halo");
+        assertThat(visualConfigMap.getData()).isEmpty();
     }
 
     @Test

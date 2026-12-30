@@ -230,6 +230,30 @@ class ThemeServiceImplTest {
         return archive;
     }
 
+    private Path prepareValidVisualThemeArchive() throws IOException {
+        lenient().when(systemVersionSupplier.get()).thenReturn(Version.parse("2.28.0"));
+        var themeDir = Files.createDirectory(tmpDir.resolve("valid-visual-theme"));
+        var theme = createTheme();
+        Files.writeString(themeDir.resolve("theme.yaml"), Unstructured.OBJECT_MAPPER.writeValueAsString(theme));
+        Files.writeString(themeDir.resolve("visual.yaml"), """
+                apiVersion: theme.halo.run/v1alpha1
+                kind: ThemeVisual
+                metadata:
+                  name: default
+                spec:
+                  schemaVersion: 1
+                  templates:
+                    - name: index
+                      label: Home
+                      storage:
+                        type: theme-visual
+                        key: index
+                """);
+        var archive = tmpDir.resolve("valid-visual-theme.zip");
+        zip(themeDir, archive);
+        return archive;
+    }
+
     @Nested
     class InstallTest {
 
@@ -299,6 +323,21 @@ class ThemeServiceImplTest {
         @Test
         void shouldRejectInvalidVisualManifestBeforeCreatingTheme() throws IOException {
             var archive = prepareThemeArchive("visual");
+
+            StepVerifier.create(themeService.install(content(archive))).verifyError(ThemeInstallationException.class);
+
+            verify(client, never()).create(isA(Theme.class));
+        }
+
+        @Test
+        void shouldRejectUnmanagedVisualConfigMapBeforeCreatingTheme() throws IOException {
+            var archive = prepareValidVisualThemeArchive();
+            var unmanaged = new ConfigMap();
+            var metadata = new Metadata();
+            metadata.setName("theme-visual-default");
+            unmanaged.setMetadata(metadata);
+            unmanaged.setData(Map.of("index", "{}"));
+            when(client.fetch(ConfigMap.class, "theme-visual-default")).thenReturn(Mono.just(unmanaged));
 
             StepVerifier.create(themeService.install(content(archive))).verifyError(ThemeInstallationException.class);
 
@@ -610,6 +649,10 @@ class ThemeServiceImplTest {
         verify(client, times(1)).fetch(eq(ConfigMap.class), eq("fake-config"));
 
         verify(client, times(1)).update(any(ConfigMap.class));
+
+        verify(client, times(0)).fetch(eq(ConfigMap.class), eq("theme-visual-fake-theme"));
+
+        verify(client, never()).delete(any(ConfigMap.class));
     }
 
     @Test

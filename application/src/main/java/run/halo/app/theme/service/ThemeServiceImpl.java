@@ -40,6 +40,7 @@ import reactor.util.retry.Retry;
 import run.halo.app.core.extension.AnnotationSetting;
 import run.halo.app.core.extension.Setting;
 import run.halo.app.core.extension.Theme;
+import run.halo.app.core.extension.ThemeVisual;
 import run.halo.app.extension.ConfigMap;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ReactiveExtensionClient;
@@ -58,6 +59,7 @@ import run.halo.app.infra.utils.FileUtils;
 import run.halo.app.infra.utils.SettingUtils;
 import run.halo.app.infra.utils.VersionUtils;
 import run.halo.app.theme.visual.ThemeVisualLoader;
+import run.halo.app.theme.visual.ThemeVisualStorage;
 import run.halo.app.theme.visual.ThemeVisualValidationException;
 
 @Slf4j
@@ -231,7 +233,7 @@ public class ThemeServiceImpl implements ThemeService {
     private Mono<Theme> validateVisualManifest(Theme theme, boolean isUpgrade) {
         return Mono.fromCallable(() -> {
                     try {
-                        ThemeVisualLoader.load(
+                        return ThemeVisualLoader.load(
                                 getThemePath(theme), theme.getMetadata().getName());
                     } catch (ThemeVisualValidationException e) {
                         if (isUpgrade) {
@@ -245,22 +247,60 @@ public class ThemeServiceImpl implements ThemeService {
                                 "problemDetail.theme.install.invalidVisual",
                                 new Object[] {e.getPath()});
                     }
-                    return theme;
                 })
+                .flatMap(visual ->
+                        validateVisualConfigMapOwnership(theme.getMetadata().getName(), visual.orElse(null), isUpgrade))
+                .thenReturn(theme)
                 .subscribeOn(scheduler);
     }
 
     private Mono<Theme> validateVisualManifestForReload(Theme theme) {
         return Mono.fromCallable(() -> {
                     try {
-                        ThemeVisualLoader.load(
+                        return ThemeVisualLoader.load(
                                 getThemePath(theme), theme.getMetadata().getName());
                     } catch (ThemeVisualValidationException e) {
                         throw new ServerWebInputException("Invalid visual.yaml: " + e.getMessage());
                     }
-                    return theme;
                 })
+                .flatMap(visual -> validateVisualConfigMapOwnership(
+                        theme.getMetadata().getName(), visual.orElse(null), false, true))
+                .thenReturn(theme)
                 .subscribeOn(scheduler);
+    }
+
+    private Mono<Void> validateVisualConfigMapOwnership(
+            String themeName, @Nullable ThemeVisual visual, boolean isUpgrade) {
+        return validateVisualConfigMapOwnership(themeName, visual, isUpgrade, false);
+    }
+
+    private Mono<Void> validateVisualConfigMapOwnership(
+            String themeName, @Nullable ThemeVisual visual, boolean isUpgrade, boolean isReload) {
+        if (visual == null || !ThemeVisualStorage.usesThemeVisualStorage(visual)) {
+            return Mono.empty();
+        }
+        return client.fetch(ConfigMap.class, ThemeVisualStorage.configMapName(themeName))
+                .flatMap(configMap -> ThemeVisualStorage.isManagedByHalo(configMap, themeName)
+                        ? Mono.empty()
+                        : Mono.error(visualConfigMapConflict(themeName, isUpgrade, isReload)))
+                .then();
+    }
+
+    private static RuntimeException visualConfigMapConflict(String themeName, boolean isUpgrade, boolean isReload) {
+        var message = "The visual ConfigMap for theme " + themeName + " already exists and is not managed by Halo.";
+        if (isReload) {
+            return new ServerWebInputException(message);
+        }
+        if (isUpgrade) {
+            return new ThemeUpgradeException(
+                    message,
+                    "problemDetail.theme.upgrade.visualConfigMapConflict",
+                    new Object[] {ThemeVisualStorage.configMapName(themeName)});
+        }
+        return new ThemeInstallationException(
+                message,
+                "problemDetail.theme.install.visualConfigMapConflict",
+                new Object[] {ThemeVisualStorage.configMapName(themeName)});
     }
 
     private Mono<Theme> validateTheme(Theme theme) {
