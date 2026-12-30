@@ -23,6 +23,8 @@ rules:
         "themes/resetconfig",
         "themes/config",
         "themes/json-config",
+        "themes/visual",
+        "themes/visual/documents",
         "themes/activation",
         "themes/install-from-uri",
         "themes/upgrade",
@@ -57,5 +59,7 @@ rules:
         "themes/setting",
         "themes/config",
         "themes/json-config",
+        "themes/visual",
+        "themes/visual/documents",
       ]
     verbs: ["get", "list"]

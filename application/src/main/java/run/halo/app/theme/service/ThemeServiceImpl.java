@@ -50,12 +50,15 @@ import run.halo.app.infra.SystemVersionSupplier;
 import run.halo.app.infra.ThemeRootGetter;
 import run.halo.app.infra.exception.DuplicateNameException;
 import run.halo.app.infra.exception.ThemeAlreadyExistsException;
+import run.halo.app.infra.exception.ThemeInstallationException;
 import run.halo.app.infra.exception.ThemeUpgradeException;
 import run.halo.app.infra.exception.UnsatisfiedAttributeValueException;
 import run.halo.app.infra.properties.HaloProperties;
 import run.halo.app.infra.utils.FileUtils;
 import run.halo.app.infra.utils.SettingUtils;
 import run.halo.app.infra.utils.VersionUtils;
+import run.halo.app.theme.visual.ThemeVisualLoader;
+import run.halo.app.theme.visual.ThemeVisualValidationException;
 
 @Slf4j
 @Service
@@ -192,7 +195,8 @@ public class ThemeServiceImpl implements ThemeService {
             // Setup must not leave an invalid Theme that a later attempt could mistake for success.
             Assert.state(StringUtils.equals(Theme.KIND, theme.getKind()), "Theme manifest kind must be Theme.");
             var presetTheme = Unstructured.OBJECT_MAPPER.convertValue(theme, Theme.class);
-            return validateTheme(presetTheme)
+            return validateVisualManifest(presetTheme, false)
+                    .flatMap(ignored -> validateTheme(presetTheme))
                     .flatMap(client::create)
                     .onErrorResume(
                             DuplicateNameException.class,
@@ -213,12 +217,50 @@ public class ThemeServiceImpl implements ThemeService {
         Assert.state(StringUtils.equals(Theme.KIND, themeManifest.getKind()), "Theme manifest kind must be Theme.");
         var newTheme = Unstructured.OBJECT_MAPPER.convertValue(themeManifest, Theme.class);
         if (isUpgrade) {
-            return client.get(Theme.class, newTheme.getMetadata().getName())
+            return validateVisualManifest(newTheme, true)
+                    .then(client.get(Theme.class, newTheme.getMetadata().getName()))
                     .doOnNext(theme -> updateTheme(theme, newTheme))
                     .flatMap(client::update)
                     .flatMap(this::validateTheme);
         }
-        return client.create(newTheme).flatMap(this::validateTheme);
+        return validateVisualManifest(newTheme, false)
+                .flatMap(ignored -> client.create(newTheme))
+                .flatMap(this::validateTheme);
+    }
+
+    private Mono<Theme> validateVisualManifest(Theme theme, boolean isUpgrade) {
+        return Mono.fromCallable(() -> {
+                    try {
+                        ThemeVisualLoader.load(
+                                getThemePath(theme), theme.getMetadata().getName());
+                    } catch (ThemeVisualValidationException e) {
+                        if (isUpgrade) {
+                            throw new ThemeUpgradeException(
+                                    "Invalid visual.yaml: " + e.getMessage(),
+                                    "problemDetail.theme.upgrade.invalidVisual",
+                                    new Object[] {e.getPath()});
+                        }
+                        throw new ThemeInstallationException(
+                                "Invalid visual.yaml: " + e.getMessage(),
+                                "problemDetail.theme.install.invalidVisual",
+                                new Object[] {e.getPath()});
+                    }
+                    return theme;
+                })
+                .subscribeOn(scheduler);
+    }
+
+    private Mono<Theme> validateVisualManifestForReload(Theme theme) {
+        return Mono.fromCallable(() -> {
+                    try {
+                        ThemeVisualLoader.load(
+                                getThemePath(theme), theme.getMetadata().getName());
+                    } catch (ThemeVisualValidationException e) {
+                        throw new ServerWebInputException("Invalid visual.yaml: " + e.getMessage());
+                    }
+                    return theme;
+                })
+                .subscribeOn(scheduler);
     }
 
     private Mono<Theme> validateTheme(Theme theme) {
@@ -262,8 +304,12 @@ public class ThemeServiceImpl implements ThemeService {
                     }
                     var unstructured = loadThemeManifest(themeManifestPath);
                     var newTheme = Unstructured.OBJECT_MAPPER.convertValue(unstructured, Theme.class);
-                    updateTheme(oldTheme, newTheme);
-                    return client.update(oldTheme);
+                    return validateVisualManifestForReload(newTheme)
+                            .then(Mono.fromCallable(() -> {
+                                updateTheme(oldTheme, newTheme);
+                                return oldTheme;
+                            }))
+                            .flatMap(client::update);
                 });
     }
 
