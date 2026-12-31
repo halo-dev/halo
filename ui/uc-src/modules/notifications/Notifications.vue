@@ -784,6 +784,7 @@ function handleDeleteSelected() {
   }
 
   // Pin the tab for the same reason as handleDeleteNotification.
+  const names = Array.from(selectedNames.value);
   const tab = activeTab.value;
   Dialog.warning({
     title: t("core.uc_notification.operations.delete_selected.title"),
@@ -793,7 +794,7 @@ function handleDeleteSelected() {
     confirmType: "danger",
     onConfirm: async () => {
       await deleteSelectedMutation.mutateAsync({
-        names: Array.from(selectedNames.value),
+        names,
         tab,
       });
 
@@ -805,12 +806,13 @@ function handleDeleteSelected() {
 }
 
 function handleDeleteNotifications() {
+  const tab = activeTab.value;
   Dialog.warning({
     title: t("core.uc_notification.operations.delete_all.title"),
     description: t("core.uc_notification.operations.delete_all.description"),
     confirmType: "danger",
     onConfirm: async () => {
-      await deleteAllMutation.mutateAsync(activeTab.value);
+      await deleteAllMutation.mutateAsync(tab);
       Toast.success(t("core.common.toast.delete_success"));
     },
   });
