@@ -30,10 +30,13 @@ type Gate = {
 type Operation = "stats" | "markRead" | "markAll" | "deleteOne" | "deleteAll";
 
 type NotificationsSetupState = {
+  handleDeleteSelected: () => void;
   handleMarkAsRead: (notification: Notification) => void;
   handleMarkAllAsRead: () => void;
   handleDeleteNotification: (notification: Notification) => void;
   handleDeleteNotifications: () => void;
+  handleSelectAll: () => void;
+  toggleSelectMode: () => void;
 };
 
 function createGate(): Gate {
@@ -284,6 +287,7 @@ async function mountNotifications(
   return {
     wrapper,
     queryClient,
+    router,
     server,
     state: (wrapper.vm.$ as unknown as { setupState: NotificationsSetupState })
       .setupState,
@@ -505,4 +509,52 @@ describe("Notifications stats", () => {
       assertStatsSynced(queryClient, wrapper, expected);
     }
   );
+});
+
+describe("Notifications delete all", () => {
+  it("deletes the tab that was active when the confirmation opened", async () => {
+    const { router, queryClient, server, state } = await mountNotifications([
+      { name: "n1", unread: true },
+      { name: "n2", unread: false },
+    ]);
+
+    let confirm: (() => void | Promise<void>) | undefined;
+    vi.mocked(Dialog.warning).mockImplementation((options) => {
+      confirm = options?.onConfirm;
+      return {} as never;
+    });
+
+    state.handleDeleteNotifications();
+    await router.push("/notifications?tab=read");
+    await drain();
+    await confirm?.();
+    await settle(queryClient);
+
+    expect(server.stats()).toEqual({ unread: 0, read: 1 });
+  });
+});
+
+describe("Notifications delete selected", () => {
+  it("deletes the selection that was active when the confirmation opened", async () => {
+    const { router, queryClient, server, state } = await mountNotifications([
+      { name: "n1", unread: true },
+      { name: "n2", unread: false },
+    ]);
+
+    let confirm: (() => void | Promise<void>) | undefined;
+    vi.mocked(Dialog.warning).mockImplementation((options) => {
+      confirm = options?.onConfirm;
+      return {} as never;
+    });
+
+    state.toggleSelectMode();
+    state.handleSelectAll();
+    state.handleDeleteSelected();
+    await router.push("/notifications?tab=read");
+    await drain();
+    await confirm?.();
+    await settle(queryClient);
+
+    expect(server.stats()).toEqual({ unread: 0, read: 1 });
+  });
 });
