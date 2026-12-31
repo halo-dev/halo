@@ -151,6 +151,9 @@ public class ThemeCompositeRouterFunction
 
     private List<RoutePattern> transformedPatterns(ThemeRouteRules rules) {
         List<RoutePattern> routePatterns = new ArrayList<>();
+        var post = normalizePostPattern(rules);
+        routePatterns.add(new RoutePattern(DefaultTemplateEnum.POST, post));
+
         var archives = normalizePattern(rules.getArchives());
         routePatterns.add(new RoutePattern(DefaultTemplateEnum.ARCHIVES, archives));
 
@@ -161,9 +164,6 @@ public class ThemeCompositeRouterFunction
         var tags = normalizePattern(rules.getTags());
         routePatterns.add(new RoutePattern(DefaultTemplateEnum.TAGS, tags));
         routePatterns.add(new RoutePattern(DefaultTemplateEnum.TAG, tags));
-
-        var post = normalizePostPattern(rules);
-        routePatterns.add(new RoutePattern(DefaultTemplateEnum.POST, post));
 
         // Add the index route to the end to prevent conflict with the queryParam rule of the post
         routePatterns.add(new RoutePattern(DefaultTemplateEnum.AUTHOR, ""));

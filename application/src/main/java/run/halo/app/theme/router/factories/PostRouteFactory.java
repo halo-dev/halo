@@ -65,7 +65,7 @@ public class PostRouteFactory implements RouteFactory {
             RequestPredicate requestPredicate = postParamPredicate.toRequestPredicate();
             return RouterFunctions.route(GET("/").and(requestPredicate), queryParamHandlerFunction(postParamPredicate));
         }
-        return RouterFunctions.route(GET(pattern).and(accept(MediaType.TEXT_HTML)), handlerFunction());
+        return new ResolvingPostRouter(GET(pattern).and(accept(MediaType.TEXT_HTML)));
     }
 
     HandlerFunction<ServerResponse> queryParamHandlerFunction(PatternParser paramPredicate) {
@@ -92,23 +92,45 @@ public class PostRouteFactory implements RouteFactory {
     }
 
     private Mono<ServerResponse> postResponse(ServerRequest request, PostPatternVariable patternVariable) {
-        Mono<PostVo> postVoMono = bestMatchPost(patternVariable);
-        return postVoMono
-                .doOnNext(postVo -> {
-                    postVo.getSpec()
-                            .setTitle(titleVisibilityIdentifyCalculator.calculateTitle(
-                                    postVo.getSpec().getTitle(),
-                                    postVo.getSpec().getVisible(),
-                                    localeContextResolver
-                                            .resolveLocaleContext(request.exchange())
-                                            .getLocale()));
-                })
-                .flatMap(postVo -> {
-                    Map<String, Object> model = ModelMapUtils.postModel(postVo);
-                    return postViewNameResolver
-                            .resolveViewNameOrDefault(request, postVo)
-                            .flatMap(templateName -> ServerResponse.ok().render(templateName, model));
-                });
+        return bestMatchPost(patternVariable).flatMap(postVo -> renderPost(request, postVo));
+    }
+
+    private Mono<ServerResponse> renderPost(ServerRequest request, PostVo postVo) {
+        postVo.getSpec()
+                .setTitle(titleVisibilityIdentifyCalculator.calculateTitle(
+                        postVo.getSpec().getTitle(),
+                        postVo.getSpec().getVisible(),
+                        localeContextResolver
+                                .resolveLocaleContext(request.exchange())
+                                .getLocale()));
+        Map<String, Object> model = ModelMapUtils.postModel(postVo);
+        return postViewNameResolver
+                .resolveViewNameOrDefault(request, postVo)
+                .flatMap(templateName -> ServerResponse.ok().render(templateName, model));
+    }
+
+    private class ResolvingPostRouter implements RouterFunction<ServerResponse> {
+
+        private final RequestPredicate requestPredicate;
+
+        private ResolvingPostRouter(RequestPredicate requestPredicate) {
+            this.requestPredicate = requestPredicate;
+        }
+
+        @Override
+        public Mono<HandlerFunction<ServerResponse>> route(ServerRequest request) {
+            if (!requestPredicate.test(request)) {
+                return Mono.empty();
+            }
+            PostPatternVariable patternVariable = PostPatternVariable.from(request);
+            return bestMatchPost(patternVariable)
+                    .map(postVo -> (HandlerFunction<ServerResponse>) req -> renderPost(req, postVo));
+        }
+
+        @Override
+        public void accept(RouterFunctions.Visitor visitor) {
+            visitor.route(requestPredicate, handlerFunction());
+        }
     }
 
     Mono<PostVo> bestMatchPost(PostPatternVariable variable) {
