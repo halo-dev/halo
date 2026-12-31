@@ -33,8 +33,12 @@ type NotificationsSetupState = {
   handleMarkAsRead: (notification: Notification) => void;
   handleMarkAllAsRead: () => void;
   handleDeleteNotification: (notification: Notification) => void;
+  handleDeleteSelected: () => void;
   handleDeleteNotifications: () => void;
+  selectedNames: Set<string>;
 };
+
+type DialogWarningOptions = NonNullable<Parameters<typeof Dialog.warning>[0]>;
 
 function createGate(): Gate {
   let release!: () => void;
@@ -221,6 +225,7 @@ async function mountNotifications(
   initial: ServerNotification[],
   options: {
     settleOnMount?: boolean;
+    autoConfirmDialog?: boolean;
     beforeMount?: (server: ReturnType<typeof createFakeServer>) => void;
   } = {}
 ) {
@@ -237,8 +242,15 @@ async function mountNotifications(
 
   const server = createFakeServer(initial);
   options.beforeMount?.(server);
+  const pendingDialogs: DialogWarningOptions[] = [];
   vi.spyOn(Dialog, "warning").mockImplementation((dialogOptions) => {
-    void dialogOptions?.onConfirm?.();
+    if (options.autoConfirmDialog === false) {
+      if (dialogOptions) {
+        pendingDialogs.push(dialogOptions);
+      }
+    } else {
+      void dialogOptions?.onConfirm?.();
+    }
     return {} as never;
   });
   vi.spyOn(Toast, "success").mockImplementation(() => undefined as never);
@@ -285,6 +297,8 @@ async function mountNotifications(
     wrapper,
     queryClient,
     server,
+    router,
+    dialogs: pendingDialogs,
     state: (wrapper.vm.$ as unknown as { setupState: NotificationsSetupState })
       .setupState,
   };
@@ -505,4 +519,50 @@ describe("Notifications stats", () => {
       assertStatsSynced(queryClient, wrapper, expected);
     }
   );
+});
+
+describe("Notification deletion dialogs", () => {
+  it("deletes the notifications selected when the confirmation opens", async () => {
+    const { queryClient, server, router, dialogs, state } =
+      await mountNotifications(
+        [
+          { name: "unread-1", unread: true },
+          { name: "read-1", unread: false },
+        ],
+        { autoConfirmDialog: false }
+      );
+
+    state.selectedNames.add("unread-1");
+    state.handleDeleteSelected();
+    await router.push("/notifications?tab=read");
+    await drain();
+
+    expect(state.selectedNames.size).toBe(0);
+    await dialogs[0]?.onConfirm?.();
+    await settle(queryClient);
+
+    expect(server.stats()).toEqual({ unread: 0, read: 1 });
+    expect(Toast.success).toHaveBeenCalledTimes(1);
+  });
+
+  it("deletes notifications from the tab open when delete-all is confirmed", async () => {
+    const { queryClient, server, router, dialogs, state } =
+      await mountNotifications(
+        [
+          { name: "unread-1", unread: true },
+          { name: "read-1", unread: false },
+        ],
+        { autoConfirmDialog: false }
+      );
+
+    state.handleDeleteNotifications();
+    await router.push("/notifications?tab=read");
+    await drain();
+
+    await dialogs[0]?.onConfirm?.();
+    await settle(queryClient);
+
+    expect(server.stats()).toEqual({ unread: 0, read: 1 });
+    expect(Toast.success).toHaveBeenCalledTimes(1);
+  });
 });
