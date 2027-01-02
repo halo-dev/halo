@@ -82,7 +82,6 @@ const handleOptionScroll = (event: Event) => {
         'cursor-pointer': !isDisabled(option),
         'cursor-not-allowed opacity-25': isDisabled(option),
       }"
-      @mousedown.prevent
     >
       <SelectOptionItem :option="option" />
     </ComboboxItem>
